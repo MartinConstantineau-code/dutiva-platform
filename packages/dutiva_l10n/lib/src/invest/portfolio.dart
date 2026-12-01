@@ -12,7 +12,7 @@ abstract final class InvestPortfolio {
   static const value = Msg('Portfolio value', 'Valeur du portefeuille');
   static const noValue = Msg('No value yet', 'Pas encore de valeur');
   static const noMarks = Msg(
-    'Add a holding to see what it\'s worth.',
+    'Add a holding to see what it’s worth.',
     'Ajoutez un placement pour voir sa valeur.',
   );
   static const upSinceLast = Msg(
@@ -32,10 +32,10 @@ abstract final class InvestPortfolio {
   static const down = Msg('down {pct}', 'en baisse de {pct}');
   static const index = Msg(
     'The market index, over the same days: {change}.',
-    'L\'indice du marché, sur les mêmes jours : {change}.',
+    'L’indice du marché, sur les mêmes jours : {change}.',
   );
   static const trackEmpty = Msg(
-    'The daily check saves your portfolio\'s value each day. The chart starts after the first one.',
+    'The daily check saves your portfolio’s value each day. The chart starts after the first one.',
     'La vérification quotidienne note la valeur de votre portefeuille chaque jour. Le graphique commence après la première.',
   );
   static const trackOne = Msg(
@@ -56,8 +56,8 @@ abstract final class InvestPortfolio {
   );
   static const plusCash = Msg('Plus {cash} in cash', 'Plus {cash} en liquidités');
   static const noTotal = Msg(
-    'Some prices are missing, so the total isn\'t known yet.',
-    'Il manque des cours, donc le total n\'est pas encore connu.',
+    'Some prices are missing, so the total isn’t known yet.',
+    'Il manque des cours, donc le total n’est pas encore connu.',
   );
   static const pricesChecked = Msg('Prices checked {when}.', 'Cours vérifiés {when}.');
   static const holdings = Msg('Holdings', 'Placements');

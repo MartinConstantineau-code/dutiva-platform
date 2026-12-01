@@ -7,7 +7,7 @@ abstract final class OpsRules {
   static const codes = {
     'blank_name': Msg('A name is needed.', 'Un nom est requis.'), // [FR self-authored]
     'blank_title': Msg('A title is needed.', 'Un titre est requis.'), // [FR self-authored]
-    'too_long': Msg('That is too long.', 'C’est trop long.'), // [FR self-authored]
+    'too_long': Msg('That’s too long.', 'C’est trop long.'), // [FR self-authored]
     'bad_kind': Msg(
       'Choose one of the kinds offered.',
       'Choisissez un des types proposés.',
@@ -17,8 +17,8 @@ abstract final class OpsRules {
       'Choisissez un des types proposés.',
     ), // [FR self-authored]
     'bad_status': Msg(
-      'That move is not allowed from where it is.',
-      'Ce changement n’est pas permis à cette étape.',
+      'It can’t move to that status from its current one.',
+      'Ce passage d’un statut à l’autre n’est pas permis.',
     ), // [FR self-authored]
     'bad_stage': Msg(
       'Choose one of the stages offered.',
@@ -26,12 +26,12 @@ abstract final class OpsRules {
     ), // [FR self-authored]
     'terminal_stage': Msg(
       // [FR self-authored]
-      'It is closed and stays as it is. Start a new one instead.',
+      'It’s closed and stays as it is. Start a new one instead.',
       'C’est clos et cela reste ainsi. Créez-en plutôt un nouveau.',
     ),
     'bad_reason': Msg(
-      'A reason goes only with a loss.',
-      'Une raison n’accompagne qu’une perte.',
+      'Add a reason only when the opportunity is lost.',
+      'Ajoutez une raison seulement quand l’occasion est perdue.',
     ), // [FR self-authored]
     'bad_channel': Msg(
       'Choose one of the channels offered.',
@@ -46,8 +46,8 @@ abstract final class OpsRules {
       'Choisissez une des priorités proposées.',
     ), // [FR self-authored]
     'bad_source': Msg(
-      'Where it came from is not complete.',
-      'Son origine est incomplète.',
+      'Some details about where this came from are missing.',
+      'Il manque des renseignements sur l’origine.',
     ), // [FR self-authored]
     'bad_recurrence': Msg(
       // [FR self-authored]
@@ -55,8 +55,8 @@ abstract final class OpsRules {
       'La répétition exige un nombre entier de jours, de semaines, de mois ou d’années, et une fin après le début.',
     ),
     'bad_position': Msg(
-      'That place is not in the plan.',
-      'Cette place n’est pas dans le plan.',
+      'That step isn’t in the plan.',
+      'Cette étape n’est pas dans le plan.',
     ), // [FR self-authored]
     'bad_offset': Msg(
       'Enter a number of days from 0 to 3650.',
@@ -67,7 +67,7 @@ abstract final class OpsRules {
       'Un plan exige au moins une étape pour commencer.',
     ), // [FR self-authored]
     'bad_subject': Msg(
-      'That record cannot be sent for approval.',
+      'That record can’t be sent for approval.',
       'Ce dossier ne peut pas être soumis à une approbation.',
     ), // [FR self-authored]
     'approval_needs_manager': Msg(
@@ -97,14 +97,14 @@ abstract final class OpsRules {
       'Un document n’est en vigueur qu’une fois qu’il a une version.',
     ), // [FR self-authored]
     'bad_entity': Msg(
-      'That kind of record cannot be linked.',
+      'That kind of record can’t be linked.',
       'Ce type de dossier ne peut pas être lié.',
     ), // [FR self-authored]
     'immutable': Msg(
-      'That is kept as it is and cannot change.',
-      'C’est gardé tel quel et ne peut pas changer.',
+      'This record is final and can’t be changed.',
+      'Ce dossier est définitif et ne peut pas être modifié.',
     ), // [FR self-authored]
-    'duplicate': Msg('That is already recorded.', 'C’est déjà consigné.'), // [FR self-authored]
+    'duplicate': Msg('That’s already recorded.', 'C’est déjà consigné.'), // [FR self-authored]
     'bad_merge': Msg(
       'Choose another contact, not this one or a merged one.',
       'Choisissez un autre contact, ni celui-ci ni un contact fusionné.',
@@ -137,8 +137,8 @@ abstract final class OpsRules {
       'La devise est fixée dès que des montants y sont consignés.',
     ), // [FR self-authored]
     'over_committed': Msg(
-      'That would receive more than was committed.',
-      'Cela dépasserait le montant engagé.',
+      'That’s more than the amount committed.',
+      'Cela dépasse le montant engagé.',
     ), // [FR self-authored]
     'bad_percent': Msg(
       'Enter a share from 0 to 100.',
@@ -149,11 +149,11 @@ abstract final class OpsRules {
       'Entrez un nombre d’au plus quatre décimales.',
     ), // [FR self-authored]
     'entity_cycle': Msg(
-      'An entity cannot hold itself, even through others.',
+      'An entity can’t hold itself, even through others.',
       'Une entité ne peut pas se détenir elle-même, même par d’autres.',
     ), // [FR self-authored]
     'already_filed': Msg(
-      'It is already recorded as filed.',
+      'It’s already recorded as filed.',
       'Elle est déjà consignée comme déposée.',
     ), // [FR self-authored]
     'bad_role': Msg(
@@ -161,8 +161,8 @@ abstract final class OpsRules {
       'Choisissez un des rôles proposés.',
     ), // [FR self-authored]
     'bad_modules': Msg(
-      'A consultant needs at least one module, and only a consultant has them.',
-      'Un consultant exige au moins un module, et seul un consultant en a.',
+      'Give a consultant at least one module. Only consultants have modules.',
+      'Donnez au moins un module à une personne consultante. Seules les personnes consultantes ont des modules.',
     ), // [FR self-authored]
     'bad_expiry': Msg(
       'Choose a day still to come.',
@@ -173,7 +173,7 @@ abstract final class OpsRules {
       'Choisissez d’abord l’entreprise.',
     ), // [FR self-authored]
     'no_plan': Msg(
-      'That plan is not on this device.',
+      'That plan isn’t on this device.',
       'Ce plan n’est pas sur cet appareil.',
     ), // [FR self-authored]
     'no_entity': Msg(
@@ -193,11 +193,11 @@ abstract final class OpsRules {
       'Choisissez d’abord l’engagement.',
     ), // [FR self-authored]
     'not_allowed': Msg(
-      'Your role does not allow that here.',
+      'Your role doesn’t allow that here.',
       'Votre rôle ne le permet pas ici.',
     ), // [FR self-authored]
     'not_found': Msg(
-      'It is no longer on this device.',
+      'It’s no longer on this device.',
       'Ce n’est plus sur cet appareil.',
     ), // [FR self-authored]
     'no_organization': Msg(
@@ -205,11 +205,11 @@ abstract final class OpsRules {
       'Choisissez d’abord une organisation.',
     ), // [FR self-authored]
     'bad_organization': Msg(
-      'That organization is not yours.',
+      'That organization isn’t yours.',
       'Cette organisation n’est pas la vôtre.',
     ), // [FR self-authored]
     'not_a_member': Msg(
-      'You are not a member of that organization.',
+      'You’re not a member of that organization.',
       'Vous n’êtes pas membre de cette organisation.',
     ), // [FR self-authored]
     'last_owner': Msg(
@@ -222,11 +222,11 @@ abstract final class OpsRules {
       'Reconnectez-vous, puis réessayez.',
     ), // [FR self-authored]
     'not_ops': Msg(
-      'This device holds another product’s records.',
-      'Cet appareil contient les dossiers d’un autre produit.',
+      'This device holds another Dutiva app’s records.',
+      'Cet appareil contient les dossiers d’une autre application Dutiva.',
     ), // [FR self-authored]
     'already_member': Msg(
-      'They are already on the team.',
+      'They’re already on the team.',
       'Cette personne fait déjà partie de l’équipe.',
     ), // [FR self-authored]
     'already_invited': Msg(
@@ -246,7 +246,7 @@ abstract final class OpsRules {
       'Le serveur a refusé une valeur. Vérifiez les champs et réessayez.',
     ), // [FR self-authored]
     'workflow_paused': Msg(
-      'It is paused: set it to run first.',
+      'It’s paused: set it to run first.',
       'Il est en pause : réglez-le d’abord pour qu’il s’exécute.',
     ), // [FR self-authored]
     'wrong_name': Msg(
@@ -254,15 +254,15 @@ abstract final class OpsRules {
       'Tapez le nom de l’organisation exactement tel qu’il est.',
     ), // [FR self-authored]
     'already_closing': Msg(
-      'It is already closing.',
+      'It’s already closing.',
       'Elle est déjà en cours de fermeture.',
     ), // [FR self-authored]
     'not_closing': Msg(
-      'It is not closing.',
+      'It isn’t closing.',
       'Elle n’est pas en cours de fermeture.',
     ), // [FR self-authored]
     'too_late': Msg(
-      'It is too late: the organization has been deleted.',
+      'It’s too late: the organization has been deleted.',
       'Il est trop tard : l’organisation a été supprimée.',
     ), // [FR self-authored]
     'bad_scope': Msg(
@@ -271,7 +271,7 @@ abstract final class OpsRules {
     ), // [FR self-authored]
     'filing_status_by_sweep': Msg(
       // [FR self-authored]
-      'Its status follows its due day. Record it as filed, or take that mark back.',
+      'Its status follows its due date. Record it as filed, or take that mark back.',
       'Son statut suit son échéance. Consignez son dépôt, ou retirez cette mention.',
     ),
   };

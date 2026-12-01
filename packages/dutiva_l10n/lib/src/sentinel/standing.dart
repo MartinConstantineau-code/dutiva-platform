@@ -6,10 +6,10 @@ abstract final class SentinelStanding {
     'The record: how the posture moved, what the evidence shows, what people attested.',
     'Le dossier : comment la posture a évolué, ce que montrent les preuves, ce que les gens ont attesté.',
   ); // [FR self-authored]
-  static const curve = Msg('The last 30 marks', 'Les 30 dernières notes'); // [FR self-authored]
+  static const curve = Msg('The last 30 scores', 'Les 30 derniers scores'); // [FR self-authored]
   static const curveEmpty = Msg(
-    'No marks yet: the curve starts with the first sweep.',
-    'Aucune note encore : la courbe commence avec la première ronde.',
+    'No scores yet: the curve starts with the first daily check.',
+    'Aucun score pour l’instant : la courbe commence avec la première ronde.',
   ); // [FR self-authored]
   static const curveLabel = Msg(
     'Posture from {from} to {to}: {first} then {last} out of 100.',
@@ -29,8 +29,8 @@ abstract final class SentinelStanding {
   static const ledger = Msg('Controls', 'Contrôles'); // [FR self-authored]
   static const ledgerIntro = Msg(
     // [FR self-authored]
-    'Evidence against a framework. Passing checks and current attestations file it; an owner or admin assesses the rest. This records evidence; it certifies nothing.',
-    'Des preuves au regard d’un référentiel. Les vérifications réussies et les attestations à jour les versent; un propriétaire ou un administrateur évalue le reste. Ceci consigne des preuves; cela ne certifie rien.',
+    'Evidence for each control in a framework. Passing checks and current attestations add evidence on their own; an owner or admin assesses the rest. This records evidence; it certifies nothing.',
+    'Des preuves pour chaque contrôle d’un référentiel. Les vérifications réussies et les attestations à jour en ajoutent d’elles-mêmes; une personne propriétaire ou administratrice évalue le reste. Ceci consigne des preuves; cela n’atteste rien.',
   );
   static const frameworks = {
     'cybersecure_ca': Msg('CyberSecure Canada', 'CyberSécuritaire Canada'), // [FR self-authored]
@@ -45,7 +45,7 @@ abstract final class SentinelStanding {
     'met': Msg('Met', 'Satisfait'), // [FR self-authored]
     'partial': Msg('In part', 'En partie'), // [FR self-authored]
     'gap': Msg('Gap', 'Écart'), // [FR self-authored]
-    'not_applicable': Msg('Does not apply', 'Ne s’applique pas'), // [FR self-authored]
+    'not_applicable': Msg('Doesn’t apply', 'Ne s’applique pas'), // [FR self-authored]
   };
   static const bySweep = Msg('From the evidence', 'D’après les preuves'); // [FR self-authored]
   static const byPerson = Msg(
@@ -59,11 +59,11 @@ abstract final class SentinelStanding {
   static const attestations = Msg('Attestations', 'Attestations'); // [FR self-authored]
   static const attestationsEmpty = Msg(
     // [FR self-authored]
-    'Nothing attested. An attestation is a person saying something holds, like multi-factor sign-in on an account; it lasts 90 days at most.',
+    'Nothing attested. An attestation is a person confirming that something is true, like multi-factor sign-in on an account; it lasts 90 days at most.',
     'Rien d’attesté. Une attestation est une personne qui déclare qu’une chose est vraie, comme la connexion multifacteur sur un compte; elle dure 90 jours au plus.',
   );
   static const attest = Msg('Attest', 'Attester'); // [FR self-authored]
-  static const claim = Msg('What holds', 'Ce qui est vrai'); // [FR self-authored]
+  static const claim = Msg('What’s true', 'Ce qui est vrai'); // [FR self-authored]
   static const claims = {
     'mfa': Msg(
       'Multi-factor sign-in is on',
@@ -85,7 +85,7 @@ abstract final class SentinelStanding {
   };
   static const subject = Msg('About', 'Au sujet de'); // [FR self-authored]
   static const holdsUntil = Msg(
-    'Holds until {when}',
+    'Valid until {when}',
     'Valide jusqu’au {when}',
   ); // [FR self-authored]
   static const lapsed = Msg('Lapsed {when}', 'Échue le {when}'); // [FR self-authored]

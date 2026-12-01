@@ -4,7 +4,7 @@ part of '../../ops.dart';
 abstract final class OpsTasks {
   static const title = Msg('Tasks', 'Tâches'); // [FR self-authored]
   static const newOne = Msg('New task', 'Nouvelle tâche'); // [FR self-authored]
-  static const empty = Msg('No task yet.', 'Aucune tâche pour l’instant.'); // [FR self-authored]
+  static const empty = Msg('No tasks yet.', 'Aucune tâche pour l’instant.'); // [FR self-authored]
   static const mine = Msg('Mine', 'Les miennes'); // [FR self-authored]
   static const name = Msg('What to do', 'À faire'); // [FR self-authored]
   static const assignee = Msg('Who does it', 'Qui s’en charge'); // [FR self-authored]
@@ -33,8 +33,8 @@ abstract final class OpsTasks {
   ); // [FR self-authored]
   static const repeats = Msg('Repeats every', 'Se répète tous les'); // [FR self-authored]
   static const repeatsNote = Msg(
-    'Blank: once. The next one is made when this one is resolved.',
-    'Vide : une seule fois. La suivante est créée quand celle-ci est réglée.',
+    'Leave blank for a one-time task. The next one is created when this one is done or cancelled.',
+    'Laissez vide pour une tâche unique. La suivante est créée quand celle-ci est terminée ou annulée.',
   ); // [FR self-authored]
   static const unit = Msg('Unit', 'Unité'); // [FR self-authored]
   static const units = {
@@ -53,12 +53,12 @@ abstract final class OpsTasks {
   };
   static const until = Msg('Repeats until', 'Se répète jusqu’au'); // [FR self-authored]
   static const source = Msg(
-    'Made from: {what}',
+    'Created from: {what}',
     'Créée à partir de : {what}',
   ); // [FR self-authored]
   static const sources = {
-    'plan_step': Msg('a plan’s step', 'une étape de plan'), // [FR self-authored]
-    'workflow_run': Msg('a workflow’s run', 'une exécution de flux'), // [FR self-authored]
+    'plan_step': Msg('a plan step', 'une étape de plan'), // [FR self-authored]
+    'workflow_run': Msg('a workflow run', 'une exécution de flux'), // [FR self-authored]
     'filing': Msg('a filing', 'une déclaration'), // [FR self-authored]
   };
 }
@@ -67,7 +67,7 @@ abstract final class OpsTasks {
 abstract final class OpsPlans {
   static const title = Msg('Plans', 'Plans'); // [FR self-authored]
   static const newOne = Msg('New plan', 'Nouveau plan'); // [FR self-authored]
-  static const empty = Msg('No plan yet.', 'Aucun plan pour l’instant.'); // [FR self-authored]
+  static const empty = Msg('No plans yet.', 'Aucun plan pour l’instant.'); // [FR self-authored]
   static const name = Msg('What it is', 'Objet'); // [FR self-authored]
   static const status = Msg('Status', 'Statut'); // [FR self-authored]
   static const statuses = {
@@ -78,7 +78,7 @@ abstract final class OpsPlans {
     'archived': Msg('Archived', 'Archivé'), // [FR self-authored]
   };
   static const steps = Msg('Steps', 'Étapes'); // [FR self-authored]
-  static const noSteps = Msg('No step yet.', 'Aucune étape pour l’instant.'); // [FR self-authored]
+  static const noSteps = Msg('No steps yet.', 'Aucune étape pour l’instant.'); // [FR self-authored]
   static const saveFirst = Msg(
     'Save the plan, then add its steps.',
     'Enregistrez le plan, puis ajoutez ses étapes.',
@@ -98,8 +98,8 @@ abstract final class OpsPlans {
   ); // [FR self-authored]
   static const activateBody = Msg(
     // [FR self-authored]
-    'Each step becomes a task, due its days after the start. The tasks then live on their own.',
-    'Chaque étape devient une tâche, due ses jours après le début. Les tâches vivent ensuite d’elles-mêmes.',
+    'Each step becomes a task, due the set number of days after the start. Changing the plan later doesn’t change those tasks.',
+    'Chaque étape devient une tâche, due le nombre de jours prévu après le début. Modifier le plan par la suite ne change pas ces tâches.',
   );
   static const activated = Msg(
     'Activated: {n} tasks made.',
@@ -117,7 +117,7 @@ abstract final class OpsWorkflows {
   static const title = Msg('Workflows', 'Flux de travail'); // [FR self-authored]
   static const newOne = Msg('New workflow', 'Nouveau flux de travail'); // [FR self-authored]
   static const empty = Msg(
-    'No workflow yet.',
+    'No workflows yet.',
     'Aucun flux de travail pour l’instant.',
   ); // [FR self-authored]
   static const name = Msg('What it is', 'Objet'); // [FR self-authored]
@@ -131,12 +131,12 @@ abstract final class OpsWorkflows {
   static const every = Msg('Every {n} {unit}', 'Tous les {n} {unit}'); // [FR self-authored]
   static const runs = Msg('Runs', 'Exécutions'); // [FR self-authored]
   static const noRuns = Msg(
-    'No run yet.',
+    'No runs yet.',
     'Aucune exécution pour l’instant.',
   ); // [FR self-authored]
   static const runsNote = Msg(
-    'The server writes runs; they are read here.',
-    'Le serveur écrit les exécutions; elles sont consultées ici.',
+    'The server records runs; they show here.',
+    'Le serveur consigne les exécutions; elles s’affichent ici.',
   ); // [FR self-authored]
   static const runStatuses = {
     'running': Msg('Running', 'En cours'), // [FR self-authored]
@@ -146,8 +146,8 @@ abstract final class OpsWorkflows {
   static const start = Msg('Start it now', 'Le lancer maintenant'); // [FR self-authored]
   static const startNote = Msg(
     // [FR self-authored]
-    'Each step becomes an open task now. The server writes the run; it needs a connection.',
-    'Chaque étape devient une tâche ouverte dès maintenant. Le serveur écrit l’exécution; il faut une connexion.',
+    'Each step becomes an open task now. This needs a connection.',
+    'Chaque étape devient une tâche ouverte dès maintenant. Il faut une connexion.',
   );
   static const aboutKind = Msg(
     'About a kind of record',
@@ -165,7 +165,7 @@ abstract final class OpsWorkflows {
 abstract final class OpsApprovals {
   static const title = Msg('Approvals', 'Approbations'); // [FR self-authored]
   static const empty = Msg(
-    'No approval asked for yet.',
+    'No approvals requested yet.',
     'Aucune approbation demandée pour l’instant.',
   ); // [FR self-authored]
   static const ask = Msg('Ask for approval', 'Demander une approbation'); // [FR self-authored]
@@ -194,7 +194,7 @@ abstract final class OpsApprovals {
     'rejected': Msg('Rejected', 'Refusée'), // [FR self-authored]
   };
   static const gone = Msg(
-    'The record it is about is not on this device.',
+    'The record it’s about isn’t on this device.',
     'Le dossier visé n’est pas sur cet appareil.',
   ); // [FR self-authored]
 }

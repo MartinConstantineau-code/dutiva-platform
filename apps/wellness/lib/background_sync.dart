@@ -27,7 +27,7 @@ void backgroundSyncDispatcher() => serveBackgroundLook(
   () => backgroundLook(
     app: 'wellness',
     syncs: true,
-    title: 'Mira',
+    title: WellnessCommon.appName,
     body: (lang, _) => S.waitingNotice.forLanguage(lang),
     open: () async {
       final store = SharedPreferencesAsync();

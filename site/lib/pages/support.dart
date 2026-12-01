@@ -251,7 +251,7 @@ final _results = [
           'provincial employment standards. The federal jurisdiction applies regardless of the '
           'province where the employee works.',
       'Les entreprises sous réglementation fédérale sont régies par le Code canadien du travail, '
-          'et non par les normes d’emploi provinciales. La juridiction fédérale s’applique quelle '
+          'et non par les normes d’emploi provinciales. La compétence fédérale s’applique quelle '
           'que soit la province où l’employé travaille.',
     ),
     Msg(
@@ -316,7 +316,7 @@ String _again(Lang l) =>
 String _result(Lang l, _Result r) {
   String row(Msg term, String value) => '<div><dt>${esc(term.of(l))}</dt><dd>$value</dd></div>';
   return '<section class="card tool-result" id="${r.id}" aria-labelledby="${r.id}-h">'
-      '<h2 id="${r.id}-h">${esc(const Msg('Likely applicable jurisdiction', 'Juridiction probablement applicable').of(l))}</h2>'
+      '<h2 id="${r.id}-h">${esc(const Msg('Likely applicable jurisdiction', 'Compétence probablement applicable').of(l))}</h2>'
       '<dl class="facts">'
       '${row(const Msg('Applicable statute', 'Loi applicable'), esc(r.statute.of(l)))}'
       '${row(const Msg('Why', 'Pourquoi'), esc(r.why.of(l)))}'
@@ -331,7 +331,7 @@ final jurisdictionPage = Page(
   serifTitles: true,
   title: const Msg(
     'Which employment standards jurisdiction applies? — Free tool | Dutiva',
-    'Quelle juridiction en matière de normes d’emploi s’applique? — Outil gratuit | Dutiva',
+    'Quelle compétence en matière de normes d’emploi s’applique? — Outil gratuit | Dutiva',
   ),
   description: const Msg(
     'Two questions to find whether Ontario (ESA), Quebec (LNT) or federal (Canada Labour Code) '
@@ -346,7 +346,7 @@ final jurisdictionPage = Page(
       eyebrow: const Msg('Free tool', 'Outil gratuit'),
       title: const Msg(
         'Which employment standards jurisdiction applies to your employee?',
-        'Quelle juridiction en matière de normes d’emploi s’applique à votre employé ?',
+        'Quelle compétence en matière de normes d’emploi s’applique à votre employé ?',
       ),
       lead: const [
         // HR's intro said "three questions"; its third (the workplace language
@@ -386,7 +386,7 @@ ${_again(l)}
             'Hart for your questions. You review everything, and none of it is legal '
             'advice.',
         'Une fois la loi applicable connue, Dutiva peut vous aider pour la suite : des modèles '
-            'propres à votre juridiction, remplis à partir de vos dossiers, des tâches et un '
+            'propres à votre compétence, remplis à partir de vos dossiers, des tâches et un '
             'calendrier pour votre travail RH, et Hart pour vos questions. Vous révisez '
             'tout, et rien de cela n’est un avis juridique.',
       ),

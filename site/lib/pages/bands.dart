@@ -39,7 +39,7 @@ final _bands = {
     _Link(Msg('Templates', 'Modèles'), Msg('/templates', '/fr/modeles')),
     _Link(Msg('Blog', 'Blogue'), Msg('/blog', '/fr/blogue')),
     _Link(
-      Msg('Jurisdiction check', 'Vérification de la juridiction'),
+      Msg('Jurisdiction check', 'Vérification de la compétence'),
       Msg('/tools/jurisdiction-check', '/fr/outils/verification-juridiction'),
     ),
     _Link(Msg('Pricing', 'Tarifs'), pricingPath),

@@ -6,7 +6,7 @@ abstract final class SentinelVigil {
   static const name = Msg('Vigil', 'Vigil');
   static const intro = Msg(
     // [FR self-authored]
-    'Vigil explains findings and proposes next steps. It changes nothing on its own: what it proposes waits for you on Watch.',
+    'Vigil explains findings and proposes next steps. He changes nothing on his own: what he proposes waits for you on Watch.',
     'Vigil explique les constats et propose les prochaines étapes. Il ne change rien de lui-même : ce qu’il propose vous attend dans la veille.',
   );
   static const ask = Msg('Ask Vigil', 'Demander à Vigil'); // [FR self-authored]
@@ -22,7 +22,7 @@ abstract final class SentinelVigil {
     'Nouvelle conversation',
   ); // [FR self-authored]
   static const noConversations = Msg(
-    'No conversation yet.',
+    'No conversations yet.',
     'Aucune conversation pour l’instant.',
   ); // [FR self-authored]
   static const defaultThread = Msg('Your conversation', 'Votre conversation'); // [FR self-authored]
@@ -39,8 +39,14 @@ abstract final class SentinelVigil {
     'Proposed: waiting for you on Watch',
     'Proposé : vous attend dans la veille',
   ); // [FR self-authored]
-  static const crisisTitle = Msg('You are not alone', 'Vous n’êtes pas seul'); // [FR self-authored]
-  static const call988 = Msg('Call or text 988', 'Appeler ou texter le 988'); // [FR self-authored]
+  static const crisisTitle = Msg(
+    'You’re not alone',
+    'Quelqu’un peut vous aider',
+  ); // [FR self-authored]
+  static const call988 = Msg(
+    'Call or text 9‑8‑8',
+    'Appeler ou texter le 9‑8‑8',
+  ); // [FR self-authored]
   static const call911 = Msg('Call 911', 'Appeler le 911'); // [FR self-authored]
 
   // Files with a message.
@@ -67,22 +73,22 @@ abstract final class SentinelVigil {
     'Seul Vigil sur Dutiva lit les images. Un modèle sur cet appareil ou le vôtre lit les fichiers texte.',
   ); // [FR self-authored]
   static const attachImageNotReady = Msg(
-    'Vigil cannot read images right now. Text files still work.',
+    'Vigil can’t read images right now. Text files still work.',
     'Vigil ne peut pas lire les images pour l’instant. Les fichiers texte fonctionnent toujours.',
   ); // [FR self-authored]
 
   // What goes wrong, in words.
   static const errGeneric = Msg(
-    'Vigil could not answer. Try again in a moment.',
+    'Vigil couldn’t answer. Try again in a moment.',
     'Vigil n’a pas pu répondre. Réessayez dans un moment.',
   ); // [FR self-authored]
   static const errOffline = Msg(
-    'You are offline. Vigil on Dutiva needs a connection; a model on this device does not.',
+    'You’re offline. Vigil on Dutiva needs a connection; a model on this device doesn’t.',
     'Vous êtes hors ligne. Vigil sur Dutiva exige une connexion; un modèle sur cet appareil, non.',
   ); // [FR self-authored]
   static const errLimit = Msg(
-    'You have reached today’s limit with Vigil. It resets later.',
-    'Vous avez atteint la limite d’aujourd’hui avec Vigil. Elle se réinitialise plus tard.',
+    'You’ve reached today’s limit with Vigil. It resets tomorrow.',
+    'Vous avez atteint la limite d’aujourd’hui avec Vigil. Elle se réinitialise demain.',
   ); // [FR self-authored]
   static const errTooLong = Msg(
     'That message is too long; keep it under 4,000 characters.',
@@ -93,11 +99,11 @@ abstract final class SentinelVigil {
     'Cet appareil n’a aucun modèle prêt. Choisissez-en un sous Où Vigil réfléchit.',
   ); // [FR self-authored]
   static const errOwn = Msg(
-    'Your own model did not answer. Check its address and key.',
+    'Your own model didn’t answer. Check its address and key.',
     'Votre propre modèle n’a pas répondu. Vérifiez son adresse et sa clé.',
   ); // [FR self-authored]
   static const errNotReady = Msg(
-    'Vigil on Dutiva is not set up yet. A model on this device or your own still works.',
+    'Vigil on Dutiva isn’t set up yet. A model on this device or your own still works.',
     'Vigil sur Dutiva n’est pas encore configuré. Un modèle sur cet appareil ou le vôtre fonctionne quand même.',
   ); // [FR self-authored]
 
@@ -109,7 +115,7 @@ abstract final class SentinelVigil {
   ); // [FR self-authored]
   static const brainDutiva = Msg('Dutiva', 'Dutiva');
   static const brainDutivaNote = Msg(
-    'Dutiva’s server answers, grounded on your organization’s estate. What Vigil proposes waits for you on Watch; nothing changes until you accept it.',
+    'Dutiva’s server answers, grounded in your organization’s estate. What Vigil proposes waits for you on Watch; nothing changes until you accept it.',
     'Le serveur de Dutiva répond, en s’appuyant sur le parc de votre organisation. Ce que Vigil propose vous attend dans la veille; rien ne change avant que vous l’acceptiez.',
   ); // [FR self-authored]
   static const brainDevice = Msg('This device', 'Cet appareil'); // [FR self-authored]
@@ -119,7 +125,7 @@ abstract final class SentinelVigil {
   ); // [FR self-authored]
   static const brainOwn = Msg('Your own model', 'Votre propre modèle'); // [FR self-authored]
   static const brainOwnNote = Msg(
-    'A model you run or choose answers, with your own key if it needs one. Dutiva does not check it. It sees only the conversation; the conversation stays on this device.',
+    'A model you run or choose answers, with your own key if it needs one. Dutiva doesn’t check it. It sees only the conversation; the conversation stays on this device.',
     'Un modèle que vous exploitez ou choisissez répond, avec votre propre clé au besoin. Dutiva ne le vérifie pas. Il ne voit que la conversation; celle-ci reste sur cet appareil.',
   ); // [FR self-authored]
   static const cloudNote = Msg(
@@ -127,8 +133,8 @@ abstract final class SentinelVigil {
     'Il s’agit d’un fournisseur infonuagique : ce que vous tapez lui est transmis, selon ses conditions.',
   ); // [FR self-authored]
   static const safetyNote = Msg(
-    'On every choice, a message about a crisis goes to no model: it gets a fixed reply and 988.',
-    'Quel que soit le choix, un message de crise ne va à aucun modèle : il reçoit une réponse fixe et le 988.',
+    'Whatever you choose, a crisis message never goes to a model. It gets a set reply with 9‑8‑8.',
+    'Quel que soit votre choix, un message de crise ne va jamais à un modèle. Il reçoit une réponse fixe avec le 9‑8‑8.',
   ); // [FR self-authored]
   static const deviceReady = Msg(
     'Ready on this device: {name}',

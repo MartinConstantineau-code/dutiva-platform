@@ -604,7 +604,7 @@ void main() {
           // The copy is suggested; nothing changed yet.
           expect(find.byKey(const ValueKey('agent-suggestions')), findsOneWidget);
           final copy = french
-              ? 'Déplacer « report copy » dans Supprimés récemment ?'
+              ? 'Déplacer « report copy » dans Supprimés récemment?'
               : 'Move “report copy” to Recently deleted?';
           expect(find.textContaining(copy), findsOneWidget);
           expect((await p.core.item('item-2'))!.deletedAt, isNull);
@@ -688,7 +688,10 @@ void main() {
       );
       await tap(tester, 'agent-choose-prepare');
       await tap(tester, 'decline-p-1');
-      expect(find.text(AgentText.declined.en), findsOneWidget);
+      expect(
+        find.text(AgentText.declined.en.replaceAll('{assistant}', LibraryAgent.assistant.en)),
+        findsOneWidget,
+      );
       await p.workspace.refresh();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);

@@ -9,15 +9,15 @@ abstract final class CareersAssistant {
   // `careers.send_package`: the role {title} at {company}, a {score} match.
   static const sendPackage = Msg(
     'Send your application for {title} at {company}? The agent prepared a tailored résumé and cover letter; read them on the agent’s page first.',
-    'Envoyer votre candidature pour {title} chez {company} ? L’agent a préparé un CV adapté et une lettre de motivation; lisez-les d’abord sur la page de l’agent.',
+    'Envoyer votre candidature pour {title} chez {company}? L’agent a préparé un CV adapté et une lettre de motivation; lisez-les d’abord sur la page de l’agent.',
   );
   static const sendPackageScored = Msg(
     'Send your application for {title} at {company} ({score}% match)? The agent prepared a tailored résumé and cover letter; read them on the agent’s page first.',
-    'Envoyer votre candidature pour {title} chez {company} (correspondance de {score} %) ? L’agent a préparé un CV adapté et une lettre de motivation; lisez-les d’abord sur la page de l’agent.',
+    'Envoyer votre candidature pour {title} chez {company} (correspondance de {score} %)? L’agent a préparé un CV adapté et une lettre de motivation; lisez-les d’abord sur la page de l’agent.',
   );
   static const sendPackageDone = Msg(
     'Sent your application for {title} at {company}',
-    'A envoyé votre candidature pour {title} chez {company}',
+    'Candidature envoyée pour {title} chez {company}',
   );
 
   // The log's notes of the candidate's consent: given (with the daily
@@ -33,7 +33,7 @@ abstract final class CareersAssistant {
 
   /// Under the settings: what Claire suggests.
   static const what = Msg(
-    'Claire shows each application the job-search agent prepared and that waits for you, to send or skip. Only if you agreed to it on the agent’s page does the agent send any on its own.',
-    'Claire montre chaque candidature préparée par l’agent de recherche d’emploi qui vous attend, pour l’envoyer ou la laisser. L’agent n’en envoie de lui-même que si vous l’avez accepté sur sa page.',
+    'Claire shows the applications the job-search agent prepared, ready for you to send or skip. The agent sends on its own only if you allowed it on its page.',
+    'Claire montre les candidatures que l’agent de recherche d’emploi a préparées, prêtes à envoyer ou à passer. L’agent n’envoie de lui-même que si vous l’avez permis sur sa page.',
   );
 }

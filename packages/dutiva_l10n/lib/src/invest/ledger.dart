@@ -31,7 +31,7 @@ abstract final class InvestLedger {
   // Failures the device itself reports. A refusal from the server reads
   // from the ported error catalogue.
   static const errOverdraft = Msg(
-    'That is more than the cash in this account, pending entries included.',
+    'That’s more than the cash in this account, pending entries included.',
     'C’est plus que l’encaisse du compte, mouvements en attente compris.',
   );
   static const errAlreadySent = Msg(

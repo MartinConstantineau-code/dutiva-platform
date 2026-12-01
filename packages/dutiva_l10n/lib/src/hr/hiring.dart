@@ -23,8 +23,8 @@ abstract final class HrHiring {
 
   static const tabEvidence = Msg('Evidence screening', 'Analyse des preuves');
   static const tabWorkSample = Msg('Work sample', 'Échantillon de travail');
-  static const tabInterview = Msg('Interview', 'Entretien');
-  static const tabScores = Msg('Authenticity scores', 'Scores d’authenticité');
+  static const tabInterview = Msg('Interview', 'Entrevue');
+  static const tabScores = Msg('Scores', 'Scores');
   static const assigned = Msg(
     // [FR self-authored]
     'Assigned',
@@ -33,8 +33,8 @@ abstract final class HrHiring {
 
   static const evidenceTitle = Msg('Evidence screening', 'Analyse des preuves');
   static const evidenceDescription = Msg(
-    'AI-extracted structured evidence from the candidate’s resume and application.',
-    'Preuves structurées extraites par l’IA du CV et de la candidature du candidat.',
+    'Evidence Dutiva drew from the candidate’s résumé and application.',
+    'Preuves que Dutiva a tirées du CV et de la candidature.',
   );
   static const evidenceQuality = Msg('Evidence quality', 'Qualité des preuves');
   static const evidenceConfidence = Msg('Assessment confidence', 'Confiance de l’évaluation');
@@ -61,7 +61,7 @@ abstract final class HrHiring {
     'Évaluation de l’échantillon de travail',
   );
   static const scenario = Msg('Scenario', 'Scénario');
-  static const submission = Msg('Candidate submission', 'Soumission du candidat');
+  static const submission = Msg('Candidate submission', 'Travail remis');
   static const aiAllowed = Msg('AI tools allowed', 'Outils IA autorisés');
   static const aiDetected = Msg('AI detected', 'IA détectée');
   static const timeTaken = Msg('Time taken', 'Temps pris');
@@ -72,10 +72,10 @@ abstract final class HrHiring {
     'Aucun échantillon de travail assigné',
   );
 
-  static const interviewTitle = Msg('Defense interview', 'Entretien de défense');
+  static const interviewTitle = Msg('Follow-up interview', 'Entrevue de suivi');
   static const interviewDescription = Msg(
-    'Deep-dive conversation to defend the work sample and demonstrate reasoning capability.',
-    'Conversation approfondie pour défendre l’échantillon de travail et démontrer la capacité de raisonnement.',
+    'A conversation about the work sample: how the candidate approached it, and why.',
+    'Une conversation sur l’échantillon de travail : comment la personne l’a abordé, et pourquoi.',
   );
   static const format = Msg('Format', 'Format');
   static const scheduled = Msg('Scheduled', 'Planifié');
@@ -85,48 +85,42 @@ abstract final class HrHiring {
     'Intervieweurs',
   );
   static const conversation = Msg('Conversation', 'Conversation');
-  static const interviewAssessment = Msg('Interview assessment', 'Évaluation de l’entretien');
-  static const interviewEmpty = Msg('No interview scheduled', 'Aucun entretien planifié');
+  static const interviewAssessment = Msg('Interview assessment', 'Évaluation de l’entrevue');
+  static const interviewEmpty = Msg('No interview scheduled', 'Aucune entrevue planifiée');
 
-  static const scoresTitle = Msg(
-    'Five-score authenticity evaluation',
-    'Évaluation d’authenticité à cinq scores',
-  );
+  static const scoresTitle = Msg('Five-part score', 'Score en cinq volets');
   static const scoresDescription = Msg(
-    'Explainable scores based on job-related evidence across five dimensions.',
-    'Scores explicables basés sur des preuves liées au travail sur cinq dimensions.',
+    'Scores you can trace back to job-related evidence, in five parts.',
+    'Des scores qu’on peut relier à des preuves liées au poste, en cinq volets.',
   );
   static const qualification = Msg('Qualification', 'Qualification');
   static const qualificationDesc = Msg(
     'Can they meet the basic requirements?',
-    'Peuvent-ils répondre aux exigences de base ?',
+    'La personne répond-elle aux exigences de base?',
   );
   static const evidenceScore = Msg('Evidence', 'Preuves');
   static const evidenceDesc = Msg(
     'Have they actually done similar things?',
-    'Ont-ils réellement fait des choses similaires ?',
+    'A-t-elle réellement fait des choses semblables?',
   );
   static const capability = Msg('Capability', 'Capacité');
-  static const capabilityDesc = Msg(
-    'Can they perform the work?',
-    'Peuvent-ils effectuer le travail ?',
-  );
+  static const capabilityDesc = Msg('Can they perform the work?', 'Peut-elle faire le travail?');
   static const reasoning = Msg('Reasoning', 'Raisonnement');
   static const reasoningDesc = Msg(
     'Can they explain and defend their decisions?',
-    'Peuvent-ils expliquer et défendre leurs décisions ?',
+    'Peut-elle expliquer et défendre ses décisions?',
   );
   static const motivation = Msg('Motivation', 'Motivation');
   static const motivationDesc = Msg(
     'Do they actually want this job?',
-    'Veulent-ils vraiment ce poste ?',
+    'Veut-elle vraiment ce poste?',
   );
-  static const overall = Msg('Overall authenticity', 'Authenticité globale');
+  static const overall = Msg('Overall score', 'Score global');
   static const scoresEmpty = Msg('Scores not yet calculated', 'Scores pas encore calculés');
   static const notYet = Msg(
     // [FR self-authored]
-    'It appears here once Dutiva has it.',
-    'Elle paraîtra ici dès que Dutiva l’aura.',
+    'This shows up here once it’s ready.',
+    'Ceci s’affichera ici dès que ce sera prêt.',
   );
   static const yes = Msg('Yes', 'Oui');
   static const no = Msg('No', 'Non');
@@ -146,7 +140,7 @@ abstract final class HrHiring {
     'Le score de correspondance est un signal de travail de Dutiva, jamais une décision d’embauche : une personne décide.',
   );
   static const coverLetter = Msg('Cover letter', 'Lettre de motivation');
-  static const submittedResume = Msg('Submitted resume', 'CV soumis');
+  static const submittedResume = Msg('Submitted résumé', 'CV soumis');
   static const suggestions = Msg('AI suggestions', 'Suggestions de l’IA');
   static const withdrawnNote = Msg(
     // [FR self-authored]
@@ -155,7 +149,7 @@ abstract final class HrHiring {
   );
   static const badStatus = Msg(
     // [FR self-authored]
-    'That status is not one an employer can set.',
+    'That status isn’t one an employer can set.',
     'Un employeur ne peut pas choisir ce statut.',
   );
 
@@ -163,11 +157,11 @@ abstract final class HrHiring {
   static Msg applicationStatusName(String code) => switch (code) {
     'submitted' => const Msg('Submitted', 'Soumise'),
     'under_review' => const Msg('Under review', 'En cours d’examen'),
-    'shortlisted' => const Msg('Shortlisted', 'Présélectionné'),
-    'interview' => const Msg('Interview', 'Entretien'),
+    'shortlisted' => const Msg('Shortlisted', 'Présélectionnée'),
+    'interview' => const Msg('Interview', 'Entrevue'),
     'offered' => const Msg('Offer extended', 'Offre envoyée'),
-    'hired' => const Msg('Hired', 'Embauché'),
-    'rejected' => const Msg('Not selected', 'Non retenu'),
+    'hired' => const Msg('Hired', 'Embauche'),
+    'rejected' => const Msg('Not selected', 'Non retenue'),
     'withdrawn' => const Msg('Withdrawn', 'Retirée'),
     _ => Msg(code, code),
   };
@@ -185,8 +179,8 @@ abstract final class HrHiring {
     'in_progress' => const Msg('In progress', 'En cours'),
     'completed' => const Msg('Completed', 'Terminé'),
     'skipped' => const Msg('Skipped', 'Ignoré'),
-    'defend_work' => const Msg('Defend work sample', 'Défendre l’échantillon de travail'),
-    'technical_deep_dive' => const Msg('Technical deep-dive', 'Plongée technique approfondie'),
+    'defend_work' => const Msg('Work-sample walkthrough', 'Retour sur l’échantillon de travail'),
+    'technical_deep_dive' => const Msg('Technical interview', 'Entrevue technique'),
     'behavioral' => const Msg('Behavioral', 'Comportemental'),
     // [FR self-authored] from here.
     'scheduled' => const Msg('Scheduled', 'Planifié'),

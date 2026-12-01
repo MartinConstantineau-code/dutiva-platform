@@ -35,7 +35,7 @@ abstract final class CareersAgent {
   static const consentTitle = Msg(
     // [FR self-authored]
     'Let the agent apply in your name?',
-    'Laisser l’agent postuler en votre nom ?',
+    'Laisser l’agent postuler en votre nom?',
   );
   static const consentBody = Msg(
     // [FR self-authored]
@@ -114,12 +114,12 @@ abstract final class CareersAgent {
 
   /// A package's status in words.
   static Msg status(String code) => switch (code) {
-    'needs_review' => const Msg('Waiting for you', 'En attente de vous'), // [FR self-authored]
+    'needs_review' => const Msg('Waiting for you', 'Vous attend'), // [FR self-authored]
     'queued' => const Msg('Queued', 'En file'), // [FR self-authored]
     'submitted' => const Msg('Sent', 'Envoyée'), // [FR self-authored]
     'manual_required' => const Msg('Apply by hand', 'À envoyer vous-même'), // [FR self-authored]
     'skipped' => const Msg('Skipped', 'Passée'), // [FR self-authored]
-    'failed' => const Msg('Did not go', 'Non envoyée'), // [FR self-authored]
+    'failed' => const Msg('Not sent', 'Non envoyée'), // [FR self-authored]
     _ => Msg(code, code),
   };
 }

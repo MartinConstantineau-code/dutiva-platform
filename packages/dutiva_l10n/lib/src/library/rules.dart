@@ -10,8 +10,8 @@ abstract final class LibraryRules {
     ),
     'empty_file': Msg('This file is empty.', 'Ce fichier est vide.'), // [FR self-authored]
     'no_import': Msg(
-      'That file was no longer being added.',
-      'Ce fichier n’était plus en cours d’ajout.',
+      'Adding that file stopped. Add it again.',
+      'L’ajout de ce fichier s’est arrêté. Ajoutez-le de nouveau.',
     ), // [FR self-authored]
     'out_of_order': Msg(
       'That file was read out of order. Add it again.',
@@ -36,7 +36,7 @@ abstract final class LibraryRules {
       'La clé de cet appareil n’ouvre plus votre bibliothèque. Rien n’a été modifié.',
     ),
     'blank_title': Msg('Add a title.', 'Ajoutez un titre.'), // [FR self-authored]
-    'too_long': Msg('That is too long.', 'C’est trop long.'), // [FR self-authored]
+    'too_long': Msg('That’s too long.', 'C’est trop long.'), // [FR self-authored]
     'too_many_tags': Msg(
       'An item can have up to 20 tags.',
       'Un élément peut avoir jusqu’à 20 étiquettes.',
@@ -74,12 +74,12 @@ abstract final class LibraryRules {
       'Ce n’est pas un endroit où un élément peut être gardé.',
     ), // [FR self-authored]
     'not_own': Msg(
-      'That piece isn’t kept on your own server.',
-      'Ce morceau n’est pas gardé sur votre propre serveur.',
+      'That part of the file isn’t kept on your own server.',
+      'Cette partie du fichier n’est pas gardée sur votre propre serveur.',
     ), // [FR self-authored]
     'bad_name': Msg(
-      'That isn’t a name your server keeps.',
-      'Ce n’est pas un nom que votre serveur garde.',
+      'Your server doesn’t accept that name.',
+      'Votre serveur n’accepte pas ce nom.',
     ), // [FR self-authored]
     'not_library': Msg(
       'This isn’t a Dutiva library.',
@@ -103,8 +103,8 @@ abstract final class LibraryRules {
       'http:// n’atteint qu’un serveur de votre propre réseau. Ailleurs, utilisez https://.',
     ), // [FR self-authored]
     'empty_key': Msg(
-      'The key needs both its access name and its secret.',
-      'La clé exige son nom d’accès et son secret.',
+      'Enter both the access key and the secret key.',
+      'Entrez la clé d’accès et la clé secrète.',
     ), // [FR self-authored]
     'not_set': Msg(
       'Set up your own storage first.',
@@ -119,8 +119,8 @@ abstract final class LibraryRules {
       'Le serveur a refusé la clé — vérifiez la clé d’accès et son secret.',
     ), // [FR self-authored]
     'not_found': Msg(
-      'The server no longer has that piece.',
-      'Le serveur n’a plus ce morceau.',
+      'The server no longer has that part of the file.',
+      'Le serveur n’a plus cette partie du fichier.',
     ), // [FR self-authored]
     'rate_limited': Msg(
       'The server asked to slow down — try again in a moment.',

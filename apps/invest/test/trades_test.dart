@@ -113,7 +113,7 @@ void main() {
     await tap(tester, find.text(InvestTrades.execute.fr).last);
     expect(find.byKey(const ValueKey('trade-asked')), findsOneWidget);
     expect(find.text(InvestTrades.oopTitle.fr), findsOneWidget);
-    expect(find.text('XEQT.TO n\'a pas de bilan sur la bonne voie.'), findsOneWidget);
+    expect(find.text('XEQT.TO n’a pas de suivi en bonne voie.'), findsOneWidget);
     final send = find.byKey(const ValueKey('trade-reason-send'));
     await tester.enterText(find.byKey(const ValueKey('trade-reason')), 'trop court');
     await tester.pumpAndSettle();

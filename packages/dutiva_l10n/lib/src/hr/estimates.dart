@@ -9,7 +9,7 @@ abstract final class HrEstimates {
     'Estimation — vérifiez la législation en vigueur avant de vous y fier.',
   );
 
-  static const jurisdiction = Msg('Jurisdiction', 'Juridiction'); // ported (analytics.ts)
+  static const jurisdiction = Msg('Jurisdiction', 'Compétence'); // ported (analytics.ts)
   static const ontario = Msg('Ontario', 'Ontario');
   static const quebec = Msg('Québec', 'Québec');
   static const federal = Msg('Federal', 'Fédéral');
@@ -35,8 +35,8 @@ abstract final class HrEstimates {
   // The hedge where no figure is encoded [FR self-authored]: the same
   // strength in both languages.
   static const notEncoded = Msg(
-    'Dutiva does not state a figure for this jurisdiction yet. Read the statute, and confirm with qualified counsel.',
-    'Dutiva n’avance pas encore de chiffre pour cette juridiction. Consultez la loi et confirmez auprès d’un conseiller juridique qualifié.',
+    'Dutiva doesn’t state a figure for this jurisdiction yet. Read the statute, and confirm with qualified counsel.',
+    'Dutiva n’avance pas encore de chiffre pour cette compétence. Consultez la loi et confirmez auprès d’un conseiller juridique qualifié.',
   );
 
   // Termination pay [FR self-authored, except where noted].

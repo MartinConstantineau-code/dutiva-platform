@@ -23,7 +23,7 @@ abstract final class OpsHelm {
     'Nouvelle conversation',
   ); // [FR self-authored]
   static const noConversations = Msg(
-    'No conversation yet.',
+    'No conversations yet.',
     'Aucune conversation pour l’instant.',
   ); // [FR self-authored]
   static const defaultThread = Msg('Your conversation', 'Votre conversation'); // [FR self-authored]
@@ -49,7 +49,7 @@ abstract final class OpsHelm {
     'Supprimer cette conversation et ses messages?',
   ); // [FR self-authored]
   static const cannotUndo = Msg(
-    'This cannot be undone.',
+    'This can’t be undone.',
     'Cela ne peut pas être annulé.',
   ); // [FR self-authored]
   static const sources = Msg('From your records', 'Tiré de vos dossiers'); // [FR self-authored]
@@ -73,35 +73,35 @@ abstract final class OpsHelm {
   static const dismiss = Msg('Dismiss', 'Écarter'); // [FR self-authored]
   static const confirmAsk = Msg('Do this now?', 'Le faire maintenant?'); // [FR self-authored]
   static const confirmBody = Msg(
-    'It runs as you, within your role, and the trail records it.',
-    'Cela se fait en votre nom, selon votre rôle, et le registre le consigne.',
+    'It’s done in your name, within your role, and logged in the audit trail.',
+    'Cela se fait en votre nom, selon votre rôle, et c’est consigné dans le journal d’audit.',
   ); // [FR self-authored]
   static const executed = Msg('Done', 'Fait'); // [FR self-authored]
   static const dismissed = Msg('Dismissed', 'Écarté'); // [FR self-authored]
   static const failed = Msg(
-    'It did not go through: {why}',
+    'It didn’t go through: {why}',
     'Cela n’a pas abouti : {why}',
   ); // [FR self-authored]
   static const refused = Msg(
-    'Helm could not do this: {why}',
+    'Helm couldn’t do this: {why}',
     'Helm n’a pas pu le faire : {why}',
   ); // [FR self-authored]
   static const refusals = {
     'unknown_tool': Msg(
-      'it is not something Helm can do.',
+      'it isn’t something Helm can do.',
       'ce n’est pas une chose que Helm peut faire.',
     ), // [FR self-authored]
     'not_in_tier': Msg(
-      'your role does not allow it.',
+      'your role doesn’t allow it.',
       'votre rôle ne le permet pas.',
     ), // [FR self-authored]
     'bad_params': Msg(
-      'what he asked for was not complete.',
+      'what he asked for wasn’t complete.',
       'sa demande était incomplète.',
     ), // [FR self-authored]
     'not_an_action': Msg(
-      'it only reads; nothing to do.',
-      'cela ne fait que lire; rien à faire.',
+      'it only looks things up, so there’s nothing to do.',
+      'cela ne fait que consulter, il n’y a donc rien à faire.',
     ), // [FR self-authored]
   };
   static const otherReason = Msg(
@@ -115,8 +115,8 @@ abstract final class OpsHelm {
     'Que devrait retenir Helm?',
   ); // [FR self-authored]
   static const memoriesIntro = Msg(
-    'Helm proposes; a memory rides along only once you keep it.',
-    'Helm propose; un souvenir ne sert que lorsque vous le gardez.',
+    'Helm suggests; a memory is used only after you keep it.',
+    'Helm propose; un souvenir ne sert qu’une fois que vous le gardez.',
   ); // [FR self-authored]
   static const noMemories = Msg(
     'Nothing to remember from this conversation.',
@@ -126,22 +126,28 @@ abstract final class OpsHelm {
   static const forgetMemory = Msg('Forget', 'Oublier'); // [FR self-authored]
   static const memoryKept = Msg('Kept.', 'Gardé.'); // [FR self-authored]
 
-  static const crisisTitle = Msg('You are not alone', 'Vous n’êtes pas seul'); // [FR self-authored]
-  static const call988 = Msg('Call or text 988', 'Appeler ou texter le 988'); // [FR self-authored]
+  static const crisisTitle = Msg(
+    'You’re not alone',
+    'Quelqu’un peut vous aider',
+  ); // [FR self-authored]
+  static const call988 = Msg(
+    'Call or text 9‑8‑8',
+    'Appeler ou texter le 9‑8‑8',
+  ); // [FR self-authored]
   static const call911 = Msg('Call 911', 'Appeler le 911'); // [FR self-authored]
 
   // What goes wrong, in words.
   static const errGeneric = Msg(
-    'Helm could not answer. Try again in a moment.',
+    'Helm couldn’t answer. Try again in a moment.',
     'Helm n’a pas pu répondre. Réessayez dans un moment.',
   ); // [FR self-authored]
   static const errOffline = Msg(
-    'You are offline. Helm on Dutiva needs a connection; a model on this device does not.',
+    'You’re offline. Helm on Dutiva needs a connection; a model on this device doesn’t.',
     'Vous êtes hors ligne. Helm sur Dutiva exige une connexion; un modèle sur cet appareil, non.',
   ); // [FR self-authored]
   static const errLimit = Msg(
-    'You have reached today’s limit with Helm. It resets later.',
-    'Vous avez atteint la limite d’aujourd’hui avec Helm. Elle se réinitialise plus tard.',
+    'You’ve reached today’s limit with Helm. It resets tomorrow.',
+    'Vous avez atteint la limite d’aujourd’hui avec Helm. Elle se réinitialise demain.',
   ); // [FR self-authored]
   static const errTooLong = Msg(
     'That message is too long; keep it under 4,000 characters.',
@@ -152,19 +158,19 @@ abstract final class OpsHelm {
     'Cet appareil n’a aucun modèle prêt. Choisissez-en un sous Où Helm réfléchit.',
   ); // [FR self-authored]
   static const errOwn = Msg(
-    'Your own model did not answer. Check its address and key.',
+    'Your own model didn’t answer. Check its address and key.',
     'Votre propre modèle n’a pas répondu. Vérifiez son adresse et sa clé.',
   ); // [FR self-authored]
   static const errNotReady = Msg(
-    'Helm on Dutiva is not set up for this organization yet. A model on this device or your own still works.',
+    'Helm on Dutiva isn’t set up for this organization yet. A model on this device or your own still works.',
     'Helm sur Dutiva n’est pas encore configuré pour cette organisation. Un modèle sur cet appareil ou le vôtre fonctionne quand même.',
   ); // [FR self-authored]
   static const errUndo = Msg(
-    'That can no longer be undone: it changed since.',
+    'That can no longer be undone: it has changed since.',
     'Cela ne peut plus être annulé : cela a changé depuis.',
   ); // [FR self-authored]
   static const errNoImage = Msg(
-    'Helm on Dutiva cannot read images yet. Send the text instead.',
+    'Helm on Dutiva can’t read images yet. Send the text instead.',
     'Helm sur Dutiva ne peut pas encore lire les images. Envoyez plutôt le texte.',
   ); // [FR self-authored]
   static const errPending = Msg(
@@ -172,7 +178,7 @@ abstract final class OpsHelm {
     'C’était déjà réglé.',
   ); // [FR self-authored]
   static const errTier = Msg(
-    'Your role does not allow that.',
+    'Your role doesn’t allow that.',
     'Votre rôle ne le permet pas.',
   ); // [FR self-authored]
 
@@ -184,8 +190,8 @@ abstract final class OpsHelm {
   ); // [FR self-authored]
   static const brainDutiva = Msg('Dutiva', 'Dutiva');
   static const brainDutivaNote = Msg(
-    'Dutiva’s server answers, grounded on the records your role reaches. His drafts wait for you, with an undo; what changes a record waits for your confirm.',
-    'Le serveur de Dutiva répond, en s’appuyant sur les dossiers que votre rôle atteint. Ses ébauches vous attendent, avec une annulation possible; ce qui modifie un dossier attend votre confirmation.',
+    'Dutiva’s server answers, grounded in the records your role can see. His drafts wait for you, with an undo; anything that changes a record waits for your confirmation.',
+    'Le serveur de Dutiva répond, en s’appuyant sur les dossiers que votre rôle peut voir. Ses ébauches vous attendent, avec une annulation possible; ce qui modifie un dossier attend votre confirmation.',
   ); // [FR self-authored]
   static const brainDevice = Msg('This device', 'Cet appareil'); // [FR self-authored]
   static const brainDeviceNote = Msg(
@@ -194,7 +200,7 @@ abstract final class OpsHelm {
   ); // [FR self-authored]
   static const brainOwn = Msg('Your own model', 'Votre propre modèle'); // [FR self-authored]
   static const brainOwnNote = Msg(
-    'A model you run or choose answers, with your own key if it needs one. Dutiva does not check it. It sees only the conversation; the conversation stays on this device.',
+    'A model you run or choose answers, with your own key if it needs one. Dutiva doesn’t check it. It sees only the conversation; the conversation stays on this device.',
     'Un modèle que vous exploitez ou choisissez répond, avec votre propre clé au besoin. Dutiva ne le vérifie pas. Il ne voit que la conversation; celle-ci reste sur cet appareil.',
   ); // [FR self-authored]
   static const cloudNote = Msg(
@@ -202,8 +208,8 @@ abstract final class OpsHelm {
     'Il s’agit d’un fournisseur infonuagique : ce que vous tapez lui est transmis, selon ses conditions.',
   ); // [FR self-authored]
   static const safetyNote = Msg(
-    'On every choice, a message about a crisis goes to no model: it gets a fixed reply, 988, and 911 when someone else is in danger.',
-    'Quel que soit le choix, un message de crise ne va à aucun modèle : il reçoit une réponse fixe, le 988, et le 911 si quelqu’un d’autre est en danger.',
+    'Whatever you choose, a crisis message never goes to a model. It gets a set reply with 9‑8‑8, and 911 when someone else is in danger.',
+    'Quel que soit votre choix, un message de crise ne va jamais à un modèle. Il reçoit une réponse fixe avec le 9‑8‑8, et le 911 si quelqu’un d’autre est en danger.',
   ); // [FR self-authored]
   static const deviceReady = Msg(
     'Ready on this device: {name}',
@@ -245,18 +251,18 @@ abstract final class OpsHelm {
     'Ce que Helm peut faire pour vous',
   ); // [FR self-authored]
   static const toolsIntro = Msg(
-    'Your role decides which tools Helm is even told of.',
-    'Votre rôle décide des outils dont Helm est informé.',
+    'Your role decides which tools Helm can use.',
+    'Votre rôle décide des outils que Helm peut utiliser.',
   ); // [FR self-authored]
   static const toolsOffline = Msg(
-    'Shown when you are online.',
+    'Shown when you’re online.',
     'Affiché lorsque vous êtes en ligne.',
   ); // [FR self-authored]
   static const tiers = {
     'viewer': Msg('As a viewer: he reads.', 'En tant que lecteur : il lit.'), // [FR self-authored]
     'member': Msg(
-      'As a member of the team: he reads, drafts and proposes in what your role writes.',
-      'En tant que membre de l’équipe : il lit, rédige et propose dans ce que votre rôle modifie.',
+      'As a member of the team: he reads, drafts and proposes in the areas your role can edit.',
+      'En tant que membre de l’équipe : il lit, rédige et propose dans les sections que votre rôle peut modifier.',
     ), // [FR self-authored]
     'governing': Msg(
       'As an owner or administrator: he reads, drafts and proposes everywhere.',
@@ -270,14 +276,17 @@ abstract final class OpsHelm {
   static const risks = {
     'read': Msg('Reads', 'Lecture'), // [FR self-authored]
     'draft': Msg('Drafts', 'Ébauches'), // [FR self-authored]
-    'commit': Msg('Proposes, for your confirm', 'Propositions, à confirmer'), // [FR self-authored]
+    'commit': Msg(
+      'Proposes, for you to confirm',
+      'Propositions, à confirmer',
+    ), // [FR self-authored]
   };
 }
 
 /// Helm's proposals waiting on Home, and his help in the forms.
 abstract final class OpsHelmHelp {
   static const inboxTitle = Msg(
-    'Waiting for your confirm',
+    'Waiting for your confirmation',
     'En attente de votre confirmation',
   ); // [FR self-authored]
   static const inboxIntro = Msg(
@@ -294,7 +303,7 @@ abstract final class OpsHelmHelp {
   ); // [FR self-authored]
 
   static const draftComms = Msg('Draft with Helm', 'Rédiger avec Helm'); // [FR self-authored]
-  static const purpose = Msg('What is it for?', 'À quoi sert-il?'); // [FR self-authored]
+  static const purpose = Msg('What’s it for?', 'À quoi sert-il?'); // [FR self-authored]
   static const draftDocument = Msg(
     'Draft a document with Helm',
     'Rédiger un document avec Helm',
@@ -310,17 +319,17 @@ abstract final class OpsHelmHelp {
     'Helm l’a rédigé. Relisez-le et modifiez ce que vous voulez; cela vous attend.',
   ); // [FR self-authored]
   static const failed = Msg(
-    'Helm could not help with that just now. Try again in a moment.',
+    'Helm couldn’t help with that just now. Try again in a moment.',
     'Helm n’a pas pu aider pour l’instant. Réessayez dans un moment.',
   ); // [FR self-authored]
   static const summarize = Msg('Summarize with Helm', 'Résumer avec Helm'); // [FR self-authored]
   static const summaryNote = Msg(
-    'The counts are the server’s, within your reach; Helm only words them.',
-    'Les chiffres sont ceux du serveur, selon votre accès; Helm ne fait que les formuler.',
+    'The numbers come from your records (what your role can see); Helm only writes the sentences.',
+    'Les chiffres viennent de vos dossiers (ce que votre rôle peut voir); Helm ne fait qu’écrire les phrases.',
   ); // [FR self-authored]
   static const summaryLines = Msg(
-    'No model worded this; it is the fixed line over the counts.',
-    'Aucun modèle n’a formulé ceci; c’est la phrase fixe sur les chiffres.',
+    'Written from the numbers, without a model.',
+    'Rédigé à partir des chiffres, sans modèle.',
   ); // [FR self-authored]
 
   static const attach = Msg('Attach a file', 'Joindre un fichier'); // [FR self-authored]
@@ -355,8 +364,8 @@ abstract final class OpsLeaving {
   ); // [FR self-authored]
   static const closeBody = Msg(
     // [FR self-authored]
-    'It closes to every member at once, and 30 days later its records and files are deleted for good. Until then an owner can keep it. Export what you need first.',
-    'Elle se ferme à tous les membres dès maintenant, et 30 jours plus tard ses dossiers et ses fichiers sont supprimés définitivement. D’ici là, un propriétaire peut la garder. Exportez d’abord ce dont vous avez besoin.',
+    'It closes to every member at once, and 30 days later its records and files are deleted for good. Until then, an owner can cancel the closing. Export what you need first.',
+    'Elle se ferme à tous les membres dès maintenant, et 30 jours plus tard ses dossiers et ses fichiers sont supprimés définitivement. D’ici là, une personne propriétaire peut annuler la fermeture. Exportez d’abord ce dont vous avez besoin.',
   );
   static const typeName = Msg(
     'Type {name} to confirm',
@@ -372,24 +381,24 @@ abstract final class OpsLeaving {
     '{name} est en cours de fermeture',
   ); // [FR self-authored]
   static const closingBody = Msg(
-    'It is closed to every member. Its records and files are deleted for good on {day}.',
+    'It’s closed to every member. Its records and files are deleted for good on {day}.',
     'Elle est fermée à tous les membres. Ses dossiers et ses fichiers seront supprimés définitivement le {day}.',
   ); // [FR self-authored]
   static const closingOwner = Msg(
-    'As an owner, you can keep it until then.',
-    'En tant que propriétaire, vous pouvez la garder d’ici là.',
+    'As an owner, you can cancel the closing until then.',
+    'En tant que propriétaire, vous pouvez annuler la fermeture d’ici là.',
   ); // [FR self-authored]
   static const closingOther = Msg(
-    'An owner can still keep it until then.',
-    'Un propriétaire peut encore la garder d’ici là.',
+    'An owner can still cancel the closing until then.',
+    'Une personne propriétaire peut encore annuler la fermeture d’ici là.',
   ); // [FR self-authored]
-  static const keepIt = Msg('Keep the organization', 'Garder l’organisation'); // [FR self-authored]
+  static const keepIt = Msg('Cancel the closing', 'Annuler la fermeture'); // [FR self-authored]
   static const closingOrg = Msg('Closing', 'En fermeture'); // [FR self-authored]
 
   static const deleteTitle = Msg('Delete my account', 'Supprimer mon compte'); // [FR self-authored]
   static const deleteBody = Msg(
     // [FR self-authored]
-    'Your Helm conversations and memories, your place in each organization and your account go, and this device forgets everything. The organizations keep their records. An organization left with no one closes. This cannot be undone.',
+    'Your Helm conversations and memories, your place in each organization and your account are deleted, and this device forgets everything. The organizations keep their records. An organization left with no one closes. This can’t be undone.',
     'Vos conversations et souvenirs avec Helm, votre place dans chaque organisation et votre compte disparaissent, et cet appareil oublie tout. Les organisations gardent leurs dossiers. Une organisation qui reste sans personne se ferme. Cela ne peut pas être annulé.',
   );
   static const deleteAsk = Msg(
@@ -399,8 +408,8 @@ abstract final class OpsLeaving {
   static const deleteAction = Msg('Delete it', 'Le supprimer'); // [FR self-authored]
   static const lastOwner = Msg(
     // [FR self-authored]
-    'You are the only owner of an organization that has other members. Make one of them an owner, or close the organization, first.',
-    'Vous êtes le seul propriétaire d’une organisation qui a d’autres membres. Nommez d’abord l’un d’eux propriétaire, ou fermez l’organisation.',
+    'You’re the only owner of an organization that has other members. Make one of them an owner, or close the organization, first.',
+    'Vous êtes la seule personne propriétaire d’une organisation qui a d’autres membres. Nommez d’abord un autre membre propriétaire, ou fermez l’organisation.',
   );
   static const lastOwnerOf = Msg(
     'Organizations to hand on first: {names}',

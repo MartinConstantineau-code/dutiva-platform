@@ -72,6 +72,7 @@ fi
 if $dart; then
   run dart run tool/check_docs.dart
   run dart run tool/check_assistant.dart
+  run dart run tool/check_wording.dart
   run dart run tool/gen_tokens.dart --check
   run dart run tool/gen_mira.dart --check
   run dart run tool/gen_strings.dart --check

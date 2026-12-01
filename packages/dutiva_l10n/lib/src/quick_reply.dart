@@ -14,10 +14,16 @@ abstract final class QuickReplyText {
   ];
   static const thanks = [
     Msg('You’re welcome!', 'De rien!'),
-    Msg('Anytime. I’m here if you need anything else.', 'Avec plaisir. Je suis là si vous avez besoin d’autre chose.'),
+    Msg(
+      'Anytime. I’m here if you need anything else.',
+      'Avec plaisir. Je suis là si vous avez besoin d’autre chose.',
+    ),
   ];
   static const bye = [
-    Msg('Take care! I’m here whenever you need me.', 'Prenez soin de vous! Je suis là quand vous en aurez besoin.'),
+    Msg(
+      'Take care! I’m here whenever you need me.',
+      'Prenez soin de vous! Je suis là quand vous en aurez besoin.',
+    ),
     Msg('Bye for now. Come back anytime.', 'À bientôt. Revenez quand vous voulez.'),
   ];
 }

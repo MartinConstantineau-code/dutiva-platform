@@ -15,7 +15,7 @@ abstract final class HrStats {
   );
   static const notAllowed = Msg(
     // [FR self-authored]
-    'Analytics is not one of the areas your role opens.',
+    'Analytics isn’t one of the areas your role opens.',
     'L’analytique ne fait pas partie des sections que votre rôle ouvre.',
   );
 
@@ -28,8 +28,8 @@ abstract final class HrStats {
     'L’historique du score commence ici — ce mois-ci est votre premier point de données.',
   );
   static const scoreCapped = Msg(
-    'Capped at {ceiling} while a critical finding is open — resolve or dismiss it to lift the ceiling.',
-    'Plafonné à {ceiling} tant qu’un constat critique est ouvert — résolvez-le ou rejetez-le pour lever le plafond.',
+    'Held at {ceiling} while a critical finding is open. Resolve or dismiss it to lift the limit.',
+    'Maintenu à {ceiling} tant qu’un constat critique est ouvert. Réglez-le ou rejetez-le pour lever la limite.',
   );
   static const month = Msg('Month', 'Mois');
 
@@ -54,7 +54,7 @@ abstract final class HrStats {
     'Rien ne requiert votre attention pour le moment.',
   );
 
-  static const headcountTitle = Msg('Headcount by jurisdiction', 'Effectif par juridiction');
+  static const headcountTitle = Msg('Headcount by jurisdiction', 'Effectif par compétence');
   static const headcountOne = Msg('1 employee total', '1 employé au total');
   static const headcountMany = Msg('{n} employees total', '{n} employés au total');
   static const headcountFootnote = Msg(
@@ -71,7 +71,7 @@ abstract final class HrStats {
   static const days = Msg('{n} days', '{n} jours');
   static const casesEmpty = Msg('No open cases.', 'Aucun dossier ouvert.');
 
-  static const certsTitle = Msg('Certifications & training', 'Attestations et formations');
+  static const certsTitle = Msg('Certifications and expiries', 'Certifications et échéances');
   static const certsSub = Msg('Expiring within 90 days', 'Expirant d’ici 90 jours');
   static const certsEmpty = Msg(
     'Nothing expires within 90 days.',
@@ -101,7 +101,7 @@ abstract final class HrStats {
   static const endsToday = Msg('Ends today', 'Se termine aujourd’hui');
   static const dayLeft = Msg('1 day left', '1 jour restant');
   static const daysLeft = Msg('{n} days left', '{n} jours restants');
-  static const noReviewTask = Msg('No review task yet', 'Aucune tâche d’évaluation créée');
+  static const noReviewTask = Msg('No review tasks yet', 'Aucune tâche d’évaluation créée');
   static const milestonesEmpty = Msg(
     'No service milestones fall in the next 30 days.',
     'Aucun jalon de service n’arrive d’ici 30 jours.',
@@ -114,8 +114,8 @@ abstract final class HrStats {
 
   static const leaveTitle = Msg('Leave overview', 'Aperçu des congés');
   static const leaveSub = Msg(
-    'On leave now and returning within 14 days — status only',
-    'En congé actuellement et de retour d’ici 14 jours — statut seulement',
+    'On leave now and returning within 14 days (status only, never the reason)',
+    'En congé actuellement et de retour d’ici 14 jours (statut seulement, jamais le motif)',
   );
   static const returning = Msg('Returning within 14 days', 'De retour d’ici 14 jours');
   static const onLeaveNow = Msg('On leave now', 'En congé actuellement');
@@ -141,6 +141,6 @@ abstract final class HrStats {
   static const noTurnover = Msg(
     // [FR self-authored]
     'Turnover needs a termination date on someone who left.',
-    'Le roulement demande une date de départ pour une personne qui a quitté.',
+    'Le roulement demande une date de départ pour une personne qui est partie.',
   );
 }

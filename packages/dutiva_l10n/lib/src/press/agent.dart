@@ -10,38 +10,38 @@ abstract final class PressAgent {
   // `press.follow_up`: the pitch {subject}, its follow-up due {date}.
   static const followUp = Msg(
     'Follow up on “{subject}”? You planned it for {date}.',
-    'Faire le suivi de « {subject} » ? Vous l’aviez prévu pour le {date}.',
+    'Relancer « {subject} »? Vous l’aviez prévu pour le {date}.',
   );
   static const followUpDone = Msg(
     'Opened “{subject}” to follow up',
-    'A ouvert « {subject} » pour le suivi',
+    '« {subject} » ouvert pour la relance',
   );
 
   // `press.follow_ups`: {n} of one campaign's follow-ups due, together.
   static const followUps = Msg(
     'Follow up on {n} pitches for “{campaign}”? Their days have come:',
-    'Faire le suivi de {n} propositions pour « {campaign} » ? Le moment prévu est arrivé :',
+    'Relancer {n} propositions pour « {campaign} »? Le moment prévu est arrivé :',
   );
   static const followUpsDone = Msg(
     'Opened the follow-ups for “{campaign}”',
-    'A ouvert les suivis de « {campaign} »',
+    'Relances de « {campaign} » ouvertes',
   );
 
   /// What the switch to run without asking covers: the review queue's
   /// memories, kept on the server and undoable while they are there.
   static const actWhat = Msg(
-    'Keeps what the review queue offers Paige to remember.',
-    'Garde ce que la file de révision propose à Paige de retenir.',
+    'Saves to Paige’s memory what you approve in the review queue.',
+    'Garde dans la mémoire de Paige ce que vous approuvez dans la file de révision.',
   );
 
   // `press.close_campaign`: {name} ended {date} and is still open.
   static const closeCampaign = Msg(
     'Mark “{name}” as done? It ended {date}.',
-    'Marquer « {name} » comme terminée ? Elle a pris fin le {date}.',
+    'Marquer « {name} » comme terminée? Elle a pris fin le {date}.',
   );
   static const closeCampaignDone = Msg(
     'Marked “{name}” as done',
-    'A marqué « {name} » comme terminée',
+    '« {name} » marquée comme terminée',
   );
 
   // `press.server_suggestion`: the review queue's {title}.

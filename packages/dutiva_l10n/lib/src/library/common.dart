@@ -37,8 +37,8 @@ abstract final class LibraryCommon {
   );
   static const openElsewhere = Msg(
     // [FR self-authored]
-    'Your library is open in another window. Close it there, or use it here.',
-    'Votre bibliothèque est ouverte dans une autre fenêtre. Fermez-la là-bas ou utilisez-la ici.',
+    'Your library is open in another window or tab. Close it there and it opens here.',
+    'Votre bibliothèque est ouverte dans une autre fenêtre ou un autre onglet. Fermez-la là-bas et elle s’ouvrira ici.',
   );
   static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
 
@@ -72,30 +72,27 @@ abstract final class LibraryCommon {
 
   // Settings.
   static const appearance = Msg('Appearance', 'Apparence'); // [FR self-authored]
-  static const themeSystem = Msg('Match this device', 'Comme cet appareil'); // [FR self-authored]
+  static const themeSystem = Msg('Device', 'Appareil'); // [FR self-authored]
   static const themeLight = Msg('Light', 'Clair'); // [FR self-authored]
   static const themeDark = Msg('Dark', 'Sombre'); // [FR self-authored]
   static const language = Msg('Language', 'Langue'); // [FR self-authored]
-  static const languageSystem = Msg(
-    'Match this device',
-    'Comme cet appareil',
-  ); // [FR self-authored]
+  static const languageSystem = Msg('Device', 'Appareil'); // [FR self-authored]
   static const storage = Msg('On this device', 'Sur cet appareil'); // [FR self-authored]
   static const storageLine = Msg('{items} · {size}', '{items} · {size}'); // [FR self-authored]
   // What shelf@2 stores for the library, as the core counts it.
   static const storedLine = Msg(
-    'Using {stored} here after compression and duplicates kept once',
-    'Occupe {stored} ici après compression et doublons gardés une seule fois',
+    'Takes {stored} here (compressed; duplicates stored once)',
+    'Occupe {stored} ici (compressé; doublons gardés une seule fois)',
   ); // [FR self-authored]
   // The person's agreement, once, to keep a PNG as its pixels (ADR-0029,
   // decision 4): shown only where the device repacks images.
   static const pngPixels = Msg(
-    'Keep PNG images as their pixels',
-    'Garder les images PNG sous forme de pixels',
+    'Store PNG images in less space',
+    'Garder les images PNG dans moins d’espace',
   ); // [FR self-authored]
   static const pngPixelsBody = Msg(
     'Takes less space. A copy you save shows the same image, but may not be the same file byte for byte.',
-    "Prend moins de place. Une copie enregistrée montre la même image, mais n'est peut-être pas le même fichier octet pour octet.",
+    'Prend moins de place. Une copie enregistrée montre la même image, mais n’est peut-être pas le même fichier octet pour octet.',
   ); // [FR self-authored]
   static const itemOne = Msg('{n} item', '{n} élément'); // [FR self-authored]
   static const itemMany = Msg('{n} items', '{n} éléments'); // [FR self-authored]
@@ -155,8 +152,8 @@ abstract final class LibraryCommon {
   ); // [FR self-authored]
   static const ownSync = Msg('Sync', 'Synchronisation'); // [FR self-authored]
   static const ownSyncBody = Msg(
-    'Changes move when the app opens and after each change, on their own.',
-    'Les changements se déplacent à l’ouverture de l’app et après chaque changement, d’eux-mêmes.',
+    'Changes sync on their own when the app opens and after each change.',
+    'La synchronisation se fait d’elle-même à l’ouverture de l’application et après chaque changement.',
   ); // [FR self-authored]
   static const ownSyncNow = Msg('Sync now', 'Synchroniser maintenant'); // [FR self-authored]
   static const ownSyncDone = Msg(
@@ -166,12 +163,12 @@ abstract final class LibraryCommon {
   static const ownForget = Msg('Forget this server', 'Oublier ce serveur'); // [FR self-authored]
   static const ownForgetBody = Msg(
     'The app forgets the address and the key. Sealed copies on the server stay; nothing new is sent. Items already here stay.',
-    'L’app oublie l’adresse et la clé. Les copies scellées sur le serveur restent; rien de nouveau n’est envoyé. Les éléments déjà ici restent.',
+    'L’application oublie l’adresse et la clé. Les copies scellées sur le serveur restent; rien de nouveau n’est envoyé. Les éléments déjà ici restent.',
   ); // [FR self-authored]
   static const lowStimulationHint = Msg(
     // [FR self-authored]
-    'Fewer colours and no motion or splashes.',
-    'Moins de couleurs, sans mouvement ni éclaboussure.',
+    'Fewer colours, no motion and no ripples.',
+    'Moins de couleurs, sans mouvement ni ondulation.',
   );
   static const reduceMotionHint = Msg(
     // [FR self-authored]

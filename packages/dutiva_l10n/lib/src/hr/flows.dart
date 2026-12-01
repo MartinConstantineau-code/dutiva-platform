@@ -6,19 +6,19 @@ part of '../../hr.dart';
 abstract final class HrFlows {
   static const title = Msg('Decide it step by step', 'Décider, étape par étape');
   static const intro = Msg(
-    'Each workflow asks one thing at a time, shows what to watch, and ends with what to do and which document makes it official. Runs stay on this device.',
-    'Chaque processus pose une question à la fois, signale ce qui demande de l’attention, puis indique quoi faire et quel document l’officialise. Les parcours restent sur cet appareil.',
+    'Each workflow asks one thing at a time, shows what to watch, and ends with what to do and which document makes it official. Your progress stays on this device.',
+    'Chaque processus pose une question à la fois, signale ce qui demande de l’attention, puis indique quoi faire et quel document l’officialise. Votre progression reste sur cet appareil.',
   );
   static const calculators = Msg('Calculators', 'Calculateurs');
   static const guided = Msg('Guided decisions', 'Décisions guidées');
-  static const inProgress = Msg('Your runs', 'Vos parcours');
+  static const inProgress = Msg('In progress', 'En cours');
   static const minutes = Msg('About {n} min', 'Environ {n} min');
   static const continueStep = Msg('Continue', 'Continuer');
   static const back = Msg('Back', 'Retour');
   static const enter = Msg('Enter', 'Entrer');
   static const badNumber = Msg(
-    'Enter a number of zero or more (whole, unless it is an amount).',
-    'Entrez un nombre de zéro ou plus (entier, sauf pour un montant).',
+    'Enter 0 or more. Whole numbers, except for dollar amounts.',
+    'Entrez 0 ou plus. Nombres entiers, sauf pour les montants en dollars.',
   );
   static const watch = Msg('Watch for', 'Attention');
   static const done = Msg('Where this leads', 'Où cela mène');
@@ -26,7 +26,7 @@ abstract final class HrFlows {
   static const score = Msg('Score: {n} / 100', 'Résultat : {n} / 100');
   static const yourPath = Msg('Your path', 'Votre parcours');
   static const restart = Msg('Start again', 'Recommencer');
-  static const forget = Msg('Forget this run', 'Oublier ce parcours');
+  static const forget = Msg('Clear this one', 'Effacer celui-ci');
   static const complete = Msg('Finished', 'Terminé');
 
   static const knowledgeTitle = Msg('Know where you stand', 'Savoir où vous en êtes');
@@ -45,6 +45,6 @@ abstract final class HrFlows {
   static const readingMinutes = Msg('{n} min read', '{n} min de lecture');
   static const instead = Msg('Instead', 'Plutôt');
   static const notThis = Msg('Not this', 'Pas ceci');
-  static const notes = Msg('By jurisdiction', 'Selon la juridiction');
+  static const notes = Msg('By jurisdiction', 'Selon la compétence');
   static const related = Msg('Use with', 'À utiliser avec');
 }

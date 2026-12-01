@@ -7,7 +7,7 @@
     "display": "standalone",
     "background_color": "#FDF8EC",
     "theme_color": "#FDF8EC",
-    "description": "Dutiva Sentinel",
+    "description": "Keep a register of what your organization owns, have it checked on a schedule, and read what the checks find.",
     "lang": "en-CA",
     "prefer_related_applications": false,
     "icons": [

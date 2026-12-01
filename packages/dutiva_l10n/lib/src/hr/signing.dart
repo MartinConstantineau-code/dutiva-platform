@@ -24,12 +24,12 @@ abstract final class HrSigning {
     'Signez ici avec le doigt, un stylet ou la souris.',
   );
   static const consent = Msg(
-    'I agree to sign this document electronically using Dutiva Signature and understand this creates a signing record tied to my account.',
-    'J’accepte de signer ce document électroniquement au moyen de la Signature Dutiva et je comprends qu’un registre de signature sera associé à mon compte.',
+    'I agree to sign this document electronically using Dutiva Signature and understand this creates a signing record tied to my name and email address.',
+    'J’accepte de signer ce document électroniquement au moyen de la Signature Dutiva et je comprends qu’un registre de signature sera associé à mon nom et à mon adresse courriel.',
   );
   static const legalNotice = Msg(
-    'Dutiva provides workflow support for electronic signatures. Whether an electronic signature is appropriate for your document, jurisdiction, and purpose is your responsibility to confirm.',
-    'Dutiva offre un soutien de flux pour les signatures électroniques. Il vous appartient de confirmer si une signature électronique convient à votre document, juridiction et objectif.',
+    'Dutiva makes electronic signing easier. Whether an electronic signature is right for your document, jurisdiction and purpose is yours to confirm.',
+    'Dutiva facilite la signature électronique. Il vous appartient de confirmer si une signature électronique convient à votre document, à votre compétence et à votre objectif.',
   );
   static const decline = Msg('Decline to sign', 'Refuser de signer');
   static const declined = Msg('Signature declined', 'Signature refusée');
@@ -55,11 +55,11 @@ abstract final class HrSigning {
     'Votre signature est enregistrée',
   );
   static const signedPartialBody = Msg(
-    'Thank you — your part is complete. Other signers still need to sign before the document is fully executed. You may close this page.',
-    'Merci — votre partie est complète. D’autres signataires doivent encore signer avant que le document soit entièrement exécuté. Vous pouvez fermer cette page.',
+    'Thank you — your part is done. Other signers still need to sign before the document is fully signed. You can close this page.',
+    'Merci — votre partie est faite. D’autres signataires doivent encore signer avant que le document soit entièrement signé. Vous pouvez fermer cette page.',
   );
   static const failed = Msg(
-    'Could not record your signature. Check your connection and try again.',
+    'Couldn’t record your signature. Check your connection and try again.',
     'Impossible d’enregistrer votre signature. Vérifiez votre connexion et réessayez.',
   );
   static const limit = Msg(

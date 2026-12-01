@@ -15,7 +15,7 @@ abstract final class InvestNews {
   static const noneTitle = Msg('No news yet', 'Pas encore de nouvelles');
   static const noneBody = Msg(
     'News comes in with the daily check. It covers what you own, your watchlist and the market.',
-    'Les nouvelles arrivent avec la vérification quotidienne. Elles couvrent vos placements, votre liste de suivi et le marché.',
+    'Les nouvelles arrivent avec la vérification quotidienne. Elles couvrent vos placements, votre liste de surveillance et le marché.',
   );
   static const noneHoldingTitle = Msg('No headlines yet', 'Pas encore de manchettes');
   static const noneHoldingBody = Msg(
@@ -31,7 +31,7 @@ abstract final class InvestNews {
   static const addMute = Msg('Mute a source', 'Masquer une source');
   static const muteInput = Msg('Source to mute', 'Source à masquer');
   static const muteRemoved = Msg('Showing again: {name}', 'Affichée de nouveau : {name}');
-  static const agoNow = Msg('just now', 'à l\'instant');
+  static const agoNow = Msg('just now', 'à l’instant');
   static const agoMinutes = Msg('{n}m ago', 'il y a {n} min');
   static const agoHours = Msg('{n}h ago', 'il y a {n} h');
   static const agoDays = Msg('{n}d ago', 'il y a {n} j');

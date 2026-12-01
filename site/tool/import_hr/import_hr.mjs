@@ -1036,6 +1036,8 @@ function hart(v) {
       .replace(/(?<![A-Za-z_])Advisor(?![A-Za-z_])/g, 'Hart')
       .replace(/(?<![A-Za-zÀ-ÿ_])Conseiller(?![A-Za-zÀ-ÿ_])(?! juridique)/g, 'Hart')
       .split('dont Hart est conçu et encadré').join('dont Hart est conçue et encadrée')
+      .replace(/juridiction/g, 'compétence')
+      .replace(/Juridiction/g, 'Compétence')
   }
   if (Array.isArray(v)) return v.map(hart)
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, hart(x)]))

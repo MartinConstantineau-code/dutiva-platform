@@ -5,7 +5,7 @@ abstract final class SentinelRules {
   static const codes = {
     'bad_kind': Msg('Pick a kind.', 'Choisissez un type.'), // [FR self-authored]
     'bad_identifier': Msg(
-      'That is not an address Sentinel can keep. Check the example under the field.',
+      'That isn’t an address Sentinel can keep. Check the example under the field.',
       'Ce n’est pas une adresse que Sentinel peut garder. Voyez l’exemple sous le champ.',
     ), // [FR self-authored]
     'identifier_fixed': Msg(
@@ -17,7 +17,7 @@ abstract final class SentinelRules {
       'Une vérification garde son type. Ajoutez-en plutôt une nouvelle.',
     ), // [FR self-authored]
     'duplicate': Msg(
-      'That is already in the list.',
+      'That’s already in the list.',
       'C’est déjà dans la liste.',
     ), // [FR self-authored]
     'bad_criticality': Msg(
@@ -29,7 +29,7 @@ abstract final class SentinelRules {
       'Chaque ligne exige un écosystème et un nom, comme npm next 15.0.0.',
     ), // [FR self-authored]
     'bad_policy': Msg(
-      'That probe policy is not allowed. An internal asset is never probed.',
+      'That probe policy isn’t allowed. An internal asset is never probed.',
       'Cette politique de sondage n’est pas permise. Un actif interne n’est jamais sondé.',
     ), // [FR self-authored]
     'bad_port': Msg(
@@ -52,38 +52,38 @@ abstract final class SentinelRules {
       'Vérifiez les réglages de ce type de vérification.',
     ), // [FR self-authored]
     'blank_title': Msg('A name is needed.', 'Un nom est requis.'), // [FR self-authored]
-    'blank_value': Msg('Say what to watch.', 'Dites quoi surveiller.'), // [FR self-authored]
+    'blank_value': Msg('Say what to watch.', 'Indiquez quoi surveiller.'), // [FR self-authored]
     'blank_reason': Msg('A reason is needed.', 'Une raison est requise.'), // [FR self-authored]
     'blank_name': Msg('A name is needed.', 'Un nom est requis.'), // [FR self-authored]
-    'too_long': Msg('That is too long.', 'C’est trop long.'), // [FR self-authored]
+    'too_long': Msg('That’s too long.', 'C’est trop long.'), // [FR self-authored]
     'bad_status': Msg(
-      'That move is not allowed from where it is.',
+      'That move isn’t allowed from where it is.',
       'Ce changement n’est pas permis à cette étape.',
     ), // [FR self-authored]
     'resolved': Msg(
-      'A resolved finding is its check’s. If it comes back, it reopens.',
-      'Un constat résolu appartient à sa vérification. S’il revient, il se rouvre.',
+      'Only its check can reopen a resolved finding, if the problem comes back.',
+      'Seule sa vérification peut rouvrir un constat résolu, si le problème revient.',
     ), // [FR self-authored]
     'revoked': Msg('Already revoked.', 'Déjà révoquée.'), // [FR self-authored]
     'bad_expiry': Msg(
       'Pick a date within the allowed window.',
       'Choisissez une date dans la période permise.',
     ), // [FR self-authored]
-    'bad_claim': Msg('Pick what holds.', 'Choisissez ce qui est vrai.'), // [FR self-authored]
-    'no_subject': Msg('Say what it is about.', 'Dites de quoi il s’agit.'), // [FR self-authored]
+    'bad_claim': Msg('Pick what’s true.', 'Choisissez ce qui est vrai.'), // [FR self-authored]
+    'no_subject': Msg('Say what it’s about.', 'Indiquez de quoi il s’agit.'), // [FR self-authored]
     'bad_framework': Msg('Pick a framework.', 'Choisissez un référentiel.'), // [FR self-authored]
     'bad_method': Msg(
-      'That way of proving does not fit this kind of asset.',
+      'That way of proving doesn’t fit this kind of asset.',
       'Cette façon de prouver ne convient pas à ce type d’actif.',
     ), // [FR self-authored]
-    'verified': Msg('Already proven.', 'Déjà prouvé.'), // [FR self-authored]
+    'verified': Msg('Already verified.', 'Déjà vérifié.'), // [FR self-authored]
     'archived': Msg(
       'Bring it back from the archive first.',
       'Rétablissez-le d’abord de l’archive.',
     ), // [FR self-authored]
     'no_challenge': Msg(
-      'Start a proof first.',
-      'Commencez d’abord une preuve.',
+      'Start a verification first.',
+      'Commencez d’abord une vérification.',
     ), // [FR self-authored]
     'empty_file': Msg('The file is empty.', 'Le fichier est vide.'), // [FR self-authored]
     'file_too_large': Msg(
@@ -91,11 +91,11 @@ abstract final class SentinelRules {
       'Le fichier dépasse 5 Mo.',
     ), // [FR self-authored]
     'bad_format': Msg(
-      'That is not an nmap XML report.',
+      'That isn’t an nmap XML report.',
       'Ce n’est pas un rapport nmap XML.',
     ), // [FR self-authored]
     'unreadable_file': Msg(
-      'The file could not be read.',
+      'The file couldn’t be read.',
       'Le fichier n’a pas pu être lu.',
     ), // [FR self-authored]
     'bad_email': Msg('Enter a valid email.', 'Entrez un courriel valide.'), // [FR self-authored]
@@ -109,7 +109,7 @@ abstract final class SentinelRules {
       'Seul un propriétaire ou un administrateur peut faire cela.',
     ), // [FR self-authored]
     'not_allowed': Msg(
-      'Your role does not allow that.',
+      'Your role doesn’t allow that.',
       'Votre rôle ne le permet pas.',
     ), // [FR self-authored]
     'name_mismatch': Msg(
@@ -124,7 +124,7 @@ abstract final class SentinelRules {
       'An organization keeps at least one owner. Name another owner first.',
       'Une organisation garde au moins un propriétaire. Nommez-en d’abord un autre.',
     ), // [FR self-authored]
-    'not_found': Msg('That is no longer here.', 'Cela n’est plus ici.'), // [FR self-authored]
+    'not_found': Msg('That’s no longer here.', 'Cela n’est plus ici.'), // [FR self-authored]
     'no_organization': Msg(
       'Name your organization first.',
       'Nommez d’abord votre organisation.',

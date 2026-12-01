@@ -28,8 +28,8 @@ abstract final class PressDesk {
   static const latestCoverage = Msg('Latest coverage', 'Dernières retombées'); // [FR self-authored]
   static const noCoverage = Msg(
     // [FR self-authored]
-    'No coverage logged yet. Add a mention in Signal when the desk is covered.',
-    'Aucune retombée consignée pour l’instant. Ajoutez une mention dans Échos quand le bureau est couvert.',
+    'No coverage logged yet. Log a mention in Signal when your organization gets coverage.',
+    'Aucune retombée consignée pour l’instant. Ajoutez une mention dans Échos quand on parle de votre organisation.',
   );
   static const emptyDesk = Msg(
     // [FR self-authored]
@@ -49,8 +49,8 @@ abstract final class PressCalendar {
   ); // [FR self-authored]
   static const note = Msg(
     // [FR self-authored]
-    'Campaign spans, scheduled content, release dates and pitch follow-ups. Dates change in their own records.',
-    'Durées des campagnes, contenus prévus, dates des communiqués et relances. Les dates se changent dans leur propre fiche.',
+    'Campaign spans, scheduled content, release dates and pitch follow-ups. Change a date in its own record.',
+    'Durées des campagnes, contenus prévus, dates des communiqués et relances. Une date se change dans sa propre fiche.',
   );
   static const kinds = {
     'campaign': Msg('Campaign', 'Campagne'), // [FR self-authored]

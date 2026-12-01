@@ -15,7 +15,7 @@ abstract final class CareersRules {
       'Choose your work authorization.',
       'Choisissez votre autorisation de travail.',
     ),
-    'too_long': Msg('That is too long.', 'C’est trop long.'), // [FR self-authored]
+    'too_long': Msg('That’s too long.', 'C’est trop long.'), // [FR self-authored]
     'no_profile': Msg(
       'Complete your profile before applying.',
       'Complétez votre profil avant de postuler.',
@@ -29,16 +29,16 @@ abstract final class CareersRules {
       'You’ve already applied to this role.',
       'Vous avez déjà postulé à ce poste.',
     ),
-    'blank_resume': Msg('Add your resume first', 'Ajoutez d’abord votre CV'),
+    'blank_resume': Msg('Add your résumé first', 'Ajoutez d’abord votre CV'),
     'not_found': Msg(
       // [FR self-authored]
-      'That is no longer here.',
+      'That’s no longer here.',
       'Cet élément n’est plus là.',
     ),
     'application_closed': Msg(
       // [FR self-authored]
-      'This one can no longer change.',
-      'Celui-ci ne peut plus changer.',
+      'This application can no longer be changed.',
+      'Cette candidature ne peut plus être modifiée.',
     ),
     'unsupported_file': Msg(
       // [FR self-authored]
@@ -52,7 +52,7 @@ abstract final class CareersRules {
     ),
     'unreadable_file': Msg(
       // [FR self-authored]
-      'That file could not be read. Paste your résumé instead.',
+      'That file couldn’t be read. Paste your résumé instead.',
       'Ce fichier n’a pas pu être lu. Collez plutôt votre CV.',
     ),
     'bad_autonomy': Msg(

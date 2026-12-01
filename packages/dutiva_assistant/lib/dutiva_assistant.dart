@@ -370,7 +370,7 @@ class AgentSuggestions extends StatelessWidget {
                   onPressed: () async {
                     HapticFeedback.selectionClick();
                     await host.decline(p.id);
-                    if (context.mounted) _say(context, context.t(AgentText.declined));
+                    if (context.mounted) _say(context, look.fill(context, AgentText.declined));
                   },
                   child: Text(context.t(AgentText.decline)),
                 ),

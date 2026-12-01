@@ -31,8 +31,8 @@ abstract final class WellnessVoice {
   // Sign-up is open, the speech service is invite-only (ADR-0011).
   // [FR self-authored]
   static const inviteOnly = Msg(
-    'Dictation uses Dutiva’s cloud, which is invite-only for now. Your keyboard’s own dictation still works.',
-    'La dictée passe par le nuage de Dutiva, sur invitation pour l’instant. La dictée de votre clavier fonctionne toujours.',
+    'Dictation through Dutiva isn’t available to you yet. Your keyboard’s own dictation still works.',
+    'La dictée par Dutiva ne vous est pas encore offerte. La dictée de votre clavier fonctionne toujours.',
   );
   // The browser's ear on the device, downloading its model the first
   // time (ear/worker.js). [FR self-authored]
@@ -61,7 +61,7 @@ abstract final class WellnessVoice {
   static const callStart = Msg('Start a voice call', 'Démarrer un appel vocal'); // call_start
   static const callTitle = Msg('Voice call', 'Appel vocal'); // call_title
   static const callCaptions = Msg(
-    'Call in captions',
+    'Captions-only call',
     'Appel sous-titré',
   ); // the call with no voice on the device [FR self-authored]
   static const callEnd = Msg('End call', 'Terminer l’appel'); // call_end
@@ -71,12 +71,12 @@ abstract final class WellnessVoice {
   ); // call_listening
   static const thinking = Msg('Mira’s thinking…', 'Mira réfléchit…'); // call_thinking
   static const speaking = Msg(
-    'Mira’s speaking — tap the call to interrupt',
-    'Mira parle — touchez l’appel pour l’interrompre',
+    'Mira’s speaking — tap Mira to interrupt',
+    'Mira parle — touchez Mira pour l’interrompre',
   ); // call_speaking [FR self-authored]
   static const speakingCaptions = Msg(
-    'Mira’s replying in captions — tap the call to interrupt',
-    'Mira répond en sous-titres — touchez l’appel pour l’interrompre',
+    'Mira’s replying in captions — tap Mira to interrupt',
+    'Mira répond en sous-titres — touchez Mira pour l’interrompre',
   ); // [FR self-authored]
   static const micOpening = Msg('Opening the mic…', 'Ouverture du micro…'); // [FR self-authored]
   static const talk = Msg('Tap to talk', 'Touchez pour parler'); // call_talk
@@ -89,20 +89,20 @@ abstract final class WellnessVoice {
     'Micro coupé — elle ne vous entend pas',
   ); // call_muted
   static const pttHint = Msg(
-    'Tap the call, talk, tap again to send',
-    'Touchez l’appel, parlez, retouchez pour envoyer',
+    'Tap Mira, talk, then tap again to send',
+    'Touchez Mira, parlez, puis touchez de nouveau pour envoyer',
   ); // call_ptt_hint [FR self-authored]
   static const recording = Msg(
-    'Recording — tap the call to send',
-    'Enregistrement — touchez l’appel pour envoyer',
+    'Recording — tap Mira to send',
+    'Enregistrement — touchez Mira pour envoyer',
   ); // call_recording [FR self-authored]
   static const hearing = Msg(
     'Hearing you — pause when you’re done',
     'Je vous écoute — faites une pause quand vous avez fini',
   ); // call_hearing
   static const retry = Msg(
-    'Tap the call to try again',
-    'Touchez l’appel pour réessayer',
+    'Tap Mira to try again',
+    'Touchez Mira pour réessayer',
   ); // call_note_retry
   static const callUnavailable = Msg(
     'The mic couldn’t reach the speech service.',
@@ -144,7 +144,7 @@ abstract final class WellnessVoice {
   /// What she says as a video call opens, before she listens.
   static const greeting = Msg(
     'Hi, I’m Mira. I’m here to listen — what’s on your mind today?',
-    'Bonjour, je suis Mira. Je suis là pour vous écouter — de quoi aimeriez-vous parler aujourd’hui ?',
+    'Bonjour, je suis Mira. Je suis là pour vous écouter — de quoi aimeriez-vous parler aujourd’hui?',
   ); // [FR self-authored]
 }
 

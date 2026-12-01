@@ -321,7 +321,7 @@ void main() {
         expect(
           vault.mira.draft.text,
           fr
-              ? 'On peut parler de ce que tu as remarqué ? « A steady day, noticed. »'
+              ? 'On peut parler de ce que tu as remarqué? « A steady day, noticed. »'
               : 'Can we talk about what you noticed? “A steady day, noticed.”',
         );
         expect(core.miraSendCalls, 0);

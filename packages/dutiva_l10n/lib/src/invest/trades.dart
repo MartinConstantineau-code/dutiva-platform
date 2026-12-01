@@ -31,11 +31,11 @@ abstract final class InvestTrades {
   static const sumEnding = Msg('{n} end soon.', '{n} se terminent bientôt.');
   static const sumQueuedOne = Msg(
     '{n} approved trade is ready when you are.',
-    '{n} opération approuvée est prête quand vous l\'êtes.',
+    '{n} opération approuvée est prête quand vous l’êtes.',
   );
   static const sumQueued = Msg(
     '{n} approved trades are ready when you are.',
-    '{n} opérations approuvées sont prêtes quand vous l\'êtes.',
+    '{n} opérations approuvées sont prêtes quand vous l’êtes.',
   );
   static const sumNothing = Msg('Nothing is waiting for you.', 'Rien ne vous attend.');
   static const showAll = Msg('Show all {n}', 'Tout afficher ({n})');
@@ -51,21 +51,21 @@ abstract final class InvestTrades {
   static const buyName = Msg('Buy {qty} {name}', 'Acheter {qty} {name}'); // [FR self-authored]
   static const sellName = Msg('Sell {qty} {name}', 'Vendre {qty} {name}'); // [FR self-authored]
   static const approve = Msg('Approve for later', 'Approuver pour plus tard');
-  static const execute = Msg('I made this trade', 'J\'ai fait cette opération');
-  static const confirmLive = Msg('Record real trade', 'Enregistrer l\'opération réelle');
+  static const execute = Msg('I made this trade', 'J’ai fait cette opération');
+  static const confirmLive = Msg('Record real trade', 'Enregistrer l’opération réelle');
   static const confirmPractice = Msg(
     'Record practice trade',
-    'Enregistrer l\'opération simulée',
+    'Enregistrer l’opération simulée',
   ); // [FR self-authored]
   static const confirmBody = Msg(
-    '{name} at {price}. This records it in your portfolio; it doesn\'t place anything at your broker.',
-    '{name} à {price}. Ceci l\'inscrit dans votre portefeuille; rien n\'est passé chez votre courtier.',
+    '{name} at {price}. This records it in your portfolio; it doesn’t place anything at your broker.',
+    '{name} à {price}. Ceci l’inscrit dans votre portefeuille; rien n’est passé chez votre courtier.',
   ); // [FR self-authored]
   static const confirmBodyAsked = Msg(
-    '{name} at the price asked. This records it in your portfolio; it doesn\'t place anything at your broker.',
-    '{name} au prix demandé. Ceci l\'inscrit dans votre portefeuille; rien n\'est passé chez votre courtier.',
+    '{name} at the price asked. This records it in your portfolio; it doesn’t place anything at your broker.',
+    '{name} au prix demandé. Ceci l’inscrit dans votre portefeuille; rien n’est passé chez votre courtier.',
   ); // [FR self-authored]
-  static const sleepOnIt = Msg('Sleep on it', 'Prendre le temps d\'y penser'); // [FR self-authored]
+  static const sleepOnIt = Msg('Sleep on it', 'Prendre le temps d’y penser'); // [FR self-authored]
   static const sleptOn = Msg(
     'It waits here. Nothing happens on its own.',
     'Elle attend ici. Rien ne se fait tout seul.',
@@ -76,20 +76,20 @@ abstract final class InvestTrades {
   ); // [FR self-authored]
   static const approvedNote = Msg(
     'Approved. It waits until you record it.',
-    'Approuvée. Elle attend que vous l\'enregistriez.',
+    'Approuvée. Elle attend que vous l’enregistriez.',
   ); // [FR self-authored]
   static const cancelTrade = Msg('Cancel this trade', 'Annuler cette opération');
   static const cancelBody = Msg(
     'It moves to Closed. Nothing was placed at your broker.',
-    'Elle passe dans Fermées. Rien n\'a été passé chez votre courtier.',
+    'Elle passe dans Fermées. Rien n’a été passé chez votre courtier.',
   ); // [FR self-authored]
   static const keepTrade = Msg('Keep it', 'La garder'); // [FR self-authored]
   static const cancelled = Msg('Trade cancelled: {name}', 'Opération annulée : {name}');
   static const humanOnly = Msg(
     'Only you can make a trade, at your broker. The app suggests, you decide.',
-    'Vous seul pouvez faire une opération, chez votre courtier. L\'app propose, vous décidez.',
+    'Une opération ne se fait que par vous, chez votre courtier. L’application propose, vous décidez.',
   );
-  static const fills = Msg('How it went through', 'Comment elle s\'est faite');
+  static const fills = Msg('How it went through', 'Comment elle s’est faite');
   static const fillPrice = Msg('Price you got', 'Prix obtenu');
   static const fillPriceHint = Msg(
     'Leave empty to use the price asked.',
@@ -106,7 +106,7 @@ abstract final class InvestTrades {
   static const typeLimit = Msg('price limit', 'prix limite');
   static const expiring = Msg('ends soon', 'expire bientôt');
   static const expiringLine = Msg(
-    'It ends soon if you don\'t act on it.',
+    'It ends soon if you don’t act on it.',
     'Elle se termine bientôt si vous ne faites rien.',
   );
   static const ago = Msg('drafted {when}', 'préparée {when}');
@@ -131,11 +131,11 @@ abstract final class InvestTrades {
     'Une opération préparée pour vous.',
   );
   static const failed = Msg(
-    'It didn\'t go through: {step}. Nothing changed in your portfolio.',
-    'Elle n\'est pas passée : {step}. Rien n\'a changé dans votre portefeuille.',
+    'It didn’t go through: {step}. Nothing changed in your portfolio.',
+    'Elle n’est pas passée : {step}. Rien n’a changé dans votre portefeuille.',
   ); // [FR self-authored]
   static const offline = Msg(
-    'Trades go to the server right away, so they need a connection. Try again once you\'re online.',
+    'Trades go to the server right away, so they need a connection. Try again once you’re online.',
     'Les opérations vont tout de suite au serveur : il faut une connexion. Réessayez une fois en ligne.',
   ); // [FR self-authored]
 
@@ -181,7 +181,7 @@ abstract final class InvestTrades {
   ); // [FR self-authored]
   static const filledOn = Msg(
     'Day (YYYY-MM-DD, empty for today)',
-    'Jour (AAAA-MM-JJ, vide pour aujourd\'hui)',
+    'Jour (AAAA-MM-JJ, vide pour aujourd’hui)',
   ); // [FR self-authored]
   static const price = Msg('Price per unit', 'Prix par unité'); // [FR self-authored]
   static const dividend = Msg('A dividend', 'Un dividende'); // [FR self-authored]
@@ -194,7 +194,7 @@ abstract final class InvestTrades {
   static const holding = Msg('Holding', 'Placement'); // [FR self-authored]
   static const noHoldings = Msg(
     'Nothing held yet. A dividend or split is recorded on a holding.',
-    'Aucun placement pour l\'instant. Un dividende ou un fractionnement s\'inscrit sur un placement.',
+    'Aucun placement pour l’instant. Un dividende ou un fractionnement s’inscrit sur un placement.',
   ); // [FR self-authored]
   static const recordedSomething = Msg('Recorded.', 'Inscrit.'); // [FR self-authored]
 
@@ -206,20 +206,20 @@ abstract final class InvestTrades {
   );
   static const oopTier = Msg(
     '{name} would be {after} of your portfolio. Your Charter lets new money take it to {limit}.',
-    '{name} représenterait {after} de votre portefeuille. Votre charte permet d\'y investir jusqu\'à {limit}.',
+    '{name} représenterait {after} de votre portefeuille. Votre charte permet d’y investir jusqu’à {limit}.',
   );
   static const oopUnchecked = Msg(
-    '{name} has no check-up that\'s on track.',
-    '{name} n\'a pas de bilan sur la bonne voie.',
+    '{name} has no check-up that’s on track.',
+    '{name} n’a pas de suivi en bonne voie.',
   );
   static const oopDrawdown = Msg(
-    'Your portfolio is {pct} below its high — you wrote down what you\'d do at this drop.',
+    'Your portfolio is {pct} below its high — you wrote down what you’d do at this drop.',
     'Votre portefeuille est à {pct} sous son sommet — vous avez écrit ce que vous feriez à cette baisse.',
   );
   static const oopWords = Msg('In your own words', 'Dans vos propres mots');
   static const oopReason = Msg(
     'Why go ahead anyway? At least {n} words.',
-    'Pourquoi aller de l\'avant quand même? Au moins {n} mots.',
+    'Pourquoi aller de l’avant quand même? Au moins {n} mots.',
   );
   static const oopCount = Msg('{n} of {min} words', '{n} mots sur {min}');
   static const oopExpected = Msg(
@@ -228,11 +228,11 @@ abstract final class InvestTrades {
   );
   static const oopStart = Msg(
     'Start the wait, then decide',
-    'Commencer l\'attente, puis décider',
+    'Commencer l’attente, puis décider',
   ); // [FR self-authored]
   static const oopStartHint = Msg(
     'Your Charter asks for a pause on trades outside the plan. Nothing happens until you come back and record it.',
-    'Votre charte demande une pause pour les opérations hors plan. Rien ne se passe avant que vous reveniez l\'enregistrer.',
+    'Votre charte demande une pause pour les opérations hors plan. Rien ne se passe avant que vous reveniez l’enregistrer.',
   );
   static const oopWaiting = Msg(
     'You can record this trade from {date}. Come back then — or cancel it.',
@@ -240,7 +240,7 @@ abstract final class InvestTrades {
   );
   static const oopReady = Msg(
     'Your wait is over. Recording it now logs it in your Charter as an out-of-plan trade.',
-    'Votre attente est terminée. L\'enregistrer maintenant l\'inscrit dans votre charte comme opération hors plan.',
+    'Votre attente est terminée. L’enregistrer maintenant l’inscrit dans votre charte comme opération hors plan.',
   );
   static const oopYourReason = Msg('Your reason', 'Votre raison');
   static const oopStarted = Msg(
@@ -249,36 +249,36 @@ abstract final class InvestTrades {
   );
   static const glassTitle = Msg(
     'You set this rule. Going ahead anyway is fine; tell yourself why.',
-    'Vous avez posé cette règle. Aller de l\'avant quand même se peut — dites-vous pourquoi.',
+    'Vous avez posé cette règle. Aller de l’avant quand même se peut — dites-vous pourquoi.',
   );
   static const glassMonthly = Msg(
-    'You\'ve already passed {used} out-of-plan trades this month — your Charter caps it at {limit}.',
-    'Vous avez déjà passé {used} opérations hors plan ce mois-ci — votre charte les plafonne à {limit}.',
+    'You’ve already made {used} out-of-plan trades this month — your Charter caps them at {limit}.',
+    'Vous avez déjà fait {used} opérations hors plan ce mois-ci — votre charte les plafonne à {limit}.',
   );
   static const glassMomentum = Msg(
     '{name} is up {rose} in {days} days — you set a rule against buying right after a run like that.',
-    '{name} a monté de {rose} en {days} jours — vous avez posé une règle contre l\'achat juste après une envolée pareille.',
+    '{name} a monté de {rose} en {days} jours — vous avez posé une règle contre l’achat juste après une envolée pareille.',
   );
   static const glassMomentumUnknown = Msg(
-    'No recent price history for {name} — your momentum rule can\'t be checked, so it blocks.',
-    'Pas d\'historique de prix récent pour {name} — votre règle sur l\'élan ne peut pas être vérifiée, donc elle bloque.',
+    'No recent price history for {name} — your momentum rule can’t be checked, so the trade waits.',
+    'Pas d’historique de prix récent pour {name} — votre règle sur l’élan ne peut pas être vérifiée, donc l’opération attend.',
   );
   static const glassHeadline = Msg(
     'News about {name} landed within the last {h} hours — you set a rule against trading on fresh headlines.',
     'Une nouvelle sur {name} est sortie dans les dernières {h} heures — vous avez posé une règle contre les opérations sur nouvelle fraîche.',
   );
   static const glassQuiet = Msg(
-    'It\'s between {from} and {to} — your quiet hours.',
+    'It’s between {from} and {to} — your quiet hours.',
     'Il est entre {from} et {to} — vos heures de calme.',
   );
   static const glassLogged = Msg(
-    'Going ahead logs it in your Charter\'s decision log — it counts like an out-of-plan trade.',
-    'Aller de l\'avant l\'inscrit au journal de décisions de votre charte — ça compte comme une opération hors plan.',
+    'Going ahead logs it in your Charter’s decision log — it counts like an out-of-plan trade.',
+    'Aller de l’avant l’inscrit au journal de décisions de votre charte — ça compte comme une opération hors plan.',
   );
-  static const glassGo = Msg('Go ahead anyway', 'Aller de l\'avant quand même');
+  static const glassGo = Msg('Go ahead anyway', 'Aller de l’avant quand même');
 
   // ── the watchlist ──────────────────────────────────────────────────
-  static const watchlist = Msg('Watchlist', 'Liste de suivi'); // [FR self-authored]
+  static const watchlist = Msg('Watchlist', 'Liste de surveillance'); // [FR self-authored]
   static const watchlistEmpty = Msg(
     'Nothing watched. Add a ticker to see its price here.',
     'Rien en suivi. Ajoutez un symbole pour voir son prix ici.',
@@ -298,7 +298,7 @@ abstract final class InvestTrades {
   ); // [FR self-authored]
   static const recurringEmpty = Msg(
     'None set. A recurring contribution adds cash to an account on its day.',
-    'Aucune. Une cotisation récurrente ajoute de l\'argent à un compte à sa date.',
+    'Aucune. Une cotisation récurrente ajoute de l’argent à un compte à sa date.',
   ); // [FR self-authored]
   static const recurringAdd = Msg(
     'Add a contribution',
@@ -315,7 +315,7 @@ abstract final class InvestTrades {
   static const amount = Msg('Amount', 'Montant'); // [FR self-authored]
   static const firstDay = Msg(
     'First day (YYYY-MM-DD, empty for today)',
-    'Premier jour (AAAA-MM-JJ, vide pour aujourd\'hui)',
+    'Premier jour (AAAA-MM-JJ, vide pour aujourd’hui)',
   ); // [FR self-authored]
   static const nextDay = Msg(
     'Next day (YYYY-MM-DD, empty to keep it)',
@@ -335,7 +335,7 @@ abstract final class InvestTrades {
   ); // [FR self-authored]
   static const whatIfHint = Msg(
     'Replayed on this device on your last prices. Nothing is sent, and nothing changes.',
-    'Rejoué sur cet appareil avec vos derniers prix. Rien n\'est envoyé, et rien ne change.',
+    'Rejoué sur cet appareil avec vos derniers prix. Rien n’est envoyé, et rien ne change.',
   ); // [FR self-authored]
   static const presetAll = Msg('Everything {pct}', 'Tout {pct}'); // [FR self-authored]
   static const whatIfResult = Msg(
@@ -343,7 +343,7 @@ abstract final class InvestTrades {
     'Votre portefeuille passerait de {before} à {after} ({change}).',
   ); // [FR self-authored]
   static const whatIfUnknown = Msg(
-    'Some prices or exchange rates are missing, so there is no total.',
+    'Some prices or exchange rates are missing, so there’s no total.',
     'Il manque des prix ou des taux de change : pas de total.',
   ); // [FR self-authored]
   static const saveScenario = Msg(
@@ -357,12 +357,12 @@ abstract final class InvestTrades {
 
   // ── this year's gains ──────────────────────────────────────────────
   static const gains = Msg(
-    'This year\'s gains on sales',
-    'Gains de l\'année sur les ventes',
+    'This year’s gains on sales',
+    'Gains de l’année sur les ventes',
   ); // [FR self-authored]
   static const gainsHint = Msg(
     'Each sale against what a unit had cost, as a CSV for your records or your accountant.',
-    'Chaque vente par rapport au coût d\'une unité, en CSV pour vos dossiers ou votre comptable.',
+    'Chaque vente par rapport au coût d’une unité, en CSV pour vos dossiers ou votre comptable.',
   ); // [FR self-authored]
   static const gainsExport = Msg('Share the CSV', 'Partager le CSV'); // [FR self-authored]
   static const gainsNone = Msg(

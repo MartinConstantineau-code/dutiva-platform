@@ -605,7 +605,7 @@ void main() {
     expect(OpsHelm.name.en, OpsHelm.name.fr);
     expect(OpsHelm.intro.en, contains('never sends'));
     expect(OpsHelm.intro.fr, contains('n’envoie'));
-    expect(OpsHelm.safetyNote.en, contains('988'));
-    expect(OpsHelm.safetyNote.fr, contains('988'));
+    expect(OpsHelm.safetyNote.en, contains('9‑8‑8'));
+    expect(OpsHelm.safetyNote.fr, contains('9‑8‑8'));
   });
 }

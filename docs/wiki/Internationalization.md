@@ -28,6 +28,33 @@ Canadian French (`packages/dutiva_l10n`).
 - **Each product's fact sheet governs its claims** (`docs/FACTS.md` in
   Invest, `docs/CANONICAL_FACTS.md` in Wellness).
 - **No emoji** in any string.
+- **One way to write it, in every app** (the wording audit, 2026-12-01;
+  `tool/check_wording.dart` fails a string that breaks a rule it can
+  see):
+  - The crisis line is "9‑8‑8", with non-breaking hyphens, in both
+    languages and in the core's fixed replies.
+  - English uses contractions ("can't", "you're"), except in the legal
+    notices (disclaimers), which keep the fact sheets' exact words ("is
+    not a registered dealer or adviser"). Apostrophes are curly
+    (’) in both languages; quotation marks are “ ” in English and « » in
+    French.
+  - French puts no space before ? ! or ; (colons and « » keep theirs).
+  - French is neutral rather than doubled: reword ("à votre rythme",
+    "Session ouverte avec…"), use a doublet only when there's no other
+    way, and never a point médian.
+  - French says "l’application" in a sentence, "compétence" for a
+    province or the federal system, "entrevue" for an interview,
+    "facultatif" for optional, and "relance" for a follow-up.
+  - An app's name is feminine in French ("Dutiva RH est ouverte").
+  - Words a person says to an assistant (starters, seeds) use "tu";
+    the apps speak to the person with "vous".
+  - A line saying what an assistant did names the thing, not a missing
+    subject: "« {title} » reporté au {to}", never "A reporté…".
+  - Empty lists are plural ("No tasks yet."), field hints say "leave
+    blank for today", and an app open in another tab says: "Close it
+    there and it opens here."
+  - The launcher name (`android/app/src/main/res/values{,-fr}/strings.xml`,
+    `app_name`) is each app's `appName`, in both languages.
 
 ## The API (`package:dutiva_l10n/dutiva_l10n.dart`)
 

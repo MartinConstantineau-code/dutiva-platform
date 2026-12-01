@@ -14,7 +14,7 @@ abstract final class HrCompliance {
   static const addTask = Msg('Add a task', 'Ajouter une tâche');
   static const taskTitle = Msg('What needs doing', 'Ce qu’il faut faire');
   static const description = Msg('Details', 'Détails');
-  static const category = Msg('Kind', 'Genre');
+  static const category = Msg('Category', 'Catégorie');
   static const priority = Msg('Priority', 'Priorité');
   static const due = Msg('Due', 'Échéance');
   static const markDone = Msg('Mark done', 'Marquer comme fait');
@@ -56,18 +56,18 @@ abstract final class HrCompliance {
   static const lastReviewed = Msg('Last reviewed', 'Dernière révision');
 
   static const complianceTitle = Msg('Where things stand', 'Où en sont les choses');
-  static const score = Msg('HR compliance score', 'Indice de conformité RH');
+  static const score = Msg('HR compliance score', 'Score de conformité RH');
   static const scoreNone = Msg(
-    'No score yet: add policies, tasks, findings or obligations and it starts from them.',
-    'Pas encore d’indice : ajoutez des politiques, tâches, constats ou obligations, et il en partira.',
+    'No score yet. Add policies, tasks, findings or obligations to start one.',
+    'Pas encore de score. Ajoutez des politiques, des tâches, des constats ou des obligations pour en obtenir un.',
   );
   static const scoreNote = Msg(
     'A working signal from your own records, not a certification or legal advice.',
     'Un signal de travail tiré de vos propres dossiers, pas une certification ni un avis juridique.',
   );
   static const scoreCapped = Msg(
-    'Held at 69 while a critical finding is open.',
-    'Maintenu à 69 tant qu’un constat critique est ouvert.',
+    'Held at {ceiling} while a critical finding is open.',
+    'Maintenu à {ceiling} tant qu’un constat critique est ouvert.',
   );
   static const compPolicies = Msg('Policies up to date', 'Politiques à jour');
   static const compTasks = Msg('Compliance tasks done', 'Tâches de conformité faites');
@@ -92,7 +92,7 @@ abstract final class HrCompliance {
   static const obligations = Msg('Obligations', 'Obligations');
   static const obligationsEmpty = Msg('No obligations.', 'Aucune obligation.');
   static const addObligation = Msg('Add an obligation', 'Ajouter une obligation');
-  static const obligationTitle = Msg('What is owed', 'Ce qui est dû');
+  static const obligationTitle = Msg('What’s owed', 'Ce qui est dû');
   static const area = Msg('Area', 'Domaine');
   static const recurrence = Msg('How often', 'Fréquence');
   static const owner = Msg('Who owns it', 'Responsable');

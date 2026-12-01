@@ -21,7 +21,7 @@ abstract final class S {
   );
   static const lockHint = Msg(
     'Asked when the app opens and when you come back to it. Your device checks it; the app never sees it.',
-    'Demandé à l’ouverture et à votre retour dans l’app. Votre appareil le vérifie; l’app ne le voit jamais.',
+    'Demandé à l’ouverture et à votre retour dans l’application. Votre appareil le vérifie; l’application ne le voit jamais.',
   );
   static const locked = Msg('Dutiva Invest is locked', 'Dutiva Placements est verrouillée');
   static const unlock = Msg('Unlock', 'Déverrouiller');
@@ -91,7 +91,7 @@ abstract final class S {
   );
   static const newsShowPaywalledHint = Msg(
     'For sources you subscribe to. On this device only.',
-    'Pour les sources auxquelles vous êtes abonné. Sur cet appareil seulement.',
+    'Pour les sources payantes auxquelles vous avez accès. Sur cet appareil seulement.',
   );
 
   // Tally [FR self-authored].
@@ -155,8 +155,8 @@ abstract final class S {
   );
   static const deviceGemmaRemove = Msg('Remove {name}', 'Retirer {name}');
   static const deviceGemmaRemoveAsk = Msg(
-    'Remove {name} from this device? If Tally thinks here, she goes back to Dutiva’s servers. Your conversations stay.',
-    'Retirer {name} de cet appareil? Si Tally réfléchit ici, elle revient aux serveurs de Dutiva. Vos conversations restent.',
+    'Remove {name} from this device? If Tally thinks here, choose another place for her to think. Your conversations stay.',
+    'Retirer {name} de cet appareil? Si Tally réfléchit ici, choisissez un autre endroit où elle réfléchira. Vos conversations restent.',
   );
   static const deviceGemmaWifiOnly = Msg(
     'Download on Wi-Fi only',
@@ -176,12 +176,12 @@ abstract final class S {
   );
   static const deviceGemmaStop = Msg('Stop the download', 'Arrêter le téléchargement');
   static const deviceGemmaNoMemory = Msg(
-    'This device has less memory than Gemma needs.',
-    'Cet appareil a moins de mémoire que ce dont Gemma a besoin.',
+    'This device has less memory than {name} needs.',
+    'Cet appareil a moins de mémoire que ce dont {name} a besoin.',
   );
   static const deviceGemmaNoRoom = Msg(
-    'This device needs more free space to download Gemma.',
-    'Cet appareil doit avoir plus d’espace libre pour télécharger Gemma.',
+    'This device needs more free space to download {name}.',
+    'Cet appareil doit avoir plus d’espace libre pour télécharger {name}.',
   );
   static const deviceShareModels = Msg(
     'Share downloaded models with my other Dutiva apps',
@@ -254,7 +254,7 @@ abstract final class S {
   static const proposalMemory = Msg('Keep in memory: {value}', 'Garder en mémoire : {value}');
   static const proposalWatch = Msg('Watch {value}', 'Suivre {value}');
   static const proposalKeep = Msg('Keep', 'Garder');
-  static const proposalAdd = Msg('Add to watchlist', 'Ajouter à la liste de suivi');
+  static const proposalAdd = Msg('Add to watchlist', 'Ajouter à la liste de surveillance');
   static const proposalDismiss = Msg('Not now', 'Pas maintenant');
   static const proposalKept = Msg('Kept.', 'Gardé.');
   static const proposalDismissed = Msg('Set aside.', 'Mis de côté.');
@@ -295,8 +295,8 @@ abstract final class S {
     'Chaque jour, afficher les états et les nombres plutôt que les montants.',
   );
   static const steadyPrivacy = Msg(
-    'Your answers stay on this device. They are never sent to another Dutiva app, and no one at Dutiva reads them.',
-    'Vos réponses restent sur cet appareil. Elles ne sont jamais envoyées à une autre app Dutiva, et personne chez Dutiva ne les lit.',
+    'Your answers stay on this device. They’re never sent to another Dutiva app, and no one at Dutiva reads them.',
+    'Vos réponses restent sur cet appareil. Elles ne sont jamais envoyées à une autre application Dutiva, et personne chez Dutiva ne les lit.',
   );
   static const forgetFeelings = Msg('Delete my check-ins', 'Supprimer mes réponses');
   static const forgetFeelingsBody = Msg(
@@ -310,18 +310,18 @@ abstract final class S {
   static const delete = Msg('Delete', 'Supprimer');
   static const yourData = Msg('Your data', 'Vos données'); // [FR self-authored]
   static const exportHint = Msg(
-    'A copy of everything Dutiva Invest keeps for you, as one file: your portfolio, trades, check-ups and their answers, your Charter, Tally\'s conversations and what stays on this device.',
+    'A copy of everything Dutiva Invest keeps for you, as one file: your portfolio, trades, check-ups and their answers, your Charter, Tally’s conversations and what stays on this device.',
     'Une copie de tout ce que Dutiva Placements garde pour vous, en un fichier : votre portefeuille, vos opérations, vos suivis et leurs réponses, votre charte, les conversations avec Tally et ce qui reste sur cet appareil.',
   ); // [FR self-authored]
   static const exportAction = Msg('Get a copy', 'Obtenir une copie'); // [FR self-authored]
   static const eraseHint = Msg(
-    'Erasing your account deletes it and everything in it from Dutiva Invest. Your other Dutiva apps are not touched.',
-    'Effacer votre compte le supprime de Dutiva Placements, avec tout son contenu. Vos autres apps Dutiva ne sont pas touchées.',
+    'Erasing your account deletes it and everything in it from Dutiva Invest. Your other Dutiva apps aren’t touched.',
+    'Effacer votre compte le supprime de Dutiva Placements, avec tout son contenu. Vos autres applications Dutiva ne sont pas touchées.',
   ); // [FR self-authored]
   static const eraseTitle = Msg('Erase my account', 'Effacer mon compte'); // [FR self-authored]
   static const eraseBody = Msg(
-    'Your account, portfolio, trades, check-ups, Charter, conversations and memories are deleted for good, then this device forgets them. This cannot be undone. Get a copy first if you want one.',
-    'Votre compte, portefeuille, opérations, suivis, charte, conversations et mémos sont supprimés pour de bon, puis cet appareil les oublie. C\'est irréversible. Obtenez d\'abord une copie si vous en voulez une.',
+    'Your account, portfolio, trades, check-ups, Charter, conversations and memories are deleted for good, then this device forgets them. This can’t be undone. Get a copy first if you want one.',
+    'Votre compte, portefeuille, opérations, suivis, charte, conversations et mémos sont supprimés pour de bon, puis cet appareil les oublie. C’est irréversible. Obtenez d’abord une copie si vous en voulez une.',
   ); // [FR self-authored]
   static const eraseConfirm = Msg('Erase everything', 'Tout effacer'); // [FR self-authored]
   static const account = Msg('Account', 'Compte'); // [FR self-authored]
@@ -366,12 +366,12 @@ abstract final class S {
   // Ledger [FR self-authored]
   static const ledgerTitle = InvestLedger.cash;
   static const ledgerFootnote = Msg(
-    'This records cash you moved elsewhere. Dutiva does not move money.',
+    'This records cash you moved elsewhere. Dutiva doesn’t move money.',
     'Ceci consigne l’argent que vous avez déplacé ailleurs. Dutiva ne déplace pas d’argent.',
   );
   static const noAccounts = Msg(
-    'No accounts on this device yet. Accounts are added on the web for now; sync to bring them here.',
-    'Aucun compte sur cet appareil pour l’instant. Les comptes s’ajoutent sur le Web; synchronisez pour les voir ici.',
+    'No accounts on this device yet. Adding an account isn’t in the app yet; sync to bring in the ones you have.',
+    'Aucun compte sur cet appareil pour l’instant. L’ajout d’un compte n’est pas encore offert dans l’application; synchronisez pour voir ceux que vous avez.',
   );
   static const pickAccount = Msg('Choose an account', 'Choisissez un compte');
   static const balance = Msg('Balance', 'Solde');
@@ -387,7 +387,7 @@ abstract final class S {
   // Cancelling a pending entry [FR self-authored]
   static const cancelEntry = InvestLedger.cancelEntry;
   static const cancelEntryBody = Msg(
-    'This entry has not left this device yet. Cancel it?',
+    'This entry hasn’t left this device yet. Cancel it?',
     'Ce mouvement n’a pas encore quitté cet appareil. L’annuler?',
   );
   static const keepEntry = Msg('Keep', 'Garder');
@@ -396,7 +396,7 @@ abstract final class S {
   // Settings
   static const settings = Msg('Settings', 'Paramètres'); // [FR self-authored]
   static const appearance = Msg('Appearance', 'Apparence'); // [FR self-authored]
-  static const followSystem = Msg('System', 'Système'); // [FR self-authored]
+  static const followSystem = Msg('Device', 'Appareil'); // [FR self-authored]
   static const light = InvestCommon.light;
   static const dark = InvestCommon.dark;
   static const language = InvestCommon.language;
@@ -428,17 +428,17 @@ abstract final class S {
 
   // Account [FR self-authored, except Sign out]
   static const signOut = InvestCommon.signOut;
-  static const signedInAs = Msg('Signed in as {email}', 'Connecté en tant que {email}');
+  static const signedInAs = Msg('Signed in as {email}', 'Session ouverte avec {email}');
   static const signOutConfirm = Msg(
     'Signing out erases this device’s copy of your portfolio.',
     'La déconnexion efface la copie de votre portefeuille sur cet appareil.',
   );
   static const signOutPendingOne = Msg(
-    'Signing out erases this device’s copy of your portfolio, including 1 entry not yet synced. It will not reach the server.',
+    'Signing out erases this device’s copy of your portfolio, including 1 entry not yet synced. It won’t reach the server.',
     'La déconnexion efface la copie de votre portefeuille sur cet appareil, y compris 1 mouvement pas encore synchronisé. Il n’atteindra pas le serveur.',
   );
   static const signOutPending = Msg(
-    'Signing out erases this device’s copy of your portfolio, including {count} entries not yet synced. They will not reach the server.',
+    'Signing out erases this device’s copy of your portfolio, including {count} entries not yet synced. They won’t reach the server.',
     'La déconnexion efface la copie de votre portefeuille sur cet appareil, y compris {count} mouvements pas encore synchronisés. Ils n’atteindront pas le serveur.',
   );
 
@@ -476,7 +476,7 @@ abstract final class S {
   };
 
   // Memories, native only [FR self-authored].
-  static const stillTrueTitle = Msg('Still true?', 'Toujours vrai ?');
+  static const stillTrueTitle = Msg('Still true?', 'Toujours vrai?');
   static const stillTrue = Msg('Still true', 'Toujours vrai');
   static const noLonger = Msg('Not anymore', 'Plus maintenant');
   static const editMemory = Msg('Edit memory', 'Modifier le souvenir');
@@ -527,7 +527,7 @@ abstract final class S {
     'Ce souvenir a été retiré, peut-être sur un autre appareil.',
   );
   static const errOffline = Msg(
-    'Offline. Entries stay on this device and sync when you are back online.',
+    'Offline. Entries stay on this device and sync when you’re back online.',
     'Hors ligne. Les mouvements restent sur cet appareil et se synchroniseront au retour de la connexion.',
   );
   static const errSignedOut = Msg(
@@ -535,11 +535,11 @@ abstract final class S {
     'Votre session a pris fin. Reconnectez-vous; rien n’est perdu sur cet appareil.',
   );
   static const errServer = Msg(
-    'The server did not answer as expected. Your entries are kept; try again shortly.',
+    'The server didn’t answer as expected. Your entries are kept; try again shortly.',
     'Le serveur n’a pas répondu comme prévu. Vos mouvements sont conservés; réessayez sous peu.',
   );
   static const errStore = Msg(
-    'This device’s copy could not be opened. Sign out and in again to rebuild it.',
+    'This device’s copy couldn’t be opened. Sign out and in again to rebuild it.',
     'La copie de cet appareil n’a pas pu être ouverte. Déconnectez-vous puis reconnectez-vous pour la reconstruire.',
   );
   static const opening = Msg(
@@ -547,8 +547,8 @@ abstract final class S {
     'En attente du trousseau de cet appareil. Si votre système demande de le déverrouiller, faites-le pour ouvrir votre portefeuille.',
   );
   static const errOpenElsewhere = Msg(
-    'Dutiva Invest is open in another window or tab. Use it here instead, and that one steps aside.',
-    'Dutiva Placements est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place.',
+    'Dutiva Invest is open in another window or tab. Close it there and it opens here.',
+    'Dutiva Placements est ouverte dans une autre fenêtre ou un autre onglet. Fermez-la là-bas et elle s’ouvrira ici.',
   ); // [FR self-authored]
   static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
 
@@ -559,7 +559,7 @@ abstract final class S {
   ); // [FR self-authored]
   static const installHint = Msg(
     'Opens in its own window and works offline, like the phone app.',
-    'S’ouvre dans sa propre fenêtre et fonctionne hors ligne, comme l’app mobile.',
+    'S’ouvre dans sa propre fenêtre et fonctionne hors ligne, comme l’application mobile.',
   ); // [FR self-authored]
   static const installAction = Msg('Install', 'Installer'); // [FR self-authored]
   static const installIos = Msg(

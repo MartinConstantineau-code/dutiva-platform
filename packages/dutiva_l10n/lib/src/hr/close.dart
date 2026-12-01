@@ -30,7 +30,7 @@ abstract final class HrClose {
   static const kept = Msg(
     // [FR self-authored]
     'Payment records stay with the payment processor, as the law requires. Each person’s own sign-in stays theirs.',
-    'Les relevés de paiement restent chez le service de paiement, comme la loi l’exige. La connexion de chaque personne lui reste.',
+    'Les relevés de paiement restent chez le service de paiement, comme la loi l’exige. Chaque personne garde sa propre connexion.',
   );
   static const exportFirst = Msg(
     // [FR self-authored]
@@ -67,7 +67,7 @@ abstract final class HrClose {
   // Refusals, by the core's codes.
   static const wrongName = Msg(
     // [FR self-authored]
-    'That is not the organization’s name. Type it as shown.',
+    'That isn’t the organization’s name. Type it as shown.',
     'Ce n’est pas le nom de l’organisation. Tapez-le tel qu’il est affiché.',
   );
   static const notOwner = Msg(
@@ -86,27 +86,27 @@ abstract final class HrClose {
   ); // [FR self-authored]
   static const legalHold = Msg(
     // [FR self-authored]
-    'Some of the organization’s records are under a legal hold, so it cannot be deleted while the hold lasts.',
+    'Some of the organization’s records are under a legal hold, so it can’t be deleted while the hold lasts.',
     'Certains dossiers de l’organisation sont sous retenue légale; elle ne peut pas être supprimée tant que la retenue dure.',
   );
   static const alreadyAsked = Msg(
     // [FR self-authored]
-    'Deletion was already asked for this organization.',
+    'Deletion was already requested for this organization.',
     'La suppression de cette organisation a déjà été demandée.',
   );
   static const tooLate = Msg(
     // [FR self-authored]
-    'It is too late to keep this organization: it is being deleted.',
+    'It’s too late to keep this organization: it’s being deleted.',
     'Il est trop tard pour conserver cette organisation : elle est en cours de suppression.',
   );
   static const offline = Msg(
     // [FR self-authored]
-    'You are offline. Connect to delete or keep the organization.',
+    'You’re offline. Connect to delete or keep the organization.',
     'Vous êtes hors ligne. Connectez-vous pour supprimer ou conserver l’organisation.',
   );
   static const failed = Msg(
     // [FR self-authored]
-    'That did not go through. Try again.',
+    'That didn’t go through. Try again.',
     'Cela n’a pas fonctionné. Réessayez.',
   );
 }

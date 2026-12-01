@@ -6435,7 +6435,7 @@
          "items": [
           "Le contenu généré peut contenir des biais culturels, de genre ou sociétaux",
           "Les modèles peuvent sous-représenter certaines perspectives ou populations",
-          "L’IA peut ne pas être adaptée à tous les contextes juridictionnels ou culturels",
+          "L’IA peut ne pas être adaptée à tous les contextes compétencenels ou culturels",
           "Vérifiez que le contenu respecte les principes d’équité et d’inclusion de votre organisation"
          ]
         }
@@ -9457,7 +9457,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "DigitalOcean Gradient AI — Rôle : services d’acheminement et d’inférence de modèles d’IA alimentant les réponses de Hart et la génération de documents. Données traitées : texte des messages de Hart, contexte de juridiction, saisies de modèles sélectionnés, contexte d’orientation récupéré. Lieu de traitement : Canada, États-Unis ou Pays-Bas (inférence sans serveur ; le fournisseur achemine chaque requête vers la région disponible la plus proche et n’offre pas de sélection de région en mode sans serveur). Les données soumises pour inférence sont assujetties aux conditions de traitement des données du fournisseur et ne sont pas utilisées pour entraîner des modèles de fondation de tiers dans le cadre de l’entente de Dutiva."
+         "text": "DigitalOcean Gradient AI — Rôle : services d’acheminement et d’inférence de modèles d’IA alimentant les réponses de Hart et la génération de documents. Données traitées : texte des messages de Hart, contexte de compétence, saisies de modèles sélectionnés, contexte d’orientation récupéré. Lieu de traitement : Canada, États-Unis ou Pays-Bas (inférence sans serveur ; le fournisseur achemine chaque requête vers la région disponible la plus proche et n’offre pas de sélection de région en mode sans serveur). Les données soumises pour inférence sont assujetties aux conditions de traitement des données du fournisseur et ne sont pas utilisées pour entraîner des modèles de fondation de tiers dans le cadre de l’entente de Dutiva."
         }
        ]
       },
@@ -11629,7 +11629,7 @@
           "Signature physique ou électronique",
           "Identification du contenu retiré et son emplacement avant le retrait",
           "Déclaration sous peine de parjure de bonne foi croyant que le retrait était une erreur",
-          "Consentement à la juridiction des tribunaux fédéraux canadiens",
+          "Consentement à la compétence des tribunaux fédéraux canadiens",
           "Délai de réponse de 10 à 14 jours ouvrables"
          ]
         }

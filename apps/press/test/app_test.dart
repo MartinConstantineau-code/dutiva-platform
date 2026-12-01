@@ -840,7 +840,7 @@ void main() {
       await pumpApp(tester, core: core, french: true, theme: ThemeMode.dark);
       await reach(tester, find.byKey(const ValueKey('agent-suggestions')));
       expect(
-        find.textContaining('Faire le suivi de « Notre nouvelle boulangerie »'),
+        find.textContaining('Relancer « Notre nouvelle boulangerie »'),
         findsOneWidget,
       );
       final p = (await core.agentProposals()).firstWhere((p) => p.action == 'press.follow_up');
@@ -1108,7 +1108,7 @@ void main() {
       expect(find.text('Maple opens on Queen'), findsOneWidget);
       expect(find.text('Toronto Star'), findsOneWidget);
       await tap(tester, 'mention-tone-suggest');
-      expect(find.text('Paige reads it as positive.'), findsOneWidget);
+      expect(find.text('Paige reads the tone as: positive.'), findsOneWidget);
       await tap(tester, 'mention-tone-use');
       await tap(tester, 'mention-save');
       expect(core.mentionList.single.sentiment, 'positive');

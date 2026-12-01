@@ -5,7 +5,7 @@ abstract final class OpsCompanies {
   static const title = Msg('Companies', 'Entreprises'); // [FR self-authored]
   static const newOne = Msg('New company', 'Nouvelle entreprise'); // [FR self-authored]
   static const empty = Msg(
-    'No company yet.',
+    'No companies yet.',
     'Aucune entreprise pour l’instant.',
   ); // [FR self-authored]
   static const name = Msg('Name', 'Nom'); // [FR self-authored]
@@ -24,7 +24,7 @@ abstract final class OpsContacts {
   static const title = Msg('Contacts', 'Contacts'); // [FR self-authored]
   static const newOne = Msg('New contact', 'Nouveau contact'); // [FR self-authored]
   static const empty = Msg(
-    'No contact yet.',
+    'No contacts yet.',
     'Aucun contact pour l’instant.',
   ); // [FR self-authored]
   static const name = Msg('Name', 'Nom'); // [FR self-authored]
@@ -47,7 +47,7 @@ abstract final class OpsContacts {
     'Ses activités passent au contact gardé. Rien n’est supprimé : le contact fusionné reste dans l’historique.',
   );
   static const mergeAction = Msg('Merge', 'Fusionner'); // [FR self-authored]
-  static const merged = Msg('Merged.', 'Fusion faite.'); // [FR self-authored]
+  static const merged = Msg('Merged.', 'Fusion effectuée.'); // [FR self-authored]
 }
 
 /// Opportunities (`crm_opportunities`): the pipeline.
@@ -55,7 +55,7 @@ abstract final class OpsOpportunities {
   static const title = Msg('Pipeline', 'Occasions'); // [FR self-authored]
   static const newOne = Msg('New opportunity', 'Nouvelle occasion'); // [FR self-authored]
   static const empty = Msg(
-    'No opportunity yet.',
+    'No opportunities yet.',
     'Aucune occasion pour l’instant.',
   ); // [FR self-authored]
   static const noneAtStage = Msg(
@@ -83,7 +83,7 @@ abstract final class OpsOpportunities {
     'Why it was lost',
     'Pourquoi elle a été perdue',
   ); // [FR self-authored]
-  static const closedOn = Msg('Closed {day}', 'Close le {day}'); // [FR self-authored]
+  static const closedOn = Msg('Closed {day}', 'Conclue le {day}'); // [FR self-authored]
   static const closedNote = Msg(
     'Won and lost stay as they are; pursuing it again is a new opportunity.',
     'Gagnée ou perdue, elle reste ainsi; la reprendre est une nouvelle occasion.',
@@ -115,8 +115,8 @@ abstract final class OpsActivities {
   ); // [FR self-authored]
   static const when = Msg('When', 'Quand'); // [FR self-authored]
   static const whenNote = Msg(
-    'Blank means now.',
-    'Vide signifie maintenant.',
+    'Leave blank for now.',
+    'Laissez vide pour maintenant.',
   ); // [FR self-authored]
   static const contact = Msg('With the contact', 'Avec le contact'); // [FR self-authored]
   static const company = Msg('With the company', 'Avec l’entreprise'); // [FR self-authored]
@@ -131,7 +131,7 @@ abstract final class OpsComms {
   static const drafts = Msg('Drafts', 'Brouillons'); // [FR self-authored]
   static const newDraft = Msg('New draft', 'Nouveau brouillon'); // [FR self-authored]
   static const noDrafts = Msg(
-    'No draft yet.',
+    'No drafts yet.',
     'Aucun brouillon pour l’instant.',
   ); // [FR self-authored]
   static const log = Msg('Correspondence log', 'Registre de correspondance'); // [FR self-authored]
@@ -152,8 +152,8 @@ abstract final class OpsComms {
     'other': Msg('Other', 'Autre'), // [FR self-authored]
   };
   static const subject = Msg('Subject', 'Objet'); // [FR self-authored]
-  static const bodyEn = Msg('Words (English)', 'Texte (anglais)'); // [FR self-authored]
-  static const bodyFr = Msg('Words (French)', 'Texte (français)'); // [FR self-authored]
+  static const bodyEn = Msg('Text (English)', 'Texte (anglais)'); // [FR self-authored]
+  static const bodyFr = Msg('Text (French)', 'Texte (français)'); // [FR self-authored]
   static const status = Msg('Status', 'Statut'); // [FR self-authored]
   static const statuses = {
     'draft': Msg('Draft', 'Brouillon'), // [FR self-authored]
@@ -163,8 +163,8 @@ abstract final class OpsComms {
   };
   static const to = Msg('To (email)', 'À (courriel)'); // [FR self-authored]
   static const toNote = Msg(
-    'Blank: you choose who in your mail.',
-    'Vide : vous choisissez le destinataire dans votre messagerie.',
+    'Leave blank to choose the recipient in your mail app.',
+    'Laissez vide pour choisir le destinataire dans votre messagerie.',
   ); // [FR self-authored]
   static const openMail = Msg('Open in my mail', 'Ouvrir dans ma messagerie'); // [FR self-authored]
   static const iSentIt = Msg('I sent it', 'Je l’ai envoyé'); // [FR self-authored]
@@ -174,7 +174,7 @@ abstract final class OpsComms {
   ); // [FR self-authored]
   static const sentBody = Msg(
     // [FR self-authored]
-    'You are recording that you sent it yourself. Ops sends nothing; once recorded, the draft no longer changes.',
+    'You’re recording that you sent it yourself. Ops sends nothing; once recorded, the draft no longer changes.',
     'Vous consignez que vous l’avez envoyé vous-même. Opérations n’envoie rien; une fois consigné, le brouillon ne change plus.',
   );
   static const sentOn = Msg(

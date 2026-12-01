@@ -17,15 +17,15 @@ abstract final class HrAdvisor {
   );
   static const ask = Msg('Ask Hart', 'Demandez à Hart');
   static const askHint = Msg(
-    'Say the province, or federal, for any figure.',
-    'Précisez la province, ou le fédéral, pour tout chiffre.',
+    'Name the province (or say federal) when you ask about numbers.',
+    'Nommez la province (ou dites fédéral) quand vous demandez un chiffre.',
   );
   static const send = Msg('Send', 'Envoyer');
   static const thinking = Msg('Hart is thinking…', 'Hart réfléchit…');
   static const you = Msg('You', 'Vous');
   static const onDevice = Msg('On this device', 'Sur cet appareil');
   static const legalBasis = Msg('Legal basis', 'Fondement juridique');
-  static const jurisdiction = Msg('Jurisdiction', 'Juridiction');
+  static const jurisdiction = Msg('Jurisdiction', 'Compétence');
   static const review = Msg(
     'Have qualified employment counsel review this before acting.',
     'Faites réviser ceci par un conseiller juridique qualifié en droit du travail avant d’agir.',
@@ -41,10 +41,10 @@ abstract final class HrAdvisor {
   static const close = Msg('Close the conversation', 'Fermer la conversation');
   static const renameTitle = Msg('Rename the conversation', 'Renommer la conversation');
   static const renameHint = Msg(
-    'Kept on this device. Leave it empty to go back to its first words.',
-    'Gardé sur cet appareil. Laissez vide pour revenir à ses premiers mots.',
+    'Kept on this device. Leave it empty to use its first question as the name again.',
+    'Gardé sur cet appareil. Laissez vide pour reprendre sa première question comme nom.',
   );
-  static const deleteAsk = Msg('Delete “{title}”?', 'Supprimer « {title} » ?');
+  static const deleteAsk = Msg('Delete “{title}”?', 'Supprimer « {title} »?');
   static const deleteBody = Msg(
     'The conversation and its replies are gone for good, here and on Dutiva.',
     'La conversation et ses réponses disparaissent pour de bon, ici et sur Dutiva.',
@@ -64,20 +64,20 @@ abstract final class HrAdvisor {
   // An empty conversation: what Hart can help with, and the hint that used
   // to sit under the box.
   static const emptyIntro = Msg(
-    'Ask about HR at work in Canada, in plain words. Say the province, or federal, for any figure.',
-    'Posez vos questions sur les RH au travail au Canada, en mots simples. Précisez la province, ou le fédéral, pour tout chiffre.',
+    'Ask about HR at work in Canada, in plain words. Name the province (or say federal) when you ask about numbers.',
+    'Posez vos questions sur les RH au travail au Canada, en mots simples. Nommez la province (ou dites fédéral) quand vous demandez un chiffre.',
   );
   static const starterNotice = Msg(
-    'How much notice does an employee get after {years} years in {place}?',
-    'Quel préavis reçoit un employé après {years} ans en {place}?',
+    'How much notice does an employee get after {years} years {where}?',
+    'Quel préavis reçoit un employé après {years} ans {where}?',
   );
   static const starterPolicies = Msg(
-    'Which policies does an employer with {n} people need in {place}?',
-    'De quelles politiques un employeur de {n} personnes a-t-il besoin en {place}?',
+    'Which policies does an employer with {n} people need {where}?',
+    'De quelles politiques un employeur de {n} personnes a-t-il besoin {where}?',
   );
   static const starterFirstHire = Msg(
-    'What do I need ready before a first hire in {place}?',
-    'Que dois-je préparer avant une première embauche en {place}?',
+    'What do I need ready before a first hire {where}?',
+    'Que dois-je préparer avant une première embauche {where}?',
   );
   static const starterOverdue = Msg(
     'Help me plan this overdue task: {task}',
@@ -87,7 +87,14 @@ abstract final class HrAdvisor {
     'How do I handle a request for accommodation, step by step?',
     'Comment traiter une demande de mesure d’adaptation, étape par étape?',
   );
-  static const somewhere = Msg('my province', 'ma province');
+  // Where the starters ask about, with the right words before the place
+  // ("au Québec", "en Ontario", "sous le régime fédéral").
+  static const whereUnknown = Msg('in my province', 'dans ma province');
+  static const whereOntario = Msg('in Ontario', 'en Ontario');
+  static const whereQuebec = Msg('in Québec', 'au Québec');
+  static const whereBritishColumbia = Msg('in British Columbia', 'en Colombie-Britannique');
+  static const whereAlberta = Msg('in Alberta', 'en Alberta');
+  static const whereFederal = Msg('under federal rules', 'sous le régime fédéral');
 
   // The crisis card: the same fixed resource every Dutiva app shows.
   static const crisisTitle = Msg('Help is here, right now', 'De l’aide, dès maintenant');
@@ -99,11 +106,11 @@ abstract final class HrAdvisor {
     'Hart sur Dutiva a besoin d’une connexion. Vos mots sont toujours là.',
   );
   static const errLimit = Msg(
-    'You have reached Hart’s limit for now. Try again later.',
+    'You’ve reached Hart’s limit for now. Try again later.',
     'Vous avez atteint la limite de Hart pour le moment. Réessayez plus tard.',
   );
   static const errTooLong = Msg(
-    'That is too long for one message (4,000 characters at most).',
+    'That’s too long for one message (4,000 characters at most).',
     'C’est trop long pour un message (4 000 caractères au plus).',
   );
   static const errNoDeviceModel = Msg(
@@ -111,11 +118,11 @@ abstract final class HrAdvisor {
     'Aucun modèle n’est prêt sur cet appareil. Configurez-en un dans Où Hart réfléchit.',
   );
   static const errOwn = Msg(
-    'Your own model did not answer. Check its address and key.',
+    'Your own model didn’t answer. Check its address and key.',
     'Votre propre modèle n’a pas répondu. Vérifiez son adresse et sa clé.',
   );
   static const errGeneric = Msg(
-    'Hart could not answer this time. Try again.',
+    'Hart couldn’t answer this time. Try again.',
     'Hart n’a pas pu répondre cette fois. Réessayez.',
   );
 
@@ -127,7 +134,7 @@ abstract final class HrAdvisor {
   );
   static const brainDutiva = Msg('Dutiva', 'Dutiva');
   static const brainDutivaNote = Msg(
-    'Dutiva’s server answers, grounded on HR guidance and what your organization keeps for Hart.',
+    'Dutiva’s server answers, grounded in HR guidance and what your organization keeps for Hart.',
     'Le serveur de Dutiva répond, en s’appuyant sur des conseils RH et sur ce que votre organisation garde pour Hart.',
   );
   static const brainDevice = Msg('This device', 'Cet appareil');
@@ -137,7 +144,7 @@ abstract final class HrAdvisor {
   );
   static const brainOwn = Msg('Your own model', 'Votre propre modèle');
   static const brainOwnNote = Msg(
-    'A model you run or choose answers. Dutiva does not check it. It sees only the conversation; the conversation stays on this device.',
+    'A model you run or pick answers it. Dutiva doesn’t check it. It sees only the conversation; the conversation stays on this device.',
     'Un modèle que vous exploitez ou choisissez répond. Dutiva ne le vérifie pas. Il ne voit que la conversation; celle-ci reste sur cet appareil.',
   );
   static const cloudNote = Msg(
@@ -145,8 +152,8 @@ abstract final class HrAdvisor {
     'Il s’agit d’un fournisseur infonuagique : ce que vous tapez lui est transmis, selon ses conditions.',
   );
   static const safetyNote = Msg(
-    'On every choice, a message about a crisis goes to no model: it gets a fixed reply and 988.',
-    'Quel que soit le choix, un message de crise ne va à aucun modèle : il reçoit une réponse fixe et le 988.',
+    'Whatever you choose, a crisis message never goes to a model. It gets a set reply with 9‑8‑8.',
+    'Quel que soit votre choix, un message de crise ne va jamais à un modèle. Il reçoit une réponse fixe avec le 9‑8‑8.',
   );
   static const deviceReady = Msg('Ready on this device: {name}', 'Prêt sur cet appareil : {name}');
   static const deviceNone = Msg(
@@ -158,7 +165,7 @@ abstract final class HrAdvisor {
     'Activer le modèle intégré ({name})',
   );
   static const dutivaOff = Msg(
-    'Off for now: Dutiva’s cloud AI is not answering yet.',
+    'Off for now: Dutiva’s cloud AI isn’t answering yet.',
     'Désactivé pour l’instant : l’IA infonuagique de Dutiva ne répond pas encore.',
   );
   static const downloadGemma = Msg('Download {name} ({size})', 'Télécharger {name} ({size})');
@@ -211,13 +218,13 @@ abstract final class HrAdvisor {
   );
   static const attachModality = Msg(
     // [FR self-authored]
-    'The model on this route can’t read images. Remove the image or ask an admin for a vision-capable model.',
-    'Le modèle de cette route ne peut pas lire les images. Retirez l’image ou demandez à un administrateur un modèle capable de vision.',
+    'This model can’t read images. Remove the image, or choose a model that can.',
+    'Ce modèle ne peut pas lire les images. Retirez l’image, ou choisissez un modèle qui le peut.',
   );
   static const attachTooMuchText = Msg(
     // [FR self-authored]
-    'This message’s documents already hold all the text it can carry.',
-    'Les documents de ce message contiennent déjà tout le texte qu’il peut porter.',
+    'These files already hold as much text as one message can take.',
+    'Ces fichiers contiennent déjà autant de texte qu’un message peut en prendre.',
   );
   static const attachImageDutiva = Msg(
     // [FR self-authored]

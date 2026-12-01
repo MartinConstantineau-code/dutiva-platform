@@ -9,7 +9,10 @@ abstract final class OpsEntities {
     'Les dossiers de finances et de gouvernance de chaque entité. Opérations tient le dossier; vos livres restent où ils sont.',
   );
   static const newOne = Msg('New entity', 'Nouvelle entité'); // [FR self-authored]
-  static const empty = Msg('No entity yet.', 'Aucune entité pour l’instant.'); // [FR self-authored]
+  static const empty = Msg(
+    'No entities yet.',
+    'Aucune entité pour l’instant.',
+  ); // [FR self-authored]
   static const legalName = Msg('Legal name', 'Dénomination'); // [FR self-authored]
   static const legalForm = Msg('Legal form', 'Forme juridique'); // [FR self-authored]
   static const forms = {
@@ -18,11 +21,11 @@ abstract final class OpsEntities {
     'partnership': Msg('Partnership', 'Société de personnes'), // [FR self-authored]
     'other': Msg('Other', 'Autre'), // [FR self-authored]
   };
-  static const jurisdiction = Msg('Jurisdiction', 'Juridiction'); // [FR self-authored]
+  static const jurisdiction = Msg('Jurisdiction', 'Compétence'); // [FR self-authored]
   static const parent = Msg('Held by', 'Détenue par'); // [FR self-authored]
   static const ownership = Msg(
     'Share the parent holds (0 to 100)',
-    'Part détenue par la mère (0 à 100)',
+    'Part détenue par la société mère (0 à 100)',
   ); // [FR self-authored]
   static const heldBy = Msg(
     '{pct} held by {parent}',
@@ -37,7 +40,10 @@ abstract final class OpsEntities {
 abstract final class OpsParties {
   static const title = Msg('Parties', 'Parties'); // [FR self-authored]
   static const newOne = Msg('New party', 'Nouvelle partie'); // [FR self-authored]
-  static const empty = Msg('No party yet.', 'Aucune partie pour l’instant.'); // [FR self-authored]
+  static const empty = Msg(
+    'No parties yet.',
+    'Aucune partie pour l’instant.',
+  ); // [FR self-authored]
   static const needsParty = Msg(
     'Add a party first.',
     'Ajoutez d’abord une partie.',
@@ -64,7 +70,10 @@ abstract final class OpsParties {
 abstract final class OpsAccounts {
   static const title = Msg('Accounts', 'Comptes'); // [FR self-authored]
   static const newOne = Msg('New account', 'Nouveau compte'); // [FR self-authored]
-  static const empty = Msg('No account yet.', 'Aucun compte pour l’instant.'); // [FR self-authored]
+  static const empty = Msg(
+    'No accounts yet.',
+    'Aucun compte pour l’instant.',
+  ); // [FR self-authored]
   static const name = Msg('Name', 'Nom'); // [FR self-authored]
   static const kind = Msg('Kind', 'Type'); // [FR self-authored]
   static const kinds = {
@@ -82,7 +91,7 @@ abstract final class OpsAccounts {
   );
   static const movements = Msg('Movements', 'Mouvements'); // [FR self-authored]
   static const noMovements = Msg(
-    'No movement recorded yet.',
+    'No movements recorded yet.',
     'Aucun mouvement consigné pour l’instant.',
   ); // [FR self-authored]
   static const newMovement = Msg(
@@ -109,8 +118,8 @@ abstract final class OpsAccounts {
     'other': Msg('Other', 'Autre'), // [FR self-authored]
   };
   static const booked = Msg(
-    'Booked on (blank: today)',
-    'Inscrit le (vide : aujourd’hui)',
+    'Booked on (leave blank for today)',
+    'Inscrit le (laissez vide pour aujourd’hui)',
   ); // [FR self-authored]
   static const memo = Msg('Memo', 'Note'); // [FR self-authored]
 }
@@ -120,7 +129,7 @@ abstract final class OpsDeals {
   static const title = Msg('Deals', 'Transactions'); // [FR self-authored]
   static const newOne = Msg('New deal', 'Nouvelle transaction'); // [FR self-authored]
   static const empty = Msg(
-    'No deal yet.',
+    'No deals yet.',
     'Aucune transaction pour l’instant.',
   ); // [FR self-authored]
   static const name = Msg('What it is', 'Objet'); // [FR self-authored]
@@ -139,15 +148,15 @@ abstract final class OpsDeals {
     'negotiation': Msg('Negotiation', 'Négociation'), // [FR self-authored]
     'agreement': Msg('Agreement', 'Entente'), // [FR self-authored]
     'closed': Msg('Closed', 'Conclue'), // [FR self-authored]
-    'passed': Msg('Passed', 'Abandonnée'), // [FR self-authored]
+    'passed': Msg('Dropped', 'Abandonnée'), // [FR self-authored]
   };
   static const counterparty = Msg('The other side', 'L’autre partie'); // [FR self-authored]
   static const value = Msg('Value', 'Valeur'); // [FR self-authored]
-  static const target = Msg('Meant to close', 'Conclusion visée'); // [FR self-authored]
+  static const target = Msg('Target close date', 'Conclusion visée'); // [FR self-authored]
   static const owner = Msg('Owner', 'Responsable'); // [FR self-authored]
   static const holding = Msg(
-    'The holding its close produced',
-    'Le placement issu de sa conclusion',
+    'Holding created when it closed',
+    'Placement issu de sa conclusion',
   ); // [FR self-authored]
   static const logDecision = Msg('Log a decision', 'Consigner une décision'); // [FR self-authored]
 }
@@ -157,7 +166,7 @@ abstract final class OpsCommitments {
   static const title = Msg('Commitments', 'Engagements'); // [FR self-authored]
   static const newOne = Msg('New commitment', 'Nouvel engagement'); // [FR self-authored]
   static const empty = Msg(
-    'No commitment yet.',
+    'No commitments yet.',
     'Aucun engagement pour l’instant.',
   ); // [FR self-authored]
   static const party = Msg('Who committed', 'Qui s’est engagé'); // [FR self-authored]
@@ -168,12 +177,12 @@ abstract final class OpsCommitments {
     '{called} reçus sur {committed}',
   ); // [FR self-authored]
   static const calledNote = Msg(
-    'The sum of its received calls; never typed.',
-    'La somme de ses appels reçus; jamais saisie.',
+    'Calculated from the calls received; you don’t enter it.',
+    'Calculé à partir des appels reçus; vous ne le saisissez pas.',
   ); // [FR self-authored]
   static const nextCall = Msg('Next call', 'Prochain appel'); // [FR self-authored]
   static const calls = Msg('Capital calls', 'Appels de capital'); // [FR self-authored]
-  static const noCalls = Msg('No call yet.', 'Aucun appel pour l’instant.'); // [FR self-authored]
+  static const noCalls = Msg('No calls yet.', 'Aucun appel pour l’instant.'); // [FR self-authored]
   static const newCall = Msg('New call', 'Nouvel appel'); // [FR self-authored]
   static const saveFirst = Msg(
     'Save the commitment, then add its calls.',
@@ -201,7 +210,7 @@ abstract final class OpsHoldings {
   static const title = Msg('Holdings', 'Placements'); // [FR self-authored]
   static const newOne = Msg('New holding', 'Nouveau placement'); // [FR self-authored]
   static const empty = Msg(
-    'No holding yet.',
+    'No holdings yet.',
     'Aucun placement pour l’instant.',
   ); // [FR self-authored]
   static const kind = Msg('Kind', 'Type'); // [FR self-authored]
@@ -215,8 +224,8 @@ abstract final class OpsHoldings {
   static const party = Msg('Held in or with', 'Détenu dans ou auprès de'); // [FR self-authored]
   static const quantity = Msg('Units', 'Unités'); // [FR self-authored]
   static const cost = Msg('What it cost', 'Coût'); // [FR self-authored]
-  static const value = Msg('What it is worth', 'Valeur'); // [FR self-authored]
-  static const asOf = Msg('Value read on', 'Valeur relevée le'); // [FR self-authored]
+  static const value = Msg('What it’s worth', 'Valeur'); // [FR self-authored]
+  static const asOf = Msg('Value as of', 'Valeur en date du'); // [FR self-authored]
   static const valueOn = Msg('{value} on {day}', '{value} le {day}'); // [FR self-authored]
   static const deal = Msg(
     'The deal that produced it',
@@ -229,15 +238,15 @@ abstract final class OpsJournal {
   static const title = Msg('Decision journal', 'Journal des décisions'); // [FR self-authored]
   static const newOne = Msg('Log a decision', 'Consigner une décision'); // [FR self-authored]
   static const empty = Msg(
-    'No decision logged yet.',
+    'No decisions logged yet.',
     'Aucune décision consignée pour l’instant.',
   ); // [FR self-authored]
   static const name = Msg('What was decided', 'Ce qui a été décidé'); // [FR self-authored]
   static const bodyEn = Msg('Why (English)', 'Pourquoi (anglais)'); // [FR self-authored]
   static const bodyFr = Msg('Why (French)', 'Pourquoi (français)'); // [FR self-authored]
   static const decided = Msg(
-    'Decided on (blank: today)',
-    'Décidé le (vide : aujourd’hui)',
+    'Decided on (leave blank for today)',
+    'Décidé le (laissez vide pour aujourd’hui)',
   ); // [FR self-authored]
   static const deal = Msg('About the deal', 'Au sujet de la transaction'); // [FR self-authored]
 }
@@ -263,8 +272,8 @@ abstract final class OpsMinutes {
   };
   static const name = Msg('Title', 'Titre'); // [FR self-authored]
   static const date = Msg(
-    'Its day (blank: today)',
-    'Sa date (vide : aujourd’hui)',
+    'Date (leave blank for today)',
+    'Date (laissez vide pour aujourd’hui)',
   ); // [FR self-authored]
   static const document = Msg(
     'The document that holds it',
@@ -278,14 +287,14 @@ abstract final class OpsMinutes {
   };
   static const decisions = Msg('Decisions', 'Décisions'); // [FR self-authored]
   static const noDecisions = Msg(
-    'No decision yet.',
+    'No decisions yet.',
     'Aucune décision pour l’instant.',
   ); // [FR self-authored]
   static const newDecision = Msg('New decision', 'Nouvelle décision'); // [FR self-authored]
   static const decision = Msg('What was decided', 'Ce qui a été décidé'); // [FR self-authored]
   static const decidedOn = Msg(
-    'Decided on (blank: today)',
-    'Décidée le (vide : aujourd’hui)',
+    'Decided on (leave blank for today)',
+    'Décidée le (laissez vide pour aujourd’hui)',
   ); // [FR self-authored]
   static const resolutionEn = Msg(
     'Resolution (English)',
@@ -330,13 +339,13 @@ abstract final class OpsShareholders {
   static const title = Msg('Shareholders', 'Actionnaires'); // [FR self-authored]
   static const newOne = Msg('New shareholder', 'Nouvel actionnaire'); // [FR self-authored]
   static const empty = Msg(
-    'No shareholder recorded yet.',
+    'No shareholders recorded yet.',
     'Aucun actionnaire consigné pour l’instant.',
   ); // [FR self-authored]
   static const party = Msg('Holder', 'Détenteur'); // [FR self-authored]
   static const shareClass = Msg(
-    'Class (blank: common)',
-    'Catégorie (vide : ordinaires)',
+    'Class (leave blank for common)',
+    'Catégorie (laissez vide pour ordinaires)',
   ); // [FR self-authored]
   static const count = Msg('Shares', 'Actions'); // [FR self-authored]
   static const pct = Msg(
@@ -344,8 +353,8 @@ abstract final class OpsShareholders {
     'Part de l’entité (0 à 100)',
   ); // [FR self-authored]
   static const asOf = Msg(
-    'As of (blank: today)',
-    'En date du (vide : aujourd’hui)',
+    'As of (leave blank for today)',
+    'En date du (laissez vide pour aujourd’hui)',
   ); // [FR self-authored]
   static const line = Msg(
     '{count} {class} shares',
@@ -358,11 +367,11 @@ abstract final class OpsFilings {
   static const title = Msg('Filings', 'Déclarations'); // [FR self-authored]
   static const newOne = Msg('New filing', 'Nouvelle déclaration'); // [FR self-authored]
   static const empty = Msg(
-    'No filing yet.',
+    'No filings yet.',
     'Aucune déclaration pour l’instant.',
   ); // [FR self-authored]
   static const kind = Msg(
-    'What it is (an annual return…)',
+    'What it’s (an annual return…)',
     'Ce que c’est (une déclaration annuelle…)',
   ); // [FR self-authored]
   static const jurisdiction = Msg('Filed with', 'Déposée auprès de'); // [FR self-authored]
@@ -371,7 +380,7 @@ abstract final class OpsFilings {
   static const status = Msg('Status', 'Statut'); // [FR self-authored]
   static const statuses = {
     'upcoming': Msg('Upcoming', 'À venir'), // [FR self-authored]
-    'due': Msg('Due', 'Due'), // [FR self-authored]
+    'due': Msg('Due', 'À déposer'), // [FR self-authored]
     'overdue': Msg('Late', 'En retard'), // [FR self-authored]
     'filed': Msg('Recorded as filed', 'Consignée comme déposée'), // [FR self-authored]
   };
@@ -382,12 +391,12 @@ abstract final class OpsFilings {
   ); // [FR self-authored]
   static const filedBody = Msg(
     // [FR self-authored]
-    'You are recording that it was filed. Ops files nothing and checks nothing with the authority; a mark made by mistake can be taken back.',
+    'You’re recording that it was filed. Ops files nothing and checks nothing with the authority; you can take back a mark made by mistake.',
     'Vous consignez qu’elle a été déposée. Opérations ne dépose rien et ne vérifie rien auprès de l’autorité; une mention faite par erreur peut être retirée.',
   );
   static const statusByDate = Msg(
-    '{status}, by its due day',
-    '{status}, selon son échéance',
+    '{status} (based on the due date)',
+    '{status} (selon l’échéance)',
   ); // [FR self-authored]
   static const unfile = Msg(
     'Take back the filed mark',
@@ -399,7 +408,7 @@ abstract final class OpsFilings {
   ); // [FR self-authored]
   static const unfileBody = Msg(
     // [FR self-authored]
-    'It goes back to upcoming, and its status follows its due day again.',
+    'It goes back to upcoming, and its status follows its due date again.',
     'Elle redevient à venir, et son statut suit de nouveau son échéance.',
   );
   static const filedOn = Msg(

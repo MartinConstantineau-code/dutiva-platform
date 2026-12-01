@@ -10,11 +10,11 @@ abstract final class WellnessRecord {
   static const title = Msg('Your record', 'Votre dossier'); // you_record_t
   static const intro = Msg(
     'Facts you want on file — a condition, a medication, a provider, a treatment, an event. Yours to keep, change, or remove. Mira sees an item only if you let her read it.',
-    'Des faits que vous voulez garder — une condition, un médicament, un professionnel, un traitement, un événement. À vous de les garder, modifier ou retirer. Mira ne lit un élément que si vous l’y autorisez.',
+    'Des faits que vous voulez garder — un problème de santé, un médicament, un professionnel, un traitement, un événement. À vous de les garder, modifier ou retirer. Mira ne lit un élément que si vous l’y autorisez.',
   ); // you_record_d
   static const kind = Msg('Kind', 'Type'); // record_kind
   static const kinds = {
-    'condition': Msg('Condition', 'Condition'),
+    'condition': Msg('Condition', 'Problème de santé'),
     'medication': Msg('Medication', 'Médicament'),
     'provider': Msg('Provider', 'Professionnel'),
     'treatment': Msg('Treatment', 'Traitement'),
@@ -28,7 +28,7 @@ abstract final class WellnessRecord {
   static const note = Msg('Note', 'Note'); // record_detail
   static const notePlaceholder = Msg(
     'Optional — anything worth remembering',
-    'Optionnel — ce qui vaut la peine d’être retenu',
+    'Facultatif — ce qui vaut la peine d’être retenu',
   ); // record_detail_ph
   static const date = Msg('Date', 'Date'); // record_date
   static const dateAdd = Msg('Add a date', 'Ajouter une date'); // [FR self-authored]
@@ -91,7 +91,7 @@ abstract final class WellnessData {
   static const deleteTitle = Msg('Delete account', 'Supprimer le compte'); // you_delete_t
   static const deleteBody = Msg(
     'Removes your profile and everything saved here — entries, habits, chats, memories. This can’t be undone.',
-    'Supprime votre profil et tout ce qui est enregistré — notes, habitudes, clavardages, souvenirs. Irréversible.',
+    'Supprime votre profil et tout ce qui est enregistré — notes, habitudes, conversations, souvenirs. Irréversible.',
   ); // you_delete_d
   static const delete = Msg('Delete my account', 'Supprimer mon compte'); // you_delete
   static const deleteYes = Msg('Yes, delete everything', 'Oui, tout supprimer'); // you_delete_yes
@@ -107,8 +107,8 @@ abstract final class WellnessData {
     'Qui peut voir votre cheminement',
   ); // [FR self-authored]
   static const journeyIntro = Msg(
-    'Mira reads only the parts you leave open. Each part has its own switch, beside the choices you already made for each entry. Closing a part takes it back from Mira; opening it again shares what you had shared.',
-    'Mira ne lit que les parties que vous laissez ouvertes. Chaque partie a son propre interrupteur, en plus des choix que vous avez déjà faits pour chaque note. Fermer une partie la retire à Mira; la rouvrir repartage ce que vous aviez partagé.',
+    'Mira reads only the parts you leave open. Each part has its own switch. Turning one off hides that part from Mira; turning it back on shares what you’d shared before.',
+    'Mira ne lit que les parties que vous laissez ouvertes. Chaque partie a son propre interrupteur. En fermer une la cache à Mira; la rouvrir partage de nouveau ce que vous aviez partagé.',
   ); // [FR self-authored]
   static const journeyMoodChart = Msg('Mood chart', 'Graphique d’humeur'); // [FR self-authored]
   static const journeyMoodChartHint = Msg(

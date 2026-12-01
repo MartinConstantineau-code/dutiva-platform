@@ -28,7 +28,8 @@ const commonPairs = {
 /// The `Msg('en', 'fr')` literals in Dart source, unescaped.
 List<(String, String)> msgPairsIn(String source) {
   const lit = r"'((?:[^'\\]|\\.)*)'";
-  String unescape(String s) => s.replaceAll(r"\'", "'").replaceAll(r'\$', r'$');
+  String unescape(String s) =>
+      s.replaceAll(r"\'", "'").replaceAll(r'\$', r'$').replaceAll(r'\n', '\n');
   return [
     for (final m in RegExp('Msg\\(\\s*$lit,\\s*$lit,?\\s*\\)').allMatches(source))
       (unescape(m.group(1)!), unescape(m.group(2)!)),

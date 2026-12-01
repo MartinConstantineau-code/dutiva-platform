@@ -187,7 +187,7 @@ void main() {
             await scrollTo(tester, card);
             expect(card, findsOneWidget);
             final fr = lang == 'fr';
-            expect(find.text(fr ? 'Étapes marquantes' : 'Milestones'), findsOneWidget);
+            expect(find.text(fr ? 'Jalons' : 'Milestones'), findsOneWidget);
             // Newest first: the walk, then the finished path, then the call.
             final rows = [
               tester.widget<Column>(find.byKey(const ValueKey('milestone-0'))),
@@ -201,7 +201,7 @@ void main() {
               fr
                   ? [
                       'sam. 7 nov. A first walk at dawn',
-                      'mer. 4 nov. Chemin Des soirées douces terminé',
+                      'mer. 4 nov. Parcours Des soirées douces terminé',
                       'mer. 28 oct. Called the clinic',
                     ]
                   : [

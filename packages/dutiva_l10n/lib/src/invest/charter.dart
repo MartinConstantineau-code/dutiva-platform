@@ -11,14 +11,14 @@ abstract final class InvestCharter {
   static const title = Msg('Your Charter', 'Votre charte'); // [FR self-authored]
   static const intro = Msg(
     'The plan you wrote for your money while things were calm, so a hard day can be checked against it.',
-    'Le plan que vous avez écrit pour votre argent à tête reposée, pour qu\'une journée difficile se compare à lui.',
+    'Le plan que vous avez écrit pour votre argent à tête reposée, pour qu’une journée difficile se compare à lui.',
   ); // [FR self-authored]
   static const states = {
     'none': Msg('Not written yet', 'Pas encore écrite'),
     'draft': Msg('Written, not signed', 'Écrite, pas signée'),
     'unscanned': Msg('Not checked yet', 'Pas encore vérifiée'),
     'in_policy': Msg('Your portfolio follows it', 'Votre portefeuille la suit'),
-    'drifting': Msg('Drifting from it', 'S\'en éloigne'),
+    'drifting': Msg('Drifting from it', 'S’en éloigne'),
     'breach': Msg('A rule is broken', 'Une règle est enfreinte'),
     'stale': Msg('Needs a fresh look', 'À revoir'),
     'stress': Msg('A drop line was crossed', 'Une ligne de baisse a été franchie'),
@@ -30,26 +30,26 @@ abstract final class InvestCharter {
   static const stale = {
     'snapshot': Msg(
       'Its starting numbers are over a year old.',
-      'Ses chiffres de départ ont plus d\'un an.',
+      'Ses chiffres de départ ont plus d’un an.',
     ),
     'review': Msg('Its review date has passed.', 'Sa date de révision est passée.'),
     'rules_pack': Msg(
       'The tax and account rules it uses have changed.',
-      'Les règles fiscales et de comptes qu\'elle utilise ont changé.',
+      'Les règles fiscales et de comptes qu’elle utilise ont changé.',
     ),
     'rehearsal': Msg(
       'Its drop rehearsal is over a year old.',
-      'Sa répétition de baisse a plus d\'un an.',
+      'Sa répétition de baisse a plus d’un an.',
     ),
   }; // [FR self-authored]
 
   // ── drop mode (plan first) ─────────────────────────────────────────
   static const dropKicker = Msg(
-    'YOUR PLAN FOR THIS DROP',
-    'VOTRE PLAN POUR CETTE BAISSE',
+    'Your plan for this drop',
+    'Votre plan pour cette baisse',
   ); // [FR self-authored]
   static const dropLine = Msg(
-    'Your portfolio is {pct} below its high. You wrote what you\'d do at a drop of {line}:',
+    'Your portfolio is {pct} below its high. You wrote what you’d do at a drop of {line}:',
     'Votre portefeuille est à {pct} sous son sommet. Vous avez écrit ce que vous feriez à une baisse de {line} :',
   ); // [FR self-authored]
   static const dropLineNoPct = Msg(
@@ -58,7 +58,7 @@ abstract final class InvestCharter {
   ); // [FR self-authored]
   static const dropCalm = Msg(
     'Nothing needs doing today. Read it once more before you act.',
-    'Rien ne presse aujourd\'hui. Relisez-le avant d\'agir.',
+    'Rien ne presse aujourd’hui. Relisez-le avant d’agir.',
   ); // [FR self-authored]
   static const openCharter = Msg('Open your Charter', 'Ouvrir votre charte'); // [FR self-authored]
   static const dropLines = Msg('Your drop lines', 'Vos lignes de baisse'); // [FR self-authored]
@@ -68,16 +68,16 @@ abstract final class InvestCharter {
   ); // [FR self-authored]
   static const coolingOff = Msg(
     'A trade outside your plan waits {h} hours before you can record it.',
-    'Une opération hors plan attend {h} heures avant que vous puissiez l\'enregistrer.',
+    'Une opération hors plan attend {h} heures avant que vous puissiez l’enregistrer.',
   ); // [FR self-authored]
 
   // ── the rules ──────────────────────────────────────────────────────
-  static const rules = Msg('Its rules today', 'Ses règles aujourd\'hui'); // [FR self-authored]
+  static const rules = Msg('Its rules today', 'Ses règles aujourd’hui'); // [FR self-authored]
   static const ruleKeys = {
     'drawdown': Msg('Drop from the high', 'Baisse depuis le sommet'),
     'sleeve': Msg('Share in {ref}', 'Part dans {ref}'),
     'theme': Msg('Theme {ref}', 'Thème {ref}'),
-    'position': Msg('{ref}\'s share', 'Part de {ref}'),
+    'position': Msg('{ref}’s share', 'Part de {ref}'),
     'runway': Msg('Cash runway', 'Réserve de liquidités'),
     'room': Msg('Contribution room', 'Droits de cotisation'),
     'overrides': Msg('Out-of-plan trades', 'Opérations hors plan'),
@@ -86,7 +86,7 @@ abstract final class InvestCharter {
   }; // [FR self-authored]
   static const ruleStatus = {
     'on_track': Msg('On track', 'Sur la bonne voie'),
-    'drifting': Msg('Drifting', 'S\'éloigne'),
+    'drifting': Msg('Drifting', 'S’éloigne'),
     'broken': Msg('Broken', 'Enfreinte'),
     'unscanned': Msg('Not checked yet', 'Pas encore vérifiée'),
   }; // [FR self-authored]
@@ -105,11 +105,11 @@ abstract final class InvestCharter {
   // ── a risk edit's wait ─────────────────────────────────────────────
   static const waiting = Msg(
     'Version {v} changes your risk while markets are down, so it waits until {date}. The version in force stays until you confirm it.',
-    'La version {v} change votre risque pendant une baisse : elle attend jusqu\'au {date}. La version en vigueur reste jusqu\'à ce que vous la confirmiez.',
+    'La version {v} change votre risque pendant une baisse : elle attend jusqu’au {date}. La version en vigueur reste jusqu’à ce que vous la confirmiez.',
   ); // [FR self-authored]
   static const waitOver = Msg(
-    'Version {v}\'s wait is over. Confirm it, or keep the version in force.',
-    'L\'attente de la version {v} est terminée. Confirmez-la, ou gardez la version en vigueur.',
+    'Version {v}’s wait is over. Confirm it, or keep the version in force.',
+    'L’attente de la version {v} est terminée. Confirmez-la, ou gardez la version en vigueur.',
   ); // [FR self-authored]
   static const confirm = Msg('Confirm the change', 'Confirmer le changement'); // [FR self-authored]
   static const withdraw = Msg(
@@ -119,35 +119,32 @@ abstract final class InvestCharter {
 
   // ── signing a draft ────────────────────────────────────────────────
   static const draftReady = Msg(
-    'A draft is ready to sign. Read it on the web app first; signing it here makes it your plan.',
-    'Une ébauche est prête à signer. Lisez-la d\'abord dans l\'app Web; la signer ici en fait votre plan.',
+    'A draft is ready to sign. Read it through first; signing it here makes it your plan.',
+    'Une ébauche est prête à signer. Relisez-la d’abord; la signer ici en fait votre plan.',
   ); // [FR self-authored]
   static const sign = Msg('Sign it', 'La signer'); // [FR self-authored]
   static const signName = Msg('Your name', 'Votre nom'); // [FR self-authored]
   static const signReason = Msg(
     'What changed, and why? At least {n} words.',
-    'Qu\'est-ce qui change, et pourquoi? Au moins {n} mots.',
+    'Qu’est-ce qui change, et pourquoi? Au moins {n} mots.',
   ); // [FR self-authored]
   static const signed = Msg(
-    'Signed. It is your plan now.',
-    'Signée. C\'est votre plan maintenant.',
+    'Signed. It’s your plan now.',
+    'Signée. C’est votre plan maintenant.',
   ); // [FR self-authored]
 
   // ── the decision log ───────────────────────────────────────────────
   static const decisions = Msg('Decisions you logged', 'Décisions inscrites'); // [FR self-authored]
   static const decisionsDue = Msg(
     '{n} asking how it went',
-    '{n} demandent comment ça s\'est passé',
+    '{n} demandent comment ça s’est passé',
   ); // [FR self-authored]
   static const decisionWhy = Msg('Why: {why}', 'Pourquoi : {why}'); // [FR self-authored]
   static const decisionExpected = Msg(
     'You expected: {expected}',
     'Vous attendiez : {expected}',
   ); // [FR self-authored]
-  static const decisionAsk = Msg(
-    'How did it go?',
-    'Comment ça s\'est passé?',
-  ); // [FR self-authored]
+  static const decisionAsk = Msg('How did it go?', 'Comment ça s’est passé?'); // [FR self-authored]
   static const outcomes = {
     'as_expected': Msg('As I expected', 'Comme prévu'),
     'partly': Msg('Partly', 'En partie'),
@@ -160,7 +157,7 @@ abstract final class InvestCharter {
   static const decisionCheck = Msg('Asks on {date}', 'Demandera le {date}'); // [FR self-authored]
   static const saved = Msg('Saved.', 'Enregistré.'); // [FR self-authored]
   static const offline = Msg(
-    'Your Charter changes on the server, so this needs a connection. Try again once you\'re online.',
+    'Your Charter changes on the server, so this needs a connection. Try again once you’re online.',
     'Votre charte change sur le serveur : il faut une connexion. Réessayez une fois en ligne.',
   ); // [FR self-authored]
 }

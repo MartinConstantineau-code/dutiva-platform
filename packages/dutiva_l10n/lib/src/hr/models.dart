@@ -116,7 +116,7 @@ abstract final class HrModels {
   ); // [FR self-authored]
   static const failed = Msg(
     // [FR self-authored]
-    'That could not be changed. Check the connection and try again.',
+    'That couldn’t be changed. Check the connection and try again.',
     'Impossible de le changer. Vérifiez la connexion et réessayez.',
   );
 }

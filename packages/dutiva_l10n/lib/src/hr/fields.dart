@@ -61,7 +61,7 @@ abstract final class HrFields {
     'review.next_review_date': Msg('Next review', 'Prochaine évaluation'),
     // Expiring certifications and documents.
     'expiry': Msg('Certifications and expiries', 'Certifications et échéances'),
-    'expiry.add': Msg('Add one', 'Ajouter'),
+    'expiry.add': Msg('Add a certification or expiry', 'Ajouter une certification ou une échéance'),
     'expiry.name': Msg('Name', 'Nom'),
     'expiry.kind': Msg('Kind', 'Type'),
     'expiry.kind.certification': Msg('Certification', 'Certification'),
@@ -120,7 +120,7 @@ abstract final class HrFields {
     'candidate.status': Msg('Stage', 'Étape'),
     'candidate.status.application': Msg('Applied', 'Candidature reçue'),
     'candidate.status.basic_qualified': Msg('Meets the basics', 'Répond aux exigences de base'),
-    'candidate.status.evidence_qualified': Msg('Evidence checked', 'Preuves vérifiées'),
+    'candidate.status.evidence_qualified': Msg('Evidence reviewed', 'Preuves examinées'),
     'candidate.status.work_sample': Msg('Work sample', 'Mise en situation'),
     'candidate.status.interview': Msg('Interview', 'Entrevue'),
     'candidate.status.hired': Msg('Hired', 'Embauché'),
@@ -153,8 +153,8 @@ abstract final class HrFields {
     // Communications log.
     'communication': Msg('Message log', 'Journal des messages'),
     'communication.add': Msg('Log a message', 'Consigner un message'),
-    'communication.title': Msg('What it is about', 'Objet'),
-    'communication.audience': Msg('Who it is for', 'Destinataires'),
+    'communication.title': Msg('What it’s about', 'Objet'),
+    'communication.audience': Msg('Who it’s for', 'Destinataires'),
     'communication.channel': Msg('How', 'Moyen'),
     'communication.channel.email': Msg('Email', 'Courriel'),
     'communication.channel.meeting': Msg('Meeting', 'Réunion'),

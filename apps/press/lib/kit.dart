@@ -109,6 +109,10 @@ class _AssetFormState extends State<AssetForm> {
 
   bool get _shown => a?.newsroomVisible ?? false;
 
+  /// A logo or photo can't be shown without its file, and files can't be
+  /// added yet, so the newsroom button stays hidden for them.
+  bool get _needsFile => const {'logo', 'photo'}.contains(_kind) && a?.storageKey == null;
+
   @override
   void dispose() {
     for (final t in [_title, _en, _fr]) {
@@ -236,7 +240,7 @@ class _AssetFormState extends State<AssetForm> {
           onPressed: _hide,
           child: Text(context.t(PressKit.hide)),
         ),
-      ] else
+      ] else if (!_needsFile)
         OutlinedButton(
           key: const ValueKey('asset-show'),
           onPressed: _show,

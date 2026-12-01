@@ -63,7 +63,7 @@ final hrPage = Page(
         'and French. Dutiva does not provide legal advice.',
     // [FR self-authored]
     'Logiciel de conformité RH pour les employeurs de l’Ontario, du Québec et de '
-        'compétence fédérale : des conseils propres à chaque juridiction et des documents '
+        'compétence fédérale : des conseils propres à chaque compétence et des documents '
         'prêts à réviser. Dutiva ne fournit pas de conseils juridiques.',
   ),
   body: (l) {

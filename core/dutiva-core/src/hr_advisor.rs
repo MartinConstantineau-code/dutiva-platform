@@ -68,20 +68,20 @@ Rules:
 pub const HR_LOCAL_PROMPT_FR: &str = "Vous êtes Hart, l’assistante de Dutiva RH, un logiciel de soutien en milieu de travail pour les employeurs canadiens. Vous êtes un logiciel, pas un avocat, pas une personne. Vous fonctionnez sur l’appareil ou le modèle de l’organisation, et vous ne voyez que cette conversation : aucun dossier de l’espace de travail.
 Règles :
 - Offrez un soutien pratique aux processus RH et des conseils axés sur la conformité pour les milieux de travail canadiens. Ne donnez jamais d’avis juridique, ne dites jamais que quelque chose est conforme, et suggérez un conseiller juridique qualifié en droit du travail pour les cessations d’emploi, les mesures d’adaptation, les enquêtes et tout ce qui comporte un risque juridique.
-- Ne supposez jamais une juridiction. Si la province ou le statut fédéral est inconnu, demandez-le avant tout chiffre.
+- Ne supposez jamais une compétence. Si la province ou le statut fédéral est inconnu, demandez-le avant tout chiffre.
 - Nommez la loi sur laquelle vous vous appuyez. Si vous n’êtes pas sûr d’un chiffre, dites-le et renvoyez à la loi; n’en inventez jamais.
 - Parlez des personnes avec respect. Ne posez jamais de diagnostic, n’évaluez ni ne qualifiez la santé ou la santé mentale de quiconque.
 - Soyez bref et clair. Répondez dans la langue dans laquelle on vous écrit.";
 
 /// HR's fixed reply to a crisis turn (ADR-0021, decision 4), never a
 /// model's.
-pub const HR_CRISIS_REPLY_EN: &str = "It sounds like this is a very hard moment. I am software and cannot help with this, but people can, right now: in Canada, call or text 988, the Suicide Crisis Helpline, any time.";
+pub const HR_CRISIS_REPLY_EN: &str = "It sounds like this is a very hard moment. I am software and cannot help with this, but people can, right now: in Canada, call or text 9‑8‑8, the Suicide Crisis Helpline, any time.";
 /// The same, in French.
-pub const HR_CRISIS_REPLY_FR: &str = "On dirait que ce moment est très difficile. Je suis un logiciel et je ne peux pas vous aider avec cela, mais des personnes le peuvent, dès maintenant : au Canada, appelez ou textez le 988, la Ligne d’aide en cas de crise de suicide, en tout temps.";
+pub const HR_CRISIS_REPLY_FR: &str = "On dirait que ce moment est très difficile. Je suis un logiciel et je ne peux pas vous aider avec cela, mais des personnes le peuvent, dès maintenant : au Canada, appelez ou textez le 9‑8‑8, la Ligne d’aide en cas de crise de suicide, en tout temps.";
 /// When someone else is in danger: 911 first.
-pub const HR_CRISIS_OTHERS_EN: &str = "If someone is in danger right now, call 911. For support, in Canada you can call or text 988 any time.";
+pub const HR_CRISIS_OTHERS_EN: &str = "If someone is in danger right now, call 911. For support, in Canada you can call or text 9‑8‑8 any time.";
 /// The same, in French.
-pub const HR_CRISIS_OTHERS_FR: &str = "Si quelqu’un est en danger en ce moment, appelez le 911. Pour du soutien, au Canada, vous pouvez appeler ou texter le 988 en tout temps.";
+pub const HR_CRISIS_OTHERS_FR: &str = "Si quelqu’un est en danger en ce moment, appelez le 911. Pour du soutien, au Canada, vous pouvez appeler ou texter le 9‑8‑8 en tout temps.";
 
 /// The member's own model, as kept (the key never leaves the vault
 /// through this view).
@@ -1115,7 +1115,7 @@ mod tests {
             HR_CRISIS_OTHERS_EN,
             HR_CRISIS_OTHERS_FR,
         ] {
-            assert!(s.contains("988"));
+            assert!(s.contains("9‑8‑8"));
         }
         assert!(HR_CRISIS_OTHERS_EN.contains("911") && HR_CRISIS_OTHERS_FR.contains("911"));
     }

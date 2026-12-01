@@ -14,12 +14,12 @@ abstract final class InvestMemoryText {
   );
   static const noMemories = Msg(
     'No memories yet. Facts you approve from Tally show up here.',
-    'Aucun souvenir pour l\'instant. Les faits de Tally que vous approuvez s\'affichent ici.',
+    'Aucun souvenir pour l’instant. Les faits de Tally que vous approuvez s’affichent ici.',
   );
   static const addMemoryOpen = Msg('Add a memory', 'Ajouter un souvenir');
   static const memoryInput = Msg('New memory', 'Nouveau souvenir');
   static const memoryExample = Msg(
-    'e.g. I don\'t want more than 10% in any one company.',
+    'e.g. I don’t want more than 10% in any one company.',
     'p. ex. Je ne veux pas plus de 10 % dans une seule entreprise.',
   );
   static const kindPreference = Msg('Preference', 'Préférence');

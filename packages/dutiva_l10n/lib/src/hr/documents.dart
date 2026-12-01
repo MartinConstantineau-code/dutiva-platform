@@ -11,12 +11,12 @@ abstract final class HrDocuments {
   static const libraryFind = Msg('Find a template', 'Trouver un modèle'); // [FR self-authored]
   static const libraryEverywhere = Msg(
     'Every jurisdiction',
-    'Toutes les juridictions',
+    'Toutes les compétences',
   ); // [FR self-authored]
   static const libraryNone = Msg(
     // [FR self-authored]
     'No template matches. Try fewer words or every jurisdiction.',
-    'Aucun modèle ne correspond. Essayez moins de mots ou toutes les juridictions.',
+    'Aucun modèle ne correspond. Essayez moins de mots ou toutes les compétences.',
   );
   static const empty = Msg(
     'No documents yet. Start from a template in the library.',
@@ -37,7 +37,7 @@ abstract final class HrDocuments {
   static const appBelow = Msg('Below the threshold', 'Sous le seuil');
   static const appUnion = Msg('Collective agreement', 'Convention collective');
 
-  static const jurisdiction = Msg('Jurisdiction', 'Juridiction');
+  static const jurisdiction = Msg('Jurisdiction', 'Compétence');
   static const language = Msg('Document language', 'Langue du document');
   static const about = Msg('About', 'Concerne');
   static const nobody = Msg('No one in particular', 'Personne en particulier');
@@ -76,22 +76,22 @@ abstract final class HrDocuments {
     'Chaque signataire reçoit un courriel avec un lien privé, dans cet ordre. Aucun compte n’est requis.',
   );
   static const pendingSync = Msg(
-    'This document is not on the server yet. Sync, then send it.',
+    'This document isn’t on the server yet. Sync, then send it.',
     'Ce document n’est pas encore sur le serveur. Synchronisez, puis envoyez-le.',
   );
   static const inviteFailed = Msg(
-    'The document is out for signature, but the email did not go. Try sending the invitation again from the web.',
-    'Le document est en signature, mais le courriel n’est pas parti. Renvoyez l’invitation à partir du Web.',
+    'The document is out for signature, but the invitation email didn’t go out. Try sending it again.',
+    'Le document est en signature, mais le courriel d’invitation n’est pas parti. Essayez de le renvoyer.',
   );
   // Exports; ported from the web's doclib.ts and exportProtection.ts
   // unless marked [FR self-authored].
   static const statusExported = Msg('Exported', 'Exporté');
   static const exportPdf = Msg('Download PDF', 'Télécharger le PDF');
   static const storedExports = Msg('Stored exports', 'Exports enregistrés');
-  static const completionRecord = Msg('Completion record', 'Registre de complétion');
+  static const completionRecord = Msg('Completion record', 'Attestation de signature');
   static const downloadRecord = Msg('Download record', 'Télécharger le registre');
   static const exportFailed = Msg(
-    'Could not export this document.',
+    'Couldn’t export this document.',
     'Impossible d’exporter ce document.',
   );
   static const exportLimit = Msg(
@@ -101,8 +101,8 @@ abstract final class HrDocuments {
   );
   static const exportNote = Msg(
     // [FR self-authored]
-    'Each page carries who exported it, when, and an export ID. A copy is kept for your organization.',
-    'Chaque page indique qui l’a exportée, quand, et un ID d’exportation. Une copie est gardée pour votre organisation.',
+    'Each page shows who exported it and when, with an export ID. A copy is kept for your organization.',
+    'Chaque page indique qui l’a exportée et quand, avec un identifiant d’exportation. Une copie est gardée pour votre organisation.',
   );
   static const exportVersion = Msg(
     // [FR self-authored]

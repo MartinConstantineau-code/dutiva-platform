@@ -206,7 +206,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien ne presse aujourd'hui. Relisez-le avant d'agir."
+            "value" : "Rien ne presse aujourd’hui. Relisez-le avant d’agir."
           }
         }
       }
@@ -218,13 +218,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "YOUR PLAN FOR THIS DROP"
+            "value" : "Your plan for this drop"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VOTRE PLAN POUR CETTE BAISSE"
+            "value" : "Votre plan pour cette baisse"
           }
         }
       }
@@ -290,7 +290,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "That is more than the cash in this account, pending entries included."
+            "value" : "That’s more than the cash in this account, pending entries included."
           }
         },
         "fr" : {

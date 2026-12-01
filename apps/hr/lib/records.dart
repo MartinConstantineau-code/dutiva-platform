@@ -64,6 +64,22 @@ Msg _caseStatus(String s) => switch (s) {
   _ => HrRecords.caseOpen,
 };
 
+/// The server's refusal code (Postgres or PostgREST) as a reason a person
+/// can act on; the code itself is never shown.
+Msg refusalWords(String code) => switch (code) {
+  '42501' || 'PGRST301' || 'not_allowed' => HrAccess.refusedRole,
+  '23505' || 'duplicate' => HrAccess.refusedExists,
+  '23503' || 'not_found' => HrAccess.refusedMissing,
+  '23502' ||
+  '23514' ||
+  '22P02' ||
+  '22007' ||
+  '22008' ||
+  '22001' ||
+  'PGRST204' => HrAccess.refusedInvalid,
+  _ => HrAccess.refusedOther,
+};
+
 /// "Waiting to sync", or the server's refusal, under a record.
 class SyncLine extends StatelessWidget {
   const SyncLine({super.key, required this.pending, this.error});
@@ -74,7 +90,10 @@ class SyncLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     if (error != null) {
-      return Text(context.tf(HrAccess.refused, {'code': error!}), style: TextStyle(color: t.neg));
+      return Text(
+        context.tf(HrAccess.refused, {'reason': context.t(refusalWords(error!))}),
+        style: TextStyle(color: t.neg),
+      );
     }
     if (!pending) return const SizedBox.shrink();
     return Row(

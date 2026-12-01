@@ -305,6 +305,7 @@ void main() {
       expect(find.text(SentinelFindings.score.en.replaceAll('{score}', '78')), findsOneWidget);
       expect(find.text(SentinelFindings.bands['guarded']!.en), findsOneWidget);
       expect(find.text(SentinelFindings.change.en.replaceAll('{delta}', '+4')), findsOneWidget);
+      await reach(tester, find.byKey(const ValueKey('finding-f1')));
       expect(find.byKey(const ValueKey('finding-f1')), findsOneWidget);
       await tap(tester, 'accept-s1');
       expect(core.calls, contains('accept:s1'));

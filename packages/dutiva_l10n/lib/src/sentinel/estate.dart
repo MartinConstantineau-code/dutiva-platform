@@ -5,8 +5,8 @@ part of '../../sentinel.dart';
 abstract final class SentinelEstate {
   static const intro = Msg(
     // [FR self-authored]
-    'What your organization owns. Prove it owns a domain or a server before anything active touches it.',
-    'Ce que possède votre organisation. Prouvez qu’elle possède un domaine ou un serveur avant que quoi que ce soit d’actif n’y touche.',
+    'What your organization owns. Verify that it owns a domain or a server before anything active touches it.',
+    'Ce que possède votre organisation. Vérifiez qu’elle possède un domaine ou un serveur avant que quoi que ce soit d’actif n’y touche.',
   );
   static const empty = Msg(
     // [FR self-authored]
@@ -68,15 +68,15 @@ abstract final class SentinelEstate {
 
   // Verification.
   static const verification = {
-    'unverified': Msg('Not proven', 'Non prouvé'), // [FR self-authored]
-    'pending': Msg('Proof started', 'Preuve commencée'), // [FR self-authored]
-    'verified': Msg('Proven', 'Prouvé'), // [FR self-authored]
+    'unverified': Msg('Not verified', 'Non vérifié'), // [FR self-authored]
+    'pending': Msg('Verification started', 'Vérification commencée'), // [FR self-authored]
+    'verified': Msg('Verified', 'Vérifié'), // [FR self-authored]
   };
   static const internal = Msg(
     'Internal: never probed',
     'Interne : jamais sondé',
   ); // [FR self-authored]
-  static const prove = Msg('Prove ownership', 'Prouver la possession'); // [FR self-authored]
+  static const prove = Msg('Verify ownership', 'Vérifier la propriété'); // [FR self-authored]
   static const proveDns = Msg(
     // [FR self-authored]
     'Add this TXT record to the domain’s DNS, then check. It can take a few minutes to appear.',
@@ -84,8 +84,8 @@ abstract final class SentinelEstate {
   );
   static const proveFile = Msg(
     // [FR self-authored]
-    'Serve this token as a plain text file at this path, then check. For a server, each of its addresses is proven this way.',
-    'Servez ce jeton dans un fichier texte à ce chemin, puis vérifiez. Pour un serveur, chacune de ses adresses est prouvée ainsi.',
+    'Serve this token as a plain text file at this path, then check. For a server, each of its addresses is verified this way.',
+    'Servez ce jeton dans un fichier texte à ce chemin, puis vérifiez. Pour un serveur, chacune de ses adresses est vérifiée ainsi.',
   );
   static const recordName = Msg('Name', 'Nom'); // [FR self-authored]
   static const recordValue = Msg('Value', 'Valeur'); // [FR self-authored]
@@ -93,26 +93,26 @@ abstract final class SentinelEstate {
   static const token = Msg('Token', 'Jeton'); // [FR self-authored]
   static const expires = Msg('Good until {when}', 'Valide jusqu’au {when}'); // [FR self-authored]
   static const checkNow = Msg('Check now', 'Vérifier maintenant'); // [FR self-authored]
-  static const proven = Msg('Proven. Thank you.', 'Prouvé. Merci.'); // [FR self-authored]
+  static const proven = Msg('Verified. Thank you.', 'Vérifié. Merci.'); // [FR self-authored]
   static const results = {
     'not_found': Msg(
       'Not found yet. Records can take a while to appear.',
       'Pas encore trouvé. Les enregistrements peuvent prendre un moment à paraître.',
     ), // [FR self-authored]
     'mismatch': Msg(
-      'Found, but the token does not match.',
+      'Found, but the token doesn’t match.',
       'Trouvé, mais le jeton ne correspond pas.',
     ), // [FR self-authored]
     'unreachable': Msg(
-      'Could not reach it from the internet.',
+      'Couldn’t reach it from the internet.',
       'Impossible de le joindre depuis Internet.',
     ), // [FR self-authored]
     'expired': Msg(
-      'This proof lapsed. Start again.',
-      'Cette preuve est échue. Recommencez.',
+      'This verification lapsed. Start again.',
+      'Cette vérification est échue. Recommencez.',
     ), // [FR self-authored]
   };
-  static const proofs = Msg('Proven addresses', 'Adresses prouvées'); // [FR self-authored]
+  static const proofs = Msg('Verified addresses', 'Adresses vérifiées'); // [FR self-authored]
   static const proofUntil = Msg(
     '{address}, until {when}',
     '{address}, jusqu’au {when}',
@@ -122,8 +122,8 @@ abstract final class SentinelEstate {
   static const policy = Msg('Probe policy', 'Politique de sondage'); // [FR self-authored]
   static const policyIntro = Msg(
     // [FR self-authored]
-    'Probes only read: they change nothing. They run on a proven asset, never beyond your organization’s limit, and every attempt is logged.',
-    'Les sondes ne font que lire : elles ne changent rien. Elles s’exécutent sur un actif prouvé, jamais au-delà de la limite de votre organisation, et chaque tentative est consignée.',
+    'Probes only read: they change nothing. They run on a verified asset, never beyond your organization’s limit, and every attempt is logged.',
+    'Les sondes ne font que lire : elles ne changent rien. Elles s’exécutent sur un actif vérifié, jamais au-delà de la limite de votre organisation, et chaque tentative est consignée.',
   );
   static const ports = Msg(
     'Ports a port check may try',
@@ -154,8 +154,8 @@ abstract final class SentinelEstate {
       'Les actifs internes ne sont jamais sondés.',
     ), // [FR self-authored]
     'not_verified': Msg(
-      'Prove ownership first.',
-      'Prouvez d’abord la possession.',
+      'Verify ownership first.',
+      'Vérifiez d’abord la propriété.',
     ), // [FR self-authored]
     'over_policy': Msg(
       'Beyond this asset’s or the organization’s limit.',
@@ -166,16 +166,16 @@ abstract final class SentinelEstate {
       'Aucun port déclaré à essayer.',
     ), // [FR self-authored]
     'no_proof': Msg(
-      'Prove its addresses first (a file check from each).',
-      'Prouvez d’abord ses adresses (un fichier servi par chacune).',
+      'Verify its addresses first (a file check from each).',
+      'Vérifiez d’abord ses adresses (un fichier servi par chacune).',
     ), // [FR self-authored]
     'private_address': Msg(
       'It points at a private address, which is never contacted.',
       'Il pointe vers une adresse privée, jamais contactée.',
     ), // [FR self-authored]
     'rate_limited': Msg(
-      'Probed too recently. It waits an hour.',
-      'Sondé trop récemment. Il attend une heure.',
+      'Checked less than an hour ago. Try again later.',
+      'Vérifié il y a moins d’une heure. Réessayez plus tard.',
     ), // [FR self-authored]
     'daily_ceiling': Msg(
       'The organization reached today’s limit.',
@@ -215,10 +215,10 @@ abstract final class SentinelEstate {
     'Chaque actif de ces types',
   ); // [FR self-authored]
   static const scopeAssets = Msg('These assets', 'Ces actifs'); // [FR self-authored]
-  static const targets = Msg('Reaches {n} now', 'Atteint {n} maintenant'); // [FR self-authored]
+  static const targets = Msg('Assets covered: {n}', 'Actifs couverts : {n}'); // [FR self-authored]
   static const idle = Msg(
-    'Reaches nothing yet: it stays idle.',
-    'N’atteint rien encore : elle reste inactive.',
+    'Covers no assets yet, so it doesn’t run.',
+    'Ne couvre encore aucun actif, donc elle ne s’exécute pas.',
   ); // [FR self-authored]
   static const lastRun = Msg('Last ran {when}', 'Dernière exécution {when}'); // [FR self-authored]
   static const neverRun = Msg('Not run yet', 'Pas encore exécutée'); // [FR self-authored]
@@ -226,7 +226,7 @@ abstract final class SentinelEstate {
     'This check contacts the asset. Only an owner or admin turns it on.',
     'Cette vérification contacte l’actif. Seul un propriétaire ou un administrateur l’active.',
   ); // [FR self-authored]
-  static const assert_ = Msg('What must hold', 'Ce qui doit être vrai'); // [FR self-authored]
+  static const assert_ = Msg('What must be true', 'Ce qui doit être vrai'); // [FR self-authored]
   static const asserts = {
     'spf_present': Msg('SPF is published', 'SPF est publié'), // [FR self-authored]
     'dmarc_present': Msg('DMARC is published', 'DMARC est publié'), // [FR self-authored]
@@ -270,17 +270,14 @@ abstract final class SentinelEstate {
     'Le HTTP simple doit mener au HTTPS',
   ); // [FR self-authored]
   static const noServerLeak = Msg(
-    'The server must not name its software',
+    'The server mustn’t name its software',
     'Le serveur ne doit pas nommer son logiciel',
   ); // [FR self-authored]
   static const allowedPorts = Msg(
     'Ports meant to answer, separated by commas',
     'Ports censés répondre, séparés par des virgules',
   ); // [FR self-authored]
-  static const minSeverity = Msg(
-    'Least severity that counts',
-    'Gravité minimale retenue',
-  ); // [FR self-authored]
+  static const minSeverity = Msg('Minimum severity', 'Gravité minimale'); // [FR self-authored]
   static const kevOnly = Msg(
     'Only those known to be exploited',
     'Seulement celles connues pour être exploitées',
@@ -293,7 +290,7 @@ abstract final class SentinelEstate {
   // The watch list.
   static const watchList = Msg('Watch list', 'Liste de veille'); // [FR self-authored]
   static const watchEmpty = Msg(
-    'Nothing watched. Add a product or vendor you rely on, and matching advisories file findings.',
+    'Nothing watched. Add a product or vendor you rely on, and matching advisories create findings.',
     'Rien de surveillé. Ajoutez un produit ou un fournisseur sur lequel vous comptez, et les avis correspondants créent des constats.',
   ); // [FR self-authored]
   static const addWatch = Msg('Watch something', 'Surveiller quelque chose'); // [FR self-authored]
@@ -309,8 +306,8 @@ abstract final class SentinelEstate {
   static const importScan = Msg('Import a scan', 'Importer une analyse'); // [FR self-authored]
   static const importIntro = Msg(
     // [FR self-authored]
-    'An nmap XML report your organization ran itself. Its open ports become findings, deduplicated with the checks’.',
-    'Un rapport nmap XML que votre organisation a produit elle-même. Ses ports ouverts deviennent des constats, sans doublon avec les vérifications.',
+    'An nmap XML report your organization ran itself. Its open ports become findings, without repeating what the checks already found.',
+    'Un rapport nmap XML que votre organisation a produit elle-même. Ses ports ouverts deviennent des constats, sans répéter ce que les vérifications ont déjà trouvé.',
   );
   static const imported = Msg(
     '{hosts} hosts, {ports} open ports, {findings} findings.',

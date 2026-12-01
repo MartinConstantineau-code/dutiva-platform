@@ -22,7 +22,7 @@ abstract final class WellnessMemoryText {
     'Kept on this device',
     'Retenu sur cet appareil',
   ); // mira_proposal_kept_device
-  static const passed = Msg('Passed', 'Passé'); // mira_proposal_passed
+  static const passed = Msg('Declined', 'Refusé'); // mira_proposal_passed
 
   // Her tools drawer.
   static const whatMiraRemembers = Msg(

@@ -37,7 +37,7 @@ abstract final class WellnessReminders {
   ); // you_notify_quiet_off
   static const unsupported = Msg(
     'This browser can’t send reminders — on iPhone they need the app added to your Home Screen.',
-    'Ce navigateur ne peut pas envoyer de rappels — sur iPhone, il faut ajouter l’app à l’écran d’accueil.',
+    'Ce navigateur ne peut pas envoyer de rappels — sur iPhone, il faut ajouter l’application à l’écran d’accueil.',
   ); // you_notify_unsupported
   static const denied = Msg(
     'Notifications are blocked in this browser — allow them in the site settings to use reminders.',
@@ -49,6 +49,6 @@ abstract final class WellnessReminders {
   ); // you_notify_device_d
   static const saveError = Msg(
     'That didn’t save — check your connection and try again.',
-    'Ça n’a pas enregistré — vérifiez la connexion et réessayez.',
+    'Ça n’a pas été enregistré — vérifiez la connexion et réessayez.',
   ); // you_notify_save_error
 }

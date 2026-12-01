@@ -39,7 +39,7 @@ abstract final class S {
   );
   static const lockHint = Msg(
     'Asked when the app opens and when you come back to it. Your device checks it; the app never sees it.',
-    'Demandé à l’ouverture et à votre retour dans l’app. Votre appareil le vérifie; l’app ne le voit jamais.',
+    'Demandé à l’ouverture et à votre retour dans l’application. Votre appareil le vérifie; l’application ne le voit jamais.',
   );
   static const locked = Msg('Dutiva Wellness is locked', 'Dutiva Mieux-être est verrouillée');
   static const unlock = Msg('Unlock', 'Déverrouiller');
@@ -98,7 +98,7 @@ abstract final class S {
   static const english = Msg('English', 'English');
   static const french = Msg('Français', 'Français');
   static const account = Msg('Account', 'Compte');
-  static const signedInAs = Msg('Signed in as {email}', 'Connecté·e en tant que {email}');
+  static const signedInAs = Msg('Signed in as {email}', 'Session ouverte avec {email}');
   static const signOutBody = Msg(
     'This device forgets what it holds for you, including changes not yet sent. Your account keeps what already went out.',
     'Cet appareil oublie ce qu’il garde pour vous, y compris les changements pas encore envoyés. Votre compte garde ce qui est déjà parti.',
@@ -111,8 +111,8 @@ abstract final class S {
 
   /// Talk is shown as Listeners and Story as Journey (ADR-0010): the
   /// places keep their names in code, the member reads the new ones.
-  static const placeTalk = Msg('Listeners', 'Écoutants');
-  static const placeStory = Msg('Journey', 'Mon parcours');
+  static const placeTalk = Msg('Messages', 'Messages');
+  static const placeStory = Msg('Journey', 'Mon cheminement');
 
   // Home's community stream [FR self-authored].
   // Home's header and welcome, and the five places (ADR-0010)
@@ -134,8 +134,8 @@ abstract final class S {
     'Aquarelle d’un sentier sinueux à travers de douces collines vertes à l’aube, avec un jeune arbre au premier plan',
   );
   static const checkinTitle = Msg(
-    'How is your system today?',
-    'Comment va votre système aujourd’hui ?',
+    'How are you feeling today?',
+    'Comment vous sentez-vous aujourd’hui?',
   );
   static const placeMira = Msg('Mira', 'Mira');
   static const placeCircles = Msg('Circles', 'Cercles');
@@ -174,7 +174,7 @@ abstract final class S {
     'Talk a pattern over with Mira',
     'Parler d’une tendance avec Mira',
   );
-  static const milestoneMark = Msg('Mark a milestone', 'Marquer une étape');
+  static const milestoneMark = Msg('Mark a milestone', 'Marquer un jalon');
 
   // Mira's corner, Circles and Listeners (ADR-0010) [FR self-authored].
   static const cornerTitle = Msg('Mira’s corner', 'Le coin de Mira');
@@ -188,44 +188,47 @@ abstract final class S {
     'An AI. Good at holding a thread and helping you find words.',
     'Une IA. Douée pour suivre un fil et vous aider à trouver les mots.',
   );
-  static const cornerIsNot = Msg('Mira is not', 'Mira n’est pas');
+  static const cornerIsNot = Msg('Mira isn’t', 'Mira n’est pas');
   static const cornerIsNotBody = Msg(
     'A person, a clinician or a crisis line. She can be wrong.',
-    'Une personne, une clinicienne ni une ligne de crise. Elle peut se tromper.',
+    'Ni une personne, ni une clinicienne, ni une ligne de crise. Elle peut se tromper.',
   );
   static const cornerPrivacy = Msg('Your privacy', 'Votre vie privée');
   static const cornerPrivacyBody = Msg(
     'Mira reads only what you let her. You choose that in Journey, part by part.',
-    'Mira ne lit que ce que vous lui permettez. Vous le choisissez dans Mon parcours, partie par partie.',
+    'Mira ne lit que ce que vous lui permettez. Vous le choisissez dans Mon cheminement, partie par partie.',
   );
   static const cornerStarters = [
     Msg('I can’t sleep', 'Je n’arrive pas à dormir'),
-    Msg('Help me name what I’m feeling', 'Aidez-moi à nommer ce que je ressens'),
+    Msg('Help me name what I’m feeling', 'Aide-moi à nommer ce que je ressens'),
     Msg('Everything is loud right now', 'Tout est bruyant en ce moment'),
-    Msg('Help me phrase something hard', 'Aidez-moi à formuler quelque chose de difficile'),
+    Msg('Help me phrase something hard', 'Aide-moi à formuler quelque chose de difficile'),
   ];
   static const cornerCheckin = Msg('Reflect after a check-in', 'Revenir sur votre journée');
   static const cornerCheckinHint = Msg(
     'Save today’s check-in on Home and Mira reflects it back in words.',
     'Enregistrez le bilan du jour à l’accueil et Mira vous le reflète en mots.',
   );
-  static const cornerJourney = Msg('Patterns in your journey', 'Les tendances de votre parcours');
+  static const cornerJourney = Msg(
+    'Patterns in your journey',
+    'Les tendances de votre cheminement',
+  );
   static const cornerJourneyHint = Msg(
     'The patterns you kept, and who can see what.',
     'Les tendances que vous avez gardées, et qui peut voir quoi.',
   );
   static const cornerPeople = Msg('Talk to a person', 'Parler à une personne');
   static const cornerPeopleHint = Msg(
-    'Private notes with other members live in Listeners. Trained listeners aren’t here yet.',
-    'Les notes privées avec d’autres membres se trouvent dans Écoutants. Les écoutants formés ne sont pas encore là.',
+    'Private notes with other members live in Messages. Trained listeners aren’t here yet.',
+    'Les notes privées avec d’autres membres se trouvent dans Messages. Les écoutants formés ne sont pas encore là.',
   );
   static const circlesTitle = Msg(
     'Circles: small rooms, kind people',
     'Les cercles : de petites salles, des gens bienveillants',
   );
   static const listenersCrisis = Msg(
-    'In crisis? Call or text 9-8-8',
-    'En crise ? Appelez ou textez le 9-8-8',
+    'In crisis? Call or text 9‑8‑8',
+    'En crise? Appelez ou textez le 9‑8‑8',
   );
 
   static const streamTitle = Msg('Your grove', 'Votre bosquet');
@@ -291,7 +294,7 @@ abstract final class S {
 
   // Story [FR self-authored].
   static const storyAdd = Msg('Add', 'Ajouter');
-  static const storyAddWhat = Msg('What would you like to add?', 'Que voulez-vous ajouter ?');
+  static const storyAddWhat = Msg('What would you like to add?', 'Que voulez-vous ajouter?');
   static const storyAddPage = Msg('A page in your days', 'Une page dans vos journées');
   static const storyAddRecord = Msg('Something for your record', 'Un élément pour votre dossier');
   static const storyAddGuide = Msg(
@@ -300,7 +303,7 @@ abstract final class S {
   );
   static const storyPrivate = Msg(
     'Only you see this. Mira reads what you let her.',
-    'Vous seul·e voyez ceci. Mira lit ce que vous lui permettez.',
+    'Ceci n’est visible que par vous. Mira lit ce que vous lui permettez.',
   );
 
   /// The field guide's count when every line sits in one section (the
@@ -311,7 +314,7 @@ abstract final class S {
   );
 
   // You: the two faces [FR self-authored].
-  static const faceOnlyYou = Msg('Only you see this side.', 'Vous seul·e voyez ce côté.');
+  static const faceOnlyYou = Msg('Only you see this side.', 'Ce côté n’est visible que par vous.');
   static const faceOthersSee = Msg(
     'The only name others see.',
     'Le seul nom que les autres voient.',
@@ -322,7 +325,7 @@ abstract final class S {
   static const installTitle = Msg('Install Dutiva Wellness', 'Installer Dutiva Mieux-être');
   static const installHint = Msg(
     'Opens in its own window and works offline, like the phone app.',
-    'S’ouvre dans sa propre fenêtre et fonctionne hors ligne, comme l’app mobile.',
+    'S’ouvre dans sa propre fenêtre et fonctionne hors ligne, comme l’application mobile.',
   );
   static const installAction = Msg('Install', 'Installer');
   static const installIos = Msg(

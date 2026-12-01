@@ -45,7 +45,7 @@ abstract final class WellnessCommunity {
   ];
 
   // Rooms.
-  static const rooms = Msg('Rooms', 'Salles'); // spaces_title
+  static const rooms = Msg('Rooms', 'Salons'); // spaces_title
   static const join = Msg('Join', 'Rejoindre'); // space_join
   static const joined = Msg('Joined', 'Membre'); // space_joined
   static const publicBadge = Msg(
@@ -71,7 +71,7 @@ abstract final class WellnessCommunity {
   // Writing.
   static const composerThread = Msg(
     'What’s true for you right now?',
-    'Qu’est-ce qui est vrai pour vous en ce moment ?',
+    'Qu’est-ce qui est vrai pour vous en ce moment?',
   ); // composer_thread_ph
   static const composerSpace = Msg(
     'Write when you’re ready…',
@@ -110,8 +110,8 @@ abstract final class WellnessCommunity {
     'Contester — une personne regarde',
   ); // appeal_cta
   static const appealSent = Msg(
-    'Appeal sent — the founder reviews it.',
-    'Contestation envoyée — le fondateur la révise.',
+    'Appeal sent — a person at Dutiva reviews it.',
+    'Contestation envoyée — une personne chez Dutiva la révise.',
   ); // appeal_sent
   static const reportAlready = Msg('Already reported', 'Déjà signalé'); // report_already
 
@@ -119,10 +119,10 @@ abstract final class WellnessCommunity {
   static const appealable = {'rejected', 'removed', 'hidden', 'expired'};
 
   // Bot replies.
-  static const botsToggle = Msg('Bot replies', 'Réponses des robots'); // bots_toggle
+  static const botsToggle = Msg('Bot replies', 'Réponses de bots'); // bots_toggle
   static const botsToggleNote = Msg(
-    'Hazelbrook is our hosted helper — always marked.',
-    'Hazelbrook est notre assistant hébergé — toujours identifié.',
+    'Hazelbrook is Dutiva’s helper bot in the community — always marked as a bot.',
+    'Hazelbrook est le bot d’aide de Dutiva dans la communauté — toujours identifié comme bot.',
   ); // bots_toggle_note
 
   // The pulse on Today.
@@ -151,8 +151,8 @@ abstract final class WellnessCommunity {
     '{n} moments sur la place cette semaine.',
   ); // pulse_week_many
   static const pulseRestricted = Msg(
-    'Posting is a little narrower for you right now — it widens again with time.',
-    'La publication est un peu plus restreinte pour vous en ce moment — elle s’élargit de nouveau avec le temps.',
+    'You can post a little less for now; that eases with time.',
+    'Vous pouvez publier un peu moins pour l’instant; cela s’assouplit avec le temps.',
   ); // pulse_restricted
   static const pulseRooms = Msg('From your rooms', 'Depuis vos salles'); // pulse_rooms
   static const dutiva = Msg('Dutiva', 'Dutiva'); // prompt_chip
@@ -333,15 +333,15 @@ abstract final class WellnessCommunity {
   ); // report_note_ph
   static const reportSend = Msg('Send report', 'Envoyer le signalement'); // report_send
   static const reportSent = Msg(
-    'Reported — the founder will look.',
-    'Signalé — le fondateur regardera.',
+    'Reported — a person at Dutiva will look.',
+    'Signalé — une personne chez Dutiva va regarder.',
   ); // report_sent
 
   // Support, when the server holds a post for crisis.
   static const supportTitle = Msg('That sounds heavy', 'Ça semble lourd'); // support_title
   static const supportBody = Msg(
-    'If you’re thinking about hurting yourself: call or text 9-8-8 — they answer, it’s free, any time. In immediate danger, 911. Your post was held so this could reach you instead.',
-    'Si vous pensez à vous faire du mal : appelez ou textez le 9-8-8 — quelqu’un répond, c’est gratuit, à toute heure. En danger immédiat, le 911. Votre publication a été retenue pour que ceci vous rejoigne plutôt.',
+    'If you’re thinking about hurting yourself: call or text 9‑8‑8 — they answer, it’s free, any time. In immediate danger, 911. We held your post so you’d see this first.',
+    'Si vous pensez à vous faire du mal : appelez ou textez le 9‑8‑8 — quelqu’un répond, c’est gratuit, à toute heure. En danger immédiat, le 911. Nous avons gardé votre publication de côté pour vous montrer ceci d’abord.',
   ); // support_body
   static const supportMira = Msg('Talk to Mira about it', 'En parler à Mira'); // support_mira
   static const supportDismiss = Msg('Back to the rooms', 'Retour aux salles'); // support_dismiss
@@ -406,19 +406,7 @@ abstract final class WellnessCommunity {
   /// The community rules, policy v1 as seeded (the server records which
   /// version the member accepted).
   static const rules = Msg(
-    'Community rules — the short version\n'
-        '1. Be kind. This is a support space, not a debate stage.\n'
-        '2. Share experience, not instructions. "What helped me" is welcome; telling someone to start, stop, or change a treatment is not.\n'
-        '3. Keep it anonymous. No real names — yours or anyone\'s — no contact details, no identifying details.\n'
-        '4. No harassment, hate, or sexual content. No spam, selling, or recruiting.\n'
-        '5. In crisis? Call or text 9-8-8, or 911 if you are in immediate danger. This space is not a crisis service.\n'
-        'Posts that break the rules may be held, removed, or hidden. You can appeal any removal — a person reviews it.',
-    'Règles de la communauté — la version courte\n'
-        '1. Soyez bienveillant·e·s. C\'est un espace de soutien, pas une arène de débat.\n'
-        '2. Partagez des expériences, pas des consignes. « Ce qui m\'a aidé·e » est bienvenu; dire à quelqu\'un de commencer, d\'arrêter ou de changer un traitement ne l\'est pas.\n'
-        '3. Restez anonyme. Pas de vrais noms — ni le vôtre ni celui des autres —, pas de coordonnées, pas de détails identifiants.\n'
-        '4. Pas de harcèlement, de haine ni de contenu sexuel. Pas de spam, de vente ni de sollicitation.\n'
-        '5. En crise ? Appelez ou textez le 9-8-8, ou le 911 en danger immédiat. Cet espace n\'est pas un service de crise.\n'
-        'Les publications qui enfreignent les règles peuvent être retenues, retirées ou masquées. Vous pouvez contester tout retrait — une personne le révise.',
+    'Community rules — the short version\n1. Be kind. This is a support space, not a debate stage.\n2. Share experience, not instructions. “What helped me” is welcome; telling someone to start, stop, or change a treatment isn’t.\n3. Keep it anonymous. No real names — yours or anyone’s — no contact details, no identifying details.\n4. No harassment, hate, or sexual content. No spam, selling, or recruiting.\n5. In crisis? Call or text 9‑8‑8, or 911 if you’re in immediate danger. This space isn’t a crisis service.\nPosts that break the rules may be held, removed, or hidden. You can appeal any removal — a person reviews it.',
+    'Règles de la communauté — la version courte\n1. Faites preuve de bienveillance. C’est un espace de soutien, pas une arène de débat.\n2. Partagez des expériences, pas des consignes. « Ce qui m’a fait du bien » est bienvenu; dire à quelqu’un de commencer, d’arrêter ou de changer un traitement ne l’est pas.\n3. Restez anonyme. Pas de vrais noms — ni le vôtre ni celui des autres —, pas de coordonnées, pas de détails identifiants.\n4. Pas de harcèlement, de haine ni de contenu sexuel. Pas de spam, de vente ni de sollicitation.\n5. En crise? Appelez ou textez le 9‑8‑8, ou le 911 en danger immédiat. Cet espace n’est pas un service de crise.\nLes publications qui enfreignent les règles peuvent être retenues, retirées ou masquées. Vous pouvez contester tout retrait — une personne le révise.',
   );
 }

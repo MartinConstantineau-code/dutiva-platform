@@ -46,46 +46,46 @@ abstract final class HrCommon {
 
   // Home, on a workspace that starts empty on purpose (no demo in any
   // app, in any build: ADR-0019, decision 5) [FR self-authored].
-  static const homeTitle = Msg('Today, in one calm page', 'Aujourd’hui, en une page calme');
+  static const homeTitle = Msg('Today', 'Aujourd’hui');
   static const homeEmpty = Msg(
-    'Nothing needs you yet. A new workspace starts empty on purpose.',
-    'Rien ne vous attend encore. Un nouvel espace commence vide, exprès.',
+    'Nothing needs you yet. A new workspace starts empty.',
+    'Rien ne vous attend encore. Un nouvel espace commence vide.',
   );
   static const setupTitle = Msg('Getting set up', 'Pour bien commencer');
   static const setupPath = Msg(
-    'Company profile, then first-hire documents, then policies, then a guided process, then people when you are ready.',
-    'Le profil de l’entreprise, puis les documents d’embauche, puis les politiques, puis un processus guidé, puis les personnes quand vous êtes prêt.',
+    'Where to start: 1. Company profile. 2. First-hire documents. 3. Policies. 4. A guided process. 5. People, when you’re ready.',
+    'Par où commencer : 1. Le profil de l’entreprise. 2. Les documents d’embauche. 3. Les politiques. 4. Un processus guidé. 5. Les personnes, quand vous voulez.',
   );
   static const peopleTitle = Msg('Your people', 'Vos employés');
   static const peopleEmpty = Msg(
-    'No one here yet. People you add show up here, name first.',
-    'Personne pour l’instant. Les personnes que vous ajoutez paraissent ici, le nom d’abord.',
+    'No one here yet. People you add show up here.',
+    'Personne pour l’instant. Les personnes que vous ajoutez s’affichent ici.',
   );
-  static const casesTitle = Msg('What needs care', 'Ce qui demande du soin');
+  static const casesTitle = Msg('Open cases', 'Dossiers ouverts');
   static const casesEmpty = Msg(
-    'No open cases. Open ones come first; resolved ones stay visible, at the end.',
-    'Aucun dossier ouvert. Les dossiers ouverts viennent d’abord; les dossiers réglés restent visibles, à la fin.',
+    'No open cases. Resolved cases are listed at the end.',
+    'Aucun dossier ouvert. Les dossiers réglés sont listés à la fin.',
   );
-  static const advisorTitle = Msg('Ask, in plain words', 'Demandez, en mots simples');
+  static const advisorTitle = Msg('Ask Hart', 'Demander à Hart');
   static const advisorIntro = Msg(
-    'Hart proposes; you approve. These estimates check the statutory minimums.',
-    'Hart propose; vous approuvez. Ces estimations vérifient les minimums prévus par la loi.',
+    'These estimates check the statutory minimums. They’re estimates, not legal advice.',
+    'Ces estimations vérifient les minimums prévus par la loi. Ce sont des estimations, pas un avis juridique.',
   );
 
   // Settings [FR self-authored].
   static const language = Msg('Language', 'Langue');
   static const theme = Msg('Theme', 'Thème');
-  static const themeSystem = Msg('System', 'Système');
+  static const themeSystem = Msg('Device', 'Appareil');
   static const themeLight = Msg('Light', 'Clair');
   static const themeDark = Msg('Dark', 'Sombre');
 
   // Crisis line: the same fixed resource every Dutiva app shows, never a
   // model's words (ADR-0018, decision 4) [FR self-authored].
   static const crisisLine = Msg(
-    'In crisis? In Canada, call or text 988, the Suicide Crisis Helpline, any time.',
-    'En crise? Au Canada, appelez ou textez le 988, la Ligne d’aide en cas de crise de suicide, en tout temps.',
+    'In crisis? In Canada, call or text 9‑8‑8, the Suicide Crisis Helpline, any time.',
+    'En crise? Au Canada, appelez ou textez le 9‑8‑8, la Ligne d’aide en cas de crise de suicide, en tout temps.',
   );
-  static const crisisCall = Msg('Call 988', 'Appeler le 988');
+  static const crisisCall = Msg('Call 9‑8‑8', 'Appeler le 9‑8‑8');
   static const notScreening = Msg(
     'Dutiva HR is workplace support software. It does not screen, assess or diagnose anyone.',
     'Dutiva RH est un logiciel de soutien en milieu de travail. Il ne dépiste, n’évalue ni ne diagnostique personne.',
@@ -100,7 +100,7 @@ abstract final class HrCommon {
   static const lockHint = Msg(
     // [FR self-authored]
     'Asked when the app opens and when you come back to it. Your device checks it; the app never sees it.',
-    'Demandé à l’ouverture et à votre retour dans l’app. Votre appareil le vérifie; l’app ne le voit jamais.',
+    'Demandé à l’ouverture et à votre retour dans l’application. Votre appareil le vérifie; l’application ne le voit jamais.',
   );
   static const locked = Msg(
     'Dutiva HR is locked',
@@ -126,13 +126,13 @@ abstract final class HrCommon {
   );
   static const hideCountsHint = Msg(
     // [FR self-authored]
-    'Home says what is waiting in words, not numbers, and the bell shows a dot.',
+    'Home says what’s waiting in words, not numbers, and the bell shows a dot.',
     'L’accueil dit ce qui attend en mots plutôt qu’en chiffres, et la cloche montre un point.',
   );
   static const focusModeHint = Msg(
     // [FR self-authored]
-    'Home shows only the tasks that are due; the rest waits in its tabs.',
-    'L’accueil ne montre que les tâches à faire; le reste attend dans ses onglets.',
+    'Home shows only the tasks that are due. Everything else stays in its own tab.',
+    'L’accueil ne montre que les tâches à faire. Tout le reste demeure dans son onglet.',
   );
   static const overdueWords = Msg(
     'Some tasks are overdue',
@@ -146,20 +146,20 @@ abstract final class HrCommon {
   static const openCasesWords = Msg('Open cases', 'Dossiers ouverts'); // [FR self-authored]
   static const focusNothing = Msg(
     // [FR self-authored]
-    'No task is due this week. The rest waits in its tabs.',
-    'Aucune tâche n’est due cette semaine. Le reste attend dans ses onglets.',
+    'No task is due this week. Everything else stays in its own tab.',
+    'Aucune tâche n’est due cette semaine. Tout le reste demeure dans son onglet.',
   );
 
   // A wide window (the desktop audit, 2026-11-30) [FR self-authored].
   static const settingsSummary = Msg(
     // [FR self-authored]
-    'Language, theme, sensory and access, your organization and Hart.',
-    'Langue, thème, sens et accès, votre organisation et Hart.',
+    'Language, theme, display and accessibility, your organization and Hart.',
+    'Langue, thème, affichage et accessibilité, votre organisation et Hart.',
   );
   static const setupIntro = Msg(
     // [FR self-authored]
-    'One step at a time, in this order, when you are ready.',
-    'Une étape à la fois, dans cet ordre, quand vous êtes prêt.',
+    'One step at a time, in this order, when you’re ready.',
+    'Une étape à la fois, dans cet ordre, à votre rythme.',
   );
   static const setupProfile = Msg(
     'Company profile',
@@ -175,8 +175,8 @@ abstract final class HrCommon {
   static const setupDone = Msg('Done', 'Fait'); // [FR self-authored]
   static const findHint = Msg(
     // [FR self-authored]
-    'A place, a person, a case or a template',
-    'Un endroit, une personne, un dossier ou un modèle',
+    'A page, a person, a case or a template',
+    'Une page, une personne, un dossier ou un modèle',
   );
   static const findPerson = Msg('Person', 'Personne'); // [FR self-authored]
   static const findCase = Msg('Case', 'Dossier'); // [FR self-authored]

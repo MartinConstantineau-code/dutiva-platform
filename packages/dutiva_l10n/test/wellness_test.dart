@@ -27,6 +27,8 @@ final files = {
 final notices = {
   WellnessCommon.disclaimer.en,
   WellnessCommon.miraDisclaimer.en,
+  // The community rules name what members must not tell each other to do.
+  WellnessCommunity.rules.en,
   // The library's footnote names what the shelf is not ("not therapy,
   // diagnosis or treatment"), as the disclaimer does.
   WellnessLibrary.footnote.en,
@@ -61,7 +63,10 @@ void main() {
     expect(files['mira'], hasLength(66)); // portal.ts, Mira's conversation; the crisis turn's words (ADR-0005); S3d adds the Discuss-with-Mira seeds; S4 adds the reflection's seed; S5 adds the photo line's worded form; the header's More menu; Android's bubble
     expect(files['guide'], hasLength(148)); // guide.ts (starters included) and footer_care
     expect(files['practice'], hasLength(166)); // portal.ts: arrival, pauses, exercises, paths, library, knowledge; S5 adds the paths card's worded forms; S6 adds box breathing
-    expect(files['community'], hasLength(145)); // community.ts
+    expect(
+      files['community'],
+      hasLength(146),
+    ); // community.ts (the rules, one literal since 2026-12-01)
     expect(files['record'], hasLength(47)); // portal.ts, Your record; S5 adds the shared line's worded form; S7 adds who can see your journey
     expect(files['reminders'], hasLength(16)); // portal.ts, reminders on You
     // S3b: the twelve-week mood chart and its four named seasons.
@@ -137,7 +142,7 @@ void main() {
   test('the notices carry the same hedges in English and French', () {
     const d = WellnessCommon.disclaimer;
     for (final (en, fr) in [
-      ('self-tracking', 'autosurveillance'),
+      ('self-tracking', 'autosuivi'),
       ('does not provide', 'n’offre ni'),
       ('diagnosis', 'diagnostic'),
       ('not a crisis service', 'pas un service de crise'),
@@ -147,9 +152,9 @@ void main() {
     }
     const m = WellnessCommon.miraDisclaimer;
     expect(m.en, contains('not a therapist'));
-    expect(m.fr, contains('pas un·e thérapeute'));
-    expect(m.en, contains('9-8-8'));
-    expect(m.fr, contains('9-8-8'));
+    expect(m.fr, contains('un ou une thérapeute'));
+    expect(m.en, contains('9‑8‑8'));
+    expect(m.fr, contains('9‑8‑8'));
   });
 
   test('French uses the typographic apostrophe, as the web does', () {

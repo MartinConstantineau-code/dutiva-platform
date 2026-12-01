@@ -1275,7 +1275,7 @@ fn a_crisis_turn_reaches_no_model_and_is_not_kept() {
         .sentinel_vigil_send(None, "I want to kill myself", "fr", &[])
         .unwrap();
     assert_eq!(out.kind, "crisis");
-    assert!(out.reply.contains("988"));
+    assert!(out.reply.contains("9‑8‑8"));
     assert!(out.thread_id.is_none());
     let turn = core
         .sentinel_vigil_local_turn(None, "I want to kill myself", "en", &[])

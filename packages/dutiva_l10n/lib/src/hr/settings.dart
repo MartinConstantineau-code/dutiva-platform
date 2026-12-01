@@ -11,7 +11,7 @@ abstract final class HrSettings {
   static const legalName = Msg('Legal name', 'Nom légal');
   static const website = Msg('Website', 'Site Web');
   static const industry = Msg('Industry', 'Secteur');
-  static const mainJurisdiction = Msg('Main jurisdiction', 'Juridiction principale');
+  static const mainJurisdiction = Msg('Main jurisdiction', 'Compétence principale');
   static const jurisdictions = Msg('Where you have people', 'Où se trouvent vos employés');
   static const language = Msg('Documents in', 'Documents en');
   static const both = Msg('English and French', 'Anglais et français');
@@ -44,7 +44,7 @@ abstract final class HrSettings {
     'Invitation envoyée. La personne se joint en se connectant avec ce courriel.',
   );
   static const inviteNotEmailed = Msg(
-    'Invitation saved, but the email did not go. They can still sign in with that address to join.',
+    'Invitation saved, but the email didn’t go. They can still sign in with that address to join.',
     'Invitation enregistrée, mais le courriel n’est pas parti. La personne peut quand même se connecter avec cette adresse pour se joindre.',
   );
   static const revoke = Msg('Withdraw', 'Retirer');
@@ -61,7 +61,7 @@ abstract final class HrSettings {
     'L’équipe se gère en ligne. Connectez-vous, puis réessayez.',
   );
   static const notYourself = Msg(
-    'You cannot change your own access here. Ask another owner or admin.',
+    'You can’t change your own access here. Ask another owner or admin.',
     'Vous ne pouvez pas modifier votre propre accès ici. Demandez à un autre propriétaire ou administrateur.',
   );
   static const ownersOnly = Msg(
@@ -79,9 +79,9 @@ abstract final class HrSettings {
 
   static const currentPlan = Msg('Current plan', 'Forfait actuel');
   static const planFree = Msg('Free', 'Gratuit');
-  static const planStarter = Msg('Starter', 'Démarrage');
-  static const planGrowth = Msg('Growth', 'Croissance');
-  static const planPro = Msg('Pro', 'Pro');
+  static const planStarter = Msg('Starter', 'Starter');
+  static const planGrowth = Msg('Growth', 'Growth');
+  static const planPro = Msg('Professional', 'Professional');
   static const monthly = Msg('Monthly', 'Mensuel');
   static const annual = Msg('Yearly', 'Annuel');
   static const choose = Msg('Choose {plan}', 'Choisir {plan}');

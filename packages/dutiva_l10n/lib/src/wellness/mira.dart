@@ -30,7 +30,7 @@ abstract final class WellnessMira {
   static const discuss = Msg('Discuss with Mira', 'En parler à Mira'); // mira_discuss
   static const discussSeed = Msg(
     'Can we talk about {day}?',
-    'On peut parler du {day} ?',
+    'On peut parler du {day}?',
   ); // mira_discuss_seed
 
   /// A day's seed, quoting the day's own words — its note, a journal
@@ -39,7 +39,7 @@ abstract final class WellnessMira {
   /// to send them. The seed never sends by itself.
   static const discussDaySeed = Msg(
     'Can we talk about {day}? “{quote}”',
-    'On peut parler du {day} ? « {quote} »',
+    'On peut parler du {day}? « {quote} »',
   ); // [FR self-authored]
 
   /// A record item's seed, quoting the item's own title (and its note
@@ -47,7 +47,7 @@ abstract final class WellnessMira {
   /// written for the member.
   static const discussRecordSeed = Msg(
     'Can we talk about “{quote}”?',
-    'On peut parler de « {quote} » ?',
+    'On peut parler de « {quote} »?',
   ); // [FR self-authored]
 
   /// A check-in reflection's seed, quoting Mira's own words back to
@@ -55,7 +55,7 @@ abstract final class WellnessMira {
   /// chooses to talk it over. The seed never sends by itself.
   static const discussReflectionSeed = Msg(
     'Can we talk about what you noticed? “{quote}”',
-    'On peut parler de ce que tu as remarqué ? « {quote} »',
+    'On peut parler de ce que tu as remarqué? « {quote} »',
   ); // [FR self-authored]
   static const seedDay = Msg(
     'Let me tell you about my day.',
@@ -63,11 +63,11 @@ abstract final class WellnessMira {
   ); // mira_seed_day
   static const seedLog = Msg(
     'Can you help me log today?',
-    'Tu peux m’aider à noter ma journée ?',
+    'Tu peux m’aider à noter ma journée?',
   ); // mira_seed_log
   static const seedExplain = Msg(
     'Can you explain something to me?',
-    'Tu peux m’expliquer quelque chose ?',
+    'Tu peux m’expliquer quelque chose?',
   ); // mira_seed_explain
 
   static const typing = Msg('Mira is thinking…', 'Mira réfléchit…'); // mira_typing
@@ -102,8 +102,8 @@ abstract final class WellnessMira {
     'Ça fait beaucoup de messages en peu de temps — attendez quelques minutes, puis réessayez.',
   ); // mira_error_ratelimited
   static const errorNotConfigured = Msg(
-    'Her model isn’t set up on our side yet — try again in a moment.',
-    'Son modèle n’est pas encore configuré de notre côté — réessayez dans un moment.',
+    'Mira isn’t available on our side yet. You can choose another model in Mira & your data.',
+    'Mira n’est pas encore offerte de notre côté. Vous pouvez choisir un autre modèle dans Mira et vos données.',
   ); // mira_error_notconfigured
 
   /// Beside Save on the check-in: talk it through instead.
@@ -113,7 +113,7 @@ abstract final class WellnessMira {
   /// the member writes on).
   static const tellSeed = Msg(
     'Let me tell you about today: ',
-    'Laissez-moi vous raconter ma journée : ',
+    'Laisse-moi te raconter ma journée : ',
   ); // mira_tell_seed
 
   // Her conversations, edits and feedback.
@@ -133,12 +133,12 @@ abstract final class WellnessMira {
   static const bubbleYou = Msg('You', 'Vous'); // [FR self-authored]
   static const bubblesOff = Msg(
     'Bubbles are off for Dutiva Wellness. Turn them on in Settings, then try again.',
-    'Les bulles sont désactivées pour Dutiva Wellness. Activez-les dans les Paramètres, puis réessayez.',
+    'Les bulles sont désactivées pour Dutiva Mieux-être. Activez-les dans les Paramètres, puis réessayez.',
   ); // [FR self-authored]
   static const bubbleSettings = Msg('Settings', 'Paramètres'); // [FR self-authored]
   static const bubbleAllow = Msg(
     'Allow notifications for Dutiva Wellness, then choose Float as a bubble again.',
-    'Autorisez les notifications de Dutiva Wellness, puis choisissez de nouveau Faire flotter en bulle.',
+    'Autorisez les notifications de Dutiva Mieux-être, puis choisissez de nouveau Faire flotter en bulle.',
   ); // [FR self-authored]
   static const bubbleRefused = Msg(
     'Mira couldn’t float just now. Try again in a moment.',
@@ -154,7 +154,7 @@ abstract final class WellnessMira {
   static const threadEmpty = Msg('No messages yet', 'Aucun message'); // mira_thread_empty
   static const threadPhoto = Msg('Photo', 'Photo'); // mira_thread_photo
   static const delete = Msg('Delete', 'Supprimer'); // mira_delete
-  static const deleteConfirm = Msg('Delete?', 'Supprimer ?'); // mira_delete_confirm
+  static const deleteConfirm = Msg('Delete?', 'Supprimer?'); // mira_delete_confirm
   static const edit = Msg('Edit and resend', 'Modifier et renvoyer'); // mira_edit
   static const helpful = Msg('Helpful', 'Utile'); // mira_helpful
   static const unhelpful = Msg('Not helpful', 'Pas utile'); // mira_unhelpful
@@ -199,7 +199,7 @@ abstract final class WellnessMira {
 
   /// The card's text button: texting 9-8-8 reaches the same line.
   /// [FR self-authored]
-  static const crisisText = Msg('Text 9-8-8', 'Texto 9-8-8'); // mira_crisis_text [FR self-authored]
+  static const crisisText = Msg('Text 9‑8‑8', 'Texto 9‑8‑8'); // mira_crisis_text [FR self-authored]
 
   /// When the device has no phone line: 911, and another way to reach
   /// 9-8-8 — calls and texts go over the phone network, not the
@@ -213,7 +213,7 @@ abstract final class WellnessMira {
   /// [FR self-authored]
   static const crisisDismiss = Msg(
     'Thanks, I have it',
-    'Merci, je l’ai',
+    'Merci, c’est noté',
   ); // mira_crisis_dismiss [FR self-authored]
 
   /// Under a member's words kept on the device: they go by themselves

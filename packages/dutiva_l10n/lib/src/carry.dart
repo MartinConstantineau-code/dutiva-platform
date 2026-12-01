@@ -17,7 +17,7 @@ abstract final class CarryText {
     'Pour les garder dans {other}, choisissez {other} ensuite. L’application vous montre les mots et vous demande avant de garder quoi que ce soit.',
   );
   static const sendGo = Msg('Choose where to send', 'Choisir où l’envoyer');
-  static const receiveTitle = Msg('Keep this?', 'Garder ceci ?');
+  static const receiveTitle = Msg('Keep this?', 'Garder ceci?');
   static const receiveBody = Msg(
     'This was shared with {app}. Read it, change it if you like, and keep it as a memory, or let it go. Nothing is kept until you say so.',
     'Ceci a été partagé avec {app}. Lisez-le, modifiez-le au besoin, et gardez-le comme souvenir, ou laissez-le. Rien n’est gardé sans votre accord.',

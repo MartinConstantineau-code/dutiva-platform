@@ -18,7 +18,7 @@ abstract final class OpsCommon {
   ); // [FR self-authored]
   static const signInIntro = Msg(
     // [FR self-authored]
-    'We will email you a 6-digit code. No password needed.',
+    'We’ll email you a 6-digit code. No password needed.',
     'Nous vous enverrons un code à 6 chiffres par courriel. Aucun mot de passe.',
   );
   static const email = Msg('Work email', 'Courriel professionnel'); // [FR self-authored]
@@ -39,7 +39,7 @@ abstract final class OpsCommon {
     'Entrez un courriel valide.',
   ); // [FR self-authored]
   static const badCode = Msg(
-    'That code did not work. Check it, or ask for a new one.',
+    'That code didn’t work. Check it, or ask for a new one.',
     'Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.',
   ); // [FR self-authored]
   static const tooMany = Msg(
@@ -47,7 +47,7 @@ abstract final class OpsCommon {
     'Trop d’essais. Attendez une minute, puis réessayez.',
   ); // [FR self-authored]
   static const offline = Msg(
-    'You are offline. Connect, then try again.',
+    'You’re offline. Connect, then try again.',
     'Vous êtes hors ligne. Connectez-vous, puis réessayez.',
   ); // [FR self-authored]
   static const serverError = Msg(
@@ -55,16 +55,16 @@ abstract final class OpsCommon {
     'Un problème est survenu de notre côté. Réessayez dans un moment.',
   ); // [FR self-authored]
   static const notConfigured = Msg(
-    'This build has no server set, so it cannot open an organization’s records.',
+    'This build has no server set, so it can’t open an organization’s records.',
     'Cette version n’a pas de serveur configuré : elle ne peut pas ouvrir les dossiers d’une organisation.',
   ); // [FR self-authored]
   static const openElsewhere = Msg(
-    'Dutiva Ops is open in another window or tab. Use it here instead, and that one steps aside.',
-    'Dutiva Opérations est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place.',
+    'Dutiva Ops is open in another window or tab. Close it there and it opens here.',
+    'Dutiva Opérations est ouverte dans une autre fenêtre ou un autre onglet. Fermez-la là-bas et elle s’ouvrira ici.',
   ); // [FR self-authored]
   static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
   static const storeError = Msg(
-    'This device’s copy could not be opened.',
+    'This device’s copy couldn’t be opened.',
     'La copie de cet appareil n’a pas pu être ouverte.',
   ); // [FR self-authored]
 
@@ -85,8 +85,8 @@ abstract final class OpsCommon {
   static const doorTitle = Msg('Your organization', 'Votre organisation'); // [FR self-authored]
   static const doorIntro = Msg(
     // [FR self-authored]
-    'Name your organization to open its records. You will be its owner, and can invite your team afterwards.',
-    'Nommez votre organisation pour ouvrir ses dossiers. Vous en serez le propriétaire et pourrez inviter votre équipe ensuite.',
+    'Name your organization to open its records. You’ll be its owner, and you can invite your team afterwards.',
+    'Nommez votre organisation pour ouvrir ses dossiers. Elle vous appartiendra et vous pourrez inviter votre équipe ensuite.',
   );
   static const orgName = Msg('Organization name', 'Nom de l’organisation'); // [FR self-authored]
   static const createOrg = Msg(
@@ -141,13 +141,13 @@ abstract final class OpsCommon {
   static const leaveAsk = Msg('Leave {name}?', 'Quitter {name}?'); // [FR self-authored]
   static const leaveBody = Msg(
     // [FR self-authored]
-    'You will no longer see its records, and their copy leaves this device. An owner or admin can invite you again.',
+    'You’ll no longer see its records, and their copy leaves this device. An owner or admin can invite you again.',
     'Vous ne verrez plus ses dossiers, et leur copie quitte cet appareil. Un propriétaire ou un administrateur peut vous inviter de nouveau.',
   );
   static const stay = Msg('Stay', 'Rester'); // [FR self-authored]
   static const language = Msg('Language', 'Langue'); // [FR self-authored]
   static const theme = Msg('Theme', 'Thème'); // [FR self-authored]
-  static const themeSystem = Msg('System', 'Système'); // [FR self-authored]
+  static const themeSystem = Msg('Device', 'Appareil'); // [FR self-authored]
   static const themeLight = Msg('Light', 'Clair'); // [FR self-authored]
   static const themeDark = Msg('Dark', 'Sombre'); // [FR self-authored]
   static const syncNow = Msg('Sync now', 'Synchroniser'); // [FR self-authored]
@@ -170,7 +170,7 @@ abstract final class OpsCommon {
     'L’accueil n’affiche aucun chiffre.',
   ); // [FR self-authored]
   static const focusModeHint = Msg(
-    'Home shows only what is due and what waits on you.',
+    'Home shows only what’s due and what waits on you.',
     'L’accueil n’affiche que ce qui est dû et ce qui vous attend.',
   ); // [FR self-authored]
 
@@ -191,7 +191,7 @@ abstract final class OpsCommon {
     'Refusé par le serveur',
   ); // [FR self-authored]
   static const failed = Msg(
-    'That did not go through. Try again.',
+    'That didn’t go through. Try again.',
     'Cela n’a pas fonctionné. Réessayez.',
   ); // [FR self-authored]
   static const saved = Msg('Saved.', 'Enregistré.'); // [FR self-authored]
@@ -209,7 +209,7 @@ abstract final class OpsCommon {
   static const recordsNote = Msg(
     // [FR self-authored]
     'Ops keeps your organization’s records. It never sends, files or signs anything for you.',
-    'Opérations tient les dossiers de votre organisation. Il n’envoie, ne dépose et ne signe jamais rien à votre place.',
+    'Opérations tient les dossiers de votre organisation. Elle n’envoie, ne dépose et ne signe jamais rien à votre place.',
   );
 }
 
@@ -249,8 +249,8 @@ abstract final class OpsTeam {
   static const member = Msg('Team member', 'Membre de l’équipe'); // [FR self-authored]
   static const role = Msg('Role', 'Rôle'); // [FR self-authored]
   static const modules = Msg(
-    'Modules a consultant reaches',
-    'Modules accessibles au consultant',
+    'Modules this consultant can use',
+    'Modules accessibles à cette personne consultante',
   ); // [FR self-authored]
   static const modulesNote = Msg(
     // [FR self-authored]
@@ -274,7 +274,7 @@ abstract final class OpsTeam {
   );
   static const invitations = Msg('Invitations', 'Invitations'); // [FR self-authored]
   static const noInvitations = Msg(
-    'No invitation waiting.',
+    'No invitations waiting.',
     'Aucune invitation en attente.',
   ); // [FR self-authored]
   static const invite = Msg('Invite someone', 'Inviter quelqu’un'); // [FR self-authored]
@@ -319,10 +319,10 @@ abstract final class OpsProfile {
   ); // [FR self-authored]
   static const country = Msg('Country', 'Pays'); // [FR self-authored]
   static const countryNote = Msg(
-    'Its two letters, like CA.',
-    'Ses deux lettres, comme CA.',
+    'Two-letter code, like CA.',
+    'Code à deux lettres, comme CA.',
   ); // [FR self-authored]
-  static const language = Msg('Language it works in', 'Langue de travail'); // [FR self-authored]
+  static const language = Msg('Working language', 'Langue de travail'); // [FR self-authored]
   static const languages = {
     'en': Msg('English', 'Anglais'), // [FR self-authored]
     'fr': Msg('French', 'Français'), // [FR self-authored]
@@ -348,8 +348,8 @@ abstract final class OpsExport {
   static const title = Msg('Your data', 'Vos données'); // [FR self-authored]
   static const note = Msg(
     // [FR self-authored]
-    'Take everything you reach in this organization, as this device holds it: one JSON file, or one CSV file per kind of record. The audit trail notes that you did.',
-    'Emportez tout ce que vous atteignez dans cette organisation, tel que cet appareil le garde : un fichier JSON, ou un fichier CSV par type de dossier. Le journal d’audit note que vous l’avez fait.',
+    'Export everything you can see in this organization, as stored on this device: one JSON file, or one CSV file per kind of record. The audit trail notes that you did.',
+    'Exportez tout ce que vous pouvez voir dans cette organisation, tel que conservé sur cet appareil : un fichier JSON, ou un fichier CSV par type de dossier. Le journal d’audit note que vous l’avez fait.',
   );
   static const json = Msg('Export as JSON', 'Exporter en JSON'); // [FR self-authored]
   static const csv = Msg(
@@ -371,7 +371,7 @@ abstract final class OpsDelete {
   static const action = Msg('Delete', 'Supprimer'); // [FR self-authored]
   static const ask = Msg('Delete this?', 'Supprimer ceci?'); // [FR self-authored]
   static const body = Msg(
-    'It leaves the records for everyone in the organization.',
-    'Il quitte les dossiers pour tous les membres de l’organisation.',
+    'It’s removed for everyone in the organization.',
+    'Ceci est retiré pour tous les membres de l’organisation.',
   ); // [FR self-authored]
 }

@@ -44,7 +44,7 @@ void main() {
     final core = seeded()..agentLevel = 'prepare';
     await pumpApp(tester, core: core, language: 'fr');
     expect(
-      find.text('2 questions du suivi de XEQT.TO attendent vos réponses. Y répondre maintenant ?'),
+      find.text('2 questions du suivi de XEQT.TO attendent vos réponses. Y répondre maintenant?'),
       findsOneWidget,
     );
     await tapKey(tester, 'approve-p-2');

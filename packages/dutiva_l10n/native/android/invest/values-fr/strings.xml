@@ -32,7 +32,7 @@
         <item quantity="other">%1$d opérations attendent votre accord.</item>
         <item quantity="many">%1$d opérations attendent votre accord.</item>
     </plurals>
-    <string name="drop_kicker">VOTRE PLAN POUR CETTE BAISSE</string>
+    <string name="drop_kicker">Votre plan pour cette baisse</string>
     <string name="drop_line">Votre portefeuille a franchi une ligne de baisse fixée à %1$s. Vous avez écrit :</string>
-    <string name="drop_calm">Rien ne presse aujourd\'hui. Relisez-le avant d\'agir.</string>
+    <string name="drop_calm">Rien ne presse aujourd’hui. Relisez-le avant d’agir.</string>
 </resources>

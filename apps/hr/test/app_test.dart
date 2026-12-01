@@ -658,7 +658,7 @@ void main() {
       await pumpApp(tester, core: core, theme: ThemeMode.dark);
       // Home shows the score once there is one.
       expect(find.byKey(const ValueKey('score')), findsOneWidget);
-      expect(find.text(HrCompliance.scoreCapped.en), findsOneWidget);
+      expect(find.text(HrCompliance.scoreCapped.en.replaceAll('{ceiling}', '69')), findsOneWidget);
       expect(find.text(HrCompliance.scoreNote.en), findsOneWidget);
       expect(find.textContaining(RegExp(r'\bcompliant\b')), findsNothing);
     });
@@ -777,12 +777,12 @@ void main() {
       await pumpApp(tester, core: core, french: true);
       expect(
         find.text(
-          'Reporter « Post the ESA poster » au 2026-11-29 ? L’échéance était le 2026-11-15.',
+          'Reporter « Post the ESA poster » au 2026-11-29? L’échéance était le 2026-11-15.',
         ),
         findsOneWidget,
       );
       await press(tester, 'decline-p-1');
-      expect(find.text(AgentText.declined.fr), findsOneWidget);
+      expect(find.text(AgentText.declined.fr.replaceAll('{assistant}', 'Hart')), findsOneWidget);
       expect((await core.agentLog(10)).single.state, 'declined');
       expect((await core.tasks()).single.dueDate, '2026-11-15');
     });

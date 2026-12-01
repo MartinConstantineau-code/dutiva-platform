@@ -29,7 +29,7 @@ abstract final class HrCare {
   );
   static const topicAccount = Msg('Signing in', 'Connexion');
   static const topicBilling = Msg('Billing', 'Facturation');
-  static const topicTechnical = Msg('Something is not working', 'Quelque chose ne fonctionne pas');
+  static const topicTechnical = Msg('Something isn’t working', 'Quelque chose ne fonctionne pas');
   static const topicQuestion = Msg('A question about the product', 'Une question sur le produit');
   static const topicPrivacy = Msg(
     'Privacy, or deleting our data',
@@ -42,7 +42,7 @@ abstract final class HrCare {
 
   static const memory = Msg('What Hart remembers', 'Ce que Hart retient');
   static const memoryNote = Msg(
-    'Facts Hart keeps to answer better. One she inferred waits for a person to confirm it; forget anything that should not be kept.',
+    'Facts Hart keeps to answer better. One she inferred waits for a person to confirm it; forget anything that shouldn’t be kept.',
     'Les faits que Hart garde pour mieux répondre. Un fait déduit attend qu’une personne le confirme; oubliez ce qui ne devrait pas être gardé.',
   );
   static const memoryEmpty = Msg('Nothing kept yet.', 'Rien de gardé pour l’instant.');
@@ -50,11 +50,11 @@ abstract final class HrCare {
   static const confirmed = Msg('Confirmed', 'Confirmé');
   static const sensitive = Msg('Sensitive', 'Sensible');
   static const held = Msg(
-    'Under legal hold: it cannot be forgotten',
-    'Sous retenue légale : il ne peut pas être oublié',
+    'Under legal hold, so it can’t be forgotten',
+    'Sous retenue légale, il ne peut donc pas être oublié',
   );
   static const confirm = Msg('Confirm', 'Confirmer');
-  static const correct = Msg('Correct', 'Corriger');
+  static const correct = Msg('Edit', 'Corriger');
   static const forget = Msg('Forget', 'Oublier');
   static const correctTitle = Msg('Correct this fact', 'Corriger ce fait');
 }

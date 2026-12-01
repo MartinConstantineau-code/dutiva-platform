@@ -35,7 +35,10 @@ abstract final class CareersClaire {
 
   // A crisis turn.
   static const crisisTitle = Msg('Help is here', 'De l’aide est là'); // [FR self-authored]
-  static const call988 = Msg('Call or text 988', 'Appeler ou texter le 988'); // [FR self-authored]
+  static const call988 = Msg(
+    'Call or text 9‑8‑8',
+    'Appeler ou texter le 9‑8‑8',
+  ); // [FR self-authored]
   static const call911 = Msg('Call 911', 'Appeler le 911'); // [FR self-authored]
 
   // Where Claire thinks (ADR-0018, decision 8).
@@ -68,8 +71,8 @@ abstract final class CareersClaire {
   );
   static const safetyNote = Msg(
     // [FR self-authored]
-    'A message that sounds like a crisis goes to no model, wherever Claire thinks: you get the 988 line at once.',
-    'Un message qui ressemble à une crise ne va à aucun modèle, où que Claire réfléchisse : vous recevez tout de suite la ligne 988.',
+    'Wherever Claire thinks, a message that sounds like a crisis never goes to a model: you get the 9‑8‑8 line right away.',
+    'Où que Claire réfléchisse, un message qui ressemble à une crise ne va jamais à un modèle : vous recevez tout de suite la ligne 9‑8‑8.',
   );
   static const shareProfile = Msg(
     // [FR self-authored]
@@ -96,7 +99,7 @@ abstract final class CareersClaire {
   static const removeGemma = Msg('Remove {name}', 'Retirer {name}'); // [FR self-authored]
   static const advanced = Msg('Advanced', 'Avancé'); // [FR self-authored]
   static const address = Msg('Address', 'Adresse'); // [FR self-authored]
-  static const key = Msg('Key (optional)', 'Clé (optionnelle)'); // [FR self-authored]
+  static const key = Msg('Key (optional)', 'Clé (facultative)'); // [FR self-authored]
   static const keyKept = Msg(
     'A key is kept on this device.',
     'Une clé est gardée sur cet appareil.',
@@ -124,7 +127,7 @@ abstract final class CareersClaire {
   // Trouble.
   static const errOffline = Msg(
     // [FR self-authored]
-    'You are offline. Claire on Dutiva needs a connection.',
+    'You’re offline. Claire on Dutiva needs a connection.',
     'Vous êtes hors ligne. Claire sur Dutiva a besoin d’une connexion.',
   );
   static const errNoDeviceModel = Msg(
@@ -139,12 +142,12 @@ abstract final class CareersClaire {
   );
   static const errLimit = Msg(
     // [FR self-authored]
-    'You have reached today’s limit for Claire and the AI tools. Try again tomorrow.',
+    'You’ve reached today’s limit for Claire and the AI tools. Try again tomorrow.',
     'Vous avez atteint la limite du jour pour Claire et les outils IA. Réessayez demain.',
   );
   static const errOwn = Msg(
     // [FR self-authored]
-    'Your model did not answer. Check its address, name and key.',
+    'Your model didn’t answer. Check its address, name and key.',
     'Votre modèle n’a pas répondu. Vérifiez son adresse, son nom et sa clé.',
   );
   static const errGeneric = Msg(
@@ -159,7 +162,7 @@ abstract final class CareersClaire {
   );
   static const toolsHedge = Msg(
     // [FR self-authored]
-    'Drafts for you to read and change. They work only from your résumé; they never add experience you did not write.',
+    'Drafts for you to read and change. They work only from your résumé; they never add experience you didn’t write.',
     'Des ébauches à lire et à modifier. Elles partent seulement de votre CV; elles n’ajoutent jamais une expérience que vous n’avez pas écrite.',
   );
   static const pickJob = Msg('Choose a job', 'Choisir un emploi');
@@ -170,9 +173,9 @@ abstract final class CareersClaire {
     'Paste the job description here…',
     'Collez la description du poste ici…',
   );
-  static const resumeRequired = Msg('Add your resume first', 'Ajoutez d’abord votre CV');
+  static const resumeRequired = Msg('Add your résumé first', 'Ajoutez d’abord votre CV');
   static const resumeRequiredBody = Msg(
-    'The AI tools work from the resume text in your profile. Add it there, then come back.',
+    'The AI tools work from the résumé text in your profile. Add it there, then come back.',
     'Les outils IA partent du texte du CV dans votre profil. Ajoutez-le, puis revenez.',
   );
   static const tailor = Msg('Tailor my résumé', 'Adapter mon CV'); // [FR self-authored]

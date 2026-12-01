@@ -9,8 +9,8 @@ abstract final class HrActions {
   static const tierRead = Msg('Read', 'Lecture'); // [FR self-authored]
   static const tierWrite = Msg(
     // [FR self-authored]
-    'Writes to workspace',
-    'Écrit dans l’espace de travail',
+    'Makes changes',
+    'Modification',
   );
   static const confirm = Msg('Confirm', 'Confirmer'); // [FR self-authored]
   static const run = Msg('Run', 'Exécuter'); // [FR self-authored]
@@ -35,8 +35,8 @@ abstract final class HrActions {
   );
   static const badParam = Msg(
     // [FR self-authored]
-    'A detail didn’t check out.',
-    'Un détail n’a pas passé la vérification.',
+    'One of the details isn’t valid.',
+    'Un des renseignements n’est pas valide.',
   );
   static const failed = Msg(
     // [FR self-authored]
@@ -55,8 +55,8 @@ abstract final class HrActions {
   );
   static const messageNotFound = Msg(
     // [FR self-authored]
-    'No register entry matches that title.',
-    'Aucune entrée du registre ne correspond à ce titre.',
+    'No message log entry matches that title.',
+    'Aucune entrée du registre des messages ne correspond à ce titre.',
   );
   static const docNotFound = Msg(
     // [FR self-authored]
@@ -75,8 +75,8 @@ abstract final class HrActions {
   );
   static const alreadySent = Msg(
     // [FR self-authored]
-    'A signature envelope already exists for that document.',
-    'Une enveloppe de signature existe déjà pour ce document.',
+    'This document was already sent for signature.',
+    'Ce document a déjà été envoyé pour signature.',
   );
   static const badEmail = Msg(
     // [FR self-authored]
@@ -86,7 +86,7 @@ abstract final class HrActions {
 
   // What an action is, on its card.
   static Msg label(String tool) => switch (tool) {
-    'tasks.list' => const Msg('List tasks', 'Lister les tâches'), // [FR self-authored]
+    'tasks.list' => const Msg('List tasks', 'Afficher les tâches'), // [FR self-authored]
     'tasks.create' => const Msg('Create a task', 'Créer une tâche'), // [FR self-authored]
     'tasks.complete' => const Msg(
       // [FR self-authored]
@@ -96,7 +96,7 @@ abstract final class HrActions {
     'communications.list' => const Msg(
       // [FR self-authored]
       'List logged communications',
-      'Lister les communications consignées',
+      'Afficher les communications consignées',
     ),
     'communications.log' => const Msg(
       // [FR self-authored]
@@ -108,10 +108,10 @@ abstract final class HrActions {
       'Record a communication as sent',
       'Consigner une communication comme envoyée',
     ),
-    'documents.list' => const Msg('List documents', 'Lister les documents'), // [FR self-authored]
+    'documents.list' => const Msg('List documents', 'Afficher les documents'), // [FR self-authored]
     'documents.templates' => const Msg(
       'List templates',
-      'Lister les modèles',
+      'Afficher les modèles',
     ), // [FR self-authored]
     'documents.pending_signatures' => const Msg(
       // [FR self-authored]
@@ -157,8 +157,8 @@ abstract final class HrActions {
   );
   static const sentForSignature = Msg(
     // [FR self-authored]
-    'Sent for signature — {x} — {y}.',
-    'Envoyé pour signature — {x} — {y}.',
+    'Sent for signature: {x} ({y}).',
+    'Envoyé pour signature : {x} ({y}).',
   );
 
   // What a read found.

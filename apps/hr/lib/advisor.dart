@@ -647,9 +647,17 @@ List<String> hartStarters(BuildContext context, Workspace? w) {
     final j = p.jurisdiction;
     if (j.isNotEmpty) counts[j] = (counts[j] ?? 0) + 1;
   }
-  final place = counts.isEmpty
-      ? context.t(HrAdvisor.somewhere)
+  final top = counts.isEmpty
+      ? null
       : (counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).first.key;
+  final place = context.t(switch (top) {
+    'Ontario' => HrAdvisor.whereOntario,
+    'Quebec' => HrAdvisor.whereQuebec,
+    'British Columbia' => HrAdvisor.whereBritishColumbia,
+    'Alberta' => HrAdvisor.whereAlberta,
+    'Federal' || 'Remote Federal' => HrAdvisor.whereFederal,
+    _ => HrAdvisor.whereUnknown,
+  });
   final day = today();
   final overdue = [
     for (final t in w?.tasks ?? const <HrTask>[])
@@ -663,10 +671,10 @@ List<String> hartStarters(BuildContext context, Workspace? w) {
   return [
     if (overdue.isNotEmpty) context.tf(HrAdvisor.starterOverdue, {'task': overdue.first.title}),
     if (n == 0)
-      context.tf(HrAdvisor.starterFirstHire, {'place': place})
+      context.tf(HrAdvisor.starterFirstHire, {'where': place})
     else if (w != null && w.policies.isEmpty)
-      context.tf(HrAdvisor.starterPolicies, {'n': '$n', 'place': place}),
-    context.tf(HrAdvisor.starterNotice, {'years': '5', 'place': place}),
+      context.tf(HrAdvisor.starterPolicies, {'n': '$n', 'where': place}),
+    context.tf(HrAdvisor.starterNotice, {'years': '5', 'where': place}),
     context.t(HrAdvisor.starterAccommodation),
   ].take(4).toList();
 }

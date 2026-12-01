@@ -37,7 +37,7 @@ abstract final class WellnessOwnVoice {
   ); // [FR self-authored]
   static const keyHint = Msg(
     'Kept only in this app’s locked vault, and sent only to this service. Dutiva never sees it.',
-    'Conservée seulement dans le coffre verrouillé de l’app, et envoyée seulement à ce service. Dutiva ne la voit jamais.',
+    'Conservée seulement dans le coffre verrouillé de l’application, et envoyée seulement à ce service. Dutiva ne la voit jamais.',
   ); // [FR self-authored]
   static const speakModel = Msg('Speaking model', 'Modèle de parole'); // [FR self-authored]
   static const voiceName = Msg('Voice', 'Voix'); // [FR self-authored]
@@ -67,7 +67,7 @@ abstract final class WellnessOwnVoice {
   ); // [FR self-authored]
   static const forgetBody = Msg(
     'Its address and your key are removed from this app. Mira goes back to this device’s voice.',
-    'Son adresse et votre clé sont retirées de l’app. Mira reprend la voix de cet appareil.',
+    'Son adresse et votre clé sont retirées de l’application. Mira reprend la voix de cet appareil.',
   ); // [FR self-authored]
   static const forgotten = Msg('Forgotten.', 'Oublié.'); // [FR self-authored]
   static const errAddress = Msg(
@@ -80,7 +80,7 @@ abstract final class WellnessOwnVoice {
   ); // [FR self-authored]
   static const errKey = Msg(
     'The service refused your key. Check it there, then save it again.',
-    'Le service a refusé votre clé. Vérifiez-la chez lui, puis enregistrez-la de nouveau.',
+    'Le service a refusé votre clé. Vérifiez-la auprès du service, puis enregistrez-la de nouveau.',
   ); // [FR self-authored]
   static const errLimit = Msg(
     'The service says you’re out of credit or going too fast. Mira uses this device’s voice for now.',

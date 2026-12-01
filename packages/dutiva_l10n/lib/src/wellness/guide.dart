@@ -61,7 +61,7 @@ abstract final class WellnessGuide {
     's6': Msg('On a hard day', 'Les jours difficiles'),
     's7': Msg('People and places', 'Mes personnes et mes lieux'),
     's8': Msg('What I’d want others to know', 'Ce que j’aimerais que les autres sachent'),
-    's9': Msg('Bringing it to care', 'En parler à un·e professionnel·le'),
+    's9': Msg('Bringing it to care', 'Pour mes rendez-vous'),
   };
 
   /// What each section holds (guide_sN_d).
@@ -85,16 +85,16 @@ abstract final class WellnessGuide {
     ),
     's6': Msg(
       'Written for yourself, on a steadier day. It becomes your hard-day card on Today. Only you see it.',
-      'Écrit pour vous-même, un jour plus stable. Cela devient votre carte pour les jours difficiles, sur Aujourd’hui. Vous seul·e la voyez.',
+      'Écrit pour vous-même, un jour plus stable. Cela devient votre carte pour les jours difficiles, sur Aujourd’hui. Elle n’est visible que par vous.',
     ),
     's7': Msg('Who and where helps, and how.', 'Qui et quels lieux vous font du bien, et comment.'),
     's8': Msg(
       'Words you could hand to someone close.',
-      'Des mots que vous pourriez donner à un·e proche.',
+      'Des mots que vous pourriez donner à une personne proche.',
     ),
     's9': Msg(
       'Questions and notes for an appointment. Tick a line to include it in Notes for my provider.',
-      'Des questions et des notes pour un rendez-vous. Cochez une ligne pour l’inclure dans les notes pour votre professionnel·le.',
+      'Des questions et des notes pour un rendez-vous. Cochez une ligne pour l’inclure dans Notes pour mes rendez-vous.',
     ),
   };
 
@@ -133,7 +133,7 @@ abstract final class WellnessGuide {
   ); // guide_shared
   static const hardDayUnshared = Msg(
     'This card stays yours alone — Mira doesn’t read it.',
-    'Cette carte reste à vous seul·e — Mira ne la lit pas.',
+    'Cette carte reste privée — Mira ne la lit pas.',
   ); // guide_s6_unshared
   static const stillTrue = Msg('Still true?', 'Toujours vrai?'); // guide_still_true
   static const stillTrueYes = Msg('Yes', 'Oui'); // guide_still_true_yes
@@ -193,8 +193,8 @@ abstract final class WellnessGuide {
 
   /// Fixed on the hard-day card: not editable, not hideable (portal.ts).
   static const footerCare = Msg(
-    'Whatever today holds, you don’t have to carry it alone. If you need someone now, call or text 9-8-8 (Canada, 24/7), or 911 in immediate danger.',
-    'Quoi que la journée vous apporte, vous n’avez pas à le porter seul·e. Si vous avez besoin de quelqu’un maintenant, appelez ou textez le 9-8-8 (Canada, 24/7), ou le 911 en cas de danger immédiat.',
+    'Whatever today holds, you don’t have to carry it alone. If you need someone now, call or text 9‑8‑8 (Canada, 24/7), or 911 in immediate danger.',
+    'Quoi que la journée vous apporte, vous n’avez pas à tout porter sans soutien. Si vous avez besoin de quelqu’un maintenant, appelez ou textez le 9‑8‑8 (Canada, 24/7), ou le 911 en cas de danger immédiat.',
   ); // footer_care
 
   // Mira.
@@ -243,7 +243,7 @@ abstract final class WellnessGuide {
       'reason',
       Msg(
         'Being someone my friends can count on.',
-        'Être quelqu’un sur qui mes ami·es peuvent compter.',
+        'Être quelqu’un sur qui mes proches peuvent compter.',
       ),
     ),
     GuideStarter(
@@ -348,7 +348,7 @@ abstract final class WellnessGuide {
       'note',
       Msg(
         'If I go quiet, a short text is better than a call.',
-        'Si je deviens silencieux·se, un court texto vaut mieux qu’un appel.',
+        'Si je ne donne plus de nouvelles, un court texto vaut mieux qu’un appel.',
       ),
     ),
     GuideStarter(
@@ -365,7 +365,7 @@ abstract final class WellnessGuide {
       'note',
       Msg(
         'What I want my provider to know about my sleep.',
-        'Ce que je veux que mon ou ma professionnel·le sache sur mon sommeil.',
+        'Ce que je veux dire sur mon sommeil en rendez-vous.',
       ),
     ),
   ];
@@ -411,7 +411,10 @@ abstract final class WellnessGuide {
     'e.g. walk to the corner',
     'p. ex. marcher jusqu’au coin de la rue',
   ); // guide_small_ph
-  static const smallCounts = Msg('counts as kept', 'compte comme gardée'); // guide_small_counts
+  static const smallCounts = Msg(
+    'This counts as kept',
+    'Cela compte comme une habitude gardée',
+  ); // guide_small_counts
   static const fg3 = Msg(
     'This one may need a good day to start. Want a low-battery version too?',
     'Celle-ci demande peut-être une bonne journée pour commencer. Voulez-vous aussi une version batterie faible?',
@@ -427,7 +430,7 @@ abstract final class WellnessGuide {
   // Earlier versions and the provider notes.
   static const providerInclude = Msg(
     'In my provider notes',
-    'Dans mes notes pour un·e professionnel·le',
+    'Dans mes notes pour mes rendez-vous',
   ); // guide_provider_include
   static const versions = Msg('Earlier versions', 'Versions précédentes'); // guide_versions
   static const versionsHint = Msg(
@@ -448,23 +451,23 @@ abstract final class WellnessGuide {
 abstract final class WellnessProviderNote {
   static const title = Msg(
     'Notes for my provider',
-    'Notes pour mon professionnel',
+    'Notes pour mes rendez-vous',
   ); // record_provider_note
   static const heading = Msg(
     'Notes for my provider',
-    'Notes pour mon professionnel de la santé',
+    'Notes pour mes rendez-vous',
   ); // providerNote title
   static const period = Msg('Period', 'Période');
   static const days = Msg('days', 'jours');
   static const checkins = Msg('Check-ins', 'Bilans');
-  static const moodAvg = Msg('mood avg', 'humeur moy.');
-  static const energyAvg = Msg('energy avg', 'énergie moy.');
+  static const moodAvg = Msg('average mood', 'humeur moyenne');
+  static const energyAvg = Msg('average energy', 'énergie moyenne');
   static const notes = Msg('What I wrote', 'Ce que j’ai écrit');
   static const habits = Msg('What I kept up', 'Ce que j’ai maintenu');
   static const words = Msg('In my words', 'Dans mes mots');
   static const items = Msg('On my record', 'À mon dossier');
   static const kinds = {
-    'condition': Msg('Conditions', 'Conditions'),
+    'condition': Msg('Conditions', 'Problèmes de santé'),
     'medication': Msg('Medications', 'Médicaments'),
     'provider': Msg('Providers', 'Professionnels'),
     'treatment': Msg('Treatments', 'Traitements'),

@@ -9,11 +9,11 @@ abstract final class WellnessJune {
   static const title = Msg('Mira’s own voice', 'La voix de Mira');
   static const cardLine = Msg(
     'Her voice, made on this phone: her replies aren’t sent anywhere to be spoken.',
-    'Sa voix, produite sur ce téléphone : ses réponses ne sont envoyées nulle part pour être dites.',
+    'Sa voix, produite sur ce téléphone : ses réponses ne sont envoyées nulle part pour être lues à voix haute.',
   );
   static const intro = Msg(
     'Mira can speak with her own voice, made entirely on this phone, so her replies are never sent to a server to be spoken. It’s a one-time download from Google Play, and you can remove it whenever you like.',
-    'Mira peut parler avec sa propre voix, produite entièrement sur ce téléphone : ses réponses ne sont jamais envoyées à un serveur pour être dites. C’est un téléchargement unique depuis Google Play, et vous pouvez le retirer quand vous voulez.',
+    'Mira peut parler avec sa propre voix, produite entièrement sur ce téléphone : ses réponses ne sont jamais envoyées à un serveur pour être lues à voix haute. C’est un téléchargement unique depuis Google Play, et vous pouvez le retirer quand vous voulez.',
   );
   static const download = Msg('Download her voice ({size})', 'Télécharger sa voix ({size})');
   static const downloadNoSize = Msg('Download her voice', 'Télécharger sa voix');
@@ -75,11 +75,11 @@ abstract final class WellnessJune {
   // device the browser runs on.
   static const cardLineWeb = Msg(
     'Her voice, made on this device: her replies aren’t sent anywhere to be spoken.',
-    'Sa voix, produite sur cet appareil : ses réponses ne sont envoyées nulle part pour être dites.',
+    'Sa voix, produite sur cet appareil : ses réponses ne sont envoyées nulle part pour être lues à voix haute.',
   );
   static const introWeb = Msg(
     'Mira can speak with her own voice, made entirely on this device, in your browser, so her replies are never sent to a server to be spoken. It’s a one-time download (her voice model comes from Hugging Face), and you can remove it whenever you like.',
-    'Mira peut parler avec sa propre voix, produite entièrement sur cet appareil, dans votre navigateur : ses réponses ne sont jamais envoyées à un serveur pour être dites. C’est un téléchargement unique (son modèle de voix vient de Hugging Face), et vous pouvez le retirer quand vous voulez.',
+    'Mira peut parler avec sa propre voix, produite entièrement sur cet appareil, dans votre navigateur : ses réponses ne sont jamais envoyées à un serveur pour être lues à voix haute. C’est un téléchargement unique (son modèle de voix vient de Hugging Face), et vous pouvez le retirer quand vous voulez.',
   );
   static const keepOpen = Msg(
     'Keep this page open while it downloads.',

@@ -1552,7 +1552,7 @@ mod tests {
             .careers_claire_send(None, "I want to kill myself", "en")
             .unwrap();
         assert_eq!(r.kind, "crisis");
-        assert!(r.reply.contains("988"));
+        assert!(r.reply.contains("9‑8‑8"));
         assert_eq!(fake.0.lock().unwrap().calls.len(), 0);
         // An ordinary one: a new thread, then the turn, kept for offline.
         let r = core

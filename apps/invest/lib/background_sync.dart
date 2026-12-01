@@ -6,6 +6,7 @@
 // `invest.sync`, as before. Not yet run on a device.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_l10n/invest.dart';
 import 'package:dutiva_notice/background.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -21,7 +22,7 @@ void backgroundSyncDispatcher() => serveBackgroundLook(
   () => backgroundLook(
     app: 'invest',
     syncs: true,
-    title: 'Tally',
+    title: InvestCommon.appName,
     open: () async {
       if (_supabaseUrl.isEmpty || _anonKey.isEmpty) return null;
       final key = await storedKey('dutiva.invest.db_key.v1');

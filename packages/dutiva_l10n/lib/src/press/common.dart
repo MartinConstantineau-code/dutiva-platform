@@ -18,7 +18,7 @@ abstract final class PressCommon {
   ); // [FR self-authored]
   static const signInIntro = Msg(
     // [FR self-authored]
-    'We will email you a 6-digit code. No password needed.',
+    'We’ll email you a 6-digit code. No password needed.',
     'Nous vous enverrons un code à 6 chiffres par courriel. Aucun mot de passe.',
   );
   static const email = Msg('Work email', 'Courriel professionnel'); // [FR self-authored]
@@ -39,7 +39,7 @@ abstract final class PressCommon {
     'Entrez un courriel valide.',
   ); // [FR self-authored]
   static const badCode = Msg(
-    'That code did not work. Check it, or ask for a new one.',
+    'That code didn’t work. Check it, or ask for a new one.',
     'Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.',
   ); // [FR self-authored]
   static const tooMany = Msg(
@@ -47,7 +47,7 @@ abstract final class PressCommon {
     'Trop d’essais. Attendez une minute, puis réessayez.',
   ); // [FR self-authored]
   static const offline = Msg(
-    'You are offline. Connect, then try again.',
+    'You’re offline. Connect, then try again.',
     'Vous êtes hors ligne. Connectez-vous, puis réessayez.',
   ); // [FR self-authored]
   static const serverError = Msg(
@@ -55,16 +55,16 @@ abstract final class PressCommon {
     'Un problème est survenu de notre côté. Réessayez dans un moment.',
   ); // [FR self-authored]
   static const notConfigured = Msg(
-    'This build has no server set, so it cannot open a desk.',
+    'This build has no server set, so it can’t open a desk.',
     'Cette version n’a pas de serveur configuré : elle ne peut pas ouvrir de bureau.',
   ); // [FR self-authored]
   static const openElsewhere = Msg(
-    'Dutiva Press is open in another window or tab. Use it here instead, and that one steps aside.',
-    'Dutiva Presse est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place.',
+    'Dutiva Press is open in another window or tab. Close it there and it opens here.',
+    'Dutiva Presse est ouverte dans une autre fenêtre ou un autre onglet. Fermez-la là-bas et elle s’ouvrira ici.',
   ); // [FR self-authored]
   static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
   static const storeError = Msg(
-    'This device’s copy could not be opened.',
+    'This device’s copy couldn’t be opened.',
     'La copie de cet appareil n’a pas pu être ouverte.',
   ); // [FR self-authored]
 
@@ -114,18 +114,18 @@ abstract final class PressCommon {
   static const leaveAsk = Msg('Leave {name}?', 'Quitter {name}?'); // [FR self-authored]
   static const leaveBody = Msg(
     // [FR self-authored]
-    'You will no longer see its desk, and its copy leaves this device. An admin can invite you again.',
+    'You’ll no longer see its desk, and its copy leaves this device. An admin can invite you again.',
     'Vous ne verrez plus son bureau, et sa copie quitte cet appareil. Un administrateur peut vous inviter de nouveau.',
   );
   static const stay = Msg('Stay', 'Rester'); // [FR self-authored]
   static const lastOwner = Msg(
     // [FR self-authored]
-    'You are its only owner, so you cannot leave it yet.',
-    'Vous en êtes le seul propriétaire : vous ne pouvez pas encore la quitter.',
+    'You’re its only owner, so you can’t leave it yet.',
+    'Personne d’autre n’en est propriétaire : vous ne pouvez pas encore la quitter.',
   );
   static const language = Msg('Language', 'Langue'); // [FR self-authored]
   static const theme = Msg('Theme', 'Thème'); // [FR self-authored]
-  static const themeSystem = Msg('System', 'Système'); // [FR self-authored]
+  static const themeSystem = Msg('Device', 'Appareil'); // [FR self-authored]
   static const themeLight = Msg('Light', 'Clair'); // [FR self-authored]
   static const themeDark = Msg('Dark', 'Sombre'); // [FR self-authored]
   static const syncNow = Msg('Sync now', 'Synchroniser'); // [FR self-authored]
@@ -148,7 +148,7 @@ abstract final class PressCommon {
     'Le Bureau n’affiche aucun chiffre.',
   ); // [FR self-authored]
   static const focusModeHint = Msg(
-    'The Desk shows only what is coming up.',
+    'The Desk shows only what’s coming up.',
     'Le Bureau n’affiche que ce qui s’en vient.',
   ); // [FR self-authored]
 
@@ -167,7 +167,7 @@ abstract final class PressCommon {
     'Refusé par le serveur',
   ); // [FR self-authored]
   static const failed = Msg(
-    'That did not go through. Try again.',
+    'That didn’t go through. Try again.',
     'Cela n’a pas fonctionné. Réessayez.',
   ); // [FR self-authored]
 

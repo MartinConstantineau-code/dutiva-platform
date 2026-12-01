@@ -147,7 +147,9 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('why-p1')));
       await tester.pumpAndSettle();
       expect(
-        find.text('Helper found this on its own, because you chose “Do the legwork for me”.'),
+        find.text(
+          'Helper found this without being asked, because you chose “Do the legwork for me”.',
+        ),
         findsOneWidget,
       );
       expect(
@@ -211,7 +213,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(_app(AgentSettingsSection(host: host, look: _look)));
     expect(find.text('hr.move_due'), findsOneWidget);
-    expect(find.textContaining('Last weekly look: 2026-11-23 (suggestions: 3).'), findsOneWidget);
+    expect(find.textContaining('Last weekly look: 2026-11-23, 3 suggestions.'), findsOneWidget);
     expect(find.text('Mondays'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('unmute-hr.move_due')));
     await tester.pumpAndSettle();

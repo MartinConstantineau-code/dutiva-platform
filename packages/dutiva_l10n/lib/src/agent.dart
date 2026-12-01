@@ -11,7 +11,7 @@ abstract final class AgentText {
   // The first-use question (decision 9), asked once.
   static const question = Msg(
     'How much should {assistant} do for you?',
-    'Quelle aide voulez-vous de {assistant} ?',
+    'Quelle aide voulez-vous de {assistant}?',
   );
   static const questionBody = Msg(
     'You can change this at any time in Settings.',
@@ -42,7 +42,7 @@ abstract final class AgentText {
   /// working, each app's choice and data its own.
   static const oneDutiva = Msg(
     '{assistant} is part of Dutiva: the same help, working the same way, in every Dutiva app. What you choose here is for this app only, and what {assistant} sees stays here.',
-    '{assistant} fait partie de Dutiva : la même aide, de la même façon, dans chaque app Dutiva. Ce que vous choisissez ici ne vaut que pour cette app, et ce que {assistant} voit y reste.',
+    '{assistant} fait partie de Dutiva : la même aide, de la même façon, dans chaque application Dutiva. Ce que vous choisissez ici ne vaut que pour cette application, et ce que {assistant} voit y reste.',
   );
 
   /// Over the levels before the person has picked one: the one in force,
@@ -75,7 +75,10 @@ abstract final class AgentText {
   static const suggestions = Msg('Suggestions', 'Suggestions');
   static const approve = Msg('Do it', 'Le faire');
   static const decline = Msg('No, thanks', 'Non merci');
-  static const declined = Msg('It won’t suggest that again.', 'Cette suggestion ne reviendra pas.');
+  static const declined = Msg(
+    '{assistant} won’t suggest that again.',
+    '{assistant} ne vous le suggérera plus.',
+  );
 
   // The log (decision 5).
   static const log = Msg('What {assistant} did', 'Ce que {assistant} a fait');
@@ -117,12 +120,12 @@ abstract final class AgentText {
   );
   static const weeklyOff = Msg('None', 'Aucun');
   static const weeklyLast = Msg(
-    'Last weekly look: {date} (suggestions: {n}).',
-    'Dernier coup d’œil de la semaine : le {date} (suggestions : {n}).',
+    'Last weekly look: {date}, {n} suggestions.',
+    'Dernier coup d’œil de la semaine : le {date}, {n} suggestions.',
   );
   static const weeklyToday = Msg(
-    'Today’s weekly look (suggestions: {n}).',
-    'Coup d’œil de la semaine, aujourd’hui (suggestions : {n}).',
+    'Today’s weekly look: {n} suggestions.',
+    'Coup d’œil de la semaine, aujourd’hui : {n} suggestions.',
   );
 
   /// The days, 1 (Monday) to 7.
@@ -142,10 +145,10 @@ abstract final class AgentText {
     'Set aside. It comes back in {n} days.',
     'Mise de côté. Elle reviendra dans {n} jours.',
   );
-  static const why = Msg('Why this?', 'Pourquoi ?');
+  static const why = Msg('Why this?', 'Pourquoi?');
   static const whyLook = Msg(
-    '{assistant} found this on its own, because you chose “Do the legwork for me”.',
-    '{assistant} l’a trouvée de lui-même, parce que vous avez choisi « Préparez le travail pour moi ».',
+    '{assistant} found this without being asked, because you chose “Do the legwork for me”.',
+    '{assistant} l’a trouvée sans que vous le demandiez, parce que vous avez choisi « Préparez le travail pour moi ».',
   );
   static const whyAsked = Msg(
     'You asked {assistant} to look (“Look now”).',
@@ -187,11 +190,11 @@ abstract final class AgentText {
       'Elle joint une autre personne : elle attend donc toujours votre accord.',
     ),
     'money': Msg(
-      'It is about money, so it always waits for you.',
+      'It’s about money, so it always waits for you.',
       'Elle touche l’argent : elle attend donc toujours votre accord.',
     ),
     'verdict': Msg(
-      'It is a judgment, so it is only ever a suggestion.',
+      'It’s a judgment, so it’s only ever a suggestion.',
       'C’est un jugement : ce n’est jamais qu’une suggestion.',
     ),
   };
@@ -244,23 +247,29 @@ abstract final class AgentText {
 /// (`dutiva_notice`) [FR self-authored]. `{assistant}` is the app's
 /// assistant. The notification never says what waits.
 abstract final class BackgroundText {
-  static const sync = Msg('Sync while the app is closed', 'Synchroniser quand l’app est fermée');
+  static const sync = Msg(
+    'Sync while the app is closed',
+    'Synchroniser quand l’application est fermée',
+  );
   static const syncHint = Msg(
-    'About once an hour, on a network. Your changes go out, the latest comes in, and {assistant} looks for what to suggest.',
+    'About once an hour, when you’re online. Your changes go out, the latest comes in, and {assistant} looks for what to suggest.',
     'Environ une fois par heure, avec une connexion. Vos changements partent, les nouveautés arrivent, et {assistant} regarde quoi suggérer.',
   );
   static const lookHint = Msg(
     'About once an hour, {assistant} looks for what to suggest, on this device.',
     'Environ une fois par heure, {assistant} regarde quoi suggérer, sur cet appareil.',
   );
-  static const lookOnly = Msg('Look while the app is closed', 'Regarder quand l’app est fermée');
+  static const lookOnly = Msg(
+    'Look while the app is closed',
+    'Regarder quand l’application est fermée',
+  );
   static const tell = Msg(
     'Tell me when a suggestion waits',
     'Me prévenir quand une suggestion attend',
   );
   static const tellHint = Msg(
-    'A quiet notification when a look while the app is closed leaves one of {assistant}’s suggestions, at “Do the legwork for me”. It never shows what the suggestion is.',
-    'Une notification discrète quand un coup d’œil, app fermée, laisse une suggestion de {assistant}, au niveau « Préparez le travail pour moi ». Elle ne montre jamais le contenu de la suggestion.',
+    'A quiet notification when {assistant} finds something while the app is closed, at “Do the legwork for me”. It never says what.',
+    'Une notification discrète quand {assistant} trouve quelque chose pendant que l’application est fermée, au niveau « Préparez le travail pour moi ». Elle ne dit jamais quoi.',
   );
   static const waitingOne = Msg('A suggestion is waiting for you.', 'Une suggestion vous attend.');
   static const waitingMany = Msg(

@@ -7,7 +7,10 @@ import 'msg.dart';
 
 /// The panel's title and the six settings' names.
 abstract final class AccessText {
-  static const title = Msg('Sensory & access', 'Sensoriel et accès'); // [FR self-authored]
+  static const title = Msg(
+    'Display and accessibility',
+    'Affichage et accessibilité',
+  ); // [FR self-authored]
   static const lowStimulation = Msg('Low stimulation', 'Stimulation réduite'); // [FR self-authored]
   static const reduceMotion = Msg('Reduce motion', 'Réduire les animations'); // [FR self-authored]
   static const largerText = Msg('Larger text', 'Texte plus grand'); // [FR self-authored]
@@ -16,8 +19,8 @@ abstract final class AccessText {
     'Police facile à lire',
   ); // [FR self-authored]
   static const hideCounts = Msg(
-    'Hide all counts',
-    'Masquer tous les chiffres',
+    'Hide numbers and badges',
+    'Masquer les chiffres et les pastilles',
   ); // [FR self-authored]
   static const focusMode = Msg('Focus mode', 'Mode concentration'); // [FR self-authored]
 

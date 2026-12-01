@@ -21,7 +21,7 @@ abstract final class ConversationText {
   static const keepGoingAsk = Msg(
     // [FR self-authored]
     'Please continue where you stopped.',
-    'Veuillez continuer là où vous vous êtes arrêté.',
+    'Veuillez continuer là où la réponse s’est arrêtée.',
   );
 
   /// Under the box on a computer.
@@ -34,7 +34,7 @@ abstract final class ConversationText {
   /// Dutiva's own model, in "Where it thinks", while the cloud AI is off.
   static const cloudOff = Msg(
     // [FR self-authored]
-    'Off for now: Dutiva’s cloud AI is not answering yet.',
+    'Off for now: Dutiva’s cloud AI isn’t answering yet.',
     'Désactivé pour l’instant : l’IA infonuagique de Dutiva ne répond pas encore.',
   );
 }

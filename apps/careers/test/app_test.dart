@@ -513,7 +513,10 @@ void main() {
       await pumpApp(tester, core: c, french: true, theme: ThemeMode.dark);
       await tap(tester, 'decline-p-pk1');
       expect(c.asked, contains('skip pk1'));
-      expect(find.text(AgentText.declined.fr), findsOneWidget);
+      expect(
+        find.text(AgentText.declined.fr.replaceAll('{assistant}', CareersClaire.name.fr)),
+        findsOneWidget,
+      );
     });
 
     testWidgets('applying in their name only after they agree, and stopped in one tap', (

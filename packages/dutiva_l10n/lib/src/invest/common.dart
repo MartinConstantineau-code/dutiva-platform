@@ -8,7 +8,7 @@ part of '../../invest.dart';
 /// Invest's shared message catalogue (the web app's `common`).
 abstract final class InvestCommon {
   static const appName = Msg('Dutiva Invest', 'Dutiva Placements');
-  static const brief = Msg('Today', 'Aujourd\'hui');
+  static const brief = Msg('Today', 'Aujourd’hui');
   static const book = Msg('Portfolio', 'Portefeuille');
   static const intelligence = Msg('Check-ups', 'Suivi');
   static const tally = Msg('Tally', 'Tally');
@@ -35,7 +35,7 @@ abstract final class InvestCommon {
   static const signInTitle = Msg('Sign in', 'Connexion');
   static const signInBody = Msg(
     'Enter your email to receive a sign-in code. Access is invite-only.',
-    'Entrez votre courriel pour recevoir un code. L\'accès est sur invitation seulement.',
+    'Entrez votre courriel pour recevoir un code. L’accès est sur invitation seulement.',
   );
   static const email = Msg('Email', 'Courriel');
   static const sendCode = Msg('Send code', 'Envoyer le code');
@@ -47,22 +47,22 @@ abstract final class InvestCommon {
   static const codeResent = Msg('A new code is on its way.', 'Un nouveau code est en route.');
   static const accessRequired = Msg('Access required', 'Accès requis');
   static const accessRequiredBody = Msg(
-    'This app is invite-only. Your account has no access grant yet — ask the owner to add one.',
-    'Cette application est sur invitation seulement. Votre compte n\'a pas encore d\'accès — demandez au propriétaire de l\'ajouter.',
+    'This app is by invitation for now. Ask for an invitation.',
+    'Cette application est sur invitation pour l’instant. Demandez une invitation.',
   );
-  static const accessCheckFailed = Msg('Access check failed', 'La vérification d\'accès a échoué');
+  static const accessCheckFailed = Msg('Access check failed', 'La vérification d’accès a échoué');
   static const accessCheckFailedBody = Msg(
-    'The access grant couldn\'t be read — check the connection and try again.',
-    'L\'accès n\'a pas pu être vérifié — vérifiez la connexion et réessayez.',
+    'We couldn’t check your access. Check the connection and try again.',
+    'Nous n’avons pas pu vérifier votre accès. Vérifiez la connexion et réessayez.',
   );
   static const retry = Msg('Retry', 'Réessayer');
   static const askForInvite = Msg(
     'No invite yet? Ask for one',
-    'Pas d\'invitation ? Demandez-en une',
+    'Pas d’invitation? Demandez-en une',
   );
   static const disclaimer = Msg(
-    'Informational and educational tooling — not investment advice. Dutiva is not a registered dealer or adviser.',
-    'Outil d\'information et d\'éducation — ce n\'est pas un conseil en placement. Dutiva n\'est pas un courtier ni un conseiller inscrit.',
+    'Informational and educational tools — not investment advice. Dutiva is not a registered dealer or adviser.',
+    'Outil d’information et d’éducation — ce n’est pas un conseil en placement. Dutiva n’est pas un courtier ni un conseiller inscrit.',
   );
   static const loading = Msg('Loading', 'Chargement');
   static const back = Msg('Back', 'Retour');
@@ -71,18 +71,18 @@ abstract final class InvestCommon {
     'Nothing lives at this address. It may have moved, or the link is mistyped.',
     'Rien ne se trouve à cette adresse. La page a peut-être été déplacée, ou le lien est mal saisi.',
   );
-  static const goHome = Msg('Go to Today', 'Aller à Aujourd\'hui');
+  static const goHome = Msg('Go to Today', 'Aller à Aujourd’hui');
   static const cancel = Msg('Cancel', 'Annuler');
   static const undo = Msg('Undo', 'Annuler');
   static const dismissNotice = Msg('Close this notice', 'Fermer cet avis');
   static const removed = Msg('Removed: {name}', 'Retiré : {name}');
   static const executeTitle = Msg(
     'Record this trade as done?',
-    'Enregistrer cette opération comme faite ?',
+    'Enregistrer cette opération comme faite?',
   );
   static const executeBody = Msg(
-    '{side} {qty} {symbol} at {price}. Your cash and holdings will update. This can\'t be undone.',
-    '{side} {qty} {symbol} à {price}. Vos liquidités et vos placements seront mis à jour. Impossible d\'annuler.',
+    '{side} {qty} {symbol} at {price}. Your cash and holdings will update. This can’t be undone.',
+    '{side} {qty} {symbol} à {price}. Vos liquidités et vos placements seront mis à jour. Impossible d’annuler.',
   );
   static const executeConfirm = Msg('Record as done', 'Enregistrer comme faite');
   static const priceNotSet = Msg('the price you enter', 'le prix indiqué');
@@ -91,7 +91,7 @@ abstract final class InvestCommon {
   static const groupAwaiting = Msg('Waiting for your answers', 'En attente de vos réponses');
   static const groupToFinish = Msg('To finish', 'À terminer');
   static const groupOnTrack = Msg('On track', 'En bonne voie');
-  static const showOther = Msg('Show the other one', 'Afficher l\'autre');
+  static const showOther = Msg('Show the other one', 'Afficher l’autre');
   static const showOthers = Msg('Show the other {n}', 'Afficher les {n} autres');
   static const showFewer = Msg('Show fewer', 'Afficher moins');
   static const trendAria = Msg(
@@ -101,15 +101,15 @@ abstract final class InvestCommon {
   static const trendRange = Msg('Low {low} · high {high}', 'Bas {low} · haut {high}');
   static const verdictOk = Msg(
     'None of your deal-breakers or early warnings has been reached.',
-    'Aucune de vos conditions de rupture ni de vos signaux précoces n\'a été atteinte.',
+    'Aucune de vos conditions de rupture ni de vos signaux précoces n’a été atteinte.',
   );
   static const verdictAwaiting = Msg(
-    'Answer its questions to get a first status — the daily check can\'t answer them for you.',
+    'Answer its questions to get a first status — the daily check can’t answer them for you.',
     'Répondez à ses questions pour obtenir un premier statut — la vérification quotidienne ne peut pas y répondre à votre place.',
   );
   static const verdictNotChecked = Msg(
-    'The daily check hasn\'t looked at this yet.',
-    'La vérification quotidienne ne l\'a pas encore examiné.',
+    'The daily check hasn’t looked at this yet.',
+    'La vérification quotidienne ne l’a pas encore examiné.',
   );
   static const close = Msg('Close', 'Fermer');
   static const more = Msg('More', 'Plus');
@@ -118,22 +118,22 @@ abstract final class InvestCommon {
   static const askTally = Msg('Ask Tally about this', 'Demander à Tally');
   static const askTallyInstead = Msg('Ask Tally instead', 'Demander plutôt à Tally');
   static const ruleBreak = Msg('Reconsider if', 'Revoir si');
-  static const ruleDrift = Msg('Warn me early if', 'M\'avertir tôt si');
+  static const ruleDrift = Msg('Warn me early if', 'M’avertir tôt si');
   static const ruleAlert = Msg('Tell me when', 'Prévenez-moi quand');
   static const ruleBelow = Msg('falls below', 'passe sous');
   static const ruleAbove = Msg('goes above', 'dépasse');
-  static const ruleMeasure = Msg('What to watch', 'Ce qu\'on surveille');
+  static const ruleMeasure = Msg('What to watch', 'Ce qu’on surveille');
   static const ruleDirection = Msg('Direction', 'Sens');
   static const ruleLevel = Msg('Level', 'Niveau');
-  static const ruleToday = Msg('Today it\'s {x}.', 'Aujourd\'hui : {x}.');
-  static const ruleNotTrue = Msg('Not true today.', 'Pas vrai aujourd\'hui.');
+  static const ruleToday = Msg('Today it’s {x}.', 'Aujourd’hui : {x}.');
+  static const ruleNotTrue = Msg('Not true today.', 'Pas vrai aujourd’hui.');
   static const ruleAlreadyTrue = Msg(
     'This is already true today, so it would go off right away. Choose a different level.',
-    'C\'est déjà vrai aujourd\'hui : l\'alerte se déclencherait tout de suite. Choisissez un autre niveau.',
+    'C’est déjà vrai aujourd’hui : l’alerte se déclencherait tout de suite. Choisissez un autre niveau.',
   );
   static const ruleNoToday = Msg(
-    'Today\'s number isn\'t known yet.',
-    'Le chiffre d\'aujourd\'hui n\'est pas encore connu.',
+    'Today’s number isn’t known yet.',
+    'Le chiffre d’aujourd’hui n’est pas encore connu.',
   );
   static const language = Msg('Language', 'Langue');
   static const themeToggle = Msg('Toggle theme', 'Changer de thème');
@@ -146,21 +146,21 @@ abstract final class InvestCommon {
   static const noticeOff = Msg('Off track', 'Hors de cible');
   static const noticeLook = Msg('Needs a look', 'À regarder');
   static const noticeWaiting = Msg('Waiting for your OK', 'En attente de votre accord');
-  static const noticesNoneTitle = Msg('You\'re all caught up', 'Tout est à jour');
+  static const noticesNoneTitle = Msg('You’re all caught up', 'Tout est à jour');
   static const noticesNoneBody = Msg(
     'An alert, a holding far from its size, a trade or a suggestion from Tally shows up here. Questions wait on Today.',
-    'Une alerte, un placement loin de sa taille, une opération ou une suggestion de Tally s\'affiche ici. Les questions attendent dans Aujourd\'hui.',
+    'Une alerte, un placement loin de sa taille, une opération ou une suggestion de Tally s’affiche ici. Les questions attendent dans Aujourd’hui.',
   );
   static const questionsBadgeOne = Msg('{n} question waiting', '{n} question en attente');
   static const questionsBadge = Msg('{n} questions waiting', '{n} questions en attente');
   static const updateReady = Msg('New version — reload', 'Nouvelle version — recharger');
-  static const remove = Msg('remove', 'retirer');
+  static const remove = Msg('Remove', 'Retirer');
   static const delete = Msg('Remove', 'Retirer');
   static const newsKindEvent = Msg('Event', 'Événement');
   static const newsKindView = Msg('Analysis', 'Analyse');
   static const newsKindMove = Msg('Price move', 'Mouvement de cours');
   static const newsKindFiling = Msg('Filing', 'Dépôt');
-  static const newsToday = Msg('Today', 'Aujourd\'hui');
+  static const newsToday = Msg('Today', 'Aujourd’hui');
   static const newsYesterday = Msg('Yesterday', 'Hier');
   static const newsUndated = Msg('Undated', 'Non datées');
   static const newsMoreOne = Msg('{n} more headline — show', '{n} autre manchette — afficher');
@@ -174,12 +174,12 @@ abstract final class InvestCommon {
   );
   static const newsNoBusiness = Msg(
     'No stories about the business right now.',
-    'Aucune manchette sur l\'entreprise pour l\'instant.',
+    'Aucune manchette sur l’entreprise pour l’instant.',
   );
   static const newsPriceMoves = Msg('Price moves', 'Mouvements de cours');
   static const newsPriceMovesNote = Msg(
     'Stories mostly about the price. Your check-up watches the business.',
-    'Des manchettes surtout sur le cours. Votre suivi surveille l\'entreprise.',
+    'Des manchettes surtout sur le cours. Votre suivi surveille l’entreprise.',
   );
   static const newsPriceShowOne = Msg('Show 1 price story', 'Afficher 1 manchette sur le cours');
   static const newsPriceShow = Msg(
@@ -206,7 +206,7 @@ abstract final class InvestCommon {
   );
   static const newsViaTheme = Msg('via {theme}', 'via {theme}');
   static const newsThirdParty = Msg(
-    'Headlines from other sites, word for word. Dutiva doesn\'t choose them.',
-    'Manchettes d\'autres sites, telles quelles. Dutiva ne les choisit pas.',
+    'Headlines from other sites, word for word. Dutiva doesn’t choose them.',
+    'Manchettes d’autres sites, telles quelles. Dutiva ne les choisit pas.',
   );
 }

@@ -19,7 +19,7 @@ const _privacy = Msg(
 const wellnessDisclaimer = Msg(
   'Dutiva Wellness is a self-tracking and reflection tool. It does not provide medical or '
       'mental-health advice, diagnosis or treatment — and it is not a crisis service.',
-  'Dutiva Mieux-être est un outil d’autosurveillance et de réflexion. Il n’offre ni conseil '
+  'Dutiva Mieux-être est un outil d’autosuivi et de réflexion. Il n’offre ni conseil '
       'médical ou en santé mentale, ni diagnostic, ni traitement — et ce n’est pas un service '
       'de crise.',
 );
@@ -71,7 +71,7 @@ final wellnessPage = Page(
           'Dutiva Wellness is a non-clinical self-tracking space: daily check-ins, habits, a '
               'journal, and gentle trends — with Mira, a companion who keeps track alongside '
               'you. Built for busy minds and nonlinear days.',
-          'Dutiva Mieux-être est un espace d’autosurveillance non clinique : bilans quotidiens, '
+          'Dutiva Mieux-être est un espace d’autosuivi non clinique : bilans quotidiens, '
               'habitudes, journal et tendances en douceur — avec Mira, un compagnon qui fait le '
               'suivi avec vous. Pensé pour les esprits occupés et les journées qui débordent.',
         ),
@@ -176,7 +176,7 @@ final wellnessPage = Page(
             'She doesn’t diagnose, treat or replace care. When something looks bigger than '
                 'self-tracking, she says so and points to real help.',
             'Elle ne pose pas de diagnostic, ne traite pas et ne remplace pas les soins. Quand '
-                'quelque chose dépasse l’autosurveillance, elle le dit et indique de l’aide réelle.',
+                'quelque chose dépasse l’autosuivi, elle le dit et indique de l’aide réelle.',
           ),
         ]),
       ),

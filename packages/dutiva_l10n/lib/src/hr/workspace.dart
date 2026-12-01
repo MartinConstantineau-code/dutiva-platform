@@ -6,7 +6,7 @@ abstract final class HrAccess {
   // Sign-in: an emailed code, as every Dutiva app.
   static const signInTitle = Msg('Sign in to Dutiva HR', 'Connectez-vous à Dutiva RH');
   static const signInIntro = Msg(
-    'We will email you a 6-digit code. No password needed.',
+    'We’ll email you a 6-digit code. No password needed.',
     'Nous vous enverrons un code à 6 chiffres par courriel. Aucun mot de passe.',
   );
   static const email = Msg('Work email', 'Courriel professionnel');
@@ -21,7 +21,7 @@ abstract final class HrAccess {
   static const otherEmail = Msg('Use another email', 'Utiliser un autre courriel');
   static const badEmail = Msg('Enter a work email.', 'Entrez un courriel professionnel.');
   static const badCode = Msg(
-    'That code did not work. Check it, or ask for a new one.',
+    'That code didn’t work. Check it, or ask for a new one.',
     'Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.',
   );
   static const tooMany = Msg(
@@ -30,25 +30,25 @@ abstract final class HrAccess {
   );
   static const signOut = Msg('Sign out', 'Se déconnecter');
   static const signOutNote = Msg(
-    'Signing out erases this device’s copy of your workspace, changes not yet sent included.',
-    'La déconnexion efface la copie de votre espace sur cet appareil, y compris les changements pas encore envoyés.',
+    'Signing out removes your workspace from this device, including changes that haven’t synced.',
+    'La déconnexion retire votre espace de cet appareil, y compris les changements pas encore synchronisés.',
   );
 
   // The door: an organization, created self-serve.
   static const doorTitle = Msg('Name your organization', 'Nommez votre organisation');
   static const doorIntro = Msg(
-    'Your workspace starts empty, with only your own records. You can change these later.',
-    'Votre espace commence vide et ne contient que vos propres dossiers. Vous pourrez modifier ces renseignements plus tard.',
+    'Your workspace starts empty. You can change these details later.',
+    'Votre espace commence vide. Vous pourrez modifier ces renseignements plus tard.',
   );
   static const orgName = Msg('Organization name', 'Nom de l’organisation');
   static const legalName = Msg('Legal name (optional)', 'Nom légal (facultatif)');
   static const createOrg = Msg('Create the workspace', 'Créer l’espace');
   static const waitlist = Msg(
-    'Dutiva HR is full for now. You are on the waitlist; we will email you when a place opens.',
-    'Dutiva RH est complet pour le moment. Vous êtes sur la liste d’attente; nous vous écrirons dès qu’une place se libère.',
+    'Dutiva HR is full for now. You’re on the waitlist; we’ll email you when a place opens.',
+    'Dutiva RH affiche complet pour le moment. Vous êtes sur la liste d’attente; nous vous écrirons dès qu’une place se libère.',
   );
   static const capacity = Msg(
-    'Dutiva HR is not taking new organizations right now. Try again later.',
+    'Dutiva HR isn’t taking new organizations right now. Try again later.',
     'Dutiva RH n’accepte pas de nouvelles organisations pour le moment. Réessayez plus tard.',
   );
   static const organization = Msg('Organization', 'Organisation');
@@ -56,7 +56,7 @@ abstract final class HrAccess {
 
   // Sync and errors.
   static const offline = Msg(
-    'You are offline. Changes are kept on this device and sent when you are back.',
+    'You’re offline. Changes are kept on this device and sent when you’re back.',
     'Vous êtes hors ligne. Les changements restent sur cet appareil et partent à votre retour.',
   );
   static const signedOut = Msg(
@@ -64,16 +64,16 @@ abstract final class HrAccess {
     'Votre session a pris fin. Reconnectez-vous; rien n’est perdu sur cet appareil.',
   );
   static const serverError = Msg(
-    'Dutiva HR could not be reached properly. Try again in a moment.',
-    'Dutiva RH n’a pas pu être joint correctement. Réessayez dans un moment.',
+    'Dutiva HR can’t be reached right now. Try again in a moment.',
+    'Dutiva RH est injoignable pour le moment. Réessayez dans un moment.',
   );
   static const storeError = Msg(
-    'This device’s copy could not be opened.',
+    'This device’s copy couldn’t be opened.',
     'La copie de cet appareil n’a pas pu être ouverte.',
   );
   static const openElsewhere = Msg(
-    'Dutiva HR is open in another window or tab. Use it here instead, and that one steps aside.',
-    'Dutiva RH est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place.',
+    'Dutiva HR is open in another window or tab. Close it there and it opens here.',
+    'Dutiva RH est ouverte dans une autre fenêtre ou un autre onglet. Fermez-la là-bas et elle s’ouvrira ici.',
   ); // [FR self-authored]
   static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
   static const notConfigured = Msg(
@@ -82,12 +82,28 @@ abstract final class HrAccess {
   );
   static const pending = Msg('Waiting to sync', 'En attente de synchronisation');
   static const refused = Msg(
-    'Not saved on the server: {code}. Edit it to try again.',
-    'Non enregistré sur le serveur : {code}. Modifiez-le pour réessayer.',
+    'Not saved on the server. {reason} Edit it to try again.',
+    'Non enregistré sur le serveur. {reason} Modifiez-le pour réessayer.',
   );
+
+  /// Why the server refused a change, in words: never the raw code.
+  static const refusedRole = Msg(
+    'Your role can’t make this change.',
+    'Votre rôle ne permet pas ce changement.',
+  );
+  static const refusedExists = Msg('This already exists.', 'Ceci existe déjà.');
+  static const refusedMissing = Msg(
+    'Something it refers to no longer exists.',
+    'Un élément auquel il renvoie n’existe plus.',
+  );
+  static const refusedInvalid = Msg(
+    'One of its details isn’t valid.',
+    'Un de ses renseignements n’est pas valide.',
+  );
+  static const refusedOther = Msg('The server didn’t accept it.', 'Le serveur ne l’a pas accepté.');
   static const readOnly = Msg(
-    'Your role reads this area; an owner or admin makes changes.',
-    'Votre rôle permet de consulter cette section; un propriétaire ou un administrateur fait les changements.',
+    'You can view this area. Only an owner or admin can change it.',
+    'Vous pouvez consulter cette section. Seul un propriétaire ou un administrateur peut la modifier.',
   );
   static const save = Msg('Save', 'Enregistrer');
   static const cancel = Msg('Cancel', 'Annuler');
@@ -99,21 +115,21 @@ abstract final class HrAccess {
   static const ruleBlankTitle = Msg('Enter a title.', 'Entrez un titre.');
   static const ruleBlankNote = Msg('Write the note first.', 'Écrivez d’abord la note.');
   static const ruleBadEmail = Msg('Enter a valid email.', 'Entrez un courriel valide.');
-  static const ruleBadDate = Msg('Enter a real date.', 'Entrez une date réelle.');
+  static const ruleBadDate = Msg('Enter a valid date.', 'Entrez une date valide.');
   static const ruleEndsBeforeStart = Msg(
     'The end date comes before the start date.',
     'La date de fin précède la date de début.',
   );
   static const ruleNotAllowed = Msg(
-    'Your role does not make this change.',
+    'Your role can’t make this change.',
     'Votre rôle ne permet pas ce changement.',
   );
-  static const ruleTooLong = Msg('That is too long.', 'C’est trop long.');
+  static const ruleTooLong = Msg('That’s too long.', 'C’est trop long.');
   static const ruleBadManager = Msg(
-    'Choose someone else on the team, who does not report to this person.',
-    'Choisissez une autre personne de l’équipe, qui ne relève pas de celle-ci.',
+    'Choose someone else on the team who doesn’t report to this person.',
+    'Choisissez une autre personne de l’équipe qui ne relève pas de celle-ci.',
   );
-  static const ruleGeneric = Msg('That could not be saved.', 'Impossible d’enregistrer.');
+  static const ruleGeneric = Msg('That couldn’t be saved.', 'Impossible d’enregistrer.');
 }
 
 /// People and cases (ADR-0020). [FR self-authored] unless marked ported.
@@ -140,7 +156,7 @@ abstract final class HrRecords {
   static const active = Msg('Active', 'Actif');
   static const onLeave = Msg('On leave', 'En congé');
   static const terminated = Msg('No longer employed', 'N’est plus à l’emploi');
-  static const jurisdiction = Msg('Jurisdiction', 'Juridiction'); // ported (analytics.ts)
+  static const jurisdiction = Msg('Jurisdiction', 'Compétence'); // ported (analytics.ts)
   static const peopleCount = Msg('{n} person', '{n} personne');
   static const peopleCountOther = Msg('{n} people', '{n} personnes');
   static const search = Msg('Search by name', 'Chercher par nom');

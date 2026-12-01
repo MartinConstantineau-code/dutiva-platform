@@ -9,15 +9,12 @@ part of '../../invest.dart';
 /// The ten articles' questions, fields and hints (the web's `a`).
 abstract final class InvestCharterArticles {
   static const a1 = Msg('Where you are today', 'Votre point de départ');
-  static const a1q = Msg('Where am I today?', 'Où en suis-je aujourd\'hui?');
+  static const a1q = Msg('Where am I today?', 'Où en suis-je aujourd’hui?');
   static const a2 = Msg('Your goals', 'Vos objectifs');
-  static const a2q = Msg(
-    'What is the money for, and when?',
-    'À quoi sert l\'argent, et pour quand?',
-  );
+  static const a2q = Msg('What’s the money for, and when?', 'À quoi sert l’argent, et pour quand?');
   static const a3 = Msg('Risk', 'Le risque');
   static const a3q = Msg(
-    'How much loss can I take, afford and need?',
+    'How much loss can I live with and afford, and what return do I need?',
     'Quelle perte puis-je supporter, me permettre, et quel rendement me faut-il?',
   );
   static const a4 = Msg('Accounts and taxes', 'Comptes et impôts');
@@ -27,30 +24,30 @@ abstract final class InvestCharterArticles {
   );
   static const a5 = Msg('Your mix', 'Votre répartition');
   static const a5q = Msg(
-    'What\'s the mix, and how far can it drift?',
-    'Quelle répartition, et jusqu\'où peut-elle s\'écarter?',
+    'What’s the mix, and how far can it drift?',
+    'Quelle répartition, et jusqu’où peut-elle s’écarter?',
   );
   static const a6 = Msg('Size limits', 'Limites de taille');
   static const a6q = Msg('How big can one bet get?', 'Quelle taille peut prendre un placement?');
-  static const a7 = Msg('Money in', 'L\'argent qui entre');
+  static const a7 = Msg('Money in', 'L’argent qui entre');
   static const a7q = Msg(
     'How does money come in, and how does it get invested?',
-    'Comment l\'argent entre-t-il, et comment est-il placé?',
+    'Comment l’argent entre-t-il, et comment est-il placé?',
   );
   static const a8 = Msg('When markets test you', 'Quand les marchés vous éprouvent');
   static const a8q = Msg(
     'What will I do when markets test me?',
-    'Que ferai-je quand les marchés m\'éprouveront?',
+    'Que ferai-je quand les marchés m’éprouveront?',
   );
   static const a9 = Msg('Costs and what could go wrong', 'Coûts et imprévus');
   static const a9q = Msg(
     'What does it cost, and what could derail it?',
-    'Combien ça coûte, et qu\'est-ce qui pourrait dérailler?',
+    'Combien ça coûte, et qu’est-ce qui pourrait dérailler?',
   );
   static const a10 = Msg('Reviews and changes', 'Révisions et changements');
   static const a10q = Msg(
-    'When is it reviewed, and how will I know it isn\'t working?',
-    'Quand est-il révisé, et comment saurai-je qu\'il ne fonctionne pas?',
+    'When is it reviewed, and how will I know it isn’t working?',
+    'Quand est-il révisé, et comment saurai-je qu’il ne fonctionne pas?',
   );
   static const perMonth = Msg('a month', 'par mois');
   static const months = Msg('months', 'mois');
@@ -68,8 +65,8 @@ abstract final class InvestCharterArticles {
   static const takeHome = Msg('Take-home pay, per month', 'Salaire net, par mois');
   static const essential = Msg('Essential spending, per month', 'Dépenses essentielles, par mois');
   static const essentialHint = Msg(
-    'Rent, food, bills — what you can\'t skip.',
-    'Loyer, épicerie, factures — ce qu\'on ne peut pas sauter.',
+    'Rent, food, bills — what you can’t skip.',
+    'Loyer, épicerie, factures — ce qu’on ne peut pas sauter.',
   );
   static const otherIncome = Msg('Other income, per month', 'Autres revenus, par mois');
   static const emergencyCash = Msg(
@@ -77,12 +74,12 @@ abstract final class InvestCharterArticles {
     'Argent mis de côté pour les urgences',
   );
   static const emergencyHint = Msg(
-    'Not counted as invested. It\'s the floor under everything else.',
-    'Pas compté comme placé. C\'est le plancher sous tout le reste.',
+    'Not counted as invested. It’s the floor under everything else.',
+    'Pas compté comme placé. C’est le plancher sous tout le reste.',
   );
   static const floor = Msg(
     'Emergency floor, in months of essential spending',
-    'Fonds d\'urgence minimal, en mois de dépenses essentielles',
+    'Fonds d’urgence minimal, en mois de dépenses essentielles',
   );
   static const floorHint = Msg(
     'Often 3 for a steady salary, 6 for income that changes.',
@@ -94,7 +91,7 @@ abstract final class InvestCharterArticles {
   );
   static const employment = Msg('How you earn', 'Comment vous gagnez votre vie');
   static const empSalaried = Msg('Salary', 'Salaire');
-  static const empHourly = Msg('Hourly', 'À l\'heure');
+  static const empHourly = Msg('Hourly', 'À l’heure');
   static const empSelf = Msg('Self-employed', 'Travailleur autonome');
   static const empVariable = Msg('Income that changes', 'Revenu variable');
   static const debts = Msg('Debts', 'Dettes');
@@ -113,7 +110,7 @@ abstract final class InvestCharterArticles {
   static const dependants = Msg('People who depend on your income', 'Personnes à votre charge');
   static const runwayIs = Msg(
     'Your emergency fund covers {n} months.',
-    'Votre fonds d\'urgence couvre {n} mois.',
+    'Votre fonds d’urgence couvre {n} mois.',
   );
   static const savingsIs = Msg(
     'You put away {pct} of your take-home pay.',
@@ -121,17 +118,17 @@ abstract final class InvestCharterArticles {
   );
   static const goalsHint = Msg(
     'Each goal stands alone. The app never adds them into one number.',
-    'Chaque objectif est à part. L\'appli ne les additionne jamais.',
+    'Chaque objectif est à part. L’application ne les additionne jamais.',
   );
   static const addGoal = Msg('Add a goal', 'Ajouter un objectif');
-  static const goalName = Msg('What it\'s for', 'À quoi il sert');
+  static const goalName = Msg('What it’s for', 'À quoi il sert');
   static const goalNameExample = Msg(
     'First home down payment',
-    'Mise de fonds d\'une première maison',
+    'Mise de fonds d’une première maison',
   );
   static const goalAmount = Msg(
-    'How much, in today\'s dollars',
-    'Combien, en dollars d\'aujourd\'hui',
+    'How much, in today’s dollars',
+    'Combien, en dollars d’aujourd’hui',
   );
   static const goalDate = Msg('By when', 'Pour quand');
   static const goalPriority = Msg('How much it matters', 'Son importance');
@@ -139,9 +136,9 @@ abstract final class InvestCharterArticles {
     'Essential — missing it would change my life',
     'Essentiel — le rater changerait ma vie',
   );
-  static const prImportant = Msg('Important — I\'d adjust', 'Important — je m\'adapterais');
+  static const prImportant = Msg('Important — I’d adjust', 'Important — je m’adapterais');
   static const prAspirational = Msg('Nice to have', 'Souhaitable');
-  static const goalFlex = Msg('If it falls short', 'S\'il manque de l\'argent');
+  static const goalFlex = Msg('If it falls short', 'S’il manque de l’argent');
   static const flexFixed = Msg('Nothing can move', 'Rien ne peut bouger');
   static const flexDate = Msg('The date can move', 'La date peut bouger');
   static const flexAmount = Msg('The amount can move', 'Le montant peut bouger');
@@ -158,7 +155,7 @@ abstract final class InvestCharterArticles {
   );
   static const unreachable = Msg(
     'Out of reach at any normal return. Change the amount, date or monthly sum.',
-    'Hors d\'atteinte à un rendement normal. Changez le montant, la date ou la somme mensuelle.',
+    'Hors d’atteinte à un rendement normal. Changez le montant, la date ou la somme mensuelle.',
   );
   static const fundedRatio = Msg(
     '{pct} funded at the base case ({rate} a year).',
@@ -166,7 +163,7 @@ abstract final class InvestCharterArticles {
   );
   static const levers = Msg(
     'To close the gap: add {add} a month, or wait {months} months longer, or aim {cut} lower.',
-    'Pour combler l\'écart : ajoutez {add} par mois, ou attendez {months} mois de plus, ou visez {cut} de moins.',
+    'Pour combler l’écart : ajoutez {add} par mois, ou attendez {months} mois de plus, ou visez {cut} de moins.',
   );
   static const leversNote = Msg(
     'These are three numbers, not advice. The choice is yours.',
@@ -187,7 +184,7 @@ abstract final class InvestCharterArticles {
   static const rehearsalTitle = Msg('Rehearse a drop', 'Répéter une baisse');
   static const rehearsalHint = Msg(
     'This counts more than any quiz. Picture each drop with your real money.',
-    'Ceci compte plus qu\'un questionnaire. Imaginez chaque baisse avec votre vrai argent.',
+    'Ceci compte plus qu’un questionnaire. Imaginez chaque baisse avec votre vrai argent.',
   );
   static const rehearsalValue = Msg(
     'Your portfolio is {value}.',
@@ -195,15 +192,15 @@ abstract final class InvestCharterArticles {
   );
   static const rehearsalNoValue = Msg(
     'Add your holdings first to rehearse with real numbers. Until then we use \$10,000.',
-    'Ajoutez d\'abord vos placements pour répéter avec de vrais chiffres. D\'ici là, on utilise 10 000 \$.',
+    'Ajoutez d’abord vos placements pour répéter avec de vrais chiffres. D’ici là, on utilise 10 000 \$.',
   );
   static const rehearsalDrop = Msg(
-    'A {pct} drop takes it to {after}. That\'s {loss} — about {months} months of take-home pay.',
-    'Une baisse de {pct} l\'amène à {after}. C\'est {loss} — environ {months} mois de salaire net.',
+    'A {pct} drop takes it to {after}. That’s {loss} — about {months} months of take-home pay.',
+    'Une baisse de {pct} l’amène à {after}. C’est {loss} — environ {months} mois de salaire net.',
   );
   static const rehearsalDropNoPay = Msg(
-    'A {pct} drop takes it to {after}. That\'s {loss}.',
-    'Une baisse de {pct} l\'amène à {after}. C\'est {loss}.',
+    'A {pct} drop takes it to {after}. That’s {loss}.',
+    'Une baisse de {pct} l’amène à {after}. C’est {loss}.',
   );
   static const rehearsalHistory = Msg(
     'Broad markets fell this far in 2008 and 2020. Single stocks have fallen far more.',
@@ -220,7 +217,7 @@ abstract final class InvestCharterArticles {
   );
   static const rehearsalReasonExample = Msg(
     'I hold and keep adding. I rehearsed this. My goals are 10+ years out.',
-    'Je garde et je continue d\'ajouter. J\'ai répété ceci. Mes objectifs sont à plus de 10 ans.',
+    'Je garde et je continue d’ajouter. J’ai répété ceci. Mes objectifs sont à plus de 10 ans.',
   );
   static const sleeveRehearsal = Msg(
     'Your speculation share is about {value}. A 70% drop would take {loss}. Speculative holdings can fall that far even when the market is fine.',
@@ -240,33 +237,33 @@ abstract final class InvestCharterArticles {
     'Votre plan retient la plus basse : {profile}, une limite de −{pct}.',
   );
   static const needIs = Msg(
-    'Your essential goals need about {pct} a year. Your risk level\'s mix expects about {expected} in the base case.',
+    'Your essential goals need about {pct} a year. Your risk level’s mix expects about {expected} in the base case.',
     'Vos objectifs essentiels demandent environ {pct} par an. La répartition de votre niveau de risque prévoit environ {expected} selon le scénario de base.',
   );
   static const factorHorizon = Msg(
     'Time until your nearest essential goal',
     'Temps avant votre objectif essentiel le plus proche',
   );
-  static const factorRunway = Msg('Emergency fund', 'Fonds d\'urgence');
+  static const factorRunway = Msg('Emergency fund', 'Fonds d’urgence');
   static const factorIncome = Msg('How steady your income is', 'Stabilité de votre revenu');
   static const factorDependants = Msg('People who depend on you', 'Personnes à votre charge');
   static const factorDebt = Msg('No high-interest debt', 'Aucune dette à taux élevé');
   static const factorShare = Msg(
-    'Share of your net worth that\'s invested',
+    'Share of your net worth that’s invested',
     'Part de votre valeur nette qui est placée',
   );
   static const factorPoints = Msg('{n} of {max}', '{n} sur {max}');
   static const mmNeedAbove = Msg(
-    'Your goals need more risk than you can take. Change a goal — the app won\'t quietly raise your risk.',
-    'Vos objectifs demandent plus de risque que vous pouvez prendre. Changez un objectif — l\'appli n\'augmentera pas votre risque en douce.',
+    'Your goals need more risk than you can take. Change a goal — the app won’t quietly raise your risk.',
+    'Vos objectifs demandent plus de risque que vous pouvez prendre. Changez un objectif — l’application n’augmentera pas votre risque en douce.',
   );
   static const mmToleranceAbove = Msg(
-    'You\'re comfortable with more risk than your situation can absorb. The plan uses what you can afford.',
+    'You’re comfortable with more risk than your situation can absorb. The plan uses what you can afford.',
     'Vous acceptez plus de risque que votre situation peut absorber. Le plan retient ce que vous pouvez vous permettre.',
   );
   static const mmProfileAbove = Msg(
-    'You\'re taking more risk than your goals need. That\'s fine if a nice-to-have goal is the reason.',
-    'Vous prenez plus de risque que vos objectifs l\'exigent. C\'est correct si un objectif souhaitable le justifie.',
+    'You’re taking more risk than your goals need. That’s fine if a nice-to-have goal is the reason.',
+    'Vous prenez plus de risque que vos objectifs l’exigent. C’est correct si un objectif souhaitable le justifie.',
   );
   static const profConservative = Msg('Conservative', 'Prudent');
   static const profBalanced = Msg('Balanced', 'Équilibré');
@@ -274,9 +271,9 @@ abstract final class InvestCharterArticles {
   static const profAggressive = Msg('Aggressive', 'Audacieux');
   static const accountsHint = Msg(
     'Tax figures from the rules pack {v}, {day}. Confirm your own room in CRA My Account — its numbers can lag.',
-    'Chiffres fiscaux du paquet de règles {v}, {day}. Confirmez vos droits dans Mon dossier de l\'ARC — ses chiffres peuvent tarder.',
+    'Chiffres fiscaux du paquet de règles {v}, {day}. Confirmez vos droits dans Mon dossier de l’ARC — ses chiffres peuvent tarder.',
   );
-  static const accHeld = Msg('I have this account', 'J\'ai ce compte');
+  static const accHeld = Msg('I have this account', 'J’ai ce compte');
   static const accJob = Msg('Its job, in one sentence', 'Son rôle, en une phrase');
   static const accRoom = Msg('Room available this year', 'Droits disponibles cette année');
   static const accContributed = Msg('Put in this year', 'Versé cette année');
@@ -309,15 +306,15 @@ abstract final class InvestCharterArticles {
     'Plafond annuel {limit}. Un retrait redevient des droits le 1er janvier suivant.',
   );
   static const ruleRrsp = Msg(
-    'Room is the lesser of {pct} of last year\'s earned income or {limit}, plus unused room. Deadline {day}.',
-    'Les droits sont le moindre de {pct} du revenu gagné l\'an dernier ou {limit}, plus les droits inutilisés. Échéance le {day}.',
+    'Room is the lesser of {pct} of last year’s earned income or {limit}, plus unused room. Deadline {day}.',
+    'Les droits sont le moindre de {pct} du revenu gagné l’an dernier ou {limit}, plus les droits inutilisés. Échéance le {day}.',
   );
   static const ruleFhsa = Msg(
     '{annual} a year, {lifetime} in total. Unused money can move to an RRSP.',
-    '{annual} par an, {lifetime} au total. L\'argent inutilisé peut passer à un REER.',
+    '{annual} par an, {lifetime} au total. L’argent inutilisé peut passer à un REER.',
   );
   static const ruleLira = Msg(
-    'Can\'t fund any goal before retirement.',
+    'Can’t fund any goal before retirement.',
     'Ne peut financer aucun objectif avant la retraite.',
   );
   static const ruleNonreg = Msg(
@@ -329,12 +326,12 @@ abstract final class InvestCharterArticles {
     'Où vit chaque type de placement',
   );
   static const pl1 = Msg(
-    'US dividend payers go in the RRSP first. The Canada–US treaty spares RRSPs the 15% US tax; TFSAs don\'t get that.',
-    'Les titres américains à dividendes vont d\'abord au REER. Le traité Canada–États-Unis lui épargne l\'impôt américain de 15 %; pas au CELI.',
+    'US dividend payers go in the RRSP first. The Canada–US treaty spares RRSPs the 15% US tax; TFSAs don’t get that.',
+    'Les titres américains à dividendes vont d’abord au REER. Le traité Canada–États-Unis lui épargne l’impôt américain de 15 %; pas au CELI.',
   );
   static const pl2 = Msg(
-    'The most speculative holdings go in the TFSA or non-registered, not the RRSP. A loss in a TFSA can\'t be claimed, and that room is gone.',
-    'Les placements les plus spéculatifs vont au CELI ou en non enregistré, pas au REER. Une perte dans un CELI n\'est pas déductible, et ces droits sont perdus.',
+    'The most speculative holdings go in the TFSA or non-registered, not the RRSP. A loss in a TFSA can’t be claimed, and that room is gone.',
+    'Les placements les plus spéculatifs vont au CELI ou en non enregistré, pas au REER. Une perte dans un CELI n’est pas déductible, et ces droits sont perdus.',
   );
   static const pl3 = Msg(
     'Coins held directly (SOL, ETH) stay outside registered accounts. Crypto ETFs can be held inside them.',
@@ -342,26 +339,26 @@ abstract final class InvestCharterArticles {
   );
   static const pl4 = Msg(
     'Interest-paying holdings go in registered accounts first. Interest is fully taxed outside them.',
-    'Les placements à intérêts vont d\'abord dans les comptes enregistrés. L\'intérêt est entièrement imposé ailleurs.',
+    'Les placements à intérêts vont d’abord dans les comptes enregistrés. L’intérêt est entièrement imposé ailleurs.',
   );
   static const pl5 = Msg(
     'FHSA holdings get safer as the home date nears.',
-    'Les placements du CELIAPP deviennent plus sûrs à l\'approche de l\'achat.',
+    'Les placements du CELIAPP deviennent plus sûrs à l’approche de l’achat.',
   );
   static const pl6 = Msg(
     'Frequent trading in a TFSA gets a warning. The CRA can tax it as business income.',
-    'Des opérations fréquentes dans un CELI déclenchent un avertissement. L\'ARC peut les imposer comme revenu d\'entreprise.',
+    'Des opérations fréquentes dans un CELI déclenchent un avertissement. L’ARC peut les imposer comme revenu d’entreprise.',
   );
   static const sleevesHint = Msg(
-    'Your check-up\'s role puts each holding in one of three parts.',
-    'Le rôle de chaque suivi place le placement dans l\'un des trois volets.',
+    'Your check-up’s role puts each holding in one of three parts.',
+    'Le rôle de chaque suivi place le placement dans l’un des trois volets.',
   );
   static const sleeveCore = Msg('Core', 'Base');
   static const sleeveConviction = Msg('Conviction', 'Conviction');
   static const sleeveSpeculation = Msg('Speculation', 'Spéculation');
   static const sleeveCoreHint = Msg(
     'Broad funds and quality leaders that do most of the work.',
-    'Fonds larges et chefs de file solides qui font l\'essentiel.',
+    'Fonds larges et chefs de file solides qui font l’essentiel.',
   );
   static const sleeveConvictionHint = Msg(
     'Single bets with a checked reason.',
@@ -369,13 +366,10 @@ abstract final class InvestCharterArticles {
   );
   static const sleeveSpeculationHint = Msg(
     'Bets that could go to zero. Sized as if they will.',
-    'Des paris qui peuvent tomber à zéro. Dimensionnés comme s\'ils le feront.',
+    'Des paris qui peuvent tomber à zéro. Dimensionnés comme s’ils le feront.',
   );
-  static const sleeveTarget = Msg(
-    'Target (% of what\'s invested)',
-    'Cible (% de ce qui est placé)',
-  );
-  static const bandType = Msg('How far it can drift', 'Jusqu\'où il peut s\'écarter');
+  static const sleeveTarget = Msg('Target (% of what’s invested)', 'Cible (% de ce qui est placé)');
+  static const bandType = Msg('How far it can drift', 'Jusqu’où il peut s’écarter');
   static const bandAbs = Msg('± points', '± points');
   static const bandRel = Msg('± % of the target', '± % de la cible');
   static const sleeveSum = Msg(
@@ -390,7 +384,7 @@ abstract final class InvestCharterArticles {
     'Never an account that funds an essential goal.',
     'Jamais un compte qui finance un objectif essentiel.',
   );
-  static const assetTitle = Msg('Asset classes (%)', 'Catégories d\'actifs (%)');
+  static const assetTitle = Msg('Asset classes (%)', 'Catégories d’actifs (%)');
   static const acCash = Msg('Cash', 'Liquidités');
   static const acFixed = Msg('Bonds and GICs', 'Obligations et CPG');
   static const acCa = Msg('Canadian stocks', 'Actions canadiennes');
@@ -408,24 +402,24 @@ abstract final class InvestCharterArticles {
   );
   static const themesHint = Msg(
     'Six chip makers are one bet on AI, not six. Group them and cap the group.',
-    'Six fabricants de puces font un seul pari sur l\'IA. Regroupez-les et plafonnez le groupe.',
+    'Six fabricants de puces font un seul pari sur l’IA. Regroupez-les et plafonnez le groupe.',
   );
   static const addTheme = Msg('Add a theme', 'Ajouter un thème');
   static const themeName = Msg('Theme', 'Thème');
-  static const themeNameExample = Msg('AI compute', 'Calcul pour l\'IA');
+  static const themeNameExample = Msg('AI compute', 'Calcul pour l’IA');
   static const themeCap = Msg('Cap (%)', 'Plafond (%)');
   static const themeSymbols = Msg(
     'Tickers, separated by commas',
     'Symboles, séparés par des virgules',
   );
   static const themePartial = Msg(
-    'Counted in part, like MSFT:40 or an index fund\'s share',
-    'Comptés en partie, comme MSFT:40 ou la part d\'un fonds indiciel',
+    'Counted in part, like MSFT:40 or an index fund’s share',
+    'Comptés en partie, comme MSFT:40 ou la part d’un fonds indiciel',
   );
   static const otherThemeCap = Msg('Any other theme, cap (%)', 'Tout autre thème, plafond (%)');
   static const tiersHint = Msg(
-    'Each check-up\'s kind of bet sets its size limit. At cost limits new money; at market limits drift.',
-    'Le type de pari de chaque suivi fixe sa limite. Au coût limite l\'argent neuf; au marché limite l\'écart.',
+    'Each check-up’s kind of bet sets its size limit. The limit at cost caps new money; the limit at market value caps drift as prices move.',
+    'Le type de pari de chaque suivi fixe sa limite. La limite au coût plafonne l’argent neuf; la limite à la valeur marchande plafonne l’écart quand les prix bougent.',
   );
   static const t1 = Msg(
     'Compounders and index funds',
@@ -444,17 +438,17 @@ abstract final class InvestCharterArticles {
   static const marketCap = Msg('At market (%)', 'Au marché (%)');
   static const tierRule = Msg(
     'Past its limit, a holding needs a look — never an automatic sale.',
-    'Au-delà de sa limite, un placement est à revoir — jamais vendu d\'office.',
+    'Au-delà de sa limite, un placement est à revoir — jamais vendu d’office.',
   );
   static const letRunTitle = Msg('Winners you let run', 'Les gagnants que vous laissez courir');
   static const letRunHint = Msg(
     'A written decision instead of drift nobody chose.',
-    'Une décision écrite plutôt qu\'un écart que personne n\'a choisi.',
+    'Une décision écrite plutôt qu’un écart que personne n’a choisi.',
   );
   static const addLetRun = Msg('Let one run', 'En laisser courir un');
-  static const letRunUntil = Msg('Until (optional)', 'Jusqu\'au (facultatif)');
+  static const letRunUntil = Msg('Until (optional)', 'Jusqu’au (facultatif)');
   static const symbol = Msg('Ticker', 'Symbole');
-  static const trimTitle = Msg('Trim ladders', 'Paliers d\'allègement');
+  static const trimTitle = Msg('Trim ladders', 'Paliers d’allègement');
   static const trimHint = Msg(
     'Above this share, trim back to that one.',
     'Au-delà de cette part, revenir à celle-là.',
@@ -470,16 +464,16 @@ abstract final class InvestCharterArticles {
   static const ownExample = Msg('No single holding above 12%', 'Aucun titre au-dessus de 12 %');
   static const addOwn = Msg('Add a rule', 'Ajouter une règle');
   static const ownMissingNumber = Msg(
-    'Doesn\'t compile: say a number.',
-    'Ne compile pas : indiquez un chiffre.',
+    'Can’t read this rule: add a number.',
+    'Règle illisible : indiquez un chiffre.',
   );
   static const ownMissingUnit = Msg(
-    'Doesn\'t compile: say the unit (%, \$, months, days).',
-    'Ne compile pas : indiquez l\'unité (%, \$, mois, jours).',
+    'Can’t read this rule: add the unit (%, \$, months, days).',
+    'Règle illisible : indiquez l’unité (%, \$, mois, jours).',
   );
   static const ownMissingSubject = Msg(
-    'Doesn\'t compile: say what it\'s about — a holding, a sleeve, cash, the emergency fund or trades.',
-    'Ne compile pas : dites sur quoi elle porte — un titre, un volet, les liquidités, le fonds d\'urgence ou les opérations.',
+    'Can’t read this rule: say what it’s about — a holding, a sleeve, cash, the emergency fund or trades.',
+    'Règle illisible : dites sur quoi elle porte — un titre, un volet, les liquidités, le fonds d’urgence ou les opérations.',
   );
   static const contribution = Msg('How much goes in each time', 'Combien entre chaque fois');
   static const frequency = Msg('How often', 'À quelle fréquence');
@@ -487,10 +481,10 @@ abstract final class InvestCharterArticles {
   static const freqBiweekly = Msg('Every two weeks', 'Aux deux semaines');
   static const freqSemimonthly = Msg('Twice a month', 'Deux fois par mois');
   static const freqMonthly = Msg('Every month', 'Chaque mois');
-  static const source = Msg('Where it comes from', 'D\'où il vient');
+  static const source = Msg('Where it comes from', 'D’où il vient');
   static const sourceExample = Msg('Paycheque', 'Paie');
   static const goalsSum = Msg(
-    'That\'s {planned} a month. Your goals plan {goals} a month.',
+    'That’s {planned} a month. Your goals plan {goals} a month.',
     'Ça fait {planned} par mois. Vos objectifs prévoient {goals} par mois.',
   );
   static const waterfall = Msg('Where each dollar goes first', 'Où va chaque dollar en premier');
@@ -500,7 +494,7 @@ abstract final class InvestCharterArticles {
   );
   static const wfEmergency = Msg(
     'Emergency fund up to its floor',
-    'Fonds d\'urgence jusqu\'à son minimum',
+    'Fonds d’urgence jusqu’à son minimum',
   );
   static const wfDebt = Msg('High-interest debt', 'Dettes à taux élevé');
   static const wfFhsa = Msg(
@@ -512,27 +506,27 @@ abstract final class InvestCharterArticles {
   static const wfNonreg = Msg('Non-registered', 'Non enregistré');
   static const moveUp = Msg('Move up', 'Monter');
   static const moveDown = Msg('Move down', 'Descendre');
-  static const deployment = Msg('How new money gets invested', 'Comment l\'argent neuf est placé');
+  static const deployment = Msg('How new money gets invested', 'Comment l’argent neuf est placé');
   static const depRecurring = Msg('Regular purchases', 'Achats réguliers');
-  static const depLump = Msg('All at once', 'D\'un coup');
+  static const depLump = Msg('All at once', 'D’un coup');
   static const depSplit = Msg('Split over time', 'Réparti dans le temps');
   static const windfall = Msg(
     'A windfall goes in over (months)',
     'Un montant imprévu est placé sur (mois)',
   );
   static const broker = Msg('Broker', 'Courtier');
-  static const orderRule = Msg('Order rule', 'Règle d\'ordre');
+  static const orderRule = Msg('Order rule', 'Règle d’ordre');
   static const orderRuleExample = Msg(
     'Limit orders only for small, risky names',
     'Ordres à cours limité seulement pour les petits titres risqués',
   );
   static const precommitTitle = Msg(
-    'What you\'ll do at each drop',
+    'What you’ll do at each drop',
     'Ce que vous ferez à chaque baisse',
   );
   static const precommitHint = Msg(
     'When a drop happens, the app opens on these words — yours, written today.',
-    'Quand une baisse arrive, l\'appli s\'ouvre sur ces mots — les vôtres, écrits aujourd\'hui.',
+    'Quand une baisse arrive, l’application s’ouvre sur ces mots — les vôtres, écrits aujourd’hui.',
   );
   static const precommitAt = Msg(
     'When the portfolio is this far below its high (%)',
@@ -551,11 +545,11 @@ abstract final class InvestCharterArticles {
   static const guardrails = Msg('Guardrails', 'Garde-fous');
   static const grMaxOut = Msg(
     'Most out-of-plan trades a month',
-    'Maximum d\'opérations hors plan par mois',
+    'Maximum d’opérations hors plan par mois',
   );
   static const grMargin = Msg(
     'Allow margin, options or leverage',
-    'Permettre la marge, les options ou l\'effet de levier',
+    'Permettre la marge, les options ou l’effet de levier',
   );
   static const grMomentum = Msg(
     'No new position within {days} days of a {pct} rise',
@@ -563,32 +557,32 @@ abstract final class InvestCharterArticles {
   );
   static const grMomentumOn = Msg(
     'Momentum rule (catches buying on hype)',
-    'Règle d\'élan (évite d\'acheter sur l\'emballement)',
+    'Règle d’élan (évite d’acheter sur l’emballement)',
   );
   static const grMomentumDays = Msg('Days', 'Jours');
   static const grMomentumRise = Msg('Rise (%)', 'Hausse (%)');
   static const grHeadline = Msg(
     'No trade within this many hours of news about it',
-    'Aucune opération dans ce nombre d\'heures après une nouvelle',
+    'Aucune opération dans ce nombre d’heures après une nouvelle',
   );
   static const grQuiet = Msg(
     'Quiet hours — no trading from the app',
-    'Heures calmes — aucune opération dans l\'appli',
+    'Heures calmes — aucune opération dans l’application',
   );
   static const grFrom = Msg('From', 'De');
   static const grTo = Msg('To', 'À');
   static const grQuietZone = Msg(
-    'On your time — {tz}. Change the hours and it follows this device.',
-    'À votre heure — {tz}. Touchez aux heures et elle suit cet appareil.',
+    'On your time — {tz}. If you change the hours, they’ll use this device’s time zone.',
+    'À votre heure — {tz}. Si vous changez les heures, elles suivront le fuseau de cet appareil.',
   );
   static const breakGlass = Msg(
     'Any guardrail can be overridden right away, with a reason. 3 overrides in 12 months start a review.',
     'Tout garde-fou peut être levé sur-le-champ, avec une raison. 3 dérogations en 12 mois lancent une révision.',
   );
-  static const feeBudget = Msg('Most you\'ll pay in fees a year (%)', 'Frais annuels maximums (%)');
+  static const feeBudget = Msg('Most you’ll pay in fees a year (%)', 'Frais annuels maximums (%)');
   static const merNow = Msg(
     'Fund fees today, weighted (%)',
-    'Frais des fonds aujourd\'hui, pondérés (%)',
+    'Frais des fonds aujourd’hui, pondérés (%)',
   );
   static const fxNow = Msg('Currency exchange cost (%)', 'Coût de change (%)');
   static const feeDollars = Msg(
@@ -601,17 +595,14 @@ abstract final class InvestCharterArticles {
   );
   static const risksTitle = Msg('What could go wrong', 'Ce qui pourrait mal tourner');
   static const risksHint = Msg(
-    'Tick what\'s covered and say how.',
+    'Tick what’s covered and say how.',
     'Cochez ce qui est couvert et dites comment.',
   );
   static const riskCovered = Msg('Covered', 'Couvert');
   static const rkMarket = Msg('Markets fall', 'Baisse des marchés');
   static const rkInflation = Msg('Prices rise', 'Hausse des prix');
-  static const rkCashNeeded = Msg(
-    'Cash needed at a bad time',
-    'Besoin d\'argent au mauvais moment',
-  );
-  static const rkJobLoss = Msg('Job loss or less income', 'Perte d\'emploi ou baisse de revenu');
+  static const rkCashNeeded = Msg('Cash needed at a bad time', 'Besoin d’argent au mauvais moment');
+  static const rkJobLoss = Msg('Job loss or less income', 'Perte d’emploi ou baisse de revenu');
   static const rkDisability = Msg('Disability or serious illness', 'Invalidité ou maladie grave');
   static const rkDeath = Msg(
     'Death — beneficiaries and a will',
@@ -620,13 +611,13 @@ abstract final class InvestCharterArticles {
   static const rkConcentration = Msg('Too much in one bet', 'Trop dans un seul pari');
   static const rkPlatform = Msg('One broker holds everything', 'Un seul courtier détient tout');
   static const playbooksTitle = Msg(
-    'If this happens, I\'ll do that',
+    'If this happens, I’ll do that',
     'Si cela arrive, je ferai ceci',
   );
   static const pbIncomeDrop = Msg('My income drops', 'Mon revenu baisse');
   static const pbIncomeDropEx = Msg(
     'Pause contributions from the bottom of the list up. Use the emergency fund before selling the core.',
-    'Suspendre les cotisations du bas de la liste vers le haut. Utiliser le fonds d\'urgence avant de vendre la base.',
+    'Suspendre les cotisations du bas de la liste vers le haut. Utiliser le fonds d’urgence avant de vendre la base.',
   );
   static const pbWindfall = Msg(
     'A windfall or an inheritance',
@@ -662,12 +653,12 @@ abstract final class InvestCharterArticles {
     'Une vérification de 10 minutes chaque trimestre',
   );
   static const falsifyTitle = Msg(
-    'How you\'ll know it isn\'t working',
-    'Comment saurez-vous qu\'il ne fonctionne pas',
+    'How you’ll know it isn’t working',
+    'Comment saurez-vous qu’il ne fonctionne pas',
   );
   static const falsifyHint = Msg(
-    'Say now what result would prove the plan wrong. It\'s checked first at each yearly review.',
-    'Dites dès maintenant quel résultat prouverait que le plan a tort. C\'est vérifié en premier à chaque révision.',
+    'Say now what result would prove the plan wrong. It’s checked first at each yearly review.',
+    'Dites dès maintenant quel résultat prouverait que le plan a tort. C’est vérifié en premier à chaque révision.',
   );
   static const falsifyExample = Msg(
     'If I make more than 6 out-of-plan trades in a year, my plan is too loose or too risky.',
@@ -676,7 +667,7 @@ abstract final class InvestCharterArticles {
   static const addFalsify = Msg('Add a test', 'Ajouter un test');
   static const reviewTriggers = Msg(
     'A job change, income moving more than 20%, marriage or separation, a child, a windfall, a home purchase or 3 overrides also start a review.',
-    'Un changement d\'emploi, un revenu qui bouge de plus de 20 %, un mariage ou une séparation, un enfant, un montant imprévu, un achat de maison ou 3 dérogations lancent aussi une révision.',
+    'Un changement d’emploi, un revenu qui bouge de plus de 20 %, un mariage ou une séparation, un enfant, un montant imprévu, un achat de maison ou 3 dérogations lancent aussi une révision.',
   );
   static const stressRule = Msg(
     'A risk change signed while the portfolio is more than 15% below its high waits 7 days, then needs your OK again.',
@@ -691,16 +682,16 @@ abstract final class InvestCharterChecks {
     'toFinish': Msg('To finish', 'À terminer'),
     'toImprove': Msg('Worth improving', 'À améliorer'),
     'CH0': Msg(
-      'This draft can\'t be read — a stored value doesn\'t fit its shape. Fix it in the Builder before signing.',
-      'Ce brouillon ne se lit pas — une valeur enregistrée ne correspond pas à sa forme. Corrigez-le dans le rédacteur avant de signer.',
+      'This draft can’t be read: one of its saved answers isn’t valid. Fix it in the Builder before signing.',
+      'Ce brouillon ne se lit pas : une de ses réponses enregistrées n’est pas valide. Corrigez-la dans le rédacteur avant de signer.',
     ),
     'CH1': Msg(
-      '“{ref}” doesn\'t compile. Give it a number and say what it\'s about.',
-      '« {ref} » ne compile pas. Donnez-lui un chiffre et dites sur quoi elle porte.',
+      'Can’t read “{ref}”. Give it a number and say what it’s about.',
+      'Impossible de lire « {ref} ». Donnez-lui un chiffre et dites sur quoi elle porte.',
     ),
     'CH2_a1': Msg(
       'Fill in your pay, essential spending, emergency cash, floor and how you earn.',
-      'Indiquez votre salaire, vos dépenses essentielles, votre fonds d\'urgence, son minimum et votre type de revenu.',
+      'Indiquez votre salaire, vos dépenses essentielles, votre fonds d’urgence, son minimum et votre type de revenu.',
     ),
     'CH2_none': Msg('Add at least one goal.', 'Ajoutez au moins un objectif.'),
     'CH2_goal': Msg(
@@ -725,7 +716,7 @@ abstract final class InvestCharterChecks {
     ),
     'CH4': Msg(
       '{n} rules have no reason yet. Your reason is shown back when a rule fires.',
-      '{n} règles n\'ont pas encore de raison. Elle vous est rappelée quand la règle se déclenche.',
+      '{n} règles n’ont pas encore de raison. Elle vous est rappelée quand la règle se déclenche.',
     ),
     'CH4_words': Msg(
       'Write your own words for each drop.',
@@ -733,11 +724,11 @@ abstract final class InvestCharterChecks {
     ),
     'CH5': Msg(
       'Your emergency fund is below its floor while money goes to speculation. Fill the floor first, or set speculation to 0%.',
-      'Votre fonds d\'urgence est sous son minimum alors que de l\'argent va à la spéculation. Remplissez-le d\'abord, ou mettez la spéculation à 0 %.',
+      'Votre fonds d’urgence est sous son minimum alors que de l’argent va à la spéculation. Remplissez-le d’abord, ou mettez la spéculation à 0 %.',
     ),
     'CH6': Msg(
       'You have high-interest debt while money goes to conviction or speculation bets.',
-      'Vous avez une dette à taux élevé alors que de l\'argent va à des paris ciblés ou spéculatifs.',
+      'Vous avez une dette à taux élevé alors que de l’argent va à des paris ciblés ou spéculatifs.',
     ),
     'CH7': Msg(
       '“{ref}” needs more growth than even the high case gives. Change its amount, date or monthly sum.',
@@ -745,50 +736,50 @@ abstract final class InvestCharterChecks {
     ),
     'CH8': Msg(
       'Your asset classes hold more stocks than your risk level allows.',
-      'Vos catégories d\'actifs comptent plus d\'actions que votre niveau de risque le permet.',
+      'Vos catégories d’actifs comptent plus d’actions que votre niveau de risque le permet.',
     ),
     'CH9': Msg(
-      'Speculation can\'t use an account that funds an essential goal.',
+      'Speculation can’t use an account that funds an essential goal.',
       'La spéculation ne peut pas utiliser un compte qui finance un objectif essentiel.',
     ),
     'CH12': Msg(
       'More has gone into your {ref} than its room. Check your room in CRA My Account.',
-      'Plus d\'argent est entré dans votre {ref} que ses droits. Vérifiez-les dans Mon dossier de l\'ARC.',
+      'Plus d’argent est entré dans votre {ref} que ses droits. Vérifiez-les dans Mon dossier de l’ARC.',
     ),
     'CH13': Msg(
       'Foreign holdings outside registered accounts cost more than the T1135 threshold. Set the reminder.',
       'Vos placements étrangers hors comptes enregistrés dépassent le seuil du T1135. Activez le rappel.',
     ),
     'CH15': Msg(
-      'Your planned contributions don\'t match what your goals plan each month.',
+      'Your planned contributions don’t match what your goals plan each month.',
       'Vos cotisations prévues ne correspondent pas à ce que vos objectifs prévoient chaque mois.',
     ),
     'CH16': Msg(
-      'A LIRA is locked until retirement. It can\'t fund “{ref}”.',
-      'Un CRI est immobilisé jusqu\'à la retraite. Il ne peut pas financer « {ref} ».',
+      'A LIRA is locked until retirement. It can’t fund “{ref}”.',
+      'Un CRI est immobilisé jusqu’à la retraite. Il ne peut pas financer « {ref} ».',
     ),
     'CH17': Msg(
       'People depend on you, and no life or disability cover is recorded.',
-      'Des personnes dépendent de vous et aucune assurance vie ou invalidité n\'est inscrite.',
+      'Des personnes dépendent de vous et aucune assurance vie ou invalidité n’est inscrite.',
     ),
     'CH18': Msg(
       '{n} overrides in 12 months. Time for a review.',
-      '{n} dérogations en 12 mois. C\'est le moment d\'une révision.',
+      '{n} dérogations en 12 mois. C’est le moment d’une révision.',
     ),
     'CH19': Msg(
-      'You\'re loosening a limit you went past in the last 30 days. You may be moving the goalposts.',
+      'You’re loosening a limit you went past in the last 30 days. You may be moving the goalposts.',
       'Vous assouplissez une limite dépassée dans les 30 derniers jours. Vous déplacez peut-être les poteaux.',
     ),
     'CH20': Msg(
-      '{n} conviction or speculation holdings have a check-up that isn\'t on track. Each one needs a checked reason.',
-      '{n} placements ciblés ou spéculatifs ont un suivi qui n\'est pas en bonne voie. Chacun a besoin d\'une raison vérifiée.',
+      '{n} conviction or speculation holdings have a check-up that isn’t on track. Each one needs a checked reason.',
+      '{n} placements ciblés ou spéculatifs ont un suivi qui n’est pas en bonne voie. Chacun a besoin d’une raison vérifiée.',
     ),
     'CH21': Msg(
       'The tax figures are for a past year. Check them before you rely on them.',
-      'Les chiffres fiscaux sont ceux d\'une année passée. Vérifiez-les avant de vous y fier.',
+      'Les chiffres fiscaux sont ceux d’une année passée. Vérifiez-les avant de vous y fier.',
     ),
     'CH22': Msg(
-      'Say what result would show your plan isn\'t working.',
+      'Say what result would show your plan isn’t working.',
       'Dites quel résultat montrerait que votre plan ne fonctionne pas.',
     ),
     'CH23': Msg(
@@ -796,21 +787,21 @@ abstract final class InvestCharterChecks {
       'Votre répétition est ancienne, ou le portefeuille a beaucoup bougé. Répétez-la.',
     ),
     'CH24': Msg(
-      'The feed keeps 30 days of closes — a momentum window past that can never be checked. Shorten it to 30 days or less.',
-      'Le flux garde 30 jours de clôtures — une fenêtre d\'élan au-delà ne peut jamais être vérifiée. Ramenez-la à 30 jours ou moins.',
+      'The feed keeps 30 days of closing prices — a momentum window longer than that can never be checked. Shorten it to 30 days or less.',
+      'Le flux garde 30 jours de cours de clôture — une fenêtre d’élan plus longue ne peut jamais être vérifiée. Ramenez-la à 30 jours ou moins.',
     ),
     'CH25': Msg(
-      '“{ref}” isn\'t a time zone the app can read, so your quiet hours and the monthly count keep Toronto time. Set the hours again to fix it.',
-      '« {ref} » n\'est pas un fuseau que l\'appli sait lire — vos heures calmes et le compte du mois gardent donc l\'heure de Toronto. Réglez les heures de nouveau pour corriger.',
+      '“{ref}” isn’t a time zone the app can read, so your quiet hours and the monthly count keep Toronto time. Set the hours again to fix it.',
+      '« {ref} » n’est pas un fuseau que l’application sait lire — vos heures calmes et le compte du mois gardent donc l’heure de Toronto. Réglez les heures de nouveau pour corriger.',
     ),
-    'mDrawdown': Msg('Drop from the portfolio\'s high', 'Baisse depuis le sommet du portefeuille'),
+    'mDrawdown': Msg('Drop from the portfolio’s high', 'Baisse depuis le sommet du portefeuille'),
     'mDrawdownLine': Msg(
       'The portfolio is {now} below its high. Your first trigger is {limit}.',
       'Le portefeuille est {now} sous son sommet. Votre premier seuil est {limit}.',
     ),
     'mSleeve': Msg('{ref} share', 'Volet {ref}'),
     'mSleeveLine': Msg(
-      '{ref} is {now} of what you\'ve invested. Your Charter says {limit} to {limit2}.',
+      '{ref} is {now} of what you’ve invested. Your Charter says {limit} to {limit2}.',
       '{ref} représente {now} de ce qui est placé. Votre charte dit de {limit} à {limit2}.',
     ),
     'mTheme': Msg('{ref} theme', 'Thème {ref}'),
@@ -823,15 +814,15 @@ abstract final class InvestCharterChecks {
       '{ref} is {now} of your portfolio. Its limit is {limit}.',
       '{ref} représente {now} de votre portefeuille. Sa limite est {limit}.',
     ),
-    'mOwnLine': Msg('“{ref}” — today {now}.', '« {ref} » — aujourd\'hui {now}.'),
-    'mRunway': Msg('Emergency fund', 'Fonds d\'urgence'),
+    'mOwnLine': Msg('“{ref}” — today {now}.', '« {ref} » — aujourd’hui {now}.'),
+    'mRunway': Msg('Emergency fund', 'Fonds d’urgence'),
     'mRunwayLine': Msg(
       'Your emergency fund covers {now} months. Your floor is {limit}.',
-      'Votre fonds d\'urgence couvre {now} mois. Votre minimum est {limit}.',
+      'Votre fonds d’urgence couvre {now} mois. Votre minimum est {limit}.',
     ),
     'mRoom': Msg('{ref} room used', 'Droits {ref} utilisés'),
     'mRoomLine': Msg(
-      '{now} of this year\'s {ref} room is used.',
+      '{now} of this year’s {ref} room is used.',
       '{now} des droits {ref} de cette année sont utilisés.',
     ),
     'mOverrides': Msg('Overrides in the last 12 months', 'Dérogations des 12 derniers mois'),
@@ -849,8 +840,8 @@ abstract final class InvestCharterChecks {
       'Placements ciblés et spéculatifs sans raison vérifiée',
     ),
     'mUncheckedLine': Msg(
-      '{now} conviction or speculation holdings have a check-up that isn\'t on track.',
-      '{now} placements ciblés ou spéculatifs ont un suivi qui n\'est pas en bonne voie.',
+      '{now} conviction or speculation holdings have a check-up that isn’t on track.',
+      '{now} placements ciblés ou spéculatifs ont un suivi qui n’est pas en bonne voie.',
     ),
     'mUncheckedNone': Msg(
       'Every conviction and speculation holding has a check-up on track.',
@@ -865,12 +856,12 @@ abstract final class InvestCharterChecks {
 /// The builder's own words (the web's Charter page, `m`).
 abstract final class InvestCharterBuilder {
   static const disclaimer = Msg(
-    'The Charter records your own decisions. It is informational and educational tooling — not investment advice — and Tally doesn\'t recommend securities.',
-    'La charte consigne vos propres décisions. C\'est un outil informatif et éducatif — pas un conseil en placement — et Tally ne recommande aucun titre.',
+    'The Charter records your own decisions. It is an informational and educational tool — not investment advice — and Tally does not recommend securities.',
+    'La charte consigne vos propres décisions. C’est un outil informatif et éducatif — pas un conseil en placement — et Tally ne recommande aucun titre.',
   );
   static const sumNone = Msg(
-    'You don\'t have a Charter yet. Write one in about 20 minutes.',
-    'Vous n\'avez pas encore de charte. Rédigez-la en 20 minutes environ.',
+    'You don’t have a Charter yet. Write one in about 20 minutes.',
+    'Vous n’avez pas encore de charte. Rédigez-la en 20 minutes environ.',
   );
   static const sumDraft = Msg(
     'Your Charter is a draft. {n} items left before you can sign it.',
@@ -892,7 +883,7 @@ abstract final class InvestCharterBuilder {
     'Signer indique que ce sont vos décisions. Vous pourrez les changer — chaque changement est conservé.',
   );
   static const signName = Msg('Your name', 'Votre nom');
-  static const signReason = Msg('What changed, and why?', 'Qu\'est-ce qui a changé, et pourquoi?');
+  static const signReason = Msg('What changed, and why?', 'Qu’est-ce qui a changé, et pourquoi?');
   static const signReasonHint = Msg(
     'A few words. It stays with this version.',
     'Quelques mots. Ils restent avec cette version.',
@@ -903,7 +894,7 @@ abstract final class InvestCharterBuilder {
   );
   static const signedStress = Msg(
     'Signed. Markets are down, so this risk change waits until {day}. Then confirm it.',
-    'Signée. Les marchés sont en baisse : ce changement de risque attend jusqu\'au {day}. Confirmez-le ensuite.',
+    'Signée. Les marchés sont en baisse : ce changement de risque attend jusqu’au {day}. Confirmez-le ensuite.',
   );
   static const discardDraft = Msg('Discard the draft', 'Supprimer le brouillon');
   static const discardTitle = Msg('Discard this draft?', 'Supprimer ce brouillon?');
@@ -917,38 +908,38 @@ abstract final class InvestCharterBuilder {
   static const builderTitle = Msg('Write your Charter', 'Rédiger votre charte');
   static const interviewAsk = Msg(
     'Interview me on article {article} — one or two questions at a time, in plain words.',
-    'Faites-moi l\'entrevue de l\'article {article} — une ou deux questions à la fois, en mots simples.',
+    'Faites-moi l’entrevue de l’article {article} — une ou deux questions à la fois, en mots simples.',
   );
   static const finishBuilder = Msg('Review and sign', 'Revoir et signer');
   static const compiledTitle = Msg('What this part becomes', 'Ce que devient cette partie');
   static const compiledHint = Msg(
     'Every answer turns into a number the app measures, a rule it checks, or a reason it shows you back.',
-    'Chaque réponse devient un chiffre mesuré, une règle vérifiée ou une raison qu\'on vous rappelle.',
+    'Chaque réponse devient un chiffre mesuré, une règle vérifiée ou une raison qu’on vous rappelle.',
   );
   static const compiledNone = Msg(
     'Nothing yet — answer on the left.',
-    'Rien pour l\'instant — répondez à gauche.',
+    'Rien pour l’instant — répondez à gauche.',
   );
   static const kindNumber = Msg('Number', 'Chiffre');
   static const kindRule = Msg('Rule', 'Règle');
   static const kindReason = Msg('Reason', 'Raison');
-  static const reviewStart = Msg('Start the annual review', 'Commencer la revue annuelle');
+  static const reviewStart = Msg('Start the annual review', 'Commencer la révision annuelle');
   static const reviewDueLine = Msg(
     'Your annual review is due. It walks through your tests, your goals and the rehearsal, then you sign again.',
-    'Votre revue annuelle est due. Elle passe en revue vos tests, vos objectifs et la répétition, puis vous signez de nouveau.',
+    'Votre révision annuelle est due. Elle reprend vos tests, vos objectifs et la répétition, puis vous signez de nouveau.',
   );
-  static const reviewTitle = Msg('Annual review', 'Revue annuelle');
+  static const reviewTitle = Msg('Annual review', 'Révision annuelle');
   static const reviewFalsify = Msg('Did your tests hold?', 'Vos tests ont-ils tenu?');
   static const reviewFalsifyHint = Msg(
     'The ones you wrote to prove this plan wrong. Answer these first, before looking at anything else.',
-    'Ceux que vous avez écrits pour prouver que ce plan a tort. Répondez-y d\'abord, avant de regarder quoi que ce soit d\'autre.',
+    'Ceux que vous avez écrits pour prouver que ce plan a tort. Répondez-y d’abord, avant de regarder quoi que ce soit d’autre.',
   );
   static const reviewNoTests = Msg(
-    'You didn\'t write any tests. Add some in part 10 after this review.',
-    'Vous n\'avez écrit aucun test. Ajoutez-en à la partie 10 après cette revue.',
+    'You didn’t write any tests. Add some in part 10 after this review.',
+    'Vous n’avez écrit aucun test. Ajoutez-en à la partie 10 après cette revue.',
   );
   static const resultHeld = Msg('Held', 'A tenu');
-  static const resultFailed = Msg('Failed', 'A échoué');
+  static const resultFailed = Msg('Failed', 'Échec');
   static const resultUnclear = Msg('Unclear', 'Incertain');
   static const reviewGoals = Msg('Where do your goals stand?', 'Où en sont vos objectifs?');
   static const reviewGoalsHint = Msg(
@@ -960,9 +951,9 @@ abstract final class InvestCharterBuilder {
     'A year on, would you still hold through it?',
     'Un an plus tard, tiendriez-vous encore le coup?',
   );
-  static const reviewDiff = Msg('What changes?', 'Qu\'est-ce qui change?');
+  static const reviewDiff = Msg('What changes?', 'Qu’est-ce qui change?');
   static const reviewDiffNone = Msg(
-    'Nothing changes — you\'re signing the same plan for another year.',
+    'Nothing changes — you’re signing the same plan for another year.',
     'Rien ne change — vous signez le même plan pour une autre année.',
   );
   static const reviewDiffParts = Msg('Changed: {parts}', 'Modifié : {parts}');
@@ -977,14 +968,14 @@ abstract final class InvestCharterBuilder {
   /// What each answer becomes, by the core's key; `{0}`, `{1}`, … are its
   /// values in order (the web's `compiled.ts`).
   static const compiled = <String, Msg>{
-    'runway': Msg('Emergency runway: {0} months', 'Fonds d\'urgence : {0} mois'),
+    'runway': Msg('Emergency runway: {0} months', 'Fonds d’urgence : {0} mois'),
     'floor': Msg(
       'Emergency fund stays at or above {0} months',
-      'Le fonds d\'urgence reste à {0} mois ou plus',
+      'Le fonds d’urgence reste à {0} mois ou plus',
     ),
     'high_debt': Msg(
-      '{0} high-interest debt(s) come before speculation',
-      '{0} dette(s) à taux élevé passent avant la spéculation',
+      'High-interest debts come before speculation ({0})',
+      'Les dettes à taux élevé passent avant la spéculation ({0})',
     ),
     'refresh': Msg(
       'Starting numbers refresh every 180 days',
@@ -1006,8 +997,8 @@ abstract final class InvestCharterBuilder {
     'trim': Msg('{0} above {1}: trim to {2}', '{0} au-delà de {1} : revenir à {2}'),
     'monthly_in': Msg('{0} a month in', '{0} par mois'),
     'underweight_first': Msg(
-      'New money goes to what\'s underweight first',
-      'L\'argent neuf va d\'abord à ce qui est sous la cible',
+      'New money goes to what’s underweight first',
+      'L’argent neuf va d’abord à ce qui est sous la cible',
     ),
     'windfall': Msg(
       'Windfalls go in over {0} months',
@@ -1035,17 +1026,17 @@ abstract final class InvestCharterBuilder {
     ),
     'quiet': Msg(
       'No trading from the app {0}–{1} ({2})',
-      'Aucune opération dans l\'appli de {0} à {1} ({2})',
+      'Aucune opération dans l’application de {0} à {1} ({2})',
     ),
     'no_margin': Msg(
-      'No margin, options or leverage — always kept here',
-      'Pas de marge, d\'options ni d\'effet de levier — toujours respecté ici',
+      'No margin, options or leverage — the app always holds to this',
+      'Pas de marge, d’options ni d’effet de levier — l’application s’y tient toujours',
     ),
     'overrides_review': Msg(
       '3 overrides in 12 months start a review',
       '3 dérogations en 12 mois lancent une révision',
     ),
-    'fee_budget': Msg('Fees at most {0} a year', 'Frais d\'au plus {0} par an'),
+    'fee_budget': Msg('Fees at most {0} a year', 'Frais d’au plus {0} par an'),
     'annual_review': Msg('Yearly review on {0}', 'Révision annuelle le {0}'),
   };
 }

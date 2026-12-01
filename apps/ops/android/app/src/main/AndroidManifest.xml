@@ -8,7 +8,7 @@
          touchscreen: never let Play filter the app out for lacking one. -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <application
-        android:label="Dutiva Ops"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:resizeableActivity="true"

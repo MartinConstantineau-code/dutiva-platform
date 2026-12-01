@@ -22,8 +22,8 @@ abstract final class WellnessMind {
   // Where Mira thinks.
   static const thinksTitle = Msg('Where Mira thinks', 'Où Mira réfléchit'); // [FR self-authored]
   static const thinksIntro = Msg(
-    'Which mind answers when you talk with Mira.',
-    'L’esprit qui répond quand vous parlez avec Mira.',
+    'Which model answers when you talk with Mira.',
+    'Le modèle qui répond quand vous parlez avec Mira.',
   ); // [FR self-authored]
   static const cloudTitle = Msg('Dutiva’s cloud', 'Le nuage de Dutiva'); // [FR self-authored]
   static const cloudLine = Msg(
@@ -43,7 +43,7 @@ abstract final class WellnessMind {
   ); // [FR self-authored]
   static const localLine = Msg(
     'Ollama, LM Studio or a similar app, at home. Your conversations stay on this device.',
-    'Ollama, LM Studio ou une app semblable, chez vous. Vos conversations restent sur cet appareil.',
+    'Ollama, LM Studio ou une application semblable, chez vous. Vos conversations restent sur cet appareil.',
   ); // [FR self-authored]
   static const localOnTitle = Msg(
     'Mira is thinking on your computer',
@@ -57,10 +57,10 @@ abstract final class WellnessMind {
   ); // [FR self-authored]
   static const changeModel = Msg('Change model', 'Changer de modèle'); // [FR self-authored]
   static const forget = Msg('Forget this model', 'Oublier ce modèle'); // [FR self-authored]
-  static const forgetTitle = Msg('Forget this model?', 'Oublier ce modèle ?'); // [FR self-authored]
+  static const forgetTitle = Msg('Forget this model?', 'Oublier ce modèle?'); // [FR self-authored]
   static const forgetBody = Msg(
-    'Mira goes back to Dutiva’s cloud. The conversations you had with this model are kept on this device, unless you delete them too.',
-    'Mira revient au nuage de Dutiva. Les conversations que vous avez eues avec ce modèle restent sur cet appareil, à moins que vous les supprimiez aussi.',
+    'Mira goes back to her default: a model on this device while Dutiva’s cloud AI is off. The conversations you had with this model stay on this device, unless you delete them too.',
+    'Mira revient à son choix par défaut : un modèle sur cet appareil tant que l’IA infonuagique de Dutiva est désactivée. Les conversations que vous avez eues avec ce modèle restent sur cet appareil, à moins que vous les supprimiez aussi.',
   ); // [FR self-authored]
   static const forgetKeepTalks = Msg(
     'Keep the conversations',
@@ -87,18 +87,18 @@ abstract final class WellnessMind {
   ); // [FR self-authored]
   static const step1Title = Msg(
     '1. Install a model app',
-    '1. Installer une app de modèle',
+    '1. Installer une application de modèle',
   ); // [FR self-authored]
   static const step1Body = Msg(
     'Ollama and LM Studio are free apps that run a model on your computer. Install one, open it, and download a model inside it; a small one is fine.',
-    'Ollama et LM Studio sont des apps gratuites qui font tourner un modèle sur votre ordinateur. Installez-en une, ouvrez-la et téléchargez-y un modèle; un petit suffit.',
+    'Ollama et LM Studio sont des applications gratuites qui font tourner un modèle sur votre ordinateur. Installez-en une, ouvrez-la et téléchargez-y un modèle; un petit suffit.',
   ); // [FR self-authored]
   static const ollama = Msg('Ollama', 'Ollama'); // a name
   static const lmStudio = Msg('LM Studio', 'LM Studio'); // a name
   static const step2Title = Msg('2. Find it', '2. Le trouver'); // [FR self-authored]
   static const step2Body = Msg(
     'With the app open, Dutiva Wellness can look for it on this computer.',
-    'Avec l’app ouverte, Dutiva Mieux-être peut la chercher sur cet ordinateur.',
+    'Avec l’application ouverte, Dutiva Mieux-être peut la chercher sur cet ordinateur.',
   ); // [FR self-authored]
   static const find = Msg('Find it for me', 'La trouver pour moi'); // [FR self-authored]
   static const finding = Msg('Looking…', 'Recherche…'); // [FR self-authored]
@@ -112,11 +112,11 @@ abstract final class WellnessMind {
   ); // [FR self-authored]
   static const foundOther = Msg(
     'Found a model app at {host}',
-    'Une app de modèle trouvée à {host}',
+    'Une application de modèle trouvée à {host}',
   ); // [FR self-authored]
   static const foundNoModels = Msg(
     'The app answered, but it has no model yet. Download one inside it, then look again.',
-    'L’app a répondu, mais elle n’a pas encore de modèle. Téléchargez-en un dans l’app, puis cherchez de nouveau.',
+    'L’application a répondu, mais elle n’a pas encore de modèle. Téléchargez-en un dans l’application, puis cherchez de nouveau.',
   ); // [FR self-authored]
   static const nothingFound = Msg(
     'Nothing found yet',
@@ -124,7 +124,7 @@ abstract final class WellnessMind {
   ); // [FR self-authored]
   static const tipOpen = Msg(
     'Make sure the app is open.',
-    'Vérifiez que l’app est ouverte.',
+    'Vérifiez que l’application est ouverte.',
   ); // [FR self-authored]
   static const tipLmStudio = Msg(
     'In LM Studio, start its local server (the Developer tab).',
@@ -132,12 +132,12 @@ abstract final class WellnessMind {
   ); // [FR self-authored]
   static const tipOther = Msg(
     'On another computer at home? Put its address under Advanced.',
-    'Sur un autre ordinateur à la maison ? Inscrivez son adresse sous Avancé.',
+    'Sur un autre ordinateur à la maison? Inscrivez son adresse sous Avancé.',
   ); // [FR self-authored]
   static const step3Title = Msg('3. Choose a model', '3. Choisir un modèle'); // [FR self-authored]
   static const step3Empty = Msg(
     'The models it offers show here once it’s found.',
-    'Les modèles offerts s’affichent ici une fois l’app trouvée.',
+    'Les modèles offerts s’affichent ici une fois l’application trouvée.',
   ); // [FR self-authored]
   static const tryIt = Msg('Try it', 'L’essayer'); // [FR self-authored]
   static const trying = Msg('Trying…', 'Essai…'); // [FR self-authored]
@@ -164,17 +164,17 @@ abstract final class WellnessMind {
     'Chercher à cette adresse',
   ); // [FR self-authored]
   static const privacy = Msg(
-    'Your conversations with your own model stay on this device. A crisis message never goes to it: Mira answers with the 9-8-8 card.',
-    'Vos conversations avec votre propre modèle restent sur cet appareil. Un message de crise ne lui est jamais envoyé : Mira répond avec la carte 9-8-8.',
+    'Your conversations with your own model stay on this device. A crisis message never goes to it: Mira answers with the 9‑8‑8 card.',
+    'Vos conversations avec votre propre modèle restent sur cet appareil. Un message de crise ne lui est jamais envoyé : Mira répond avec la carte 9‑8‑8.',
   ); // [FR self-authored]
   static const yourModel = Msg(
     'It’s your model: Dutiva doesn’t review what it says.',
     'C’est votre modèle : Dutiva ne révise pas ce qu’il dit.',
   ); // [FR self-authored]
-  static const trouble = Msg('Having trouble?', 'Un problème ?'); // [FR self-authored]
+  static const trouble = Msg('Having trouble?', 'Un problème?'); // [FR self-authored]
   static const webOrigins = Msg(
     'In a browser, the model app must allow this site. For Ollama, set OLLAMA_ORIGINS to https://wellness.dutiva.ca, then restart it. Your browser may also ask you to allow access to your local network.',
-    'Dans un navigateur, l’app de modèle doit permettre ce site. Pour Ollama, réglez OLLAMA_ORIGINS à https://wellness.dutiva.ca, puis redémarrez-la. Votre navigateur peut aussi vous demander d’autoriser l’accès à votre réseau local.',
+    'Dans un navigateur, l’application de modèle doit permettre ce site. Pour Ollama, réglez OLLAMA_ORIGINS à https://wellness.dutiva.ca, puis redémarrez-la. Votre navigateur peut aussi vous demander d’autoriser l’accès à votre réseau local.',
   ); // [FR self-authored]
 
   // A model's failures, in plain words.
@@ -192,7 +192,7 @@ abstract final class WellnessMind {
   ); // [FR self-authored]
   static const errOffline = Msg(
     'Nothing answered there. Is the app running?',
-    'Rien n’a répondu à cette adresse. L’app est-elle ouverte ?',
+    'Rien n’a répondu à cette adresse. L’application est-elle ouverte?',
   ); // [FR self-authored]
   static const errNoModel = Msg(
     'Choose a model first.',
@@ -200,15 +200,15 @@ abstract final class WellnessMind {
   ); // [FR self-authored]
   static const errModelName = Msg(
     'Give the model’s name as the app shows it.',
-    'Inscrivez le nom du modèle tel que l’app l’affiche.',
+    'Inscrivez le nom du modèle tel que l’application l’affiche.',
   ); // [FR self-authored]
   static const errUnreachable = Msg(
     'Your model didn’t answer. Is the app running on your computer?',
-    'Votre modèle n’a pas répondu. L’app est-elle ouverte sur votre ordinateur ?',
+    'Votre modèle n’a pas répondu. L’application est-elle ouverte sur votre ordinateur?',
   ); // [FR self-authored]
   static const errModelMissing = Msg(
     'Your model app no longer has that model. Choose another in Mira & your data.',
-    'Votre app de modèle n’a plus ce modèle. Choisissez-en un autre dans Mira et vos données.',
+    'Votre application de modèle n’a plus ce modèle. Choisissez-en un autre dans Mira et vos données.',
   ); // [FR self-authored]
   static const errNoPhotos = Msg(
     'Your own model can’t read photos. Send words only.',
@@ -226,7 +226,7 @@ abstract final class WellnessMind {
   ); // [FR self-authored]
   static const keptIntro = Msg(
     'Your check-ins, journal, field guide, record and memories.',
-    'Vos bilans, votre journal, votre guide, votre dossier et vos souvenirs.',
+    'Vos bilans, votre journal, votre mode d’emploi, votre dossier et vos souvenirs.',
   ); // [FR self-authored]
   static const syncedTitle = Msg(
     'Synced with Dutiva',
@@ -247,10 +247,10 @@ abstract final class WellnessMind {
   static const downloadCopy = Msg('Download a copy', 'Télécharger une copie'); // [FR self-authored]
   static const deviceConfirmTitle = Msg(
     'Keep your words on this device only?',
-    'Garder vos mots sur cet appareil seulement ?',
+    'Garder vos mots sur cet appareil seulement?',
   ); // [FR self-authored]
   static const deviceConfirmBody = Msg(
-    'From now on nothing personal is sent or fetched, and there’s no backup. What is already on Dutiva’s server stays there until you delete it in Your data. Your changes wait here, and go out if you turn syncing back on.',
+    'From now on nothing personal is sent or fetched, and there’s no backup. What’s already on Dutiva’s server stays there until you delete it in Your data. Your changes wait here, and go out if you turn syncing back on.',
     'Dorénavant, rien de personnel n’est envoyé ni récupéré, et il n’y a pas de sauvegarde. Ce qui est déjà sur le serveur de Dutiva y reste jusqu’à ce que vous le supprimiez dans Vos données. Vos changements attendent ici, et partent si vous réactivez la synchronisation.',
   ); // [FR self-authored]
   static const deviceConfirmYes = Msg(
@@ -267,8 +267,8 @@ abstract final class WellnessMind {
   ); // [FR self-authored]
   static const ownTitle = Msg('Your own server', 'Votre propre serveur'); // [FR self-authored]
   static const ownLine = Msg(
-    'For people who run their own Supabase with Dutiva Wellness’s schema.',
-    'Pour qui fait tourner son propre Supabase avec le schéma de Dutiva Mieux-être.',
+    'For people who host their own copy of Dutiva Wellness’s server.',
+    'Pour qui héberge sa propre copie du serveur de Dutiva Mieux-être.',
   ); // [FR self-authored]
   static const ownOn = Msg('Connected to {host}', 'Connecté à {host}'); // [FR self-authored]
   static const ownBack = Msg(
@@ -277,11 +277,11 @@ abstract final class WellnessMind {
   ); // [FR self-authored]
   static const ownBackTitle = Msg(
     'Back to Dutiva’s server?',
-    'Revenir au serveur de Dutiva ?',
+    'Revenir au serveur de Dutiva?',
   ); // [FR self-authored]
   static const ownBackBody = Msg(
     'The app opens again with Dutiva’s server, and you sign in there. Your own server keeps what it has.',
-    'L’app s’ouvre de nouveau avec le serveur de Dutiva, et vous vous y connectez. Votre propre serveur garde ce qu’il a.',
+    'L’application s’ouvre de nouveau avec le serveur de Dutiva, et vous vous y connectez. Votre propre serveur garde ce qu’il a.',
   ); // [FR self-authored]
   static const ownSheetIntro = Msg(
     'Paste the connect link from your server’s setup. It fills in the rest.',
@@ -290,7 +290,7 @@ abstract final class WellnessMind {
   static const connectLink = Msg('Connect link', 'Lien de connexion'); // [FR self-authored]
   static const connectLinkBad = Msg(
     'That isn’t a connect link the app can read.',
-    'L’app ne peut pas lire ce lien de connexion.',
+    'L’application ne peut pas lire ce lien de connexion.',
   ); // [FR self-authored]
   static const linkReads = Msg('Server: {host}', 'Serveur : {host}'); // [FR self-authored]
   static const serverUrl = Msg(
@@ -303,17 +303,17 @@ abstract final class WellnessMind {
     'Seule une adresse sécurisée fonctionne ici : elle commence par https://.',
   ); // [FR self-authored]
   static const ownSignInNote = Msg(
-    'You’ll sign in again on that server. What is on Dutiva’s server stays there until you delete it in Your data.',
+    'You’ll sign in again on that server. What’s on Dutiva’s server stays there until you delete it in Your data.',
     'Vous vous connecterez de nouveau sur ce serveur. Ce qui est sur le serveur de Dutiva y reste jusqu’à ce que vous le supprimiez dans Vos données.',
   ); // [FR self-authored]
   static const connect = Msg('Connect', 'Se connecter'); // [FR self-authored]
   static const connectTitle = Msg(
     'Connect to this server?',
-    'Se connecter à ce serveur ?',
+    'Se connecter à ce serveur?',
   ); // [FR self-authored]
   static const connectBody = Msg(
     'This link asks the app to use the server at {host}. Say yes only if you set it up or trust who did. You’ll sign in again there.',
-    'Ce lien demande à l’app d’utiliser le serveur à {host}. Acceptez seulement si vous l’avez installé ou si vous faites confiance à qui l’a fait. Vous vous y connecterez de nouveau.',
+    'Ce lien demande à l’application d’utiliser le serveur à {host}. Acceptez seulement si vous l’avez installé ou si vous faites confiance à qui l’a fait. Vous vous y connecterez de nouveau.',
   ); // [FR self-authored]
   static const notNow = Msg('Not now', 'Pas maintenant'); // [FR self-authored]
   static const signInOwn = Msg(
@@ -330,8 +330,8 @@ abstract final class WellnessMind {
 /// voice. Every French line is [FR self-authored].
 abstract final class WellnessThinks {
   static const intro = Msg(
-    'Choose where Mira’s replies are written. This choice is for this device only.',
-    'Choisissez où les réponses de Mira sont écrites. Ce choix vaut pour cet appareil seulement.',
+    'Choose where Mira thinks. This choice is for this device only.',
+    'Choisissez où Mira réfléchit. Ce choix vaut pour cet appareil seulement.',
   ); // [FR self-authored]
   static const device = Msg('On this device', 'Sur cet appareil'); // [FR self-authored]
   static const deviceHint = Msg(
@@ -348,8 +348,8 @@ abstract final class WellnessThinks {
     'Sur votre ordinateur ou votre réseau à la maison, ou un fournisseur que vous choisissez, avec votre propre clé.',
   ); // [FR self-authored]
   static const keptHere = Msg(
-    'On this device or with your own model, your conversations stay on this device, and a crisis message never goes to the model: Mira answers with the same safety reply and the 9-8-8 card.',
-    'Sur cet appareil ou avec votre propre modèle, vos conversations restent sur cet appareil, et un message de crise n’est jamais envoyé au modèle : Mira répond avec la même réponse de sécurité et la carte 9-8-8.',
+    'On this device or with your own model, your conversations stay on this device, and a crisis message never goes to the model: Mira answers with the same safety reply and the 9‑8‑8 card.',
+    'Sur cet appareil ou avec votre propre modèle, vos conversations restent sur cet appareil, et un message de crise n’est jamais envoyé au modèle : Mira répond avec la même réponse de sécurité et la carte 9‑8‑8.',
   ); // [FR self-authored]
   static const deviceTitle = Msg(
     'A model on this device',
@@ -365,8 +365,8 @@ abstract final class WellnessThinks {
   ); // [FR self-authored]
   static const builtInGet = Msg('Get {name}', 'Obtenir {name}'); // [FR self-authored]
   static const gemmaIntro = Msg(
-    '{name} is Google’s open model: a one-time download from Hugging Face, checked before it’s used. Only the model is downloaded; nothing about you is sent. Her replies may be shorter and simpler than in the cloud.',
-    '{name} est le modèle ouvert de Google : un téléchargement unique depuis Hugging Face, vérifié avant d’être utilisé. Seul le modèle est téléchargé; rien à votre sujet n’est envoyé. Ses réponses peuvent être plus courtes et plus simples que dans le nuage.',
+    '{name} is Google’s open model: a one-time download from Hugging Face, checked before it’s used. Only the model is downloaded; nothing about you is sent. Mira’s replies may be shorter and simpler than with a larger model.',
+    '{name} est le modèle ouvert de Google : un téléchargement unique depuis Hugging Face, vérifié avant d’être utilisé. Seul le modèle est téléchargé; rien à votre sujet n’est envoyé. Les réponses de Mira peuvent être plus courtes et plus simples qu’avec un plus grand modèle.',
   ); // [FR self-authored]
   static const gemmaGet = Msg(
     'Download {name} ({size})',
@@ -386,20 +386,20 @@ abstract final class WellnessThinks {
   ); // [FR self-authored]
   static const gemmaRemove = Msg('Remove {name}', 'Retirer {name}'); // [FR self-authored]
   static const gemmaRemoveAsk = Msg(
-    'Remove {name} from this device? If Mira thinks here, she goes back to Dutiva’s cloud. Your conversations stay.',
-    'Retirer {name} de cet appareil? Si Mira réfléchit ici, elle revient au nuage de Dutiva. Vos conversations restent.',
+    'Remove {name} from this device? If Mira thinks here, choose another place for her to think. Your conversations stay.',
+    'Retirer {name} de cet appareil? Si Mira réfléchit ici, choisissez un autre endroit où elle réfléchira. Vos conversations restent.',
   ); // [FR self-authored]
   static const gemmaNeedsAccess = Msg(
     'Hugging Face asks for access. Add your token under Advanced, then try again.',
     'Hugging Face demande un accès. Ajoutez votre jeton sous Avancé, puis réessayez.',
   ); // [FR self-authored]
   static const gemmaNoMemory = Msg(
-    'This device has less memory than Gemma needs.',
-    'Cet appareil a moins de mémoire que ce dont Gemma a besoin.',
+    'This device has less memory than {name} needs.',
+    'Cet appareil a moins de mémoire que ce dont {name} a besoin.',
   ); // [FR self-authored]
   static const gemmaNoRoom = Msg(
-    'This device needs more free space to download Gemma.',
-    'Cet appareil doit avoir plus d’espace libre pour télécharger Gemma.',
+    'This device needs more free space to download {name}.',
+    'Cet appareil doit avoir plus d’espace libre pour télécharger {name}.',
   ); // [FR self-authored]
   static const gemmaToken = Msg(
     'Your Hugging Face token (optional)',
@@ -451,7 +451,7 @@ abstract final class WellnessThinks {
   ); // [FR self-authored]
   static const localNote = Msg(
     'A model on your computer or home network: what you say stays at home. In a browser, the model app must allow this site (Ollama: OLLAMA_ORIGINS).',
-    'Un modèle sur votre ordinateur ou votre réseau : ce que vous dites reste chez vous. Dans un navigateur, l’app de modèle doit permettre ce site (Ollama : OLLAMA_ORIGINS).',
+    'Un modèle sur votre ordinateur ou votre réseau : ce que vous dites reste chez vous. Dans un navigateur, l’application de modèle doit permettre ce site (Ollama : OLLAMA_ORIGINS).',
   ); // [FR self-authored]
   static const cloudNote = Msg(
     'This is a cloud provider: what you say to Mira goes to it, under its terms, with your key. Your key stays on this device and goes only to that address.',

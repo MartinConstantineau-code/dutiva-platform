@@ -72,13 +72,13 @@ Règles :
 
 /// The fixed reply to a crisis turn, HR's (the same words `candidate-ai`
 /// and the Advisor give).
-pub const CLAIRE_CRISIS_REPLY_EN: &str = "It sounds like this is a very hard moment. I am software and cannot help with this, but people can, right now: in Canada, call or text 988, the Suicide Crisis Helpline, any time.";
+pub const CLAIRE_CRISIS_REPLY_EN: &str = "It sounds like this is a very hard moment. I am software and cannot help with this, but people can, right now: in Canada, call or text 9‑8‑8, the Suicide Crisis Helpline, any time.";
 /// The same, in French.
-pub const CLAIRE_CRISIS_REPLY_FR: &str = "On dirait que ce moment est très difficile. Je suis un logiciel et je ne peux pas vous aider avec cela, mais des personnes le peuvent, dès maintenant : au Canada, appelez ou textez le 988, la Ligne d’aide en cas de crise de suicide, en tout temps.";
+pub const CLAIRE_CRISIS_REPLY_FR: &str = "On dirait que ce moment est très difficile. Je suis un logiciel et je ne peux pas vous aider avec cela, mais des personnes le peuvent, dès maintenant : au Canada, appelez ou textez le 9‑8‑8, la Ligne d’aide en cas de crise de suicide, en tout temps.";
 /// When someone else is in danger.
-pub const CLAIRE_CRISIS_OTHERS_EN: &str = "If someone is in danger right now, call 911. For support, in Canada you can call or text 988 any time.";
+pub const CLAIRE_CRISIS_OTHERS_EN: &str = "If someone is in danger right now, call 911. For support, in Canada you can call or text 9‑8‑8 any time.";
 /// The same, in French.
-pub const CLAIRE_CRISIS_OTHERS_FR: &str = "Si quelqu’un est en danger en ce moment, appelez le 911. Pour du soutien, au Canada, vous pouvez appeler ou texter le 988 en tout temps.";
+pub const CLAIRE_CRISIS_OTHERS_FR: &str = "Si quelqu’un est en danger en ce moment, appelez le 911. Pour du soutien, au Canada, vous pouvez appeler ou texter le 9‑8‑8 en tout temps.";
 
 /// The candidate's own model, as kept (the key never leaves the vault
 /// through this view).
@@ -757,7 +757,7 @@ mod tests {
             CLAIRE_CRISIS_OTHERS_EN,
             CLAIRE_CRISIS_OTHERS_FR,
         ] {
-            assert!(r.contains("988"));
+            assert!(r.contains("9‑8‑8"));
         }
         assert!(CLAIRE_CRISIS_OTHERS_FR.contains("911"));
     }

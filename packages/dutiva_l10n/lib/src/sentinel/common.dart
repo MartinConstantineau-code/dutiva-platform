@@ -19,7 +19,7 @@ abstract final class SentinelCommon {
   ); // [FR self-authored]
   static const signInIntro = Msg(
     // [FR self-authored]
-    'We will email you a 6-digit code. No password needed.',
+    'We’ll email you a 6-digit code. No password needed.',
     'Nous vous enverrons un code à 6 chiffres par courriel. Aucun mot de passe.',
   );
   static const email = Msg('Work email', 'Courriel professionnel'); // [FR self-authored]
@@ -40,7 +40,7 @@ abstract final class SentinelCommon {
     'Entrez un courriel valide.',
   ); // [FR self-authored]
   static const badCode = Msg(
-    'That code did not work. Check it, or ask for a new one.',
+    'That code didn’t work. Check it, or ask for a new one.',
     'Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.',
   ); // [FR self-authored]
   static const tooMany = Msg(
@@ -48,7 +48,7 @@ abstract final class SentinelCommon {
     'Trop d’essais. Attendez une minute, puis réessayez.',
   ); // [FR self-authored]
   static const offline = Msg(
-    'You are offline. Connect, then try again.',
+    'You’re offline. Connect, then try again.',
     'Vous êtes hors ligne. Connectez-vous, puis réessayez.',
   ); // [FR self-authored]
   static const serverError = Msg(
@@ -56,16 +56,16 @@ abstract final class SentinelCommon {
     'Un problème est survenu de notre côté. Réessayez dans un moment.',
   ); // [FR self-authored]
   static const notConfigured = Msg(
-    'This build has no server set, so it cannot open an estate.',
+    'This build has no server set, so it can’t open an estate.',
     'Cette version n’a pas de serveur configuré : elle ne peut pas ouvrir de parc.',
   ); // [FR self-authored]
   static const openElsewhere = Msg(
-    'Dutiva Sentinel is open in another window or tab. Use it here instead, and that one steps aside.',
-    'Dutiva Sentinel est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place.',
+    'Dutiva Sentinel is open in another window or tab. Close it there and it opens here.',
+    'Dutiva Sentinel est ouverte dans une autre fenêtre ou un autre onglet. Fermez-la là-bas et elle s’ouvrira ici.',
   ); // [FR self-authored]
   static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
   static const storeError = Msg(
-    'This device’s copy could not be opened.',
+    'This device’s copy couldn’t be opened.',
     'La copie de cet appareil n’a pas pu être ouverte.',
   ); // [FR self-authored]
 
@@ -89,8 +89,8 @@ abstract final class SentinelCommon {
   ); // [FR self-authored]
   static const doorIntro = Msg(
     // [FR self-authored]
-    'Sentinel keeps the register of what your organization owns and checks it on a schedule. You will be its owner, and you can invite your team.',
-    'Sentinel tient le registre de ce que possède votre organisation et le vérifie selon un horaire. Vous en serez propriétaire et pourrez inviter votre équipe.',
+    'Sentinel keeps the register of what your organization owns and checks it on a schedule. You’ll be its owner, and you can invite your team.',
+    'Sentinel tient le registre de ce que possède votre organisation et le vérifie selon un horaire. Elle vous appartiendra et vous pourrez inviter votre équipe.',
   );
   static const orgName = Msg('Organization name', 'Nom de l’organisation'); // [FR self-authored]
   static const createOrg = Msg(
@@ -105,7 +105,7 @@ abstract final class SentinelCommon {
   static const add = Msg('Add', 'Ajouter'); // [FR self-authored]
   static const delete = Msg('Delete', 'Supprimer'); // [FR self-authored]
   static const failed = Msg(
-    'That did not go through. Try again.',
+    'That didn’t go through. Try again.',
     'Cela n’a pas fonctionné. Réessayez.',
   ); // [FR self-authored]
   static const pending = Msg(
@@ -129,13 +129,13 @@ abstract final class SentinelCommon {
   ); // [FR self-authored]
   static const deleteAsk = Msg('Delete this?', 'Supprimer ceci?'); // [FR self-authored]
   static const deleteBody = Msg(
-    'It is removed for everyone in the organization.',
+    'It’s removed for everyone in the organization.',
     'Il est retiré pour tout le monde dans l’organisation.',
   ); // [FR self-authored]
   static const disclaimer = Msg(
     // [FR self-authored]
-    'Sentinel is informational tooling. It detects and reports within the checks that ran; it does not guarantee security, and nothing detected never means nothing is there.',
-    'Sentinel est un outil d’information. Il détecte et signale dans les limites des vérifications effectuées; il ne garantit pas la sécurité, et rien de détecté ne veut jamais dire qu’il n’y a rien.',
+    'Sentinel is an informational tool. It detects and reports within the checks that ran; it does not guarantee security. Finding nothing never means there is nothing there.',
+    'Sentinel est un outil d’information. Il détecte et signale dans les limites des vérifications effectuées; il ne garantit pas la sécurité. Ne rien trouver ne veut jamais dire qu’il n’y a rien.',
   );
 }
 
@@ -143,9 +143,9 @@ abstract final class SentinelCommon {
 abstract final class SentinelSettings {
   static const title = Msg('Settings', 'Paramètres'); // [FR self-authored]
   static const language = Msg('Language', 'Langue'); // [FR self-authored]
-  static const systemLanguage = Msg('As the device', 'Comme l’appareil'); // [FR self-authored]
+  static const systemLanguage = Msg('Device', 'Appareil'); // [FR self-authored]
   static const theme = Msg('Theme', 'Thème'); // [FR self-authored]
-  static const themeSystem = Msg('As the device', 'Comme l’appareil'); // [FR self-authored]
+  static const themeSystem = Msg('Device', 'Appareil'); // [FR self-authored]
   static const themeLight = Msg('Light', 'Clair'); // [FR self-authored]
   static const themeDark = Msg('Dark', 'Sombre'); // [FR self-authored]
   static const organization = Msg('Organization', 'Organisation'); // [FR self-authored]
@@ -167,8 +167,8 @@ abstract final class SentinelSettings {
   static const withdraw = Msg('Withdraw', 'Retirer'); // [FR self-authored]
   static const remove = Msg('Remove from the team', 'Retirer de l’équipe'); // [FR self-authored]
   static const teamOffline = Msg(
-    'The team is read from the server. Connect to see it.',
-    'L’équipe est lue sur le serveur. Connectez-vous pour la voir.',
+    'The team list comes from the server. Connect to see it.',
+    'La liste de l’équipe vient du serveur. Connectez-vous pour la voir.',
   ); // [FR self-authored]
   static const ceiling = Msg(
     'How far probes may go',
@@ -205,31 +205,34 @@ abstract final class SentinelSettings {
   ); // [FR self-authored]
   static const leaveAsk = Msg('Leave {name}?', 'Quitter {name}?'); // [FR self-authored]
   static const leaveBody = Msg(
-    'The estate stays with the organization. Your own memories and conversations in it go with you.',
-    'Le parc reste à l’organisation. Vos propres souvenirs et conversations s’en vont avec vous.',
+    'The estate stays with the organization. Your own memories and conversations in it are deleted.',
+    'Le parc reste à l’organisation. Vos propres souvenirs et conversations qui s’y rattachent sont supprimés.',
   ); // [FR self-authored]
   static const deleteOrg = Msg(
     'Delete the organization',
     'Supprimer l’organisation',
   ); // [FR self-authored]
   static const deleteOrgBody = Msg(
-    'Type its name. It is deleted 30 days from now, with everything in it, unless an owner takes it back.',
-    'Tapez son nom. Elle sera supprimée dans 30 jours, avec tout son contenu, à moins qu’un propriétaire n’annule.',
+    'Type its name. It’s deleted 30 days from now, with everything in it, unless an owner cancels.',
+    'Tapez son nom. Elle sera supprimée dans 30 jours, avec tout son contenu, à moins qu’une personne propriétaire n’annule.',
   ); // [FR self-authored]
   static const deletionPending = Msg(
-    'Deletion asked on {when}. It goes 30 days after.',
-    'Suppression demandée le {when}. Elle a lieu 30 jours après.',
+    'Deletion requested on {when}; it happens 30 days later.',
+    'Suppression demandée le {when}; elle a lieu 30 jours plus tard.',
   ); // [FR self-authored]
-  static const keep = Msg('Keep it', 'La garder'); // [FR self-authored]
+  static const keep = Msg('Cancel the deletion', 'Annuler la suppression'); // [FR self-authored]
   static const about = Msg('About', 'À propos'); // [FR self-authored]
-  static const access = Msg('Sensory and access', 'Sensoriel et accès'); // [FR self-authored]
+  static const access = Msg(
+    'Display and accessibility',
+    'Affichage et accessibilité',
+  ); // [FR self-authored]
   static const memories = Msg(
     'What Vigil remembers',
     'Ce dont Vigil se souvient',
   ); // [FR self-authored]
   static const memoriesIntro = Msg(
     // [FR self-authored]
-    'Yours only. Vigil reads them on Dutiva to shape its words; they never hide a finding.',
+    'Yours only. Vigil reads them on Dutiva to shape his answers; they never hide a finding.',
     'À vous seulement. Vigil les lit sur Dutiva pour nuancer ses réponses; ils ne cachent jamais un constat.',
   );
   static const memoriesEmpty = Msg(
@@ -254,7 +257,7 @@ abstract final class SentinelSettings {
   ); // [FR self-authored]
   static const deleteAccountBody = Msg(
     // [FR self-authored]
-    'Your account, your memberships and your own conversations and memories are deleted, and this device is signed out. Each organization’s estate stays with the organization. This cannot be undone.',
+    'Your account, your memberships and your own conversations and memories are deleted, and this device is signed out. Each organization’s estate stays with the organization. This can’t be undone.',
     'Votre compte, vos adhésions, vos propres conversations et souvenirs sont supprimés, et cet appareil est déconnecté. Le parc de chaque organisation reste à l’organisation. C’est irréversible.',
   );
   static const lowStimulationHint = Msg(
@@ -270,7 +273,7 @@ abstract final class SentinelSettings {
     'La veille omet les décomptes du jour; les constats restent où ils sont.',
   ); // [FR self-authored]
   static const focusModeHint = Msg(
-    'Watch shows the mark and the triage queue only.',
-    'La veille montre seulement la note et la file de tri.',
+    'Watch shows the score and the triage queue only.',
+    'La veille montre seulement le score et la file de tri.',
   ); // [FR self-authored]
 }

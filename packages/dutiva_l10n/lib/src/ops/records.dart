@@ -5,7 +5,7 @@ abstract final class OpsDocuments {
   static const title = Msg('Documents', 'Documents'); // [FR self-authored]
   static const newOne = Msg('New document', 'Nouveau document'); // [FR self-authored]
   static const empty = Msg(
-    'No document yet.',
+    'No documents yet.',
     'Aucun document pour l’instant.',
   ); // [FR self-authored]
   static const name = Msg('Title', 'Titre'); // [FR self-authored]
@@ -26,7 +26,7 @@ abstract final class OpsDocuments {
   };
   static const versions = Msg('Versions', 'Versions'); // [FR self-authored]
   static const noVersions = Msg(
-    'No version yet. A document is in force only once it has one.',
+    'No versions yet. A document is in force only once it has one.',
     'Aucune version pour l’instant. Un document n’est en vigueur qu’une fois qu’il en a une.',
   ); // [FR self-authored]
   static const saveFirst = Msg(
@@ -36,10 +36,10 @@ abstract final class OpsDocuments {
   static const version = Msg('Version {n}', 'Version {n}'); // [FR self-authored]
   static const current = Msg('Current', 'Actuelle'); // [FR self-authored]
   static const newVersion = Msg('Add a version', 'Ajouter une version'); // [FR self-authored]
-  static const content = Msg('Its text', 'Son texte'); // [FR self-authored]
+  static const content = Msg('Text', 'Texte'); // [FR self-authored]
   static const path = Msg(
-    'Where its file lives (blank: Ops’s place for it)',
-    'Emplacement du fichier (vide : celui d’Opérations)',
+    'File location (leave blank to keep it in Ops)',
+    'Emplacement du fichier (laissez vide pour le garder dans Opérations)',
   ); // [FR self-authored]
   static const versionNote = Msg(
     'A version is never changed; a new one is added.',
@@ -58,7 +58,7 @@ abstract final class OpsDocuments {
   static const link = Msg('Link to a record', 'Lier à un dossier'); // [FR self-authored]
   static const linkType = Msg('Kind of record', 'Type de dossier'); // [FR self-authored]
   static const linkRecord = Msg('Record', 'Dossier'); // [FR self-authored]
-  static const linked = Msg('Linked.', 'Lien fait.'); // [FR self-authored]
+  static const linked = Msg('Linked.', 'Lien créé.'); // [FR self-authored]
   static const unlink = Msg('Remove the link', 'Retirer le lien'); // [FR self-authored]
   static const documentsHere = Msg('Documents', 'Documents'); // [FR self-authored]
   static const noDocumentsHere = Msg(
@@ -71,7 +71,7 @@ abstract final class OpsDocuments {
 abstract final class OpsKnowledge {
   static const title = Msg('Knowledge', 'Connaissances'); // [FR self-authored]
   static const newOne = Msg('New entry', 'Nouvelle fiche'); // [FR self-authored]
-  static const empty = Msg('No entry yet.', 'Aucune fiche pour l’instant.'); // [FR self-authored]
+  static const empty = Msg('No entries yet.', 'Aucune fiche pour l’instant.'); // [FR self-authored]
   static const name = Msg('Title', 'Titre'); // [FR self-authored]
   static const kind = Msg('Kind', 'Type'); // [FR self-authored]
   static const kinds = {

@@ -34,6 +34,14 @@ assistant-parity:
   script:
   - dart tool/check_assistant.dart
 
+# The wording rules every app's strings keep (9-8-8, curly apostrophes,
+# French spacing, plural empty lists…). Pure dart:io.
+wording:
+  stage: test
+  image: dart:3.14.0
+  script:
+  - dart tool/check_wording.dart
+
 # The core's exported data: what the products' servers are checked
 # against. A stale export means the server and the core disagree, so the
 # --check gates run here. gen_crisis asks the Rust rule itself for the

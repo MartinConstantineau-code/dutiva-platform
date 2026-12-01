@@ -203,9 +203,14 @@ class _ActionCardState extends State<ActionCard> {
                   style: TextStyle(color: t.text2, fontWeight: FontWeight.w600),
                 ),
               ),
-              Chip(
-                label: Text(context.t(a.writes ? HrActions.tierWrite : HrActions.tierRead)),
-                visualDensity: VisualDensity.compact,
+              Flexible(
+                child: Chip(
+                  label: Text(
+                    context.t(a.writes ? HrActions.tierWrite : HrActions.tierRead),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                ),
               ),
             ],
           ),

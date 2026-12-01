@@ -10,21 +10,21 @@ abstract final class LibraryAgent {
   // `shelf.trash_duplicate`: {copy} and {keep} are the two items' titles.
   static const trashDuplicate = Msg(
     'Move “{copy}” to Recently deleted? It’s an exact copy of “{keep}”, and you can bring it back for 30 days.',
-    'Déplacer « {copy} » dans Supprimés récemment ? C’est une copie exacte de « {keep} », et vous pouvez la récupérer pendant 30 jours.',
+    'Déplacer « {copy} » dans Supprimés récemment? C’est une copie exacte de « {keep} », et vous pouvez la récupérer pendant 30 jours.',
   );
   static const trashDuplicateDone = Msg(
     'Moved “{copy}”, an exact copy of “{keep}”, to Recently deleted',
-    'A déplacé « {copy} », une copie exacte de « {keep} », dans Supprimés récemment',
+    '« {copy} », une copie exacte de « {keep} », déplacé dans Supprimés récemment',
   );
 
   // `shelf.collect_author`: {author} and how many items, {n}.
   static const collectAuthor = Msg(
     'Gather the {n} items by {author} in a collection named “{author}”?',
-    'Réunir les {n} éléments de {author} dans une collection nommée « {author} » ?',
+    'Réunir les {n} éléments de {author} dans une collection nommée « {author} »?',
   );
   static const collectAuthorDone = Msg(
     'Gathered {n} items by {author} in a collection',
-    'A réuni {n} éléments de {author} dans une collection',
+    '{n} éléments de {author} réunis dans une collection',
   );
 
   /// What the settings switch lets run on its own: Library only tidies.

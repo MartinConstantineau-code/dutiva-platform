@@ -48,8 +48,8 @@ abstract final class HrDocCopy {
   static const title = Msg('Export a copy', 'Exporter une copie'); // [FR self-authored]
   static const note = Msg(
     // [FR self-authored]
-    'The current version as text. Each copy carries who exported it, when, and an export ID; it is not stored.',
-    'La version actuelle, en texte. Chaque copie porte qui l’a exportée, quand, et un ID d’exportation; elle n’est pas conservée.',
+    'The current version as text. Each copy shows who exported it and when, with an export ID. Dutiva doesn’t keep the copy.',
+    'La version actuelle, en texte. Chaque copie indique qui l’a exportée et quand, avec un identifiant d’exportation. Dutiva ne garde pas la copie.',
   );
   static const word = Msg('Word (.docx)', 'Word (.docx)'); // [FR self-authored]
   static const pdf = Msg('PDF', 'PDF'); // [FR self-authored]
@@ -61,23 +61,23 @@ abstract final class HrLeave {
   static const confirmTitle = Msg('Leave {name}?', 'Quitter {name}?'); // [FR self-authored]
   static const confirmBody = Msg(
     // [FR self-authored]
-    'You will no longer see its records, and its copy leaves this device. An admin can invite you again.',
+    'You’ll no longer see its records, and its copy leaves this device. An admin can invite you again.',
     'Vous ne verrez plus ses dossiers, et sa copie quitte cet appareil. Un administrateur peut vous inviter de nouveau.',
   );
   static const confirm = Msg('Leave', 'Quitter'); // [FR self-authored]
   static const cancel = Msg('Stay', 'Rester'); // [FR self-authored]
   static const lastOwner = Msg(
     // [FR self-authored]
-    'You are its only owner. Make another member an owner in Team and access first, or delete the organization.',
-    'Vous en êtes le seul propriétaire. Nommez d’abord un autre membre propriétaire dans Équipe et accès, ou supprimez l’organisation.',
+    'You’re its only owner. Make another member an owner in Team and access first, or delete the organization.',
+    'Personne d’autre n’en est propriétaire. Nommez d’abord un autre membre propriétaire dans Équipe et accès, ou supprimez l’organisation.',
   );
   static const offline = Msg(
     // [FR self-authored]
-    'You are offline. Connect to leave the organization.',
+    'You’re offline. Connect to leave the organization.',
     'Vous êtes hors ligne. Connectez-vous pour quitter l’organisation.',
   );
   static const failed = Msg(
-    'That did not go through. Try again.',
+    'That didn’t go through. Try again.',
     'Cela n’a pas fonctionné. Réessayez.',
   ); // [FR self-authored]
 }

@@ -22,7 +22,7 @@ abstract final class PressPaige {
     'Nouvelle conversation',
   ); // [FR self-authored]
   static const noConversations = Msg(
-    'No conversation yet.',
+    'No conversations yet.',
     'Aucune conversation pour l’instant.',
   ); // [FR self-authored]
   static const defaultThread = Msg('Your conversation', 'Votre conversation'); // [FR self-authored]
@@ -38,22 +38,28 @@ abstract final class PressPaige {
   static const did = Msg('Paige did this', 'Paige a fait ceci'); // [FR self-authored]
   static const undo = Msg('Undo', 'Annuler'); // [FR self-authored]
   static const undone = Msg('Undone', 'Annulé'); // [FR self-authored]
-  static const crisisTitle = Msg('You are not alone', 'Vous n’êtes pas seul'); // [FR self-authored]
-  static const call988 = Msg('Call or text 988', 'Appeler ou texter le 988'); // [FR self-authored]
+  static const crisisTitle = Msg(
+    'You’re not alone',
+    'Quelqu’un peut vous aider',
+  ); // [FR self-authored]
+  static const call988 = Msg(
+    'Call or text 9‑8‑8',
+    'Appeler ou texter le 9‑8‑8',
+  ); // [FR self-authored]
   static const call911 = Msg('Call 911', 'Appeler le 911'); // [FR self-authored]
 
   // What goes wrong, in words.
   static const errGeneric = Msg(
-    'Paige could not answer. Try again in a moment.',
+    'Paige couldn’t answer. Try again in a moment.',
     'Paige n’a pas pu répondre. Réessayez dans un moment.',
   ); // [FR self-authored]
   static const errOffline = Msg(
-    'You are offline. Paige on Dutiva needs a connection; a model on this device does not.',
+    'You’re offline. Paige on Dutiva needs a connection; a model on this device doesn’t.',
     'Vous êtes hors ligne. Paige sur Dutiva exige une connexion; un modèle sur cet appareil, non.',
   ); // [FR self-authored]
   static const errLimit = Msg(
-    'You have reached today’s limit with Paige. It resets later.',
-    'Vous avez atteint la limite d’aujourd’hui avec Paige. Elle se réinitialise plus tard.',
+    'You’ve reached today’s limit with Paige. It resets tomorrow.',
+    'Vous avez atteint la limite d’aujourd’hui avec Paige. Elle se réinitialise demain.',
   ); // [FR self-authored]
   static const errTooLong = Msg(
     'That message is too long; keep it under 2,000 characters.',
@@ -64,11 +70,11 @@ abstract final class PressPaige {
     'Cet appareil n’a aucun modèle prêt. Choisissez-en un sous Où Paige réfléchit.',
   ); // [FR self-authored]
   static const errOwn = Msg(
-    'Your own model did not answer. Check its address and key.',
+    'Your own model didn’t answer. Check its address and key.',
     'Votre propre modèle n’a pas répondu. Vérifiez son adresse et sa clé.',
   ); // [FR self-authored]
   static const errNotReady = Msg(
-    'Paige on Dutiva is not set up for this desk yet. A model on this device or your own still works.',
+    'Paige on Dutiva isn’t set up for this desk yet. A model on this device or your own still works.',
     'Paige sur Dutiva n’est pas encore configurée pour ce bureau. Un modèle sur cet appareil ou le vôtre fonctionne quand même.',
   ); // [FR self-authored]
   static const errUndo = Msg(
@@ -94,7 +100,7 @@ abstract final class PressPaige {
   ); // [FR self-authored]
   static const brainOwn = Msg('Your own model', 'Votre propre modèle'); // [FR self-authored]
   static const brainOwnNote = Msg(
-    'A model you run or choose answers, with your own key if it needs one. Dutiva does not check it. It sees only the conversation; the conversation stays on this device.',
+    'A model you run or choose answers, with your own key if it needs one. Dutiva doesn’t check it. It sees only the conversation; the conversation stays on this device.',
     'Un modèle que vous exploitez ou choisissez répond, avec votre propre clé au besoin. Dutiva ne le vérifie pas. Il ne voit que la conversation; celle-ci reste sur cet appareil.',
   ); // [FR self-authored]
   static const cloudNote = Msg(
@@ -102,8 +108,8 @@ abstract final class PressPaige {
     'Il s’agit d’un fournisseur infonuagique : ce que vous tapez lui est transmis, selon ses conditions.',
   ); // [FR self-authored]
   static const safetyNote = Msg(
-    'On every choice, a message about a crisis goes to no model: it gets a fixed reply and 988.',
-    'Quel que soit le choix, un message de crise ne va à aucun modèle : il reçoit une réponse fixe et le 988.',
+    'Whatever you choose, a crisis message never goes to a model. It gets a set reply with 9‑8‑8.',
+    'Quel que soit votre choix, un message de crise ne va jamais à un modèle. Il reçoit une réponse fixe avec le 9‑8‑8.',
   ); // [FR self-authored]
   static const deviceReady = Msg(
     'Ready on this device: {name}',
@@ -154,13 +160,13 @@ abstract final class PressReview {
     'Publier vous revient : le communiqué s’ouvre pour que vous le publiiez.',
   ); // [FR self-authored]
   static const failed = Msg(
-    'That could not be resolved. Try again when you are online.',
+    'That couldn’t be resolved. Try again when you’re online.',
     'Cela n’a pas pu être réglé. Réessayez une fois en ligne.',
   ); // [FR self-authored]
   static const kinds = {
     'media_list': Msg('A media list', 'Une liste de médias'), // [FR self-authored]
     'brief': Msg('A brief', 'Une note'), // [FR self-authored]
-    'geo_prompt': Msg('A prompt to track', 'Une question à suivre'), // [FR self-authored]
+    'geo_prompt': Msg('A question to track', 'Une question à suivre'), // [FR self-authored]
     'memory': Msg('Something to remember', 'Quelque chose à retenir'), // [FR self-authored]
     'pitch': Msg('A pitch ready to send', 'Une proposition prête à envoyer'), // [FR self-authored]
     'newsroom_publish': Msg(
@@ -170,18 +176,18 @@ abstract final class PressReview {
   };
   static const other = Msg('A proposal', 'Une proposition'); // [FR self-authored]
 
-  static const sweep = Msg('The sweep', 'La veille'); // [FR self-authored]
+  static const sweep = Msg('Monitoring', 'La veille'); // [FR self-authored]
   static const neverSwept = Msg(
-    'The sweep has not run yet. It reads your feeds and checks your AI-answer prompts.',
-    'La veille n’a pas encore tourné. Elle lit vos fils et vérifie vos questions d’IA.',
+    'Monitoring hasn’t run yet. It reads your feeds and checks the questions you track in AI answers.',
+    'La veille n’a pas encore tourné. Elle lit vos fils et vérifie les questions que vous suivez dans les réponses d’IA.',
   ); // [FR self-authored]
   static const lastSweep = Msg(
-    'Last run {when}: {feeds} feeds read, {items} added, {prompts} prompts checked.',
+    'Last run {when}: {feeds} feeds read, {items} added, {prompts} questions checked.',
     'Dernier passage le {when} : {feeds} fils lus, {items} ajoutés, {prompts} questions vérifiées.',
   ); // [FR self-authored]
   static const readFeeds = Msg('Read feeds now', 'Lire les fils maintenant'); // [FR self-authored]
   static const checkPrompts = Msg(
-    'Check prompts now',
+    'Check questions now',
     'Vérifier les questions maintenant',
   ); // [FR self-authored]
   static const asked = Msg(
@@ -207,8 +213,8 @@ abstract final class PressHelp {
     'Donnez d’abord un titre ou quelques notes à Paige.',
   ); // [FR self-authored]
   static const needAngle = Msg(
-    'Write the headline’s angle first; the text can hold the facts.',
-    'Écrivez d’abord l’angle dans le titre; le texte peut contenir les faits.',
+    'Start with a headline that carries your angle; the facts go in the text.',
+    'Commencez par un titre qui porte votre angle; les faits vont dans le texte.',
   ); // [FR self-authored]
   static const fromLink = Msg(
     'Fill from the link',
@@ -216,8 +222,8 @@ abstract final class PressHelp {
   ); // [FR self-authored]
   static const tone = Msg('Suggest a tone', 'Suggérer un ton'); // [FR self-authored]
   static const toneSays = Msg(
-    'Paige reads it as {tone}.',
-    'Paige le lit comme {tone}.',
+    'Paige reads the tone as: {tone}.',
+    'Ton selon Paige : {tone}.',
   ); // [FR self-authored]
   static const useTone = Msg('Use it', 'L’utiliser'); // [FR self-authored]
   static const proposed = Msg(
@@ -237,13 +243,13 @@ abstract final class PressHelp {
     'Ask Paige for a brief',
     'Demander une note à Paige',
   ); // [FR self-authored]
-  static const subject = Msg('What it is about', 'De quoi il s’agit'); // [FR self-authored]
+  static const subject = Msg('What it’s about', 'De quoi il s’agit'); // [FR self-authored]
   static const askPrompts = Msg(
-    'Suggest prompts to track',
+    'Suggest questions to track',
     'Suggérer des questions à suivre',
   ); // [FR self-authored]
   static const failed = Msg(
-    'Paige could not help with that just now. Try again in a moment.',
+    'Paige couldn’t help with that just now. Try again in a moment.',
     'Paige n’a pas pu aider pour l’instant. Réessayez dans un moment.',
   ); // [FR self-authored]
 
@@ -284,7 +290,7 @@ abstract final class PressHelp {
     'Une réponse d’IA vous cite pour « {prompt} ».',
   ); // [FR self-authored]
   static const noticedFeeds = Msg(
-    '{n} feeds have not been read yet.',
+    '{n} feeds haven’t been read yet.',
     '{n} fils n’ont pas encore été lus.',
   ); // [FR self-authored]
   static const monthSoFar = Msg(

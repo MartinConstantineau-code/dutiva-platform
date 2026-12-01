@@ -32,7 +32,7 @@ abstract final class CareersBoard {
   static const workplaceAll = Msg('All arrangements', 'Tous les modes');
   static const employer = Msg('Employer', 'Employeur');
   static const employerAll = Msg('All employers', 'Tous les employeurs');
-  static const department = Msg('Department', 'Département');
+  static const department = Msg('Department', 'Service');
   static const departmentAll = Msg('All departments', 'Tous les départements');
   static const salary = Msg('Minimum salary', 'Salaire minimum');
   static const salaryAll = Msg('Any salary', 'Tous les salaires');
@@ -77,21 +77,21 @@ abstract final class CareersBoard {
     'Review your information and submit your application.',
     'Vérifiez vos informations et soumettez votre candidature.',
   );
-  static const coverLetter = Msg('Cover letter (optional)', 'Lettre de motivation (optionnel)');
+  static const coverLetter = Msg('Cover letter (optional)', 'Lettre de motivation (facultative)');
   static const coverLetterHint = Msg(
     'Why are you a good fit for this role?',
-    'Pourquoi êtes-vous un bon candidat pour ce poste ?',
+    'Pourquoi êtes-vous un bon candidat pour ce poste?',
   );
-  static const resume = Msg('Resume', 'CV');
+  static const resume = Msg('Résumé', 'CV');
   static const resumeFromProfile = Msg(
     // [FR self-authored]
-    'Your profile’s résumé goes unless you change it here.',
-    'Le CV de votre profil est envoyé, à moins que vous le modifiiez ici.',
+    'We’ll send your profile’s résumé unless you change it here.',
+    'Nous enverrons le CV de votre profil, à moins que vous le modifiiez ici.',
   );
   static const submit = Msg('Submit application', 'Soumettre la candidature');
   static const confirmTitle = Msg('Review and submit', 'Vérifiez et envoyez');
   static const confirmBody = Msg(
-    'Your profile, resume, and any cover letter go to {employer} as one application.',
+    'Your profile, résumé, and any cover letter go to {employer} as one application.',
     'Votre profil, votre CV et votre lettre de motivation sont envoyés à {employer} en une seule candidature.',
   );
   static const confirmSubmit = Msg('Confirm and submit', 'Confirmer et envoyer');
@@ -118,25 +118,25 @@ abstract final class CareersBoard {
   );
   static const browse = Msg('Browse open jobs', 'Parcourir les emplois ouverts');
   static const applied = Msg('Applied', 'Candidature envoyée');
-  static const postingClosed = Msg('Posting no longer listed', 'Offre n’est plus affichée');
+  static const postingClosed = Msg('Posting no longer listed', 'L’offre n’est plus affichée');
   static const viewPosting = Msg('View job posting', 'Voir l’offre');
   static const withdraw = Msg('Withdraw', 'Retirer');
   static const withdrawAsk = Msg(
-    'Withdraw this application? This cannot be undone.',
-    'Retirer cette candidature ? Cette action est irréversible.',
+    'Withdraw this application? This can’t be undone.',
+    'Retirer cette candidature? Cette action est irréversible.',
   );
   static const withdrawn = Msg('Application withdrawn.', 'Candidature retirée.');
-  static const sentResume = Msg('Resume as sent', 'CV tel qu’envoyé'); // [FR self-authored]
+  static const sentResume = Msg('Résumé as sent', 'CV tel qu’envoyé'); // [FR self-authored]
 
   /// An application's status, the words both sides use.
   static Msg status(String code) => switch (code) {
     'submitted' => const Msg('Submitted', 'Soumise'),
     'under_review' => const Msg('Under review', 'En cours d’examen'),
-    'shortlisted' => const Msg('Shortlisted', 'Présélectionné'),
-    'interview' => const Msg('Interview', 'Entretien'),
+    'shortlisted' => const Msg('Shortlisted', 'Présélectionnée'),
+    'interview' => const Msg('Interview', 'Entrevue'),
     'offered' => const Msg('Offer extended', 'Offre envoyée'),
-    'hired' => const Msg('Hired', 'Embauché'),
-    'rejected' => const Msg('Not selected', 'Non retenu'),
+    'hired' => const Msg('Hired', 'Embauche'),
+    'rejected' => const Msg('Not selected', 'Non retenue'),
     'withdrawn' => const Msg('Withdrawn', 'Retirée'),
     _ => Msg(code, code),
   };

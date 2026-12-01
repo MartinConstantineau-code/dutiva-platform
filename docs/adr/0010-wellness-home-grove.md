@@ -178,3 +178,19 @@ read and the learn links, with no "caught up" card of its own.
 - **Unchanged:** the stream itself (order, chips, composer, live posts,
   the end card), and everything decision 2 still waits on.
 
+
+## Amended 2026-12-01: the check-in's question and the Messages place
+
+The wording audit found two lines that sounded off, and the founder
+approved the changes (2026-12-01):
+
+- **The check-in asks "How are you feeling today?"** ("Comment vous
+  sentez-vous aujourd’hui?"), on Home's card and on the check-in it
+  opens. "How is your system today?" read as clinical, and its French
+  read like a question about a computer.
+- **Listeners is named Messages.** The place holds private notes with
+  other members, and trained listeners are not here yet, so the name no
+  longer promises them. Its line still says they are not here; decision
+  4 of ADR-0007 stands.
+- **Journey is "Mon cheminement" in French**, so "parcours" means only
+  the Library's paths; milestones are "jalons".

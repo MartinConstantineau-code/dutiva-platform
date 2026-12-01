@@ -2831,7 +2831,7 @@ mod tests {
                 .press_paige_send(None, "I want to kill myself", "fr", &[])
                 .unwrap();
             assert_eq!(r.kind, "crisis");
-            assert!(r.reply.contains("988"));
+            assert!(r.reply.contains("9‑8‑8"));
             let t = core
                 .press_paige_local_turn(None, "I want to kill myself", "en", &[])
                 .unwrap();

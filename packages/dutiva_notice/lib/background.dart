@@ -38,13 +38,13 @@ void serveBackgroundLook(Future<bool> Function() work) =>
 
 /// One look: [open] the app's copy (null: nothing to do), sync it where
 /// [syncs], let the assistant look, then tell, if asked, under [title]
-/// (the app's name). Offline or signed out, the next run or the app tries
+/// (the app's name, in the person's language). Offline or signed out, the next run or the app tries
 /// again.
 Future<bool> backgroundLook({
   required String app,
   required Future<DutivaCore?> Function() open,
   required bool syncs,
-  required String title,
+  required Msg title,
   String Function(String lang, int fresh)? body,
 }) async {
   try {
@@ -67,7 +67,7 @@ Future<bool> backgroundLook({
       on: await store.getString('$app.agent_tell') == 'on',
       app: app,
       waiting: await core.agentProposals(),
-      title: title,
+      title: title.forLanguage(lang),
       body: (n) => body != null
           ? body(lang, n)
           : n == 1

@@ -1151,7 +1151,7 @@ const _hr = <String, About>{
     Msg('Answers from Hart on Dutiva’s server.', 'Les réponses de Hart sur le serveur de Dutiva.'),
     Msg(
       'Each reply names the jurisdiction and legal basis it rests on. The count starts fresh each month.',
-      'Chaque réponse indique la juridiction et le fondement juridique sur lesquels elle repose. Le compte repart à zéro chaque mois.',
+      'Chaque réponse indique la compétence et le fondement juridique sur lesquels elle repose. Le compte repart à zéro chaque mois.',
     ),
     Msg(
       'It’s general guidance, not legal advice.',
@@ -1405,7 +1405,7 @@ const _hr = <String, About>{
   'Reference guides': About(
     Msg(
       'Short guides on HR topics, with notes by jurisdiction.',
-      'De courts guides sur des sujets RH, avec des notes par juridiction.',
+      'De courts guides sur des sujets RH, avec des notes par compétence.',
     ),
     Msg(
       'They include “instead of this, say that” lists and link to related workflows.',
@@ -1442,7 +1442,7 @@ const _hr = <String, About>{
   'Operational analytics': About(
     Msg(
       'Figures on your workforce and records: headcount by jurisdiction, and certifications and documents grouped by when they expire.',
-      'Des chiffres sur votre effectif et vos dossiers : l’effectif par juridiction, et les certifications et documents groupés selon leur échéance.',
+      'Des chiffres sur votre effectif et vos dossiers : l’effectif par compétence, et les certifications et documents groupés selon leur échéance.',
     ),
     Msg(
       'Every figure comes from your own records, and each bar’s number is written out too.',

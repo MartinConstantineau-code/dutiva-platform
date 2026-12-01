@@ -13,16 +13,16 @@ abstract final class WellnessPhoneMind {
   );
   static const title = Msg('Mira on this phone', 'Mira sur ce téléphone');
   static const intro = Msg(
-    'Mira can think right on this phone with Gemma 4, Google’s open model. Your conversations then stay on this phone, and nothing goes to Dutiva’s cloud AI. Her replies may be shorter and simpler than in the cloud.',
-    'Mira peut réfléchir directement sur ce téléphone avec Gemma 4, le modèle ouvert de Google. Vos conversations restent alors sur ce téléphone, et rien ne passe par l’IA infonuagique de Dutiva. Ses réponses peuvent être plus courtes et plus simples que dans le nuage.',
+    'Mira can think right on this phone with Gemma 4, Google’s open model. Your conversations then stay on this phone, and nothing goes to Dutiva’s cloud AI. Her replies may be shorter and simpler than with a larger model.',
+    'Mira peut réfléchir directement sur ce téléphone avec Gemma 4, le modèle ouvert de Google. Vos conversations restent alors sur ce téléphone, et rien ne passe par l’IA infonuagique de Dutiva. Ses réponses peuvent être plus courtes et plus simples qu’avec un plus grand modèle.',
   );
   static const source = Msg(
     'It’s a one-time download from Hugging Face, checked before it’s used. Only the model is downloaded; nothing about you is sent.',
     'C’est un téléchargement unique depuis Hugging Face, vérifié avant d’être utilisé. Seul le modèle est téléchargé; rien à votre sujet n’est envoyé.',
   );
   static const safety = Msg(
-    'If you’re in crisis, she answers as she always does, with the same safety reply and 9-8-8.',
-    'Si vous êtes en crise, elle répond comme toujours, avec la même réponse de sécurité et le 9-8-8.',
+    'If you’re in crisis, she answers as she always does, with the same safety reply and 9‑8‑8.',
+    'Si vous êtes en crise, elle répond comme toujours, avec la même réponse de sécurité et le 9‑8‑8.',
   );
   static const wifiOnly = Msg('Download on Wi-Fi only', 'Télécharger en Wi-Fi seulement');
   static const download = Msg('Download Gemma 4 ({size})', 'Télécharger Gemma 4 ({size})');
@@ -49,8 +49,8 @@ abstract final class WellnessPhoneMind {
   );
   static const remove = Msg('Remove Gemma 4', 'Retirer Gemma 4');
   static const removeAsk = Msg(
-    'Remove Gemma 4 from this phone? If Mira thinks here, she goes back to Dutiva’s cloud. Your conversations stay.',
-    'Retirer Gemma 4 de ce téléphone? Si Mira réfléchit ici, elle revient à l’IA infonuagique de Dutiva. Vos conversations restent.',
+    'Remove Gemma 4 from this phone? If Mira thinks here, choose another place for her to think. Your conversations stay.',
+    'Retirer Gemma 4 de ce téléphone? Si Mira réfléchit ici, choisissez un autre endroit où elle réfléchira. Vos conversations restent.',
   );
   static const removed = Msg(
     'Gemma 4 is removed from this phone.',
@@ -75,8 +75,8 @@ abstract final class WellnessPhoneMind {
   );
   static const titleWeb = Msg('Mira on this device', 'Mira sur cet appareil');
   static const introWeb = Msg(
-    'Mira can think right on this device with Gemma 4, Google’s open model, running in your browser on the device’s graphics chip. Your conversations then stay on this device, and nothing goes to Dutiva’s cloud AI. Her replies may be shorter and simpler than in the cloud, and they come whole rather than word by word.',
-    'Mira peut réfléchir directement sur cet appareil avec Gemma 4, le modèle ouvert de Google, qui tourne dans votre navigateur sur la puce graphique de l’appareil. Vos conversations restent alors sur cet appareil, et rien ne passe par l’IA infonuagique de Dutiva. Ses réponses peuvent être plus courtes et plus simples que dans le nuage, et elles arrivent d’un bloc plutôt que mot à mot.',
+    'Mira can think right on this device with Gemma 4, Google’s open model, running in your browser on the device’s graphics chip. Your conversations then stay on this device, and nothing goes to Dutiva’s cloud AI. Her replies may be shorter and simpler than with a larger model, and they come whole rather than word by word.',
+    'Mira peut réfléchir directement sur cet appareil avec Gemma 4, le modèle ouvert de Google, qui tourne dans votre navigateur sur la puce graphique de l’appareil. Vos conversations restent alors sur cet appareil, et rien ne passe par l’IA infonuagique de Dutiva. Ses réponses peuvent être plus courtes et plus simples qu’avec un plus grand modèle, et elles arrivent d’un bloc plutôt que mot à mot.',
   );
   static const keepOpen = Msg(
     'Keep this page open while it downloads. If it stops, it picks up where it left off.',
@@ -93,8 +93,8 @@ abstract final class WellnessPhoneMind {
     'Gemma 4 n’a pas pu démarrer dans ce navigateur. Rechargez la page et réessayez, ou retirez-le et téléchargez-le de nouveau.',
   );
   static const removeAskWeb = Msg(
-    'Remove Gemma 4 from this browser? If Mira thinks here, she goes back to Dutiva’s cloud. Your conversations stay.',
-    'Retirer Gemma 4 de ce navigateur? Si Mira réfléchit ici, elle revient à l’IA infonuagique de Dutiva. Vos conversations restent.',
+    'Remove Gemma 4 from this browser? If Mira thinks here, choose another place for her to think. Your conversations stay.',
+    'Retirer Gemma 4 de ce navigateur? Si Mira réfléchit ici, choisissez un autre endroit où elle réfléchira. Vos conversations restent.',
   );
   static const removedWeb = Msg(
     'Gemma 4 is removed from this browser.',
@@ -110,6 +110,6 @@ abstract final class WellnessPhoneMind {
   );
   static const noWebGpu = Msg(
     'This browser can’t run Gemma 4: it needs WebGPU, which recent Chrome, Edge and Safari have.',
-    'Ce navigateur ne peut pas faire tourner Gemma 4 : il lui faut WebGPU, qu’ont les versions récentes de Chrome, d’Edge et de Safari.',
+    'Ce navigateur ne peut pas faire tourner Gemma 4 : il lui faut WebGPU, offert par les versions récentes de Chrome, d’Edge et de Safari.',
   );
 }

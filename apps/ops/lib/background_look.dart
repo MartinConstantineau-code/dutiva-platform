@@ -5,6 +5,7 @@
 // a suggestion waits. Android and iOS use the system scheduler; no iOS closed task or physical-hardware run has been observed.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_l10n/ops.dart';
 import 'package:dutiva_notice/background.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -18,7 +19,7 @@ void backgroundLookDispatcher() => serveBackgroundLook(
   () => backgroundLook(
     app: 'ops',
     syncs: true,
-    title: 'Dutiva Ops',
+    title: OpsCommon.appName,
     open: () async {
       if (_supabaseUrl.isEmpty || _anonKey.isEmpty) return null;
       final key = await storedKey('dutiva.ops.db_key.v1');

@@ -3,7 +3,7 @@ part of '../../ops.dart';
 /// Home: the operating picture, from stored rows (`ops_home`).
 abstract final class OpsHomeText {
   static const intro = Msg(
-    'What is due, what waits on you, and what changed.',
+    'What’s due, what waits on you, and what changed.',
     'Ce qui est dû, ce qui vous attend et ce qui a changé.',
   ); // [FR self-authored]
   static const emptyTitle = Msg('A fresh start', 'Un nouveau départ'); // [FR self-authored]
@@ -25,14 +25,14 @@ abstract final class OpsHomeText {
   static const overdue = Msg('Late', 'En retard'); // [FR self-authored]
   static const nothingDue = Msg(
     'Nothing of yours is due today.',
-    'Rien de votre part n’est dû aujourd’hui.',
+    'Rien à faire pour vous aujourd’hui.',
   ); // [FR self-authored]
   static const approvals = Msg(
     'Waiting on your decision',
     'En attente de votre décision',
   ); // [FR self-authored]
   static const noApprovals = Msg(
-    'No approval waits on you.',
+    'No approvals are waiting on you.',
     'Aucune approbation ne vous attend.',
   ); // [FR self-authored]
   static const opportunities = Msg(
@@ -45,12 +45,12 @@ abstract final class OpsHomeText {
   ); // [FR self-authored]
   static const recent = Msg('Changed lately', 'Modifiés récemment'); // [FR self-authored]
   static const noRecent = Msg(
-    'No document or entry yet.',
+    'No documents or entries yet.',
     'Aucun document ni fiche pour l’instant.',
   ); // [FR self-authored]
   static const filings = Msg('Filings coming due', 'Déclarations à venir'); // [FR self-authored]
   static const noFilings = Msg(
-    'No filing due within 30 days.',
+    'No filings due within 30 days.',
     'Aucune déclaration due dans les 30 prochains jours.',
   ); // [FR self-authored]
   static const notifications = Msg('Notifications', 'Notifications'); // [FR self-authored]

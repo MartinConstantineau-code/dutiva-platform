@@ -12,7 +12,10 @@ part of '../../wellness.dart';
 /// The day's check-in: how the member is arriving, in words, a reflective
 /// prompt, and a note Mira may read.
 abstract final class WellnessToday {
-  static const title = Msg('How are you arriving?', 'Comment arrivez-vous ?'); // home_checkin_t
+  static const title = Msg(
+    'How are you feeling today?',
+    'Comment vous sentez-vous aujourd’hui?',
+  ); // home_checkin_t
   static const hint = Msg(
     'Pick whatever fits, or nothing at all. There are no wrong answers.',
     'Choisissez ce qui vous ressemble, ou rien du tout. Il n’y a pas de mauvaise réponse.',
@@ -36,10 +39,10 @@ abstract final class WellnessToday {
 
   /// Energy 1 to 5 (energy_word_1..5). The French agrees with "énergie".
   static const energyWords = [
-    Msg('Drained', 'Épuisée'),
-    Msg('Tired', 'Fatiguée'),
-    Msg('Even', 'Égale'),
-    Msg('Awake', 'Éveillée'),
+    Msg('Drained', 'À plat'),
+    Msg('Tired', 'Basse'),
+    Msg('Even', 'Moyenne'),
+    Msg('Awake', 'Bonne'),
     Msg('Full', 'Pleine'),
   ];
 
@@ -70,20 +73,20 @@ abstract final class WellnessToday {
   static const prompts = [
     Msg(
       'What’s taking up the most room in you right now?',
-      'Qu’est-ce qui prend le plus de place en vous en ce moment ?',
+      'Qu’est-ce qui prend le plus de place en vous en ce moment?',
     ),
     Msg(
       'What would feel kind to yourself today?',
-      'Qu’est-ce qui serait doux pour vous aujourd’hui ?',
+      'Qu’est-ce qui serait doux pour vous aujourd’hui?',
     ),
-    Msg('What’s one small thing that went okay?', 'Quelle petite chose s’est bien passée ?'),
-    Msg('What is your body asking for?', 'De quoi votre corps a-t-il besoin ?'),
+    Msg('What’s one small thing that went okay?', 'Quelle petite chose s’est bien passée?'),
+    Msg('What’s your body asking for?', 'De quoi votre corps a-t-il besoin?'),
     Msg(
       'Is there something you could set down here for a while?',
-      'Y a-t-il quelque chose que vous pourriez déposer ici un moment ?',
+      'Y a-t-il quelque chose que vous pourriez déposer ici un moment?',
     ),
-    Msg('Who or what helped, even a little?', 'Qui ou quoi vous a aidé, même un peu ?'),
-    Msg('What do you need to hear today?', 'Qu’avez-vous besoin d’entendre aujourd’hui ?'),
+    Msg('Who or what helped, even a little?', 'Qui ou quoi vous a aidé, même un peu?'),
+    Msg('What do you need to hear today?', 'Qu’avez-vous besoin d’entendre aujourd’hui?'),
   ];
   static const anotherQuestion = Msg(
     'Another question',
@@ -108,7 +111,7 @@ abstract final class WellnessToday {
   /// Listeners and circles do not exist yet, so those audiences are
   /// shown as unavailable, never promised, and no date is named.
   /// [FR self-authored]
-  static const visibilityLabel = Msg('Who can see this?', 'Qui peut voir ceci ?');
+  static const visibilityLabel = Msg('Who can see this?', 'Qui peut voir ceci?');
   static const visibilityJustMe = Msg('Just me', 'Juste moi');
   static const visibilityMira = Msg('Mira may read', 'Mira peut lire');
   static const visibilityListener = Msg('My listener', 'Mon écoutant');
@@ -143,8 +146,8 @@ abstract final class WellnessToday {
 
   /// After a mood of 4 or 5.
   static const savedAckBright = Msg(
-    'Saved. Something helped today — it’s worth noticing what.',
-    'Enregistré. Quelque chose a aidé aujourd’hui — ça vaut la peine de remarquer quoi.',
+    'Saved. Something helped today — notice what it was.',
+    'Enregistré. Quelque chose a aidé aujourd’hui — prenez note de ce qui a aidé.',
   ); // today_saved_ack_bright
 
   /// The label over Mira's reflection on the check-in just saved: one
@@ -182,7 +185,7 @@ abstract final class WellnessToday {
     'Décocher « {name} » pour aujourd’hui',
   ); // habit_unmark
   static const habitRemove = Msg('Remove {name}', 'Retirer « {name} »'); // habit_remove
-  static const habitRemoveConfirm = Msg('Remove?', 'Retirer ?'); // habit_remove_confirm
+  static const habitRemoveConfirm = Msg('Remove?', 'Retirer?'); // habit_remove_confirm
 
   // The glance: the last seven days, only what was done.
   static const glanceTitle = Msg('Your week, gently', 'Votre semaine, en douceur'); // home_glance_t
@@ -234,8 +237,8 @@ abstract final class WellnessToday {
     'Journées batterie faible : {n} ce mois-ci.',
   ); // guide_low_glance
   static const lowGlanceEach = Msg(
-    'Low-battery days: {n} this month, something kept on each.',
-    'Journées batterie faible : {n} ce mois-ci, quelque chose de gardé chaque fois.',
+    'Low-battery days: {n} this month, and you kept something on each one.',
+    'Journées batterie faible : {n} ce mois-ci, et vous avez gardé quelque chose chaque fois.',
   ); // guide_low_glance_each
 
   /// The glance's worded forms, when the member hides all counts (S5):
@@ -253,8 +256,8 @@ abstract final class WellnessToday {
     'Quelques journées batterie faible ce mois-ci.',
   ); // [FR self-authored]
   static const glanceLowDaysEach = Msg(
-    'Some low-battery days this month, something kept on each.',
-    'Quelques journées batterie faible ce mois-ci, quelque chose de gardé chaque fois.',
+    'Some low-battery days this month, and you kept something on each one.',
+    'Quelques journées batterie faible ce mois-ci, et vous avez gardé quelque chose chaque fois.',
   ); // [FR self-authored]
 
   // Your days: the days before today, newest first.
@@ -265,7 +268,7 @@ abstract final class WellnessToday {
   ); // stream_earlier [FR self-authored]
   static const daysEmpty = Msg(
     'Nothing here yet — your days will flow in as you write.',
-    'Rien pour l’instant — vos journées s’écouleront ici au fil de vos écrits.',
+    'Rien pour l’instant — vos journées s’afficheront ici au fil de vos écrits.',
   ); // stream_empty
   static const daysYesterday = Msg('Yesterday', 'Hier'); // stream_yesterday
 
@@ -290,7 +293,7 @@ abstract final class WellnessToday {
   static const entryDelete = Msg('Delete', 'Supprimer'); // entry_delete
   static const entryDeleteTitle = Msg(
     'Delete this page?',
-    'Supprimer cette page ?',
+    'Supprimer cette page?',
   ); // [FR self-authored] the web asks "Sure?" in place
   static const entryDeleteBody = Msg(
     'It leaves every device, and Mira no longer reads it.',
@@ -305,8 +308,8 @@ abstract final class WellnessToday {
   ); // letter_note
   static const letterSwitch = Msg('Sunday letter', 'La lettre du dimanche'); // you_letter
   static const letterSwitchHint = Msg(
-    'Once a week, Mira writes a short reflection over your check-ins, kept habits and what you chose to share — the first time you open on a Sunday.',
-    'Une fois par semaine, Mira écrit une courte rétrospective à partir de vos bilans, habitudes tenues et ce que vous avez choisi de partager — à la première ouverture du dimanche.',
+    'Once a week, Mira writes a short reflection over your check-ins, kept habits and what you chose to share — the first time you open the app on a Sunday.',
+    'Une fois par semaine, Mira écrit une courte rétrospective à partir de vos bilans, de vos habitudes tenues et de ce que vous avez choisi de partager — à la première ouverture de l’application le dimanche.',
   ); // you_letter_d
 }
 

@@ -17,7 +17,7 @@
     <string name="waiting">Waiting to sync</string>
     <string name="cancel_entry">Cancel entry</string>
     <string name="recent">Recent</string>
-    <string name="err_overdraft">That is more than the cash in this account, pending entries included.</string>
+    <string name="err_overdraft">That’s more than the cash in this account, pending entries included.</string>
     <string name="err_already_sent">This entry may already have reached the server, so it can’t be cancelled here. Once it syncs, record the opposite move to undo it.</string>
     <string name="err_other">Something went wrong. Nothing was recorded.</string>
     <string name="core_version">Dutiva core %1$s</string>
@@ -29,7 +29,7 @@
         <item quantity="one">%1$d trade is waiting for your OK.</item>
         <item quantity="other">%1$d trades are waiting for your OK.</item>
     </plurals>
-    <string name="drop_kicker">YOUR PLAN FOR THIS DROP</string>
+    <string name="drop_kicker">Your plan for this drop</string>
     <string name="drop_line">Your portfolio has crossed a drop line you set at %1$s. You wrote:</string>
     <string name="drop_calm">Nothing needs doing today. Read it once more before you act.</string>
 </resources>

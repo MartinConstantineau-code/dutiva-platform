@@ -9,53 +9,53 @@ abstract final class HrAgent {
   // `hr.renewal_task`: {name} expires {date}; {who} is the person, if any.
   static const renewal = Msg(
     'Add a task to renew {name}{who}? It expires {date}.',
-    'Ajouter une tâche pour renouveler {name}{who} ? Échéance : {date}.',
+    'Ajouter une tâche pour renouveler {name}{who}? Échéance : {date}.',
   );
   static const renewalDone = Msg(
     'Added a task to renew {name}{who}',
-    'A ajouté une tâche pour renouveler {name}{who}',
+    'Tâche ajoutée pour renouveler {name}{who}',
   );
 
   // `hr.policy_task`: the policy {name}, and why it is due.
   static const policyNeedsReview = Msg(
     'Add a task to review the {name} policy? It’s marked as needing review.',
-    'Ajouter une tâche pour réviser la politique {name} ? Elle est marquée « à réviser ».',
+    'Ajouter une tâche pour réviser la politique {name}? Elle est marquée « à réviser ».',
   );
   static const policyMissing = Msg(
     'Add a task to write the {name} policy? It’s marked as missing.',
-    'Ajouter une tâche pour rédiger la politique {name} ? Elle est marquée « manquante ».',
+    'Ajouter une tâche pour rédiger la politique {name}? Elle est marquée « manquante ».',
   );
   static const policyOverdue = Msg(
     'Add a task to review the {name} policy? It was last reviewed {date}.',
-    'Ajouter une tâche pour réviser la politique {name} ? Dernière révision : {date}.',
+    'Ajouter une tâche pour réviser la politique {name}? Dernière révision : {date}.',
   );
   static const policyNever = Msg(
     'Add a task to review the {name} policy? It has no review date.',
-    'Ajouter une tâche pour réviser la politique {name} ? Elle n’a aucune date de révision.',
+    'Ajouter une tâche pour réviser la politique {name}? Elle n’a aucune date de révision.',
   );
   static const policyDone = Msg(
     'Added a task to review the {name} policy',
-    'A ajouté une tâche pour réviser la politique {name}',
+    'Tâche ajoutée pour réviser la politique {name}',
   );
 
   // `hr.review_task`: {who}'s next review is {date}.
   static const review = Msg(
     'Add a task for {who}’s performance review? It’s due {date}.',
-    'Ajouter une tâche pour l’évaluation du rendement de {who} ? Prévue le {date}.',
+    'Ajouter une tâche pour l’évaluation du rendement de {who}? Prévue le {date}.',
   );
   static const reviewDone = Msg(
     'Added a task for {who}’s performance review',
-    'A ajouté une tâche pour l’évaluation du rendement de {who}',
+    'Tâche ajoutée pour l’évaluation du rendement de {who}',
   );
 
   // `hr.move_due`: the task {title} was due {from}; the new date is {to}.
   static const moveDue = Msg(
     'Move “{title}” to {to}? It was due {from}.',
-    'Reporter « {title} » au {to} ? L’échéance était le {from}.',
+    'Reporter « {title} » au {to}? L’échéance était le {from}.',
   );
   static const moveDueDone = Msg(
     'Moved “{title}” from {from} to {to}',
-    'A reporté « {title} » du {from} au {to}',
+    '« {title} » reporté du {from} au {to}',
   );
 
   // `hr.advisor_action`: a change the Advisor proposed in a conversation,
@@ -73,22 +73,22 @@ abstract final class HrAgent {
   // each step is `hr.advisor_action`, its {summary} in the Advisor's words.
   static const advisorPlan = Msg(
     'From a conversation with Hart: run these {n} changes together?',
-    'D’une conversation avec Hart : faire ces {n} changements ensemble ?',
+    'D’une conversation avec Hart : faire ces {n} changements ensemble?',
   );
   static const advisorPlanDone = Msg(
     'Ran {n} changes from a conversation with Hart',
-    'A fait {n} changements d’une conversation avec Hart',
+    '{n} changements faits à partir d’une conversation avec Hart',
   );
 
   // `hr.onboarding`: {name} starts {date}; {n} tasks, approved together,
   // each a `hr.task` step: {title}, due {date}.
   static const onboarding = Msg(
     'Set up {name}’s first weeks? They start {date}. {n} tasks your team will see:',
-    'Préparer les premières semaines de {name} ? Cette personne commence le {date}. {n} tâches que votre équipe verra :',
+    'Préparer les premières semaines de {name}? Cette personne commence le {date}. {n} tâches que votre équipe verra :',
   );
   static const onboardingDone = Msg(
     'Set up {name}’s first weeks ({n} tasks)',
-    'A préparé les premières semaines de {name} ({n} tâches)',
+    'Premières semaines de {name} préparées ({n} tâches)',
   );
   static const taskStep = Msg('{title}, due {date}', '{title}, pour le {date}');
 

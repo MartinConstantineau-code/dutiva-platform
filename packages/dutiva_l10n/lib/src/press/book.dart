@@ -4,7 +4,7 @@ part of '../../press.dart';
 abstract final class PressCampaigns {
   static const title = Msg('Campaigns', 'Campagnes'); // [FR self-authored]
   static const empty = Msg(
-    'No campaign yet. Add one to plan the desk’s work.',
+    'No campaigns yet. Add one to plan the desk’s work.',
     'Aucune campagne pour l’instant. Ajoutez-en une pour planifier le travail du bureau.',
   ); // [FR self-authored]
   static const newOne = Msg('New campaign', 'Nouvelle campagne'); // [FR self-authored]
@@ -43,7 +43,7 @@ abstract final class PressStudio {
     'Aucun contenu pour l’instant. Rédigez une publication, une annonce, un article ou une note.',
   ); // [FR self-authored]
   static const noReleases = Msg(
-    'No release yet. Write one in both languages.',
+    'No releases yet. Write one in both languages.',
     'Aucun communiqué pour l’instant. Rédigez-en un dans les deux langues.',
   ); // [FR self-authored]
   static const newContent = Msg('New content', 'Nouveau contenu'); // [FR self-authored]
@@ -107,15 +107,15 @@ abstract final class PressMedia {
   static const outlets = Msg('Outlets', 'Médias'); // [FR self-authored]
   static const pitches = Msg('Pitches', 'Propositions'); // [FR self-authored]
   static const noContacts = Msg(
-    'No contact yet.',
+    'No contacts yet.',
     'Aucun contact pour l’instant.',
   ); // [FR self-authored]
   static const noOutlets = Msg(
-    'No outlet yet.',
+    'No outlets yet.',
     'Aucun média pour l’instant.',
   ); // [FR self-authored]
   static const noPitches = Msg(
-    'No pitch yet. Draft one to a contact; you send it from your own mail.',
+    'No pitches yet. Draft one to a contact; you send it from your own mail.',
     'Aucune proposition pour l’instant. Rédigez-en une pour un contact; vous l’envoyez de votre propre courriel.',
   ); // [FR self-authored]
   static const newContact = Msg('New contact', 'Nouveau contact'); // [FR self-authored]
@@ -159,8 +159,8 @@ abstract final class PressMedia {
 abstract final class PressSignal {
   static const coverage = Msg('Coverage', 'Retombées'); // [FR self-authored]
   static const noCoverage = Msg(
-    'No coverage logged yet. Paste a link when the desk is covered.',
-    'Aucune retombée consignée pour l’instant. Collez un lien quand le bureau est couvert.',
+    'No coverage logged yet. Paste a link when your organization gets coverage.',
+    'Aucune retombée consignée pour l’instant. Collez un lien quand on parle de votre organisation.',
   ); // [FR self-authored]
   static const newMention = Msg('Log coverage', 'Consigner une retombée'); // [FR self-authored]
   static const headline = Msg('Headline', 'Titre'); // [FR self-authored]
@@ -187,9 +187,9 @@ abstract final class PressRules {
       'A subject is needed in at least one language.',
       'Un objet est requis dans au moins une langue.',
     ), // [FR self-authored]
-    'too_long': Msg('That is too long.', 'C’est trop long.'), // [FR self-authored]
+    'too_long': Msg('That’s too long.', 'C’est trop long.'), // [FR self-authored]
     'bad_status': Msg(
-      'That move is not allowed from where it is.',
+      'That move isn’t allowed from where it is.',
       'Ce changement n’est pas permis à cette étape.',
     ), // [FR self-authored]
     'bad_amount': Msg(
@@ -205,12 +205,12 @@ abstract final class PressRules {
       'La fin est avant le début.',
     ), // [FR self-authored]
     'no_time': Msg(
-      'Scheduled needs a date and time.',
-      'Prévu exige une date et une heure.',
+      'A scheduled item needs a date and time.',
+      'Un élément prévu exige une date et une heure.',
     ), // [FR self-authored]
     'no_address': Msg(
-      'Published needs the address it went out at.',
-      'Publié exige l’adresse où il est paru.',
+      'A published item needs the link where it appeared.',
+      'Un élément publié exige le lien où il a paru.',
     ), // [FR self-authored]
     'bad_url': Msg(
       'Enter a full web address (https://…).',
@@ -225,7 +225,7 @@ abstract final class PressRules {
       'Another release already has that newsroom address.',
       'Un autre communiqué a déjà cette adresse.',
     ), // [FR self-authored]
-    'duplicate': Msg('That is already on the desk.', 'C’est déjà au bureau.'), // [FR self-authored]
+    'duplicate': Msg('That’s already on the desk.', 'C’est déjà au bureau.'), // [FR self-authored]
     'published': Msg(
       'Take it out of the newsroom before changing it.',
       'Retirez-le de la salle de presse avant de le modifier.',

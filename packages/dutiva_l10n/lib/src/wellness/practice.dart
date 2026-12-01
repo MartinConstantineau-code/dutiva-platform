@@ -120,7 +120,7 @@ abstract final class WellnessPause {
       ),
       Msg('Notice your belly. Let it be soft.', 'Remarquez votre ventre. Laissez-le se relâcher.'),
       Msg(
-        'Feel what is holding you up — the floor, the seat, the bed.',
+        'Feel what’s holding you up — the floor, the seat, the bed.',
         'Sentez ce qui vous soutient — le sol, le siège, le lit.',
       ),
     ],
@@ -228,7 +228,7 @@ abstract final class WellnessLibrary {
   ); // library_d
   static const pauseFirst = Msg(
     'Need a moment first?',
-    'Besoin d’un moment d’abord ?',
+    'Besoin d’un moment d’abord?',
   ); // library_pause_t
   static const readMinutes = Msg('{n} min read', '{n} min de lecture'); // library_read_min
   static const shortRead = Msg('A short read', 'Une courte lecture'); // library_short_read
@@ -254,7 +254,7 @@ abstract final class WellnessLibrary {
   ); // library_empty_search
   static const needTitle = Msg(
     'What would help right now?',
-    'Qu’est-ce qui aiderait maintenant ?',
+    'Qu’est-ce qui aiderait maintenant?',
   ); // library_need_t
   static const allThemes = Msg('All themes', 'Tous les thèmes'); // library_all_themes
   static const chooseHint = Msg(

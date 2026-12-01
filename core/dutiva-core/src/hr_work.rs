@@ -2248,7 +2248,7 @@ mod tests {
         core.hr_create_organization("Maple", None).unwrap();
         let r = core.hr_advisor_send(None, "I want to die", "en").unwrap();
         assert_eq!(r.kind, "crisis");
-        assert!(r.reply.contains("988"));
+        assert!(r.reply.contains("9‑8‑8"));
         assert_eq!(fake.0.lock().unwrap().advisor_calls.len(), 0);
         assert_eq!(core.hr_advisor_threads().unwrap().len(), 0);
         // The same on the device: no lines for a model.
@@ -2258,7 +2258,7 @@ mod tests {
             .unwrap();
         assert_eq!(turn.kind, "crisis");
         assert_eq!(turn.lines.len(), 0);
-        assert!(turn.crisis_reply.unwrap().contains("988"));
+        assert!(turn.crisis_reply.unwrap().contains("9‑8‑8"));
     }
 
     #[test]

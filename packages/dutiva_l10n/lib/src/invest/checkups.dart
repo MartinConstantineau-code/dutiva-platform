@@ -16,8 +16,8 @@ abstract final class InvestCheckups {
     'Une raison durable par placement, écrite avant que le marché la mette à l’épreuve, pour qu’une journée inquiétante se compare à une journée calme.',
   ); // [FR self-authored]
   static const none = Msg(
-    'No check-ups yet. Write one on the web app; it shows here after the next sync.',
-    'Aucun suivi pour l’instant. Rédigez-en un dans l’app Web; il s’affiche ici après la prochaine synchronisation.',
+    'No check-ups yet. Writing a new check-up isn’t in the app yet.',
+    'Aucun suivi pour l’instant. La rédaction d’un nouveau suivi n’est pas encore offerte dans l’application.',
   ); // [FR self-authored]
   static const offline = Msg(
     'Answers go to the daily check right away, so they need a connection. Try again once you’re online.',
@@ -30,14 +30,14 @@ abstract final class InvestCheckups {
     'Objectifs : à quoi sert l’argent',
   ); // [FR self-authored]
   static const goalsNote = Msg(
-    'The daily check writes each goal’s status. A goal says what the money is for; it is never a score of you.',
+    'The daily check writes each goal’s status. A goal says what the money is for; it’s never a score of you.',
     'La vérification quotidienne écrit le statut de chaque objectif. Un objectif dit à quoi sert l’argent; ce n’est jamais une note sur vous.',
   ); // [FR self-authored]
   static const topics = Msg('Topics', 'Sujets'); // [FR self-authored]
   static const alerts = Msg('Alerts', 'Alertes'); // [FR self-authored]
   static const alertsNone = Msg(
-    'Nothing waiting. Only an alert rule watches; nothing else does.',
-    'Rien en attente. Seule une règle d’alerte surveille; rien d’autre.',
+    'Nothing waiting. Alerts come only from your alert rules.',
+    'Rien en attente. Les alertes viennent seulement de vos règles d’alerte.',
   ); // [FR self-authored]
   static const seen = Msg('Seen', 'Vu'); // [FR self-authored]
   static const dismiss = Msg('Dismiss', 'Écarter');
@@ -49,8 +49,8 @@ abstract final class InvestCheckups {
   ); // [FR self-authored]
   static const ruleNeverRan = Msg('Hasn’t run yet', 'Pas encore exécutée'); // [FR self-authored]
   static const rulesWhere = Msg(
-    'Rules are made and changed on the web app for now.',
-    'Les règles se créent et se modifient dans l’app Web pour l’instant.',
+    'Rules can’t be made or changed in the app yet.',
+    'Les règles ne peuvent pas encore être créées ni modifiées dans l’application.',
   ); // [FR self-authored]
   static const cadence = <String, Msg>{
     'manual': Msg('When you run it', 'Quand vous l’exécutez'), // [FR self-authored]
@@ -62,7 +62,7 @@ abstract final class InvestCheckups {
     'Holdings by check-up',
     'Placements par suivi',
   ); // [FR self-authored]
-  static const noCheckup = Msg('No check-up yet', 'Pas encore de suivi'); // [FR self-authored]
+  static const noCheckup = Msg('No check-ups yet', 'Pas encore de suivi'); // [FR self-authored]
   static const openCheckups = Msg('Open Check-ups', 'Ouvrir le suivi'); // [FR self-authored]
 
   // ── roles ──────────────────────────────────────────────────────────
@@ -80,15 +80,15 @@ abstract final class InvestCheckups {
   static const tagDrift = Msg('Early warning', 'Signal précoce');
   static const ansYes = Msg('Yes, still true', 'Oui, toujours vrai');
   static const ansNo = Msg('No', 'Non');
-  static const ansUnsure = Msg('Not sure yet', 'Pas encore sûr');
+  static const ansUnsure = Msg('Not sure yet', 'Je ne sais pas encore');
   static const answerWord = <String, Msg>{
     'yes': Msg('Yes', 'Oui'),
     'no': Msg('No', 'Non'),
-    'unsure': Msg('Not sure yet', 'Pas encore sûr'),
+    'unsure': Msg('Not sure yet', 'je ne sais pas encore'),
   };
   static const unsureNote = Msg(
-    '“Not sure yet” is a fine answer. It is kept as not sure, and the question comes back in two weeks.',
-    '« Pas encore sûr » est une bonne réponse. Elle est gardée telle quelle, et la question revient dans deux semaines.',
+    '“Not sure yet” is a fine answer. It’s kept as not sure, and the question comes back in two weeks.',
+    '« Je ne sais pas encore » est une bonne réponse. Elle est gardée telle quelle, et la question revient dans deux semaines.',
   ); // [FR self-authored]
   static const notYet = Msg('Not answered yet', 'Pas encore répondu');
   static const dueAgain = Msg(
@@ -104,7 +104,7 @@ abstract final class InvestCheckups {
     '{n} of {total} waiting for your answer',
     '{n} sur {total} attendent votre réponse',
   );
-  static const allAnswered = Msg('All answered for now', 'Toutes répondues pour l\'instant');
+  static const allAnswered = Msg('All answered for now', 'Toutes répondues pour l’instant');
   static const attnOne = Msg(
     '1 business check is waiting for your answer.',
     '1 question de suivi attend votre réponse.',
@@ -121,25 +121,25 @@ abstract final class InvestCheckups {
   );
   static const questionHint = Msg(
     'For example: Do its managers still expect next year to grow?',
-    'Par exemple : Ses dirigeants s\'attendent-ils encore à une croissance l\'an prochain ?',
+    'Par exemple : Ses dirigeants s’attendent-ils encore à une croissance l’an prochain?',
   );
   static const kindLabel = Msg('If the answer is no', 'Si la réponse est non');
   static const kindBreak = Msg('Reconsider (deal-breaker)', 'Revoir (condition de rupture)');
-  static const kindDrift = Msg('Warn me early (early warning)', 'M\'avertir tôt (signal précoce)');
-  static const save = Msg('Add it', 'L\'ajouter');
+  static const kindDrift = Msg('Warn me early (early warning)', 'M’avertir tôt (signal précoce)');
+  static const save = Msg('Add it', 'L’ajouter');
   static const max = Msg(
     'A check-up holds up to {n} business checks.',
-    'Un suivi contient jusqu\'à {n} questions de suivi.',
+    'Un suivi contient jusqu’à {n} questions de suivi.',
   );
   static const questionInvalid = Msg(
     'Write the question in 200 characters or fewer.',
     'Écrivez la question en 200 caractères ou moins.',
   ); // [FR self-authored]
   static const remove = Msg('Remove', 'Retirer');
-  static const removeAsk = Msg('Remove this check?', 'Retirer cette question ?');
+  static const removeAsk = Msg('Remove this check?', 'Retirer cette question?');
   static const reasonLabel = Msg(
     'Why are you changing it? (kept in History)',
-    'Pourquoi le changez-vous ? (gardé dans l\'historique)',
+    'Pourquoi le changez-vous? (gardé dans l’historique)',
   );
   static const reasonHint = Msg(
     'A deal-breaker has been reached. Changing the check-up now is a rewrite, so the reason is logged.',
@@ -158,11 +158,11 @@ abstract final class InvestCheckups {
   );
   static const okButOne = Msg(
     'Nothing you set has been reached, but 1 business check is waiting for your answer.',
-    'Rien de ce que vous avez fixé n\'est atteint, mais 1 question de suivi attend votre réponse.',
+    'Rien de ce que vous avez fixé n’est atteint, mais 1 question de suivi attend votre réponse.',
   );
   static const okButMany = Msg(
     'Nothing you set has been reached, but {n} business checks are waiting for your answer.',
-    'Rien de ce que vous avez fixé n\'est atteint, mais {n} questions de suivi attendent votre réponse.',
+    'Rien de ce que vous avez fixé n’est atteint, mais {n} questions de suivi attendent votre réponse.',
   );
   static const reachedBreakNo = Msg(
     'Deal-breaker reached: you answered no to “{q}”.',
@@ -173,32 +173,32 @@ abstract final class InvestCheckups {
     'Signal précoce atteint : vous avez répondu non à « {q} ».',
   );
   static const reachedBreakUnsure = Msg(
-    'Deal-breaker reached: you weren\'t sure, twice, about “{q}”.',
-    'Condition de rupture atteinte : vous n\'étiez pas sûr, deux fois, pour « {q} ».',
+    'Deal-breaker reached: you weren’t sure, twice, about “{q}”.',
+    'Condition de rupture atteinte : vous avez répondu « je ne sais pas encore » deux fois pour « {q} ».',
   );
   static const reachedDriftUnsure = Msg(
-    'Early warning reached: you weren\'t sure, twice, about “{q}”.',
-    'Signal précoce atteint : vous n\'étiez pas sûr, deux fois, pour « {q} ».',
+    'Early warning reached: you weren’t sure, twice, about “{q}”.',
+    'Signal précoce atteint : vous avez répondu « je ne sais pas encore » deux fois pour « {q} ».',
   );
   static const healingOne = Msg(
     'A deal-breaker or early warning was reached recently. Nothing is reached now; it shows On track after the next clean daily check.',
-    'Une condition ou un signal a été atteint récemment. Plus rien n\'est atteint ; le statut redeviendra « En bonne voie » après la prochaine vérification sans alerte.',
+    'Une condition ou un signal a été atteint récemment. Plus rien n’est atteint; le statut redeviendra « En bonne voie » après la prochaine vérification sans alerte.',
   );
   static const healingMany = Msg(
     'A deal-breaker or early warning was reached recently. Nothing is reached now; it shows On track after {n} more clean daily checks.',
-    'Une condition ou un signal a été atteint récemment. Plus rien n\'est atteint ; le statut redeviendra « En bonne voie » après {n} vérifications sans alerte.',
+    'Une condition ou un signal a été atteint récemment. Plus rien n’est atteint; le statut redeviendra « En bonne voie » après {n} vérifications sans alerte.',
   );
   static const decideBy = Msg(
     'Decide by {date}: sell, or rewrite this check-up with a reason.',
-    'Décidez d\'ici le {date} : vendre, ou réécrire ce suivi avec une raison.',
+    'Décidez d’ici le {date} : vendre, ou réécrire ce suivi avec une raison.',
   );
 
   // ── goals (verdict.ts goalReason) ──────────────────────────────────
   static const metric = <String, Msg>{
     'book_value': Msg('Portfolio value', 'Valeur du portefeuille'),
     'cash_pct': Msg('Share in cash', 'Part en liquidités'),
-    'max_weight_pct': Msg('Largest holding\'s share', 'Part du plus gros placement'),
-    'unrealized_gain_pct': Msg('Gain or loss since you bought', 'Gain ou perte depuis l\'achat'),
+    'max_weight_pct': Msg('Largest holding’s share', 'Part du plus gros placement'),
+    'unrealized_gain_pct': Msg('Gain or loss since you bought', 'Gain ou perte depuis l’achat'),
     'thesis_coverage': Msg('Holdings with a reason', 'Placements avec une raison'),
     'position_count': Msg('Number of holdings', 'Nombre de placements'),
   };
@@ -209,24 +209,24 @@ abstract final class InvestCheckups {
     'Atteint : {now} (cible : {target}).',
   );
   static const goalMissed = Msg(
-    'The deadline passed at {now} (target: {target}).',
-    'Échéance passée à {now} (cible : {target}).',
+    'Deadline passed. It ended at {now} (target: {target}).',
+    'Échéance passée. Résultat final : {now} (cible : {target}).',
   );
   static const goalBehindUp = Msg(
-    'Now {now}. At this pace it won\'t get up to {x}.',
-    'Actuellement {now}. À ce rythme, ça ne montera pas jusqu\'à {x}.',
+    'Now {now}. At this pace it won’t get up to {x}.',
+    'Actuellement {now}. À ce rythme, ça ne montera pas jusqu’à {x}.',
   );
   static const goalBehindUpBy = Msg(
-    'Now {now}. At this pace it won\'t get up to {x} by {by}.',
-    'Actuellement {now}. À ce rythme, ça ne montera pas jusqu\'à {x} d\'ici le {by}.',
+    'Now {now}. At this pace it won’t get up to {x} by {by}.',
+    'Actuellement {now}. À ce rythme, ça ne montera pas jusqu’à {x} d’ici le {by}.',
   );
   static const goalBehindDown = Msg(
-    'Now {now}. At this pace it won\'t get down to {x}.',
-    'Actuellement {now}. À ce rythme, ça ne descendra pas jusqu\'à {x}.',
+    'Now {now}. At this pace it won’t get down to {x}.',
+    'Actuellement {now}. À ce rythme, ça ne descendra pas jusqu’à {x}.',
   );
   static const goalBehindDownBy = Msg(
-    'Now {now}. At this pace it won\'t get down to {x} by {by}.',
-    'Actuellement {now}. À ce rythme, ça ne descendra pas jusqu\'à {x} d\'ici le {by}.',
+    'Now {now}. At this pace it won’t get down to {x} by {by}.',
+    'Actuellement {now}. À ce rythme, ça ne descendra pas jusqu’à {x} d’ici le {by}.',
   );
   static const goalNow = Msg(
     'Now {now}. Target: {target}.',
@@ -234,7 +234,7 @@ abstract final class InvestCheckups {
   );
   static const goalNowBy = Msg(
     'Now {now}. Target: {target} by {by}.',
-    'Actuellement {now}. Cible : {target} d\'ici le {by}.',
+    'Actuellement {now}. Cible : {target} d’ici le {by}.',
   );
 
   // ── topics ─────────────────────────────────────────────────────────

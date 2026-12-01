@@ -644,7 +644,7 @@ void main() {
         await openMira(tester);
         await tester.ensureVisible(find.byKey(const ValueKey('mira-disclaimer')));
         await tester.pumpAndSettle();
-        await tester.tapOnText(find.textRange.ofSubstring('9-8-8'));
+        await tester.tapOnText(find.textRange.ofSubstring('9‑8‑8'));
         await tester.pumpAndSettle();
         if (phone) {
           await tester.tap(find.byKey(const ValueKey('sheet-call-988')));
@@ -2010,7 +2010,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('provider-note')));
       await tester.pumpAndSettle();
       final doc = tester.widget<SelectableText>(find.byKey(const ValueKey('provider-doc'))).data!;
-      expect(doc, contains('humeur moy. 3,5/5'));
+      expect(doc, contains('humeur moyenne 3,5/5'));
       expect(doc, contains('  - Ask about sleep'));
       expect(doc, contains('  2026-11-09 — "Tired"'));
       expect(doc, contains('  - Walk: 4 jours'));
@@ -3733,6 +3733,11 @@ void main() {
       expect(find.byKey(const ValueKey('letter')), findsNothing);
       await pumpApp(tester, core: core, letter: true);
       await goTo(tester, S.placeStory);
+      // Your days asks for the letter when it is first built: bring it on
+      // screen and let the letter arrive there, or it lands in a part of
+      // the list kept alive off screen, which isn't laid out.
+      await scrollTo(tester, find.byKey(const ValueKey('your-days')));
+      await tester.pumpAndSettle();
       await scrollTo(tester, find.byKey(const ValueKey('letter')));
       expect(find.text('A quiet week, held gently.'), findsOneWidget);
       expect(find.text(WellnessToday.letterNote.en), findsOneWidget);

@@ -26,8 +26,8 @@ abstract final class CareersCommon {
   );
   static const welcomeLine = Msg(
     // [FR self-authored]
-    'Here is what is open today. Apply when you are ready; your profile goes with every application.',
-    'Voici ce qui est ouvert aujourd’hui. Postulez quand vous êtes prêt ou prête; votre profil accompagne chaque candidature.',
+    'Here is what’s open today. Apply when you’re ready; your profile goes with every application.',
+    'Voici ce qui est ouvert aujourd’hui. Postulez quand vous voulez; votre profil accompagne chaque candidature.',
   );
   static const claireCorner = Msg(
     // [FR self-authored]
@@ -96,7 +96,7 @@ abstract final class CareersCommon {
   );
   static const badCode = Msg(
     // [FR self-authored]
-    'That code did not work. Check it, or ask for a new one.',
+    'That code didn’t work. Check it, or ask for a new one.',
     'Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.',
   );
   static const tooMany = Msg(
@@ -109,28 +109,28 @@ abstract final class CareersCommon {
   // The app's states.
   static const notConfigured = Msg(
     // [FR self-authored]
-    'This build has no server set, so it cannot open.',
+    'This build has no server set, so it can’t open.',
     'Cette version n’a pas de serveur configuré : elle ne peut pas s’ouvrir.',
   );
   static const storeError = Msg(
     // [FR self-authored]
-    'This device’s copy could not be opened.',
-    'La copie sur cet appareil n’a pas pu être ouverte.',
+    'This device’s copy couldn’t be opened. Sign in again to bring it back from your account.',
+    'La copie sur cet appareil n’a pas pu être ouverte. Reconnectez-vous pour la récupérer de votre compte.',
   );
   static const openElsewhere = Msg(
     // [FR self-authored]
-    'Dutiva Careers is open in another window.',
-    'Dutiva Carrières est ouvert dans une autre fenêtre.',
+    'Dutiva Careers is open in another window or tab. Close it there and it opens here.',
+    'Dutiva Carrières est ouverte dans une autre fenêtre ou un autre onglet. Fermez-la là-bas et elle s’ouvrira ici.',
   );
   static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
   static const offline = Msg(
     // [FR self-authored]
-    'You are offline. What is on this device still opens; changes go when you are back.',
+    'You’re offline. What’s on this device still opens; changes go when you’re back.',
     'Vous êtes hors ligne. Ce qui est sur cet appareil s’ouvre encore; les changements partiront à votre retour.',
   );
   static const syncFailed = Msg(
     // [FR self-authored]
-    'Could not reach Dutiva. Showing what is on this device.',
+    'Couldn’t reach Dutiva. Showing what’s on this device.',
     'Impossible de joindre Dutiva. Affichage de ce qui est sur cet appareil.',
   );
   static const failed = Msg(
@@ -139,13 +139,13 @@ abstract final class CareersCommon {
   );
   static const pending = Msg(
     // [FR self-authored]
-    'Saved here; it goes to Dutiva when you are online.',
+    'Saved here; it goes to Dutiva when you’re online.',
     'Enregistré ici; envoyé à Dutiva dès que vous serez en ligne.',
   );
   static const refused = Msg(
     // [FR self-authored]
-    'Dutiva did not accept this change.',
-    'Dutiva n’a pas accepté ce changement.',
+    'Dutiva didn’t accept this change. Check it and try again.',
+    'Dutiva n’a pas accepté ce changement. Vérifiez-le et réessayez.',
   );
   static const cancel = Msg('Cancel', 'Annuler'); // [FR self-authored]
   static const save = Msg('Save', 'Enregistrer'); // [FR self-authored]
@@ -173,7 +173,7 @@ abstract final class CareersCommon {
   static const account = Msg('Account', 'Compte');
   static const accountBody = Msg(
     'Signed in with a one-time email code.',
-    'Connecté avec un code unique envoyé par courriel.',
+    'Connexion avec un code unique envoyé par courriel.',
   );
   static const yourData = Msg('Your data', 'Vos données'); // [FR self-authored]
   static const exportData = Msg(
@@ -195,7 +195,7 @@ abstract final class CareersCommon {
   ); // [FR self-authored]
   static const deleteProfileBody = Msg(
     // [FR self-authored]
-    'Your profile and every application go, for good. Your account stays, and you can start a new profile.',
+    'Your profile and every application are deleted for good. Your account stays, and you can start a new profile.',
     'Votre profil et toutes vos candidatures sont supprimés définitivement. Votre compte reste, et vous pouvez créer un nouveau profil.',
   );
   static const deleteProfileAsk = Msg(

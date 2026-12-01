@@ -4,12 +4,12 @@ part of '../../press.dart';
 abstract final class PressLists {
   static const title = Msg('Lists', 'Listes'); // [FR self-authored]
   static const empty = Msg(
-    'No list yet. Group contacts by beat or story to pitch them together.',
+    'No lists yet. Group contacts by beat or story to pitch them together.',
     'Aucune liste pour l’instant. Regroupez des contacts par domaine ou par sujet pour les solliciter ensemble.',
   ); // [FR self-authored]
   static const newOne = Msg('New list', 'Nouvelle liste'); // [FR self-authored]
   static const name = Msg('Name', 'Nom'); // [FR self-authored]
-  static const note = Msg('What it is for', 'À quoi elle sert'); // [FR self-authored]
+  static const note = Msg('What it’s for', 'À quoi elle sert'); // [FR self-authored]
   static const members = Msg('On this list', 'Dans cette liste'); // [FR self-authored]
   static const noMembers = Msg(
     'Nobody on this list yet.',
@@ -24,7 +24,7 @@ abstract final class PressLists {
 abstract final class PressKit {
   static const assets = Msg('Press kit', 'Dossier de presse'); // [FR self-authored]
   static const noAssets = Msg(
-    'No press-kit item yet. Start with your boilerplate in both languages.',
+    'No press-kit items yet. Start with your boilerplate in both languages.',
     'Aucun élément du dossier de presse pour l’instant. Commencez par votre présentation dans les deux langues.',
   ); // [FR self-authored]
   static const newAsset = Msg(
@@ -43,8 +43,8 @@ abstract final class PressKit {
     'other': Msg('Other', 'Autre'), // [FR self-authored]
   };
   static const fileLater = Msg(
-    'Adding the file itself comes later; for now a logo or photo is kept as a record.',
-    'L’ajout du fichier lui-même viendra plus tard; pour l’instant, un logo ou une photo est gardé comme fiche.',
+    'Logos and photos can’t be uploaded yet. Keep a note of them here for now; they can’t be shown in the newsroom.',
+    'Les logos et les photos ne peuvent pas encore être téléversés. Gardez-en une note ici pour l’instant; ils ne peuvent pas être affichés dans la salle de presse.',
   ); // [FR self-authored]
   static const inNewsroom = Msg(
     'Shown in the newsroom',
@@ -69,7 +69,7 @@ abstract final class PressKit {
 
   static const briefs = Msg('Briefs', 'Notes d’information'); // [FR self-authored]
   static const noBriefs = Msg(
-    'No brief yet: interview prep, crisis language or a coverage summary.',
+    'No briefs yet: interview prep, crisis language or a coverage summary.',
     'Aucune note pour l’instant : préparation d’entrevue, langage de crise ou résumé des retombées.',
   ); // [FR self-authored]
   static const newBrief = Msg('New brief', 'Nouvelle note'); // [FR self-authored]
@@ -84,8 +84,8 @@ abstract final class PressKit {
 abstract final class PressSearch {
   static const title = Msg('Search', 'Recherche'); // [FR self-authored]
   static const empty = Msg(
-    'No keyword tracked yet. Add the searches you want to be found for.',
-    'Aucun mot-clé suivi pour l’instant. Ajoutez les recherches pour lesquelles vous voulez être trouvé.',
+    'No keywords tracked yet. Add the searches you want to be found for.',
+    'Aucun mot-clé suivi pour l’instant. Ajoutez les recherches où vous voulez apparaître.',
   ); // [FR self-authored]
   static const newOne = Msg('Track a keyword', 'Suivre un mot-clé'); // [FR self-authored]
   static const keyword = Msg('Keyword', 'Mot-clé'); // [FR self-authored]
@@ -114,10 +114,10 @@ abstract final class PressSearch {
 abstract final class PressAnswers {
   static const title = Msg('AI answers', 'Réponses d’IA'); // [FR self-authored]
   static const empty = Msg(
-    'No prompt tracked yet. Add the questions people ask about your field.',
+    'No questions tracked yet. Add the questions people ask about your field.',
     'Aucune question suivie pour l’instant. Ajoutez les questions que les gens posent sur votre domaine.',
   ); // [FR self-authored]
-  static const newOne = Msg('Track a prompt', 'Suivre une question'); // [FR self-authored]
+  static const newOne = Msg('Track a question', 'Suivre une question'); // [FR self-authored]
   static const prompt = Msg(
     'What a person would ask',
     'Ce qu’une personne demanderait',
@@ -147,7 +147,7 @@ abstract final class PressAnswers {
     'vérifiée par une personne',
   ); // [FR self-authored]
   static const bySweep = Msg(
-    'checked by the sweep',
+    'checked by monitoring',
     'vérifiée par la veille',
   ); // [FR self-authored]
   static const hedge = Msg(
@@ -160,7 +160,7 @@ abstract final class PressAnswers {
 abstract final class PressFeeds {
   static const title = Msg('Feeds', 'Fils'); // [FR self-authored]
   static const empty = Msg(
-    'No feed yet. Paste a news alert or an outlet’s RSS address; the sweep reads it for coverage.',
+    'No feeds yet. Paste a news alert or an outlet’s RSS address; monitoring reads it for coverage.',
     'Aucun fil pour l’instant. Collez une alerte de nouvelles ou l’adresse RSS d’un média; la veille le lit pour trouver des retombées.',
   ); // [FR self-authored]
   static const newOne = Msg('Add a feed', 'Ajouter un fil'); // [FR self-authored]
@@ -202,7 +202,7 @@ abstract final class PressReportText {
     'AI-answer checks',
     'Vérifications des réponses d’IA',
   ); // [FR self-authored]
-  static const bySweep = Msg('By the sweep', 'Par la veille'); // [FR self-authored]
+  static const bySweep = Msg('By monitoring', 'Par la veille'); // [FR self-authored]
   static const byPeople = Msg('By people', 'Par des personnes'); // [FR self-authored]
 }
 
@@ -211,8 +211,8 @@ abstract final class PressDelete {
   static const action = Msg('Delete', 'Supprimer'); // [FR self-authored]
   static const ask = Msg('Delete this?', 'Supprimer ceci?'); // [FR self-authored]
   static const body = Msg(
-    'It leaves this desk for everyone in the organization.',
-    'Il quitte ce bureau pour tous les membres de l’organisation.',
+    'It’s removed for everyone in the organization.',
+    'Ceci est retiré pour tous les membres de l’organisation.',
   ); // [FR self-authored]
 }
 

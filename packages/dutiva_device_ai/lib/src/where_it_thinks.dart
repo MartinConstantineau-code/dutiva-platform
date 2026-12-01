@@ -664,7 +664,10 @@ class _WhereItThinksState extends State<WhereItThinks> {
             ),
           ),
         ] else if (g.state == 'unsupported' && (g.why == 'memory' || g.why == 'room'))
-          Text(context.t(g.why == 'memory' ? w.gemmaNoMemory : w.gemmaNoRoom), style: quiet)
+          Text(
+            context.tf(g.why == 'memory' ? w.gemmaNoMemory : w.gemmaNoRoom, {'name': gemma}),
+            style: quiet,
+          )
         else ...[
           Text(context.tf(w.gemmaIntro, {'name': gemma}), style: quiet),
           if (g.state == 'failed') ...[

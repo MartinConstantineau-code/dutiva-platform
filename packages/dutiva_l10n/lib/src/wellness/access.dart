@@ -13,7 +13,7 @@ abstract final class WellnessAccess {
 
   static const intro = Msg(
     'Make the app quieter, calmer and easier to read.',
-    'Rendez l’app plus calme, plus douce et plus facile à lire.',
+    'Rendez l’application plus calme, plus douce et plus facile à lire.',
   ); // [FR self-authored]
 
   static const lowStimulation = AccessText.lowStimulation;

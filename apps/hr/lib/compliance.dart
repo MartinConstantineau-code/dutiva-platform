@@ -528,7 +528,10 @@ class ScoreCard extends StatelessWidget {
         else
           Quiet(context.t(HrCompliance.scoreNone)),
         if (s?.capped ?? false)
-          Text(context.t(HrCompliance.scoreCapped), style: TextStyle(color: t.neg)),
+          Text(
+            context.tf(HrCompliance.scoreCapped, {'ceiling': '69'}),
+            style: TextStyle(color: t.neg),
+          ),
         const SizedBox(height: Space.sm),
         for (final c in s?.components ?? const <HrScoreComponent>[])
           Padding(

@@ -18,13 +18,13 @@ abstract final class WellnessCommon {
   /// retype or paraphrase it (Wellness AGENTS.md).
   static const disclaimer = Msg(
     'Dutiva Wellness is a self-tracking and reflection tool. It does not provide medical or mental-health advice, diagnosis, or treatment — and it is not a crisis service.',
-    'Dutiva Mieux-être est un outil d’autosurveillance et de réflexion. Il n’offre ni conseil médical ou en santé mentale, ni diagnostic, ni traitement — et ce n’est pas un service de crise.',
+    'Dutiva Mieux-être est un outil d’autosuivi et de réflexion. Il n’offre ni conseil médical ou en santé mentale, ni diagnostic, ni traitement — et ce n’est pas un service de crise.',
   ); // disclaimer
 
   /// Under every conversation with Mira.
   static const miraDisclaimer = Msg(
-    'Software, not a therapist — for emergencies call or text 9-8-8.',
-    'Un logiciel, pas un·e thérapeute — en urgence, composez ou textez le 9-8-8.',
+    'Software, not a therapist — for emergencies call or text 9‑8‑8.',
+    'Un logiciel, et non un ou une thérapeute — en urgence, composez ou textez le 9‑8‑8.',
   ); // mira_disclaimer
 
   // Access and sign-in.
@@ -35,7 +35,7 @@ abstract final class WellnessCommon {
   ); // gate_invite_t
   static const inviteBody = Msg(
     'This email isn’t on the invite list. If that looks wrong, contact whoever invited you — or write to us from the invited address.',
-    'Ce courriel n’est pas sur la liste des invités. Si c’est une erreur, contactez la personne qui vous a invité — ou écrivez-nous depuis l’adresse invitée.',
+    'Ce courriel n’est pas sur la liste d’invitations. Si c’est une erreur, contactez la personne qui vous a invité ou invitée — ou écrivez-nous depuis l’adresse invitée.',
   ); // gate_invite_b
   static const signOut = Msg('Sign out', 'Se déconnecter'); // gate_signout
   static const accessErrorTitle = Msg(
@@ -51,7 +51,7 @@ abstract final class WellnessCommon {
   // account. [FR self-authored]
   static const signInIntro = Msg(
     'Enter your email — we’ll send a one-time code. No password. New here? The same code sets up your account.',
-    'Entrez votre courriel — nous enverrons un code à usage unique. Aucun mot de passe. Nouveau ici ? Le même code crée votre compte.',
+    'Entrez votre courriel — nous enverrons un code à usage unique. Aucun mot de passe. Nouveau ici? Le même code crée votre compte.',
   ); // auth_intro (reworded: sign-up is open)
   static const emailLabel = Msg(
     'Email',
@@ -130,7 +130,7 @@ abstract final class WellnessCommon {
   static const preferences = Msg('Preferences', 'Préférences'); // you_prefs_t
   static const language = Msg('Language', 'Langue'); // you_language
   static const theme = Msg('Theme', 'Thème'); // you_theme
-  static const themeSystem = Msg('System', 'Système'); // you_theme_system
+  static const themeSystem = Msg('Device', 'Appareil'); // you_theme_system
   static const themeLight = Msg('Light', 'Clair'); // you_theme_light
   static const themeDark = Msg('Dark', 'Sombre'); // you_theme_dark
   static const save = Msg('Save', 'Enregistrer'); // you_save

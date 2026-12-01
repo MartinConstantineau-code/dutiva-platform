@@ -144,7 +144,7 @@ void main() {
             expect(chart, findsOneWidget);
             final fr = lang == 'fr';
             expect(
-              find.text(fr ? 'Votre humeur, douze semaines' : 'Your mood, twelve weeks'),
+              find.text(fr ? 'Votre humeur sur douze semaines' : 'Your mood, twelve weeks'),
               findsOneWidget,
             );
             for (final name
@@ -157,8 +157,8 @@ void main() {
             expect(
               summary.data,
               fr
-                  ? 'Au cours des douze dernières semaines, vos bilans disaient : en difficulté, basse, stable, bonne, lumineuse. Des journées sans bilan apparaissent pendant Premiers pas, S’installer, Continuer.'
-                  : 'Over the last twelve weeks, your check-ins said: struggling, low, steady, good, bright. Days without a check-in appear in First steps, Settling in, Carrying on.',
+                  ? 'Au cours des douze dernières semaines, vos bilans disaient : en difficulté, basse, stable, bonne, lumineuse. Vous avez sauté quelques bilans pendant Premiers pas, S’installer, Continuer.'
+                  : 'Over the last twelve weeks, your check-ins said: struggling, low, steady, good, bright. You skipped some check-ins in First steps, Settling in, Carrying on.',
             );
           });
         }
@@ -205,7 +205,7 @@ void main() {
       expect(
         summary.data,
         'Over the last twelve weeks, you checked in without picking a mood word. '
-        'Days without a check-in appear in First steps, Finding footing, Settling in, Carrying on.',
+        'You skipped some check-ins in First steps, Finding footing, Settling in, Carrying on.',
       );
     });
   });

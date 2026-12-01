@@ -70,7 +70,7 @@ abstract final class LibraryShelf {
   static const size = Msg('Size', 'Taille'); // [FR self-authored]
   static const added = Msg('Added', 'Ajouté'); // [FR self-authored]
   static const pages = Msg('Pages', 'Pages'); // [FR self-authored]
-  static const kept = Msg('Kept', 'Gardé'); // [FR self-authored]
+  static const kept = Msg('Stored', 'Gardé'); // [FR self-authored]
   static const keptDevice = Msg(
     'On this device only, encrypted',
     'Sur cet appareil seulement, chiffré',
@@ -92,7 +92,7 @@ abstract final class LibraryShelf {
     'Moved — it will sync on its own.',
     'Déplacé — la synchronisation se fera d’elle-même.',
   ); // [FR self-authored]
-  static const leftOff = Msg('Left off', 'Rendu à'); // [FR self-authored]
+  static const leftOff = Msg('Left off', 'Reprendre à'); // [FR self-authored]
   static const percentThrough = Msg('{n} % through', '{n} % parcouru'); // [FR self-authored]
   static const saveCopy = Msg('Save a copy', 'Enregistrer une copie'); // [FR self-authored]
   static const copySaved = Msg('Copy saved', 'Copie enregistrée'); // [FR self-authored]
