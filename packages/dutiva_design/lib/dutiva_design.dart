@@ -9,6 +9,7 @@
 library;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -115,7 +116,10 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
       systemOverlayStyle: systemBarsFor(brightness),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: t.panel,
+      // In a browser, the page's colour: the strip the browser paints
+      // under the page then reads as part of the bar (frame.dart's
+      // `bottomBarColor`).
+      backgroundColor: kIsWeb ? t.floor : t.panel,
       indicatorColor: t.signalSoft,
       elevation: 0,
       labelTextStyle: labels,

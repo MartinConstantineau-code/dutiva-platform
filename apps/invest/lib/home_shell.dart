@@ -207,19 +207,25 @@ class _HomeShellState extends State<HomeShell> with PlacesShell<HomeShell> {
                   currentIndex: _tab,
                   onTap: _select,
                   activeColor: DutivaTokens.of(context).signal,
-                  backgroundColor: DutivaTokens.of(context).panel,
+                  backgroundColor: bottomBarColor(
+                    page: DutivaTokens.of(context).floor,
+                    native: DutivaTokens.of(context).panel,
+                  ),
                   items: [
                     for (var i = 0; i < _tabs; i++)
                       BottomNavigationBarItem(icon: badged(i, Icon(icons[i])), label: labels[i]),
                   ],
                 )
-              : NavigationBar(
-                  selectedIndex: _tab,
-                  onDestinationSelected: _select,
-                  destinations: [
-                    for (var i = 0; i < _tabs; i++)
-                      NavigationDestination(icon: badged(i, Icon(icons[i])), label: labels[i]),
-                  ],
+              : BottomBarEdge(
+                  line: DutivaTokens.of(context).line,
+                  child: NavigationBar(
+                    selectedIndex: _tab,
+                    onDestinationSelected: _select,
+                    destinations: [
+                      for (var i = 0; i < _tabs; i++)
+                        NavigationDestination(icon: badged(i, Icon(icons[i])), label: labels[i]),
+                    ],
+                  ),
                 ),
         );
       },

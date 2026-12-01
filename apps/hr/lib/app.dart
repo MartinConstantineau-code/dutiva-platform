@@ -13,6 +13,7 @@ import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
+import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -212,6 +213,13 @@ class _HrAppState extends State<HrApp> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: prefs,
     builder: (context, _) {
+      // The browser's bar and the page under the app follow a theme chosen
+      // in Settings, as the app does.
+      paintBrowserBar(
+        prefs.themeMode,
+        light: DutivaTokens.light.floor,
+        dark: DutivaTokens.dark.floor,
+      );
       final light = _theme(Brightness.light);
       String title(BuildContext c) {
         _places.fallbackTitle = c.t(HrCommon.appName);

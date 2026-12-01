@@ -379,19 +379,22 @@ class _HomeShellState extends State<HomeShell>
                           currentIndex: _tab,
                           onTap: _select,
                           activeColor: t.accentStrong,
-                          backgroundColor: t.surface,
+                          backgroundColor: bottomBarColor(page: t.bg, native: t.surface),
                           items: [
                             for (var i = 0; i < _places; i++)
                               BottomNavigationBarItem(icon: icons[i], label: labels[i]),
                           ],
                         )
-                      : NavigationBar(
-                          selectedIndex: _tab,
-                          onDestinationSelected: _select,
-                          destinations: [
-                            for (var i = 0; i < _places; i++)
-                              NavigationDestination(icon: icons[i], label: labels[i]),
-                          ],
+                      : BottomBarEdge(
+                          line: t.border,
+                          child: NavigationBar(
+                            selectedIndex: _tab,
+                            onDestinationSelected: _select,
+                            destinations: [
+                              for (var i = 0; i < _places; i++)
+                                NavigationDestination(icon: icons[i], label: labels[i]),
+                            ],
+                          ),
                         ),
                 );
               },

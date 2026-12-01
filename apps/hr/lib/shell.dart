@@ -277,19 +277,22 @@ class _ShellState extends State<Shell> with PlacesShell<Shell> {
               currentIndex: _tab,
               onTap: _select,
               activeColor: t.signal,
-              backgroundColor: t.panel,
+              backgroundColor: bottomBarColor(page: t.floor, native: t.panel),
               items: [
                 for (var i = 0; i < _tabs; i++)
                   BottomNavigationBarItem(icon: Icon(_icons[i]), label: labels[i]),
               ],
             )
-          : NavigationBar(
-              selectedIndex: _tab,
-              onDestinationSelected: _select,
-              destinations: [
-                for (var i = 0; i < _tabs; i++)
-                  NavigationDestination(icon: Icon(_icons[i]), label: labels[i]),
-              ],
+          : BottomBarEdge(
+              line: t.line,
+              child: NavigationBar(
+                selectedIndex: _tab,
+                onDestinationSelected: _select,
+                destinations: [
+                  for (var i = 0; i < _tabs; i++)
+                    NavigationDestination(icon: Icon(_icons[i]), label: labels[i]),
+                ],
+              ),
             ),
     );
   }

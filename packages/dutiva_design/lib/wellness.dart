@@ -8,7 +8,7 @@
 library;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
-import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
+import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
@@ -130,7 +130,10 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
       titleTextStyle: wellnessDisplay(color: t.text),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: t.surface,
+      // In a browser, the page's colour: the strip the browser paints
+      // under the page then reads as part of the bar (frame.dart's
+      // `bottomBarColor`).
+      backgroundColor: kIsWeb ? t.bg : t.surface,
       indicatorColor: t.accentSoft,
       elevation: 0,
       labelTextStyle: labels,

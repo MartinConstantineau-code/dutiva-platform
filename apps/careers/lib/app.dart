@@ -11,6 +11,7 @@ import 'package:dutiva_design/wellness.dart' show WellnessRadii, WellnessTokens,
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:flutter/services.dart';
+import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
 import 'package:material_ui/material_ui.dart';
 
@@ -202,35 +203,44 @@ class _CareersAppState extends State<CareersApp> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: prefs,
-    builder: (context, _) => MaterialApp.router(
-      onGenerateTitle: (c) {
-        _places.fallbackTitle = c.t(CareersCommon.appName);
-        return _places.title;
-      },
-      debugShowCheckedModeBanner: false,
-      theme: _theme(Brightness.light),
-      darkTheme: _theme(Brightness.dark),
-      themeMode: prefs.themeMode,
-      locale: prefs.locale,
-      supportedLocales: supportedLocales,
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      localeResolutionCallback: (locale, supported) =>
-          locale?.languageCode == 'fr' ? supported.last : supported.first,
-      builder: (context, child) => FocusRingLayer(
-        child: MediaQuery(
-          data: applyAccess(MediaQuery.of(context), prefs.access),
-          child: AccessScope(
-            settings: prefs.access,
-            child: AnnotatedRegion<SystemUiOverlayStyle>(
-              value: systemBarsFor(Theme.of(context).brightness),
-              child: child!,
+    builder: (context, _) {
+      // The browser's bar and the page under the app follow a theme
+      // chosen in Settings, as the app does.
+      paintBrowserBar(
+        prefs.themeMode,
+        light: DutivaTokens.light.floor,
+        dark: DutivaTokens.dark.floor,
+      );
+      return MaterialApp.router(
+        onGenerateTitle: (c) {
+          _places.fallbackTitle = c.t(CareersCommon.appName);
+          return _places.title;
+        },
+        debugShowCheckedModeBanner: false,
+        theme: _theme(Brightness.light),
+        darkTheme: _theme(Brightness.dark),
+        themeMode: prefs.themeMode,
+        locale: prefs.locale,
+        supportedLocales: supportedLocales,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localeResolutionCallback: (locale, supported) =>
+            locale?.languageCode == 'fr' ? supported.last : supported.first,
+        builder: (context, child) => FocusRingLayer(
+          child: MediaQuery(
+            data: applyAccess(MediaQuery.of(context), prefs.access),
+            child: AccessScope(
+              settings: prefs.access,
+              child: AnnotatedRegion<SystemUiOverlayStyle>(
+                value: systemBarsFor(Theme.of(context).brightness),
+                child: child!,
+              ),
             ),
           ),
         ),
-      ),
-      routerDelegate: _delegate,
-      routeInformationParser: const PlacesParser(),
-    ),
+        routerDelegate: _delegate,
+        routeInformationParser: const PlacesParser(),
+      );
+    },
   );
 
   Widget _home(BuildContext context) => FutureBuilder<Workspace>(

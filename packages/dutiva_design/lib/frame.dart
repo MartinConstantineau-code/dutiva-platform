@@ -14,6 +14,8 @@
 /// - [showQuickFind]: the find box Ctrl+K opens.
 /// - [keepSemanticsOn]: the page's text is the browser's to read (find in
 ///   page, translation, screen readers) from the first frame.
+/// - [BottomBarEdge] and [bottomBarColor]: the phone's bottom bar, flush
+///   with the bottom of a browser as it is in an app.
 library;
 
 import 'dart:math' as math;
@@ -58,6 +60,37 @@ bool showsTwoPanes(BuildContext context) => MediaQuery.sizeOf(context).width >= 
 
 /// The window is wide enough for the rail (a bottom bar below it).
 bool isWideWindow(BuildContext context) => MediaQuery.sizeOf(context).width >= wideBreakpoint;
+
+/// The bottom bar's colour: [native] in an app, whose bar reaches under
+/// the gesture handle; in a browser, the page's own [page] colour. A
+/// browser paints the strip under the page (over the gesture handle) in
+/// the page's colour, so a bar of the same colour reads as reaching the
+/// bottom, as it does in an app.
+Color bottomBarColor({required Color page, required Color native}) => kIsWeb ? page : native;
+
+/// The phone's bottom bar ([NavigationBar]) with, in a browser, a
+/// hairline over it: the bar has the page's colour there
+/// ([bottomBarColor]), and the line keeps it apart from the page above.
+/// In an app, the bar as it is.
+class BottomBarEdge extends StatelessWidget {
+  const BottomBarEdge({super.key, required this.line, required this.child});
+
+  /// The hairline's colour (the theme's divider).
+  final Color line;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!kIsWeb) return child;
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: line)),
+      ),
+      child: child,
+    );
+  }
+}
 
 /// One page. Give it [children] for a page that scrolls as one, or a [body]
 /// that lays itself out (two panes, a grid with its own scrolling); either
