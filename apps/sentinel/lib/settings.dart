@@ -14,6 +14,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:dutiva_web/install_card.dart';
 import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 
 import 'app.dart';
@@ -184,6 +185,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return SentinelScreen(
         title: context.t(SentinelSettings.title),
         children: [
+          // Installing it from the browser, where it isn't yet.
+          InstallCard(
+            offer: appInstallOffer,
+            appName: SentinelCommon.appName,
+            padding: const EdgeInsets.only(bottom: Space.md),
+          ),
           SentinelCard(
             title: context.t(SentinelSettings.organization),
             children: [

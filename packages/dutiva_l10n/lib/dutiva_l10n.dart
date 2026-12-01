@@ -20,6 +20,7 @@ export 'src/door.dart';
 export 'src/format.dart';
 export 'src/conversation.dart';
 export 'src/frame.dart';
+export 'src/install.dart';
 export 'src/msg.dart';
 export 'src/quick_reply.dart';
 

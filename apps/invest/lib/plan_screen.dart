@@ -7,8 +7,8 @@ import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart' show InvestAgent;
+import 'package:dutiva_web/install_card.dart';
 import 'package:dutiva_web/install_offer.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
@@ -22,9 +22,6 @@ import 'headlines.dart';
 import 'settings.dart';
 import 'your_data.dart';
 import 'strings.dart';
-
-/// The browser's install offer, one for the app.
-final appInstallOffer = InstallOffer();
 
 class PlanScreen extends StatelessWidget {
   const PlanScreen({super.key, required this.book, this.install});
@@ -69,7 +66,13 @@ class PlanScreen extends StatelessWidget {
             const SizedBox(height: Space.md),
             _Steadying(book: book),
             const SizedBox(height: Space.md),
-            InstallCard(offer: install ?? appInstallOffer),
+            InstallCard(
+              offer: install ?? appInstallOffer,
+              appName: S.appName,
+              cardKey: const ValueKey('plan-install'),
+              buttonKey: const ValueKey('plan-install-button'),
+              padding: const EdgeInsets.only(bottom: Space.xl),
+            ),
             PreferenceControls(prefs: prefs),
             if (!book.preview) LockSwitch(prefs: prefs),
             // How much Tally may do (ADR-0034).
@@ -134,68 +137,6 @@ class PlanScreen extends StatelessWidget {
               style: TextStyle(color: t.text3, fontSize: TypeScale.label),
             ),
           ],
-        );
-      },
-    );
-  }
-}
-
-/// Installing the web app (ADR-0008), offered in the app itself: the
-/// browser's prompt where it has one, and on iPhone or iPad how to add it
-/// from Safari's Share menu. Nothing once installed, or on a device.
-class InstallCard extends StatelessWidget {
-  const InstallCard({super.key, required this.offer});
-  final InstallOffer offer;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: offer,
-      builder: (context, _) {
-        if (offer.installed) return const SizedBox.shrink();
-        final ios = defaultTargetPlatform == TargetPlatform.iOS;
-        if (!offer.available && !ios) return const SizedBox.shrink();
-        final t = DutivaTokens.of(context);
-        return Padding(
-          padding: const EdgeInsets.only(bottom: Space.xl),
-          child: Card(
-            key: const ValueKey('plan-install'),
-            child: Padding(
-              padding: const EdgeInsets.all(Space.lg),
-              child: Row(
-                children: [
-                  Icon(LucideIcons.monitorDown, color: t.signal),
-                  const SizedBox(width: Space.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.t(S.installTitle),
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: Space.xs),
-                        Text(
-                          context.t(offer.available ? S.installHint : S.installIos),
-                          style: TextStyle(color: t.text2, height: 1.4),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (offer.available) ...[
-                    const SizedBox(width: Space.md),
-                    FilledButton(
-                      key: const ValueKey('plan-install-button'),
-                      onPressed: () async {
-                        if (await offer.prompt()) Feel.commit();
-                      },
-                      child: Text(context.t(S.installAction)),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
         );
       },
     );

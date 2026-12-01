@@ -7,6 +7,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:dutiva_web/install_card.dart';
 import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 
 import 'app.dart';
@@ -39,6 +40,13 @@ class SettingsScreen extends StatelessWidget {
         slivers: [
           SliverList.list(
             children: [
+              // Installing it from the browser, where it isn't yet: the
+              // browser then keeps what's stored (see Storage).
+              InstallCard(
+                offer: appInstallOffer,
+                appName: LibraryCommon.appName,
+                padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+              ),
               heading(LibraryCommon.storage),
               ListTile(
                 key: const ValueKey('usage'),

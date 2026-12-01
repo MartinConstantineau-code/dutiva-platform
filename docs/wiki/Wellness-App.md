@@ -680,8 +680,13 @@ offline; a new renderer starts a new one. A notification's tap focuses
 only a window inside the app's scope. Pushes arrive with no payload; the worker shows
 the web's fixed reminder, one at a time and silent. You offers "Install
 Dutiva Wellness" where the browser has an install prompt
-(`web/install.js`), and on iPhone or iPad says how to add it from
-Safari's Share menu; background sync's switch is hidden in the browser.
+(`web/install.js`), on iPhone or iPad says how to add it from
+Safari's Share menu, and on Android how to install it from Chrome's
+menu, opening the page in Chrome first when another app opened it in its
+own browser tab (`InstallCard`, shared from `dutiva_web`); background
+sync's switch is hidden in the browser. Installed, a link to the app
+opens in its window (the manifest's `launch_handler`), and the page
+neither pulls to refresh nor bounces at its edges.
 
 **The app lock in the browser** (`web/passkey_lock.js`, `web_lock*.dart`,
 the same files in Invest): a passkey on the device's own authenticator

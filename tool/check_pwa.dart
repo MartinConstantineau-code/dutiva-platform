@@ -6,10 +6,13 @@
 //   (192 and 512, plain and maskable, each a file there), and the share
 //   target that receives a carried memory (ADR-0002), and none in HR,
 //   which never receives one;
+// - the manifest's launch handling: a link opened while the installed
+//   app is open goes to its window (`navigate-existing`);
 // - the page: the manifest linked, the browser's bar in each theme's
-//   background, the base href left for `flutter build web`, the vault's
-//   store, the install offer, the passkey lock and the boot scripts, and
-//   nothing loaded from another origin; the scripts every app shares
+//   background, no pull-to-refresh or bounce at its edges
+//   (`overscroll-behavior: none`), the base href left for `flutter build
+//   web`, the vault's store, the install offer, the passkey lock and the
+//   boot scripts, and nothing loaded from another origin; the scripts every app shares
 //   (the vault's store, the lock, the install offer, `boot.js`) the same
 //   bytes as HR's;
 // - the offline shell: `boot.js` registers `sw.js`, which is still the
@@ -176,6 +179,14 @@ Future<void> main() async {
     );
     _must(m['id'] != null, app, 'manifest has no id');
     _must(m['prefer_related_applications'] == false, app, 'manifest prefers a store app');
+    // Opened from a link while it's already open, the installed app's
+    // window goes there, as an app does, rather than opening a second one.
+    final launch = m['launch_handler'] as Map<String, dynamic>?;
+    _must(
+      (launch?['client_mode'] as List?)?.first == 'navigate-existing',
+      app,
+      'manifest has no launch_handler navigating the open window',
+    );
     _must(
       (m['background_color'] as String?)?.toUpperCase() == light &&
           (m['theme_color'] as String?)?.toUpperCase() == light,
@@ -244,6 +255,11 @@ Future<void> main() async {
       'index.html has no base href to fill',
     );
     _must(page.contains('<meta name="dutiva-build" content="dev">'), app, 'index.html was stamped');
+    _must(
+      page.contains('overscroll-behavior: none'),
+      app,
+      'index.html lets the page pull to refresh or bounce',
+    );
     _must(
       RegExp(
         'theme-color" content="$light" media="\\(prefers-color-scheme: light\\)"',

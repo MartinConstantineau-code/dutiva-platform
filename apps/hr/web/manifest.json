@@ -10,6 +10,13 @@
     "description": "Ask an HR question, get grounded guidance, and leave with a document ready for review.",
     "lang": "en-CA",
     "prefer_related_applications": false,
+    "launch_handler": {
+        "client_mode": [
+            "navigate-existing",
+            "auto"
+        ]
+    },
+    "handle_links": "preferred",
     "icons": [
         {
             "src": "icons/Icon-192.png",

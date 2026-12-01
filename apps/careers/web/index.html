@@ -37,7 +37,8 @@
   <link rel="preload" href="canvaskit/skwasm.wasm" as="fetch" type="application/wasm" crossorigin>
   <style>
     /* Before the app's first frame: the theme's page, never white in the dark. */
-    html, body { margin: 0; background: #FDF8EC; }
+    /* Like an app: no pull-to-refresh or bounce at the page's edges. */
+    html, body { margin: 0; overscroll-behavior: none; background: #FDF8EC; }
     @media (prefers-color-scheme: dark) { html, body { background: #0F1B14; } }
   </style>
 </head>

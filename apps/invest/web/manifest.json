@@ -10,6 +10,13 @@
     "description": "Write down why you own each investment, and see in plain words whether that reason still holds.",
     "lang": "en-CA",
     "prefer_related_applications": false,
+    "launch_handler": {
+        "client_mode": [
+            "navigate-existing",
+            "auto"
+        ]
+    },
+    "handle_links": "preferred",
     "share_target": {
         "action": "./?share-target",
         "method": "POST",

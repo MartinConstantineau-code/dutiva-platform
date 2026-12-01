@@ -7,10 +7,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dutiva_access/dutiva_access.dart';
+import 'package:dutiva_design/dutiva_design.dart' show Space;
 import 'package:dutiva_l10n/careers.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:dutiva_web/install_card.dart';
 import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 
 import 'app.dart';
@@ -73,6 +75,12 @@ class SettingsScreen extends StatelessWidget {
     builder: (context, _) => CareersScreen(
       title: context.t(CareersCommon.settings),
       children: [
+        // Installing it from the browser, where it isn't yet.
+        InstallCard(
+          offer: appInstallOffer,
+          appName: CareersCommon.appName,
+          padding: const EdgeInsets.only(bottom: Space.md),
+        ),
         CareersCard(
           title: context.t(CareersCommon.language),
           children: [

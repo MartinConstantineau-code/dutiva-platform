@@ -10,6 +10,13 @@
     "description": "One place for the records your organization runs on: contacts, work, documents, finance and governance.",
     "lang": "en-CA",
     "prefer_related_applications": false,
+    "launch_handler": {
+        "client_mode": [
+            "navigate-existing",
+            "auto"
+        ]
+    },
+    "handle_links": "preferred",
     "icons": [
         {
             "src": "icons/Icon-192.png",

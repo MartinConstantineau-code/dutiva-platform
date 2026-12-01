@@ -579,20 +579,6 @@ abstract final class S {
   ); // [FR self-authored]
   static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
 
-  /// Installing the web app (ADR-0008), offered on Your plan.
-  static const installTitle = Msg(
-    'Install Dutiva Invest',
-    'Installer Dutiva Placements',
-  ); // [FR self-authored]
-  static const installHint = Msg(
-    'Opens in its own window and works offline, like the phone app.',
-    'S’ouvre dans sa propre fenêtre et fonctionne hors ligne, comme l’application mobile.',
-  ); // [FR self-authored]
-  static const installAction = Msg('Install', 'Installer'); // [FR self-authored]
-  static const installIos = Msg(
-    'On iPhone or iPad: Share, then Add to Home Screen.',
-    'Sur iPhone ou iPad : Partager, puis Sur l’écran d’accueil.',
-  ); // [FR self-authored]
   static const errConfig = Msg(
     'This build has no server address. Build with --dart-define=SUPABASE_URL and SUPABASE_ANON_KEY.',
     'Cette version n’a pas d’adresse de serveur. Compilez avec --dart-define=SUPABASE_URL et SUPABASE_ANON_KEY.',

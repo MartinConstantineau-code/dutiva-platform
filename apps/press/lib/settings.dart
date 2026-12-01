@@ -7,6 +7,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/press.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:dutiva_web/install_card.dart';
 import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 
 import 'app.dart';
@@ -71,6 +72,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context, _) => PressScreen(
         title: context.t(PressCommon.settings),
         children: [
+          // Installing it from the browser, where it isn't yet.
+          InstallCard(
+            offer: appInstallOffer,
+            appName: PressCommon.appName,
+            padding: const EdgeInsets.only(bottom: Space.md),
+          ),
           PressCard(
             title: context.t(PressCommon.organization),
             children: [

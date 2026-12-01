@@ -10,6 +10,13 @@
     "description": "Check in each day, keep up your habits and write in a private journal, with Mira keeping track alongside you.",
     "lang": "en-CA",
     "prefer_related_applications": false,
+    "launch_handler": {
+        "client_mode": [
+            "navigate-existing",
+            "auto"
+        ]
+    },
+    "handle_links": "preferred",
     "share_target": {
         "action": "./?share-target",
         "method": "POST",

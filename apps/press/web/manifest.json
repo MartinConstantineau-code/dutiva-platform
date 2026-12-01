@@ -10,6 +10,13 @@
     "description": "A press desk where you plan campaigns, write releases in English and French, keep your media contacts and track your coverage.",
     "lang": "en-CA",
     "prefer_related_applications": false,
+    "launch_handler": {
+        "client_mode": [
+            "navigate-existing",
+            "auto"
+        ]
+    },
+    "handle_links": "preferred",
     "icons": [
         {
             "src": "icons/Icon-192.png",

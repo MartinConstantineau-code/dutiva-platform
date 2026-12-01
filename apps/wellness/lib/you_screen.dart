@@ -15,6 +15,7 @@ import 'adaptive.dart';
 import 'assistant.dart';
 import 'hard_day_screen.dart';
 
+import 'package:dutiva_web/install_card.dart';
 import 'package:dutiva_web/install_offer.dart';
 import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 
@@ -27,9 +28,6 @@ import 'your_data.dart';
 import 'settings.dart';
 import 'strings.dart';
 import 'vault.dart';
-
-/// The browser's install offer, one for the app.
-final appInstallOffer = InstallOffer();
 
 class YouScreen extends StatelessWidget {
   const YouScreen({super.key, required this.vault, this.install, this.push = const PushOffer()});
@@ -73,7 +71,13 @@ class YouScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(WellnessSpace.lg),
                 children: [
                   _Faces(vault: vault),
-                  InstallCard(offer: install ?? appInstallOffer),
+                  InstallCard(
+                    offer: install ?? appInstallOffer,
+                    appName: WellnessCommon.appName,
+                    cardKey: const ValueKey('you-install'),
+                    buttonKey: const ValueKey('you-install-button'),
+                    padding: const EdgeInsets.only(top: WellnessSpace.md),
+                  ),
                   if (vault.hasHardDayCard) ...[
                     const SizedBox(height: WellnessSpace.md),
                     Card(
@@ -283,68 +287,6 @@ class _FacesState extends State<_Faces> {
                 shared,
               ],
             ),
-    );
-  }
-}
-
-/// Installing the web app (ADR-0008), offered in the app itself: the
-/// browser's prompt where it has one, and on iPhone or iPad how to add it
-/// from Safari's Share menu. Nothing once installed, or on a device.
-class InstallCard extends StatelessWidget {
-  const InstallCard({super.key, required this.offer});
-  final InstallOffer offer;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: offer,
-      builder: (context, _) {
-        if (offer.installed) return const SizedBox.shrink();
-        final ios = defaultTargetPlatform == TargetPlatform.iOS;
-        if (!offer.available && !ios) return const SizedBox.shrink();
-        final t = WellnessTokens.of(context);
-        return Padding(
-          padding: const EdgeInsets.only(top: WellnessSpace.md),
-          child: Card(
-            key: const ValueKey('you-install'),
-            child: Padding(
-              padding: const EdgeInsets.all(WellnessSpace.lg),
-              child: Row(
-                children: [
-                  Icon(LucideIcons.monitorDown, color: t.accentStrong),
-                  const SizedBox(width: WellnessSpace.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.t(S.installTitle),
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: WellnessSpace.xs),
-                        Text(
-                          context.t(offer.available ? S.installHint : S.installIos),
-                          style: TextStyle(color: t.text2, height: 1.4),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (offer.available) ...[
-                    const SizedBox(width: WellnessSpace.md),
-                    FilledButton(
-                      key: const ValueKey('you-install-button'),
-                      onPressed: () async {
-                        if (await offer.prompt()) Feel.commit();
-                      },
-                      child: Text(context.t(S.installAction)),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }

@@ -321,18 +321,6 @@ abstract final class S {
   );
   static const faceNoHandle = Msg('No community name yet', 'Pas encore de nom pour la communauté');
 
-  // Installing the web app (ADR-0008) [FR self-authored].
-  static const installTitle = Msg('Install Dutiva Wellness', 'Installer Dutiva Mieux-être');
-  static const installHint = Msg(
-    'Opens in its own window and works offline, like the phone app.',
-    'S’ouvre dans sa propre fenêtre et fonctionne hors ligne, comme l’application mobile.',
-  );
-  static const installAction = Msg('Install', 'Installer');
-  static const installIos = Msg(
-    'On iPhone or iPad: Share, then Add to Home Screen.',
-    'Sur iPhone ou iPad : Partager, puis Sur l’écran d’accueil.',
-  );
-
   // The check-in's square share, refused with no reason given: the
   // sentence ends without one [FR self-authored].
   static const shareRejectedPlain = Msg(

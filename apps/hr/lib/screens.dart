@@ -11,6 +11,7 @@ import 'package:dutiva_design/places.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:dutiva_web/install_card.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
@@ -506,6 +507,12 @@ List<Widget> settingsCards(
   required Workspace workspace,
   bool titled = true,
 }) => [
+  // Installing it from the browser, where it isn't yet.
+  InstallCard(
+    offer: appInstallOffer,
+    appName: HrCommon.appName,
+    padding: const EdgeInsets.only(bottom: Space.md),
+  ),
   HrCard(
     title: titled ? context.t(HrCommon.settings) : null,
     children: [

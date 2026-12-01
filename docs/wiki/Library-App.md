@@ -175,8 +175,9 @@ phone and laptop sizes, in English and French.
 ## The web app
 
 `apps/library/web` is Careers' shell with Library's names: the manifest
-(`Dutiva Library`, standalone, the page's colours), the vault store, the
-install offer, the passkey lock and the offline shell (`sw.js`, caches
+(`Dutiva Library`, standalone, the page's colours, a link opening in the
+installed app's window), the vault store, the install offer (offered at
+the top of Settings, `InstallCard`), the passkey lock and the offline shell (`sw.js`, caches
 `dutiva-library-*`; a share POST is answered with the app and read by
 nothing). Icons from `tool/brand_icons.py library`: two upright books and
 one leaning on a shelf, in the page's cream on the shared navy.

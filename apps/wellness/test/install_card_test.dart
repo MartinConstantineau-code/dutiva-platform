@@ -1,10 +1,13 @@
-// The web app's install offer in You (ADR-0008): shown only in a browser
-// that can install and isn't already the installed app, in both languages.
+// The web app's install offer in You (ADR-0008), the card every app shares
+// (dutiva_web's own tests cover it whole): shown only in a browser that can
+// install or say how and isn't already the installed app, in both
+// languages.
 
 import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_web/install_card.dart';
 import 'package:dutiva_web/install_offer.dart';
 import 'package:dutiva_wellness/strings.dart';
-import 'package:dutiva_wellness/you_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,7 +41,14 @@ Future<void> pumpCard(WidgetTester tester, InstallOffer offer, {String lang = 'e
         locale: Locale(lang),
         supportedLocales: const [Locale('en'), Locale('fr')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: Scaffold(body: InstallCard(offer: offer)),
+        home: Scaffold(
+          body: InstallCard(
+            offer: offer,
+            appName: WellnessCommon.appName,
+            cardKey: const ValueKey('you-install'),
+            buttonKey: const ValueKey('you-install-button'),
+          ),
+        ),
       ),
     );
 
@@ -46,8 +56,8 @@ void main() {
   testWidgets('a browser that can install: the card, then gone once installed', (tester) async {
     final offer = _Offer();
     await pumpCard(tester, offer);
-    expect(find.text(S.installTitle.en), findsOneWidget);
-    expect(find.text(S.installHint.en), findsOneWidget);
+    expect(find.text('Install ${WellnessCommon.appName.en}'), findsOneWidget);
+    expect(find.text(InstallText.hint.en), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('you-install-button')));
     await tester.pumpAndSettle();
     expect(offer.asked, 1);
@@ -56,8 +66,8 @@ void main() {
 
   testWidgets('in French too', (tester) async {
     await pumpCard(tester, _Offer(), lang: 'fr');
-    expect(find.text(S.installTitle.fr), findsOneWidget);
-    expect(find.text(S.installAction.fr), findsOneWidget);
+    expect(find.text('Installer ${WellnessCommon.appName.fr}'), findsOneWidget);
+    expect(find.text(InstallText.action.fr), findsOneWidget);
   });
 
   testWidgets('installed, or a device: nothing', (tester) async {
@@ -70,7 +80,7 @@ void main() {
   testWidgets('iPhone with no install prompt: how to add it from Share', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     await pumpCard(tester, _Offer(canPrompt: false));
-    expect(find.text(S.installIos.en), findsOneWidget);
+    expect(find.text(InstallText.ios.en), findsOneWidget);
     expect(find.byKey(const ValueKey('you-install-button')), findsNothing);
     debugDefaultTargetPlatformOverride = null;
   });

@@ -820,8 +820,12 @@ Until then it is built and checked, not served.
   vault saves nothing more (it is saved within a second of any change)
   and reloads to wait.
 - **Your plan** offers "Install Dutiva Invest" where the browser has
-  an install prompt, and on iPhone or iPad says how to add it from
-  Share (`InstallCard`); the browser's bar follows the theme chosen.
+  an install prompt, on iPhone or iPad says how to add it from Share,
+  and on Android how to install it from Chrome's menu (`InstallCard`,
+  the card every app shares from `dutiva_web`); the browser's bar
+  follows the theme chosen. Installed, a link to the app opens in its
+  window (the manifest's `launch_handler`), and the page neither pulls
+  to refresh nor bounces at its edges.
 - **`tool/check_pwa.dart`** (in the pre-commit gate) fails if either
   app's `web/` stops being an installable, offline web app: the
   manifest's display, colours, icons and share target, the page's
