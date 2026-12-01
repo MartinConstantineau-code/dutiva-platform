@@ -1,7 +1,9 @@
 // Check-ups: why the holder owns each holding (phase 2 of
 // docs/plans/invest-native.md). One card per check-up with the server's
-// status, the reason in words, and its business checks to answer; then
-// goals, topics, alerts and the holder's alert rules. Every status is the
+// status, the reason in words, its kind of bet, normal drop, next review,
+// what it isn't betting on and what must go right, what's left to finish,
+// its business checks to answer (with how each is measured) and its
+// history; then goals, topics, alerts and the holder's alert rules. Every status is the
 // server's; the core says which to show and when each question comes
 // back. An unanswered check never reads as fine (D15), and "Not sure yet"
 // is a fine answer. Answers need a connection: they are never queued.
@@ -20,6 +22,7 @@ import 'checkup_forms.dart';
 import 'failures.dart';
 import 'headlines.dart';
 import 'strings.dart';
+import 'thesis_text.dart';
 
 /// `YYYY-MM-DD` of an RFC 3339 time, on the device's calendar.
 String _dayOf(String iso) {
@@ -130,8 +133,12 @@ class CheckupsScreen extends StatelessWidget {
               ),
             if (v != null) ...[
               for (final c in v.checkups) _CheckupCard(book: book, checkup: c),
-              if (v.goals.isNotEmpty) _GoalsCard(book: book, goals: v.goals),
-              if (v.topics.isNotEmpty) _TopicsCard(topics: v.topics),
+              _GoalsCard(book: book, goals: v.goals),
+              _TopicsCard(
+                book: book,
+                topics: v.topics,
+                holdings: [for (final h in v.held) h.symbol],
+              ),
               _AlertsCard(book: book, alerts: v.alerts, rules: v.rules),
             ],
           ],
@@ -152,7 +159,53 @@ class _CheckupCard extends StatelessWidget {
   final Book book;
   final Checkup checkup;
 
-  Future<void> _add(BuildContext context) => _showAddCheck(context, book, checkup);
+  Future<void> _add(BuildContext context) =>
+      showInvestForm<void>(context, CheckForm(book: book, checkup: checkup));
+
+  /// The line under the status: what's left before it can be checked,
+  /// while it isn't ready; the server's reason otherwise.
+  String _reason(BuildContext context) {
+    final c = checkup;
+    if (c.shown != 'not_ready') return checkupReason(context, c);
+    final n = c.findings.where((f) => f.error).length;
+    return n == 1
+        ? context.t(InvestThesis.notReadyLineOne)
+        : context.tf(InvestThesis.notReadyLine, {'n': '$n'});
+  }
+
+  Widget _fact(BuildContext context, Msg label, String? value) {
+    final t = DutivaTokens.of(context);
+    final shown = context.tf(InvestThesis.fact, {
+      'label': context.t(label),
+      'value': value ?? context.t(InvestThesis.notSet),
+    });
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.xs),
+      child: Text(
+        shown,
+        style: TextStyle(color: value == null ? t.text3 : t.text2, fontSize: TypeScale.bodySmall),
+      ),
+    );
+  }
+
+  Widget _findings(BuildContext context, Msg title, List<ThesisFinding> list, String key) {
+    final t = DutivaTokens.of(context);
+    return Padding(
+      key: ValueKey('$key-${checkup.id}'),
+      padding: const EdgeInsets.only(top: Space.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.t(title), style: const TextStyle(fontWeight: FontWeight.w600)),
+          for (final f in list)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.xs),
+              child: Text('• ${findingText(context, f)}', style: TextStyle(color: t.text2)),
+            ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -160,6 +213,9 @@ class _CheckupCard extends StatelessWidget {
     final c = checkup;
     final role = InvestCheckups.intent[c.intent];
     final due = c.checks.where((k) => k.due).length;
+    final kind = InvestThesis.archetype[c.archetype];
+    final errors = c.findings.where((f) => f.error).toList();
+    final warnings = c.findings.where((f) => !f.error).toList();
     return Card(
       key: ValueKey('checkup-${c.id}'),
       margin: const EdgeInsets.only(bottom: Space.lg),
@@ -194,10 +250,54 @@ class _CheckupCard extends StatelessWidget {
             Text('“${c.thesis}”', style: TextStyle(color: t.text1, height: 1.5)),
             const SizedBox(height: Space.sm),
             Text(
-              checkupReason(context, c),
+              _reason(context),
               key: ValueKey('reason-${c.id}'),
               style: TextStyle(color: t.text2),
             ),
+            const SizedBox(height: Space.sm),
+            _fact(context, InvestThesis.kindOfBet, kind == null ? null : context.t(kind)),
+            _fact(
+              context,
+              InvestThesis.drawdown,
+              c.drawdownMin != null && c.drawdownMax != null
+                  ? drawdownText(context, c.drawdownMin!, c.drawdownMax!)
+                  : null,
+            ),
+            _fact(context, InvestThesis.nextReview, reviewText(context, c)),
+            _fact(context, InvestThesis.notBettingOn, c.notBettingOn),
+            if (c.drivers.isNotEmpty) ...[
+              const SizedBox(height: Space.md),
+              Text(
+                context.t(InvestThesis.drivers),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              for (final d in c.drivers)
+                Padding(
+                  key: ValueKey('driver-${d.id}'),
+                  padding: const EdgeInsets.only(top: Space.xs),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('• ${d.text}'),
+                      Text(
+                        [
+                          context.t(
+                            InvestThesis.category[d.category] ?? Msg(d.category, d.category),
+                          ),
+                          if (d.checkpointDate case final day?)
+                            context.tf(InvestThesis.checkBy, {
+                              'date': formatDay(day, french: context.isFrench),
+                            }),
+                        ].join(' · '),
+                        style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+            if (errors.isNotEmpty) _findings(context, InvestThesis.toFinish, errors, 'to-finish'),
+            if (warnings.isNotEmpty)
+              _findings(context, InvestThesis.suggestions, warnings, 'worth-fixing'),
             if (c.checks.isNotEmpty) ...[
               const SizedBox(height: Space.md),
               Text(
@@ -239,6 +339,13 @@ class _CheckupCard extends StatelessWidget {
                       showInvestForm<void>(context, CheckupForm(book: book, existing: c)),
                   icon: const Icon(LucideIcons.pencil, size: 16),
                   label: Text(context.t(InvestCheckups.edit)),
+                ),
+                TextButton.icon(
+                  key: ValueKey('history-${c.id}'),
+                  onPressed: () =>
+                      showInvestForm<void>(context, CheckupHistory(book: book, checkup: c)),
+                  icon: const Icon(LucideIcons.history, size: 16),
+                  label: Text(context.t(InvestThesis.history)),
                 ),
                 TextButton.icon(
                   key: ValueKey('news-${c.id}'),
@@ -358,6 +465,12 @@ class _CheckRowState extends State<_CheckRow> {
                       style: TextStyle(color: t.text3, fontSize: TypeScale.label),
                     ),
                     Text(k.question),
+                    if (triggerDetail(context, k) case final d when d.isNotEmpty)
+                      Text(
+                        d,
+                        key: ValueKey('check-detail-${k.id}'),
+                        style: TextStyle(color: t.text2, fontSize: TypeScale.bodySmall),
+                      ),
                     Text(
                       _status(context),
                       style: TextStyle(
@@ -369,6 +482,17 @@ class _CheckRowState extends State<_CheckRow> {
                     ),
                   ],
                 ),
+              ),
+              IconButton(
+                key: ValueKey('edit-check-${k.id}'),
+                tooltip: context.t(InvestThesis.editCheck),
+                onPressed: _busy
+                    ? null
+                    : () => showInvestForm<void>(
+                        context,
+                        CheckForm(book: widget.book, checkup: widget.checkup, existing: k),
+                      ),
+                icon: Icon(LucideIcons.pencil, size: 18, color: t.text3),
               ),
               IconButton(
                 key: ValueKey('remove-${k.id}'),
@@ -403,77 +527,142 @@ class _CheckRowState extends State<_CheckRow> {
   }
 }
 
-/// The form for a new question: a sheet on phones, a dialog when wide.
-Future<void> _showAddCheck(BuildContext context, Book book, Checkup checkup) {
-  final form = _AddCheckForm(book: book, checkup: checkup);
-  if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
-    return showDialog(
-      context: context,
-      builder: (_) => Dialog(
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: form),
-      ),
-    );
-  }
-  return showModalBottomSheet(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (sheet) => Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
-      child: SafeArea(top: false, child: SingleChildScrollView(child: form)),
-    ),
-  );
+/// `HH:mm` / `HH h mm` of an RFC 3339 time, on the device's clock.
+String _time(BuildContext context, String iso) {
+  final t = DateTime.tryParse(iso)?.toLocal();
+  if (t == null) return '';
+  final h = t.hour.toString().padLeft(2, '0');
+  final m = t.minute.toString().padLeft(2, '0');
+  return context.isFrench ? '$h h $m' : '$h:$m';
 }
 
-class _AddCheckForm extends StatefulWidget {
-  const _AddCheckForm({required this.book, required this.checkup});
+/// A check-up's history, newest first, under the holder's own days: what
+/// was added, edited (and what moved in its checks and drivers), each
+/// answer, each status the daily check gave it, and why it was
+/// rewritten. A status change or an answer is marked; a routine edit
+/// stays quiet. Read-only: the log can't be rewritten.
+class CheckupHistory extends StatefulWidget {
+  const CheckupHistory({super.key, required this.book, required this.checkup});
   final Book book;
   final Checkup checkup;
 
   @override
-  State<_AddCheckForm> createState() => _AddCheckFormState();
+  State<CheckupHistory> createState() => _CheckupHistoryState();
 }
 
-class _AddCheckFormState extends State<_AddCheckForm> {
-  final _question = TextEditingController();
-  String _bucket = 'drift';
-  Msg? _error;
-  bool _busy = false;
+class _CheckupHistoryState extends State<CheckupHistory> {
+  Future<List<CheckupHistoryEntry>>? _entries;
 
   @override
-  void dispose() {
-    _question.dispose();
-    super.dispose();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _entries ??= widget.book.checkupHistory(widget.checkup.id, context.isFrench ? 'fr' : 'en');
   }
 
-  Future<void> _save() async {
-    final q = _question.text.trim();
-    if (q.isEmpty || q.characters.length > 200) {
-      setState(() => _error = InvestCheckups.questionInvalid);
-      return;
+  String _headline(BuildContext context, CheckupHistoryEntry e) {
+    String kind(String k) => context.t(InvestThesis.histKind[k] ?? Msg(k, k));
+    switch (e.kind) {
+      case 'filed':
+        final role = InvestCheckups.intent[e.intent];
+        return role == null
+            ? kind('filed')
+            : context.tf(InvestThesis.histFiledAs, {'role': context.t(role)});
+      case 'answered':
+        final a = InvestCheckups.answerWord[e.answer];
+        return a == null
+            ? kind('answered')
+            : context.tf(InvestThesis.histAnsweredA, {'a': context.t(a)});
+      case 'edited' || 'rewritten':
+        final fields = <String>{
+          for (final f in e.fields)
+            context.t(InvestThesis.histField[f] ?? InvestThesis.histFieldOther),
+        };
+        final base = fields.isEmpty ? kind(e.kind) : '${kind(e.kind)} ${fields.join(', ')}';
+        return e.saves > 1
+            ? '$base · ${context.tf(InvestThesis.histSaves, {'n': '${e.saves}'})}'
+            : base;
+      default:
+        return kind(e.kind);
     }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await widget.book.addCheck(widget.checkup.id, q, _bucket);
-      Feel.commit();
-      if (mounted) Navigator.pop(context);
-    } on Failure catch (f) {
-      if (!mounted) return;
-      setState(
-        () => _error = switch (f.code) {
-          'check_question' => InvestCheckups.questionInvalid,
-          'check_max' => InvestCheckups.max,
-          _ when f.kind == FailureKind.offline => InvestCheckups.offline,
-          _ => failureMessage(f),
-        },
-      );
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+  }
+
+  List<String> _lines(BuildContext context, CheckupHistoryEntry e) {
+    String part(List<String> list, Msg one, Msg many) => list.isEmpty
+        ? ''
+        : list.length == 1
+        ? context.tf(one, {'name': list.single})
+        : context.tf(many, {'n': '${list.length}'});
+    return [
+      if (e.kind == 'answered' && e.question != null) e.question!,
+      for (final d in e.diffs)
+        [
+          part(d.added, InvestThesis.histAddedOne, InvestThesis.histAddedMany),
+          part(d.removed, InvestThesis.histRemovedOne, InvestThesis.histRemovedMany),
+          part(d.changed, InvestThesis.histChangedOne, InvestThesis.histChangedMany),
+        ].where((x) => x.isNotEmpty).join(' · '),
+      if (e.kind == 'rewritten' && e.reason != null)
+        context.tf(InvestThesis.histWhy, {'reason': e.reason!}),
+      if (e.statusTo case final to?)
+        '${context.t(statusLabel(e.statusFrom ?? 'unscanned'))} → ${context.t(statusLabel(to))}',
+    ].where((x) => x.isNotEmpty).toList();
+  }
+
+  Widget _row(BuildContext context, CheckupHistoryEntry e) {
+    final t = DutivaTokens.of(context);
+    final key = e.answer ?? e.statusTo ?? '';
+    final dot = switch (key) {
+      'yes' || 'healthy' => t.status('healthy'),
+      'no' || 'unsure' || 'drifting' => t.status('drifting'),
+      'broken' => t.status('broken'),
+      _ => t.text3,
+    };
+    return Padding(
+      key: ValueKey('history-${e.id}'),
+      padding: const EdgeInsets.symmetric(vertical: Space.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 64,
+            child: Text(
+              _time(context, e.createdAt),
+              style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6, right: Space.sm),
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: e.marked ? dot : Colors.transparent,
+                border: Border.all(color: e.marked ? dot : t.line),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _headline(context, e),
+                  style: TextStyle(
+                    color: e.marked ? t.text1 : t.text2,
+                    fontWeight: e.marked ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+                for (final l in _lines(context, e))
+                  Text(
+                    l,
+                    style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -481,52 +670,58 @@ class _AddCheckFormState extends State<_AddCheckForm> {
     final t = DutivaTokens.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.lg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${context.t(InvestCheckups.add)} · ${widget.checkup.symbol}',
-            style: const TextStyle(fontSize: TypeScale.title, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: Space.md),
-          TextField(
-            key: const ValueKey('check-question'),
-            controller: _question,
-            maxLength: 200,
-            minLines: 1,
-            maxLines: 3,
-            decoration: InputDecoration(
-              labelText: context.t(InvestCheckups.questionLabel),
-              hintText: context.t(InvestCheckups.questionHint),
-            ),
-          ),
-          const SizedBox(height: Space.sm),
-          Text(context.t(InvestCheckups.kindLabel), style: TextStyle(color: t.text2)),
-          const SizedBox(height: Space.sm),
-          AdaptiveChoice<String>(
-            options: {
-              'break': context.t(InvestCheckups.kindBreak),
-              'drift': context.t(InvestCheckups.kindDrift),
-            },
-            selected: _bucket,
-            onChanged: _busy ? null : (b) => setState(() => _bucket = b),
-          ),
-          if (_error case final e?) ...[
-            const SizedBox(height: Space.md),
-            Text(
-              context.tf(e, {'n': '8'}),
-              key: const ValueKey('check-error'),
-              style: TextStyle(color: t.neg),
-            ),
-          ],
-          const SizedBox(height: Space.lg),
-          FilledButton(
-            key: const ValueKey('check-save'),
-            onPressed: _busy ? null : _save,
-            child: Text(context.t(InvestCheckups.save)),
-          ),
-        ],
+      child: FutureBuilder<List<CheckupHistoryEntry>>(
+        future: _entries,
+        builder: (context, snap) {
+          final note = switch (snap) {
+            AsyncSnapshot(hasError: true) => InvestThesis.histError,
+            AsyncSnapshot(hasData: false) => InvestThesis.histLoading,
+            AsyncSnapshot(data: final d?) when d.isEmpty => InvestThesis.histEmpty,
+            _ => null,
+          };
+          final days = <(String, List<CheckupHistoryEntry>)>[];
+          for (final e in snap.data ?? const <CheckupHistoryEntry>[]) {
+            final day = _dayOf(e.createdAt);
+            if (days.isNotEmpty && days.last.$1 == day) {
+              days.last.$2.add(e);
+            } else {
+              days.add((day, [e]));
+            }
+          }
+          return Column(
+            key: const ValueKey('checkup-history'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                context.tf(InvestThesis.historyTitle, {'symbol': widget.checkup.symbol}),
+                style: const TextStyle(fontSize: TypeScale.title, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: Space.md),
+              if (note != null)
+                Text(context.t(note), style: TextStyle(color: snap.hasError ? t.neg : t.text3)),
+              for (final (day, entries) in days) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.sm, bottom: Space.xs),
+                  child: Text(
+                    formatDay(day, french: context.isFrench),
+                    style: TextStyle(color: t.text2, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                for (final e in entries) _row(context, e),
+              ],
+              const SizedBox(height: Space.md),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  key: const ValueKey('history-close'),
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(context.t(InvestThesis.histClose)),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -582,20 +777,44 @@ class _GoalsCard extends StatelessWidget {
               context.t(InvestCheckups.goals),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            for (final g in goals) ...[
-              const SizedBox(height: Space.md),
-              Wrap(
-                spacing: Space.sm,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [StatusChip(g.shown), Text('“${g.title}”')],
+            if (goals.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.sm),
+                child: Text(context.t(InvestThesis.goalsNone), style: TextStyle(color: t.text2)),
               ),
-              Text(
-                context.t(InvestCheckups.metric[g.metric] ?? Msg(g.metric, g.metric)),
-                style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+            for (final g in goals)
+              InkWell(
+                key: ValueKey('goal-${g.id}'),
+                onTap: () => showInvestForm<void>(context, GoalForm(book: book, existing: g)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: Space.sm,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [StatusChip(g.shown), Text('“${g.title}”')],
+                      ),
+                      Text(
+                        context.t(InvestCheckups.metric[g.metric] ?? Msg(g.metric, g.metric)),
+                        style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+                      ),
+                      if (_reason(context, g) case final r?)
+                        Text(r, style: TextStyle(color: t.text2)),
+                    ],
+                  ),
+                ),
               ),
-              if (_reason(context, g) case final r?) Text(r, style: TextStyle(color: t.text2)),
-            ],
-            const SizedBox(height: Space.md),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('goal-add'),
+                onPressed: () => showInvestForm<void>(context, GoalForm(book: book)),
+                icon: const Icon(LucideIcons.plus, size: 16),
+                label: Text(context.t(InvestThesis.goalAdd)),
+              ),
+            ),
             Text(
               context.t(InvestCheckups.goalsNote),
               style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
@@ -607,13 +826,57 @@ class _GoalsCard extends StatelessWidget {
   }
 }
 
-class _TopicsCard extends StatelessWidget {
-  const _TopicsCard({required this.topics});
+/// A topic not looked at in this many days says so.
+const _staleDays = 45;
+
+class _TopicsCard extends StatefulWidget {
+  const _TopicsCard({required this.book, required this.topics, required this.holdings});
+  final Book book;
   final List<ScanTopic> topics;
+  final List<String> holdings;
+
+  @override
+  State<_TopicsCard> createState() => _TopicsCardState();
+}
+
+class _TopicsCardState extends State<_TopicsCard> {
+  final _busy = <String>{};
+
+  bool _stale(ScanTopic s) {
+    final at = DateTime.tryParse(s.lastReviewedAt ?? '');
+    return at == null || DateTime.now().difference(at).inDays > _staleDays;
+  }
+
+  Future<void> _looked(ScanTopic s) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final done = context.t(InvestThesis.topicLookedDone);
+    setState(() => _busy.add(s.id));
+    try {
+      await widget.book.reviewTopic(s.id);
+      Feel.selection();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(done)));
+    } on Failure catch (f) {
+      if (mounted) {
+        final msg = f.kind == FailureKind.offline ? InvestCheckups.writeOffline : failureMessage(f);
+        messenger.showSnackBar(SnackBar(content: Text(context.t(msg))));
+      }
+    } finally {
+      if (mounted) setState(() => _busy.remove(s.id));
+    }
+  }
+
+  void _open(BuildContext context, [ScanTopic? s]) => showInvestForm<void>(
+    context,
+    TopicForm(book: widget.book, holdings: widget.holdings, existing: s),
+  );
 
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
+    final topics = widget.topics;
+    final stale = topics.where(_stale).length;
     return Card(
       key: const ValueKey('topics'),
       margin: const EdgeInsets.only(bottom: Space.lg),
@@ -626,22 +889,82 @@ class _TopicsCard extends StatelessWidget {
               context.t(InvestCheckups.topics),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            for (final s in topics) ...[
-              const SizedBox(height: Space.md),
-              Text(s.note ?? context.t(InvestCheckups.theme[s.theme] ?? Msg(s.theme, s.theme))),
-              Text(
-                [
-                  context.t(InvestCheckups.theme[s.theme] ?? Msg(s.theme, s.theme)),
-                  context.t(InvestCheckups.direction[s.direction] ?? Msg(s.direction, s.direction)),
-                  if (s.symbols.isEmpty)
-                    context.t(InvestCheckups.wholePortfolio)
-                  else
-                    s.symbols.join(', '),
-                  if (s.lastReviewedAt case final at?) _day(context, at),
-                ].join(' · '),
-                style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+            Text(
+              context.t(InvestThesis.topicsPurpose),
+              style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+            ),
+            if (topics.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.sm),
+                child: Text(context.t(InvestThesis.topicsNone), style: TextStyle(color: t.text2)),
               ),
-            ],
+            if (stale > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.sm),
+                child: Text(
+                  context.tf(stale == 1 ? InvestThesis.topicStaleOne : InvestThesis.topicStale, {
+                    'n': '$stale',
+                  }),
+                  key: const ValueKey('topics-stale'),
+                  style: TextStyle(color: t.status('drifting')),
+                ),
+              ),
+            for (final s in topics)
+              InkWell(
+                key: ValueKey('topic-${s.id}'),
+                onTap: () => _open(context, s),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              s.note ??
+                                  context.t(InvestCheckups.theme[s.theme] ?? Msg(s.theme, s.theme)),
+                            ),
+                            Text(
+                              [
+                                context.t(InvestCheckups.theme[s.theme] ?? Msg(s.theme, s.theme)),
+                                context.t(
+                                  InvestCheckups.direction[s.direction] ??
+                                      Msg(s.direction, s.direction),
+                                ),
+                                if (s.symbols.isEmpty)
+                                  context.t(InvestCheckups.wholePortfolio)
+                                else
+                                  s.symbols.join(', '),
+                                if (s.lastReviewedAt case final at?)
+                                  context.tf(InvestThesis.topicLastLooked, {
+                                    'day': _day(context, at),
+                                  }),
+                              ].join(' · '),
+                              style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (_stale(s))
+                        TextButton(
+                          key: ValueKey('topic-looked-${s.id}'),
+                          onPressed: _busy.contains(s.id) ? null : () => _looked(s),
+                          child: Text(context.t(InvestThesis.topicLooked)),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('topic-add'),
+                onPressed: () => _open(context),
+                icon: const Icon(LucideIcons.plus, size: 16),
+                label: Text(context.t(InvestThesis.topicAdd)),
+              ),
+            ),
           ],
         ),
       ),
@@ -837,6 +1160,7 @@ class HeldByStateCard extends StatelessWidget {
 
   static const _groups = [
     ('look', ['broken', 'drifting'], InvestCommon.groupNeedsLook),
+    ('finish', ['not_ready'], InvestCommon.groupToFinish),
     ('awaiting', ['awaiting'], InvestCommon.groupAwaiting),
     ('unscanned', ['unscanned'], InvestCommon.groupNotChecked),
     ('ok', ['healthy'], InvestCommon.groupOnTrack),

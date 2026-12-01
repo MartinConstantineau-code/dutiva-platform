@@ -977,6 +977,27 @@ mod tests {
         }
     }
 
+    /// The check-up structure a write sent, as the table keeps it.
+    #[cfg(feature = "checkups")]
+    fn spec_from(c: &mut crate::checkups::ServerCheckup, row: &serde_json::Value) {
+        let text = |k: &str| row.get(k).map(|v| v.as_str().map(str::to_owned));
+        if let Some(v) = text("archetype") {
+            c.archetype = v;
+        }
+        if let Some(v) = row.get("drivers") {
+            c.drivers = v.clone();
+        }
+        if let Some(v) = row.get("expected_drawdown") {
+            c.expected_drawdown = (!v.is_null()).then(|| v.clone());
+        }
+        if let Some(v) = row.get("next_review") {
+            c.next_review = (!v.is_null()).then(|| v.clone());
+        }
+        if let Some(v) = text("not_betting_on") {
+            c.not_betting_on = v;
+        }
+    }
+
     struct Shared(Arc<Fake>);
 
     impl Remote for Shared {
@@ -1219,13 +1240,20 @@ mod tests {
                             .iter_mut()
                             .find(|c| c.id == id)
                             .ok_or_else(|| CoreError::Rejected("not_found".into()))?;
-                        let thesis = row["thesis"].as_str().unwrap();
-                        // The French follows the English: a new reason clears it.
-                        if c.thesis != thesis {
-                            c.thesis_fr = None;
+                        // Only the parts sent move.
+                        if let Some(thesis) = row.get("thesis").and_then(serde_json::Value::as_str)
+                        {
+                            // The French follows the English: a new reason clears it.
+                            if c.thesis != thesis {
+                                c.thesis_fr = None;
+                            }
+                            thesis.clone_into(&mut c.thesis);
                         }
-                        thesis.clone_into(&mut c.thesis);
-                        row["intent"].as_str().unwrap().clone_into(&mut c.intent);
+                        if let Some(intent) = row.get("intent").and_then(serde_json::Value::as_str)
+                        {
+                            intent.clone_into(&mut c.intent);
+                        }
+                        spec_from(c, row);
                         c.clone()
                     } else {
                         let class = row["asset_class"].as_str().unwrap();
@@ -1251,7 +1279,15 @@ mod tests {
                             reaffirmed_at: None,
                             broken_since: None,
                             next_review: None,
+                            archetype: None,
+                            drivers: serde_json::Value::Null,
+                            expected_drawdown: None,
+                            not_betting_on: None,
+                            break_rules: serde_json::Value::Null,
+                            drift_rules: serde_json::Value::Null,
                         };
+                        let mut c = c;
+                        spec_from(&mut c, row);
                         s.checkups.push(c.clone());
                         c
                     };
@@ -1261,7 +1297,9 @@ mod tests {
                         "checks": c.checks, "status": c.status, "eval_detail": c.eval_detail,
                         "last_evaluated_at": c.last_evaluated_at,
                         "reaffirmed_at": c.reaffirmed_at, "broken_since": c.broken_since,
-                        "next_review": c.next_review,
+                        "next_review": c.next_review, "archetype": c.archetype,
+                        "drivers": c.drivers, "expected_drawdown": c.expected_drawdown,
+                        "not_betting_on": c.not_betting_on,
                     }))
                 }
                 #[cfg(feature = "checkups")]
@@ -1306,6 +1344,92 @@ mod tests {
                         "rules": r.rules, "scope": r.scope,
                     }))
                 }
+                #[cfg(feature = "checkups")]
+                "invest_goals" => {
+                    let mut s = self.0.checkups.lock().unwrap();
+                    let target = row["target"].to_string();
+                    let deadline = row["deadline"].as_str().map(str::to_owned);
+                    let g = if let Some(id) = id {
+                        let g = s
+                            .goals
+                            .iter_mut()
+                            .find(|g| g.id == id)
+                            .ok_or_else(|| CoreError::Rejected("not_found".into()))?;
+                        row["title"].as_str().unwrap().clone_into(&mut g.title);
+                        row["metric"].as_str().unwrap().clone_into(&mut g.metric);
+                        row["op"].as_str().unwrap().clone_into(&mut g.op);
+                        g.target = target;
+                        g.deadline = deadline;
+                        // The guard: the client may only reset the verdict.
+                        if row.get("status").and_then(serde_json::Value::as_str)
+                            == Some("unscanned")
+                        {
+                            g.status = "unscanned".into();
+                            g.last_evaluated_at = None;
+                            g.observed = None;
+                        }
+                        g.clone()
+                    } else {
+                        let g = crate::checkups::ServerGoal {
+                            id: format!("new-g{n}"),
+                            title: row["title"].as_str().unwrap().into(),
+                            metric: row["metric"].as_str().unwrap().into(),
+                            op: row["op"].as_str().unwrap().into(),
+                            target,
+                            deadline,
+                            status: "unscanned".into(),
+                            observed: None,
+                            last_evaluated_at: None,
+                        };
+                        s.goals.push(g.clone());
+                        g
+                    };
+                    Ok(json!({
+                        "id": g.id, "title": g.title, "metric": g.metric, "op": g.op,
+                        "target": g.target, "deadline": g.deadline, "status": g.status,
+                        "observed": g.observed, "last_evaluated_at": g.last_evaluated_at,
+                    }))
+                }
+                #[cfg(feature = "checkups")]
+                "invest_scan_items" => {
+                    let mut s = self.0.checkups.lock().unwrap();
+                    let t = if let Some(id) = id {
+                        let t = s
+                            .topics
+                            .iter_mut()
+                            .find(|t| t.id == id)
+                            .ok_or_else(|| CoreError::Rejected("not_found".into()))?;
+                        if let Some(v) = row.get("theme").and_then(serde_json::Value::as_str) {
+                            v.clone_into(&mut t.theme);
+                        }
+                        if let Some(v) = row.get("direction").and_then(serde_json::Value::as_str) {
+                            v.clone_into(&mut t.direction);
+                        }
+                        if let Some(v) = row.get("symbols") {
+                            t.symbols = v.clone();
+                        }
+                        if let Some(v) = row.get("note") {
+                            t.note = v.as_str().map(str::to_owned);
+                        }
+                        t.last_reviewed_at = row["last_reviewed_at"].as_str().map(str::to_owned);
+                        t.clone()
+                    } else {
+                        let t = crate::checkups::ServerTopic {
+                            id: format!("new-s{n}"),
+                            theme: row["theme"].as_str().unwrap().into(),
+                            direction: row["direction"].as_str().unwrap().into(),
+                            symbols: row["symbols"].clone(),
+                            note: row["note"].as_str().map(str::to_owned),
+                            last_reviewed_at: row["last_reviewed_at"].as_str().map(str::to_owned),
+                        };
+                        s.topics.push(t.clone());
+                        t
+                    };
+                    Ok(json!({
+                        "id": t.id, "theme": t.theme, "direction": t.direction,
+                        "symbols": t.symbols, "note": t.note, "last_reviewed_at": t.last_reviewed_at,
+                    }))
+                }
                 _ => Err(CoreError::Rejected("42501".into())),
             }
         }
@@ -1321,6 +1445,8 @@ mod tests {
                 let mut s = self.0.checkups.lock().unwrap();
                 s.checkups.retain(|c| c.id != id);
                 s.rules.retain(|r| r.id != id);
+                s.goals.retain(|g| g.id != id);
+                s.topics.retain(|t| t.id != id);
             }
             Ok(())
         }
@@ -5130,6 +5256,12 @@ mod tests {
                 reaffirmed_at: None,
                 broken_since: None,
                 next_review: None,
+                archetype: None,
+                drivers: serde_json::Value::Null,
+                expected_drawdown: None,
+                not_betting_on: None,
+                break_rules: serde_json::Value::Null,
+                drift_rules: serde_json::Value::Null,
             }],
             answers: vec![ServerCheckAnswer {
                 id: "ans1".into(),
@@ -5184,7 +5316,8 @@ mod tests {
         core.sync().unwrap();
         let now = "2026-11-20T12:00:00Z";
         let v = core.checkups("en", now).unwrap();
-        assert_eq!(v.checkups[0].shown, "healthy");
+        // Nothing of the thesis principles' structure yet: not ready.
+        assert_eq!(v.checkups[0].shown, "not_ready");
         assert_eq!(v.waiting, 0);
         assert_eq!(v.goals[0].shown, "on_track");
         assert_eq!(v.alerts[0].text, "SHOP.TO fell 6% today");
@@ -5199,7 +5332,7 @@ mod tests {
             .iter()
             .map(|h| (h.symbol.as_str(), h.state.as_str()))
             .collect();
-        assert_eq!(held, [("XEQT.TO", "unscanned"), ("SHOP.TO", "healthy")]);
+        assert_eq!(held, [("SHOP.TO", "not_ready"), ("XEQT.TO", "unscanned")]);
 
         // An answer goes to the server; the status it gives is kept.
         assert!(matches!(
@@ -5250,6 +5383,394 @@ mod tests {
 
     #[cfg(feature = "checkups")]
     #[test]
+    #[allow(clippy::too_many_lines, clippy::many_single_char_names)]
+    fn a_check_up_is_finished_goals_and_topics_kept_and_its_history_read() {
+        use crate::checkups::{
+            CheckupInput, GoalInput, ServerCheckups, ServerGoal, ServerThesisEvent, ServerTopic,
+            TopicInput,
+        };
+        use crate::thesis_spec::{CheckInput, DriverInput};
+        let refused = |r: Result<String>, code: &str| {
+            assert!(
+                matches!(&r, Err(CoreError::Rejected(c)) if c == code),
+                "expected {code}, got {r:?}"
+            );
+        };
+        let fake = Fake::new();
+        *fake.checkups.lock().unwrap() = ServerCheckups {
+            goals: vec![ServerGoal {
+                id: "g1".into(),
+                title: "Keep cash at 10%".into(),
+                metric: "cash_pct".into(),
+                op: "gte".into(),
+                target: "10".into(),
+                deadline: None,
+                status: "on_track".into(),
+                observed: Some("11.8".into()),
+                last_evaluated_at: Some("2026-11-19T06:00:00Z".into()),
+            }],
+            topics: vec![ServerTopic {
+                id: "s1".into(),
+                theme: "currency".into(),
+                direction: "headwind".into(),
+                symbols: serde_json::json!(["VTI"]),
+                note: Some("The Canadian dollar".into()),
+                last_reviewed_at: Some("2026-09-01T00:00:00Z".into()),
+            }],
+            ..ServerCheckups::default()
+        };
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-20T12:00:00Z";
+        assert_eq!(core.thesis_archetypes()[0].archetype, "compounder");
+
+        // Written with its structure: the kind of bet, what must go right,
+        // the normal drop, the next review.
+        let driver = |text: &str, category: &str| DriverInput {
+            id: None,
+            text: text.into(),
+            category: category.into(),
+            checkpoint_date: None,
+        };
+        let input = CheckupInput {
+            asset_class: "equity".into(),
+            symbol: "ASML".into(),
+            thesis: "The only maker of EUV machines; chip makers keep buying.".into(),
+            intent: "core".into(),
+            archetype: Some("compounder".into()),
+            drivers: vec![
+                driver("The only EUV supplier", "durability"),
+                driver("Chip makers keep spending", "growth"),
+            ],
+            drawdown_min: Some("20".into()),
+            drawdown_max: Some("35".into()),
+            review_kind: Some("earnings".into()),
+            review_date: Some("2027-01-28".into()),
+            ..CheckupInput::default()
+        };
+        refused(
+            core.save_checkup(&CheckupInput {
+                archetype: Some("moonshot".into()),
+                ..input.clone()
+            }),
+            "invalid_archetype",
+        );
+        refused(
+            core.save_checkup(&CheckupInput {
+                drawdown_min: Some("40".into()),
+                ..input.clone()
+            }),
+            "drawdown_range",
+        );
+        refused(
+            core.save_checkup(&CheckupInput {
+                drivers: vec![driver("x", "growth"); 5],
+                ..input.clone()
+            }),
+            "drivers_max",
+        );
+        refused(
+            core.save_checkup(&CheckupInput {
+                review_kind: Some("someday".into()),
+                ..input.clone()
+            }),
+            "review_kind",
+        );
+        let id = core.save_checkup(&input).unwrap();
+        let c = core.checkups("en", now).unwrap();
+        let c = c.checkups.iter().find(|c| c.id == id).unwrap();
+        assert_eq!(c.archetype.as_deref(), Some("compounder"));
+        assert_eq!(c.drivers.len(), 2);
+        assert_eq!((c.drawdown_min, c.drawdown_max), (Some(20), Some(35)));
+        assert_eq!(
+            (c.review_date.as_deref(), c.review_from.as_deref()),
+            (Some("2027-01-28"), Some("holder"))
+        );
+        // No questions yet: not ready, and it says what is left.
+        assert_eq!(c.shown, "not_ready");
+        let left: Vec<&str> = c
+            .findings
+            .iter()
+            .filter(|f| f.error)
+            .map(|f| f.id.as_str())
+            .collect();
+        assert_eq!(left, ["L4", "L7"]);
+        let d1 = c.drivers[0].id.clone();
+        let d2 = c.drivers[1].id.clone();
+
+        // Its questions, each measured and tied to what it tests.
+        let trigger = |bucket: &str, question: &str, driver: &str| CheckInput {
+            id: None,
+            bucket: bucket.into(),
+            question: question.into(),
+            label: None,
+            driver_id: Some(driver.into()),
+            metric: Some("Gross margin".into()),
+            operator: Some("<".into()),
+            threshold: Some("47".into()),
+            unit: Some("%".into()),
+            persistence: Some("2_consecutive_quarters".into()),
+            source: Some("earnings_release".into()),
+        };
+        let save = |k: &CheckInput| core.save_check(&id, k, None).map(|()| String::new());
+        refused(
+            save(&trigger("break", "Margin holds?", "nope")),
+            "check_driver",
+        );
+        refused(
+            save(&CheckInput {
+                source: Some("rumour".into()),
+                ..trigger("break", "Margin holds?", &d1)
+            }),
+            "check_source",
+        );
+        core.save_check(&id, &trigger("break", "Does the margin hold?", &d1), None)
+            .unwrap();
+        core.save_check(&id, &trigger("drift", "Do orders still grow?", &d2), None)
+            .unwrap();
+        core.save_check(
+            &id,
+            &trigger("drift", "Still the only supplier?", &d1),
+            None,
+        )
+        .unwrap();
+        let c = core.checkups("en", now).unwrap();
+        let c = c.checkups.iter().find(|c| c.id == id).unwrap();
+        assert!(c.findings.iter().all(|f| !f.error), "{:?}", c.findings);
+        assert_eq!(c.shown, "awaiting");
+        let first = &c.checks[0];
+        assert_eq!(
+            (
+                first.metric.as_deref(),
+                first.threshold.as_deref(),
+                first.persistence.as_deref()
+            ),
+            (
+                Some("Gross margin"),
+                Some("47"),
+                Some("2_consecutive_quarters")
+            )
+        );
+        // A question changed keeps its id; a cleared part goes.
+        core.save_check(
+            &id,
+            &CheckInput {
+                id: Some(first.id.clone()),
+                unit: None,
+                threshold: Some("45".into()),
+                ..trigger("break", "Does the margin hold?", &d1)
+            },
+            None,
+        )
+        .unwrap();
+        let c = core.checkups("en", now).unwrap();
+        let c = c.checkups.iter().find(|c| c.id == id).unwrap();
+        assert_eq!(c.checks.len(), 3);
+        assert_eq!(
+            (
+                c.checks[0].threshold.as_deref(),
+                c.checks[0].unit.as_deref()
+            ),
+            (Some("45"), None)
+        );
+        refused(
+            save(&CheckInput {
+                id: Some("gone".into()),
+                ..trigger("break", "x", &d1)
+            }),
+            "check_not_found",
+        );
+
+        // An edit sends only what moved; a driver kept keeps its id.
+        let writes = fake.own_writes.lock().unwrap().len();
+        let mut edit = input.clone();
+        edit.id = Some(id.clone());
+        edit.drivers = c
+            .drivers
+            .iter()
+            .map(|d| DriverInput {
+                id: Some(d.id.clone()),
+                text: d.own_text.clone(),
+                category: d.category.clone(),
+                checkpoint_date: None,
+            })
+            .collect();
+        core.save_checkup(&edit).unwrap();
+        assert_eq!(fake.own_writes.lock().unwrap().len(), writes);
+        edit.not_betting_on = Some("China sales".into());
+        edit.drawdown_max = Some("40".into());
+        core.save_checkup(&edit).unwrap();
+        let (_, sent) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
+        let mut keys: Vec<&String> = sent.as_object().unwrap().keys().collect();
+        keys.sort();
+        assert_eq!(keys, ["expected_drawdown", "id", "not_betting_on"]);
+
+        // Goals: written, changed (new criteria: not checked yet), gone.
+        let goal = GoalInput {
+            id: None,
+            title: "Portfolio worth $50,000".into(),
+            metric: "book_value".into(),
+            op: "gte".into(),
+            target: "50 000".into(),
+            deadline: Some("2027-12-31".into()),
+        };
+        let save_goal = |g: &GoalInput| core.save_goal(g);
+        refused(
+            save_goal(&GoalInput {
+                title: " ".into(),
+                ..goal.clone()
+            }),
+            "goal_title",
+        );
+        refused(
+            save_goal(&GoalInput {
+                metric: "luck".into(),
+                ..goal.clone()
+            }),
+            "goal_metric",
+        );
+        refused(
+            save_goal(&GoalInput {
+                op: "eq".into(),
+                ..goal.clone()
+            }),
+            "goal_op",
+        );
+        refused(
+            save_goal(&GoalInput {
+                target: "lots".into(),
+                ..goal.clone()
+            }),
+            "goal_target",
+        );
+        refused(
+            save_goal(&GoalInput {
+                deadline: Some("next year".into()),
+                ..goal.clone()
+            }),
+            "invalid_date",
+        );
+        let g = core.save_goal(&goal).unwrap();
+        let v = core.checkups("en", now).unwrap();
+        let made = v.goals.iter().find(|x| x.id == g).unwrap();
+        assert_eq!(
+            (made.target.as_str(), made.shown.as_str()),
+            ("50000", "unscanned")
+        );
+        // A new name alone keeps the verdict; a new target doesn't.
+        let renamed = GoalInput {
+            id: Some("g1".into()),
+            title: "Cash at 10% or more".into(),
+            metric: "cash_pct".into(),
+            op: "gte".into(),
+            target: "10".into(),
+            deadline: None,
+        };
+        core.save_goal(&renamed).unwrap();
+        let (_, sent) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
+        assert!(sent.get("status").is_none());
+        assert_eq!(core.checkups("en", now).unwrap().goals[0].shown, "on_track");
+        core.save_goal(&GoalInput {
+            target: "12,5".into(),
+            ..renamed.clone()
+        })
+        .unwrap();
+        let v = core.checkups("en", now).unwrap();
+        assert_eq!(
+            (v.goals[0].target.as_str(), v.goals[0].shown.as_str()),
+            ("12.5", "unscanned")
+        );
+        core.delete_goal(&g).unwrap();
+        assert!(
+            !core
+                .checkups("en", now)
+                .unwrap()
+                .goals
+                .iter()
+                .any(|x| x.id == g)
+        );
+        assert!(matches!(
+            core.delete_goal(&g),
+            Err(CoreError::Rejected(c)) if c == "goal_not_found"
+        ));
+
+        // Topics: written, looked at, gone.
+        let topic = TopicInput {
+            id: None,
+            theme: "economy".into(),
+            direction: "monitor".into(),
+            symbols: vec!["xeqt.to".into(), " ".into(), "XEQT.TO".into()],
+            note: Some(" Interest rates ".into()),
+        };
+        refused(
+            core.save_topic(&TopicInput {
+                theme: "weather".into(),
+                ..topic.clone()
+            }),
+            "topic_theme",
+        );
+        refused(
+            core.save_topic(&TopicInput {
+                direction: "sideways".into(),
+                ..topic.clone()
+            }),
+            "topic_direction",
+        );
+        refused(
+            core.save_topic(&TopicInput {
+                note: Some("n".repeat(201)),
+                ..topic.clone()
+            }),
+            "topic_note",
+        );
+        let t = core.save_topic(&topic).unwrap();
+        let v = core.checkups("en", now).unwrap();
+        let made = v.topics.iter().find(|x| x.id == t).unwrap();
+        assert_eq!(made.symbols, ["XEQT.TO"]);
+        assert_eq!(made.note.as_deref(), Some("Interest rates"));
+        core.review_topic("s1").unwrap();
+        let v = core.checkups("en", now).unwrap();
+        assert!(v.topics[0].last_reviewed_at.as_deref() > Some("2026-09-01T00:00:00Z"));
+        core.delete_topic(&t).unwrap();
+        assert_eq!(core.checkups("en", now).unwrap().topics.len(), 1);
+
+        // Its history, read on every sync.
+        fake.checkups.lock().unwrap().events = vec![
+            ServerThesisEvent {
+                id: "e2".into(),
+                thesis_id: id.clone(),
+                kind: "edited".into(),
+                detail: serde_json::json!({ "fields": ["notBettingOn", "expectedDrawdown"] }),
+                created_at: "2026-11-20T10:00:00Z".into(),
+            },
+            ServerThesisEvent {
+                id: "e1".into(),
+                thesis_id: id.clone(),
+                kind: "filed".into(),
+                detail: serde_json::json!({ "intent": "core" }),
+                created_at: "2026-11-19T10:00:00Z".into(),
+            },
+        ];
+        core.sync().unwrap();
+        let h = core
+            .checkup_history(&id, "fr", "2026-11-20T08:00:00-05:00")
+            .unwrap();
+        assert_eq!(h.len(), 2);
+        assert_eq!(h[0].fields, ["notBettingOn", "expectedDrawdown"]);
+        assert_eq!(h[1].intent.as_deref(), Some("core"));
+        assert!(matches!(
+            core.checkup_history("nope", "en", ""),
+            Err(CoreError::Rejected(c)) if c == "thesis_not_found"
+        ));
+        assert!(matches!(
+            core.checkup_history(&id, "en", "yesterday"),
+            Err(CoreError::InvalidMessage)
+        ));
+    }
+
+    #[cfg(feature = "checkups")]
+    #[test]
     #[allow(clippy::too_many_lines)]
     fn the_holder_writes_check_ups_accounts_and_alert_rules() {
         use crate::checkups::{
@@ -5277,6 +5798,12 @@ mod tests {
                 reaffirmed_at: None,
                 broken_since: Some("2026-11-19T06:00:00Z".into()),
                 next_review: None,
+                archetype: None,
+                drivers: serde_json::Value::Null,
+                expected_drawdown: None,
+                not_betting_on: None,
+                break_rules: serde_json::Value::Null,
+                drift_rules: serde_json::Value::Null,
             }],
             rules: vec![ServerRule {
                 id: "r1".into(),
@@ -5304,7 +5831,7 @@ mod tests {
             symbol: symbol.into(),
             thesis: thesis.into(),
             intent: intent.into(),
-            reason: None,
+            ..CheckupInput::default()
         };
         refused(
             core.save_checkup(&new("XEQT.TO", "  ", "core")),
@@ -5329,7 +5856,7 @@ mod tests {
         let c = v.checkups.iter().find(|c| c.id == id).unwrap();
         assert_eq!(
             (c.symbol.as_str(), c.thesis.as_str(), c.shown.as_str()),
-            ("XEQT.TO", "Whole world, one fund.", "unscanned")
+            ("XEQT.TO", "Whole world, one fund.", "not_ready")
         );
         refused(
             core.save_checkup(&new("XEQT.TO", "Again.", "core")),
@@ -5356,6 +5883,7 @@ mod tests {
             thesis: "Merchants keep moving online, and margins grow.".into(),
             intent: "growth".into(),
             reason: reason.map(str::to_owned),
+            ..CheckupInput::default()
         };
         refused(core.save_checkup(&rewrite(None)), "rewrite_reason_required");
         refused(

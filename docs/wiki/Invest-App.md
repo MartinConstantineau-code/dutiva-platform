@@ -29,8 +29,9 @@ memories and sync.
 | `lib/tally_thinks.dart` | Where Tally thinks: the shared screen (`dutiva_device_ai`'s `WhereItThinks`) in Invest's words, over the book (ADR-0015, ADR-0018). |
 | `lib/tally_screen.dart` | Tally: the review inbox and memories, conversations, a conversation with the composer (reactions, undo, proposals), the crisis card (`CrisisCard`), and the inbox to accept or dismiss proposals. |
 | `lib/trades_screen.dart` | Trades: every trade from draft to done in its group, a trade's sheet (record it, approve it, sleep on it, cancel it; the Charter's pause), drafting one, recording a past trade, a dividend or a split, the watchlist, recurring contributions, "what if prices moved?" and this year's gains as a CSV; Portfolio's `TradesCard`. |
-| `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its business checks to answer (Yes, No, Not sure yet), add or remove (a reached one asks why); goals, topics, alerts to triage and the alert rules (on or off at a switch); and Today's holdings by check-up state (`HeldByStateCard`). |
-| `lib/checkup_forms.dart` | Writing a check-up (`CheckupForm`: the holding, why the holder owns it, its role; an off-track one asks why it changes) and an alert rule (`RuleForm`: its conditions, the holdings it watches, how often it runs, on or off), each a sheet on phones and a dialog when wide (`showInvestForm`); the rewrite reason (`askRewriteReason`). |
+| `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its kind of bet, normal drop, next review, what it isn't betting on and what must go right, what's left to finish and worth fixing, its business checks to answer (Yes, No, Not sure yet) with how each is measured, to add, change or remove (a reached one asks why), and its history (`CheckupHistory`); goals and topics to add, change or remove, alerts to triage and the alert rules (on or off at a switch); and Today's holdings by check-up state (`HeldByStateCard`). |
+| `lib/checkup_forms.dart` | Writing a check-up (`CheckupForm`: the holding, why the holder owns it, its role, kind of bet, normal drop, what must go right, next review and what it isn't betting on; an off-track one asks why it changes), a business check with how it's measured (`CheckForm`), a goal (`GoalForm`), a topic (`TopicForm`) and an alert rule (`RuleForm`: its conditions, the holdings it watches, how often it runs, on or off), each a sheet on phones and a dialog when wide (`showInvestForm`); the rewrite reason (`askRewriteReason`). |
+| `lib/thesis_text.dart` | A check-up's structure in words (the web's `thesis.ts`): each finding as its fix-it line, a check's measure ("Gross margin below 47% · 2 quarters in a row · Results report"), the normal drop and the next review. |
 | `lib/account_form.dart` | Adding an account (its name, at a broker or for practice, CAD or USD) and renaming one. |
 | `lib/headlines.dart` | Headlines: Today's `HeadlinesCard`, a holding's list (`showHoldingNews`: a sheet on phones, a dialog when wide), the shared `NewsList` (days, rows, folded price stories, more and fewer, the paywall line, muted sources), and Your plan's `MutedSources`. |
 | `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version and the disclaimer. |
@@ -334,10 +335,11 @@ to hide amounts (`Core::steady`); the app draws it.
 
 ### Check-ups
 
-Phase 2 of the plan, in the web app's words (`InvestCheckups`, ported
-with its French; D15 in the Invest repo's `docs/EXPERIENCE.md`). The
-server writes every status; the core says which to show and when each
-question comes back ([Core](Core.md#check-ups)).
+Phases 2, 9 and 10 of the plan, in the web app's words
+(`InvestCheckups` and `InvestThesis`, ported with their French; D15 and
+D17 in the Invest repo's `docs/EXPERIENCE.md`). The server writes every
+status; the core says which to show, what's left to finish and when
+each question comes back ([Core](Core.md#check-ups)).
 
 - **A card per check-up,** what needs a look first: the status chip in
   its one colour, the ticker and role, the holder's reason in their
@@ -345,25 +347,58 @@ question comes back ([Core](Core.md#check-ups)).
   check-up with a question waiting says "Nothing you set has been
   reached, but 1 business check is waiting for your answer."; a
   reached deal-breaker adds the day to decide by.
+- **Its structure,** under the reason: the kind of bet, the normal drop
+  ("40–60% from a high"), the next review ("Next results report · Feb
+  12, 2027 (expected, from market data)" when the market gave the day)
+  and what it isn't betting on, each "Not set" when blank; then **What
+  must go right**, each with its kind and the day to check a milestone
+  by. **To finish this check-up** lists what the web's lint finds
+  missing, as fix-it lines ("Name 2 to 4 things that must go right (you
+  have 1)."), and **Worth fixing** what would make it better. While
+  something is left to finish the status reads **Not ready** and its
+  line says how many items are left ("1 item to finish before it can be
+  checked."), unless a reached deal-breaker or warning explains it.
 - **Business checks:** each says deal-breaker or early warning, the
-  question, and its line ("Not answered yet", "Reached", when it was
-  answered and when it comes back). A question that is due shows **Yes,
+  question, how it's measured ("Revenue growth below 15% · 2 quarters
+  in a row · Results report"), and its line ("Not answered yet",
+  "Reached", when it was answered and when it comes back). A question that is due shows **Yes,
   still true**, **No** and **Not sure yet**; "Not sure yet" is a fine
   answer. Answers need a connection and are never queued: offline, a
   calm line says so and nothing changes.
 - **Write a check-up,** at the top, opens a sheet on phones and a
   dialog on wide windows: the holdings without one first (the first
   chosen), or any ticker and its kind; why the holder owns it (4,000
-  characters at most); and its role. A new one reads "Not checked yet"
-  until the next daily check, and its questions are added on its card.
-  A holding has one check-up: a second says to edit the first.
-- **Edit** on each card changes the reason and the role. One that is
-  off track asks why first (a rewrite, kept in its history); **Delete
-  the check-up** asks first, and its questions go with it.
-- **Add a question** opens a sheet on phones and a dialog on wide
-  windows: the question (200 characters at most) and what a "no"
-  means. **Remove** asks first; a reached one then asks why, and the
-  reason goes to the check-up's history.
+  characters at most, with its word count against the 60 to 120 the
+  web asks for); the kind of bet (its hint under it; choosing one fills
+  its usual normal drop, and its usual role on a new check-up the
+  holder hasn't set); the role; the normal drop, from and to, in
+  percent; up to 4 things that must go right, each with its kind and,
+  for a milestone, a day to check it by; the next review (the next
+  results report, a date or an event, with its day); and what it isn't
+  betting on. Anything left blank shows on the card as left to finish
+  and never blocks the save. A new one reads "Not checked yet" (or "Not
+  ready") until the next daily check, and its questions are added on
+  its card. A holding has one check-up: a second says to edit the
+  first.
+- **Edit** on each card changes all of it. One that is off track asks
+  why first (a rewrite, kept in its history); **Delete the check-up**
+  asks first, and its questions go with it.
+- **Add a question**, and the pencil on each question, open its form:
+  the question (200 characters at most) and what a "no" means; then
+  how it's measured: which thing that must go right it tests, what it
+  measures, the direction and level with its unit, how long it must
+  last and where it's reported, read back as one line ("Reads as:
+  …"), and the condition in the holder's own words. These watch the
+  business, never the price. Loosening a reached one asks why. **Remove**
+  asks first; a reached one then asks why, and the reason goes to the
+  check-up's history.
+- **History** on each card: the check-up's log under the holder's own
+  days, newest first, each with its time: added (as its role), edited
+  (what changed; saves of the same thing in a row merged, "2 saves"),
+  rewritten (and why), answered (and the question), checked again (and
+  its status from and to), still agreed, deleted. What moved in the
+  checks and drivers is named ("Added “Revenue growth below 15%”"). An
+  answer or a status change is marked; a routine edit stays quiet.
 - **News** on each card opens that holding's headlines (a sheet on
   phones, a dialog when wide): five, then "{n} more headlines — show"
   up to twelve, its own ticker left off its rows, and stories mostly
@@ -371,8 +406,20 @@ question comes back ([Core](Core.md#check-ups)).
   watches the business"). Muting works as on Today.
 - **Goals** show the server's status and the web's sentence ("Now
   11.8%. Target: at least 10%."); a portfolio-value goal hides its
-  amounts on an anxious day. **Topics** say their theme, effect and
-  symbols. **Alerts** can be marked **Seen** or **Dismiss**ed.
+  amounts on an anxious day. **Add a goal**, or a tap on one, opens its
+  form: its name, what it tracks (the portfolio's value, the share in
+  cash, the largest holding's share, the gain since bought, the
+  holdings with a reason, how many holdings), at least or at most a
+  target, and by when (facultatif: without a date it's never late);
+  **Remove this goal**. New criteria read "Not checked yet" until the
+  daily check.
+- **Topics** say their theme, effect, the holdings they touch and when
+  they were last looked at; one not looked at in over 45 days says so
+  and offers **Mark as looked at**. **Add a topic**, or a tap on one,
+  opens its form: its kind, how it could affect the holder, a few words
+  and the holdings it touches (none ticked: the whole portfolio);
+  **Remove this topic**. Saving one counts as looking at it.
+- **Alerts** can be marked **Seen** or **Dismiss**ed.
 - **Alert rules** list what each watches for, how often it runs and
   when it last ran, with a switch to turn it on or off. **Add an alert
   rule**, or a tap on one, opens its form: a name; up to six conditions,
@@ -387,8 +434,9 @@ question comes back ([Core](Core.md#check-ups)).
   its form only turns it on or off, or deletes it. Every write needs a
   connection; offline, the form stays open and says so.
 - **Today** lists every holding by its check-up's state (needs a look,
-  waiting for your answers, not checked yet, on track; a holding with
-  no check-up says so), how many questions wait, and **Open Check-ups**.
+  to finish, waiting for your answers, not checked yet, on track; a
+  holding with no check-up says so), how many questions wait, and
+  **Open Check-ups**.
 
 ### The Charter and drop mode
 

@@ -42,7 +42,7 @@ use std::collections::HashMap;
 
 use rusqlite::{OptionalExtension, params};
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use time::format_description::well_known::Rfc3339;
 use time::macros::format_description;
 use time::{Date, Duration, OffsetDateTime, Time};
@@ -80,7 +80,40 @@ const READ_AT: &str = "checkups.read_at";
 
 /// The columns a check-up is read with, and comes back with once written.
 pub(crate) const CHECKUP_SELECT: &str = "select=id,asset_class,symbol,thesis,thesis_fr,intent,\
-     checks,status,eval_detail,last_evaluated_at,reaffirmed_at,broken_since,next_review";
+     checks,status,eval_detail,last_evaluated_at,reaffirmed_at,broken_since,next_review,\
+     archetype,drivers,expected_drawdown,not_betting_on,break_rules,drift_rules";
+/// The columns a goal comes back with once written (numbers as text).
+pub(crate) const GOAL_SELECT: &str = "select=id,title,metric,op,target::text,deadline,status,\
+     observed:eval_detail-%3E%3Eobserved,last_evaluated_at";
+/// The columns a topic is read with, and comes back with.
+pub(crate) const TOPIC_SELECT: &str = "select=id,theme,direction,symbols,note,last_reviewed_at";
+/// The columns a check-up's history is read with.
+pub(crate) const EVENT_SELECT: &str = "select=id,thesis_id,kind,detail,created_at";
+/// History events the device keeps, newest first.
+pub(crate) const EVENTS_KEPT: u32 = 500;
+/// History events shown for one check-up, as the web shows.
+const HISTORY_SHOWN: usize = 25;
+/// The longest goal name the server keeps.
+pub const GOAL_TITLE_MAX: usize = 200;
+/// The longest topic note the app keeps.
+pub const TOPIC_NOTE_MAX: usize = 200;
+const GOAL_METRICS: &[&str] = &[
+    "book_value",
+    "cash_pct",
+    "max_weight_pct",
+    "unrealized_gain_pct",
+    "thesis_coverage",
+    "position_count",
+];
+const TOPIC_THEMES: &[&str] = &[
+    "economy",
+    "policy",
+    "sector",
+    "currency",
+    "geopolitical",
+    "company",
+];
+const TOPIC_DIRECTIONS: &[&str] = &["tailwind", "headwind", "monitor"];
 /// The columns an alert rule is read with, and comes back with.
 pub(crate) const RULE_SELECT: &str = "select=id,name,enabled,cadence,rules,scope";
 /// The longest reason the server keeps (`accept-suggestion`'s cap).
@@ -152,6 +185,43 @@ pub struct ServerCheckup {
     pub broken_since: Option<String>,
     /// `{kind, date}`: when it is next reviewed.
     pub next_review: Option<Value>,
+    /// The kind of bet (`compounder`, …), when set.
+    #[serde(default)]
+    pub archetype: Option<String>,
+    /// What must go right (`ThesisDriver[]`).
+    #[serde(default)]
+    pub drivers: Value,
+    /// `{minPct, maxPct}`: the drop that counts as normal.
+    #[serde(default)]
+    pub expected_drawdown: Option<Value>,
+    /// What the holder is not betting on.
+    #[serde(default)]
+    pub not_betting_on: Option<String>,
+    /// Price rules left from before the business checks (they belong in
+    /// alert rules; the lint says so).
+    #[serde(default)]
+    pub break_rules: Value,
+    /// The same, as early warnings.
+    #[serde(default)]
+    pub drift_rules: Value,
+}
+
+/// One entry of a check-up's history (`invest_thesis_events`), written by
+/// the server's trigger.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct ServerThesisEvent {
+    /// Server id.
+    pub id: String,
+    /// The check-up.
+    pub thesis_id: String,
+    /// `filed`, `edited`, `rewritten`, `reaffirmed`, `evaluated`,
+    /// `deleted` or `answered`.
+    pub kind: String,
+    /// What moved, as the trigger wrote it.
+    #[serde(default)]
+    pub detail: Value,
+    /// RFC 3339.
+    pub created_at: String,
 }
 
 /// One answer to a business check (`invest_check_answers`).
@@ -280,6 +350,8 @@ pub struct ServerCheckups {
     pub rules: Vec<ServerRule>,
     /// Their runs, newest first.
     pub runs: Vec<ServerRun>,
+    /// The check-ups' history, newest first.
+    pub events: Vec<ServerThesisEvent>,
 }
 
 // ── what the screens read ─────────────────────────────────────────────
@@ -305,6 +377,87 @@ pub struct CheckView {
     pub due_at: String,
     /// Waiting for an answer: never answered, or due.
     pub due: bool,
+    /// The driver it tests.
+    pub driver_id: Option<String>,
+    /// What it measures.
+    pub metric: Option<String>,
+    /// How it compares (`<`, `<=`, `>`, `>=`, `=`).
+    pub operator: Option<String>,
+    /// The level, as text.
+    pub threshold: Option<String>,
+    /// Its unit.
+    pub unit: Option<String>,
+    /// How long it must last.
+    pub persistence: Option<String>,
+    /// Where it is reported.
+    pub source: Option<String>,
+    /// The condition in the holder's own words (not the reader's
+    /// language), to change it.
+    pub own_label: Option<String>,
+}
+
+/// One thing that must go right.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DriverView {
+    /// Its id (checks name it).
+    pub id: String,
+    /// In the reader's language when there is one.
+    pub text: String,
+    /// The holder's own words, to change it.
+    pub own_text: String,
+    /// One of the categories (`growth`, …).
+    pub category: String,
+    /// A milestone's date to check it by (`YYYY-MM-DD`).
+    pub checkpoint_date: Option<String>,
+}
+
+/// One entry of a check-up's history, as parts the app puts in words.
+/// Saves of the same thing in a row, the same day, are one entry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HistoryEntry {
+    /// The newest event's id.
+    pub id: String,
+    /// `filed`, `edited`, `rewritten`, `reaffirmed`, `evaluated`,
+    /// `deleted` or `answered`.
+    pub kind: String,
+    /// The newest event's time (RFC 3339).
+    pub created_at: String,
+    /// How many saves it stands for.
+    pub saves: u32,
+    /// The parts that moved (`thesis`, `intent`, `archetype`, `checks`,
+    /// `drivers`, `expectedDrawdown`, `nextReview`, `notBettingOn`, …).
+    pub fields: Vec<String>,
+    /// The role it was filed with.
+    pub intent: Option<String>,
+    /// The answer given (`yes`, `no`, `unsure`).
+    pub answer: Option<String>,
+    /// The question answered.
+    pub question: Option<String>,
+    /// Why it was rewritten.
+    pub reason: Option<String>,
+    /// The status before, when it moved.
+    pub status_from: Option<String>,
+    /// The status after, when it moved.
+    pub status_to: Option<String>,
+    /// What was added, removed or changed in the checks and the drivers.
+    pub diffs: Vec<HistoryDiff>,
+    /// A status change, an answer, a rewrite, a review or a deletion:
+    /// shown at full strength; a routine edit stays quiet.
+    pub marked: bool,
+}
+
+/// What an edit did to a list: the names added, removed and changed, in
+/// the reader's language.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HistoryDiff {
+    /// `checks` or `drivers`.
+    pub field: String,
+    /// Names added.
+    pub added: Vec<String>,
+    /// Names removed.
+    pub removed: Vec<String>,
+    /// Names changed.
+    pub changed: Vec<String>,
 }
 
 /// Why a check-up shows what it shows, as parts the app puts in words.
@@ -353,6 +506,64 @@ pub struct CheckupView {
     pub held: bool,
     /// RFC 3339.
     pub last_evaluated_at: Option<String>,
+    /// The reason in the holder's own words (not the reader's language),
+    /// to change it.
+    pub own_thesis: String,
+    /// The kind of bet, when set.
+    pub archetype: Option<String>,
+    /// What must go right, in order.
+    pub drivers: Vec<DriverView>,
+    /// The normal drop's low end, percent, when set.
+    pub drawdown_min: Option<u32>,
+    /// Its high end.
+    pub drawdown_max: Option<u32>,
+    /// The next review: `earnings`, `date` or `event`, when set.
+    pub review_kind: Option<String>,
+    /// Its day (`YYYY-MM-DD`), when it has one.
+    pub review_date: Option<String>,
+    /// The market gave that day (`market`) or the holder did (`holder`).
+    pub review_from: Option<String>,
+    /// The market's day is the company's expected one, not yet confirmed.
+    pub review_estimate: bool,
+    /// What the holder is not betting on.
+    pub not_betting_on: Option<String>,
+    /// What is left to finish (errors) and worth fixing (warnings), in
+    /// the lint's order ([`crate::thesis_spec::lint`]).
+    pub findings: Vec<crate::thesis_spec::LintFinding>,
+}
+
+/// A goal as the holder writes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GoalInput {
+    /// The goal being changed; `None` for a new one.
+    pub id: Option<String>,
+    /// The holder's name for it.
+    pub title: String,
+    /// What it measures: `book_value`, `cash_pct`, `max_weight_pct`,
+    /// `unrealized_gain_pct`, `thesis_coverage` or `position_count`.
+    pub metric: String,
+    /// `gte` (at least) or `lte` (at most).
+    pub op: String,
+    /// The target, as typed.
+    pub target: String,
+    /// By when (`YYYY-MM-DD`), when there is a day.
+    pub deadline: Option<String>,
+}
+
+/// A topic as the holder writes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TopicInput {
+    /// The topic being changed; `None` for a new one.
+    pub id: Option<String>,
+    /// `economy`, `policy`, `sector`, `currency`, `geopolitical` or
+    /// `company`.
+    pub theme: String,
+    /// `tailwind`, `headwind` or `monitor`.
+    pub direction: String,
+    /// The holdings it touches; none for the whole portfolio.
+    pub symbols: Vec<String>,
+    /// What to keep an eye on, in the holder's words.
+    pub note: Option<String>,
 }
 
 /// One goal as its screen shows it.
@@ -456,7 +667,7 @@ pub struct RuleCondition {
 }
 
 /// A check-up as the holder writes it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CheckupInput {
     /// The check-up being changed; `None` for a new one.
     pub id: Option<String>,
@@ -470,6 +681,20 @@ pub struct CheckupInput {
     pub intent: String,
     /// Why it changes, when it is off track (kept in its history).
     pub reason: Option<String>,
+    /// The kind of bet; `None` leaves it unset.
+    pub archetype: Option<String>,
+    /// What must go right, in order (four at most).
+    pub drivers: Vec<crate::thesis_spec::DriverInput>,
+    /// The normal drop's low end, percent, as typed (both blank: none).
+    pub drawdown_min: Option<String>,
+    /// Its high end.
+    pub drawdown_max: Option<String>,
+    /// The next review: `earnings`, `date` or `event`; `None` for none.
+    pub review_kind: Option<String>,
+    /// Its day (`YYYY-MM-DD`), when it has one.
+    pub review_date: Option<String>,
+    /// What the holder is not betting on (600 characters at most).
+    pub not_betting_on: Option<String>,
 }
 
 /// One condition as the holder writes it.
@@ -546,7 +771,7 @@ pub struct CheckupsView {
 
 /// An instant: RFC 3339, or a bare day at midnight UTC (as the web's
 /// `Date.parse` reads one).
-fn instant(s: &str) -> Option<OffsetDateTime> {
+pub(crate) fn instant(s: &str) -> Option<OffsetDateTime> {
     if let Ok(t) = OffsetDateTime::parse(s, &Rfc3339) {
         return Some(t);
     }
@@ -707,6 +932,14 @@ fn check_result(
         fired_as,
         due: latest.is_none() || due_at <= now,
         due_at: iso(due_at),
+        driver_id: text(check, "driverId"),
+        metric: text(check, "metric"),
+        operator: text(check, "operator"),
+        threshold: crate::thesis_spec::threshold_text(check),
+        unit: text(check, "unit"),
+        persistence: text(check, "persistence"),
+        source: text(check, "source"),
+        own_label: text(check, "label"),
     })
 }
 
@@ -785,13 +1018,26 @@ fn reason(c: &ServerCheckup, checks: &[CheckView], waiting: u32) -> CheckupReaso
     r
 }
 
-/// What a check-up shows (`shownThesisStatus`, without the spec's lint).
-fn shown(c: &ServerCheckup, reason: &CheckupReason, has_checks: bool) -> String {
+/// What a check-up shows (`shownThesisStatus`): a reached deal-breaker
+/// or warning it can explain, ready or not; then "Not ready" while the
+/// spec's lint finds an error (D17); then waiting for the holder's
+/// answers when only they can score it.
+fn shown(
+    c: &ServerCheckup,
+    reason: &CheckupReason,
+    has_checks: bool,
+    findings: &[crate::thesis_spec::LintFinding],
+) -> String {
     let warning = c.status == "drifting" || c.status == "broken";
     if warning && c.last_evaluated_at.is_some() && reason.kind != "none" {
         return c.status.clone();
     }
-    if c.last_evaluated_at.is_none() && has_checks {
+    if crate::thesis_spec::has_errors(findings) {
+        return "not_ready".into();
+    }
+    let price_rules = c.break_rules.as_array().is_some_and(|a| !a.is_empty())
+        || c.drift_rules.as_array().is_some_and(|a| !a.is_empty());
+    if c.last_evaluated_at.is_none() && has_checks && !price_rules {
         return "awaiting".into();
     }
     if c.last_evaluated_at.is_none() || warning {
@@ -806,10 +1052,28 @@ fn rank(state: &str) -> u8 {
     match state {
         "broken" => 0,
         "drifting" => 1,
-        "awaiting" => 2,
-        "unscanned" => 3,
-        _ => 4,
+        "not_ready" => 2,
+        "awaiting" => 3,
+        "unscanned" => 4,
+        _ => 5,
     }
+}
+
+/// A driver in the reader's language (`driverText`).
+fn driver_view(d: &Value, lang: &str) -> Option<DriverView> {
+    let own = text(d, "text")?;
+    let shown = if lang == "fr" {
+        text(d, "textFr").unwrap_or_else(|| own.clone())
+    } else {
+        own.clone()
+    };
+    Some(DriverView {
+        id: text(d, "id").unwrap_or_default(),
+        text: shown,
+        own_text: own,
+        category: text(d, "category").unwrap_or_else(|| "growth".into()),
+        checkpoint_date: text(d, "checkpointDate").map(|s| s.chars().take(10).collect()),
+    })
 }
 
 fn checkup_view(
@@ -838,11 +1102,13 @@ fn checkup_view(
         .collect();
     let waiting = u32::try_from(checks.iter().filter(|k| k.due).count()).unwrap_or(u32::MAX);
     let reason = reason(c, &checks, waiting);
-    let shown = shown(c, &reason, !checks.is_empty());
+    let findings = crate::thesis_spec::lint(c, now);
+    let shown = shown(c, &reason, !checks.is_empty(), &findings);
     let decide_by = (c.status == "broken" && reason.kind != "none")
         .then(|| c.broken_since.as_deref().and_then(instant))
         .flatten()
         .map(|t| day_of(t + Duration::days(DECIDE_DAYS)));
+    let review = c.next_review.as_ref().filter(|r| r.is_object());
     let thesis = if lang == "fr" {
         c.thesis_fr
             .clone()
@@ -863,6 +1129,28 @@ fn checkup_view(
         checks,
         held,
         last_evaluated_at: c.last_evaluated_at.clone(),
+        own_thesis: c.thesis.clone(),
+        archetype: c.archetype.clone().filter(|a| !a.trim().is_empty()),
+        drivers: c
+            .drivers
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|d| driver_view(d, lang))
+            .collect(),
+        drawdown_min: crate::thesis_spec::drawdown_of(c).map(|d| d.0),
+        drawdown_max: crate::thesis_spec::drawdown_of(c).map(|d| d.1),
+        review_kind: review.and_then(|r| text(r, "kind")),
+        review_date: review
+            .and_then(|r| text(r, "date"))
+            .map(|s| s.chars().take(10).collect()),
+        review_from: review.and_then(|r| text(r, "dateFrom")),
+        review_estimate: review
+            .and_then(|r| r.get("estimate"))
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        not_betting_on: c.not_betting_on.clone().filter(|s| !s.trim().is_empty()),
+        findings,
     }
 }
 
@@ -943,7 +1231,7 @@ fn typed_threshold(input: &str) -> Option<f64> {
 
 /// A threshold as the web stores it: a whole number stays whole.
 #[allow(clippy::cast_possible_truncation, clippy::float_cmp)]
-fn number_json(v: f64) -> Value {
+pub(crate) fn number_json(v: f64) -> Value {
     if v.fract() == 0.0 && v.abs() < 9e15 {
         json!(v as i64)
     } else {
@@ -1107,7 +1395,240 @@ fn parsed<T: serde::de::DeserializeOwned>(row: Value) -> Result<T> {
     serde_json::from_value(row).map_err(|_| CoreError::Server("bad_answer".into()))
 }
 
+// ── a check-up's history ──────────────────────────────────────────────
+
+/// The lists an edit's diff reads: the checks and the drivers.
+const DIFFED: &[&str] = &["checks", "drivers"];
+
+fn status_moved(e: &ServerThesisEvent) -> Option<(String, String)> {
+    let st = e.detail.get("status")?;
+    let to = text(st, "to")?;
+    let from = text(st, "from").unwrap_or_else(|| "unscanned".into());
+    (from != to).then_some((from, to))
+}
+
+fn listed(v: Option<&Value>) -> Option<Vec<Value>> {
+    v.and_then(Value::as_array).cloned()
+}
+
+/// A list item's name in the reader's language: a check's condition,
+/// else its question; a driver's words.
+fn item_name(field: &str, o: &Value, lang: &str) -> String {
+    let fr = lang == "fr";
+    if field == "checks" {
+        let label = if fr {
+            text(o, "labelFr").or_else(|| text(o, "label"))
+        } else {
+            text(o, "label")
+        };
+        let question = if fr {
+            text(o, "questionFr").or_else(|| text(o, "question"))
+        } else {
+            text(o, "question")
+        };
+        label.or(question).unwrap_or_default()
+    } else if fr {
+        text(o, "textFr")
+            .or_else(|| text(o, "text"))
+            .unwrap_or_default()
+    } else {
+        text(o, "text").unwrap_or_default()
+    }
+}
+
+fn diff(field: &str, before: &[Value], after: &[Value], lang: &str) -> Option<HistoryDiff> {
+    let id = |o: &Value| text(o, "id").unwrap_or_default();
+    let was: HashMap<String, &Value> = before.iter().map(|o| (id(o), o)).collect();
+    let now: Vec<String> = after.iter().map(id).collect();
+    let names = |list: Vec<&Value>| -> Vec<String> {
+        list.into_iter()
+            .map(|o| item_name(field, o, lang))
+            .collect()
+    };
+    let added = names(after.iter().filter(|o| !was.contains_key(&id(o))).collect());
+    let removed = names(before.iter().filter(|o| !now.contains(&id(o))).collect());
+    let changed = names(
+        after
+            .iter()
+            .filter(|o| was.get(&id(o)).is_some_and(|b| *b != *o))
+            .collect(),
+    );
+    (!added.is_empty() || !removed.is_empty() || !changed.is_empty()).then(|| HistoryDiff {
+        field: field.into(),
+        added,
+        removed,
+        changed,
+    })
+}
+
+/// The history as the web reads it (`ThesisHistory`): newest first,
+/// saves of the same parts in a row on one day merged, and each edit to
+/// the checks or the drivers said as what was added, removed or changed
+/// (the event keeps the list before; the one after is the next event's
+/// "before", or today's).
+#[allow(clippy::too_many_lines)]
+fn history_entries(
+    c: &ServerCheckup,
+    events: &[ServerThesisEvent],
+    lang: &str,
+    offset: time::UtcOffset,
+) -> Vec<HistoryEntry> {
+    struct Row {
+        e: ServerThesisEvent,
+        n: u32,
+        day: Option<Date>,
+        span: HashMap<&'static str, (Vec<Value>, Vec<Value>)>,
+    }
+    let mut after: HashMap<&'static str, Option<Vec<Value>>> = HashMap::new();
+    after.insert("checks", listed(Some(&c.checks)));
+    after.insert("drivers", listed(Some(&c.drivers)));
+    let fields_of = |e: &ServerThesisEvent| -> Vec<String> {
+        e.detail
+            .get("fields")
+            .and_then(Value::as_array)
+            .map_or_else(Vec::new, |a| {
+                a.iter()
+                    .filter_map(|f| f.as_str().map(str::to_owned))
+                    .collect()
+            })
+    };
+    let mut rows: Vec<Row> = Vec::new();
+    for e in events {
+        let fields = fields_of(e);
+        let mut span = HashMap::new();
+        for f in DIFFED {
+            let before = listed(e.detail.get("prev").and_then(|p| p.get(*f)));
+            if fields.iter().any(|x| x == f)
+                && let Some(before) = before
+            {
+                if let Some(Some(now)) = after.get(f) {
+                    span.insert(*f, (before.clone(), now.clone()));
+                }
+                after.insert(f, Some(before));
+            }
+        }
+        let day = instant(&e.created_at).map(|t| t.to_offset(offset).date());
+        let mut sorted = fields.clone();
+        sorted.sort();
+        let same = rows.last().is_some_and(|last| {
+            let mut theirs = fields_of(&last.e);
+            theirs.sort();
+            e.kind == "edited"
+                && last.e.kind == "edited"
+                && last.day == day
+                && status_moved(e).is_none()
+                && status_moved(&last.e).is_none()
+                && theirs == sorted
+        });
+        if same {
+            let last = rows.last_mut().expect("a row to merge into");
+            last.n += 1;
+            for f in DIFFED {
+                if let (Some(mine), Some(theirs)) = (span.get(f), last.span.get(f)) {
+                    let merged = (mine.0.clone(), theirs.1.clone());
+                    last.span.insert(f, merged);
+                }
+            }
+        } else {
+            rows.push(Row {
+                e: e.clone(),
+                n: 1,
+                day,
+                span,
+            });
+        }
+    }
+    rows.into_iter()
+        .map(|r| {
+            let d = &r.e.detail;
+            let moved = status_moved(&r.e);
+            let mut fields: Vec<String> = Vec::new();
+            for f in fields_of(&r.e) {
+                if !fields.contains(&f) {
+                    fields.push(f);
+                }
+            }
+            let diffs = DIFFED
+                .iter()
+                .filter_map(|f| {
+                    r.span
+                        .get(f)
+                        .and_then(|(before, after)| diff(f, before, after, lang))
+                })
+                .collect();
+            let marked = moved.is_some()
+                || matches!(
+                    r.e.kind.as_str(),
+                    "answered" | "rewritten" | "reaffirmed" | "deleted"
+                );
+            HistoryEntry {
+                id: r.e.id.clone(),
+                kind: r.e.kind.clone(),
+                created_at: r.e.created_at.clone(),
+                saves: r.n,
+                fields,
+                intent: text(d, "intent"),
+                answer: text(d, "answer"),
+                question: text(d, "question"),
+                reason: text(d, "reason"),
+                status_from: moved.as_ref().map(|m| m.0.clone()),
+                status_to: moved.map(|m| m.1),
+                diffs,
+                marked,
+            }
+        })
+        .collect()
+}
+
 // ── the store ─────────────────────────────────────────────────────────
+
+/// One check-up's row, every column of it.
+fn insert_checkup(conn: &rusqlite::Connection, x: &ServerCheckup, seq: i64) -> Result<()> {
+    let list = |v: &Value| {
+        if v.is_array() {
+            json_text(v)
+        } else {
+            "[]".to_owned()
+        }
+    };
+    conn.execute(
+        "INSERT OR REPLACE INTO checkups (id, asset_class, symbol, thesis, thesis_fr, intent,
+           checks, status, eval_detail, last_evaluated_at, reaffirmed_at, broken_since,
+           next_review, archetype, drivers, expected_drawdown, not_betting_on, break_rules,
+           drift_rules, seq)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17,
+           ?18, ?19, ?20)",
+        params![
+            x.id,
+            x.asset_class,
+            x.symbol,
+            x.thesis,
+            x.thesis_fr,
+            x.intent,
+            list(&x.checks),
+            x.status,
+            x.eval_detail.as_ref().map(json_text),
+            x.last_evaluated_at,
+            x.reaffirmed_at,
+            x.broken_since,
+            x.next_review
+                .as_ref()
+                .filter(|v| !v.is_null())
+                .map(json_text),
+            x.archetype,
+            list(&x.drivers),
+            x.expected_drawdown
+                .as_ref()
+                .filter(|v| !v.is_null())
+                .map(json_text),
+            x.not_betting_on,
+            list(&x.break_rules),
+            list(&x.drift_rules),
+            seq,
+        ],
+    )?;
+    Ok(())
+}
 
 fn now_iso() -> String {
     iso(OffsetDateTime::now_utc())
@@ -1130,31 +1651,23 @@ impl Store {
         tx.execute_batch(
             "DELETE FROM checkups; DELETE FROM check_answers; DELETE FROM goals;
              DELETE FROM topics; DELETE FROM alerts; DELETE FROM alert_rules;
-             DELETE FROM rule_runs;",
+             DELETE FROM rule_runs; DELETE FROM checkup_events;",
         )?;
         {
-            let mut ins = tx.prepare(
-                "INSERT INTO checkups (id, asset_class, symbol, thesis, thesis_fr, intent, checks,
-                   status, eval_detail, last_evaluated_at, reaffirmed_at, broken_since,
-                   next_review, seq)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
-            )?;
             for (i, x) in s.checkups.iter().enumerate() {
+                insert_checkup(&tx, x, i64::try_from(i).unwrap_or(i64::MAX))?;
+            }
+            let mut ins = tx.prepare(
+                "INSERT OR REPLACE INTO checkup_events (id, thesis_id, kind, detail, created_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5)",
+            )?;
+            for x in &s.events {
                 ins.execute(params![
                     x.id,
-                    x.asset_class,
-                    x.symbol,
-                    x.thesis,
-                    x.thesis_fr,
-                    x.intent,
-                    json_text(&x.checks),
-                    x.status,
-                    x.eval_detail.as_ref().map(json_text),
-                    x.last_evaluated_at,
-                    x.reaffirmed_at,
-                    x.broken_since,
-                    x.next_review.as_ref().map(json_text),
-                    i64::try_from(i).unwrap_or(i64::MAX),
+                    x.thesis_id,
+                    x.kind,
+                    json_text(&x.detail),
+                    x.created_at
                 ])?;
             }
             let mut ins = tx.prepare(
@@ -1253,11 +1766,14 @@ impl Store {
     }
 
     fn stored_checkups(&self) -> Result<Vec<ServerCheckup>> {
+        let list = || Value::Array(Vec::new());
         let rows = self
             .conn
             .prepare(
                 "SELECT id, asset_class, symbol, thesis, thesis_fr, intent, checks, status,
-                   eval_detail, last_evaluated_at, reaffirmed_at, broken_since, next_review
+                   eval_detail, last_evaluated_at, reaffirmed_at, broken_since, next_review,
+                   archetype, drivers, expected_drawdown, not_betting_on, break_rules,
+                   drift_rules
                  FROM checkups ORDER BY seq",
             )?
             .query_map([], |r| {
@@ -1268,13 +1784,19 @@ impl Store {
                     thesis: r.get(3)?,
                     thesis_fr: r.get(4)?,
                     intent: r.get(5)?,
-                    checks: json_of(r.get(6)?).unwrap_or(Value::Array(Vec::new())),
+                    checks: json_of(r.get(6)?).unwrap_or_else(list),
                     status: r.get(7)?,
                     eval_detail: json_of(r.get(8)?),
                     last_evaluated_at: r.get(9)?,
                     reaffirmed_at: r.get(10)?,
                     broken_since: r.get(11)?,
                     next_review: json_of(r.get(12)?),
+                    archetype: r.get(13)?,
+                    drivers: json_of(r.get(14)?).unwrap_or_else(list),
+                    expected_drawdown: json_of(r.get(15)?),
+                    not_betting_on: r.get(16)?,
+                    break_rules: json_of(r.get(17)?).unwrap_or_else(list),
+                    drift_rules: json_of(r.get(18)?).unwrap_or_else(list),
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -1344,30 +1866,13 @@ impl Store {
     /// A check-up the server just wrote, kept where it was (a new one
     /// last).
     fn put_checkup(&self, x: &ServerCheckup) -> Result<()> {
-        self.conn.execute(
-            "INSERT OR REPLACE INTO checkups (id, asset_class, symbol, thesis, thesis_fr, intent,
-               checks, status, eval_detail, last_evaluated_at, reaffirmed_at, broken_since,
-               next_review, seq)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13,
-               COALESCE((SELECT seq FROM checkups WHERE id = ?1),
-                        (SELECT COALESCE(MAX(seq), -1) + 1 FROM checkups)))",
-            params![
-                x.id,
-                x.asset_class,
-                x.symbol,
-                x.thesis,
-                x.thesis_fr,
-                x.intent,
-                json_text(&x.checks),
-                x.status,
-                x.eval_detail.as_ref().map(json_text),
-                x.last_evaluated_at,
-                x.reaffirmed_at,
-                x.broken_since,
-                x.next_review.as_ref().map(json_text),
-            ],
+        let seq: i64 = self.conn.query_row(
+            "SELECT COALESCE((SELECT seq FROM checkups WHERE id = ?1),
+                             (SELECT COALESCE(MAX(seq), -1) + 1 FROM checkups))",
+            params![x.id],
+            |r| r.get(0),
         )?;
-        Ok(())
+        insert_checkup(&self.conn, x, seq)
     }
 
     /// A check-up deleted on the server, with its answers.
@@ -1434,6 +1939,115 @@ impl Store {
                     json_of(Some(scope)).unwrap_or(Value::Object(serde_json::Map::new())),
                 )
             }))
+    }
+
+    /// A goal the server just wrote, kept where it was.
+    fn put_goal(&self, x: &ServerGoal) -> Result<()> {
+        self.conn.execute(
+            "INSERT OR REPLACE INTO goals (id, title, metric, op, target, deadline, status,
+               observed, last_evaluated_at, seq)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9,
+               COALESCE((SELECT seq FROM goals WHERE id = ?1),
+                        (SELECT COALESCE(MAX(seq), -1) + 1 FROM goals)))",
+            params![
+                x.id,
+                x.title,
+                x.metric,
+                x.op,
+                x.target,
+                x.deadline,
+                x.status,
+                x.observed,
+                x.last_evaluated_at
+            ],
+        )?;
+        Ok(())
+    }
+
+    fn stored_goal(&self, id: &str) -> Result<Option<ServerGoal>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT id, title, metric, op, target, deadline, status, observed,
+                   last_evaluated_at FROM goals WHERE id = ?1",
+                params![id],
+                |r| {
+                    Ok(ServerGoal {
+                        id: r.get(0)?,
+                        title: r.get(1)?,
+                        metric: r.get(2)?,
+                        op: r.get(3)?,
+                        target: r.get(4)?,
+                        deadline: r.get(5)?,
+                        status: r.get(6)?,
+                        observed: r.get(7)?,
+                        last_evaluated_at: r.get(8)?,
+                    })
+                },
+            )
+            .optional()?)
+    }
+
+    /// A topic the server just wrote, kept where it was.
+    fn put_topic(&self, x: &ServerTopic) -> Result<()> {
+        self.conn.execute(
+            "INSERT OR REPLACE INTO topics (id, theme, direction, symbols, note,
+               last_reviewed_at, seq)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6,
+               COALESCE((SELECT seq FROM topics WHERE id = ?1),
+                        (SELECT COALESCE(MAX(seq), -1) + 1 FROM topics)))",
+            params![
+                x.id,
+                x.theme,
+                x.direction,
+                json_text(&x.symbols),
+                x.note,
+                x.last_reviewed_at
+            ],
+        )?;
+        Ok(())
+    }
+
+    fn has_row(&self, table: &str, id: &str) -> Result<bool> {
+        Ok(self
+            .conn
+            .query_row(
+                &format!("SELECT 1 FROM {table} WHERE id = ?1"),
+                params![id],
+                |_| Ok(()),
+            )
+            .optional()?
+            .is_some())
+    }
+
+    fn drop_from(&self, table: &str, id: &str) -> Result<()> {
+        self.conn
+            .execute(&format!("DELETE FROM {table} WHERE id = ?1"), params![id])?;
+        Ok(())
+    }
+
+    /// One check-up's history, newest first, as many as are shown.
+    fn events_for(&self, thesis_id: &str) -> Result<Vec<ServerThesisEvent>> {
+        let rows = self
+            .conn
+            .prepare(
+                "SELECT id, thesis_id, kind, detail, created_at FROM checkup_events
+                 WHERE thesis_id = ?1 ORDER BY created_at DESC, id DESC LIMIT ?2",
+            )?
+            .query_map(
+                params![thesis_id, i64::try_from(HISTORY_SHOWN).unwrap_or(25)],
+                |r| {
+                    Ok(ServerThesisEvent {
+                        id: r.get(0)?,
+                        thesis_id: r.get(1)?,
+                        kind: r.get(2)?,
+                        detail: json_of(r.get(3)?).unwrap_or(Value::Null),
+                        created_at: r.get(4)?,
+                    })
+                },
+            )?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        Ok(rows)
     }
 
     fn set_alert_status(&self, id: &str, status: &str) -> Result<()> {
@@ -1758,6 +2372,53 @@ impl Core {
         self.save_checks(thesis_id, &Value::Array(checks), None)
     }
 
+    /// Writes a business check with how its condition is measured (D17
+    /// §5.2): a new one, or a change to one (its id, start day and
+    /// answers stay). Changing one that was reached in a way that loosens
+    /// it needs `reason` (the server says so: `rewrite_reason_required`).
+    ///
+    /// # Errors
+    /// `Rejected`: `check_question`, `check_bucket`, `check_label`,
+    /// `check_driver` (not one of its drivers), `check_metric`,
+    /// `check_operator`, `check_threshold`, `check_unit`,
+    /// `check_persistence`, `check_source`, `check_max`,
+    /// `check_not_found`, `thesis_not_found`, `rewrite_reason_required`;
+    /// the online errors.
+    pub fn save_check(
+        &self,
+        thesis_id: &str,
+        check: &crate::thesis_spec::CheckInput,
+        reason: Option<&str>,
+    ) -> Result<()> {
+        self.invest_only()?;
+        let c = self
+            .db()
+            .stored_checkup(thesis_id)?
+            .ok_or_else(|| CoreError::Rejected("thesis_not_found".into()))?;
+        let mut checks = c.checks.as_array().cloned().unwrap_or_default();
+        let driver_ids: Vec<String> = c
+            .drivers
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|d| text(d, "id"))
+            .collect();
+        if let Some(id) = &check.id {
+            let i = checks
+                .iter()
+                .position(|k| k.get("id").and_then(Value::as_str) == Some(id))
+                .ok_or_else(|| CoreError::Rejected("check_not_found".into()))?;
+            checks[i] = crate::thesis_spec::check_json(check, Some(&checks[i]), &driver_ids)?;
+        } else {
+            if checks.len() >= MAX_CHECKS {
+                return Err(CoreError::Rejected("check_max".into()));
+            }
+            checks.push(crate::thesis_spec::check_json(check, None, &driver_ids)?);
+        }
+        let reason = reason.map(str::trim).filter(|r| !r.is_empty());
+        self.save_checks(thesis_id, &Value::Array(checks), reason)
+    }
+
     /// Removes a question. Removing one that was reached loosens the
     /// check-up: the server then asks for the reason (`reason`, kept in
     /// the check-up's history), and refuses without one.
@@ -1825,29 +2486,111 @@ impl Core {
     }
 
     /// Writes a check-up: a new one for a holding (or a ticker the holder
-    /// watches), or a change to its reason or role. A new one reads "Not
-    /// checked yet" until the daily check looks at it; its questions are
-    /// added after. Changing one that is off track is a rewrite: it needs
-    /// `reason`, kept in its history. Its id comes back.
+    /// watches), or a change to it. Its reason and role, and the
+    /// structure the thesis principles ask for (D17): the kind of bet,
+    /// what must go right, the drop that counts as normal, the next
+    /// review and what it isn't betting on. A new one reads "Not checked
+    /// yet" (or "Not ready", while something is left to finish) until
+    /// the daily check looks at it; its questions are added after.
+    /// Changing one that is off track is a rewrite: it needs `reason`,
+    /// kept in its history. Nothing changed sends nothing. Its id comes
+    /// back.
     ///
     /// # Errors
     /// `Rejected`: `checkup_text` (blank or over 4,000 characters),
-    /// `invalid_intent`, `invalid_symbol`, `invalid_asset_class`,
-    /// `checkup_exists` (that holding has one), `thesis_not_found`,
-    /// `rewrite_reason_required`; the online errors.
+    /// `invalid_intent`, `invalid_archetype`, `drivers_max`,
+    /// `driver_text`, `driver_category`, `drawdown_range`,
+    /// `review_kind`, `invalid_date`, `not_betting_text`,
+    /// `invalid_symbol`, `invalid_asset_class`, `checkup_exists` (that
+    /// holding has one), `thesis_not_found`, `rewrite_reason_required`;
+    /// the online errors.
+    #[allow(clippy::too_many_lines)]
     pub fn save_checkup(&self, c: &CheckupInput) -> Result<String> {
+        use crate::thesis_spec as spec;
         self.invest_only()?;
         let thesis = checked_thesis(&c.thesis)?;
         let intent = checked_intent(&c.intent)?;
-        let row = if let Some(id) = &c.id {
-            let before = self
-                .db()
-                .stored_checkup(id)?
-                .ok_or_else(|| CoreError::Rejected("thesis_not_found".into()))?;
-            if before.thesis == thesis && before.intent == intent {
-                return Ok(id.clone());
+        let archetype = match c
+            .archetype
+            .as_deref()
+            .map(str::trim)
+            .filter(|a| !a.is_empty())
+        {
+            Some(a) if spec::ARCHETYPES.contains(&a) => Some(a.to_owned()),
+            Some(_) => return Err(CoreError::Rejected("invalid_archetype".into())),
+            None => None,
+        };
+        let not_betting = c
+            .not_betting_on
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned);
+        if not_betting
+            .as_ref()
+            .is_some_and(|s| s.chars().count() > spec::NOT_BETTING_MAX)
+        {
+            return Err(CoreError::Rejected("not_betting_text".into()));
+        }
+        let drawdown = spec::drawdown_json(c.drawdown_min.as_deref(), c.drawdown_max.as_deref())?;
+        let before = match &c.id {
+            Some(id) => Some(
+                self.db()
+                    .stored_checkup(id)?
+                    .ok_or_else(|| CoreError::Rejected("thesis_not_found".into()))?,
+            ),
+            None => None,
+        };
+        let drivers = spec::drivers_json(
+            &c.drivers,
+            before.as_ref().map_or(&Value::Null, |b| &b.drivers),
+        )?;
+        let review = spec::review_json(
+            c.review_kind.as_deref(),
+            c.review_date.as_deref(),
+            before.as_ref().and_then(|b| b.next_review.as_ref()),
+        )?;
+        // Every part as the table keeps it.
+        let parts = [
+            ("thesis", json!(thesis)),
+            ("intent", json!(intent)),
+            ("archetype", archetype.map_or(Value::Null, Value::from)),
+            ("drivers", drivers),
+            ("expected_drawdown", drawdown),
+            ("next_review", review),
+            (
+                "not_betting_on",
+                not_betting.map_or(Value::Null, Value::from),
+            ),
+        ];
+        let row = if let Some(before) = before {
+            let id = before.id.clone();
+            let now_held = |k: &str| -> Value {
+                match k {
+                    "thesis" => json!(before.thesis),
+                    "intent" => json!(before.intent),
+                    "archetype" => before.archetype.clone().map_or(Value::Null, Value::from),
+                    "drivers" => before.drivers.clone(),
+                    "expected_drawdown" => before.expected_drawdown.clone().unwrap_or(Value::Null),
+                    "next_review" => before.next_review.clone().unwrap_or(Value::Null),
+                    _ => before
+                        .not_betting_on
+                        .clone()
+                        .map_or(Value::Null, Value::from),
+                }
+            };
+            let empty_list = |v: &Value| v.is_null() || v.as_array().is_some_and(Vec::is_empty);
+            let mut row = Map::new();
+            for (k, v) in parts {
+                let held = now_held(k);
+                let same = held == v || (k == "drivers" && empty_list(&held) && empty_list(&v));
+                if !same {
+                    row.insert(k.to_owned(), v);
+                }
             }
-            let mut row = json!({ "id": id, "thesis": thesis, "intent": intent });
+            if row.is_empty() {
+                return Ok(id);
+            }
             if before.status == "broken" {
                 let reason: String = c
                     .reason
@@ -1858,8 +2601,13 @@ impl Core {
                     .chars()
                     .take(REWRITE_REASON_MAX)
                     .collect();
-                row["last_rewrite"] = json!({ "reason": reason, "at": now_iso() });
+                row.insert(
+                    "last_rewrite".into(),
+                    json!({ "reason": reason, "at": now_iso() }),
+                );
             }
+            row.insert("id".into(), json!(id));
+            let row = Value::Object(row);
             self.own_online(|token, _| {
                 self.remote
                     .put_invest_row(token, "invest_theses", CHECKUP_SELECT, &row)
@@ -1870,18 +2618,22 @@ impl Core {
             if self.db().checkup_for(class, &symbol)?.is_some() {
                 return Err(CoreError::Rejected("checkup_exists".into()));
             }
+            let mut row = Map::new();
+            row.insert("asset_class".into(), json!(class));
+            row.insert("symbol".into(), json!(symbol));
+            for (k, v) in parts {
+                if !v.is_null() {
+                    row.insert(k.to_owned(), v);
+                }
+            }
             self.own_online(|token, user| {
+                let mut row = row.clone();
+                row.insert("user_id".into(), json!(user));
                 self.remote.put_invest_row(
                     token,
                     "invest_theses",
                     CHECKUP_SELECT,
-                    &json!({
-                        "user_id": user,
-                        "asset_class": class,
-                        "symbol": symbol,
-                        "thesis": thesis,
-                        "intent": intent,
-                    }),
+                    &Value::Object(row),
                 )
             })
             .map_err(|e| match e {
@@ -2006,6 +2758,229 @@ impl Core {
         })?;
         self.db().drop_rule(id)
     }
+
+    /// A check-up's history (the server's log of every change, answer
+    /// and status move), newest first, in `lang`: up to 25 entries, saves
+    /// of the same parts in a row on one day merged. Days follow `now`'s
+    /// offset (RFC 3339; UTC when empty).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for an unknown language, a bad time
+    /// or another product; `Rejected("thesis_not_found")`; a store
+    /// failure.
+    pub fn checkup_history(
+        &self,
+        thesis_id: &str,
+        lang: &str,
+        now: &str,
+    ) -> Result<Vec<HistoryEntry>> {
+        self.invest_only()?;
+        let lang = check_lang(lang)?;
+        let offset = if now.is_empty() {
+            time::UtcOffset::UTC
+        } else {
+            OffsetDateTime::parse(now, &Rfc3339)
+                .map_err(|_| CoreError::InvalidMessage)?
+                .offset()
+        };
+        let db = self.db();
+        let c = db
+            .stored_checkup(thesis_id)?
+            .ok_or_else(|| CoreError::Rejected("thesis_not_found".into()))?;
+        let events = db.events_for(thesis_id)?;
+        Ok(history_entries(&c, &events, lang, offset))
+    }
+
+    /// Every kind of bet with the drop that is normal for it and the role
+    /// it usually plays: starting points the holder tunes (§4).
+    #[must_use]
+    pub fn thesis_archetypes(&self) -> Vec<crate::thesis_spec::ArchetypeDefault> {
+        crate::thesis_spec::archetype_defaults()
+    }
+
+    /// Writes a goal: a target for the whole portfolio, at least or at
+    /// most, by a day or not. A new one, or one whose measure, target or
+    /// day changes, reads "Not checked yet" until the daily check
+    /// measures it; a new name alone keeps its status.
+    ///
+    /// # Errors
+    /// `Rejected`: `goal_title` (blank or over 200 characters),
+    /// `goal_metric`, `goal_op`, `goal_target`, `invalid_date`,
+    /// `goal_not_found`; the online errors.
+    pub fn save_goal(&self, g: &GoalInput) -> Result<String> {
+        self.invest_only()?;
+        let title = g.title.trim();
+        if title.is_empty() || title.chars().count() > GOAL_TITLE_MAX {
+            return Err(CoreError::Rejected("goal_title".into()));
+        }
+        if !GOAL_METRICS.contains(&g.metric.as_str()) {
+            return Err(CoreError::Rejected("goal_metric".into()));
+        }
+        if g.op != "gte" && g.op != "lte" {
+            return Err(CoreError::Rejected("goal_op".into()));
+        }
+        let target =
+            typed_threshold(&g.target).ok_or_else(|| CoreError::Rejected("goal_target".into()))?;
+        let deadline = crate::thesis_spec::checked_day(g.deadline.as_deref())?;
+        let mut row = json!({
+            "title": title,
+            "metric": g.metric,
+            "op": g.op,
+            "target": number_json(target),
+            "deadline": deadline,
+        });
+        if let Some(id) = &g.id {
+            let before = self
+                .db()
+                .stored_goal(id)?
+                .ok_or_else(|| CoreError::Rejected("goal_not_found".into()))?;
+            let same_target = before
+                .target
+                .trim()
+                .parse::<f64>()
+                .is_ok_and(|t| (t - target).abs() < 1e-9);
+            let measured_same = before.metric == g.metric
+                && before.op == g.op
+                && same_target
+                && before.deadline.as_deref().map(|d| d.get(..10).unwrap_or(d))
+                    == deadline.as_deref();
+            if measured_same && before.title == title {
+                return Ok(id.clone());
+            }
+            if !measured_same {
+                // New criteria: the standing verdict no longer holds.
+                row["status"] = json!("unscanned");
+            }
+            row["id"] = json!(id);
+        }
+        let saved = self.own_online(|token, user| {
+            let mut row = row.clone();
+            if g.id.is_none() {
+                row["user_id"] = json!(user);
+            }
+            self.remote
+                .put_invest_row(token, "invest_goals", GOAL_SELECT, &row)
+        })?;
+        let saved: ServerGoal = parsed(saved)?;
+        self.db().put_goal(&saved)?;
+        Ok(saved.id)
+    }
+
+    /// Deletes a goal.
+    ///
+    /// # Errors
+    /// `Rejected("goal_not_found")`; the online errors.
+    pub fn delete_goal(&self, id: &str) -> Result<()> {
+        self.invest_only()?;
+        if !self.db().has_row("goals", id)? {
+            return Err(CoreError::Rejected("goal_not_found".into()));
+        }
+        self.own_online(|token, _| self.remote.delete_invest_row(token, "invest_goals", id))?;
+        self.db().drop_from("goals", id)
+    }
+
+    /// Writes a topic: something outside the holdings that could move
+    /// them, what it could do, and which holdings it touches (none: the
+    /// whole portfolio). Writing it counts as looking at it.
+    ///
+    /// # Errors
+    /// `Rejected`: `topic_theme`, `topic_direction`, `invalid_symbol`,
+    /// `topic_symbols` (over 50), `topic_note` (over 200 characters),
+    /// `topic_not_found`; the online errors.
+    pub fn save_topic(&self, t: &TopicInput) -> Result<String> {
+        self.invest_only()?;
+        if !TOPIC_THEMES.contains(&t.theme.as_str()) {
+            return Err(CoreError::Rejected("topic_theme".into()));
+        }
+        if !TOPIC_DIRECTIONS.contains(&t.direction.as_str()) {
+            return Err(CoreError::Rejected("topic_direction".into()));
+        }
+        let mut symbols: Vec<String> = Vec::new();
+        for raw in &t.symbols {
+            if raw.trim().is_empty() {
+                continue;
+            }
+            let s = checked_symbol(raw)?;
+            if !symbols.contains(&s) {
+                symbols.push(s);
+            }
+        }
+        if symbols.len() > RULE_SYMBOLS_MAX {
+            return Err(CoreError::Rejected("topic_symbols".into()));
+        }
+        let note = t
+            .note
+            .as_deref()
+            .map(str::trim)
+            .filter(|n| !n.is_empty())
+            .map(str::to_owned);
+        if note
+            .as_ref()
+            .is_some_and(|n| n.chars().count() > TOPIC_NOTE_MAX)
+        {
+            return Err(CoreError::Rejected("topic_note".into()));
+        }
+        if let Some(id) = &t.id
+            && !self.db().has_row("topics", id)?
+        {
+            return Err(CoreError::Rejected("topic_not_found".into()));
+        }
+        let saved = self.own_online(|token, user| {
+            let mut row = json!({
+                "theme": t.theme,
+                "direction": t.direction,
+                "symbols": symbols,
+                "note": note,
+                "last_reviewed_at": now_iso(),
+            });
+            match &t.id {
+                Some(id) => row["id"] = json!(id),
+                None => row["user_id"] = json!(user),
+            }
+            self.remote
+                .put_invest_row(token, "invest_scan_items", TOPIC_SELECT, &row)
+        })?;
+        let saved: ServerTopic = parsed(saved)?;
+        self.db().put_topic(&saved)?;
+        Ok(saved.id)
+    }
+
+    /// Marks a topic as looked at today.
+    ///
+    /// # Errors
+    /// `Rejected("topic_not_found")`; the online errors.
+    pub fn review_topic(&self, id: &str) -> Result<()> {
+        self.invest_only()?;
+        if !self.db().has_row("topics", id)? {
+            return Err(CoreError::Rejected("topic_not_found".into()));
+        }
+        let saved = self.own_online(|token, _| {
+            self.remote.put_invest_row(
+                token,
+                "invest_scan_items",
+                TOPIC_SELECT,
+                &json!({ "id": id, "last_reviewed_at": now_iso() }),
+            )
+        })?;
+        let saved: ServerTopic = parsed(saved)?;
+        self.db().put_topic(&saved)
+    }
+
+    /// Deletes a topic.
+    ///
+    /// # Errors
+    /// `Rejected("topic_not_found")`; the online errors.
+    pub fn delete_topic(&self, id: &str) -> Result<()> {
+        self.invest_only()?;
+        if !self.db().has_row("topics", id)? {
+            return Err(CoreError::Rejected("topic_not_found".into()));
+        }
+        self.own_online(|token, _| {
+            self.remote
+                .delete_invest_row(token, "invest_scan_items", id)
+        })?;
+        self.db().drop_from("topics", id)
+    }
 }
 
 #[cfg(test)]
@@ -2128,26 +3103,225 @@ mod tests {
             reaffirmed_at: None,
             broken_since: None,
             next_review: None,
+            archetype: None,
+            drivers: serde_json::Value::Null,
+            expected_drawdown: None,
+            not_betting_on: None,
+            break_rules: serde_json::Value::Null,
+            drift_rules: serde_json::Value::Null,
         }
+    }
+
+    /// The same check-up, finished as the thesis principles ask: its
+    /// kind, two drivers, a deal-breaker and two warnings tied to them,
+    /// each measured, a normal drop and the next review.
+    fn finished(mut c: ServerCheckup) -> ServerCheckup {
+        let trigger = |id: &str, bucket: &str, driver: &str| {
+            let mut k = check(None);
+            k["id"] = json!(id);
+            k["bucket"] = json!(bucket);
+            k["driverId"] = json!(driver);
+            k["metric"] = json!("Revenue growth");
+            k["operator"] = json!("<");
+            k["threshold"] = json!(10);
+            k["source"] = json!("earnings_release");
+            k
+        };
+        c.archetype = Some("compounder".into());
+        c.drivers = json!([
+            { "id": "d1", "text": "Merchants keep moving online", "category": "growth" },
+            { "id": "d2", "text": "Take rate holds", "category": "quality" },
+        ]);
+        c.checks = json!([
+            trigger("c1", "break", "d1"),
+            trigger("c2", "drift", "d2"),
+            trigger("c3", "drift", "d1"),
+        ]);
+        c.expected_drawdown = Some(json!({ "minPct": 20, "maxPct": 35 }));
+        c.next_review = Some(json!({ "kind": "earnings" }));
+        c
     }
 
     #[test]
     fn an_unanswered_check_never_reads_as_fine() {
         let now = at("2026-11-20T12:00:00Z");
         // Never evaluated, questions waiting: waiting for the holder.
-        let v = checkup_view(&server_checkup("unscanned", false), &[], true, "en", now);
+        let v = checkup_view(
+            &finished(server_checkup("unscanned", false)),
+            &[],
+            true,
+            "en",
+            now,
+        );
         assert_eq!(v.shown, "awaiting");
         assert_eq!(v.reason.kind, "waiting");
-        // On track on the server, but a question is due: it says so.
-        let v = checkup_view(&server_checkup("healthy", true), &[], true, "en", now);
+        // On track on the server, but questions are due: it says so.
+        let v = checkup_view(
+            &finished(server_checkup("healthy", true)),
+            &[],
+            true,
+            "en",
+            now,
+        );
         assert_eq!(v.shown, "healthy");
         assert_eq!(
             (v.reason.kind.as_str(), v.reason.waiting),
-            ("ok_waiting", 1)
+            ("ok_waiting", 3)
         );
         // A warning with nothing to explain it reads "not checked yet".
-        let v = checkup_view(&server_checkup("drifting", true), &[], true, "en", now);
+        let v = checkup_view(
+            &finished(server_checkup("drifting", true)),
+            &[],
+            true,
+            "en",
+            now,
+        );
         assert_eq!(v.shown, "unscanned");
+    }
+
+    #[test]
+    fn a_check_up_with_something_left_to_finish_is_not_ready() {
+        let now = at("2026-11-20T12:00:00Z");
+        // Waiting for answers, on track or a bare warning: not ready
+        // while the spec has an error, and it lists what is left.
+        for status in ["unscanned", "healthy", "drifting"] {
+            let v = checkup_view(
+                &server_checkup(status, status != "unscanned"),
+                &[],
+                true,
+                "en",
+                now,
+            );
+            assert_eq!(v.shown, "not_ready", "{status}");
+            let ids: Vec<&str> = v.findings.iter().map(|f| f.id.as_str()).collect();
+            assert_eq!(ids, ["L1", "L2", "L3", "L5", "L7", "L8", "L18"]);
+        }
+        // A reached deal-breaker it can explain shows, ready or not.
+        let mut c = server_checkup("broken", true);
+        c.eval_detail = Some(json!({ "checks": [
+            { "checkId": "c1", "answer": "no", "firedAs": "break", "dueAt": "x" }
+        ]}));
+        let a = [answer("c1", "no", "2026-11-18T00:00:00Z")];
+        assert_eq!(checkup_view(&c, &a, true, "en", now).shown, "broken");
+        // Price rules left over: the holder's answers can't score it alone.
+        let mut c = finished(server_checkup("unscanned", false));
+        assert_eq!(checkup_view(&c, &[], true, "en", now).shown, "awaiting");
+        c.break_rules = json!([{ "metric": "price" }]);
+        assert_eq!(checkup_view(&c, &[], true, "en", now).shown, "not_ready");
+        // Its structure, in the reader's language where there is some.
+        let mut c = finished(server_checkup("healthy", true));
+        c.drivers[0]["textFr"] = json!("Les marchands passent en ligne");
+        c.drivers[0]["checkpointDate"] = json!("2027-03-31T00:00:00Z");
+        c.next_review = Some(
+            json!({ "kind": "earnings", "date": "2027-02-10", "dateFrom": "market", "estimate": true }),
+        );
+        let v = checkup_view(&c, &[], true, "fr", now);
+        assert_eq!(v.drivers[0].text, "Les marchands passent en ligne");
+        assert_eq!(v.drivers[0].own_text, "Merchants keep moving online");
+        assert_eq!(v.drivers[0].checkpoint_date.as_deref(), Some("2027-03-31"));
+        assert_eq!((v.drawdown_min, v.drawdown_max), (Some(20), Some(35)));
+        assert_eq!(
+            (
+                v.review_kind.as_deref(),
+                v.review_date.as_deref(),
+                v.review_from.as_deref(),
+                v.review_estimate
+            ),
+            (Some("earnings"), Some("2027-02-10"), Some("market"), true)
+        );
+        assert_eq!(v.checks[0].metric.as_deref(), Some("Revenue growth"));
+        assert_eq!(v.checks[0].threshold.as_deref(), Some("10"));
+        assert_eq!(v.checks[0].driver_id.as_deref(), Some("d1"));
+    }
+
+    #[test]
+    fn the_history_merges_saves_and_says_what_moved() {
+        let utc = time::UtcOffset::UTC;
+        let mut c = finished(server_checkup("healthy", true));
+        c.checks[0]["label"] = json!("Revenue growth below 10%");
+        let ev = |id: &str, kind: &str, at: &str, detail: Value| ServerThesisEvent {
+            id: id.into(),
+            thesis_id: "t1".into(),
+            kind: kind.into(),
+            detail,
+            created_at: at.into(),
+        };
+        let before_c1 = c.checks[0].clone();
+        let mut old_c1 = before_c1.clone();
+        old_c1["threshold"] = json!(8);
+        let checks_now: Vec<Value> = c.checks.as_array().unwrap().clone();
+        let checks_before: Vec<Value> = vec![old_c1.clone(), checks_now[1].clone()];
+        let checks_oldest: Vec<Value> = vec![old_c1.clone()];
+        let events = [
+            ev(
+                "e5",
+                "evaluated",
+                "2026-11-20T06:00:00Z",
+                json!({ "status": { "from": "unscanned", "to": "healthy" } }),
+            ),
+            ev(
+                "e4",
+                "edited",
+                "2026-11-19T16:00:00Z",
+                json!({ "fields": ["checks"], "prev": { "checks": checks_before } }),
+            ),
+            ev(
+                "e3",
+                "edited",
+                "2026-11-19T15:00:00Z",
+                json!({ "fields": ["checks"], "prev": { "checks": checks_oldest } }),
+            ),
+            ev(
+                "e2",
+                "answered",
+                "2026-11-18T12:00:00Z",
+                json!({ "checkId": "c1", "answer": "yes", "question": "Do its managers still expect growth?" }),
+            ),
+            ev(
+                "e1",
+                "filed",
+                "2026-11-01T12:00:00Z",
+                json!({ "intent": "growth" }),
+            ),
+        ];
+        let h = history_entries(&c, &events, "en", utc);
+        let kinds: Vec<(&str, u32, bool)> = h
+            .iter()
+            .map(|e| (e.kind.as_str(), e.saves, e.marked))
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                ("evaluated", 1, true),
+                ("edited", 2, false),
+                ("answered", 1, true),
+                ("filed", 1, false)
+            ]
+        );
+        assert_eq!(
+            (h[0].status_from.as_deref(), h[0].status_to.as_deref()),
+            (Some("unscanned"), Some("healthy"))
+        );
+        // Two saves on one day: from before the first to after the last.
+        let d = &h[1].diffs[0];
+        assert_eq!(d.field, "checks");
+        assert_eq!(
+            d.added,
+            [
+                "Do its managers still expect growth?",
+                "Do its managers still expect growth?"
+            ]
+        );
+        assert_eq!(d.changed, ["Revenue growth below 10%"]);
+        assert_eq!(d.removed, Vec::<String>::new());
+        assert_eq!(
+            h[2].question.as_deref(),
+            Some("Do its managers still expect growth?")
+        );
+        assert_eq!(h[3].intent.as_deref(), Some("growth"));
+        // Where the day ends between them, they are two entries.
+        let east = time::UtcOffset::from_hms(8, 30, 0).unwrap();
+        assert_eq!(history_entries(&c, &events, "en", east).len(), 5);
     }
 
     #[test]

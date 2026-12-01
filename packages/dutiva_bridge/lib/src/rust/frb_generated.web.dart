@@ -212,6 +212,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CharterWaiting dco_decode_box_autoadd_charter_waiting(dynamic raw);
 
   @protected
+  CheckInput dco_decode_box_autoadd_check_input(dynamic raw);
+
+  @protected
   Checkin dco_decode_box_autoadd_checkin(dynamic raw);
 
   @protected
@@ -225,6 +228,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DropLine dco_decode_box_autoadd_drop_line(dynamic raw);
+
+  @protected
+  GoalInput dco_decode_box_autoadd_goal_input(dynamic raw);
 
   @protected
   HrAuthenticity dco_decode_box_autoadd_hr_authenticity(dynamic raw);
@@ -515,6 +521,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SpeechPart dco_decode_box_autoadd_speech_part(dynamic raw);
 
   @protected
+  TopicInput dco_decode_box_autoadd_topic_input(dynamic raw);
+
+  @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
@@ -620,10 +629,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ChatLine dco_decode_chat_line(dynamic raw);
 
   @protected
+  CheckInput dco_decode_check_input(dynamic raw);
+
+  @protected
   Checkin dco_decode_checkin(dynamic raw);
 
   @protected
   Checkup dco_decode_checkup(dynamic raw);
+
+  @protected
+  CheckupDriver dco_decode_checkup_driver(dynamic raw);
+
+  @protected
+  CheckupHistoryDiff dco_decode_checkup_history_diff(dynamic raw);
+
+  @protected
+  CheckupHistoryEntry dco_decode_checkup_history_entry(dynamic raw);
 
   @protected
   CheckupInput dco_decode_checkup_input(dynamic raw);
@@ -662,6 +683,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DayCard dco_decode_day_card(dynamic raw);
 
   @protected
+  DriverInput dco_decode_driver_input(dynamic raw);
+
+  @protected
   DropLine dco_decode_drop_line(dynamic raw);
 
   @protected
@@ -693,6 +717,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   GlanceDay dco_decode_glance_day(dynamic raw);
+
+  @protected
+  GoalInput dco_decode_goal_input(dynamic raw);
 
   @protected
   GoalMath dco_decode_goal_math(dynamic raw);
@@ -1097,6 +1124,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Checkup> dco_decode_list_checkup(dynamic raw);
 
   @protected
+  List<CheckupDriver> dco_decode_list_checkup_driver(dynamic raw);
+
+  @protected
+  List<CheckupHistoryDiff> dco_decode_list_checkup_history_diff(dynamic raw);
+
+  @protected
+  List<CheckupHistoryEntry> dco_decode_list_checkup_history_entry(dynamic raw);
+
+  @protected
   List<CommunityPost> dco_decode_list_community_post(dynamic raw);
 
   @protected
@@ -1110,6 +1146,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<DayCard> dco_decode_list_day_card(dynamic raw);
+
+  @protected
+  List<DriverInput> dco_decode_list_driver_input(dynamic raw);
 
   @protected
   List<DropLine> dco_decode_list_drop_line(dynamic raw);
@@ -1788,6 +1827,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<TallyThread> dco_decode_list_tally_thread(dynamic raw);
+
+  @protected
+  List<ThesisArchetype> dco_decode_list_thesis_archetype(dynamic raw);
+
+  @protected
+  List<ThesisFinding> dco_decode_list_thesis_finding(dynamic raw);
 
   @protected
   List<Trade> dco_decode_list_trade(dynamic raw);
@@ -2591,7 +2636,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TallyThread dco_decode_tally_thread(dynamic raw);
 
   @protected
+  ThesisArchetype dco_decode_thesis_archetype(dynamic raw);
+
+  @protected
+  ThesisFinding dco_decode_thesis_finding(dynamic raw);
+
+  @protected
   ThinkSource dco_decode_think_source(dynamic raw);
+
+  @protected
+  TopicInput dco_decode_topic_input(dynamic raw);
 
   @protected
   Trade dco_decode_trade(dynamic raw);
@@ -2814,6 +2868,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CharterWaiting sse_decode_box_autoadd_charter_waiting(SseDeserializer deserializer);
 
   @protected
+  CheckInput sse_decode_box_autoadd_check_input(SseDeserializer deserializer);
+
+  @protected
   Checkin sse_decode_box_autoadd_checkin(SseDeserializer deserializer);
 
   @protected
@@ -2827,6 +2884,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DropLine sse_decode_box_autoadd_drop_line(SseDeserializer deserializer);
+
+  @protected
+  GoalInput sse_decode_box_autoadd_goal_input(SseDeserializer deserializer);
 
   @protected
   HrAuthenticity sse_decode_box_autoadd_hr_authenticity(SseDeserializer deserializer);
@@ -3117,6 +3177,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SpeechPart sse_decode_box_autoadd_speech_part(SseDeserializer deserializer);
 
   @protected
+  TopicInput sse_decode_box_autoadd_topic_input(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
@@ -3222,10 +3285,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ChatLine sse_decode_chat_line(SseDeserializer deserializer);
 
   @protected
+  CheckInput sse_decode_check_input(SseDeserializer deserializer);
+
+  @protected
   Checkin sse_decode_checkin(SseDeserializer deserializer);
 
   @protected
   Checkup sse_decode_checkup(SseDeserializer deserializer);
+
+  @protected
+  CheckupDriver sse_decode_checkup_driver(SseDeserializer deserializer);
+
+  @protected
+  CheckupHistoryDiff sse_decode_checkup_history_diff(SseDeserializer deserializer);
+
+  @protected
+  CheckupHistoryEntry sse_decode_checkup_history_entry(SseDeserializer deserializer);
 
   @protected
   CheckupInput sse_decode_checkup_input(SseDeserializer deserializer);
@@ -3264,6 +3339,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DayCard sse_decode_day_card(SseDeserializer deserializer);
 
   @protected
+  DriverInput sse_decode_driver_input(SseDeserializer deserializer);
+
+  @protected
   DropLine sse_decode_drop_line(SseDeserializer deserializer);
 
   @protected
@@ -3295,6 +3373,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   GlanceDay sse_decode_glance_day(SseDeserializer deserializer);
+
+  @protected
+  GoalInput sse_decode_goal_input(SseDeserializer deserializer);
 
   @protected
   GoalMath sse_decode_goal_math(SseDeserializer deserializer);
@@ -3701,6 +3782,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Checkup> sse_decode_list_checkup(SseDeserializer deserializer);
 
   @protected
+  List<CheckupDriver> sse_decode_list_checkup_driver(SseDeserializer deserializer);
+
+  @protected
+  List<CheckupHistoryDiff> sse_decode_list_checkup_history_diff(SseDeserializer deserializer);
+
+  @protected
+  List<CheckupHistoryEntry> sse_decode_list_checkup_history_entry(SseDeserializer deserializer);
+
+  @protected
   List<CommunityPost> sse_decode_list_community_post(SseDeserializer deserializer);
 
   @protected
@@ -3714,6 +3804,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<DayCard> sse_decode_list_day_card(SseDeserializer deserializer);
+
+  @protected
+  List<DriverInput> sse_decode_list_driver_input(SseDeserializer deserializer);
 
   @protected
   List<DropLine> sse_decode_list_drop_line(SseDeserializer deserializer);
@@ -4392,6 +4485,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<TallyThread> sse_decode_list_tally_thread(SseDeserializer deserializer);
+
+  @protected
+  List<ThesisArchetype> sse_decode_list_thesis_archetype(SseDeserializer deserializer);
+
+  @protected
+  List<ThesisFinding> sse_decode_list_thesis_finding(SseDeserializer deserializer);
 
   @protected
   List<Trade> sse_decode_list_trade(SseDeserializer deserializer);
@@ -5197,7 +5296,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TallyThread sse_decode_tally_thread(SseDeserializer deserializer);
 
   @protected
+  ThesisArchetype sse_decode_thesis_archetype(SseDeserializer deserializer);
+
+  @protected
+  ThesisFinding sse_decode_thesis_finding(SseDeserializer deserializer);
+
+  @protected
   ThinkSource sse_decode_think_source(SseDeserializer deserializer);
+
+  @protected
+  TopicInput sse_decode_topic_input(SseDeserializer deserializer);
 
   @protected
   Trade sse_decode_trade(SseDeserializer deserializer);
@@ -5447,6 +5555,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_charter_waiting(CharterWaiting self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_check_input(CheckInput self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_checkin(Checkin self, SseSerializer serializer);
 
   @protected
@@ -5460,6 +5571,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_drop_line(DropLine self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_goal_input(GoalInput self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_hr_authenticity(HrAuthenticity self, SseSerializer serializer);
@@ -5762,6 +5876,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_speech_part(SpeechPart self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_topic_input(TopicInput self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
@@ -5867,10 +5984,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_chat_line(ChatLine self, SseSerializer serializer);
 
   @protected
+  void sse_encode_check_input(CheckInput self, SseSerializer serializer);
+
+  @protected
   void sse_encode_checkin(Checkin self, SseSerializer serializer);
 
   @protected
   void sse_encode_checkup(Checkup self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_checkup_driver(CheckupDriver self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_checkup_history_diff(CheckupHistoryDiff self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_checkup_history_entry(CheckupHistoryEntry self, SseSerializer serializer);
 
   @protected
   void sse_encode_checkup_input(CheckupInput self, SseSerializer serializer);
@@ -5909,6 +6038,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_day_card(DayCard self, SseSerializer serializer);
 
   @protected
+  void sse_encode_driver_input(DriverInput self, SseSerializer serializer);
+
+  @protected
   void sse_encode_drop_line(DropLine self, SseSerializer serializer);
 
   @protected
@@ -5940,6 +6072,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_glance_day(GlanceDay self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_goal_input(GoalInput self, SseSerializer serializer);
 
   @protected
   void sse_encode_goal_math(GoalMath self, SseSerializer serializer);
@@ -6353,6 +6488,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_checkup(List<Checkup> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_checkup_driver(List<CheckupDriver> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_checkup_history_diff(
+    List<CheckupHistoryDiff> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_checkup_history_entry(
+    List<CheckupHistoryEntry> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_community_post(List<CommunityPost> self, SseSerializer serializer);
 
   @protected
@@ -6369,6 +6519,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_day_card(List<DayCard> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_driver_input(List<DriverInput> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_drop_line(List<DropLine> self, SseSerializer serializer);
@@ -7092,6 +7245,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_tally_thread(List<TallyThread> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_thesis_archetype(List<ThesisArchetype> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_thesis_finding(List<ThesisFinding> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_trade(List<Trade> self, SseSerializer serializer);
@@ -7913,7 +8072,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_tally_thread(TallyThread self, SseSerializer serializer);
 
   @protected
+  void sse_encode_thesis_archetype(ThesisArchetype self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_thesis_finding(ThesisFinding self, SseSerializer serializer);
+
+  @protected
   void sse_encode_think_source(ThinkSource self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_topic_input(TopicInput self, SseSerializer serializer);
 
   @protected
   void sse_encode_trade(Trade self, SseSerializer serializer);

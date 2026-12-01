@@ -2411,6 +2411,12 @@ mod assistant {
                     reaffirmed_at: None,
                     broken_since: None,
                     next_review: None,
+                    archetype: None,
+                    drivers: serde_json::Value::Null,
+                    expected_drawdown: None,
+                    not_betting_on: None,
+                    break_rules: serde_json::Value::Null,
+                    drift_rules: serde_json::Value::Null,
                 }],
                 ..ServerCheckups::default()
             })

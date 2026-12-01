@@ -45,8 +45,12 @@ Future<void> tapKey(WidgetTester tester, String key) async {
   await tester.pumpAndSettle();
 }
 
-/// Taps a control in an open form, scrolled into view first.
+/// Taps a control in an open form, scrolled into view first. The field
+/// being typed in lets go first: a focused field keeps its caret in view,
+/// and would scroll a long form back to it.
 Future<void> tapIn(WidgetTester tester, String key) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump();
   final f = find.byKey(ValueKey(key));
   await tester.ensureVisible(f);
   await tester.pumpAndSettle();
@@ -109,15 +113,17 @@ void main() {
     await openCheckups(tester, french: true);
     expect(find.text('Ses dirigeants prévoient-ils encore de la croissance?'), findsOneWidget);
     await tapKey(tester, 'add-check-t1');
-    await tester.tap(find.byKey(const ValueKey('check-save')));
-    await tester.pumpAndSettle();
+    await tapIn(tester, 'check-save');
     expect(find.text(InvestCheckups.questionInvalid.fr), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('check-question')), 'Toujours rentable?');
     await tester.tap(find.text(InvestCheckups.kindBreak.fr));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('check-save')));
-    await tester.pumpAndSettle();
-    expect(core.added, [('t1', 'Toujours rentable?', 'break')]);
+    await tapIn(tester, 'check-save');
+    final (thesis, check, reason) = core.savedChecks.single;
+    expect(
+      (thesis, check.id, check.question, check.bucket, reason),
+      ('t1', null, 'Toujours rentable?', 'break', null),
+    );
     expect(find.text('Toujours rentable?'), findsOneWidget);
   });
 

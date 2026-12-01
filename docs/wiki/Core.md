@@ -94,7 +94,8 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `charter.rs` | `charter` | Invest's Charter: every version with the server's read of it (`eval_state`) and the decision log, read on every sync; which version is in force and which risk edit waits (`activeCharter`, `waitingCharter`), drop mode (`stress`: the crossed drop line and the holder's words for it), the rules as the server last read them, the annual review, decisions due; signing a draft, confirming or withdrawing a waiting edit and answering a decision through `invest-bot`. Store migration 19. See [The Charter](#the-charter). |
 | `news.rs` | `news` (with `charter`, `steady`) | Invest's headlines: the shared feed for what the holder holds and watches plus the general market, and their muted sources, read on every sync; the web's `newsDedupe` ported (one copy per canonical link, junk and muted sources dropped, same-day clusters with the free copy winning, a symbol recovered from a ticker or the company's name, the day sort), the hard-paywall list, and when Today hides them (an anxious day, drop mode). See [Headlines](#headlines). |
 | `charter_draft.rs` | `charter` | Writing the Charter: the draft's body with the spec's defaults, each edit through its field's rule, the web's math, lint and clause compiler ported, what each answer becomes, and the draft's save path (on the device at once, sent after). See [Writing the Charter](#writing-the-charter). |
-| `checkups.rs` | `checkups` | Invest's check-ups: each holding's reason and business checks, their answers, goals, topics, alerts not dismissed and the holder's alert rules with their runs, read whole on every sync; the web app's scheduling of each question (`checkResult`), which status to show (`shownThesisStatus`) and the reason behind it, as parts; answers, questions and alert triage written straight to the server, and the holder's own check-ups and alert rules written to their tables. Store migrations 16 and 35. See [Check-ups](#check-ups). |
+| `checkups.rs` | `checkups` | Invest's check-ups: each holding's reason and business checks, their answers, goals, topics, alerts not dismissed and the holder's alert rules with their runs, read whole on every sync; the web app's scheduling of each question (`checkResult`), which status to show (`shownThesisStatus`) and the reason behind it, as parts; answers, questions and alert triage written straight to the server, and the holder's own check-ups (with their structure and business checks), goals, topics and alert rules written to their tables; each check-up's history (`invest_thesis_events`) as the web merges it. Store migrations 16, 35 and 36. See [Check-ups](#check-ups). |
+| `thesis_spec.rs` | `checkups` | A check-up's structure as the investment thesis principles ask for it (the web's `thesisSpec.ts`, D17): the kinds of bet with their usual normal drop and role, what a driver is about, how a check is measured, the drivers, normal drop, next review and check as the server keeps them, and the lint (`L1`…`L19`, ids and counts; the app says them) that makes a check-up Not ready. See [Check-ups](#check-ups). |
 | `portfolio.rs` | `portfolio` | Invest's portfolio: holdings, prices, exchange rates, the whole book's daily values, the market index's closes and the overnight insights, read whole on every sync and kept for offline reading; the book marked the web app's way (`markBook`), the trend and its changes in words. Store migration 15. See [The portfolio](#the-portfolio). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 | `habits.rs` | `habits` (with `sync`) | Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision, synced (habits before ticks) and pulled for the last fortnight. Store migration 6. See [Habits and your days](#habits-and-your-days). |
@@ -963,8 +964,10 @@ the apps only listen and speak.
 ([plan](../plans/invest-native.md)). Each Invest sync, after the
 portfolio, reads the check-ups whole through `Remote::fetch_checkups`
 and replaces the device's copy in one transaction (migration 16): every
-check-up (`invest_theses`), up to 2,000 answers, goals, topics, up to
-50 alerts not dismissed, the alert rules and their last 100 runs. A
+check-up (`invest_theses`, with its structure since migration 36), up
+to 2,000 answers, goals, topics, up to 50 alerts not dismissed, the
+alert rules and their last 100 runs, and the last 500 entries of the
+check-ups' history (`invest_thesis_events`). A
 failed read keeps the last copy; sign-out wipes it. Wellness never asks.
 
 Every verdict is the server's: a check-up's status, a goal's, an
@@ -981,11 +984,22 @@ the same thing:
 - **Whether it was reached:** one "no" reaches it in its own bucket;
   "2 quarters in a row" needs two "no" at least 60 days apart; two
   "not sure" in a row reach it as an early warning.
-- **What a check-up shows** (`shownThesisStatus`): a warning with no
-  reason to give reads `unscanned` ("Not checked yet"), and one never
-  evaluated with questions reads `awaiting`. The spec's lint ("To
-  finish") is not ported: such a check-up reads as waiting or not
-  checked yet, never as on track.
+- **What's left to finish** (`lintThesis`, in `thesis_spec.rs`): the
+  kind of bet and role (`L1`), the reason's 60 to 120 words (`L2`, a
+  suggestion), 2 to 4 things that must go right (`L3`), each linked to a
+  check and each check to one of them (`L4`), each check's measure,
+  level and source (`L5`), no price rules (`L6`), 1 to 3 deal-breakers
+  and 2 to 5 early warnings (`L7`), a normal drop (`L8`), a milestone's
+  date (`L9`), what it isn't betting on (`L13`), the next review ahead
+  (`L18`, a suggestion)
+  and numbers beside vague words (`L19`, a suggestion). Ids and counts
+  only; the app says them.
+- **What a check-up shows** (`shownThesisStatus`): a reached
+  deal-breaker or warning it can explain; else `not_ready` ("Not
+  ready") while the lint finds an error; else a warning with no reason
+  to give reads `unscanned` ("Not checked yet"), and one never
+  evaluated with questions reads `awaiting`. Today orders them broken,
+  drifting, not ready, awaiting, not checked yet, on track.
 - **The reason** (`thesisReason`), as parts the app words: questions
   waiting (an on-track check-up with one waiting says so, D15), the
   question reached and how it was answered, or the clean checks still
@@ -1005,13 +1019,42 @@ and the row the server kept is what lands on the device:
 
 - **A check-up** (`save_checkup`, `delete_checkup`): a new one for a
   holding (`invest_theses`; one per holding, `checkup_exists`), its
-  reason (4,000 characters at most) and role; or a change to those two.
+  reason (4,000 characters at most), role, kind of bet
+  (`invalid_archetype`), up to 4 drivers (`drivers_max`; each 240
+  characters, `driver_text`; a kept one keeps its id and its French
+  while its words stay the same), the normal drop (two whole percents,
+  low to high, `drawdown_range`), the next review (its kind and day; a
+  results day the market gave stays the market's while it's unchanged)
+  and what it isn't betting on (600 characters); or a change to them.
   The server's guard keeps every verdict, so a new one is `unscanned`
   until the daily check; a new reason clears its French. Changing one
   that is off track is a rewrite: without a reason the core refuses
   (`rewrite_reason_required`) before anything is sent, and the reason
   goes to `last_rewrite`, which the history trigger logs. Nothing
   changed sends nothing.
+- **A business check with how it's measured** (`save_check`): a new
+  one or a change, through `save-checks` as a question is: the
+  question, deal-breaker or early warning, the driver it tests (one of
+  the check-up's, `check_driver`), what it measures (120 characters),
+  the direction, the level (kept as a number when it reads as one) and
+  its unit, how long it must last, where it's reported, and the
+  holder's own words for it. A cleared field goes; a changed question
+  or label drops its French. Loosening a reached one needs a reason
+  (`rewrite_reason_required`).
+- **The history** (`checkup_history`): a check-up's events newest
+  first, as the web's `ThesisHistory` reads them: saves of the same
+  fields on the same day of the holder's merged with their count, what
+  each edit added, removed or changed in the checks and drivers (named
+  in the reader's language), the reason of a rewrite, an answer and its
+  question, a status's move, and which entries are marked.
+- **A goal** (`save_goal`, `delete_goal`; `invest_goals`): a title (200
+  characters), one of six measures, at least or at most a target typed
+  either way, and an optional deadline. New criteria set it back to
+  `unscanned` until the daily check.
+- **A topic** (`save_topic`, `review_topic`, `delete_topic`;
+  `invest_scan_items`): its theme, its effect, the tickers it touches
+  (none: the whole portfolio; 50 at most) and a note (200 characters).
+  Saving or marking it counts as looking at it today.
 - **An alert rule** (`save_rule`, `set_rule_enabled`, `delete_rule`;
   `invest_strategies`): a name, how often it runs, on or off, what it
   watches (`{watchlist, symbols}`) and one to six conditions, each the

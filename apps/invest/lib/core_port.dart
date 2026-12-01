@@ -66,6 +66,14 @@ abstract interface class CorePort {
   Future<void> saveRule(RuleInput rule);
   Future<void> setRuleEnabled(String id, bool enabled);
   Future<void> deleteRule(String id);
+  Future<void> saveCheck(String thesisId, CheckInput check, String? reason);
+  Future<List<CheckupHistoryEntry>> checkupHistory(String thesisId, String lang, String now);
+  Future<List<ThesisArchetype>> thesisArchetypes();
+  Future<String> saveGoal(GoalInput goal);
+  Future<void> deleteGoal(String id);
+  Future<String> saveTopic(TopicInput topic);
+  Future<void> reviewTopic(String id);
+  Future<void> deleteTopic(String id);
 
   // Accounts (written straight to the server; the server keeps balances).
   Future<String> addAccount(String name, String kind, String currency);
@@ -317,6 +325,24 @@ class RustCore implements CorePort {
       _core.setRuleEnabled(id: id, enabled: enabled);
   @override
   Future<void> deleteRule(String id) => _core.deleteRule(id: id);
+  @override
+  Future<void> saveCheck(String thesisId, CheckInput check, String? reason) =>
+      _core.saveCheck(thesisId: thesisId, check: check, reason: reason);
+  @override
+  Future<List<CheckupHistoryEntry>> checkupHistory(String thesisId, String lang, String now) =>
+      _core.checkupHistory(thesisId: thesisId, lang: lang, now: now);
+  @override
+  Future<List<ThesisArchetype>> thesisArchetypes() => _core.thesisArchetypes();
+  @override
+  Future<String> saveGoal(GoalInput goal) => _core.saveGoal(goal: goal);
+  @override
+  Future<void> deleteGoal(String id) => _core.deleteGoal(id: id);
+  @override
+  Future<String> saveTopic(TopicInput topic) => _core.saveTopic(topic: topic);
+  @override
+  Future<void> reviewTopic(String id) => _core.reviewTopic(id: id);
+  @override
+  Future<void> deleteTopic(String id) => _core.deleteTopic(id: id);
   @override
   Future<String> addAccount(String name, String kind, String currency) =>
       _core.addAccount(name: name, kind: kind, currency: currency);

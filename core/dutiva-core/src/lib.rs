@@ -214,6 +214,8 @@ pub mod steady;
 pub mod supabase;
 #[cfg(feature = "tally")]
 pub mod tally;
+#[cfg(feature = "checkups")]
+pub mod thesis_spec;
 #[cfg(feature = "trades")]
 pub mod trades;
 #[cfg(feature = "voice")]
@@ -246,8 +248,9 @@ pub use charter_draft::{
 pub use checkin::CheckinView;
 #[cfg(feature = "checkups")]
 pub use checkups::{
-    AlertView, CheckView, CheckupInput, CheckupReason, CheckupView, CheckupsView, GoalView,
-    HeldState, RuleCondition, RuleConditionInput, RuleInput, RuleView, TopicView,
+    AlertView, CheckView, CheckupInput, CheckupReason, CheckupView, CheckupsView, DriverView,
+    GoalInput, GoalView, HeldState, HistoryDiff, HistoryEntry, RuleCondition, RuleConditionInput,
+    RuleInput, RuleView, TopicInput, TopicView,
 };
 #[cfg(all(feature = "guide", feature = "sync"))]
 pub use guide::{GuideLine, GuideView};
@@ -271,6 +274,8 @@ pub use safety::{
 pub use steady::SteadyView;
 #[cfg(feature = "tally")]
 pub use tally::{MessageView, SuggestionView, TallySent, TallyView, ThreadView};
+#[cfg(feature = "checkups")]
+pub use thesis_spec::{ArchetypeDefault, CheckInput, DriverInput, LintFinding};
 #[cfg(feature = "trades")]
 pub use trades::{
     FillView, NewPastTrade, NewTrade, OrderView, RecurringInput, RecurringView, ScenarioView,

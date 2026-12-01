@@ -257,6 +257,27 @@ class Book extends ChangeNotifier implements AssistantHost {
   Future<void> setRuleEnabled(String id, bool enabled) =>
       _online(() => _core.setRuleEnabled(id, enabled));
   Future<void> deleteRule(String id) => _online(() => _core.deleteRule(id));
+
+  /// A business check with how it's measured: a new one, or a change (a
+  /// reached one loosened needs [reason]).
+  Future<void> saveCheck(String thesisId, CheckInput check, {String? reason}) =>
+      _online(() => _core.saveCheck(thesisId, check, reason));
+
+  /// A check-up's history in [lang], newest first, grouped by the
+  /// holder's own days; read from the device.
+  Future<List<CheckupHistoryEntry>> checkupHistory(String thesisId, String lang) =>
+      _core.checkupHistory(thesisId, lang, _localNow());
+
+  /// Every kind of bet with its starting points; they never change.
+  Future<List<ThesisArchetype>> thesisArchetypes() async =>
+      _archetypes ??= await _core.thesisArchetypes();
+  List<ThesisArchetype>? _archetypes;
+
+  Future<String> saveGoal(GoalInput goal) => _online(() => _core.saveGoal(goal));
+  Future<void> deleteGoal(String id) => _online(() => _core.deleteGoal(id));
+  Future<String> saveTopic(TopicInput topic) => _online(() => _core.saveTopic(topic));
+  Future<void> reviewTopic(String id) => _online(() => _core.reviewTopic(id));
+  Future<void> deleteTopic(String id) => _online(() => _core.deleteTopic(id));
   Future<String> addAccount(String name, String kind, String currency) =>
       _online(() => _core.addAccount(name, kind, currency));
   Future<void> renameAccount(String id, String name) =>

@@ -30,9 +30,6 @@ const WATCHLIST_SELECT: &str = "select=id,asset_class,symbol,created_at";
 const RECURRING_SELECT: &str = "select=id,account_id,amount::text,cadence,next_run_on,enabled";
 #[cfg(feature = "portfolio")]
 const MARKET_PRICE_SELECT: &str = "select=asset_class,symbol,source,price::text,currency:fundamentals-%3E%3Ecurrency,quote_name,as_of";
-#[cfg(feature = "checkups")]
-const GOALS_SELECT: &str = "select=id,title,metric,op,target::text,deadline,status,observed:eval_detail-%3E%3Eobserved,last_evaluated_at";
-
 /// Server error codes that mean "try again later", not "this entry is wrong".
 const RETRYABLE: &[&str] = &["ledger_write_failed", "rate_limited"];
 
@@ -626,7 +623,8 @@ impl Remote for Supabase {
     #[cfg(feature = "checkups")]
     fn fetch_checkups(&self, access_token: &str) -> Result<crate::checkups::ServerCheckups> {
         use crate::checkups::{
-            ALERTS_KEPT, ANSWERS_KEPT, CHECKUP_SELECT, RULE_SELECT, RUNS_KEPT, ServerCheckups,
+            ALERTS_KEPT, ANSWERS_KEPT, CHECKUP_SELECT, EVENT_SELECT, EVENTS_KEPT, RULE_SELECT,
+            RUNS_KEPT, ServerCheckups, TOPIC_SELECT,
         };
         Ok(ServerCheckups {
             checkups: self.get(
@@ -641,12 +639,14 @@ impl Remote for Supabase {
                 access_token,
             )?,
             goals: self.get(
-                &format!("/rest/v1/invest_goals?{GOALS_SELECT}&order=created_at.asc"),
+                &format!(
+                    "/rest/v1/invest_goals?{}&order=created_at.asc",
+                    crate::checkups::GOAL_SELECT
+                ),
                 access_token,
             )?,
             topics: self.get(
-                "/rest/v1/invest_scan_items?select=id,theme,direction,symbols,note,\
-                 last_reviewed_at&order=created_at.asc",
+                &format!("/rest/v1/invest_scan_items?{TOPIC_SELECT}&order=created_at.asc"),
                 access_token,
             )?,
             alerts: self.get(
@@ -665,6 +665,13 @@ impl Remote for Supabase {
                 &format!(
                     "/rest/v1/invest_bot_runs?select=id,strategy_id,status,created_at\
                      &order=created_at.desc&limit={RUNS_KEPT}"
+                ),
+                access_token,
+            )?,
+            events: self.get(
+                &format!(
+                    "/rest/v1/invest_thesis_events?{EVENT_SELECT}\
+                     &order=created_at.desc&limit={EVENTS_KEPT}"
                 ),
                 access_token,
             )?,
@@ -2422,9 +2429,11 @@ mod tests {
             WATCHLIST_SELECT,
             RECURRING_SELECT,
             MARKET_PRICE_SELECT,
-            GOALS_SELECT,
             crate::checkups::CHECKUP_SELECT,
             crate::checkups::RULE_SELECT,
+            crate::checkups::GOAL_SELECT,
+            crate::checkups::TOPIC_SELECT,
+            crate::checkups::EVENT_SELECT,
             crate::ledger::ACCOUNT_ROW_SELECT,
         ] {
             assert!(

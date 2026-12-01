@@ -274,8 +274,39 @@ change to an off-track check-up as a rewrite with its reason
   form, **Add an account** and **Rename** in Portfolio
   (`account_form.dart`). EN and FR, the French self-authored.
 
-Still left: a check-up's drivers, expected drop and next review, the
-spec's lint ("To finish"), goals and topics, and the check-up history.
+What phase 9 left (a check-up's drivers, expected drop and next
+review, the spec's lint, goals and topics, the history) is phase 10.
+
+**10. A check-up's structure, goals, topics and history (built,
+2026-12-01).** What phase 9 left of Check-ups, so the app says what the
+web says about a check-up and writes everything the web writes:
+
+- **Core.** `thesis_spec.rs` ports the web's `thesisSpec.ts` (D17): the
+  kinds of bet with their usual normal drop and role, what a driver is
+  about, how a check is measured, the drivers, normal drop, next review
+  and check as the server keeps them, and the lint (`L1`…`L19`), so an
+  error makes a check-up "Not ready" (`not_ready`) unless a reached
+  deal-breaker or warning explains its status. `save_checkup` writes the
+  kind of bet, drivers (up to 4), normal drop, next review and what it
+  isn't betting on; `save_check` writes a business check with how it's
+  measured (loosening a reached one needs a reason); `checkup_history`
+  reads `invest_thesis_events` (the last 500, read on each sync) merged
+  as the web merges them, with what moved in the checks and drivers;
+  `save_goal`, `delete_goal`, `save_topic`, `review_topic`,
+  `delete_topic`. Store migration 36. No server work: the tables, their
+  owner RLS, the verdict guard and the history trigger were there.
+- **App.** On each card: the kind of bet, normal drop, next review
+  (with "expected, from market data" when the market gave the day) and
+  what it isn't betting on (each "Not set" when blank), what must go
+  right, **To finish this check-up** and **Worth fixing**, each check's
+  measure ("Revenue growth below 15% · 2 quarters in a row · Results
+  report"), an edit for each check (`CheckForm`) and **History**
+  (`CheckupHistory`). `CheckupForm` writes the whole structure; goals
+  (`GoalForm`) and topics (`TopicForm`, **Mark as looked at**) are
+  written, changed and removed; Today groups check-ups **To finish**.
+  The words are the web's (`InvestThesis`), the rest self-authored.
+
+Nothing of Check-ups is left on the old web app.
 
 ## Server work this needs (Invest repo)
 

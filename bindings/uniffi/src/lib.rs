@@ -1531,6 +1531,18 @@ pub struct BusinessCheck {
     pub due_at: String,
     /// Waiting for an answer: never answered, or due.
     pub due: bool,
+    /// The driver it tests.
+    pub driver_id: Option<String>,
+    /// What it measures, how it compares, the level and its unit.
+    pub metric: Option<String>,
+    pub operator: Option<String>,
+    pub threshold: Option<String>,
+    pub unit: Option<String>,
+    /// How long it must last, and where it is reported.
+    pub persistence: Option<String>,
+    pub source: Option<String>,
+    /// The condition in the holder's own words, to change it.
+    pub own_label: Option<String>,
 }
 
 fn business_check(c: dutiva_core::CheckView) -> BusinessCheck {
@@ -1544,6 +1556,14 @@ fn business_check(c: dutiva_core::CheckView) -> BusinessCheck {
         fired_as: c.fired_as,
         due_at: c.due_at,
         due: c.due,
+        driver_id: c.driver_id,
+        metric: c.metric,
+        operator: c.operator,
+        threshold: c.threshold,
+        unit: c.unit,
+        persistence: c.persistence,
+        source: c.source,
+        own_label: c.own_label,
     }
 }
 
@@ -1574,6 +1594,128 @@ pub struct Checkup {
     pub checks: Vec<BusinessCheck>,
     pub held: bool,
     pub last_evaluated_at: Option<String>,
+    /// The reason in the holder's own words, to change it.
+    pub own_thesis: String,
+    /// The kind of bet, when set.
+    pub archetype: Option<String>,
+    /// What must go right, in order.
+    pub drivers: Vec<CheckupDriver>,
+    /// The normal drop, percent, when set.
+    pub drawdown_min: Option<u32>,
+    pub drawdown_max: Option<u32>,
+    /// The next review (`earnings`, `date`, `event`), its day, who gave
+    /// the day (`market`, `holder`) and whether it is the market's guess.
+    pub review_kind: Option<String>,
+    pub review_date: Option<String>,
+    pub review_from: Option<String>,
+    pub review_estimate: bool,
+    /// What the holder is not betting on.
+    pub not_betting_on: Option<String>,
+    /// What is left to finish and worth fixing (`L1`…`L19`).
+    pub findings: Vec<ThesisFinding>,
+}
+
+/// One thing that must go right (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CheckupDriver {
+    pub id: String,
+    /// In the reader's language when there is one.
+    pub text: String,
+    /// The holder's own words.
+    pub own_text: String,
+    pub category: String,
+    pub checkpoint_date: Option<String>,
+}
+
+/// One thing a check-up still needs (`error`) or would do better with.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct ThesisFinding {
+    pub id: String,
+    pub error: bool,
+    pub count: Option<u32>,
+}
+
+/// A kind of bet's starting points: its normal drop and usual role.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct ThesisArchetype {
+    pub archetype: String,
+    pub min_pct: u32,
+    pub max_pct: u32,
+    pub role: String,
+}
+
+/// One entry of a check-up's history, as parts (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CheckupHistoryEntry {
+    pub id: String,
+    pub kind: String,
+    pub created_at: String,
+    pub saves: u32,
+    pub fields: Vec<String>,
+    pub intent: Option<String>,
+    pub answer: Option<String>,
+    pub question: Option<String>,
+    pub reason: Option<String>,
+    pub status_from: Option<String>,
+    pub status_to: Option<String>,
+    pub diffs: Vec<CheckupHistoryDiff>,
+    pub marked: bool,
+}
+
+/// What an edit did to the checks or the drivers.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CheckupHistoryDiff {
+    pub field: String,
+    pub added: Vec<String>,
+    pub removed: Vec<String>,
+    pub changed: Vec<String>,
+}
+
+/// One thing that must go right, to write (no `id`) or keep.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct DriverInput {
+    pub id: Option<String>,
+    pub text: String,
+    pub category: String,
+    pub checkpoint_date: Option<String>,
+}
+
+/// A business check with how it is measured, to write (no `id`) or
+/// change.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CheckInput {
+    pub id: Option<String>,
+    pub bucket: String,
+    pub question: String,
+    pub label: Option<String>,
+    pub driver_id: Option<String>,
+    pub metric: Option<String>,
+    pub operator: Option<String>,
+    pub threshold: Option<String>,
+    pub unit: Option<String>,
+    pub persistence: Option<String>,
+    pub source: Option<String>,
+}
+
+/// A goal to write (no `id`) or change (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct GoalInput {
+    pub id: Option<String>,
+    pub title: String,
+    pub metric: String,
+    pub op: String,
+    pub target: String,
+    pub deadline: Option<String>,
+}
+
+/// A topic to write (no `id`) or change (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct TopicInput {
+    pub id: Option<String>,
+    pub theme: String,
+    pub direction: String,
+    pub symbols: Vec<String>,
+    pub note: Option<String>,
 }
 
 fn checkup(c: dutiva_core::CheckupView) -> Checkup {
@@ -1596,7 +1738,47 @@ fn checkup(c: dutiva_core::CheckupView) -> Checkup {
         checks: c.checks.into_iter().map(business_check).collect(),
         held: c.held,
         last_evaluated_at: c.last_evaluated_at,
+        own_thesis: c.own_thesis,
+        archetype: c.archetype,
+        drivers: c
+            .drivers
+            .into_iter()
+            .map(|d| CheckupDriver {
+                id: d.id,
+                text: d.text,
+                own_text: d.own_text,
+                category: d.category,
+                checkpoint_date: d.checkpoint_date,
+            })
+            .collect(),
+        drawdown_min: c.drawdown_min,
+        drawdown_max: c.drawdown_max,
+        review_kind: c.review_kind,
+        review_date: c.review_date,
+        review_from: c.review_from,
+        review_estimate: c.review_estimate,
+        not_betting_on: c.not_betting_on,
+        findings: c
+            .findings
+            .into_iter()
+            .map(|f| ThesisFinding {
+                id: f.id,
+                error: f.error,
+                count: f.count,
+            })
+            .collect(),
     }
+}
+
+fn driver_inputs(d: Vec<DriverInput>) -> Vec<dutiva_core::DriverInput> {
+    d.into_iter()
+        .map(|d| dutiva_core::DriverInput {
+            id: d.id,
+            text: d.text,
+            category: d.category,
+            checkpoint_date: d.checkpoint_date,
+        })
+        .collect()
 }
 
 /// One headline, as a row shows it (Invest).
@@ -2665,6 +2847,15 @@ pub struct CheckupInput {
     pub intent: String,
     /// Why it changes, when it is off track.
     pub reason: Option<String>,
+    /// The kind of bet, what must go right, the normal drop (percent, as
+    /// typed), the next review and what it isn't betting on.
+    pub archetype: Option<String>,
+    pub drivers: Vec<DriverInput>,
+    pub drawdown_min: Option<String>,
+    pub drawdown_max: Option<String>,
+    pub review_kind: Option<String>,
+    pub review_date: Option<String>,
+    pub not_betting_on: Option<String>,
 }
 
 /// One condition to write (no `id`) or change (Invest).
@@ -6721,7 +6912,158 @@ impl DutivaCore {
             thesis: checkup.thesis,
             intent: checkup.intent,
             reason: checkup.reason,
+            archetype: checkup.archetype,
+            drivers: driver_inputs(checkup.drivers),
+            drawdown_min: checkup.drawdown_min,
+            drawdown_max: checkup.drawdown_max,
+            review_kind: checkup.review_kind,
+            review_date: checkup.review_date,
+            not_betting_on: checkup.not_betting_on,
         })?)
+    }
+
+    /// Writes a business check with how it is measured: a new one, or a
+    /// change (a reached one loosened needs a reason).
+    ///
+    /// # Errors
+    /// `Rejected` (`check_question`, `check_bucket`, `check_driver`,
+    /// `check_operator`, `check_source`, `check_max`, `check_not_found`,
+    /// `rewrite_reason_required`, …), the online errors.
+    pub fn save_check(
+        &self,
+        thesis_id: String,
+        check: CheckInput,
+        reason: Option<String>,
+    ) -> Result<()> {
+        Ok(self.0.save_check(
+            &thesis_id,
+            &dutiva_core::CheckInput {
+                id: check.id,
+                bucket: check.bucket,
+                question: check.question,
+                label: check.label,
+                driver_id: check.driver_id,
+                metric: check.metric,
+                operator: check.operator,
+                threshold: check.threshold,
+                unit: check.unit,
+                persistence: check.persistence,
+                source: check.source,
+            },
+            reason.as_deref(),
+        )?)
+    }
+
+    /// A check-up's history in `lang`, newest first, days in `now`'s
+    /// offset.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `Rejected("thesis_not_found")`, a store failure.
+    pub fn checkup_history(
+        &self,
+        thesis_id: String,
+        lang: String,
+        now: String,
+    ) -> Result<Vec<CheckupHistoryEntry>> {
+        Ok(self
+            .0
+            .checkup_history(&thesis_id, &lang, &now)?
+            .into_iter()
+            .map(|e| CheckupHistoryEntry {
+                id: e.id,
+                kind: e.kind,
+                created_at: e.created_at,
+                saves: e.saves,
+                fields: e.fields,
+                intent: e.intent,
+                answer: e.answer,
+                question: e.question,
+                reason: e.reason,
+                status_from: e.status_from,
+                status_to: e.status_to,
+                diffs: e
+                    .diffs
+                    .into_iter()
+                    .map(|d| CheckupHistoryDiff {
+                        field: d.field,
+                        added: d.added,
+                        removed: d.removed,
+                        changed: d.changed,
+                    })
+                    .collect(),
+                marked: e.marked,
+            })
+            .collect())
+    }
+
+    /// Every kind of bet with its starting points.
+    pub fn thesis_archetypes(&self) -> Vec<ThesisArchetype> {
+        self.0
+            .thesis_archetypes()
+            .into_iter()
+            .map(|a| ThesisArchetype {
+                archetype: a.archetype,
+                min_pct: a.min_pct,
+                max_pct: a.max_pct,
+                role: a.role,
+            })
+            .collect()
+    }
+
+    /// Writes a goal; its id.
+    ///
+    /// # Errors
+    /// `Rejected` (`goal_title`, `goal_metric`, `goal_op`, `goal_target`,
+    /// `invalid_date`, `goal_not_found`), the online errors.
+    pub fn save_goal(&self, goal: GoalInput) -> Result<String> {
+        Ok(self.0.save_goal(&dutiva_core::GoalInput {
+            id: goal.id,
+            title: goal.title,
+            metric: goal.metric,
+            op: goal.op,
+            target: goal.target,
+            deadline: goal.deadline,
+        })?)
+    }
+
+    /// Deletes a goal.
+    ///
+    /// # Errors
+    /// `Rejected("goal_not_found")`, the online errors.
+    pub fn delete_goal(&self, id: String) -> Result<()> {
+        Ok(self.0.delete_goal(&id)?)
+    }
+
+    /// Writes a topic; its id.
+    ///
+    /// # Errors
+    /// `Rejected` (`topic_theme`, `topic_direction`, `invalid_symbol`,
+    /// `topic_symbols`, `topic_note`, `topic_not_found`), the online
+    /// errors.
+    pub fn save_topic(&self, topic: TopicInput) -> Result<String> {
+        Ok(self.0.save_topic(&dutiva_core::TopicInput {
+            id: topic.id,
+            theme: topic.theme,
+            direction: topic.direction,
+            symbols: topic.symbols,
+            note: topic.note,
+        })?)
+    }
+
+    /// Marks a topic as looked at today.
+    ///
+    /// # Errors
+    /// `Rejected("topic_not_found")`, the online errors.
+    pub fn review_topic(&self, id: String) -> Result<()> {
+        Ok(self.0.review_topic(&id)?)
+    }
+
+    /// Deletes a topic.
+    ///
+    /// # Errors
+    /// `Rejected("topic_not_found")`, the online errors.
+    pub fn delete_topic(&self, id: String) -> Result<()> {
+        Ok(self.0.delete_topic(&id)?)
     }
 
     /// Deletes a check-up and its questions.

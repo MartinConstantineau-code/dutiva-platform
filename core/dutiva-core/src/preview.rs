@@ -439,10 +439,11 @@ fn preview_portfolio() -> crate::portfolio::ServerPortfolio {
 /// answer, and the bond fund without one; a goal, a topic, a rule and an
 /// alert. All sample.
 #[cfg(feature = "checkups")]
+#[allow(clippy::too_many_lines)]
 fn preview_checkups() -> crate::checkups::ServerCheckups {
     use crate::checkups::{
         ServerAlert, ServerCheckAnswer, ServerCheckup, ServerCheckups, ServerGoal, ServerRun,
-        ServerTopic,
+        ServerThesisEvent, ServerTopic,
     };
     use serde_json::json;
     let checkup = |id: &str, symbol: &str, thesis: &str, checks| ServerCheckup {
@@ -459,6 +460,12 @@ fn preview_checkups() -> crate::checkups::ServerCheckups {
         reaffirmed_at: None,
         broken_since: None,
         next_review: None,
+        archetype: None,
+        drivers: serde_json::Value::Null,
+        expected_drawdown: None,
+        not_betting_on: None,
+        break_rules: serde_json::Value::Null,
+        drift_rules: serde_json::Value::Null,
     };
     let mut xeqt = checkup(
         "preview-t1",
@@ -472,6 +479,36 @@ fn preview_checkups() -> crate::checkups::ServerCheckups {
     );
     xeqt.status = "healthy".into();
     xeqt.last_evaluated_at = Some("2026-11-20T07:45:00Z".into());
+    // Finished as the thesis principles ask (D17): its kind, what must go
+    // right, each question tied to one, a normal drop and the next review.
+    xeqt.archetype = Some("index".into());
+    xeqt.drivers = json!([
+        { "id": "preview-d1", "category": "durability",
+          "text": "It keeps holding thousands of companies in every region (sample)",
+          "textFr": "Il garde des milliers d'entreprises dans toutes les régions (exemple)" },
+        { "id": "preview-d2", "category": "quality",
+          "text": "Its fee stays among the lowest (sample)",
+          "textFr": "Ses frais restent parmi les plus bas (exemple)" },
+    ]);
+    xeqt.checks = json!([
+        { "id": "preview-c1", "bucket": "break", "addedAt": "2026-01-10T00:00:00Z",
+          "question": "Does it still hold thousands of companies across the world? (sample)",
+          "questionFr": "Détient-il encore des milliers d'entreprises partout dans le monde? (exemple)",
+          "driverId": "preview-d1", "metric": "Companies held", "operator": "<",
+          "threshold": 5000, "source": "filing", "checkOn": "earnings" },
+        { "id": "preview-c3", "bucket": "drift", "addedAt": "2026-01-10T00:00:00Z",
+          "question": "Is its fee still under 0.25%? (sample)",
+          "questionFr": "Ses frais sont-ils encore sous 0,25 %? (exemple)",
+          "driverId": "preview-d2", "metric": "Management fee", "operator": ">",
+          "threshold": 0.25, "unit": "%", "source": "filing", "checkOn": "earnings" },
+        { "id": "preview-c4", "bucket": "drift", "addedAt": "2026-01-10T00:00:00Z",
+          "question": "Is any one region still under half the fund? (sample)",
+          "questionFr": "Chaque région reste-t-elle sous la moitié du fonds? (exemple)",
+          "driverId": "preview-d1", "metric": "Largest region's share", "operator": ">",
+          "threshold": 50, "unit": "%", "source": "filing", "checkOn": "earnings" },
+    ]);
+    xeqt.expected_drawdown = Some(json!({ "minPct": 20, "maxPct": 35 }));
+    xeqt.next_review = Some(json!({ "kind": "earnings" }));
     let mut vti = checkup(
         "preview-t2",
         "VTI",
@@ -533,6 +570,23 @@ fn preview_checkups() -> crate::checkups::ServerCheckups {
             status: "ok".into(),
             created_at: "2026-11-20T07:45:00Z".into(),
         }],
+        events: vec![
+            ServerThesisEvent {
+                id: "preview-e2".into(),
+                thesis_id: "preview-t1".into(),
+                kind: "answered".into(),
+                detail: json!({ "checkId": "preview-c1", "answer": "yes",
+                    "question": "Does it still hold thousands of companies across the world? (sample)" }),
+                created_at: "2026-11-01T12:00:00Z".into(),
+            },
+            ServerThesisEvent {
+                id: "preview-e1".into(),
+                thesis_id: "preview-t1".into(),
+                kind: "filed".into(),
+                detail: json!({ "intent": "core", "archetype": "index" }),
+                created_at: "2026-01-10T12:00:00Z".into(),
+            },
+        ],
     }
 }
 

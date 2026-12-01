@@ -136,7 +136,7 @@ portfolio = ["sync"]
 # Check-ups (Invest): each holding's reason and business checks, goals,
 # topics, alert rules and alerts, read on every sync; answers and
 # questions written through the server, which keeps every verdict.
-checkups = ["portfolio"]
+checkups = ["portfolio", "dep:regex"]
 # Trades (Invest): orders from draft to done, fills, the watchlist,
 # recurring contributions and "what if" scenarios, read on every sync;
 # every write goes through the server, which settles every trade.

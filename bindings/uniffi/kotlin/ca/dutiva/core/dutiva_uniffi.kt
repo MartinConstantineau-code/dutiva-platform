@@ -981,6 +981,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkup_history(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_careers_claire_own_model(
@@ -1021,6 +1023,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_checkup(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_goal(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_journal_entry(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_mira_thread(
@@ -1032,6 +1036,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_rule(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_scenario(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_topic(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_discard_charter_draft(
     ): Int
@@ -1835,15 +1841,21 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_review_knowledge_item(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_review_topic(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_charter_draft(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_check(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkup(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_device_token(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_goal(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version(
     ): Int
@@ -1856,6 +1868,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_rule(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_scenario(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_topic(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room(
     ): Int
@@ -2221,6 +2235,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_undo(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_thesis_archetypes(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_threads(
@@ -2576,6 +2592,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkup_history(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkups(`ptr`: Long,`lang`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_careers_claire_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2616,6 +2634,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_checkup(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_goal(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_journal_entry(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_mira_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2627,6 +2647,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_rule(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_scenario(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_topic(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_discard_charter_draft(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -3430,9 +3452,13 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_review_knowledge_item(`ptr`: Long,`kind`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`action`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_review_topic(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_charter_draft(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`check`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`sensoryLoad`: RustBuffer.ByValue,`miraReads`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -3440,6 +3466,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_device_token(`ptr`: Long,`platform`: RustBuffer.ByValue,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_goal(`ptr`: Long,`goal`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_push_endpoint(`ptr`: Long,`endpoint`: RustBuffer.ByValue,`p256dh`: RustBuffer.ByValue,`auth`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3452,6 +3480,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_scenario(`ptr`: Long,`name`: RustBuffer.ByValue,`shocks`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_topic(`ptr`: Long,`topic`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_search_room(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`query`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_send_note(`ptr`: Long,`threadId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3816,6 +3846,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_undo(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_thesis_archetypes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_thread(`ptr`: Long,`postId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_threads(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`before`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -4529,6 +4561,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin() and 0xFFFF) != 61882) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_checkup_history() and 0xFFFF) != 14631) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups() and 0xFFFF) != 20582) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4589,6 +4624,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_checkup() and 0xFFFF) != 6974) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_goal() and 0xFFFF) != 31734) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_journal_entry() and 0xFFFF) != 15680) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4605,6 +4643,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_scenario() and 0xFFFF) != 24972) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_topic() and 0xFFFF) != 65277) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_discard_charter_draft() and 0xFFFF) != 59861) {
@@ -5810,10 +5851,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_review_knowledge_item() and 0xFFFF) != 42710) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_review_topic() and 0xFFFF) != 33873) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() and 0xFFFF) != 57896) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_charter_draft() and 0xFFFF) != 55672) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_check() and 0xFFFF) != 57466) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() and 0xFFFF) != 54233) {
@@ -5823,6 +5870,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_device_token() and 0xFFFF) != 29755) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_goal() and 0xFFFF) != 52025) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version() and 0xFFFF) != 7577) {
@@ -5841,6 +5891,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_scenario() and 0xFFFF) != 37445) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_topic() and 0xFFFF) != 63388) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room() and 0xFFFF) != 35767) {
@@ -6387,6 +6440,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_undo() and 0xFFFF) != 37150) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_thesis_archetypes() and 0xFFFF) != 10250) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_thread() and 0xFFFF) != 45607) {
@@ -7985,6 +8041,15 @@ public interface DutivaCoreInterface {
     fun `checkin`(`day`: kotlin.String): Checkin?
     
     /**
+     * A check-up's history in `lang`, newest first, days in `now`'s
+     * offset.
+     *
+     * # Errors
+     * `InvalidMessage`, `Rejected("thesis_not_found")`, a store failure.
+     */
+    fun `checkupHistory`(`thesisId`: kotlin.String, `lang`: kotlin.String, `now`: kotlin.String): List<CheckupHistoryEntry>
+    
+    /**
      * Everything Check-ups shows, in `lang`, as of `now` (RFC 3339;
      * empty for the device's clock).
      *
@@ -8129,6 +8194,14 @@ public interface DutivaCoreInterface {
     fun `deleteCheckup`(`id`: kotlin.String)
     
     /**
+     * Deletes a goal.
+     *
+     * # Errors
+     * `Rejected("goal_not_found")`, the online errors.
+     */
+    fun `deleteGoal`(`id`: kotlin.String)
+    
+    /**
      * Deletes an entry.
      *
      * # Errors
@@ -8175,6 +8248,14 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `deleteScenario`(`id`: kotlin.String)
+    
+    /**
+     * Deletes a topic.
+     *
+     * # Errors
+     * `Rejected("topic_not_found")`, the online errors.
+     */
+    fun `deleteTopic`(`id`: kotlin.String)
     
     /**
      * Deletes the draft; the Charter in force stays.
@@ -10517,6 +10598,14 @@ public interface DutivaCoreInterface {
     fun `reviewKnowledgeItem`(`kind`: kotlin.String, `key`: kotlin.String, `action`: kotlin.String, `note`: kotlin.String?)
     
     /**
+     * Marks a topic as looked at today.
+     *
+     * # Errors
+     * `Rejected("topic_not_found")`, the online errors.
+     */
+    fun `reviewTopic`(`id`: kotlin.String)
+    
+    /**
      * Withdraws the assistant's access to every memory.
      *
      * # Errors
@@ -10531,6 +10620,17 @@ public interface DutivaCoreInterface {
      * The online errors; the changes stay for the next try.
      */
     fun `saveCharterDraft`()
+    
+    /**
+     * Writes a business check with how it is measured: a new one, or a
+     * change (a reached one loosened needs a reason).
+     *
+     * # Errors
+     * `Rejected` (`check_question`, `check_bucket`, `check_driver`,
+     * `check_operator`, `check_source`, `check_max`, `check_not_found`,
+     * `rewrite_reason_required`, …), the online errors.
+     */
+    fun `saveCheck`(`thesisId`: kotlin.String, `check`: CheckInput, `reason`: kotlin.String?)
     
     /**
      * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
@@ -10561,6 +10661,15 @@ public interface DutivaCoreInterface {
      * token outside the server's bound; the online errors.
      */
     fun `saveDeviceToken`(`platform`: kotlin.String, `token`: kotlin.String)
+    
+    /**
+     * Writes a goal; its id.
+     *
+     * # Errors
+     * `Rejected` (`goal_title`, `goal_metric`, `goal_op`, `goal_target`,
+     * `invalid_date`, `goal_not_found`), the online errors.
+     */
+    fun `saveGoal`(`goal`: GoalInput): kotlin.String
     
     /**
      * Keeps a version of the guide as it is now.
@@ -10616,6 +10725,16 @@ public interface DutivaCoreInterface {
      * `Rejected` (`scenario_name`, `invalid_shock`), the online errors.
      */
     fun `saveScenario`(`name`: kotlin.String, `shocks`: List<StressShock>)
+    
+    /**
+     * Writes a topic; its id.
+     *
+     * # Errors
+     * `Rejected` (`topic_theme`, `topic_direction`, `invalid_symbol`,
+     * `topic_symbols`, `topic_note`, `topic_not_found`), the online
+     * errors.
+     */
+    fun `saveTopic`(`topic`: TopicInput): kotlin.String
     
     /**
      * Published posts in a room containing the words (two characters or more).
@@ -11722,6 +11841,11 @@ public interface DutivaCoreInterface {
      * `Rejected` (`already_undone`), the online errors.
      */
     fun `tallyUndo`(`threadId`: kotlin.String, `messageId`: kotlin.String)
+    
+    /**
+     * Every kind of bet with its starting points.
+     */
+    fun `thesisArchetypes`(): List<ThesisArchetype>
     
     /**
      * A thread with its replies.
@@ -13507,6 +13631,30 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * A check-up's history in `lang`, newest first, days in `now`'s
+     * offset.
+     *
+     * # Errors
+     * `InvalidMessage`, `Rejected("thesis_not_found")`, a store failure.
+     */
+    @Throws(DutivaException::class)override fun `checkupHistory`(`thesisId`: kotlin.String, `lang`: kotlin.String, `now`: kotlin.String): List<CheckupHistoryEntry> {
+            return FfiConverterSequenceTypeCheckupHistoryEntry.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_checkup_history(
+        it,
+        
+        FfiConverterString.lower(`thesisId`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterString.lower(`now`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Everything Check-ups shows, in `lang`, as of `now` (RFC 3339;
      * empty for the device's clock).
      *
@@ -13887,6 +14035,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Deletes a goal.
+     *
+     * # Errors
+     * `Rejected("goal_not_found")`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `deleteGoal`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_goal(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Deletes an entry.
      *
      * # Errors
@@ -13997,6 +14165,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_scenario(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Deletes a topic.
+     *
+     * # Errors
+     * `Rejected("topic_not_found")`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `deleteTopic`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_topic(
         it,
         
         FfiConverterString.lower(`id`),_status)
@@ -21554,6 +21742,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Marks a topic as looked at today.
+     *
+     * # Errors
+     * `Rejected("topic_not_found")`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `reviewTopic`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_review_topic(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Withdraws the assistant's access to every memory.
      *
      * # Errors
@@ -21585,6 +21793,31 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_charter_draft(
         it,
         _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Writes a business check with how it is measured: a new one, or a
+     * change (a reached one loosened needs a reason).
+     *
+     * # Errors
+     * `Rejected` (`check_question`, `check_bucket`, `check_driver`,
+     * `check_operator`, `check_source`, `check_max`, `check_not_found`,
+     * `rewrite_reason_required`, …), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `saveCheck`(`thesisId`: kotlin.String, `check`: CheckInput, `reason`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_check(
+        it,
+        
+        FfiConverterString.lower(`thesisId`),
+        FfiConverterTypeCheckInput.lower(`check`),
+        FfiConverterOptionalString.lower(`reason`),_status)
 }
     }
     
@@ -21662,6 +21895,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Writes a goal; its id.
+     *
+     * # Errors
+     * `Rejected` (`goal_title`, `goal_metric`, `goal_op`, `goal_target`,
+     * `invalid_date`, `goal_not_found`), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `saveGoal`(`goal`: GoalInput): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_goal(
+        it,
+        
+        FfiConverterTypeGoalInput.lower(`goal`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -21791,6 +22046,29 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Writes a topic; its id.
+     *
+     * # Errors
+     * `Rejected` (`topic_theme`, `topic_direction`, `invalid_symbol`,
+     * `topic_symbols`, `topic_note`, `topic_not_found`), the online
+     * errors.
+     */
+    @Throws(DutivaException::class)override fun `saveTopic`(`topic`: TopicInput): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_topic(
+        it,
+        
+        FfiConverterTypeTopicInput.lower(`topic`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -25253,6 +25531,22 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Every kind of bet with its starting points.
+     */override fun `thesisArchetypes`(): List<ThesisArchetype> {
+            return FfiConverterSequenceTypeThesisArchetype.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_thesis_archetypes(
+        it,
+        _status)
+}
+    }
+    )
+    }
     
 
     
@@ -29389,6 +29683,34 @@ data class BusinessCheck (
      * Waiting for an answer: never answered, or due.
      */
     var `due`: kotlin.Boolean
+    , 
+    /**
+     * The driver it tests.
+     */
+    var `driverId`: kotlin.String?
+    , 
+    /**
+     * What it measures, how it compares, the level and its unit.
+     */
+    var `metric`: kotlin.String?
+    , 
+    var `operator`: kotlin.String?
+    , 
+    var `threshold`: kotlin.String?
+    , 
+    var `unit`: kotlin.String?
+    , 
+    /**
+     * How long it must last, and where it is reported.
+     */
+    var `persistence`: kotlin.String?
+    , 
+    var `source`: kotlin.String?
+    , 
+    /**
+     * The condition in the holder's own words, to change it.
+     */
+    var `ownLabel`: kotlin.String?
     
 ){
     
@@ -29414,6 +29736,14 @@ public object FfiConverterTypeBusinessCheck: FfiConverterRustBuffer<BusinessChec
             FfiConverterOptionalString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -29426,7 +29756,15 @@ public object FfiConverterTypeBusinessCheck: FfiConverterRustBuffer<BusinessChec
             FfiConverterOptionalString.allocationSize(value.`answeredAt`) +
             FfiConverterOptionalString.allocationSize(value.`firedAs`) +
             FfiConverterString.allocationSize(value.`dueAt`) +
-            FfiConverterBoolean.allocationSize(value.`due`)
+            FfiConverterBoolean.allocationSize(value.`due`) +
+            FfiConverterOptionalString.allocationSize(value.`driverId`) +
+            FfiConverterOptionalString.allocationSize(value.`metric`) +
+            FfiConverterOptionalString.allocationSize(value.`operator`) +
+            FfiConverterOptionalString.allocationSize(value.`threshold`) +
+            FfiConverterOptionalString.allocationSize(value.`unit`) +
+            FfiConverterOptionalString.allocationSize(value.`persistence`) +
+            FfiConverterOptionalString.allocationSize(value.`source`) +
+            FfiConverterOptionalString.allocationSize(value.`ownLabel`)
     )
 
     override fun write(value: BusinessCheck, buf: ByteBuffer) {
@@ -29439,6 +29777,14 @@ public object FfiConverterTypeBusinessCheck: FfiConverterRustBuffer<BusinessChec
             FfiConverterOptionalString.write(value.`firedAs`, buf)
             FfiConverterString.write(value.`dueAt`, buf)
             FfiConverterBoolean.write(value.`due`, buf)
+            FfiConverterOptionalString.write(value.`driverId`, buf)
+            FfiConverterOptionalString.write(value.`metric`, buf)
+            FfiConverterOptionalString.write(value.`operator`, buf)
+            FfiConverterOptionalString.write(value.`threshold`, buf)
+            FfiConverterOptionalString.write(value.`unit`, buf)
+            FfiConverterOptionalString.write(value.`persistence`, buf)
+            FfiConverterOptionalString.write(value.`source`, buf)
+            FfiConverterOptionalString.write(value.`ownLabel`, buf)
     }
 }
 
@@ -31995,6 +32341,93 @@ public object FfiConverterTypeChatLine: FfiConverterRustBuffer<ChatLine> {
 
 
 /**
+ * A business check with how it is measured, to write (no `id`) or
+ * change.
+ */
+data class CheckInput (
+    var `id`: kotlin.String?
+    , 
+    var `bucket`: kotlin.String
+    , 
+    var `question`: kotlin.String
+    , 
+    var `label`: kotlin.String?
+    , 
+    var `driverId`: kotlin.String?
+    , 
+    var `metric`: kotlin.String?
+    , 
+    var `operator`: kotlin.String?
+    , 
+    var `threshold`: kotlin.String?
+    , 
+    var `unit`: kotlin.String?
+    , 
+    var `persistence`: kotlin.String?
+    , 
+    var `source`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCheckInput: FfiConverterRustBuffer<CheckInput> {
+    override fun read(buf: ByteBuffer): CheckInput {
+        return CheckInput(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CheckInput) = (
+            FfiConverterOptionalString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`bucket`) +
+            FfiConverterString.allocationSize(value.`question`) +
+            FfiConverterOptionalString.allocationSize(value.`label`) +
+            FfiConverterOptionalString.allocationSize(value.`driverId`) +
+            FfiConverterOptionalString.allocationSize(value.`metric`) +
+            FfiConverterOptionalString.allocationSize(value.`operator`) +
+            FfiConverterOptionalString.allocationSize(value.`threshold`) +
+            FfiConverterOptionalString.allocationSize(value.`unit`) +
+            FfiConverterOptionalString.allocationSize(value.`persistence`) +
+            FfiConverterOptionalString.allocationSize(value.`source`)
+    )
+
+    override fun write(value: CheckInput, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`id`, buf)
+            FfiConverterString.write(value.`bucket`, buf)
+            FfiConverterString.write(value.`question`, buf)
+            FfiConverterOptionalString.write(value.`label`, buf)
+            FfiConverterOptionalString.write(value.`driverId`, buf)
+            FfiConverterOptionalString.write(value.`metric`, buf)
+            FfiConverterOptionalString.write(value.`operator`, buf)
+            FfiConverterOptionalString.write(value.`threshold`, buf)
+            FfiConverterOptionalString.write(value.`unit`, buf)
+            FfiConverterOptionalString.write(value.`persistence`, buf)
+            FfiConverterOptionalString.write(value.`source`, buf)
+    }
+}
+
+
+
+/**
  * One day's check-in (Wellness): how the member is arriving, in their
  * own words. Mood and energy are 1 to 5; the app shows words, never the
  * number.
@@ -32118,6 +32551,50 @@ data class Checkup (
     var `held`: kotlin.Boolean
     , 
     var `lastEvaluatedAt`: kotlin.String?
+    , 
+    /**
+     * The reason in the holder's own words, to change it.
+     */
+    var `ownThesis`: kotlin.String
+    , 
+    /**
+     * The kind of bet, when set.
+     */
+    var `archetype`: kotlin.String?
+    , 
+    /**
+     * What must go right, in order.
+     */
+    var `drivers`: List<CheckupDriver>
+    , 
+    /**
+     * The normal drop, percent, when set.
+     */
+    var `drawdownMin`: kotlin.UInt?
+    , 
+    var `drawdownMax`: kotlin.UInt?
+    , 
+    /**
+     * The next review (`earnings`, `date`, `event`), its day, who gave
+     * the day (`market`, `holder`) and whether it is the market's guess.
+     */
+    var `reviewKind`: kotlin.String?
+    , 
+    var `reviewDate`: kotlin.String?
+    , 
+    var `reviewFrom`: kotlin.String?
+    , 
+    var `reviewEstimate`: kotlin.Boolean
+    , 
+    /**
+     * What the holder is not betting on.
+     */
+    var `notBettingOn`: kotlin.String?
+    , 
+    /**
+     * What is left to finish and worth fixing (`L1`…`L19`).
+     */
+    var `findings`: List<ThesisFinding>
     
 ){
     
@@ -32145,6 +32622,17 @@ public object FfiConverterTypeCheckup: FfiConverterRustBuffer<Checkup> {
             FfiConverterSequenceTypeBusinessCheck.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeCheckupDriver.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeThesisFinding.read(buf),
         )
     }
 
@@ -32159,7 +32647,18 @@ public object FfiConverterTypeCheckup: FfiConverterRustBuffer<Checkup> {
             FfiConverterOptionalString.allocationSize(value.`decideBy`) +
             FfiConverterSequenceTypeBusinessCheck.allocationSize(value.`checks`) +
             FfiConverterBoolean.allocationSize(value.`held`) +
-            FfiConverterOptionalString.allocationSize(value.`lastEvaluatedAt`)
+            FfiConverterOptionalString.allocationSize(value.`lastEvaluatedAt`) +
+            FfiConverterString.allocationSize(value.`ownThesis`) +
+            FfiConverterOptionalString.allocationSize(value.`archetype`) +
+            FfiConverterSequenceTypeCheckupDriver.allocationSize(value.`drivers`) +
+            FfiConverterOptionalUInt.allocationSize(value.`drawdownMin`) +
+            FfiConverterOptionalUInt.allocationSize(value.`drawdownMax`) +
+            FfiConverterOptionalString.allocationSize(value.`reviewKind`) +
+            FfiConverterOptionalString.allocationSize(value.`reviewDate`) +
+            FfiConverterOptionalString.allocationSize(value.`reviewFrom`) +
+            FfiConverterBoolean.allocationSize(value.`reviewEstimate`) +
+            FfiConverterOptionalString.allocationSize(value.`notBettingOn`) +
+            FfiConverterSequenceTypeThesisFinding.allocationSize(value.`findings`)
     )
 
     override fun write(value: Checkup, buf: ByteBuffer) {
@@ -32174,6 +32673,226 @@ public object FfiConverterTypeCheckup: FfiConverterRustBuffer<Checkup> {
             FfiConverterSequenceTypeBusinessCheck.write(value.`checks`, buf)
             FfiConverterBoolean.write(value.`held`, buf)
             FfiConverterOptionalString.write(value.`lastEvaluatedAt`, buf)
+            FfiConverterString.write(value.`ownThesis`, buf)
+            FfiConverterOptionalString.write(value.`archetype`, buf)
+            FfiConverterSequenceTypeCheckupDriver.write(value.`drivers`, buf)
+            FfiConverterOptionalUInt.write(value.`drawdownMin`, buf)
+            FfiConverterOptionalUInt.write(value.`drawdownMax`, buf)
+            FfiConverterOptionalString.write(value.`reviewKind`, buf)
+            FfiConverterOptionalString.write(value.`reviewDate`, buf)
+            FfiConverterOptionalString.write(value.`reviewFrom`, buf)
+            FfiConverterBoolean.write(value.`reviewEstimate`, buf)
+            FfiConverterOptionalString.write(value.`notBettingOn`, buf)
+            FfiConverterSequenceTypeThesisFinding.write(value.`findings`, buf)
+    }
+}
+
+
+
+/**
+ * One thing that must go right (Invest).
+ */
+data class CheckupDriver (
+    var `id`: kotlin.String
+    , 
+    /**
+     * In the reader's language when there is one.
+     */
+    var `text`: kotlin.String
+    , 
+    /**
+     * The holder's own words.
+     */
+    var `ownText`: kotlin.String
+    , 
+    var `category`: kotlin.String
+    , 
+    var `checkpointDate`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCheckupDriver: FfiConverterRustBuffer<CheckupDriver> {
+    override fun read(buf: ByteBuffer): CheckupDriver {
+        return CheckupDriver(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CheckupDriver) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterString.allocationSize(value.`ownText`) +
+            FfiConverterString.allocationSize(value.`category`) +
+            FfiConverterOptionalString.allocationSize(value.`checkpointDate`)
+    )
+
+    override fun write(value: CheckupDriver, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterString.write(value.`ownText`, buf)
+            FfiConverterString.write(value.`category`, buf)
+            FfiConverterOptionalString.write(value.`checkpointDate`, buf)
+    }
+}
+
+
+
+/**
+ * What an edit did to the checks or the drivers.
+ */
+data class CheckupHistoryDiff (
+    var `field`: kotlin.String
+    , 
+    var `added`: List<kotlin.String>
+    , 
+    var `removed`: List<kotlin.String>
+    , 
+    var `changed`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCheckupHistoryDiff: FfiConverterRustBuffer<CheckupHistoryDiff> {
+    override fun read(buf: ByteBuffer): CheckupHistoryDiff {
+        return CheckupHistoryDiff(
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CheckupHistoryDiff) = (
+            FfiConverterString.allocationSize(value.`field`) +
+            FfiConverterSequenceString.allocationSize(value.`added`) +
+            FfiConverterSequenceString.allocationSize(value.`removed`) +
+            FfiConverterSequenceString.allocationSize(value.`changed`)
+    )
+
+    override fun write(value: CheckupHistoryDiff, buf: ByteBuffer) {
+            FfiConverterString.write(value.`field`, buf)
+            FfiConverterSequenceString.write(value.`added`, buf)
+            FfiConverterSequenceString.write(value.`removed`, buf)
+            FfiConverterSequenceString.write(value.`changed`, buf)
+    }
+}
+
+
+
+/**
+ * One entry of a check-up's history, as parts (Invest).
+ */
+data class CheckupHistoryEntry (
+    var `id`: kotlin.String
+    , 
+    var `kind`: kotlin.String
+    , 
+    var `createdAt`: kotlin.String
+    , 
+    var `saves`: kotlin.UInt
+    , 
+    var `fields`: List<kotlin.String>
+    , 
+    var `intent`: kotlin.String?
+    , 
+    var `answer`: kotlin.String?
+    , 
+    var `question`: kotlin.String?
+    , 
+    var `reason`: kotlin.String?
+    , 
+    var `statusFrom`: kotlin.String?
+    , 
+    var `statusTo`: kotlin.String?
+    , 
+    var `diffs`: List<CheckupHistoryDiff>
+    , 
+    var `marked`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCheckupHistoryEntry: FfiConverterRustBuffer<CheckupHistoryEntry> {
+    override fun read(buf: ByteBuffer): CheckupHistoryEntry {
+        return CheckupHistoryEntry(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeCheckupHistoryDiff.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CheckupHistoryEntry) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`createdAt`) +
+            FfiConverterUInt.allocationSize(value.`saves`) +
+            FfiConverterSequenceString.allocationSize(value.`fields`) +
+            FfiConverterOptionalString.allocationSize(value.`intent`) +
+            FfiConverterOptionalString.allocationSize(value.`answer`) +
+            FfiConverterOptionalString.allocationSize(value.`question`) +
+            FfiConverterOptionalString.allocationSize(value.`reason`) +
+            FfiConverterOptionalString.allocationSize(value.`statusFrom`) +
+            FfiConverterOptionalString.allocationSize(value.`statusTo`) +
+            FfiConverterSequenceTypeCheckupHistoryDiff.allocationSize(value.`diffs`) +
+            FfiConverterBoolean.allocationSize(value.`marked`)
+    )
+
+    override fun write(value: CheckupHistoryEntry, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+            FfiConverterUInt.write(value.`saves`, buf)
+            FfiConverterSequenceString.write(value.`fields`, buf)
+            FfiConverterOptionalString.write(value.`intent`, buf)
+            FfiConverterOptionalString.write(value.`answer`, buf)
+            FfiConverterOptionalString.write(value.`question`, buf)
+            FfiConverterOptionalString.write(value.`reason`, buf)
+            FfiConverterOptionalString.write(value.`statusFrom`, buf)
+            FfiConverterOptionalString.write(value.`statusTo`, buf)
+            FfiConverterSequenceTypeCheckupHistoryDiff.write(value.`diffs`, buf)
+            FfiConverterBoolean.write(value.`marked`, buf)
     }
 }
 
@@ -32197,6 +32916,24 @@ data class CheckupInput (
      * Why it changes, when it is off track.
      */
     var `reason`: kotlin.String?
+    , 
+    /**
+     * The kind of bet, what must go right, the normal drop (percent, as
+     * typed), the next review and what it isn't betting on.
+     */
+    var `archetype`: kotlin.String?
+    , 
+    var `drivers`: List<DriverInput>
+    , 
+    var `drawdownMin`: kotlin.String?
+    , 
+    var `drawdownMax`: kotlin.String?
+    , 
+    var `reviewKind`: kotlin.String?
+    , 
+    var `reviewDate`: kotlin.String?
+    , 
+    var `notBettingOn`: kotlin.String?
     
 ){
     
@@ -32219,6 +32956,13 @@ public object FfiConverterTypeCheckupInput: FfiConverterRustBuffer<CheckupInput>
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeDriverInput.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -32228,7 +32972,14 @@ public object FfiConverterTypeCheckupInput: FfiConverterRustBuffer<CheckupInput>
             FfiConverterString.allocationSize(value.`symbol`) +
             FfiConverterString.allocationSize(value.`thesis`) +
             FfiConverterString.allocationSize(value.`intent`) +
-            FfiConverterOptionalString.allocationSize(value.`reason`)
+            FfiConverterOptionalString.allocationSize(value.`reason`) +
+            FfiConverterOptionalString.allocationSize(value.`archetype`) +
+            FfiConverterSequenceTypeDriverInput.allocationSize(value.`drivers`) +
+            FfiConverterOptionalString.allocationSize(value.`drawdownMin`) +
+            FfiConverterOptionalString.allocationSize(value.`drawdownMax`) +
+            FfiConverterOptionalString.allocationSize(value.`reviewKind`) +
+            FfiConverterOptionalString.allocationSize(value.`reviewDate`) +
+            FfiConverterOptionalString.allocationSize(value.`notBettingOn`)
     )
 
     override fun write(value: CheckupInput, buf: ByteBuffer) {
@@ -32238,6 +32989,13 @@ public object FfiConverterTypeCheckupInput: FfiConverterRustBuffer<CheckupInput>
             FfiConverterString.write(value.`thesis`, buf)
             FfiConverterString.write(value.`intent`, buf)
             FfiConverterOptionalString.write(value.`reason`, buf)
+            FfiConverterOptionalString.write(value.`archetype`, buf)
+            FfiConverterSequenceTypeDriverInput.write(value.`drivers`, buf)
+            FfiConverterOptionalString.write(value.`drawdownMin`, buf)
+            FfiConverterOptionalString.write(value.`drawdownMax`, buf)
+            FfiConverterOptionalString.write(value.`reviewKind`, buf)
+            FfiConverterOptionalString.write(value.`reviewDate`, buf)
+            FfiConverterOptionalString.write(value.`notBettingOn`, buf)
     }
 }
 
@@ -32935,6 +33693,57 @@ public object FfiConverterTypeDayCard: FfiConverterRustBuffer<DayCard> {
 
 
 /**
+ * One thing that must go right, to write (no `id`) or keep.
+ */
+data class DriverInput (
+    var `id`: kotlin.String?
+    , 
+    var `text`: kotlin.String
+    , 
+    var `category`: kotlin.String
+    , 
+    var `checkpointDate`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDriverInput: FfiConverterRustBuffer<DriverInput> {
+    override fun read(buf: ByteBuffer): DriverInput {
+        return DriverInput(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: DriverInput) = (
+            FfiConverterOptionalString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterString.allocationSize(value.`category`) +
+            FfiConverterOptionalString.allocationSize(value.`checkpointDate`)
+    )
+
+    override fun write(value: DriverInput, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`id`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterString.write(value.`category`, buf)
+            FfiConverterOptionalString.write(value.`checkpointDate`, buf)
+    }
+}
+
+
+
+/**
  * A drop line the holder set, and their words for it (Invest).
  */
 data class DropLine (
@@ -33417,6 +34226,67 @@ public object FfiConverterTypeGlanceDay: FfiConverterRustBuffer<GlanceDay> {
     override fun write(value: GlanceDay, buf: ByteBuffer) {
             FfiConverterString.write(value.`day`, buf)
             FfiConverterOptionalUByte.write(value.`mood`, buf)
+    }
+}
+
+
+
+/**
+ * A goal to write (no `id`) or change (Invest).
+ */
+data class GoalInput (
+    var `id`: kotlin.String?
+    , 
+    var `title`: kotlin.String
+    , 
+    var `metric`: kotlin.String
+    , 
+    var `op`: kotlin.String
+    , 
+    var `target`: kotlin.String
+    , 
+    var `deadline`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGoalInput: FfiConverterRustBuffer<GoalInput> {
+    override fun read(buf: ByteBuffer): GoalInput {
+        return GoalInput(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GoalInput) = (
+            FfiConverterOptionalString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`metric`) +
+            FfiConverterString.allocationSize(value.`op`) +
+            FfiConverterString.allocationSize(value.`target`) +
+            FfiConverterOptionalString.allocationSize(value.`deadline`)
+    )
+
+    override fun write(value: GoalInput, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`metric`, buf)
+            FfiConverterString.write(value.`op`, buf)
+            FfiConverterString.write(value.`target`, buf)
+            FfiConverterOptionalString.write(value.`deadline`, buf)
     }
 }
 
@@ -59413,6 +60283,159 @@ public object FfiConverterTypeTallyThread: FfiConverterRustBuffer<TallyThread> {
 
 
 /**
+ * A kind of bet's starting points: its normal drop and usual role.
+ */
+data class ThesisArchetype (
+    var `archetype`: kotlin.String
+    , 
+    var `minPct`: kotlin.UInt
+    , 
+    var `maxPct`: kotlin.UInt
+    , 
+    var `role`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeThesisArchetype: FfiConverterRustBuffer<ThesisArchetype> {
+    override fun read(buf: ByteBuffer): ThesisArchetype {
+        return ThesisArchetype(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ThesisArchetype) = (
+            FfiConverterString.allocationSize(value.`archetype`) +
+            FfiConverterUInt.allocationSize(value.`minPct`) +
+            FfiConverterUInt.allocationSize(value.`maxPct`) +
+            FfiConverterString.allocationSize(value.`role`)
+    )
+
+    override fun write(value: ThesisArchetype, buf: ByteBuffer) {
+            FfiConverterString.write(value.`archetype`, buf)
+            FfiConverterUInt.write(value.`minPct`, buf)
+            FfiConverterUInt.write(value.`maxPct`, buf)
+            FfiConverterString.write(value.`role`, buf)
+    }
+}
+
+
+
+/**
+ * One thing a check-up still needs (`error`) or would do better with.
+ */
+data class ThesisFinding (
+    var `id`: kotlin.String
+    , 
+    var `error`: kotlin.Boolean
+    , 
+    var `count`: kotlin.UInt?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeThesisFinding: FfiConverterRustBuffer<ThesisFinding> {
+    override fun read(buf: ByteBuffer): ThesisFinding {
+        return ThesisFinding(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ThesisFinding) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterBoolean.allocationSize(value.`error`) +
+            FfiConverterOptionalUInt.allocationSize(value.`count`)
+    )
+
+    override fun write(value: ThesisFinding, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterBoolean.write(value.`error`, buf)
+            FfiConverterOptionalUInt.write(value.`count`, buf)
+    }
+}
+
+
+
+/**
+ * A topic to write (no `id`) or change (Invest).
+ */
+data class TopicInput (
+    var `id`: kotlin.String?
+    , 
+    var `theme`: kotlin.String
+    , 
+    var `direction`: kotlin.String
+    , 
+    var `symbols`: List<kotlin.String>
+    , 
+    var `note`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTopicInput: FfiConverterRustBuffer<TopicInput> {
+    override fun read(buf: ByteBuffer): TopicInput {
+        return TopicInput(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: TopicInput) = (
+            FfiConverterOptionalString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`theme`) +
+            FfiConverterString.allocationSize(value.`direction`) +
+            FfiConverterSequenceString.allocationSize(value.`symbols`) +
+            FfiConverterOptionalString.allocationSize(value.`note`)
+    )
+
+    override fun write(value: TopicInput, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`id`, buf)
+            FfiConverterString.write(value.`theme`, buf)
+            FfiConverterString.write(value.`direction`, buf)
+            FfiConverterSequenceString.write(value.`symbols`, buf)
+            FfiConverterOptionalString.write(value.`note`, buf)
+    }
+}
+
+
+
+/**
  * One trade from draft to done (Invest).
  */
 data class Trade (
@@ -63312,6 +64335,90 @@ public object FfiConverterSequenceTypeCheckup: FfiConverterRustBuffer<List<Check
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeCheckupDriver: FfiConverterRustBuffer<List<CheckupDriver>> {
+    override fun read(buf: ByteBuffer): List<CheckupDriver> {
+        val len = buf.getInt()
+        return List<CheckupDriver>(len) {
+            FfiConverterTypeCheckupDriver.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CheckupDriver>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCheckupDriver.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CheckupDriver>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCheckupDriver.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCheckupHistoryDiff: FfiConverterRustBuffer<List<CheckupHistoryDiff>> {
+    override fun read(buf: ByteBuffer): List<CheckupHistoryDiff> {
+        val len = buf.getInt()
+        return List<CheckupHistoryDiff>(len) {
+            FfiConverterTypeCheckupHistoryDiff.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CheckupHistoryDiff>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCheckupHistoryDiff.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CheckupHistoryDiff>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCheckupHistoryDiff.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCheckupHistoryEntry: FfiConverterRustBuffer<List<CheckupHistoryEntry>> {
+    override fun read(buf: ByteBuffer): List<CheckupHistoryEntry> {
+        val len = buf.getInt()
+        return List<CheckupHistoryEntry>(len) {
+            FfiConverterTypeCheckupHistoryEntry.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CheckupHistoryEntry>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCheckupHistoryEntry.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CheckupHistoryEntry>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCheckupHistoryEntry.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeCommunityPost: FfiConverterRustBuffer<List<CommunityPost>> {
     override fun read(buf: ByteBuffer): List<CommunityPost> {
         val len = buf.getInt()
@@ -63442,6 +64549,34 @@ public object FfiConverterSequenceTypeDayCard: FfiConverterRustBuffer<List<DayCa
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeDayCard.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeDriverInput: FfiConverterRustBuffer<List<DriverInput>> {
+    override fun read(buf: ByteBuffer): List<DriverInput> {
+        val len = buf.getInt()
+        return List<DriverInput>(len) {
+            FfiConverterTypeDriverInput.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<DriverInput>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeDriverInput.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<DriverInput>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeDriverInput.write(it, buf)
         }
     }
 }
@@ -69630,6 +70765,62 @@ public object FfiConverterSequenceTypeTallyThread: FfiConverterRustBuffer<List<T
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeTallyThread.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeThesisArchetype: FfiConverterRustBuffer<List<ThesisArchetype>> {
+    override fun read(buf: ByteBuffer): List<ThesisArchetype> {
+        val len = buf.getInt()
+        return List<ThesisArchetype>(len) {
+            FfiConverterTypeThesisArchetype.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ThesisArchetype>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeThesisArchetype.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ThesisArchetype>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeThesisArchetype.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeThesisFinding: FfiConverterRustBuffer<List<ThesisFinding>> {
+    override fun read(buf: ByteBuffer): List<ThesisFinding> {
+        val len = buf.getInt()
+        return List<ThesisFinding>(len) {
+            FfiConverterTypeThesisFinding.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ThesisFinding>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeThesisFinding.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ThesisFinding>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeThesisFinding.write(it, buf)
         }
     }
 }

@@ -640,6 +640,36 @@ class FakeCore implements CorePort {
   final savedCheckups = <CheckupInput>[];
   final deletedCheckups = <String>{};
 
+  /// Business checks written with how they're measured (thesis, check,
+  /// reason), in order.
+  final savedChecks = <(String, CheckInput, String?)>[];
+
+  /// Goals and topics as the "server" keeps them, and each write.
+  final goals = <InvestGoal>[
+    const InvestGoal(
+      id: 'g1',
+      title: 'Keep cash at 10%',
+      metric: 'cash_pct',
+      op: 'gte',
+      target: '10',
+      shown: 'on_track',
+      observed: '11.8',
+    ),
+  ];
+  final savedGoals = <GoalInput>[];
+  final topics = <ScanTopic>[
+    const ScanTopic(
+      id: 's1',
+      theme: 'currency',
+      direction: 'headwind',
+      symbols: ['VTI'],
+      note: 'The Canadian dollar',
+      lastReviewedAt: '2026-08-01T12:00:00Z',
+    ),
+  ];
+  final savedTopics = <TopicInput>[];
+  final reviewedTopics = <String>[];
+
   /// The holder's alert rules as the "server" keeps them: one the app can
   /// change, and one that drafts orders (the web's to change).
   final rules = <AlertRule>[
@@ -698,11 +728,75 @@ class FakeCore implements CorePort {
   Future<Checkups> checkups(String lang, String now) async {
     final fr = lang == 'fr';
     final answered = answers.any((a) => a.$2 == 'c1');
+    final c1 = BusinessCheck(
+      id: 'c1',
+      bucket: 'break',
+      question: fr
+          ? 'Ses dirigeants prévoient-ils encore de la croissance?'
+          : 'Do its managers still expect growth?',
+      answer: answered ? answers.last.$3 : null,
+      answeredAt: answered ? '2026-11-20T12:00:00Z' : null,
+      dueAt: answered ? '2027-02-19T12:00:00Z' : '2026-11-01T00:00:00Z',
+      due: !answered,
+      driverId: 'd1',
+      metric: 'Revenue growth',
+      operator_: '<',
+      threshold: '15',
+      unit: '%',
+      persistence: '2_consecutive_quarters',
+      source: 'earnings_release',
+    );
+    BusinessCheck measured(BusinessCheck k, CheckInput i) => BusinessCheck(
+      id: k.id,
+      bucket: i.bucket,
+      question: i.question.trim(),
+      label: i.label,
+      answer: k.answer,
+      answeredAt: k.answeredAt,
+      firedAs: k.firedAs,
+      dueAt: k.dueAt,
+      due: k.due,
+      driverId: i.driverId,
+      metric: i.metric,
+      operator_: i.operator_,
+      threshold: i.threshold,
+      unit: i.unit,
+      persistence: i.persistence,
+      source: i.source,
+      ownLabel: i.label,
+    );
+    List<BusinessCheck> checksOf(String thesisId, List<BusinessCheck> base) {
+      final out = List.of(base);
+      var n = 0;
+      for (final (t, i, _) in savedChecks) {
+        if (t != thesisId) continue;
+        final at = out.indexWhere((k) => k.id == i.id);
+        if (at >= 0) {
+          out[at] = measured(out[at], i);
+        } else {
+          out.add(
+            measured(
+              BusinessCheck(
+                id: 'new-k${n++}',
+                bucket: i.bucket,
+                question: i.question,
+                dueAt: '2026-11-20T00:00:00Z',
+                due: true,
+              ),
+              i,
+            ),
+          );
+        }
+      }
+      return out.where((k) => !removed.any((r) => r.$2 == k.id)).toList();
+    }
+
     final shop = Checkup(
       id: 't1',
       assetClass: 'equity',
       symbol: 'SHOP.TO',
       thesis: fr ? 'Les marchands continuent de passer en ligne.' : 'Merchants keep moving online.',
+      ownThesis: 'Merchants keep moving online.',
       intent: 'growth',
       shown: answered ? _shopStatus : 'awaiting',
       reason: CheckupReason(
@@ -710,18 +804,8 @@ class FakeCore implements CorePort {
         waiting: answered ? 0 : 1,
         healLeft: 0,
       ),
-      checks: [
-        BusinessCheck(
-          id: 'c1',
-          bucket: 'break',
-          question: fr
-              ? 'Ses dirigeants prévoient-ils encore de la croissance?'
-              : 'Do its managers still expect growth?',
-          answer: answered ? answers.last.$3 : null,
-          answeredAt: answered ? '2026-11-20T12:00:00Z' : null,
-          dueAt: answered ? '2027-02-19T12:00:00Z' : '2026-11-01T00:00:00Z',
-          due: !answered,
-        ),
+      checks: checksOf('t1', [
+        c1,
         for (final (i, a) in added.indexed)
           BusinessCheck(
             id: 'n$i',
@@ -730,79 +814,140 @@ class FakeCore implements CorePort {
             dueAt: '2026-11-20T00:00:00Z',
             due: true,
           ),
-      ].where((k) => !removed.any((r) => r.$2 == k.id)).toList(),
+      ]),
       held: true,
+      archetype: 'priced_for_perfection',
+      drivers: [
+        CheckupDriver(
+          id: 'd1',
+          text: fr ? 'Les ventes croissent de plus de 20 % par an' : 'Sales grow over 20% a year',
+          ownText: 'Sales grow over 20% a year',
+          category: 'growth',
+        ),
+        CheckupDriver(
+          id: 'd2',
+          text: fr ? 'Les marges continuent de monter' : 'Margins keep rising',
+          ownText: 'Margins keep rising',
+          category: 'quality',
+          checkpointDate: '2027-06-30',
+        ),
+      ],
+      drawdownMin: 40,
+      drawdownMax: 60,
+      reviewKind: 'earnings',
+      reviewDate: '2027-02-12',
+      reviewFrom: 'market',
+      reviewEstimate: true,
+      notBettingOn: 'A takeover',
+      findings: const [ThesisFinding(id: 'L2', error: false, count: 4)],
     );
-    Checkup edited(Checkup c) {
-      final e = savedCheckups.where((x) => x.id == c.id).lastOrNull;
+    Checkup edited(Checkup c, [CheckupInput? written]) {
+      final e = written ?? savedCheckups.where((x) => x.id == c.id).lastOrNull;
       if (e == null) return c;
+      final f = findingsOf(e, c.checks);
       return Checkup(
         id: c.id,
         assetClass: c.assetClass,
         symbol: c.symbol,
         thesis: e.thesis.trim(),
+        ownThesis: e.thesis.trim(),
         intent: e.intent,
-        shown: c.shown,
+        shown: f.any((x) => x.error) && c.reason.kind == 'none' ? 'not_ready' : c.shown,
         reason: c.reason,
         decideBy: c.decideBy,
         checks: c.checks,
         held: c.held,
         lastEvaluatedAt: c.lastEvaluatedAt,
+        archetype: e.archetype,
+        drivers: [
+          for (final (i, d) in e.drivers.indexed)
+            CheckupDriver(
+              id: d.id ?? '${c.id}-d$i',
+              text: d.text.trim(),
+              ownText: d.text.trim(),
+              category: d.category,
+              checkpointDate: d.checkpointDate,
+            ),
+        ],
+        drawdownMin: int.tryParse(e.drawdownMin ?? ''),
+        drawdownMax: int.tryParse(e.drawdownMax ?? ''),
+        reviewKind: e.reviewKind,
+        reviewDate: e.reviewDate,
+        reviewFrom: e.reviewDate == null ? null : 'holder',
+        reviewEstimate: false,
+        notBettingOn: e.notBettingOn,
+        findings: f,
       );
     }
 
     final fresh = [
       for (final (i, c) in savedCheckups.where((c) => c.id == null).indexed)
-        Checkup(
-          id: 'new-t$i',
-          assetClass: c.assetClass,
-          symbol: c.symbol.trim().toUpperCase(),
-          thesis: c.thesis.trim(),
-          intent: c.intent,
-          shown: 'unscanned',
-          reason: const CheckupReason(kind: 'none', waiting: 0, healLeft: 0),
-          checks: const [],
-          held: c.symbol.trim().toUpperCase() == 'VTI',
+        edited(
+          Checkup(
+            id: 'new-t$i',
+            assetClass: c.assetClass,
+            symbol: c.symbol.trim().toUpperCase(),
+            thesis: '',
+            ownThesis: '',
+            intent: c.intent,
+            shown: 'unscanned',
+            reason: const CheckupReason(kind: 'none', waiting: 0, healLeft: 0),
+            checks: checksOf('new-t$i', const []),
+            held: c.symbol.trim().toUpperCase() == 'VTI',
+            drivers: const [],
+            reviewEstimate: false,
+            findings: const [],
+          ),
+          c,
         ),
     ];
-    const xeqt = Checkup(
+    final xeqt = Checkup(
       id: 't2',
       assetClass: 'etf',
       symbol: 'XEQT.TO',
       thesis: 'The whole world in one fund.',
+      ownThesis: 'The whole world in one fund.',
       intent: 'core',
       shown: 'healthy',
-      reason: CheckupReason(kind: 'none', waiting: 0, healLeft: 0),
-      checks: [],
+      reason: const CheckupReason(kind: 'none', waiting: 0, healLeft: 0),
+      checks: checksOf('t2', const []),
       held: true,
       lastEvaluatedAt: '2026-11-20T07:45:00Z',
+      archetype: 'index',
+      drivers: const [
+        CheckupDriver(
+          id: 'x1',
+          text: 'Companies around the world keep growing',
+          ownText: 'Companies around the world keep growing',
+          category: 'external',
+        ),
+        CheckupDriver(
+          id: 'x2',
+          text: 'Fees stay low',
+          ownText: 'Fees stay low',
+          category: 'durability',
+        ),
+      ],
+      drawdownMin: 20,
+      drawdownMax: 35,
+      reviewKind: 'date',
+      reviewDate: '2027-01-15',
+      reviewFrom: 'holder',
+      reviewEstimate: false,
+      notBettingOn: 'Any one country',
+      findings: const [],
     );
+    final all = [
+      shop,
+      xeqt,
+      ...fresh,
+    ].map((c) => edited(c)).where((c) => !deletedCheckups.contains(c.id)).toList();
+    String stateOf(String symbol, String fallback) =>
+        all.where((c) => c.symbol == symbol).firstOrNull?.shown ?? fallback;
     return Checkups(
-      checkups: [
-        shop,
-        xeqt,
-        ...fresh,
-      ].map(edited).where((c) => !deletedCheckups.contains(c.id)).toList(),
-      goals: const [
-        InvestGoal(
-          id: 'g1',
-          title: 'Keep cash at 10%',
-          metric: 'cash_pct',
-          op: 'gte',
-          target: '10',
-          shown: 'on_track',
-          observed: '11.8',
-        ),
-      ],
-      topics: const [
-        ScanTopic(
-          id: 's1',
-          theme: 'currency',
-          direction: 'headwind',
-          symbols: ['VTI'],
-          note: 'The Canadian dollar',
-        ),
-      ],
+      checkups: all,
+      goals: List.of(goals),
+      topics: List.of(topics),
       alerts: [
         if (!triaged.any((t) => t.$1 == 'al1' && t.$2 == 'dismissed'))
           InvestAlert(
@@ -825,7 +970,7 @@ class FakeCore implements CorePort {
         HeldState(
           symbol: 'VTI',
           assetClass: 'etf',
-          state: 'unscanned',
+          state: stateOf('VTI', 'unscanned'),
           checkupId: fresh.where((c) => c.symbol == 'VTI').firstOrNull?.id,
         ),
         const HeldState(symbol: 'XEQT.TO', assetClass: 'etf', state: 'healthy', checkupId: 't2'),
@@ -840,6 +985,21 @@ class FakeCore implements CorePort {
       waiting: answered ? 0 : 1,
       readAt: '2026-11-20T08:00:00Z',
     );
+  }
+
+  /// What a written check-up still needs, as the core's lint would say
+  /// (a few of its rules).
+  static List<ThesisFinding> findingsOf(CheckupInput c, List<BusinessCheck> checks) {
+    final words = c.thesis.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+    return [
+      if (c.archetype == null) const ThesisFinding(id: 'L1', error: true),
+      if (words < 60 || words > 120) ThesisFinding(id: 'L2', error: false, count: words),
+      if (c.drivers.length < 2) ThesisFinding(id: 'L3', error: true, count: c.drivers.length),
+      if (c.drawdownMin == null) const ThesisFinding(id: 'L8', error: true),
+      if ((c.notBettingOn ?? '').trim().isEmpty) const ThesisFinding(id: 'L13', error: true),
+      if (c.reviewDate == null && c.reviewKind != 'earnings')
+        const ThesisFinding(id: 'L18', error: false),
+    ];
   }
 
   @override
@@ -947,6 +1107,168 @@ class FakeCore implements CorePort {
   Future<void> deleteRule(String id) async {
     await _online();
     rules.removeWhere((r) => r.id == id);
+  }
+
+  @override
+  Future<void> saveCheck(String thesisId, CheckInput check, String? reason) async {
+    await _online();
+    // A reached one loosened is a rewrite, and needs a reason.
+    if (reached && check.id == 'c1' && reason == null) {
+      throw const Failure(kind: FailureKind.rejected, code: 'rewrite_reason_required');
+    }
+    if ((check.metric ?? '').length > 120) {
+      throw const Failure(kind: FailureKind.rejected, code: 'check_metric');
+    }
+    savedChecks.add((thesisId, check, reason));
+  }
+
+  @override
+  Future<List<CheckupHistoryEntry>> checkupHistory(String thesisId, String lang, String now) async {
+    historyAsked.add((thesisId, lang));
+    if (thesisId != 't1') return const [];
+    final fr = lang == 'fr';
+    return [
+      CheckupHistoryEntry(
+        id: 'e4',
+        kind: 'answered',
+        createdAt: '2026-11-20T12:00:00Z',
+        saves: 1,
+        fields: const [],
+        answer: 'yes',
+        question: fr
+            ? 'Ses dirigeants prévoient-ils encore de la croissance?'
+            : 'Do its managers still expect growth?',
+        diffs: const [],
+        marked: true,
+      ),
+      CheckupHistoryEntry(
+        id: 'e3',
+        kind: 'edited',
+        createdAt: '2026-11-20T09:30:00Z',
+        saves: 2,
+        fields: const ['checks'],
+        diffs: [
+          CheckupHistoryDiff(
+            field: 'checks',
+            added: [fr ? 'Croissance des ventes sous 15 %' : 'Revenue growth below 15%'],
+            removed: const [],
+            changed: const [],
+          ),
+        ],
+        marked: false,
+      ),
+      const CheckupHistoryEntry(
+        id: 'e2',
+        kind: 'evaluated',
+        createdAt: '2026-11-02T07:45:00Z',
+        saves: 1,
+        fields: [],
+        statusFrom: 'unscanned',
+        statusTo: 'healthy',
+        diffs: [],
+        marked: true,
+      ),
+      const CheckupHistoryEntry(
+        id: 'e1',
+        kind: 'filed',
+        createdAt: '2026-11-01T15:00:00Z',
+        saves: 1,
+        fields: [],
+        intent: 'growth',
+        diffs: [],
+        marked: false,
+      ),
+    ];
+  }
+
+  /// Each history asked for (thesis, language).
+  final historyAsked = <(String, String)>[];
+
+  @override
+  Future<List<ThesisArchetype>> thesisArchetypes() async => const [
+    ThesisArchetype(archetype: 'compounder', minPct: 20, maxPct: 35, role: 'core'),
+    ThesisArchetype(archetype: 'cyclical', minPct: 30, maxPct: 50, role: 'growth'),
+    ThesisArchetype(archetype: 'priced_for_perfection', minPct: 40, maxPct: 60, role: 'growth'),
+    ThesisArchetype(archetype: 'milestone', minPct: 50, maxPct: 80, role: 'speculative'),
+    ThesisArchetype(archetype: 'cash_option', minPct: 50, maxPct: 80, role: 'speculative'),
+    ThesisArchetype(archetype: 'crypto_network', minPct: 60, maxPct: 85, role: 'speculative'),
+    ThesisArchetype(archetype: 'index', minPct: 20, maxPct: 35, role: 'core'),
+  ];
+
+  @override
+  Future<String> saveGoal(GoalInput goal) async {
+    await _online();
+    if (double.tryParse(goal.target.trim()) == null) {
+      throw const Failure(kind: FailureKind.rejected, code: 'goal_target');
+    }
+    savedGoals.add(goal);
+    final id = goal.id ?? 'new-g${savedGoals.length}';
+    final saved = InvestGoal(
+      id: id,
+      title: goal.title.trim(),
+      metric: goal.metric,
+      op: goal.op,
+      target: goal.target.trim(),
+      deadline: goal.deadline,
+      shown: 'unscanned',
+    );
+    final i = goals.indexWhere((g) => g.id == id);
+    if (i < 0) {
+      goals.add(saved);
+    } else {
+      goals[i] = saved;
+    }
+    return id;
+  }
+
+  @override
+  Future<void> deleteGoal(String id) async {
+    await _online();
+    goals.removeWhere((g) => g.id == id);
+  }
+
+  @override
+  Future<String> saveTopic(TopicInput topic) async {
+    await _online();
+    savedTopics.add(topic);
+    final id = topic.id ?? 'new-s${savedTopics.length}';
+    final saved = ScanTopic(
+      id: id,
+      theme: topic.theme,
+      direction: topic.direction,
+      symbols: [for (final s in topic.symbols) s.trim().toUpperCase()],
+      note: topic.note?.trim(),
+      lastReviewedAt: '2026-11-20T12:00:00Z',
+    );
+    final i = topics.indexWhere((t) => t.id == id);
+    if (i < 0) {
+      topics.add(saved);
+    } else {
+      topics[i] = saved;
+    }
+    return id;
+  }
+
+  @override
+  Future<void> reviewTopic(String id) async {
+    await _online();
+    reviewedTopics.add(id);
+    final i = topics.indexWhere((t) => t.id == id);
+    final t = topics[i];
+    topics[i] = ScanTopic(
+      id: t.id,
+      theme: t.theme,
+      direction: t.direction,
+      symbols: t.symbols,
+      note: t.note,
+      lastReviewedAt: '2026-11-20T12:00:00Z',
+    );
+  }
+
+  @override
+  Future<void> deleteTopic(String id) async {
+    await _online();
+    topics.removeWhere((t) => t.id == id);
   }
 
   // ── trades ───────────────────────────────────────────────────────────

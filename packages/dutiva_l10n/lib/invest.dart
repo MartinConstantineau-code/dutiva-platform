@@ -7,8 +7,8 @@
 /// screen ([bannedIn]), and the native apps' own cash-ledger strings
 /// ([InvestLedger], self-authored).
 ///
-/// Screen-specific catalogues (check-ups, Tally, trades) move over with
-/// their screens.
+/// Screen-specific catalogues (check-ups and their structure,
+/// [InvestThesis]; Tally; trades) move over with their screens.
 library;
 
 import 'src/msg.dart';
@@ -26,6 +26,7 @@ part 'src/invest/news.dart';
 part 'src/invest/portfolio.dart';
 part 'src/invest/status.dart';
 part 'src/invest/tally.dart';
+part 'src/invest/thesis.dart';
 part 'src/invest/trades.dart';
 part 'src/invest/vocabulary.dart';
 part 'src/invest/agent.dart';
