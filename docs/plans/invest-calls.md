@@ -7,6 +7,13 @@ leaves the external tier untouched.
 
 ## Phase 1: the engine and Tally's read
 
+**Built 2026-12-01** (`invest` 6e18315, 60dfc41): 31 engine tests, the
+sweep and tool tests; `invest_calls` applied to production. Waiting on
+deploying `invest-bot` and `invest-ai`. On the founder's book today every
+call is `hold`: five check-ups aren't checked yet, six holdings are over
+A6's template caps (a review without a signed Charter), and there's no
+cash to size a buy.
+
 The server computes calls; Tally can explain them. No new screens yet.
 
 - `invest` repo, `src/data/calls.ts`: pure functions from a symbol's

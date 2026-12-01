@@ -1,8 +1,11 @@
 # ADR-0036: Invest makes calls on the holder's own book
 
 **Status:** Proposed (2026-12-01). The founder chose who it is for, how
-calls are made, the horizon and where ideas come from that day. Nothing
-is built yet; the [plan](../plans/invest-calls.md) has the phases.
+calls are made, the horizon and where ideas come from that day. Phase 1
+is built in the `invest` repo (2026-12-01: the engine, `invest_calls`,
+the sweep pass and Tally's `read_calls`; the table is in production, the
+two functions await a deploy); the [plan](../plans/invest-calls.md) has
+the rest.
 **Date:** 2026-12-01
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** Dutiva Invest: its server (the `invest` repo's engine in
@@ -92,6 +95,8 @@ Thesis spec (Invest `docs/THESIS-PRINCIPLES.md`),
      normal drop: T1 25%, T2 35%, T3 45%, T4 60%) → `exit`, for review.
    - **Over the cap:** weight above the A6 market cap → `trim` back to
      the cost cap, unless the Charter says `let_run` with a reason.
+     Without a signed Charter the caps are A6's template, not the
+     holder's plan, so an over-cap is a review (`hold`), never a trim.
    - **Trend break with doubt:** ten closes in a row under the 200-day
      average while the thesis is drifting → `trim` half.
    - **Review due** → `hold` with "review due"; a date alone never
@@ -110,9 +115,11 @@ Thesis spec (Invest `docs/THESIS-PRINCIPLES.md`),
    the most speculative or highest-growth in the TFSA (PL-2), direct
    crypto outside registered accounts (PL-3), interest-bearing in
    registered accounts first (PL-4), FHSA by the home goal's horizon
-   (PL-5), with a warning on frequent TFSA trading (PL-6). The currency
-   follows the listing; the call says when the account would need a
-   conversion first.
+   (PL-5), with a warning on frequent TFSA trading (PL-6). Invest
+   accounts carry no registered type, so it is read from the account's
+   name. A tracked-only account (where real money sits at a broker) may
+   be named, marked not orderable. The currency follows the listing;
+   the call says when the account would need a conversion first.
 
 7. **What to buy: Tally researches, the engine decides.** Once a week,
    and when asked, Tally (internal tier, `invest-ai`) looks across the
