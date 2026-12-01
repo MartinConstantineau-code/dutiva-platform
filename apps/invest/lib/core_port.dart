@@ -7,9 +7,9 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 abstract interface class CorePort {
   Future<String?> signedInEmail();
 
-  /// Whether Dutiva's own model may answer on this build (the cloud AI is
-  /// off until it is offered).
-  Future<bool> cloudAiAccess();
+  /// Whether Dutiva's cloud AI answers on this build at all (the core's
+  /// switch, off for now; no network).
+  Future<bool> cloudAiOn();
   Future<void> requestCode(String email);
   Future<void> verifyCode(String email, String code);
   Future<void> acceptLink(String url);
@@ -201,7 +201,7 @@ class RustCore implements CorePort {
   @override
   Future<String?> signedInEmail() => _core.signedInEmail();
   @override
-  Future<bool> cloudAiAccess() => _core.cloudAiAccess();
+  Future<bool> cloudAiOn() => _core.cloudAiOn();
   @override
   Future<void> requestCode(String email) => _core.requestCode(email: email);
   @override

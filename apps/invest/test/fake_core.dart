@@ -84,7 +84,7 @@ class FakeCore implements CorePort {
   /// Dutiva's cloud AI answers (on unless a test turns it off).
   bool cloud = true;
   @override
-  Future<bool> cloudAiAccess() async => cloud;
+  Future<bool> cloudAiOn() async => cloud;
   @override
   Future<void> requestCode(String email) async {
     if (requestFailure != null) throw requestFailure!;

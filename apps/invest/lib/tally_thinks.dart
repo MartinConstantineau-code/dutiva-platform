@@ -122,6 +122,6 @@ class TallyThinksScreen extends StatelessWidget {
     port: BookThinks(book),
     words: tallyThinksWords,
     errorWords: ownModelMessage,
-    cloudAccess: book.cloudAiAccess,
+    cloudOn: book.cloudAiOn,
   );
 }

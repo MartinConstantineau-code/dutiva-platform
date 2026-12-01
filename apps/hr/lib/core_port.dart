@@ -265,9 +265,9 @@ abstract interface class CorePort {
   /// then here.
   Future<void> forgetAdvisorThread(String threadId);
 
-  /// Whether Dutiva's own model may answer on this build (the cloud is off
-  /// until it is offered).
-  Future<bool> cloudAiAccess();
+  /// Whether Dutiva's cloud AI answers on this build at all (the core's
+  /// switch, off for now; no network).
+  Future<bool> cloudAiOn();
 
   // Documents (ADR-0020, decision 8): the library and its engine are the
   // core's pure rules; the documents are the organization's records.
@@ -586,7 +586,7 @@ class BridgeCore implements CorePort {
   Future<void> forgetAdvisorThread(String threadId) =>
       _core.forgetHrAdvisorThread(threadId: threadId);
   @override
-  Future<bool> cloudAiAccess() => _core.cloudAiAccess();
+  Future<bool> cloudAiOn() => _core.cloudAiOn();
 
   @override
   List<HrTemplateSummary> templates(String lang, int headcount, bool unionized) =>

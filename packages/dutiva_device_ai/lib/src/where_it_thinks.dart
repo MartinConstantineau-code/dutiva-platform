@@ -203,7 +203,7 @@ class WhereItThinks extends StatefulWidget {
     required this.errorWords,
     this.onChanged,
     this.askForget,
-    this.cloudAccess,
+    this.cloudOn,
   });
 
   final ThinksPort port;
@@ -220,10 +220,10 @@ class WhereItThinks extends StatefulWidget {
   /// conversations kept.
   final Future<bool?> Function(BuildContext context)? askForget;
 
-  /// Whether Dutiva's own model answers on this build: while it does not,
-  /// its choice shows off, in words (the Advisor audit, 2026-11-30). None:
-  /// always offered.
-  final Future<bool> Function()? cloudAccess;
+  /// Whether Dutiva's cloud AI answers on this build (the core's
+  /// `cloud_ai_on`): while it does not, Dutiva's choice shows off, in words
+  /// (the Advisor audit, 2026-11-30). None, or a check that fails: offered.
+  final Future<bool> Function()? cloudOn;
 
   @override
   State<WhereItThinks> createState() => _WhereItThinksState();
@@ -279,7 +279,8 @@ class _WhereItThinksState extends State<WhereItThinks> {
 
   Future<void> _load() async {
     final now = await port.read();
-    final cloud = await widget.cloudAccess?.call() ?? true;
+    final on = widget.cloudOn;
+    final cloud = on == null ? true : await on().catchError((Object _) => true);
     if (!mounted) return;
     setState(() {
       _cloud = cloud;

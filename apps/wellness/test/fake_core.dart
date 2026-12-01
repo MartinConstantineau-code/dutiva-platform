@@ -1482,6 +1482,11 @@ class FakeCore implements CorePort {
     return cloudAccess ?? (throw const Failure(kind: FailureKind.offline, code: ''));
   }
 
+  /// The build's cloud AI (the core's switch): on unless a test turns it off.
+  bool cloudOn = true;
+  @override
+  Future<bool> cloudAiOn() async => cloudOn;
+
   /// A turn with the member's own model: the vault keeps both sides, and
   /// the model answers with [localReply].
   Stream<MiraEvent> _localSend(String message) async* {

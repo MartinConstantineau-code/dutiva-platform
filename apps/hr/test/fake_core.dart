@@ -537,7 +537,7 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<bool> cloudAiAccess() async => cloud;
+  Future<bool> cloudAiOn() async => cloud;
 
   HrAdvisorReply _file(String? thread, String text, String reply, {required bool local}) {
     final id = thread ?? (local ? 'local-${_id()}' : 'conv-${_id()}');

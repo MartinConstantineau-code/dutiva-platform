@@ -808,6 +808,11 @@ int8_t uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_access(uint64_t ptr, R
 int8_t uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_consent(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CLOUD_AI_ON
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CLOUD_AI_ON
+int8_t uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_on(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_COMMUNITY_ME
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_COMMUNITY_ME
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_community_me(uint64_t ptr, RustCallStatus *_Nonnull out_status
@@ -5444,6 +5449,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLOUD_AI_CONSENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLOUD_AI_CONSENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLOUD_AI_ON
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLOUD_AI_ON
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_on(void
     
 );
 #endif

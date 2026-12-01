@@ -66,7 +66,8 @@ class _AdvisorSettingsState extends State<AdvisorSettings> {
     final own = await widget.core.advisorOwnModel();
     final status = await widget.models.status();
     final ready = await widget.models.gemmaReady();
-    final cloud = await widget.core.cloudAiAccess();
+    // Dutiva's own model shows off while the build's cloud AI is.
+    final cloud = await widget.core.cloudAiOn().catchError((Object _) => true);
     if (!mounted) return;
     setState(() {
       _cloud = cloud;

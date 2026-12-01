@@ -1453,6 +1453,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func cloudAiConsent() throws  -> Bool
     
     /**
+     * Whether Dutiva's cloud AI answers on this build at all (off for now):
+     * "where it thinks" shows Dutiva's choice off while it does not.
+     */
+    func cloudAiOn() throws  -> Bool
+    
+    /**
      * The member's handle, standing and rooms.
      *
      * # Errors
@@ -6682,6 +6688,19 @@ open func cloudAiConsent()throws  -> Bool  {
     return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_consent(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether Dutiva's cloud AI answers on this build at all (off for now):
+     * "where it thinks" shows Dutiva's choice off while it does not.
+     */
+open func cloudAiOn()throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_on(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -68178,6 +68197,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent() != 41257) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_on() != 24310) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_community_me() != 55954) {

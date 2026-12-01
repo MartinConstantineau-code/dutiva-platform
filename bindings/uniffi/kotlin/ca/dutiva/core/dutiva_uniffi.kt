@@ -999,6 +999,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_on(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_community_me(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_community_pulse(
@@ -2577,6 +2579,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_access(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_on(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_community_me(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -4522,6 +4526,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent() and 0xFFFF) != 41257) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_on() and 0xFFFF) != 24310) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_community_me() and 0xFFFF) != 55954) {
@@ -7983,6 +7990,12 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `cloudAiConsent`(): kotlin.Boolean
+    
+    /**
+     * Whether Dutiva's cloud AI answers on this build at all (off for now):
+     * "where it thinks" shows Dutiva's choice off while it does not.
+     */
+    fun `cloudAiOn`(): kotlin.Boolean
     
     /**
      * The member's handle, standing and rooms.
@@ -13529,6 +13542,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_consent(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whether Dutiva's cloud AI answers on this build at all (off for now):
+     * "where it thinks" shows Dutiva's choice off while it does not.
+     */
+    @Throws(DutivaException::class)override fun `cloudAiOn`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_on(
         it,
         _status)
 }

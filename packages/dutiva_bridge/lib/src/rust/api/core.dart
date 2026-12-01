@@ -692,6 +692,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Whether Mira may use services outside Canada (online).
   Future<bool> cloudAiConsent();
 
+  /// Whether Dutiva's cloud AI answers on this build at all (off for now):
+  /// "where it thinks" shows Dutiva's choice off while it does not.
+  Future<bool> cloudAiOn();
+
   /// The member's handle, standing and rooms.
   Future<CommunityMe> communityMe();
 

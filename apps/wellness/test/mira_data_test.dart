@@ -16,6 +16,7 @@ import 'dart:math' as math;
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart';
 import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart' show ConversationText;
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_wellness/main.dart';
 import 'package:dutiva_wellness/mira_data_screen.dart';
@@ -233,6 +234,18 @@ void main() {
         expect(vault.mira.local, isFalse);
       });
     }
+
+    testWidgets('Dutiva shows off while the build’s cloud AI is, and a failed check offers it', (
+      tester,
+    ) async {
+      final core = FakeCore()..cloudOn = false;
+      await pumpApp(tester, core: core);
+      await openMindScreen(tester);
+      await openThinks(tester);
+      expect(find.text(ConversationText.cloudOff.en), findsOneWidget);
+      final dutiva = tester.widget<ListTile>(find.byKey(const ValueKey('brain-dutiva')));
+      expect(dutiva.enabled, isFalse);
+    });
 
     testWidgets('nothing found says so kindly', (tester) async {
       final core = FakeCore()..probeOffline = true;

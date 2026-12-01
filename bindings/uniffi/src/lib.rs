@@ -8770,6 +8770,12 @@ impl DutivaCore {
         Ok(self.0.cloud_ai_access()?)
     }
 
+    /// Whether Dutiva's cloud AI answers on this build at all (off for now):
+    /// "where it thinks" shows Dutiva's choice off while it does not.
+    pub fn cloud_ai_on(&self) -> Result<bool> {
+        Ok(self.0.cloud_ai_on())
+    }
+
     /// Holds a crisis turn in the vault before its send is tried
     /// (ADR-0005, decision 3), so the words survive a restart. One per
     /// thread; a new one replaces the old.

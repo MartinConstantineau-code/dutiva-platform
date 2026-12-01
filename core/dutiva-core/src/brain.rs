@@ -48,6 +48,15 @@ pub(crate) struct KeptModel {
 }
 
 impl Core {
+    /// Whether Dutiva's cloud AI answers on this build ([`CLOUD_AI`]):
+    /// while it does not, every "where it thinks" page shows Dutiva's own
+    /// choice off (the Advisor audit, 2026-11-30). No network; unlike
+    /// `cloud_ai_access`, which asks one product's server about a member.
+    #[must_use]
+    pub fn cloud_ai_on(&self) -> bool {
+        CLOUD_AI
+    }
+
     /// The slot's choice, through [`pick_brain`].
     pub(crate) fn brain_of(&self, s: &BrainSlot) -> Result<String> {
         let kept = self.db().meta_get(s.brain)?;

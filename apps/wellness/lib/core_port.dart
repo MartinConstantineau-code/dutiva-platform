@@ -268,6 +268,11 @@ abstract interface class CorePort {
   /// ADR-0011). Fails offline or signed out.
   Future<bool> cloudAiAccess();
 
+  /// Whether Dutiva's cloud AI answers on this build at all (the core's
+  /// switch, off for now; no network), unlike [cloudAiAccess], the
+  /// server's word on this member.
+  Future<bool> cloudAiOn();
+
   // Mira's conversation (online only; the server keeps it).
   // Crisis detection on the member's words is the core's (ADR-0005,
   // decision 3): no network, no model — the send path asks first, and
@@ -631,6 +636,8 @@ class RustCore implements CorePort {
   Future<void> setStorageMode(String mode) => _core.setStorageMode(mode: mode);
   @override
   Future<bool> cloudAiAccess() => _core.cloudAiAccess();
+  @override
+  Future<bool> cloudAiOn() => _core.cloudAiOn();
   @override
   Future<bool> cloudAiConsent() => _core.cloudAiConsent();
   @override

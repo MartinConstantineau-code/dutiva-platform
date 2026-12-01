@@ -146,8 +146,8 @@ class Book extends ChangeNotifier implements AssistantHost {
   /// Emails a sign-in link (the core asks for it to land on the web app).
   Future<void> requestLink(String email) => _core.requestCode(email);
 
-  /// Whether Dutiva's own model answers on this build.
-  Future<bool> cloudAiAccess() => _core.cloudAiAccess();
+  /// Whether Dutiva's cloud AI answers on this build at all.
+  Future<bool> cloudAiOn() => _core.cloudAiOn();
 
   /// Why the emailed link this build opened with did not sign in (used,
   /// expired, refused), shown once on the sign-in screen.
