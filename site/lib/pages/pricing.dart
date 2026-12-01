@@ -527,7 +527,8 @@ String _appPlans(Lang l, Ladder ladder) {
   final table = compare == null ? '' : _quickView(l, ladder, compare);
   // The early-preview line is said once, at the top of the page, not under
   // every app (the 2026-11-30 audit).
-  return '$head\n${planCards(l, plans)}\n'
+  // Each plan's title nests under the app's heading.
+  return '$head\n${planCards(l, plans, heading: 'h4')}\n'
       '${ladder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}\n$table\n$more';
 }
 

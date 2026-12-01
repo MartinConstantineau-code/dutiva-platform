@@ -34,7 +34,9 @@ const _months = [
   ('December', 'décembre'),
 ];
 
-String _when(String iso, Lang l) {
+/// A day from `YYYY-MM-DD`, written out: `26 November 2026`,
+/// `26 novembre 2026`.
+String longDay(String iso, Lang l) {
   final p = iso.split('-').map(int.parse).toList();
   final m = _months[p[1] - 1];
   return l.french ? '${p[2]} ${m.$2} ${p[0]}' : '${p[2]} ${m.$1} ${p[0]}';
@@ -218,7 +220,7 @@ final changesPage = Page(
         .map(
           (c) =>
               '<li class="card"><p class="kicker"><time datetime="${c.date}">'
-              '${_when(c.date, l)}</time> · ${esc(apps(c))}</p>'
+              '${longDay(c.date, l)}</time> · ${esc(apps(c))}</p>'
               '<h2>${esc(c.title.of(l))}</h2><p>${esc(c.body.of(l))}</p></li>',
         )
         .join('\n');

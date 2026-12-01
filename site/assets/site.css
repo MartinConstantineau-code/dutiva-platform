@@ -44,7 +44,8 @@ body {
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   line-height: 1.25;
   margin: 0 0 var(--space-md);
   text-wrap: balance;
@@ -67,7 +68,11 @@ h2 {
   font-size: clamp(calc(var(--size-title) * 1.2), 4vw, var(--size-hero-small));
 }
 
-h3 {
+/* A card's title under a group's heading is an h4 (the 2026-12-01
+   audit: a screen reader's list of headings then nests them), set as an
+   h3 is. */
+h3,
+h4 {
   font-size: var(--size-body-large);
 }
 
@@ -522,7 +527,8 @@ img.fi:not(.tile),
   counter-reset: step;
 }
 
-.steps .card h3::before {
+.steps .card h3::before,
+.steps .card h4::before {
   counter-increment: step;
   content: counter(step) ". ";
   color: var(--signal);
@@ -1137,7 +1143,8 @@ body.page-fill .hero-home {
   font-weight: 600;
 }
 
-.card h3 a {
+.card h3 a,
+.card h4 a {
   color: var(--text1);
 }
 
@@ -1414,6 +1421,11 @@ body.page-fill .hero-home {
   padding-top: var(--space-lg);
   border-top: 1px solid var(--line);
   color: var(--text3);
+}
+
+/* The note under the board stands apart from it. */
+.status-board + .fine {
+  margin-top: var(--space-md);
 }
 
 .status-board {

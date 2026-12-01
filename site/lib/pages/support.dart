@@ -11,6 +11,7 @@ import '../products.dart';
 import '../site.dart';
 import 'mocks.dart';
 import 'bands.dart' show helpCards;
+import 'changes.dart' show longDay;
 import 'hr.dart' show hrApp, hrDisclaimer;
 import 'parts.dart';
 
@@ -188,8 +189,8 @@ final statusPage = Page(
         )
         .join('\n');
     final asOf = Msg(
-      'Last updated by our team on $statusAsOf.',
-      'Mis à jour par notre équipe le $statusAsOf.', // [FR self-authored]
+      'Last updated by our team on ${longDay(statusAsOf, Lang.en)}.',
+      'Mis à jour par notre équipe le ${longDay(statusAsOf, Lang.fr)}.', // [FR self-authored]
     );
     return [
       hero(

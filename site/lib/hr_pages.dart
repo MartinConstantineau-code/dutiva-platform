@@ -112,7 +112,17 @@ String _a(Map<String, dynamic> link, Lang l, {String cls = ''}) =>
 List<Map<String, dynamic>> _list(Object? v) =>
     (v as List? ?? const []).cast<Map<String, dynamic>>();
 
-String _blocks(Object? v, Lang l) => _list(v).map((b) => _block(b, l)).join('\n');
+/// A list of blocks. Cards after a group's heading (`h3`) take `h4`
+/// titles, so a screen reader's list of headings nests them under it.
+String _blocks(Object? v, Lang l) {
+  var grouped = false;
+  return _list(v)
+      .map((b) {
+        if (b['t'] == 'h3') grouped = true;
+        return b['t'] == 'cards' ? _cards(b, l, heading: grouped ? 'h4' : 'h3') : _block(b, l);
+      })
+      .join('\n');
+}
 
 // ---------------------------------------------------------------- blocks --
 
@@ -202,7 +212,7 @@ String _signature(Map<String, dynamic> b, Lang l) =>
     '<p class="fine">${_t(b['role'], l)}</p>\n<p class="fine">${_t(b['place'], l)}</p>\n'
     '<p>${_a(b['link'] as Map<String, dynamic>, l)}</p>\n</div>\n</div>';
 
-String _cards(Map<String, dynamic> b, Lang l) {
+String _cards(Map<String, dynamic> b, Lang l, {String heading = 'h3'}) {
   final numbered = b['numbered'] == true;
   final tag = numbered ? 'ol' : 'ul';
   final items = _list(b['items'])
@@ -214,7 +224,7 @@ String _cards(Map<String, dynamic> b, Lang l) {
         return [
           '<li class="card${c['href'] == null ? '' : ' linked'}">',
           if (c['meta'] != null) '<p class="kicker">${_t(c['meta'], l)}</p>',
-          '<h3>$title</h3>',
+          '<$heading>$title</$heading>',
           if (c['tag'] != null)
             '<p><span class="chip risk-$kind">${_t((c['tag'] as Map)['text'], l)}</span>'
                 '${_tierChip(c['title'], l)}</p>',

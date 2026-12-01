@@ -117,7 +117,7 @@ String priceHtml(Plan p, Lang l) {
 } // [FR self-authored]
 
 /// The plan cards of one ladder. [action] is each plan's button, or none.
-String planCards(Lang l, List<Plan> plans, {String Function(Plan)? action}) {
+String planCards(Lang l, List<Plan> plans, {String Function(Plan)? action, String heading = 'h3'}) {
   final items = plans
       .map((p) {
         return [
@@ -125,7 +125,7 @@ String planCards(Lang l, List<Plan> plans, {String Function(Plan)? action}) {
           // Every app is new (the founder, 2026-11-25): every plan says so.
           '<p class="chip-row">${chip(l, earlyPreview, 'early')}'
               '${p.popular ? chip(l, _popular, 'open') : ''}</p>',
-          '<h3>${esc(p.name.of(l))}</h3>',
+          '<$heading>${esc(p.name.of(l))}</$heading>',
           priceHtml(p, l),
           '<p>${esc(p.forWhom.of(l))}</p>',
           '<ul class="lines">${p.features.map((f) => '<li>${moneyText(f, l)}</li>').join()}</ul>',
