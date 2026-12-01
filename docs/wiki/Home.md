@@ -186,6 +186,13 @@ code in this repository. Read it alongside:
   suite is rejected, a Press/Ops/Sentinel business suite is left as a
   separate product-boundary question, and pairwise product identifiers
   plus privacy/legal review gate any implementation.
+- [ADR-0036](../adr/0036-invest-calls.md) (proposed 2026-12-01):
+  Invest makes calls on the holder's own book, at the internal tier
+  only: what to buy (Tally researches, every claim cited), where to hold
+  it (the Charter's placement rules), when to enter (staged tranches on
+  trend) and exit (thesis break, trailing line, cap), how much (A6 caps),
+  orders still waiting for a yes, and a track record on every call.
+  [Plan](../plans/invest-calls.md); not built.
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations
