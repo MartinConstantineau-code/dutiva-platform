@@ -55,6 +55,25 @@ pub struct CallTrancheView {
     pub quantity: Option<String>,
 }
 
+/// Non-registered sell context the server kept with the call.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CallTaxEstimateView {
+    /// The quantity.
+    pub quantity: Option<String>,
+    /// Estimated gain base.
+    pub estimated_gain_base: Option<String>,
+    /// The base currency.
+    pub base_currency: String,
+    /// Estimated gain listing.
+    pub estimated_gain_listing: Option<String>,
+    /// The listing currency.
+    pub listing_currency: String,
+    /// Superficial loss window start.
+    pub superficial_loss_start: Option<String>,
+    /// Superficial loss window end.
+    pub superficial_loss_end: Option<String>,
+}
+
 /// One call's exit lines.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CallExitView {
@@ -72,6 +91,8 @@ pub struct CallExitView {
     pub let_run: bool,
     /// The review date.
     pub review_date: Option<String>,
+    /// Non-registered tax context; null for registered accounts.
+    pub tax: Option<CallTaxEstimateView>,
 }
 
 /// What sized the call.
@@ -228,6 +249,31 @@ fn tranche_view(x: &Value) -> CallTrancheView {
     }
 }
 
+fn tax_view(x: Option<&Value>) -> Option<CallTaxEstimateView> {
+    let x = x?;
+    if !x.is_object() {
+        return None;
+    }
+    let window = x.get("superficialLossWindow");
+    Some(CallTaxEstimateView {
+        quantity: text(x.get("quantity")),
+        estimated_gain_base: text(x.get("estimatedGainBase")),
+        base_currency: x
+            .get("baseCurrency")
+            .and_then(Value::as_str)
+            .unwrap_or("CAD")
+            .into(),
+        estimated_gain_listing: text(x.get("estimatedGainListing")),
+        listing_currency: x
+            .get("listingCurrency")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .into(),
+        superficial_loss_start: window.and_then(|w| text(w.get("start"))),
+        superficial_loss_end: window.and_then(|w| text(w.get("end"))),
+    })
+}
+
 fn exit_view(x: &Value) -> CallExitView {
     CallExitView {
         trailing_line: text(x.get("trailingLine")),
@@ -237,6 +283,7 @@ fn exit_view(x: &Value) -> CallExitView {
         trim_to_pct: text(x.get("trimToPct")),
         let_run: x.get("letRun").and_then(Value::as_bool).unwrap_or(false),
         review_date: text(x.get("reviewDate")),
+        tax: tax_view(x.get("tax")),
     }
 }
 
@@ -614,7 +661,7 @@ mod tests {
             "id": "c1", "symbol": "XEQT.TO", "asset_class": "etf", "stance": "add",
             "reasons": [{"code":"entry_open","value":"31.20"}],
             "entry": [{"n":1,"level":"31.20","basis":"close","when":"now","open":true,"amountBase":"500.00","quantity":"16"}],
-            "exit": {"trailingLine":"24.00","referenceHigh":"32.00","normalDropPct":"25","trimAbovePct":"30","trimToPct":"25","letRun":false,"reviewDate":"2026-12-15"},
+            "exit": {"trailingLine":"24.00","referenceHigh":"32.00","normalDropPct":"25","trimAbovePct":"30","trimToPct":"25","letRun":false,"reviewDate":"2026-12-15","tax":{"quantity":10,"estimatedGainBase":"-250.00","baseCurrency":"CAD","estimatedGainListing":"-180.00","listingCurrency":"USD","superficialLossWindow":{"start":"2026-11-01","end":"2026-12-31"}}},
             "size": {"budgetBase":"500.00","bound":"cash","tier":"t1","costCapPct":"10","marketCapPct":"12","sellQuantity":null},
             "placement": {"accountId":"a1","accountType":"tfsa","rule":"PL-2","prefers":"tfsa","listingCurrency":"CAD","conversion":false,"orderable":true},
             "defaults_used": true, "missing": [], "mark": "31.20", "mark_as_of": "2026-12-01",
@@ -639,6 +686,18 @@ mod tests {
         assert_eq!(
             calls[0].exit.as_ref().unwrap().trailing_line.as_deref(),
             Some("24.00")
+        );
+        assert_eq!(
+            calls[0]
+                .exit
+                .as_ref()
+                .unwrap()
+                .tax
+                .as_ref()
+                .unwrap()
+                .superficial_loss_end
+                .as_deref(),
+            Some("2026-12-31")
         );
         assert!(calls[0].placement.orderable);
         let scores = store.stored_scores().unwrap();

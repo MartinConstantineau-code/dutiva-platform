@@ -1484,6 +1484,18 @@ pub struct CallTranche {
     pub quantity: Option<String>,
 }
 
+/// Non-registered sell context kept with a call.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CallTaxEstimate {
+    pub quantity: Option<String>,
+    pub estimated_gain_base: Option<String>,
+    pub base_currency: String,
+    pub estimated_gain_listing: Option<String>,
+    pub listing_currency: String,
+    pub superficial_loss_start: Option<String>,
+    pub superficial_loss_end: Option<String>,
+}
+
 /// One call's exit lines.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct CallExit {
@@ -1494,6 +1506,7 @@ pub struct CallExit {
     pub trim_to_pct: Option<String>,
     pub let_run: bool,
     pub review_date: Option<String>,
+    pub tax: Option<CallTaxEstimate>,
 }
 
 /// What sized a call.
@@ -1585,6 +1598,15 @@ fn invest_call(c: dutiva_core::InvestCallView) -> InvestCall {
             trim_to_pct: x.trim_to_pct,
             let_run: x.let_run,
             review_date: x.review_date,
+            tax: x.tax.map(|t| CallTaxEstimate {
+                quantity: t.quantity,
+                estimated_gain_base: t.estimated_gain_base,
+                base_currency: t.base_currency,
+                estimated_gain_listing: t.estimated_gain_listing,
+                listing_currency: t.listing_currency,
+                superficial_loss_start: t.superficial_loss_start,
+                superficial_loss_end: t.superficial_loss_end,
+            }),
         }),
         size: CallSize {
             budget_base: c.size.budget_base,

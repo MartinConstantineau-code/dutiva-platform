@@ -189,6 +189,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CallExit dco_decode_box_autoadd_call_exit(dynamic raw);
 
   @protected
+  CallTaxEstimate dco_decode_box_autoadd_call_tax_estimate(dynamic raw);
+
+  @protected
   CareersAgentSettings dco_decode_box_autoadd_careers_agent_settings(dynamic raw);
 
   @protected
@@ -550,6 +553,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CallSize dco_decode_call_size(dynamic raw);
+
+  @protected
+  CallTaxEstimate dco_decode_call_tax_estimate(dynamic raw);
 
   @protected
   CallTranche dco_decode_call_tranche(dynamic raw);
@@ -2160,6 +2166,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CallExit? dco_decode_opt_box_autoadd_call_exit(dynamic raw);
 
   @protected
+  CallTaxEstimate? dco_decode_opt_box_autoadd_call_tax_estimate(dynamic raw);
+
+  @protected
   CareersOwnModel? dco_decode_opt_box_autoadd_careers_own_model(dynamic raw);
 
   @protected
@@ -2887,6 +2896,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CallExit sse_decode_box_autoadd_call_exit(SseDeserializer deserializer);
 
   @protected
+  CallTaxEstimate sse_decode_box_autoadd_call_tax_estimate(SseDeserializer deserializer);
+
+  @protected
   CareersAgentSettings sse_decode_box_autoadd_careers_agent_settings(SseDeserializer deserializer);
 
   @protected
@@ -3248,6 +3260,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CallSize sse_decode_call_size(SseDeserializer deserializer);
+
+  @protected
+  CallTaxEstimate sse_decode_call_tax_estimate(SseDeserializer deserializer);
 
   @protected
   CallTranche sse_decode_call_tranche(SseDeserializer deserializer);
@@ -4860,6 +4875,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CallExit? sse_decode_opt_box_autoadd_call_exit(SseDeserializer deserializer);
 
   @protected
+  CallTaxEstimate? sse_decode_opt_box_autoadd_call_tax_estimate(SseDeserializer deserializer);
+
+  @protected
   CareersOwnModel? sse_decode_opt_box_autoadd_careers_own_model(SseDeserializer deserializer);
 
   @protected
@@ -5607,6 +5625,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_call_exit(CallExit self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_call_tax_estimate(CallTaxEstimate self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_careers_agent_settings(
     CareersAgentSettings self,
     SseSerializer serializer,
@@ -5989,6 +6010,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_call_size(CallSize self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_call_tax_estimate(CallTaxEstimate self, SseSerializer serializer);
 
   @protected
   void sse_encode_call_tranche(CallTranche self, SseSerializer serializer);
@@ -7660,6 +7684,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_call_exit(CallExit? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_call_tax_estimate(
+    CallTaxEstimate? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_careers_own_model(

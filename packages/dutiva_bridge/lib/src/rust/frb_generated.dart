@@ -29114,6 +29114,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CallTaxEstimate dco_decode_box_autoadd_call_tax_estimate(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_call_tax_estimate(raw);
+  }
+
+  @protected
   CareersAgentSettings dco_decode_box_autoadd_careers_agent_settings(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_careers_agent_settings(raw);
@@ -29848,7 +29854,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   CallExit dco_decode_call_exit(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7) throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 8) throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return CallExit(
       trailingLine: dco_decode_opt_String(arr[0]),
       referenceHigh: dco_decode_opt_String(arr[1]),
@@ -29857,6 +29863,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       trimToPct: dco_decode_opt_String(arr[4]),
       letRun: dco_decode_bool(arr[5]),
       reviewDate: dco_decode_opt_String(arr[6]),
+      tax: dco_decode_opt_box_autoadd_call_tax_estimate(arr[7]),
     );
   }
 
@@ -29900,6 +29907,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       costCapPct: dco_decode_opt_String(arr[3]),
       marketCapPct: dco_decode_opt_String(arr[4]),
       sellQuantity: dco_decode_opt_String(arr[5]),
+    );
+  }
+
+  @protected
+  CallTaxEstimate dco_decode_call_tax_estimate(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7) throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return CallTaxEstimate(
+      quantity: dco_decode_opt_String(arr[0]),
+      estimatedGainBase: dco_decode_opt_String(arr[1]),
+      baseCurrency: dco_decode_String(arr[2]),
+      estimatedGainListing: dco_decode_opt_String(arr[3]),
+      listingCurrency: dco_decode_String(arr[4]),
+      superficialLossStart: dco_decode_opt_String(arr[5]),
+      superficialLossEnd: dco_decode_opt_String(arr[6]),
     );
   }
 
@@ -35599,6 +35622,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CallTaxEstimate? dco_decode_opt_box_autoadd_call_tax_estimate(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_call_tax_estimate(raw);
+  }
+
+  @protected
   CareersOwnModel? dco_decode_opt_box_autoadd_careers_own_model(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_careers_own_model(raw);
@@ -38495,6 +38524,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CallTaxEstimate sse_decode_box_autoadd_call_tax_estimate(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_call_tax_estimate(deserializer));
+  }
+
+  @protected
   CareersAgentSettings sse_decode_box_autoadd_careers_agent_settings(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_careers_agent_settings(deserializer));
@@ -39254,6 +39289,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_trimToPct = sse_decode_opt_String(deserializer);
     var var_letRun = sse_decode_bool(deserializer);
     var var_reviewDate = sse_decode_opt_String(deserializer);
+    var var_tax = sse_decode_opt_box_autoadd_call_tax_estimate(deserializer);
     return CallExit(
       trailingLine: var_trailingLine,
       referenceHigh: var_referenceHigh,
@@ -39262,6 +39298,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       trimToPct: var_trimToPct,
       letRun: var_letRun,
       reviewDate: var_reviewDate,
+      tax: var_tax,
     );
   }
 
@@ -39311,6 +39348,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       costCapPct: var_costCapPct,
       marketCapPct: var_marketCapPct,
       sellQuantity: var_sellQuantity,
+    );
+  }
+
+  @protected
+  CallTaxEstimate sse_decode_call_tax_estimate(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_quantity = sse_decode_opt_String(deserializer);
+    var var_estimatedGainBase = sse_decode_opt_String(deserializer);
+    var var_baseCurrency = sse_decode_String(deserializer);
+    var var_estimatedGainListing = sse_decode_opt_String(deserializer);
+    var var_listingCurrency = sse_decode_String(deserializer);
+    var var_superficialLossStart = sse_decode_opt_String(deserializer);
+    var var_superficialLossEnd = sse_decode_opt_String(deserializer);
+    return CallTaxEstimate(
+      quantity: var_quantity,
+      estimatedGainBase: var_estimatedGainBase,
+      baseCurrency: var_baseCurrency,
+      estimatedGainListing: var_estimatedGainListing,
+      listingCurrency: var_listingCurrency,
+      superficialLossStart: var_superficialLossStart,
+      superficialLossEnd: var_superficialLossEnd,
     );
   }
 
@@ -47804,6 +47862,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CallTaxEstimate? sse_decode_opt_box_autoadd_call_tax_estimate(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_call_tax_estimate(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   CareersOwnModel? sse_decode_opt_box_autoadd_careers_own_model(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -51356,6 +51425,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_call_tax_estimate(CallTaxEstimate self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_call_tax_estimate(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_careers_agent_settings(
     CareersAgentSettings self,
     SseSerializer serializer,
@@ -52115,6 +52190,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.trimToPct, serializer);
     sse_encode_bool(self.letRun, serializer);
     sse_encode_opt_String(self.reviewDate, serializer);
+    sse_encode_opt_box_autoadd_call_tax_estimate(self.tax, serializer);
   }
 
   @protected
@@ -52146,6 +52222,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.costCapPct, serializer);
     sse_encode_opt_String(self.marketCapPct, serializer);
     sse_encode_opt_String(self.sellQuantity, serializer);
+  }
+
+  @protected
+  void sse_encode_call_tax_estimate(CallTaxEstimate self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.quantity, serializer);
+    sse_encode_opt_String(self.estimatedGainBase, serializer);
+    sse_encode_String(self.baseCurrency, serializer);
+    sse_encode_opt_String(self.estimatedGainListing, serializer);
+    sse_encode_String(self.listingCurrency, serializer);
+    sse_encode_opt_String(self.superficialLossStart, serializer);
+    sse_encode_opt_String(self.superficialLossEnd, serializer);
   }
 
   @protected
@@ -57825,6 +57913,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_call_exit(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_call_tax_estimate(
+    CallTaxEstimate? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_call_tax_estimate(self, serializer);
     }
   }
 

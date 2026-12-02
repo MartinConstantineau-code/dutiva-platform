@@ -41,8 +41,11 @@ The server computes calls; Tally can explain them. No new screens yet.
 **Built 2026-12-02**: the sweep files draft orders from an open tranche
 or a trim/exit call, deduped daily; scores are measured at 1, 3, 6 and
 12 months against the sleeve benchmark and against doing nothing. The
-benchmarks and wider crypto defaults are server constants. `rule_tune`
-from persistent underperformance remains a later refinement.
+benchmarks and wider crypto defaults are server constants. Once enough
+calls are measured, a persistently underperforming rule files a
+bilingual `rule_tune` review card with its measured evidence; accepting
+that card is only the holder's acknowledgement and never rewrites the
+engine or Charter without a separate human decision.
 
 ## Phase 3: ideas
 
@@ -57,9 +60,10 @@ surface; the server defaults apply until then.
 **Built 2026-12-02**: the core reads and stores calls, scores and idea
 themes through `invest-ai` and exposes them in both bindings. Today has
 "This week's calls", a holding links its stance to the calls surface,
-the calls surface shows levels, reasons, the track record, an ask-Tally
-action and theme editing, and ideas arrive in Tally's existing review
-inbox. Every string is in `dutiva_l10n`, French marked
+the calls surface shows levels, reasons, non-registered sell tax
+context (an estimated capital gain/loss and the superficial-loss window
+when the estimate is a loss), the track record, an ask-Tally action and
+theme editing, and ideas arrive in Tally's existing review inbox. Every string is in `dutiva_l10n`, French marked
 `[FR self-authored]`. The external tier reads an empty surface and sees
 nothing new.
 

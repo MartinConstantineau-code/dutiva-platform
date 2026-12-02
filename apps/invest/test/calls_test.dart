@@ -18,14 +18,26 @@ void main() {
     await tester.tap(find.text(InvestCallCopy.thisWeek.en));
     await tester.pumpAndSettle();
     expect(find.byType(CallsScreen), findsOneWidget);
-    expect(find.text(InvestCallCopy.trackRecord.en), findsOneWidget);
-    expect(find.text(InvestCallCopy.totals.en), findsOneWidget);
-    expect(find.text(InvestCallCopy.byStance.en), findsOneWidget);
-    expect(find.text(InvestCallCopy.byRule.en), findsOneWidget);
     expect(find.text('XEQT.TO'), findsWidgets);
     expect(find.text(InvestCallCopy.stanceHold.en), findsWidgets);
     expect(find.text(InvestCallCopy.askIdeas.en), findsOneWidget);
     expect(find.text(InvestCallCopy.editThemes.en), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Estimated capital gain/loss:'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.textContaining('Estimated capital gain/loss:'), findsOneWidget);
+    expect(find.textContaining('Superficial-loss window:'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(InvestCallCopy.trackRecord.en),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text(InvestCallCopy.trackRecord.en), findsOneWidget);
+    expect(find.text(InvestCallCopy.totals.en), findsOneWidget);
+    expect(find.text(InvestCallCopy.byStance.en), findsOneWidget);
+    expect(find.text(InvestCallCopy.byRule.en), findsOneWidget);
   });
 
   testWidgets('the external tier sees no calls surface', (tester) async {

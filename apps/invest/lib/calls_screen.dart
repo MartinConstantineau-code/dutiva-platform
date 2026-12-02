@@ -365,6 +365,7 @@ class _CallCard extends StatelessWidget {
                   }),
                   style: body,
                 ),
+              if (call.exit!.tax != null) _TaxDetails(tax: call.exit!.tax!, book: book),
             ],
             const SizedBox(height: Space.md),
             Text(context.t(InvestCallCopy.size), style: label),
@@ -401,6 +402,40 @@ class _CallCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _TaxDetails extends StatelessWidget {
+  const _TaxDetails({required this.tax, required this.book});
+  final CallTaxEstimate tax;
+  final Book book;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = TextStyle(color: DutivaTokens.of(context).text2, fontSize: TypeScale.bodySmall);
+    final useBase = tax.estimatedGainBase != null;
+    final amount = tax.estimatedGainBase ?? tax.estimatedGainListing;
+    final currency = useBase ? tax.baseCurrency : tax.listingCurrency;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (amount != null)
+          Text(
+            context.tf(InvestCallCopy.taxEstimate, {
+              'amount': shownMoney(context, book, amount, currency),
+            }),
+            style: body,
+          ),
+        if (tax.superficialLossStart != null && tax.superficialLossEnd != null)
+          Text(
+            context.tf(InvestCallCopy.superficialLossWindow, {
+              'start': formatDay(tax.superficialLossStart!, french: context.isFrench),
+              'end': formatDay(tax.superficialLossEnd!, french: context.isFrench),
+            }),
+            style: body,
+          ),
+      ],
     );
   }
 }

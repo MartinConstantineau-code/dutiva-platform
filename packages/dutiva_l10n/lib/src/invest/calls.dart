@@ -55,6 +55,14 @@ abstract final class InvestCallCopy {
     'Réduire au-dessus de {above}, jusqu’à {to}',
   ); // [FR self-authored]
   static const reviewDate = Msg('Review {date}', 'Révision {date}'); // [FR self-authored]
+  static const taxEstimate = Msg(
+    'Estimated capital gain/loss: {amount}',
+    'Gain ou perte en capital estimé : {amount}',
+  ); // [FR self-authored]
+  static const superficialLossWindow = Msg(
+    'Superficial-loss window: {start} to {end}',
+    'Période de perte apparente : du {start} au {end}',
+  ); // [FR self-authored]
   static const budget = Msg('Up to {amount}', 'Jusqu’à {amount}'); // [FR self-authored]
   static const sellQty = Msg('Sell {qty}', 'Vendre {qty}'); // [FR self-authored]
   static const conversion = Msg(

@@ -44848,6 +44848,7 @@ impl SseDecode for crate::api::core::CallExit {
         let mut var_trimToPct = <Option<String>>::sse_decode(deserializer);
         let mut var_letRun = <bool>::sse_decode(deserializer);
         let mut var_reviewDate = <Option<String>>::sse_decode(deserializer);
+        let mut var_tax = <Option<crate::api::core::CallTaxEstimate>>::sse_decode(deserializer);
         return crate::api::core::CallExit {
             trailing_line: var_trailingLine,
             reference_high: var_referenceHigh,
@@ -44856,6 +44857,7 @@ impl SseDecode for crate::api::core::CallExit {
             trim_to_pct: var_trimToPct,
             let_run: var_letRun,
             review_date: var_reviewDate,
+            tax: var_tax,
         };
     }
 }
@@ -44912,6 +44914,28 @@ impl SseDecode for crate::api::core::CallSize {
             cost_cap_pct: var_costCapPct,
             market_cap_pct: var_marketCapPct,
             sell_quantity: var_sellQuantity,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::CallTaxEstimate {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_quantity = <Option<String>>::sse_decode(deserializer);
+        let mut var_estimatedGainBase = <Option<String>>::sse_decode(deserializer);
+        let mut var_baseCurrency = <String>::sse_decode(deserializer);
+        let mut var_estimatedGainListing = <Option<String>>::sse_decode(deserializer);
+        let mut var_listingCurrency = <String>::sse_decode(deserializer);
+        let mut var_superficialLossStart = <Option<String>>::sse_decode(deserializer);
+        let mut var_superficialLossEnd = <Option<String>>::sse_decode(deserializer);
+        return crate::api::core::CallTaxEstimate {
+            quantity: var_quantity,
+            estimated_gain_base: var_estimatedGainBase,
+            base_currency: var_baseCurrency,
+            estimated_gain_listing: var_estimatedGainListing,
+            listing_currency: var_listingCurrency,
+            superficial_loss_start: var_superficialLossStart,
+            superficial_loss_end: var_superficialLossEnd,
         };
     }
 }
@@ -54095,6 +54119,19 @@ impl SseDecode for Option<crate::api::core::CallExit> {
     }
 }
 
+impl SseDecode for Option<crate::api::core::CallTaxEstimate> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::core::CallTaxEstimate>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::core::CareersOwnModel> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -61949,6 +61986,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::CallExit {
             self.trim_to_pct.into_into_dart().into_dart(),
             self.let_run.into_into_dart().into_dart(),
             self.review_date.into_into_dart().into_dart(),
+            self.tax.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -62021,6 +62059,32 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::CallSize {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::CallSize {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CallSize> for crate::api::core::CallSize {
     fn into_into_dart(self) -> crate::api::core::CallSize {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::CallTaxEstimate {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.quantity.into_into_dart().into_dart(),
+            self.estimated_gain_base.into_into_dart().into_dart(),
+            self.base_currency.into_into_dart().into_dart(),
+            self.estimated_gain_listing.into_into_dart().into_dart(),
+            self.listing_currency.into_into_dart().into_dart(),
+            self.superficial_loss_start.into_into_dart().into_dart(),
+            self.superficial_loss_end.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::core::CallTaxEstimate
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CallTaxEstimate>
+    for crate::api::core::CallTaxEstimate
+{
+    fn into_into_dart(self) -> crate::api::core::CallTaxEstimate {
         self
     }
 }
@@ -72063,6 +72127,7 @@ impl SseEncode for crate::api::core::CallExit {
         <Option<String>>::sse_encode(self.trim_to_pct, serializer);
         <bool>::sse_encode(self.let_run, serializer);
         <Option<String>>::sse_encode(self.review_date, serializer);
+        <Option<crate::api::core::CallTaxEstimate>>::sse_encode(self.tax, serializer);
     }
 }
 
@@ -72097,6 +72162,19 @@ impl SseEncode for crate::api::core::CallSize {
         <Option<String>>::sse_encode(self.cost_cap_pct, serializer);
         <Option<String>>::sse_encode(self.market_cap_pct, serializer);
         <Option<String>>::sse_encode(self.sell_quantity, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::CallTaxEstimate {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.quantity, serializer);
+        <Option<String>>::sse_encode(self.estimated_gain_base, serializer);
+        <String>::sse_encode(self.base_currency, serializer);
+        <Option<String>>::sse_encode(self.estimated_gain_listing, serializer);
+        <String>::sse_encode(self.listing_currency, serializer);
+        <Option<String>>::sse_encode(self.superficial_loss_start, serializer);
+        <Option<String>>::sse_encode(self.superficial_loss_end, serializer);
     }
 }
 
@@ -78302,6 +78380,16 @@ impl SseEncode for Option<crate::api::core::CallExit> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::core::CallExit>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::core::CallTaxEstimate> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::core::CallTaxEstimate>::sse_encode(value, serializer);
         }
     }
 }

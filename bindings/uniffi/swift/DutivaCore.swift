@@ -18996,10 +18996,11 @@ public struct CallExit: Equatable, Hashable {
     public var trimToPct: String?
     public var letRun: Bool
     public var reviewDate: String?
+    public var tax: CallTaxEstimate?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(trailingLine: String?, referenceHigh: String?, normalDropPct: String?, trimAbovePct: String?, trimToPct: String?, letRun: Bool, reviewDate: String?) {
+    public init(trailingLine: String?, referenceHigh: String?, normalDropPct: String?, trimAbovePct: String?, trimToPct: String?, letRun: Bool, reviewDate: String?, tax: CallTaxEstimate?) {
         self.trailingLine = trailingLine
         self.referenceHigh = referenceHigh
         self.normalDropPct = normalDropPct
@@ -19007,6 +19008,7 @@ public struct CallExit: Equatable, Hashable {
         self.trimToPct = trimToPct
         self.letRun = letRun
         self.reviewDate = reviewDate
+        self.tax = tax
     }
 
     
@@ -19031,7 +19033,8 @@ public struct FfiConverterTypeCallExit: FfiConverterRustBuffer {
                 trimAbovePct: FfiConverterOptionString.read(from: &buf), 
                 trimToPct: FfiConverterOptionString.read(from: &buf), 
                 letRun: FfiConverterBool.read(from: &buf), 
-                reviewDate: FfiConverterOptionString.read(from: &buf)
+                reviewDate: FfiConverterOptionString.read(from: &buf), 
+                tax: FfiConverterOptionTypeCallTaxEstimate.read(from: &buf)
         )
     }
 
@@ -19043,6 +19046,7 @@ public struct FfiConverterTypeCallExit: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.trimToPct, into: &buf)
         FfiConverterBool.write(value.letRun, into: &buf)
         FfiConverterOptionString.write(value.reviewDate, into: &buf)
+        FfiConverterOptionTypeCallTaxEstimate.write(value.tax, into: &buf)
     }
 }
 
@@ -19270,6 +19274,83 @@ public func FfiConverterTypeCallSize_lift(_ buf: RustBuffer) throws -> CallSize 
 #endif
 public func FfiConverterTypeCallSize_lower(_ value: CallSize) -> RustBuffer {
     return FfiConverterTypeCallSize.lower(value)
+}
+
+
+/**
+ * Non-registered sell context kept with a call.
+ */
+public struct CallTaxEstimate: Equatable, Hashable {
+    public var quantity: String?
+    public var estimatedGainBase: String?
+    public var baseCurrency: String
+    public var estimatedGainListing: String?
+    public var listingCurrency: String
+    public var superficialLossStart: String?
+    public var superficialLossEnd: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(quantity: String?, estimatedGainBase: String?, baseCurrency: String, estimatedGainListing: String?, listingCurrency: String, superficialLossStart: String?, superficialLossEnd: String?) {
+        self.quantity = quantity
+        self.estimatedGainBase = estimatedGainBase
+        self.baseCurrency = baseCurrency
+        self.estimatedGainListing = estimatedGainListing
+        self.listingCurrency = listingCurrency
+        self.superficialLossStart = superficialLossStart
+        self.superficialLossEnd = superficialLossEnd
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CallTaxEstimate: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCallTaxEstimate: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CallTaxEstimate {
+        return
+            try CallTaxEstimate(
+                quantity: FfiConverterOptionString.read(from: &buf), 
+                estimatedGainBase: FfiConverterOptionString.read(from: &buf), 
+                baseCurrency: FfiConverterString.read(from: &buf), 
+                estimatedGainListing: FfiConverterOptionString.read(from: &buf), 
+                listingCurrency: FfiConverterString.read(from: &buf), 
+                superficialLossStart: FfiConverterOptionString.read(from: &buf), 
+                superficialLossEnd: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CallTaxEstimate, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.quantity, into: &buf)
+        FfiConverterOptionString.write(value.estimatedGainBase, into: &buf)
+        FfiConverterString.write(value.baseCurrency, into: &buf)
+        FfiConverterOptionString.write(value.estimatedGainListing, into: &buf)
+        FfiConverterString.write(value.listingCurrency, into: &buf)
+        FfiConverterOptionString.write(value.superficialLossStart, into: &buf)
+        FfiConverterOptionString.write(value.superficialLossEnd, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCallTaxEstimate_lift(_ buf: RustBuffer) throws -> CallTaxEstimate {
+    return try FfiConverterTypeCallTaxEstimate.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCallTaxEstimate_lower(_ value: CallTaxEstimate) -> RustBuffer {
+    return FfiConverterTypeCallTaxEstimate.lower(value)
 }
 
 
@@ -62289,6 +62370,30 @@ fileprivate struct FfiConverterOptionTypeCallExit: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeCallExit.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeCallTaxEstimate: FfiConverterRustBuffer {
+    typealias SwiftType = CallTaxEstimate?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeCallTaxEstimate.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeCallTaxEstimate.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }

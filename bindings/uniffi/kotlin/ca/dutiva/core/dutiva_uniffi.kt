@@ -29979,6 +29979,8 @@ data class CallExit (
     var `letRun`: kotlin.Boolean
     , 
     var `reviewDate`: kotlin.String?
+    , 
+    var `tax`: CallTaxEstimate?
     
 ){
     
@@ -30002,6 +30004,7 @@ public object FfiConverterTypeCallExit: FfiConverterRustBuffer<CallExit> {
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalTypeCallTaxEstimate.read(buf),
         )
     }
 
@@ -30012,7 +30015,8 @@ public object FfiConverterTypeCallExit: FfiConverterRustBuffer<CallExit> {
             FfiConverterOptionalString.allocationSize(value.`trimAbovePct`) +
             FfiConverterOptionalString.allocationSize(value.`trimToPct`) +
             FfiConverterBoolean.allocationSize(value.`letRun`) +
-            FfiConverterOptionalString.allocationSize(value.`reviewDate`)
+            FfiConverterOptionalString.allocationSize(value.`reviewDate`) +
+            FfiConverterOptionalTypeCallTaxEstimate.allocationSize(value.`tax`)
     )
 
     override fun write(value: CallExit, buf: ByteBuffer) {
@@ -30023,6 +30027,7 @@ public object FfiConverterTypeCallExit: FfiConverterRustBuffer<CallExit> {
             FfiConverterOptionalString.write(value.`trimToPct`, buf)
             FfiConverterBoolean.write(value.`letRun`, buf)
             FfiConverterOptionalString.write(value.`reviewDate`, buf)
+            FfiConverterOptionalTypeCallTaxEstimate.write(value.`tax`, buf)
     }
 }
 
@@ -30196,6 +30201,72 @@ public object FfiConverterTypeCallSize: FfiConverterRustBuffer<CallSize> {
             FfiConverterOptionalString.write(value.`costCapPct`, buf)
             FfiConverterOptionalString.write(value.`marketCapPct`, buf)
             FfiConverterOptionalString.write(value.`sellQuantity`, buf)
+    }
+}
+
+
+
+/**
+ * Non-registered sell context kept with a call.
+ */
+data class CallTaxEstimate (
+    var `quantity`: kotlin.String?
+    , 
+    var `estimatedGainBase`: kotlin.String?
+    , 
+    var `baseCurrency`: kotlin.String
+    , 
+    var `estimatedGainListing`: kotlin.String?
+    , 
+    var `listingCurrency`: kotlin.String
+    , 
+    var `superficialLossStart`: kotlin.String?
+    , 
+    var `superficialLossEnd`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallTaxEstimate: FfiConverterRustBuffer<CallTaxEstimate> {
+    override fun read(buf: ByteBuffer): CallTaxEstimate {
+        return CallTaxEstimate(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallTaxEstimate) = (
+            FfiConverterOptionalString.allocationSize(value.`quantity`) +
+            FfiConverterOptionalString.allocationSize(value.`estimatedGainBase`) +
+            FfiConverterString.allocationSize(value.`baseCurrency`) +
+            FfiConverterOptionalString.allocationSize(value.`estimatedGainListing`) +
+            FfiConverterString.allocationSize(value.`listingCurrency`) +
+            FfiConverterOptionalString.allocationSize(value.`superficialLossStart`) +
+            FfiConverterOptionalString.allocationSize(value.`superficialLossEnd`)
+    )
+
+    override fun write(value: CallTaxEstimate, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`quantity`, buf)
+            FfiConverterOptionalString.write(value.`estimatedGainBase`, buf)
+            FfiConverterString.write(value.`baseCurrency`, buf)
+            FfiConverterOptionalString.write(value.`estimatedGainListing`, buf)
+            FfiConverterString.write(value.`listingCurrency`, buf)
+            FfiConverterOptionalString.write(value.`superficialLossStart`, buf)
+            FfiConverterOptionalString.write(value.`superficialLossEnd`, buf)
     }
 }
 
@@ -63082,6 +63153,38 @@ public object FfiConverterOptionalTypeCallExit: FfiConverterRustBuffer<CallExit?
         } else {
             buf.put(1)
             FfiConverterTypeCallExit.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeCallTaxEstimate: FfiConverterRustBuffer<CallTaxEstimate?> {
+    override fun read(buf: ByteBuffer): CallTaxEstimate? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeCallTaxEstimate.read(buf)
+    }
+
+    override fun allocationSize(value: CallTaxEstimate?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeCallTaxEstimate.allocationSize(value)
+        }
+    }
+
+    override fun write(value: CallTaxEstimate?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeCallTaxEstimate.write(value, buf)
         }
     }
 }
