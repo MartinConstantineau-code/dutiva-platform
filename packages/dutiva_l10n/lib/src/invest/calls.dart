@@ -75,6 +75,13 @@ abstract final class InvestCallCopy {
     '{symbol}: {symbolReturn} · benchmark {benchmarkReturn} · versus doing nothing {excess}',
     '{symbol} : {symbolReturn} · indice {benchmarkReturn} · par rapport à ne rien faire {excess}',
   ); // [FR self-authored]
+  static const totals = Msg('Totals', 'Totaux'); // [FR self-authored]
+  static const byStance = Msg('By stance', 'Par position'); // [FR self-authored]
+  static const byRule = Msg('By rule', 'Par règle'); // [FR self-authored]
+  static const totalLine = Msg(
+    '{name}: {count} measured, {excess} on average against doing nothing',
+    '{name} : {count} mesurés, {excess} en moyenne par rapport à l’inaction',
+  ); // [FR self-authored]
   static const noScore = Msg('Not measured yet', 'Pas encore mesuré'); // [FR self-authored]
 
   static const reasonNoThesis = Msg('No thesis yet', 'Pas encore de thèse'); // [FR self-authored]

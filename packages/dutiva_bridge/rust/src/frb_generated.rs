@@ -48409,6 +48409,7 @@ impl SseDecode for crate::api::core::InvestCallScore {
         let mut var_symbol = <String>::sse_decode(deserializer);
         let mut var_assetClass = <String>::sse_decode(deserializer);
         let mut var_stance = <String>::sse_decode(deserializer);
+        let mut var_reasons = <Vec<String>>::sse_decode(deserializer);
         let mut var_sleeve = <Option<String>>::sse_decode(deserializer);
         let mut var_benchmarkSymbol = <Option<String>>::sse_decode(deserializer);
         let mut var_symbolReturnPct = <Option<String>>::sse_decode(deserializer);
@@ -48422,6 +48423,7 @@ impl SseDecode for crate::api::core::InvestCallScore {
             symbol: var_symbol,
             asset_class: var_assetClass,
             stance: var_stance,
+            reasons: var_reasons,
             sleeve: var_sleeve,
             benchmark_symbol: var_benchmarkSymbol,
             symbol_return_pct: var_symbolReturnPct,
@@ -65874,6 +65876,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::InvestCallScore {
             self.symbol.into_into_dart().into_dart(),
             self.asset_class.into_into_dart().into_dart(),
             self.stance.into_into_dart().into_dart(),
+            self.reasons.into_into_dart().into_dart(),
             self.sleeve.into_into_dart().into_dart(),
             self.benchmark_symbol.into_into_dart().into_dart(),
             self.symbol_return_pct.into_into_dart().into_dart(),
@@ -74200,6 +74203,7 @@ impl SseEncode for crate::api::core::InvestCallScore {
         <String>::sse_encode(self.symbol, serializer);
         <String>::sse_encode(self.asset_class, serializer);
         <String>::sse_encode(self.stance, serializer);
+        <Vec<String>>::sse_encode(self.reasons, serializer);
         <Option<String>>::sse_encode(self.sleeve, serializer);
         <Option<String>>::sse_encode(self.benchmark_symbol, serializer);
         <Option<String>>::sse_encode(self.symbol_return_pct, serializer);

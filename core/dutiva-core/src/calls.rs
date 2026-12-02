@@ -173,6 +173,8 @@ pub struct InvestCallScoreView {
     pub asset_class: String,
     /// The stance.
     pub stance: String,
+    /// The server's reason codes kept with the measured call.
+    pub reasons: Vec<String>,
     /// The sleeve.
     pub sleeve: Option<String>,
     /// The benchmark symbol.
@@ -332,6 +334,10 @@ fn score_view(v: &Value) -> Option<InvestCallScoreView> {
         symbol: v.get("symbol")?.as_str()?.into(),
         asset_class: v.get("asset_class")?.as_str()?.into(),
         stance: v.get("stance")?.as_str()?.into(),
+        reasons: arr(v, "reasons")
+            .into_iter()
+            .filter_map(|x| x.as_str().map(str::to_owned))
+            .collect(),
         sleeve: text(v.get("sleeve")),
         benchmark_symbol: text(v.get("benchmark_symbol")),
         symbol_return_pct: text(v.get("symbol_return_pct")),
@@ -374,13 +380,14 @@ impl Store {
         for v in scores {
             let Some(s) = score_view(v) else { continue };
             tx.execute(
-                "INSERT OR REPLACE INTO invest_call_scores VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)",
+                "INSERT OR REPLACE INTO invest_call_scores VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)",
                 params![
                     s.call_id,
                     s.horizon_months,
                     s.symbol,
                     s.asset_class,
                     s.stance,
+                    serde_json::to_string(&s.reasons).unwrap_or_default(),
                     s.sleeve,
                     s.benchmark_symbol,
                     s.symbol_return_pct,
@@ -479,13 +486,15 @@ impl Store {
                     symbol: r.get(2)?,
                     asset_class: r.get(3)?,
                     stance: r.get(4)?,
-                    sleeve: r.get(5)?,
-                    benchmark_symbol: r.get(6)?,
-                    symbol_return_pct: r.get(7)?,
-                    benchmark_return_pct: r.get(8)?,
-                    excess_vs_benchmark_pct: r.get(9)?,
-                    excess_vs_doing_nothing_pct: r.get(10)?,
-                    measured_at: r.get(11)?,
+                    reasons: serde_json::from_str::<Vec<String>>(&r.get::<_, String>(5)?)
+                        .unwrap_or_default(),
+                    sleeve: r.get(6)?,
+                    benchmark_symbol: r.get(7)?,
+                    symbol_return_pct: r.get(8)?,
+                    benchmark_return_pct: r.get(9)?,
+                    excess_vs_benchmark_pct: r.get(10)?,
+                    excess_vs_doing_nothing_pct: r.get(11)?,
+                    measured_at: r.get(12)?,
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()

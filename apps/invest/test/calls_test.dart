@@ -19,6 +19,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CallsScreen), findsOneWidget);
     expect(find.text(InvestCallCopy.trackRecord.en), findsOneWidget);
+    expect(find.text(InvestCallCopy.totals.en), findsOneWidget);
+    expect(find.text(InvestCallCopy.byStance.en), findsOneWidget);
+    expect(find.text(InvestCallCopy.byRule.en), findsOneWidget);
     expect(find.text('XEQT.TO'), findsWidgets);
     expect(find.text(InvestCallCopy.stanceHold.en), findsWidgets);
     expect(find.text(InvestCallCopy.askIdeas.en), findsOneWidget);

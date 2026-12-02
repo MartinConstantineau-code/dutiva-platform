@@ -35711,6 +35711,7 @@ public struct InvestCallScore: Equatable, Hashable {
     public var symbol: String
     public var assetClass: String
     public var stance: String
+    public var reasons: [String]
     public var sleeve: String?
     public var benchmarkSymbol: String?
     public var symbolReturnPct: String?
@@ -35721,12 +35722,13 @@ public struct InvestCallScore: Equatable, Hashable {
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(callId: String, horizonMonths: UInt32, symbol: String, assetClass: String, stance: String, sleeve: String?, benchmarkSymbol: String?, symbolReturnPct: String?, benchmarkReturnPct: String?, excessVsBenchmarkPct: String?, excessVsDoingNothingPct: String?, measuredAt: String) {
+    public init(callId: String, horizonMonths: UInt32, symbol: String, assetClass: String, stance: String, reasons: [String], sleeve: String?, benchmarkSymbol: String?, symbolReturnPct: String?, benchmarkReturnPct: String?, excessVsBenchmarkPct: String?, excessVsDoingNothingPct: String?, measuredAt: String) {
         self.callId = callId
         self.horizonMonths = horizonMonths
         self.symbol = symbol
         self.assetClass = assetClass
         self.stance = stance
+        self.reasons = reasons
         self.sleeve = sleeve
         self.benchmarkSymbol = benchmarkSymbol
         self.symbolReturnPct = symbolReturnPct
@@ -35757,6 +35759,7 @@ public struct FfiConverterTypeInvestCallScore: FfiConverterRustBuffer {
                 symbol: FfiConverterString.read(from: &buf), 
                 assetClass: FfiConverterString.read(from: &buf), 
                 stance: FfiConverterString.read(from: &buf), 
+                reasons: FfiConverterSequenceString.read(from: &buf), 
                 sleeve: FfiConverterOptionString.read(from: &buf), 
                 benchmarkSymbol: FfiConverterOptionString.read(from: &buf), 
                 symbolReturnPct: FfiConverterOptionString.read(from: &buf), 
@@ -35773,6 +35776,7 @@ public struct FfiConverterTypeInvestCallScore: FfiConverterRustBuffer {
         FfiConverterString.write(value.symbol, into: &buf)
         FfiConverterString.write(value.assetClass, into: &buf)
         FfiConverterString.write(value.stance, into: &buf)
+        FfiConverterSequenceString.write(value.reasons, into: &buf)
         FfiConverterOptionString.write(value.sleeve, into: &buf)
         FfiConverterOptionString.write(value.benchmarkSymbol, into: &buf)
         FfiConverterOptionString.write(value.symbolReturnPct, into: &buf)

@@ -12347,6 +12347,7 @@ class InvestCallScore {
   final String symbol;
   final String assetClass;
   final String stance;
+  final List<String> reasons;
   final String? sleeve;
   final String? benchmarkSymbol;
   final String? symbolReturnPct;
@@ -12361,6 +12362,7 @@ class InvestCallScore {
     required this.symbol,
     required this.assetClass,
     required this.stance,
+    required this.reasons,
     this.sleeve,
     this.benchmarkSymbol,
     this.symbolReturnPct,
@@ -12377,6 +12379,7 @@ class InvestCallScore {
       symbol.hashCode ^
       assetClass.hashCode ^
       stance.hashCode ^
+      reasons.hashCode ^
       sleeve.hashCode ^
       benchmarkSymbol.hashCode ^
       symbolReturnPct.hashCode ^
@@ -12395,6 +12398,7 @@ class InvestCallScore {
           symbol == other.symbol &&
           assetClass == other.assetClass &&
           stance == other.stance &&
+          reasons == other.reasons &&
           sleeve == other.sleeve &&
           benchmarkSymbol == other.benchmarkSymbol &&
           symbolReturnPct == other.symbolReturnPct &&

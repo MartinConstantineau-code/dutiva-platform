@@ -42679,6 +42679,8 @@ data class InvestCallScore (
     , 
     var `stance`: kotlin.String
     , 
+    var `reasons`: List<kotlin.String>
+    , 
     var `sleeve`: kotlin.String?
     , 
     var `benchmarkSymbol`: kotlin.String?
@@ -42713,6 +42715,7 @@ public object FfiConverterTypeInvestCallScore: FfiConverterRustBuffer<InvestCall
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
@@ -42729,6 +42732,7 @@ public object FfiConverterTypeInvestCallScore: FfiConverterRustBuffer<InvestCall
             FfiConverterString.allocationSize(value.`symbol`) +
             FfiConverterString.allocationSize(value.`assetClass`) +
             FfiConverterString.allocationSize(value.`stance`) +
+            FfiConverterSequenceString.allocationSize(value.`reasons`) +
             FfiConverterOptionalString.allocationSize(value.`sleeve`) +
             FfiConverterOptionalString.allocationSize(value.`benchmarkSymbol`) +
             FfiConverterOptionalString.allocationSize(value.`symbolReturnPct`) +
@@ -42744,6 +42748,7 @@ public object FfiConverterTypeInvestCallScore: FfiConverterRustBuffer<InvestCall
             FfiConverterString.write(value.`symbol`, buf)
             FfiConverterString.write(value.`assetClass`, buf)
             FfiConverterString.write(value.`stance`, buf)
+            FfiConverterSequenceString.write(value.`reasons`, buf)
             FfiConverterOptionalString.write(value.`sleeve`, buf)
             FfiConverterOptionalString.write(value.`benchmarkSymbol`, buf)
             FfiConverterOptionalString.write(value.`symbolReturnPct`, buf)

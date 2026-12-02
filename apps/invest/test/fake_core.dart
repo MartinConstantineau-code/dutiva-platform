@@ -638,6 +638,7 @@ class FakeCore implements CorePort {
               symbol: 'XEQT.TO',
               assetClass: 'etf',
               stance: 'buy',
+              reasons: ['entry_open'],
               sleeve: 'core',
               benchmarkSymbol: 'XEQT.TO',
               symbolReturnPct: '2.4',

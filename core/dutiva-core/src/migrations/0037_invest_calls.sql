@@ -28,6 +28,7 @@ CREATE TABLE invest_call_scores (
   symbol                      TEXT NOT NULL,
   asset_class                 TEXT NOT NULL,
   stance                      TEXT NOT NULL,
+  reasons                     TEXT NOT NULL,
   sleeve                      TEXT,
   benchmark_symbol            TEXT,
   symbol_return_pct           TEXT,

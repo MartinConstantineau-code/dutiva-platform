@@ -152,8 +152,10 @@ class CallsScreen extends StatelessWidget {
           const SizedBox(height: Space.sm),
           if (scores.isEmpty)
             Text(context.t(InvestCallCopy.noScore), style: TextStyle(color: t.text2))
-          else
+          else ...[
+            _ScoreTotals(scores: scores),
             for (final s in scores.take(30)) _ScoreRow(score: s),
+          ],
         ],
       ),
     );
@@ -396,6 +398,77 @@ class _CallCard extends StatelessWidget {
                 style: label,
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ScoreTotals extends StatelessWidget {
+  const _ScoreTotals({required this.scores});
+  final List<InvestCallScore> scores;
+
+  double? _number(String? value) => value == null ? null : double.tryParse(value);
+
+  Map<String, List<double>> _group(bool byRule) {
+    final out = <String, List<double>>{};
+    for (final score in scores) {
+      final excess = _number(score.excessVsDoingNothingPct);
+      if (excess == null) continue;
+      final keys = byRule
+          ? (score.reasons.isEmpty ? const ['unknown'] : score.reasons.toSet())
+          : {score.stance};
+      for (final key in keys) {
+        out.putIfAbsent(key, () => []).add(excess);
+      }
+    }
+    return out;
+  }
+
+  Iterable<Widget> _lines(BuildContext context, bool byRule) sync* {
+    final groups = _group(byRule).entries.toList()
+      ..sort((a, b) => b.value.length.compareTo(a.value.length));
+    for (final group in groups.take(6)) {
+      final average = group.value.reduce((a, b) => a + b) / group.value.length;
+      final name = byRule
+          ? context.t(investCallReason(group.key))
+          : context.t(stanceMsg(group.key));
+      yield Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Text(
+          context.tf(InvestCallCopy.totalLine, {
+            'name': name,
+            'count': '${group.value.length}',
+            'excess': formatPct(average.toString(), french: context.isFrench),
+          }),
+          style: TextStyle(color: DutivaTokens.of(context).text2, fontSize: TypeScale.bodySmall),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final label = TextStyle(color: t.text3, fontSize: TypeScale.label);
+    return Card(
+      margin: const EdgeInsets.only(bottom: Space.md),
+      child: Padding(
+        padding: const EdgeInsets.all(Space.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.t(InvestCallCopy.totals),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: Space.xs),
+            Text(context.t(InvestCallCopy.byStance), style: label),
+            ..._lines(context, false),
+            const SizedBox(height: Space.sm),
+            Text(context.t(InvestCallCopy.byRule), style: label),
+            ..._lines(context, true),
           ],
         ),
       ),

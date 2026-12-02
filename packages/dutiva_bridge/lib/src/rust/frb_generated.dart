@@ -32363,20 +32363,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   InvestCallScore dco_decode_invest_call_score(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 12) throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
+    if (arr.length != 13) throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
     return InvestCallScore(
       callId: dco_decode_String(arr[0]),
       horizonMonths: dco_decode_u_32(arr[1]),
       symbol: dco_decode_String(arr[2]),
       assetClass: dco_decode_String(arr[3]),
       stance: dco_decode_String(arr[4]),
-      sleeve: dco_decode_opt_String(arr[5]),
-      benchmarkSymbol: dco_decode_opt_String(arr[6]),
-      symbolReturnPct: dco_decode_opt_String(arr[7]),
-      benchmarkReturnPct: dco_decode_opt_String(arr[8]),
-      excessVsBenchmarkPct: dco_decode_opt_String(arr[9]),
-      excessVsDoingNothingPct: dco_decode_opt_String(arr[10]),
-      measuredAt: dco_decode_String(arr[11]),
+      reasons: dco_decode_list_String(arr[5]),
+      sleeve: dco_decode_opt_String(arr[6]),
+      benchmarkSymbol: dco_decode_opt_String(arr[7]),
+      symbolReturnPct: dco_decode_opt_String(arr[8]),
+      benchmarkReturnPct: dco_decode_opt_String(arr[9]),
+      excessVsBenchmarkPct: dco_decode_opt_String(arr[10]),
+      excessVsDoingNothingPct: dco_decode_opt_String(arr[11]),
+      measuredAt: dco_decode_String(arr[12]),
     );
   }
 
@@ -42442,6 +42443,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_symbol = sse_decode_String(deserializer);
     var var_assetClass = sse_decode_String(deserializer);
     var var_stance = sse_decode_String(deserializer);
+    var var_reasons = sse_decode_list_String(deserializer);
     var var_sleeve = sse_decode_opt_String(deserializer);
     var var_benchmarkSymbol = sse_decode_opt_String(deserializer);
     var var_symbolReturnPct = sse_decode_opt_String(deserializer);
@@ -42455,6 +42457,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       symbol: var_symbol,
       assetClass: var_assetClass,
       stance: var_stance,
+      reasons: var_reasons,
       sleeve: var_sleeve,
       benchmarkSymbol: var_benchmarkSymbol,
       symbolReturnPct: var_symbolReturnPct,
@@ -54042,6 +54045,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.symbol, serializer);
     sse_encode_String(self.assetClass, serializer);
     sse_encode_String(self.stance, serializer);
+    sse_encode_list_String(self.reasons, serializer);
     sse_encode_opt_String(self.sleeve, serializer);
     sse_encode_opt_String(self.benchmarkSymbol, serializer);
     sse_encode_opt_String(self.symbolReturnPct, serializer);
