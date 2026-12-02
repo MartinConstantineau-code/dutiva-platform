@@ -829,6 +829,13 @@ class _IdeaDetails extends StatelessWidget {
     final sources = decoded['sources'] is List ? decoded['sources'] as List : const [];
     final bodyStyle = TextStyle(color: t.text2, fontSize: TypeScale.bodySmall, height: 1.35);
     final label = TextStyle(color: t.text3, fontSize: TypeScale.label);
+    void Function()? linkFor(Object? value) {
+      if (value is! String) return null;
+      final uri = Uri.tryParse(value);
+      if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) return null;
+      return () => launchUrl(uri);
+    }
+
     return Padding(
       padding: const EdgeInsets.only(top: Space.sm),
       child: Column(
@@ -848,9 +855,7 @@ class _IdeaDetails extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: InkWell(
-                    onTap: source['url'] is String
-                        ? () => launchUrl(Uri.parse(source['url'] as String))
-                        : null,
+                    onTap: linkFor(source['url']),
                     child: Text(
                       source['title'] as String,
                       style: bodyStyle.copyWith(color: t.signal),
