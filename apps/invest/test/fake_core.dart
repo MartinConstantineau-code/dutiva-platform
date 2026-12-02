@@ -595,6 +595,68 @@ class FakeCore implements CorePort {
     readAt: portfolioRead ? '2026-11-20T08:00:00Z' : null,
   );
 
+  /// Tests can empty this to stand in for the external tier.
+  bool withCalls = true;
+
+  @override
+  Future<InvestCalls> investCalls() async => InvestCalls(
+    current: withCalls
+        ? const [
+            InvestCall(
+              id: 'call-1',
+              symbol: 'XEQT.TO',
+              assetClass: 'etf',
+              stance: 'hold',
+              reasons: [CallReason(code: 'over_market_cap', value: '33.2', limit: '30')],
+              entry: [],
+              size: CallSize(bound: 'cost_cap', tier: 't1'),
+              placement: CallPlacement(
+                listingCurrency: 'CAD',
+                conversion: false,
+                orderable: false,
+                accountType: 'tfsa',
+                rule: 'held',
+              ),
+              defaultsUsed: true,
+              missing: [],
+              mark: '31.20',
+              markAsOf: '2026-12-01',
+              sleeve: 'core',
+              benchmarkSymbol: 'XEQT.TO',
+              benchmarkMark: '31.20',
+              issuedAt: '2026-12-01T08:00:00Z',
+            ),
+          ]
+        : const [],
+    ideaThemes: const ['AI compute', 'semiconductors', 'infrastructure', 'crypto', 'emerging tech'],
+    ideaThemesCustomized: false,
+    scores: withCalls
+        ? const [
+            InvestCallScore(
+              callId: 'call-0',
+              horizonMonths: 1,
+              symbol: 'XEQT.TO',
+              assetClass: 'etf',
+              stance: 'buy',
+              sleeve: 'core',
+              benchmarkSymbol: 'XEQT.TO',
+              symbolReturnPct: '2.4',
+              benchmarkReturnPct: '1.1',
+              excessVsBenchmarkPct: '1.3',
+              excessVsDoingNothingPct: '2.4',
+              measuredAt: '2026-12-01T08:00:00Z',
+            ),
+          ]
+        : const [],
+    readAt: '2026-12-01T08:00:00Z',
+  );
+
+  @override
+  Future<void> requestInvestIdeas() async {}
+
+  @override
+  Future<void> saveInvestIdeaThemes(List<String> themes) async {}
+
   @override
   Future<ValueTrend> valueTrend(int days) async {
     if (noDailyValues || !portfolioRead) {

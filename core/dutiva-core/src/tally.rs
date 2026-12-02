@@ -471,7 +471,7 @@ impl Core {
         }
     }
 
-    fn tally_online<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+    pub(crate) fn tally_online<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
         let session = self.fresh_session()?;
         match call(&session.access_token) {
             Err(CoreError::SignedOut) => call(&self.renew(&session)?.access_token),
@@ -716,7 +716,7 @@ impl Core {
         Ok(())
     }
 
-    fn ai_ok(&self, body: &Value) -> Result<Value> {
+    pub(crate) fn ai_ok(&self, body: &Value) -> Result<Value> {
         let (status, answer) = self.tally_online(|token| self.remote.invest_ai(token, body))?;
         if (200..300).contains(&status) {
             Ok(answer)

@@ -1472,6 +1472,204 @@ fn portfolio(p: dutiva_core::PortfolioView) -> Portfolio {
     }
 }
 
+/// One entry tranche in a server-computed call (Invest, ADR-0036).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CallTranche {
+    pub n: u32,
+    pub level: Option<String>,
+    pub basis: String,
+    pub when: String,
+    pub open: bool,
+    pub amount_base: Option<String>,
+    pub quantity: Option<String>,
+}
+
+/// One call's exit lines.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CallExit {
+    pub trailing_line: Option<String>,
+    pub reference_high: Option<String>,
+    pub normal_drop_pct: Option<String>,
+    pub trim_above_pct: Option<String>,
+    pub trim_to_pct: Option<String>,
+    pub let_run: bool,
+    pub review_date: Option<String>,
+}
+
+/// What sized a call.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CallSize {
+    pub budget_base: Option<String>,
+    pub bound: String,
+    pub tier: String,
+    pub cost_cap_pct: Option<String>,
+    pub market_cap_pct: Option<String>,
+    pub sell_quantity: Option<String>,
+}
+
+/// Where the server would place a call.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CallPlacement {
+    pub account_id: Option<String>,
+    pub account_type: Option<String>,
+    pub rule: Option<String>,
+    pub prefers: Option<String>,
+    pub listing_currency: String,
+    pub conversion: bool,
+    pub orderable: bool,
+}
+
+/// Why the server stands where it does.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CallReason {
+    pub code: String,
+    pub value: Option<String>,
+    pub limit: Option<String>,
+}
+
+/// One live server-computed call.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct InvestCall {
+    pub id: String,
+    pub symbol: String,
+    pub asset_class: String,
+    pub stance: String,
+    pub reasons: Vec<CallReason>,
+    pub entry: Vec<CallTranche>,
+    pub exit: Option<CallExit>,
+    pub size: CallSize,
+    pub placement: CallPlacement,
+    pub defaults_used: bool,
+    pub missing: Vec<String>,
+    pub mark: Option<String>,
+    pub mark_as_of: Option<String>,
+    pub sleeve: Option<String>,
+    pub benchmark_symbol: Option<String>,
+    pub benchmark_mark: Option<String>,
+    pub issued_at: String,
+}
+
+fn invest_call(c: dutiva_core::InvestCallView) -> InvestCall {
+    InvestCall {
+        id: c.id,
+        symbol: c.symbol,
+        asset_class: c.asset_class,
+        stance: c.stance,
+        reasons: c
+            .reasons
+            .into_iter()
+            .map(|r| CallReason {
+                code: r.code,
+                value: r.value,
+                limit: r.limit,
+            })
+            .collect(),
+        entry: c
+            .entry
+            .into_iter()
+            .map(|t| CallTranche {
+                n: t.n,
+                level: t.level,
+                basis: t.basis,
+                when: t.when,
+                open: t.open,
+                amount_base: t.amount_base,
+                quantity: t.quantity,
+            })
+            .collect(),
+        exit: c.exit.map(|x| CallExit {
+            trailing_line: x.trailing_line,
+            reference_high: x.reference_high,
+            normal_drop_pct: x.normal_drop_pct,
+            trim_above_pct: x.trim_above_pct,
+            trim_to_pct: x.trim_to_pct,
+            let_run: x.let_run,
+            review_date: x.review_date,
+        }),
+        size: CallSize {
+            budget_base: c.size.budget_base,
+            bound: c.size.bound,
+            tier: c.size.tier,
+            cost_cap_pct: c.size.cost_cap_pct,
+            market_cap_pct: c.size.market_cap_pct,
+            sell_quantity: c.size.sell_quantity,
+        },
+        placement: CallPlacement {
+            account_id: c.placement.account_id,
+            account_type: c.placement.account_type,
+            rule: c.placement.rule,
+            prefers: c.placement.prefers,
+            listing_currency: c.placement.listing_currency,
+            conversion: c.placement.conversion,
+            orderable: c.placement.orderable,
+        },
+        defaults_used: c.defaults_used,
+        missing: c.missing,
+        mark: c.mark,
+        mark_as_of: c.mark_as_of,
+        sleeve: c.sleeve,
+        benchmark_symbol: c.benchmark_symbol,
+        benchmark_mark: c.benchmark_mark,
+        issued_at: c.issued_at,
+    }
+}
+
+/// One call's measured result at a horizon.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct InvestCallScore {
+    pub call_id: String,
+    pub horizon_months: u32,
+    pub symbol: String,
+    pub asset_class: String,
+    pub stance: String,
+    pub sleeve: Option<String>,
+    pub benchmark_symbol: Option<String>,
+    pub symbol_return_pct: Option<String>,
+    pub benchmark_return_pct: Option<String>,
+    pub excess_vs_benchmark_pct: Option<String>,
+    pub excess_vs_doing_nothing_pct: Option<String>,
+    pub measured_at: String,
+}
+
+fn invest_score(s: dutiva_core::InvestCallScoreView) -> InvestCallScore {
+    InvestCallScore {
+        call_id: s.call_id,
+        horizon_months: s.horizon_months,
+        symbol: s.symbol,
+        asset_class: s.asset_class,
+        stance: s.stance,
+        sleeve: s.sleeve,
+        benchmark_symbol: s.benchmark_symbol,
+        symbol_return_pct: s.symbol_return_pct,
+        benchmark_return_pct: s.benchmark_return_pct,
+        excess_vs_benchmark_pct: s.excess_vs_benchmark_pct,
+        excess_vs_doing_nothing_pct: s.excess_vs_doing_nothing_pct,
+        measured_at: s.measured_at,
+    }
+}
+
+/// Invest's calls and their measured track record.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct InvestCalls {
+    pub current: Vec<InvestCall>,
+    pub scores: Vec<InvestCallScore>,
+    /// The themes Tally researches.
+    pub idea_themes: Vec<String>,
+    /// Whether the holder edited the themes.
+    pub idea_themes_customized: bool,
+    pub read_at: Option<String>,
+}
+
+fn invest_calls(v: dutiva_core::InvestCallsView) -> InvestCalls {
+    InvestCalls {
+        current: v.current.into_iter().map(invest_call).collect(),
+        scores: v.scores.into_iter().map(invest_score).collect(),
+        idea_themes: v.idea_themes,
+        idea_themes_customized: v.idea_themes_customized,
+        read_at: v.read_at,
+    }
+}
+
 /// One day on the trend: the server's value of the whole book.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct TrendPoint {
@@ -6820,6 +7018,31 @@ impl DutivaCore {
     /// A store failure.
     pub fn portfolio(&self) -> Result<Portfolio> {
         Ok(portfolio(self.0.portfolio()?))
+    }
+
+    /// Invest's server-computed calls and their measured track record
+    /// (ADR-0036); empty where the server refuses the tier.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn invest_calls(&self) -> Result<InvestCalls> {
+        Ok(invest_calls(self.0.invest_calls()?))
+    }
+
+    /// Asks Tally to research ideas now (internal tier only).
+    ///
+    /// # Errors
+    /// A network, refusal or store failure.
+    pub fn request_invest_ideas(&self) -> Result<()> {
+        Ok(self.0.request_invest_ideas()?)
+    }
+
+    /// Replaces the themes Tally researches (internal tier only).
+    ///
+    /// # Errors
+    /// A network, refusal or store failure.
+    pub fn save_invest_idea_themes(&self, themes: Vec<String>) -> Result<()> {
+        Ok(self.0.save_invest_idea_themes(&themes)?)
     }
 
     /// The whole book's value over the last `days` daily checks (2 to

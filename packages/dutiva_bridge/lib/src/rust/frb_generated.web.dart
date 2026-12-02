@@ -188,6 +188,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BiText dco_decode_box_autoadd_bi_text(dynamic raw);
 
   @protected
+  CallExit dco_decode_box_autoadd_call_exit(dynamic raw);
+
+  @protected
   CareersAgentSettings dco_decode_box_autoadd_careers_agent_settings(dynamic raw);
 
   @protected
@@ -537,6 +540,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CallAction dco_decode_call_action(dynamic raw);
+
+  @protected
+  CallExit dco_decode_call_exit(dynamic raw);
+
+  @protected
+  CallPlacement dco_decode_call_placement(dynamic raw);
+
+  @protected
+  CallReason dco_decode_call_reason(dynamic raw);
+
+  @protected
+  CallSize dco_decode_call_size(dynamic raw);
+
+  @protected
+  CallTranche dco_decode_call_tranche(dynamic raw);
 
   @protected
   CallView dco_decode_call_view(dynamic raw);
@@ -1019,6 +1037,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   InvestAlert dco_decode_invest_alert(dynamic raw);
 
   @protected
+  InvestCall dco_decode_invest_call(dynamic raw);
+
+  @protected
+  InvestCallScore dco_decode_invest_call_score(dynamic raw);
+
+  @protected
+  InvestCalls dco_decode_invest_calls(dynamic raw);
+
+  @protected
   InvestGoal dco_decode_invest_goal(dynamic raw);
 
   @protected
@@ -1074,6 +1101,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CallAction> dco_decode_list_call_action(dynamic raw);
+
+  @protected
+  List<CallReason> dco_decode_list_call_reason(dynamic raw);
+
+  @protected
+  List<CallTranche> dco_decode_list_call_tranche(dynamic raw);
 
   @protected
   List<CapacityFactor> dco_decode_list_capacity_factor(dynamic raw);
@@ -1377,6 +1410,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<InvestAlert> dco_decode_list_invest_alert(dynamic raw);
+
+  @protected
+  List<InvestCall> dco_decode_list_invest_call(dynamic raw);
+
+  @protected
+  List<InvestCallScore> dco_decode_list_invest_call_score(dynamic raw);
 
   @protected
   List<InvestGoal> dco_decode_list_invest_goal(dynamic raw);
@@ -2120,6 +2159,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BiText? dco_decode_opt_box_autoadd_bi_text(dynamic raw);
 
   @protected
+  CallExit? dco_decode_opt_box_autoadd_call_exit(dynamic raw);
+
+  @protected
   CareersOwnModel? dco_decode_opt_box_autoadd_careers_own_model(dynamic raw);
 
   @protected
@@ -2844,6 +2886,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BiText sse_decode_box_autoadd_bi_text(SseDeserializer deserializer);
 
   @protected
+  CallExit sse_decode_box_autoadd_call_exit(SseDeserializer deserializer);
+
+  @protected
   CareersAgentSettings sse_decode_box_autoadd_careers_agent_settings(SseDeserializer deserializer);
 
   @protected
@@ -3193,6 +3238,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CallAction sse_decode_call_action(SseDeserializer deserializer);
+
+  @protected
+  CallExit sse_decode_call_exit(SseDeserializer deserializer);
+
+  @protected
+  CallPlacement sse_decode_call_placement(SseDeserializer deserializer);
+
+  @protected
+  CallReason sse_decode_call_reason(SseDeserializer deserializer);
+
+  @protected
+  CallSize sse_decode_call_size(SseDeserializer deserializer);
+
+  @protected
+  CallTranche sse_decode_call_tranche(SseDeserializer deserializer);
 
   @protected
   CallView sse_decode_call_view(SseDeserializer deserializer);
@@ -3675,6 +3735,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   InvestAlert sse_decode_invest_alert(SseDeserializer deserializer);
 
   @protected
+  InvestCall sse_decode_invest_call(SseDeserializer deserializer);
+
+  @protected
+  InvestCallScore sse_decode_invest_call_score(SseDeserializer deserializer);
+
+  @protected
+  InvestCalls sse_decode_invest_calls(SseDeserializer deserializer);
+
+  @protected
   InvestGoal sse_decode_invest_goal(SseDeserializer deserializer);
 
   @protected
@@ -3730,6 +3799,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CallAction> sse_decode_list_call_action(SseDeserializer deserializer);
+
+  @protected
+  List<CallReason> sse_decode_list_call_reason(SseDeserializer deserializer);
+
+  @protected
+  List<CallTranche> sse_decode_list_call_tranche(SseDeserializer deserializer);
 
   @protected
   List<CapacityFactor> sse_decode_list_capacity_factor(SseDeserializer deserializer);
@@ -4035,6 +4110,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<InvestAlert> sse_decode_list_invest_alert(SseDeserializer deserializer);
+
+  @protected
+  List<InvestCall> sse_decode_list_invest_call(SseDeserializer deserializer);
+
+  @protected
+  List<InvestCallScore> sse_decode_list_invest_call_score(SseDeserializer deserializer);
 
   @protected
   List<InvestGoal> sse_decode_list_invest_goal(SseDeserializer deserializer);
@@ -4776,6 +4857,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BiText? sse_decode_opt_box_autoadd_bi_text(SseDeserializer deserializer);
+
+  @protected
+  CallExit? sse_decode_opt_box_autoadd_call_exit(SseDeserializer deserializer);
 
   @protected
   CareersOwnModel? sse_decode_opt_box_autoadd_careers_own_model(SseDeserializer deserializer);
@@ -5522,6 +5606,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_bi_text(BiText self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_call_exit(CallExit self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_careers_agent_settings(
     CareersAgentSettings self,
     SseSerializer serializer,
@@ -5892,6 +5979,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_call_action(CallAction self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_call_exit(CallExit self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_call_placement(CallPlacement self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_call_reason(CallReason self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_call_size(CallSize self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_call_tranche(CallTranche self, SseSerializer serializer);
 
   @protected
   void sse_encode_call_view(CallView self, SseSerializer serializer);
@@ -6374,6 +6476,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_invest_alert(InvestAlert self, SseSerializer serializer);
 
   @protected
+  void sse_encode_invest_call(InvestCall self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_invest_call_score(InvestCallScore self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_invest_calls(InvestCalls self, SseSerializer serializer);
+
+  @protected
   void sse_encode_invest_goal(InvestGoal self, SseSerializer serializer);
 
   @protected
@@ -6429,6 +6540,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_call_action(List<CallAction> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_call_reason(List<CallReason> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_call_tranche(List<CallTranche> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_capacity_factor(List<CapacityFactor> self, SseSerializer serializer);
@@ -6759,6 +6876,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_invest_alert(List<InvestAlert> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_invest_call(List<InvestCall> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_invest_call_score(List<InvestCallScore> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_invest_goal(List<InvestGoal> self, SseSerializer serializer);
@@ -7536,6 +7659,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_bi_text(BiText? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_call_exit(CallExit? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_careers_own_model(

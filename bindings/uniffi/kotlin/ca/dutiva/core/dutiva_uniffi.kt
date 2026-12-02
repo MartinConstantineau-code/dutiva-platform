@@ -1285,6 +1285,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_index_reviewed_knowledge(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_invest_calls(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_journey_privacy(
@@ -1833,6 +1835,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_request_invest_ideas(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_request_note(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_respond_note(
@@ -1858,6 +1862,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_goal(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_invest_idea_themes(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_push_endpoint(
     ): Int
@@ -2896,6 +2902,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_index_reviewed_knowledge(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_invest_calls(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_journal_entries(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_journey_privacy(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -3444,6 +3452,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_request_code(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_request_invest_ideas(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_request_note(`ptr`: Long,`postId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_respond_note(`ptr`: Long,`requestId`: RustBuffer.ByValue,`accept`: Byte,uniffi_out_err: UniffiRustCallStatus, 
@@ -3469,6 +3479,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_goal(`ptr`: Long,`goal`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_invest_idea_themes(`ptr`: Long,`themes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_push_endpoint(`ptr`: Long,`endpoint`: RustBuffer.ByValue,`p256dh`: RustBuffer.ByValue,`auth`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -5017,6 +5029,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_index_reviewed_knowledge() and 0xFFFF) != 26101) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_invest_calls() and 0xFFFF) != 53010) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries() and 0xFFFF) != 8170) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5839,6 +5854,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code() and 0xFFFF) != 8844) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_request_invest_ideas() and 0xFFFF) != 6719) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_request_note() and 0xFFFF) != 30974) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5876,6 +5894,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version() and 0xFFFF) != 7577) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_invest_idea_themes() and 0xFFFF) != 19858) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_push_endpoint() and 0xFFFF) != 25035) {
@@ -8965,6 +8986,15 @@ public interface DutivaCoreInterface {
     fun `indexReviewedKnowledge`(): kotlin.UInt
     
     /**
+     * Invest's server-computed calls and their measured track record
+     * (ADR-0036); empty where the server refuses the tier.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `investCalls`(): InvestCalls
+    
+    /**
      * The journal, newest first.
      *
      * # Errors
@@ -10566,6 +10596,14 @@ public interface DutivaCoreInterface {
     fun `requestCode`(`email`: kotlin.String)
     
     /**
+     * Asks Tally to research ideas now (internal tier only).
+     *
+     * # Errors
+     * A network, refusal or store failure.
+     */
+    fun `requestInvestIdeas`()
+    
+    /**
      * Asks to write to a post's author.
      *
      * # Errors
@@ -10678,6 +10716,14 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `saveGuideVersion`()
+    
+    /**
+     * Replaces the themes Tally researches (internal tier only).
+     *
+     * # Errors
+     * A network, refusal or store failure.
+     */
+    fun `saveInvestIdeaThemes`(`themes`: List<kotlin.String>)
     
     /**
      * Keeps where to reach this browser or device for reminders: its push
@@ -16488,6 +16534,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Invest's server-computed calls and their measured track record
+     * (ADR-0036); empty where the server refuses the tier.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `investCalls`(): InvestCalls {
+            return FfiConverterTypeInvestCalls.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_invest_calls(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The journal, newest first.
      *
      * # Errors
@@ -21654,6 +21721,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Asks Tally to research ideas now (internal tier only).
+     *
+     * # Errors
+     * A network, refusal or store failure.
+     */
+    @Throws(DutivaException::class)override fun `requestInvestIdeas`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_request_invest_ideas(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
      * Asks to write to a post's author.
      *
      * # Errors
@@ -21933,6 +22019,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(
         it,
         _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Replaces the themes Tally researches (internal tier only).
+     *
+     * # Errors
+     * A network, refusal or store failure.
+     */
+    @Throws(DutivaException::class)override fun `saveInvestIdeaThemes`(`themes`: List<kotlin.String>)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_invest_idea_themes(
+        it,
+        
+        FfiConverterSequenceString.lower(`themes`),_status)
 }
     }
     
@@ -29851,6 +29957,311 @@ public object FfiConverterTypeCallAction: FfiConverterRustBuffer<CallAction> {
             FfiConverterUInt.write(value.`ms`, buf)
             FfiConverterBoolean.write(value.`on`, buf)
             FfiConverterBoolean.write(value.`safety`, buf)
+    }
+}
+
+
+
+/**
+ * One call's exit lines.
+ */
+data class CallExit (
+    var `trailingLine`: kotlin.String?
+    , 
+    var `referenceHigh`: kotlin.String?
+    , 
+    var `normalDropPct`: kotlin.String?
+    , 
+    var `trimAbovePct`: kotlin.String?
+    , 
+    var `trimToPct`: kotlin.String?
+    , 
+    var `letRun`: kotlin.Boolean
+    , 
+    var `reviewDate`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallExit: FfiConverterRustBuffer<CallExit> {
+    override fun read(buf: ByteBuffer): CallExit {
+        return CallExit(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallExit) = (
+            FfiConverterOptionalString.allocationSize(value.`trailingLine`) +
+            FfiConverterOptionalString.allocationSize(value.`referenceHigh`) +
+            FfiConverterOptionalString.allocationSize(value.`normalDropPct`) +
+            FfiConverterOptionalString.allocationSize(value.`trimAbovePct`) +
+            FfiConverterOptionalString.allocationSize(value.`trimToPct`) +
+            FfiConverterBoolean.allocationSize(value.`letRun`) +
+            FfiConverterOptionalString.allocationSize(value.`reviewDate`)
+    )
+
+    override fun write(value: CallExit, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`trailingLine`, buf)
+            FfiConverterOptionalString.write(value.`referenceHigh`, buf)
+            FfiConverterOptionalString.write(value.`normalDropPct`, buf)
+            FfiConverterOptionalString.write(value.`trimAbovePct`, buf)
+            FfiConverterOptionalString.write(value.`trimToPct`, buf)
+            FfiConverterBoolean.write(value.`letRun`, buf)
+            FfiConverterOptionalString.write(value.`reviewDate`, buf)
+    }
+}
+
+
+
+/**
+ * Where the server would place a call.
+ */
+data class CallPlacement (
+    var `accountId`: kotlin.String?
+    , 
+    var `accountType`: kotlin.String?
+    , 
+    var `rule`: kotlin.String?
+    , 
+    var `prefers`: kotlin.String?
+    , 
+    var `listingCurrency`: kotlin.String
+    , 
+    var `conversion`: kotlin.Boolean
+    , 
+    var `orderable`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallPlacement: FfiConverterRustBuffer<CallPlacement> {
+    override fun read(buf: ByteBuffer): CallPlacement {
+        return CallPlacement(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallPlacement) = (
+            FfiConverterOptionalString.allocationSize(value.`accountId`) +
+            FfiConverterOptionalString.allocationSize(value.`accountType`) +
+            FfiConverterOptionalString.allocationSize(value.`rule`) +
+            FfiConverterOptionalString.allocationSize(value.`prefers`) +
+            FfiConverterString.allocationSize(value.`listingCurrency`) +
+            FfiConverterBoolean.allocationSize(value.`conversion`) +
+            FfiConverterBoolean.allocationSize(value.`orderable`)
+    )
+
+    override fun write(value: CallPlacement, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`accountId`, buf)
+            FfiConverterOptionalString.write(value.`accountType`, buf)
+            FfiConverterOptionalString.write(value.`rule`, buf)
+            FfiConverterOptionalString.write(value.`prefers`, buf)
+            FfiConverterString.write(value.`listingCurrency`, buf)
+            FfiConverterBoolean.write(value.`conversion`, buf)
+            FfiConverterBoolean.write(value.`orderable`, buf)
+    }
+}
+
+
+
+/**
+ * Why the server stands where it does.
+ */
+data class CallReason (
+    var `code`: kotlin.String
+    , 
+    var `value`: kotlin.String?
+    , 
+    var `limit`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallReason: FfiConverterRustBuffer<CallReason> {
+    override fun read(buf: ByteBuffer): CallReason {
+        return CallReason(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallReason) = (
+            FfiConverterString.allocationSize(value.`code`) +
+            FfiConverterOptionalString.allocationSize(value.`value`) +
+            FfiConverterOptionalString.allocationSize(value.`limit`)
+    )
+
+    override fun write(value: CallReason, buf: ByteBuffer) {
+            FfiConverterString.write(value.`code`, buf)
+            FfiConverterOptionalString.write(value.`value`, buf)
+            FfiConverterOptionalString.write(value.`limit`, buf)
+    }
+}
+
+
+
+/**
+ * What sized a call.
+ */
+data class CallSize (
+    var `budgetBase`: kotlin.String?
+    , 
+    var `bound`: kotlin.String
+    , 
+    var `tier`: kotlin.String
+    , 
+    var `costCapPct`: kotlin.String?
+    , 
+    var `marketCapPct`: kotlin.String?
+    , 
+    var `sellQuantity`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallSize: FfiConverterRustBuffer<CallSize> {
+    override fun read(buf: ByteBuffer): CallSize {
+        return CallSize(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallSize) = (
+            FfiConverterOptionalString.allocationSize(value.`budgetBase`) +
+            FfiConverterString.allocationSize(value.`bound`) +
+            FfiConverterString.allocationSize(value.`tier`) +
+            FfiConverterOptionalString.allocationSize(value.`costCapPct`) +
+            FfiConverterOptionalString.allocationSize(value.`marketCapPct`) +
+            FfiConverterOptionalString.allocationSize(value.`sellQuantity`)
+    )
+
+    override fun write(value: CallSize, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`budgetBase`, buf)
+            FfiConverterString.write(value.`bound`, buf)
+            FfiConverterString.write(value.`tier`, buf)
+            FfiConverterOptionalString.write(value.`costCapPct`, buf)
+            FfiConverterOptionalString.write(value.`marketCapPct`, buf)
+            FfiConverterOptionalString.write(value.`sellQuantity`, buf)
+    }
+}
+
+
+
+/**
+ * One entry tranche in a server-computed call (Invest, ADR-0036).
+ */
+data class CallTranche (
+    var `n`: kotlin.UInt
+    , 
+    var `level`: kotlin.String?
+    , 
+    var `basis`: kotlin.String
+    , 
+    var `when`: kotlin.String
+    , 
+    var `open`: kotlin.Boolean
+    , 
+    var `amountBase`: kotlin.String?
+    , 
+    var `quantity`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallTranche: FfiConverterRustBuffer<CallTranche> {
+    override fun read(buf: ByteBuffer): CallTranche {
+        return CallTranche(
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallTranche) = (
+            FfiConverterUInt.allocationSize(value.`n`) +
+            FfiConverterOptionalString.allocationSize(value.`level`) +
+            FfiConverterString.allocationSize(value.`basis`) +
+            FfiConverterString.allocationSize(value.`when`) +
+            FfiConverterBoolean.allocationSize(value.`open`) +
+            FfiConverterOptionalString.allocationSize(value.`amountBase`) +
+            FfiConverterOptionalString.allocationSize(value.`quantity`)
+    )
+
+    override fun write(value: CallTranche, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`n`, buf)
+            FfiConverterOptionalString.write(value.`level`, buf)
+            FfiConverterString.write(value.`basis`, buf)
+            FfiConverterString.write(value.`when`, buf)
+            FfiConverterBoolean.write(value.`open`, buf)
+            FfiConverterOptionalString.write(value.`amountBase`, buf)
+            FfiConverterOptionalString.write(value.`quantity`, buf)
     }
 }
 
@@ -42133,6 +42544,275 @@ public object FfiConverterTypeInvestAlert: FfiConverterRustBuffer<InvestAlert> {
             FfiConverterString.write(value.`text`, buf)
             FfiConverterString.write(value.`status`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
+ * One live server-computed call.
+ */
+data class InvestCall (
+    var `id`: kotlin.String
+    , 
+    var `symbol`: kotlin.String
+    , 
+    var `assetClass`: kotlin.String
+    , 
+    var `stance`: kotlin.String
+    , 
+    var `reasons`: List<CallReason>
+    , 
+    var `entry`: List<CallTranche>
+    , 
+    var `exit`: CallExit?
+    , 
+    var `size`: CallSize
+    , 
+    var `placement`: CallPlacement
+    , 
+    var `defaultsUsed`: kotlin.Boolean
+    , 
+    var `missing`: List<kotlin.String>
+    , 
+    var `mark`: kotlin.String?
+    , 
+    var `markAsOf`: kotlin.String?
+    , 
+    var `sleeve`: kotlin.String?
+    , 
+    var `benchmarkSymbol`: kotlin.String?
+    , 
+    var `benchmarkMark`: kotlin.String?
+    , 
+    var `issuedAt`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeInvestCall: FfiConverterRustBuffer<InvestCall> {
+    override fun read(buf: ByteBuffer): InvestCall {
+        return InvestCall(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeCallReason.read(buf),
+            FfiConverterSequenceTypeCallTranche.read(buf),
+            FfiConverterOptionalTypeCallExit.read(buf),
+            FfiConverterTypeCallSize.read(buf),
+            FfiConverterTypeCallPlacement.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: InvestCall) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`symbol`) +
+            FfiConverterString.allocationSize(value.`assetClass`) +
+            FfiConverterString.allocationSize(value.`stance`) +
+            FfiConverterSequenceTypeCallReason.allocationSize(value.`reasons`) +
+            FfiConverterSequenceTypeCallTranche.allocationSize(value.`entry`) +
+            FfiConverterOptionalTypeCallExit.allocationSize(value.`exit`) +
+            FfiConverterTypeCallSize.allocationSize(value.`size`) +
+            FfiConverterTypeCallPlacement.allocationSize(value.`placement`) +
+            FfiConverterBoolean.allocationSize(value.`defaultsUsed`) +
+            FfiConverterSequenceString.allocationSize(value.`missing`) +
+            FfiConverterOptionalString.allocationSize(value.`mark`) +
+            FfiConverterOptionalString.allocationSize(value.`markAsOf`) +
+            FfiConverterOptionalString.allocationSize(value.`sleeve`) +
+            FfiConverterOptionalString.allocationSize(value.`benchmarkSymbol`) +
+            FfiConverterOptionalString.allocationSize(value.`benchmarkMark`) +
+            FfiConverterString.allocationSize(value.`issuedAt`)
+    )
+
+    override fun write(value: InvestCall, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`symbol`, buf)
+            FfiConverterString.write(value.`assetClass`, buf)
+            FfiConverterString.write(value.`stance`, buf)
+            FfiConverterSequenceTypeCallReason.write(value.`reasons`, buf)
+            FfiConverterSequenceTypeCallTranche.write(value.`entry`, buf)
+            FfiConverterOptionalTypeCallExit.write(value.`exit`, buf)
+            FfiConverterTypeCallSize.write(value.`size`, buf)
+            FfiConverterTypeCallPlacement.write(value.`placement`, buf)
+            FfiConverterBoolean.write(value.`defaultsUsed`, buf)
+            FfiConverterSequenceString.write(value.`missing`, buf)
+            FfiConverterOptionalString.write(value.`mark`, buf)
+            FfiConverterOptionalString.write(value.`markAsOf`, buf)
+            FfiConverterOptionalString.write(value.`sleeve`, buf)
+            FfiConverterOptionalString.write(value.`benchmarkSymbol`, buf)
+            FfiConverterOptionalString.write(value.`benchmarkMark`, buf)
+            FfiConverterString.write(value.`issuedAt`, buf)
+    }
+}
+
+
+
+/**
+ * One call's measured result at a horizon.
+ */
+data class InvestCallScore (
+    var `callId`: kotlin.String
+    , 
+    var `horizonMonths`: kotlin.UInt
+    , 
+    var `symbol`: kotlin.String
+    , 
+    var `assetClass`: kotlin.String
+    , 
+    var `stance`: kotlin.String
+    , 
+    var `sleeve`: kotlin.String?
+    , 
+    var `benchmarkSymbol`: kotlin.String?
+    , 
+    var `symbolReturnPct`: kotlin.String?
+    , 
+    var `benchmarkReturnPct`: kotlin.String?
+    , 
+    var `excessVsBenchmarkPct`: kotlin.String?
+    , 
+    var `excessVsDoingNothingPct`: kotlin.String?
+    , 
+    var `measuredAt`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeInvestCallScore: FfiConverterRustBuffer<InvestCallScore> {
+    override fun read(buf: ByteBuffer): InvestCallScore {
+        return InvestCallScore(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: InvestCallScore) = (
+            FfiConverterString.allocationSize(value.`callId`) +
+            FfiConverterUInt.allocationSize(value.`horizonMonths`) +
+            FfiConverterString.allocationSize(value.`symbol`) +
+            FfiConverterString.allocationSize(value.`assetClass`) +
+            FfiConverterString.allocationSize(value.`stance`) +
+            FfiConverterOptionalString.allocationSize(value.`sleeve`) +
+            FfiConverterOptionalString.allocationSize(value.`benchmarkSymbol`) +
+            FfiConverterOptionalString.allocationSize(value.`symbolReturnPct`) +
+            FfiConverterOptionalString.allocationSize(value.`benchmarkReturnPct`) +
+            FfiConverterOptionalString.allocationSize(value.`excessVsBenchmarkPct`) +
+            FfiConverterOptionalString.allocationSize(value.`excessVsDoingNothingPct`) +
+            FfiConverterString.allocationSize(value.`measuredAt`)
+    )
+
+    override fun write(value: InvestCallScore, buf: ByteBuffer) {
+            FfiConverterString.write(value.`callId`, buf)
+            FfiConverterUInt.write(value.`horizonMonths`, buf)
+            FfiConverterString.write(value.`symbol`, buf)
+            FfiConverterString.write(value.`assetClass`, buf)
+            FfiConverterString.write(value.`stance`, buf)
+            FfiConverterOptionalString.write(value.`sleeve`, buf)
+            FfiConverterOptionalString.write(value.`benchmarkSymbol`, buf)
+            FfiConverterOptionalString.write(value.`symbolReturnPct`, buf)
+            FfiConverterOptionalString.write(value.`benchmarkReturnPct`, buf)
+            FfiConverterOptionalString.write(value.`excessVsBenchmarkPct`, buf)
+            FfiConverterOptionalString.write(value.`excessVsDoingNothingPct`, buf)
+            FfiConverterString.write(value.`measuredAt`, buf)
+    }
+}
+
+
+
+/**
+ * Invest's calls and their measured track record.
+ */
+data class InvestCalls (
+    var `current`: List<InvestCall>
+    , 
+    var `scores`: List<InvestCallScore>
+    , 
+    /**
+     * The themes Tally researches.
+     */
+    var `ideaThemes`: List<kotlin.String>
+    , 
+    /**
+     * Whether the holder edited the themes.
+     */
+    var `ideaThemesCustomized`: kotlin.Boolean
+    , 
+    var `readAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeInvestCalls: FfiConverterRustBuffer<InvestCalls> {
+    override fun read(buf: ByteBuffer): InvestCalls {
+        return InvestCalls(
+            FfiConverterSequenceTypeInvestCall.read(buf),
+            FfiConverterSequenceTypeInvestCallScore.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: InvestCalls) = (
+            FfiConverterSequenceTypeInvestCall.allocationSize(value.`current`) +
+            FfiConverterSequenceTypeInvestCallScore.allocationSize(value.`scores`) +
+            FfiConverterSequenceString.allocationSize(value.`ideaThemes`) +
+            FfiConverterBoolean.allocationSize(value.`ideaThemesCustomized`) +
+            FfiConverterOptionalString.allocationSize(value.`readAt`)
+    )
+
+    override fun write(value: InvestCalls, buf: ByteBuffer) {
+            FfiConverterSequenceTypeInvestCall.write(value.`current`, buf)
+            FfiConverterSequenceTypeInvestCallScore.write(value.`scores`, buf)
+            FfiConverterSequenceString.write(value.`ideaThemes`, buf)
+            FfiConverterBoolean.write(value.`ideaThemesCustomized`, buf)
+            FfiConverterOptionalString.write(value.`readAt`, buf)
     }
 }
 
@@ -62367,6 +63047,38 @@ public object FfiConverterOptionalTypeBiText: FfiConverterRustBuffer<BiText?> {
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeCallExit: FfiConverterRustBuffer<CallExit?> {
+    override fun read(buf: ByteBuffer): CallExit? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeCallExit.read(buf)
+    }
+
+    override fun allocationSize(value: CallExit?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeCallExit.allocationSize(value)
+        }
+    }
+
+    override fun write(value: CallExit?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeCallExit.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeCareersOwnModel: FfiConverterRustBuffer<CareersOwnModel?> {
     override fun read(buf: ByteBuffer): CareersOwnModel? {
         if (buf.get().toInt() == 0) {
@@ -63877,6 +64589,62 @@ public object FfiConverterSequenceTypeCallAction: FfiConverterRustBuffer<List<Ca
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCallAction.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCallReason: FfiConverterRustBuffer<List<CallReason>> {
+    override fun read(buf: ByteBuffer): List<CallReason> {
+        val len = buf.getInt()
+        return List<CallReason>(len) {
+            FfiConverterTypeCallReason.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CallReason>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCallReason.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CallReason>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCallReason.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCallTranche: FfiConverterRustBuffer<List<CallTranche>> {
+    override fun read(buf: ByteBuffer): List<CallTranche> {
+        val len = buf.getInt()
+        return List<CallTranche>(len) {
+            FfiConverterTypeCallTranche.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CallTranche>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCallTranche.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CallTranche>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCallTranche.write(it, buf)
         }
     }
 }
@@ -66705,6 +67473,62 @@ public object FfiConverterSequenceTypeInvestAlert: FfiConverterRustBuffer<List<I
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeInvestAlert.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeInvestCall: FfiConverterRustBuffer<List<InvestCall>> {
+    override fun read(buf: ByteBuffer): List<InvestCall> {
+        val len = buf.getInt()
+        return List<InvestCall>(len) {
+            FfiConverterTypeInvestCall.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<InvestCall>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeInvestCall.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<InvestCall>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeInvestCall.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeInvestCallScore: FfiConverterRustBuffer<List<InvestCallScore>> {
+    override fun read(buf: ByteBuffer): List<InvestCallScore> {
+        val len = buf.getInt()
+        return List<InvestCallScore>(len) {
+            FfiConverterTypeInvestCallScore.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<InvestCallScore>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeInvestCallScore.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<InvestCallScore>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeInvestCallScore.write(it, buf)
         }
     }
 }

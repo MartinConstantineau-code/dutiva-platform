@@ -37,28 +37,30 @@ The server computes calls; Tally can explain them. No new screens yet.
 
 ## Phase 2: drafts on crossings and the score
 
-- The sweep files a draft order when a tranche's level or an exit line
-  is crossed, through `draftGate` and `charterGate`; one open draft per
-  call.
-- Scorekeeping: each call measured at 1, 3, 6 and 12 months against the
-  benchmark and against doing nothing; `rule_tune` when a rule keeps
-  losing.
+**Built 2026-12-02**: the sweep files draft orders from an open tranche
+or a trim/exit call, deduped daily; scores are measured at 1, 3, 6 and
+12 months against the sleeve benchmark and against doing nothing. The
+benchmarks and wider crypto defaults are server constants. `rule_tune`
+from persistent underperformance remains a later refinement.
 
 ## Phase 3: ideas
 
-- `invest-ai` `draft-ideas` (weekly, and on request): up to three
-  `idea` suggestions from the watchlist and the holder's themes, every
-  claim cited, no price, size or account. Accepting adds the symbol to
-  the watchlist and starts its thesis draft.
+**Built 2026-12-02**: `invest-ai` files up to three cited `idea`
+suggestions weekly and on request; accepting one watches the symbol and
+starts its unscanned thesis draft. Tally never sets a price, size or
+account. The holder can edit the research themes through the calls
+surface; the server defaults apply until then.
 
 ## Phase 4: the native app
 
-- The core reads `invest_calls` and the score (store migration, both
-  bindings, parity in `docs/wiki/Core.md`).
-- Today: "This week's calls". A holding: its stance, levels and reasons,
-  with "Draft the order" when a call's level is crossed. Ideas in
-  Tally's inbox. A calls screen with the track record.
-- Every string in `dutiva_l10n`, French marked `[FR self-authored]`.
+**Built 2026-12-02**: the core reads and stores calls, scores and idea
+themes through `invest-ai` and exposes them in both bindings. Today has
+"This week's calls", a holding links its stance to the calls surface,
+the calls surface shows levels, reasons, the track record, an ask-Tally
+action and theme editing, and ideas arrive in Tally's existing review
+inbox. Every string is in `dutiva_l10n`, French marked
+`[FR self-authored]`. The external tier reads an empty surface and sees
+nothing new.
 
 ## Phase 5: the web app
 

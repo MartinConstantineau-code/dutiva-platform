@@ -389,6 +389,34 @@ impl Core {
         self.db().meta_get(LAST_SYNC_KEY)
     }
 
+    /// Invest's live calls and their measured track record (ADR-0036).
+    /// The server computes every call; the core only reads its copy.
+    ///
+    /// # Errors
+    /// Any store failure.
+    #[cfg(all(feature = "portfolio", feature = "tally"))]
+    pub fn invest_calls(&self) -> Result<crate::calls::InvestCallsView> {
+        self.invest_calls_view()
+    }
+
+    /// Asks Tally to research ideas now (internal tier only).
+    ///
+    /// # Errors
+    /// The server's refusal (`forbidden`, `cloud_off`…), an online error or a store failure.
+    #[cfg(all(feature = "portfolio", feature = "tally"))]
+    pub fn request_invest_ideas(&self) -> Result<()> {
+        self.invest_request_ideas()
+    }
+
+    /// Replaces the themes Tally researches (internal tier only).
+    ///
+    /// # Errors
+    /// The server's refusal (`invalid_theme`, `forbidden`…), an online error or a store failure.
+    #[cfg(all(feature = "portfolio", feature = "tally"))]
+    pub fn save_invest_idea_themes(&self, themes: &[String]) -> Result<()> {
+        self.invest_save_idea_themes(themes)
+    }
+
     // ── sync ──────────────────────────────────────────────────────────
 
     /// Sends queued entries in order, then refreshes the device's copy of
@@ -552,6 +580,8 @@ impl Core {
             self.read_tally(&session)?;
             #[cfg(feature = "charter")]
             self.read_charters(&session)?;
+            #[cfg(all(feature = "portfolio", feature = "tally"))]
+            self.read_invest_calls(&session)?;
             // After the trades: the watchlist says which headlines to read.
             #[cfg(feature = "news")]
             self.read_news(&session)?;

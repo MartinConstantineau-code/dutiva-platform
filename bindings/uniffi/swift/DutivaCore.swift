@@ -2321,6 +2321,15 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func indexReviewedKnowledge() throws  -> UInt32
     
     /**
+     * Invest's server-computed calls and their measured track record
+     * (ADR-0036); empty where the server refuses the tier.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func investCalls() throws  -> InvestCalls
+    
+    /**
      * The journal, newest first.
      *
      * # Errors
@@ -3922,6 +3931,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func requestCode(email: String) throws 
     
     /**
+     * Asks Tally to research ideas now (internal tier only).
+     *
+     * # Errors
+     * A network, refusal or store failure.
+     */
+    func requestInvestIdeas() throws 
+    
+    /**
      * Asks to write to a post's author.
      *
      * # Errors
@@ -4034,6 +4051,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func saveGuideVersion() throws 
+    
+    /**
+     * Replaces the themes Tally researches (internal tier only).
+     *
+     * # Errors
+     * A network, refusal or store failure.
+     */
+    func saveInvestIdeaThemes(themes: [String]) throws 
     
     /**
      * Keeps where to reach this browser or device for reminders: its push
@@ -8813,6 +8838,22 @@ open func indexReviewedKnowledge()throws  -> UInt32  {
 }
     
     /**
+     * Invest's server-computed calls and their measured track record
+     * (ADR-0036); empty where the server refuses the tier.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func investCalls()throws  -> InvestCalls  {
+    return try  FfiConverterTypeInvestCalls_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_invest_calls(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The journal, newest first.
      *
      * # Errors
@@ -12610,6 +12651,20 @@ open func requestCode(email: String)throws   {try rustCallWithError(FfiConverter
 }
     
     /**
+     * Asks Tally to research ideas now (internal tier only).
+     *
+     * # Errors
+     * A network, refusal or store failure.
+     */
+open func requestInvestIdeas()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_request_invest_ideas(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Asks to write to a post's author.
      *
      * # Errors
@@ -12826,6 +12881,21 @@ open func saveGuideVersion()throws   {try rustCallWithError(FfiConverterTypeDuti
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Replaces the themes Tally researches (internal tier only).
+     *
+     * # Errors
+     * A network, refusal or store failure.
+     */
+open func saveInvestIdeaThemes(themes: [String])throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_save_invest_idea_themes(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceString.lower(themes),uniffiCallStatus
     )
 }
 }
@@ -18912,6 +18982,371 @@ public func FfiConverterTypeCallAction_lift(_ buf: RustBuffer) throws -> CallAct
 #endif
 public func FfiConverterTypeCallAction_lower(_ value: CallAction) -> RustBuffer {
     return FfiConverterTypeCallAction.lower(value)
+}
+
+
+/**
+ * One call's exit lines.
+ */
+public struct CallExit: Equatable, Hashable {
+    public var trailingLine: String?
+    public var referenceHigh: String?
+    public var normalDropPct: String?
+    public var trimAbovePct: String?
+    public var trimToPct: String?
+    public var letRun: Bool
+    public var reviewDate: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(trailingLine: String?, referenceHigh: String?, normalDropPct: String?, trimAbovePct: String?, trimToPct: String?, letRun: Bool, reviewDate: String?) {
+        self.trailingLine = trailingLine
+        self.referenceHigh = referenceHigh
+        self.normalDropPct = normalDropPct
+        self.trimAbovePct = trimAbovePct
+        self.trimToPct = trimToPct
+        self.letRun = letRun
+        self.reviewDate = reviewDate
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CallExit: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCallExit: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CallExit {
+        return
+            try CallExit(
+                trailingLine: FfiConverterOptionString.read(from: &buf), 
+                referenceHigh: FfiConverterOptionString.read(from: &buf), 
+                normalDropPct: FfiConverterOptionString.read(from: &buf), 
+                trimAbovePct: FfiConverterOptionString.read(from: &buf), 
+                trimToPct: FfiConverterOptionString.read(from: &buf), 
+                letRun: FfiConverterBool.read(from: &buf), 
+                reviewDate: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CallExit, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.trailingLine, into: &buf)
+        FfiConverterOptionString.write(value.referenceHigh, into: &buf)
+        FfiConverterOptionString.write(value.normalDropPct, into: &buf)
+        FfiConverterOptionString.write(value.trimAbovePct, into: &buf)
+        FfiConverterOptionString.write(value.trimToPct, into: &buf)
+        FfiConverterBool.write(value.letRun, into: &buf)
+        FfiConverterOptionString.write(value.reviewDate, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCallExit_lift(_ buf: RustBuffer) throws -> CallExit {
+    return try FfiConverterTypeCallExit.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCallExit_lower(_ value: CallExit) -> RustBuffer {
+    return FfiConverterTypeCallExit.lower(value)
+}
+
+
+/**
+ * Where the server would place a call.
+ */
+public struct CallPlacement: Equatable, Hashable {
+    public var accountId: String?
+    public var accountType: String?
+    public var rule: String?
+    public var prefers: String?
+    public var listingCurrency: String
+    public var conversion: Bool
+    public var orderable: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(accountId: String?, accountType: String?, rule: String?, prefers: String?, listingCurrency: String, conversion: Bool, orderable: Bool) {
+        self.accountId = accountId
+        self.accountType = accountType
+        self.rule = rule
+        self.prefers = prefers
+        self.listingCurrency = listingCurrency
+        self.conversion = conversion
+        self.orderable = orderable
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CallPlacement: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCallPlacement: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CallPlacement {
+        return
+            try CallPlacement(
+                accountId: FfiConverterOptionString.read(from: &buf), 
+                accountType: FfiConverterOptionString.read(from: &buf), 
+                rule: FfiConverterOptionString.read(from: &buf), 
+                prefers: FfiConverterOptionString.read(from: &buf), 
+                listingCurrency: FfiConverterString.read(from: &buf), 
+                conversion: FfiConverterBool.read(from: &buf), 
+                orderable: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CallPlacement, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.accountId, into: &buf)
+        FfiConverterOptionString.write(value.accountType, into: &buf)
+        FfiConverterOptionString.write(value.rule, into: &buf)
+        FfiConverterOptionString.write(value.prefers, into: &buf)
+        FfiConverterString.write(value.listingCurrency, into: &buf)
+        FfiConverterBool.write(value.conversion, into: &buf)
+        FfiConverterBool.write(value.orderable, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCallPlacement_lift(_ buf: RustBuffer) throws -> CallPlacement {
+    return try FfiConverterTypeCallPlacement.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCallPlacement_lower(_ value: CallPlacement) -> RustBuffer {
+    return FfiConverterTypeCallPlacement.lower(value)
+}
+
+
+/**
+ * Why the server stands where it does.
+ */
+public struct CallReason: Equatable, Hashable {
+    public var code: String
+    public var value: String?
+    public var limit: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(code: String, value: String?, limit: String?) {
+        self.code = code
+        self.value = value
+        self.limit = limit
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CallReason: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCallReason: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CallReason {
+        return
+            try CallReason(
+                code: FfiConverterString.read(from: &buf), 
+                value: FfiConverterOptionString.read(from: &buf), 
+                limit: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CallReason, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.code, into: &buf)
+        FfiConverterOptionString.write(value.value, into: &buf)
+        FfiConverterOptionString.write(value.limit, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCallReason_lift(_ buf: RustBuffer) throws -> CallReason {
+    return try FfiConverterTypeCallReason.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCallReason_lower(_ value: CallReason) -> RustBuffer {
+    return FfiConverterTypeCallReason.lower(value)
+}
+
+
+/**
+ * What sized a call.
+ */
+public struct CallSize: Equatable, Hashable {
+    public var budgetBase: String?
+    public var bound: String
+    public var tier: String
+    public var costCapPct: String?
+    public var marketCapPct: String?
+    public var sellQuantity: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(budgetBase: String?, bound: String, tier: String, costCapPct: String?, marketCapPct: String?, sellQuantity: String?) {
+        self.budgetBase = budgetBase
+        self.bound = bound
+        self.tier = tier
+        self.costCapPct = costCapPct
+        self.marketCapPct = marketCapPct
+        self.sellQuantity = sellQuantity
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CallSize: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCallSize: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CallSize {
+        return
+            try CallSize(
+                budgetBase: FfiConverterOptionString.read(from: &buf), 
+                bound: FfiConverterString.read(from: &buf), 
+                tier: FfiConverterString.read(from: &buf), 
+                costCapPct: FfiConverterOptionString.read(from: &buf), 
+                marketCapPct: FfiConverterOptionString.read(from: &buf), 
+                sellQuantity: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CallSize, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.budgetBase, into: &buf)
+        FfiConverterString.write(value.bound, into: &buf)
+        FfiConverterString.write(value.tier, into: &buf)
+        FfiConverterOptionString.write(value.costCapPct, into: &buf)
+        FfiConverterOptionString.write(value.marketCapPct, into: &buf)
+        FfiConverterOptionString.write(value.sellQuantity, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCallSize_lift(_ buf: RustBuffer) throws -> CallSize {
+    return try FfiConverterTypeCallSize.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCallSize_lower(_ value: CallSize) -> RustBuffer {
+    return FfiConverterTypeCallSize.lower(value)
+}
+
+
+/**
+ * One entry tranche in a server-computed call (Invest, ADR-0036).
+ */
+public struct CallTranche: Equatable, Hashable {
+    public var n: UInt32
+    public var level: String?
+    public var basis: String
+    public var when: String
+    public var `open`: Bool
+    public var amountBase: String?
+    public var quantity: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(n: UInt32, level: String?, basis: String, when: String, `open`: Bool, amountBase: String?, quantity: String?) {
+        self.n = n
+        self.level = level
+        self.basis = basis
+        self.when = when
+        self.`open` = `open`
+        self.amountBase = amountBase
+        self.quantity = quantity
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CallTranche: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCallTranche: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CallTranche {
+        return
+            try CallTranche(
+                n: FfiConverterUInt32.read(from: &buf), 
+                level: FfiConverterOptionString.read(from: &buf), 
+                basis: FfiConverterString.read(from: &buf), 
+                when: FfiConverterString.read(from: &buf), 
+                open: FfiConverterBool.read(from: &buf), 
+                amountBase: FfiConverterOptionString.read(from: &buf), 
+                quantity: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CallTranche, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.n, into: &buf)
+        FfiConverterOptionString.write(value.level, into: &buf)
+        FfiConverterString.write(value.basis, into: &buf)
+        FfiConverterString.write(value.when, into: &buf)
+        FfiConverterBool.write(value.`open`, into: &buf)
+        FfiConverterOptionString.write(value.amountBase, into: &buf)
+        FfiConverterOptionString.write(value.quantity, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCallTranche_lift(_ buf: RustBuffer) throws -> CallTranche {
+    return try FfiConverterTypeCallTranche.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCallTranche_lower(_ value: CallTranche) -> RustBuffer {
+    return FfiConverterTypeCallTranche.lower(value)
 }
 
 
@@ -35147,6 +35582,301 @@ public func FfiConverterTypeInvestAlert_lift(_ buf: RustBuffer) throws -> Invest
 #endif
 public func FfiConverterTypeInvestAlert_lower(_ value: InvestAlert) -> RustBuffer {
     return FfiConverterTypeInvestAlert.lower(value)
+}
+
+
+/**
+ * One live server-computed call.
+ */
+public struct InvestCall: Equatable, Hashable {
+    public var id: String
+    public var symbol: String
+    public var assetClass: String
+    public var stance: String
+    public var reasons: [CallReason]
+    public var entry: [CallTranche]
+    public var exit: CallExit?
+    public var size: CallSize
+    public var placement: CallPlacement
+    public var defaultsUsed: Bool
+    public var missing: [String]
+    public var mark: String?
+    public var markAsOf: String?
+    public var sleeve: String?
+    public var benchmarkSymbol: String?
+    public var benchmarkMark: String?
+    public var issuedAt: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, symbol: String, assetClass: String, stance: String, reasons: [CallReason], entry: [CallTranche], exit: CallExit?, size: CallSize, placement: CallPlacement, defaultsUsed: Bool, missing: [String], mark: String?, markAsOf: String?, sleeve: String?, benchmarkSymbol: String?, benchmarkMark: String?, issuedAt: String) {
+        self.id = id
+        self.symbol = symbol
+        self.assetClass = assetClass
+        self.stance = stance
+        self.reasons = reasons
+        self.entry = entry
+        self.exit = exit
+        self.size = size
+        self.placement = placement
+        self.defaultsUsed = defaultsUsed
+        self.missing = missing
+        self.mark = mark
+        self.markAsOf = markAsOf
+        self.sleeve = sleeve
+        self.benchmarkSymbol = benchmarkSymbol
+        self.benchmarkMark = benchmarkMark
+        self.issuedAt = issuedAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension InvestCall: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeInvestCall: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> InvestCall {
+        return
+            try InvestCall(
+                id: FfiConverterString.read(from: &buf), 
+                symbol: FfiConverterString.read(from: &buf), 
+                assetClass: FfiConverterString.read(from: &buf), 
+                stance: FfiConverterString.read(from: &buf), 
+                reasons: FfiConverterSequenceTypeCallReason.read(from: &buf), 
+                entry: FfiConverterSequenceTypeCallTranche.read(from: &buf), 
+                exit: FfiConverterOptionTypeCallExit.read(from: &buf), 
+                size: FfiConverterTypeCallSize.read(from: &buf), 
+                placement: FfiConverterTypeCallPlacement.read(from: &buf), 
+                defaultsUsed: FfiConverterBool.read(from: &buf), 
+                missing: FfiConverterSequenceString.read(from: &buf), 
+                mark: FfiConverterOptionString.read(from: &buf), 
+                markAsOf: FfiConverterOptionString.read(from: &buf), 
+                sleeve: FfiConverterOptionString.read(from: &buf), 
+                benchmarkSymbol: FfiConverterOptionString.read(from: &buf), 
+                benchmarkMark: FfiConverterOptionString.read(from: &buf), 
+                issuedAt: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: InvestCall, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.symbol, into: &buf)
+        FfiConverterString.write(value.assetClass, into: &buf)
+        FfiConverterString.write(value.stance, into: &buf)
+        FfiConverterSequenceTypeCallReason.write(value.reasons, into: &buf)
+        FfiConverterSequenceTypeCallTranche.write(value.entry, into: &buf)
+        FfiConverterOptionTypeCallExit.write(value.exit, into: &buf)
+        FfiConverterTypeCallSize.write(value.size, into: &buf)
+        FfiConverterTypeCallPlacement.write(value.placement, into: &buf)
+        FfiConverterBool.write(value.defaultsUsed, into: &buf)
+        FfiConverterSequenceString.write(value.missing, into: &buf)
+        FfiConverterOptionString.write(value.mark, into: &buf)
+        FfiConverterOptionString.write(value.markAsOf, into: &buf)
+        FfiConverterOptionString.write(value.sleeve, into: &buf)
+        FfiConverterOptionString.write(value.benchmarkSymbol, into: &buf)
+        FfiConverterOptionString.write(value.benchmarkMark, into: &buf)
+        FfiConverterString.write(value.issuedAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeInvestCall_lift(_ buf: RustBuffer) throws -> InvestCall {
+    return try FfiConverterTypeInvestCall.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeInvestCall_lower(_ value: InvestCall) -> RustBuffer {
+    return FfiConverterTypeInvestCall.lower(value)
+}
+
+
+/**
+ * One call's measured result at a horizon.
+ */
+public struct InvestCallScore: Equatable, Hashable {
+    public var callId: String
+    public var horizonMonths: UInt32
+    public var symbol: String
+    public var assetClass: String
+    public var stance: String
+    public var sleeve: String?
+    public var benchmarkSymbol: String?
+    public var symbolReturnPct: String?
+    public var benchmarkReturnPct: String?
+    public var excessVsBenchmarkPct: String?
+    public var excessVsDoingNothingPct: String?
+    public var measuredAt: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(callId: String, horizonMonths: UInt32, symbol: String, assetClass: String, stance: String, sleeve: String?, benchmarkSymbol: String?, symbolReturnPct: String?, benchmarkReturnPct: String?, excessVsBenchmarkPct: String?, excessVsDoingNothingPct: String?, measuredAt: String) {
+        self.callId = callId
+        self.horizonMonths = horizonMonths
+        self.symbol = symbol
+        self.assetClass = assetClass
+        self.stance = stance
+        self.sleeve = sleeve
+        self.benchmarkSymbol = benchmarkSymbol
+        self.symbolReturnPct = symbolReturnPct
+        self.benchmarkReturnPct = benchmarkReturnPct
+        self.excessVsBenchmarkPct = excessVsBenchmarkPct
+        self.excessVsDoingNothingPct = excessVsDoingNothingPct
+        self.measuredAt = measuredAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension InvestCallScore: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeInvestCallScore: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> InvestCallScore {
+        return
+            try InvestCallScore(
+                callId: FfiConverterString.read(from: &buf), 
+                horizonMonths: FfiConverterUInt32.read(from: &buf), 
+                symbol: FfiConverterString.read(from: &buf), 
+                assetClass: FfiConverterString.read(from: &buf), 
+                stance: FfiConverterString.read(from: &buf), 
+                sleeve: FfiConverterOptionString.read(from: &buf), 
+                benchmarkSymbol: FfiConverterOptionString.read(from: &buf), 
+                symbolReturnPct: FfiConverterOptionString.read(from: &buf), 
+                benchmarkReturnPct: FfiConverterOptionString.read(from: &buf), 
+                excessVsBenchmarkPct: FfiConverterOptionString.read(from: &buf), 
+                excessVsDoingNothingPct: FfiConverterOptionString.read(from: &buf), 
+                measuredAt: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: InvestCallScore, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.callId, into: &buf)
+        FfiConverterUInt32.write(value.horizonMonths, into: &buf)
+        FfiConverterString.write(value.symbol, into: &buf)
+        FfiConverterString.write(value.assetClass, into: &buf)
+        FfiConverterString.write(value.stance, into: &buf)
+        FfiConverterOptionString.write(value.sleeve, into: &buf)
+        FfiConverterOptionString.write(value.benchmarkSymbol, into: &buf)
+        FfiConverterOptionString.write(value.symbolReturnPct, into: &buf)
+        FfiConverterOptionString.write(value.benchmarkReturnPct, into: &buf)
+        FfiConverterOptionString.write(value.excessVsBenchmarkPct, into: &buf)
+        FfiConverterOptionString.write(value.excessVsDoingNothingPct, into: &buf)
+        FfiConverterString.write(value.measuredAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeInvestCallScore_lift(_ buf: RustBuffer) throws -> InvestCallScore {
+    return try FfiConverterTypeInvestCallScore.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeInvestCallScore_lower(_ value: InvestCallScore) -> RustBuffer {
+    return FfiConverterTypeInvestCallScore.lower(value)
+}
+
+
+/**
+ * Invest's calls and their measured track record.
+ */
+public struct InvestCalls: Equatable, Hashable {
+    public var current: [InvestCall]
+    public var scores: [InvestCallScore]
+    /**
+     * The themes Tally researches.
+     */
+    public var ideaThemes: [String]
+    /**
+     * Whether the holder edited the themes.
+     */
+    public var ideaThemesCustomized: Bool
+    public var readAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(current: [InvestCall], scores: [InvestCallScore], 
+        /**
+         * The themes Tally researches.
+         */ideaThemes: [String], 
+        /**
+         * Whether the holder edited the themes.
+         */ideaThemesCustomized: Bool, readAt: String?) {
+        self.current = current
+        self.scores = scores
+        self.ideaThemes = ideaThemes
+        self.ideaThemesCustomized = ideaThemesCustomized
+        self.readAt = readAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension InvestCalls: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeInvestCalls: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> InvestCalls {
+        return
+            try InvestCalls(
+                current: FfiConverterSequenceTypeInvestCall.read(from: &buf), 
+                scores: FfiConverterSequenceTypeInvestCallScore.read(from: &buf), 
+                ideaThemes: FfiConverterSequenceString.read(from: &buf), 
+                ideaThemesCustomized: FfiConverterBool.read(from: &buf), 
+                readAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: InvestCalls, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeInvestCall.write(value.current, into: &buf)
+        FfiConverterSequenceTypeInvestCallScore.write(value.scores, into: &buf)
+        FfiConverterSequenceString.write(value.ideaThemes, into: &buf)
+        FfiConverterBool.write(value.ideaThemesCustomized, into: &buf)
+        FfiConverterOptionString.write(value.readAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeInvestCalls_lift(_ buf: RustBuffer) throws -> InvestCalls {
+    return try FfiConverterTypeInvestCalls.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeInvestCalls_lower(_ value: InvestCalls) -> RustBuffer {
+    return FfiConverterTypeInvestCalls.lower(value)
 }
 
 
@@ -61529,6 +62259,30 @@ fileprivate struct FfiConverterOptionTypeBiText: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeCallExit: FfiConverterRustBuffer {
+    typealias SwiftType = CallExit?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeCallExit.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeCallExit.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeCareersOwnModel: FfiConverterRustBuffer {
     typealias SwiftType = CareersOwnModel?
 
@@ -62709,6 +63463,56 @@ fileprivate struct FfiConverterSequenceTypeCallAction: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeCallAction.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeCallReason: FfiConverterRustBuffer {
+    typealias SwiftType = [CallReason]
+
+    public static func write(_ value: [CallReason], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCallReason.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CallReason] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CallReason]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCallReason.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeCallTranche: FfiConverterRustBuffer {
+    typealias SwiftType = [CallTranche]
+
+    public static func write(_ value: [CallTranche], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCallTranche.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CallTranche] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CallTranche]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCallTranche.read(from: &buf))
         }
         return seq
     }
@@ -65234,6 +66038,56 @@ fileprivate struct FfiConverterSequenceTypeInvestAlert: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeInvestAlert.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeInvestCall: FfiConverterRustBuffer {
+    typealias SwiftType = [InvestCall]
+
+    public static func write(_ value: [InvestCall], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeInvestCall.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [InvestCall] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [InvestCall]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeInvestCall.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeInvestCallScore: FfiConverterRustBuffer {
+    typealias SwiftType = [InvestCallScore]
+
+    public static func write(_ value: [InvestCallScore], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeInvestCallScore.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [InvestCallScore] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [InvestCallScore]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeInvestCallScore.read(from: &buf))
         }
         return seq
     }
@@ -70411,6 +71265,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_index_reviewed_knowledge() != 26101) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_invest_calls() != 53010) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries() != 8170) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -71233,6 +72090,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code() != 8844) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_request_invest_ideas() != 6719) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_request_note() != 30974) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -71270,6 +72130,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version() != 7577) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_invest_idea_themes() != 19858) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_push_endpoint() != 25035) {

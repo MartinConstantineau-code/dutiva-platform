@@ -55,6 +55,8 @@ pub mod assistant;
     feature = "careers"
 ))]
 pub(crate) mod brain;
+#[cfg(all(feature = "portfolio", feature = "tally"))]
+pub mod calls;
 #[cfg(feature = "careers")]
 pub mod careers;
 #[cfg(feature = "careers")]
@@ -235,6 +237,12 @@ pub use assistant::{
 
 #[cfg(feature = "sync")]
 pub use api::{Core, SyncReport};
+#[cfg(feature = "portfolio")]
+#[cfg(all(feature = "portfolio", feature = "tally"))]
+pub use calls::{
+    CallExitView, CallPlacementView, CallReasonView, CallSizeView, CallTrancheView,
+    InvestCallScoreView, InvestCallView, InvestCallsView,
+};
 #[cfg(feature = "charter")]
 pub use charter::{
     CharterView, DecisionView, DropLineView, GoalReadView, MonitorView, WaitingView,
@@ -264,7 +272,6 @@ pub use mira::{MiraEvent, MiraMessage, MiraPage, MiraProposal};
 pub use news::{HeadlineView, NewsDayView, NewsView};
 #[cfg(feature = "voice")]
 pub use own_voice::{OWN_VOICE, OwnVoice};
-#[cfg(feature = "portfolio")]
 pub use portfolio::{Change, HoldingView, OvernightItem, PortfolioView, TrendPoint, ValueTrend};
 #[cfg(feature = "safety")]
 pub use safety::{
