@@ -285,9 +285,20 @@ impl Core {
         let blocked = self.db().vault_topic_blocks()?;
         let mut ranked = rank_for_you(pool, &topics, &blocked);
         let me = self.member_id()?;
+        let muted = self.muted_handles()?;
+        ranked.retain(|r| !muted.contains(&r.post.handle_text));
         for r in &mut ranked {
             r.post.mine = r.post.author_id.as_deref() == Some(me.as_str());
-            r.post.author_id = None;
+        }
+        {
+            let mut flat: Vec<Post> = ranked.iter_mut().map(|r| r.post.clone()).collect();
+            // The read is enriched in place, then handed back — the
+            // clone keeps the borrow simple and the pool is at most 30.
+            self.enrich_actions(&mut flat)?;
+            for (r, p) in ranked.iter_mut().zip(flat) {
+                r.post = p;
+                r.post.author_id = None;
+            }
         }
         Ok(ranked)
     }
@@ -318,6 +329,9 @@ mod tests {
             media_path: None,
             topics: topics.iter().map(ToString::to_string).collect(),
             hard_topic: hard,
+            held: false,
+            saved: false,
+            hold_count: None,
         }
     }
 

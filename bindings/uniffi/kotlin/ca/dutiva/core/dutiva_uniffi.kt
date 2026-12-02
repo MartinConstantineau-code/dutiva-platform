@@ -1371,6 +1371,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mute_news_source(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_muted_handles(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_news(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread(
@@ -1897,6 +1899,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_topic(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_saved_posts(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note(
@@ -2065,6 +2069,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_habit_small_version(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_handle_muted(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_active_organization(
@@ -2094,6 +2100,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice_use(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_held(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_saved(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_active_organization(
     ): Int
@@ -3020,6 +3030,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mute_news_source(`ptr`: Long,`source`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_muted_handles(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_news(`ptr`: Long,`symbol`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,`expanded`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_note_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,`before`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3546,6 +3558,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_topic(`ptr`: Long,`topic`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_saved_posts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_search_room(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`query`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_send_note(`ptr`: Long,`threadId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3714,6 +3728,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_habit_small_version(`ptr`: Long,`id`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_handle_muted(`ptr`: Long,`handle`: RustBuffer.ByValue,`muted`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_hide_bots(`ptr`: Long,`hidden`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_hr_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3743,6 +3759,10 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_voice_use(`ptr`: Long,`speak`: Byte,`listen`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_path_step(`ptr`: Long,`enrollmentId`: RustBuffer.ByValue,`position`: Int,`done`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_post_held(`ptr`: Long,`postId`: RustBuffer.ByValue,`held`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_post_saved(`ptr`: Long,`postId`: RustBuffer.ByValue,`saved`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -5222,6 +5242,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mute_news_source() and 0xFFFF) != 37456) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_muted_handles() and 0xFFFF) != 40801) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_news() and 0xFFFF) != 41455) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -6011,6 +6034,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_topic() and 0xFFFF) != 63388) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_saved_posts() and 0xFFFF) != 56971) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room() and 0xFFFF) != 35767) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -6263,6 +6289,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_habit_small_version() and 0xFFFF) != 57350) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_handle_muted() and 0xFFFF) != 47239) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots() and 0xFFFF) != 8412) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -6306,6 +6335,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() and 0xFFFF) != 2854) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_held() and 0xFFFF) != 11478) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_saved() and 0xFFFF) != 60899) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_active_organization() and 0xFFFF) != 41516) {
@@ -9431,6 +9466,11 @@ public interface DutivaCoreInterface {
     fun `muteNewsSource`(`source`: kotlin.String)
     
     /**
+     * Muted handles, on the device.
+     */
+    fun `mutedHandles`(): List<kotlin.String>
+    
+    /**
      * Headlines for Today (`symbol` empty) or one holding, as of `now`
      * (RFC 3339 with the holder's offset; empty for the device's clock).
      * `expanded` shows a holding's rows past the first ones.
@@ -10945,6 +10985,11 @@ public interface DutivaCoreInterface {
     fun `saveTopic`(`topic`: TopicInput): kotlin.String
     
     /**
+     * The shelf: saved posts, newest save first.
+     */
+    fun `savedPosts`(): List<CommunityPost>
+    
+    /**
      * Published posts in a room containing the words (two characters or more).
      *
      * # Errors
@@ -11400,6 +11445,11 @@ public interface DutivaCoreInterface {
     fun `setHabitSmallVersion`(`id`: kotlin.String, `text`: kotlin.String)
     
     /**
+     * Mutes a handle, or unmutes it. Quiet — they are never told.
+     */
+    fun `setHandleMuted`(`handle`: kotlin.String, `muted`: kotlin.Boolean)
+    
+    /**
      * Hides or shows the house bot's posts (the device keeps it at once).
      *
      * # Errors
@@ -11508,6 +11558,16 @@ public interface DutivaCoreInterface {
      * `InvalidPractice`, the online errors.
      */
     fun `setPathStep`(`enrollmentId`: kotlin.String, `position`: kotlin.UInt, `done`: kotlin.Boolean)
+    
+    /**
+     * Holds a post, or unholds it — the feed's one gesture.
+     */
+    fun `setPostHeld`(`postId`: kotlin.String, `held`: kotlin.Boolean)
+    
+    /**
+     * Saves a post to the private shelf, or takes it off.
+     */
+    fun `setPostSaved`(`postId`: kotlin.String, `saved`: kotlin.Boolean)
     
     /**
      * Works in another of the member's organizations.
@@ -17625,6 +17685,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Muted handles, on the device.
+     */
+    @Throws(DutivaException::class)override fun `mutedHandles`(): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_muted_handles(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Headlines for Today (`symbol` empty) or one holding, as of `now`
      * (RFC 3339 with the holder's offset; empty for the device's clock).
      * `expanded` shows a holding's rows past the first ones.
@@ -22545,6 +22622,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The shelf: saved posts, newest save first.
+     */
+    @Throws(DutivaException::class)override fun `savedPosts`(): List<CommunityPost> {
+            return FfiConverterSequenceTypeCommunityPost.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_saved_posts(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Published posts in a room containing the words (two characters or more).
      *
      * # Errors
@@ -24073,6 +24167,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Mutes a handle, or unmutes it. Quiet — they are never told.
+     */
+    @Throws(DutivaException::class)override fun `setHandleMuted`(`handle`: kotlin.String, `muted`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_handle_muted(
+        it,
+        
+        FfiConverterString.lower(`handle`),
+        FfiConverterBoolean.lower(`muted`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Hides or shows the house bot's posts (the device keeps it at once).
      *
      * # Errors
@@ -24375,6 +24487,42 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`enrollmentId`),
         FfiConverterUInt.lower(`position`),
         FfiConverterBoolean.lower(`done`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Holds a post, or unholds it — the feed's one gesture.
+     */
+    @Throws(DutivaException::class)override fun `setPostHeld`(`postId`: kotlin.String, `held`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_post_held(
+        it,
+        
+        FfiConverterString.lower(`postId`),
+        FfiConverterBoolean.lower(`held`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Saves a post to the private shelf, or takes it off.
+     */
+    @Throws(DutivaException::class)override fun `setPostSaved`(`postId`: kotlin.String, `saved`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_post_saved(
+        it,
+        
+        FfiConverterString.lower(`postId`),
+        FfiConverterBoolean.lower(`saved`),_status)
 }
     }
     
@@ -34198,6 +34346,21 @@ data class CommunityPost (
      * rooms.
      */
     var `hardTopic`: kotlin.Boolean
+    , 
+    /**
+     * The member holds it.
+     */
+    var `held`: kotlin.Boolean
+    , 
+    /**
+     * The member saved it to the private shelf.
+     */
+    var `saved`: kotlin.Boolean
+    , 
+    /**
+     * How many held it — only ever on the member's own post.
+     */
+    var `holdCount`: kotlin.Long?
     
 ){
     
@@ -34232,6 +34395,9 @@ public object FfiConverterTypeCommunityPost: FfiConverterRustBuffer<CommunityPos
             FfiConverterOptionalString.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalLong.read(buf),
         )
     }
 
@@ -34253,7 +34419,10 @@ public object FfiConverterTypeCommunityPost: FfiConverterRustBuffer<CommunityPos
             FfiConverterOptionalString.allocationSize(value.`editedAt`) +
             FfiConverterOptionalString.allocationSize(value.`mediaPath`) +
             FfiConverterSequenceString.allocationSize(value.`topics`) +
-            FfiConverterBoolean.allocationSize(value.`hardTopic`)
+            FfiConverterBoolean.allocationSize(value.`hardTopic`) +
+            FfiConverterBoolean.allocationSize(value.`held`) +
+            FfiConverterBoolean.allocationSize(value.`saved`) +
+            FfiConverterOptionalLong.allocationSize(value.`holdCount`)
     )
 
     override fun write(value: CommunityPost, buf: ByteBuffer) {
@@ -34275,6 +34444,9 @@ public object FfiConverterTypeCommunityPost: FfiConverterRustBuffer<CommunityPos
             FfiConverterOptionalString.write(value.`mediaPath`, buf)
             FfiConverterSequenceString.write(value.`topics`, buf)
             FfiConverterBoolean.write(value.`hardTopic`, buf)
+            FfiConverterBoolean.write(value.`held`, buf)
+            FfiConverterBoolean.write(value.`saved`, buf)
+            FfiConverterOptionalLong.write(value.`holdCount`, buf)
     }
 }
 

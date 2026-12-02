@@ -1738,6 +1738,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_moments(uint64_t ptr, RustB
 void uniffi_dutiva_uniffi_fn_method_dutivacore_mute_news_source(uint64_t ptr, RustBuffer source, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MUTED_HANDLES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MUTED_HANDLES
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_muted_handles(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_NEWS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_NEWS
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_news(uint64_t ptr, RustBuffer symbol, RustBuffer now, int8_t expanded, RustCallStatus *_Nonnull out_status
@@ -3053,6 +3058,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_save_scenario(uint64_t ptr, RustB
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_save_topic(uint64_t ptr, RustBuffer topic, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SAVED_POSTS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SAVED_POSTS
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_saved_posts(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SEARCH_ROOM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SEARCH_ROOM
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_search_room(uint64_t ptr, RustBuffer space_id, RustBuffer query, RustCallStatus *_Nonnull out_status
@@ -3473,6 +3483,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_set_habit_done(uint64_t ptr, Rust
 void uniffi_dutiva_uniffi_fn_method_dutivacore_set_habit_small_version(uint64_t ptr, RustBuffer id, RustBuffer text, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_HANDLE_MUTED
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_HANDLE_MUTED
+void uniffi_dutiva_uniffi_fn_method_dutivacore_set_handle_muted(uint64_t ptr, RustBuffer handle, int8_t muted, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_HIDE_BOTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_HIDE_BOTS
 void uniffi_dutiva_uniffi_fn_method_dutivacore_set_hide_bots(uint64_t ptr, int8_t hidden, RustCallStatus *_Nonnull out_status
@@ -3546,6 +3561,16 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_voice_use(uint64_t ptr, i
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_PATH_STEP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_PATH_STEP
 void uniffi_dutiva_uniffi_fn_method_dutivacore_set_path_step(uint64_t ptr, RustBuffer enrollment_id, uint32_t position, int8_t done, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_POST_HELD
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_POST_HELD
+void uniffi_dutiva_uniffi_fn_method_dutivacore_set_post_held(uint64_t ptr, RustBuffer post_id, int8_t held, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_POST_SAVED
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_POST_SAVED
+void uniffi_dutiva_uniffi_fn_method_dutivacore_set_post_saved(uint64_t ptr, RustBuffer post_id, int8_t saved, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_PRESS_ACTIVE_ORGANIZATION
@@ -6738,6 +6763,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mute_news_source(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MUTED_HANDLES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MUTED_HANDLES
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_muted_handles(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_NEWS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_NEWS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_news(void
@@ -8316,6 +8347,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_topic(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVED_POSTS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVED_POSTS
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_saved_posts(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SEARCH_ROOM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SEARCH_ROOM
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room(void
@@ -8820,6 +8857,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_habit_small_version
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HANDLE_MUTED
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HANDLE_MUTED
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_handle_muted(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HIDE_BOTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HIDE_BOTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots(void
@@ -8907,6 +8950,18 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice_use(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_PATH_STEP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_PATH_STEP
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_POST_HELD
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_POST_HELD
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_held(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_POST_SAVED
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_POST_SAVED
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_saved(void
     
 );
 #endif

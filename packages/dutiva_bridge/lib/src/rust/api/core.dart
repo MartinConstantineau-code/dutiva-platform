@@ -1431,6 +1431,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// `Rejected` (`source_required`), the online errors.
   Future<void> muteNewsSource({required String source});
 
+  /// Muted handles, on the device.
+  Future<List<String>> mutedHandles();
+
   /// Headlines for Today (`symbol` empty) or one holding, as of `now`
   /// (RFC 3339 with the holder's offset; empty for the device's clock).
   /// `expanded` shows a holding's rows past the first ones.
@@ -2584,6 +2587,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// errors.
   Future<String> saveTopic({required TopicInput topic});
 
+  /// The shelf: saved posts, newest save first.
+  Future<List<CommunityPost>> savedPosts();
+
   /// Published posts in a room containing the words (two characters or more).
   Future<List<CommunityPost>> searchRoom({required String spaceId, required String query});
 
@@ -2870,6 +2876,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Sets a habit's low-battery version; empty clears it.
   Future<void> setHabitSmallVersion({required String id, required String text});
 
+  /// Mutes a handle, or unmutes it. Quiet — they are never told.
+  Future<void> setHandleMuted({required String handle, required bool muted});
+
   /// Hides or shows the house bot's posts (the device keeps it at once).
   Future<void> setHideBots({required bool hidden});
 
@@ -2931,6 +2940,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required int position,
     required bool done,
   });
+
+  /// Holds a post, or unholds it — the feed's one gesture.
+  Future<void> setPostHeld({required String postId, required bool held});
+
+  /// Saves a post to the private shelf, or takes it off.
+  Future<void> setPostSaved({required String postId, required bool saved});
 
   /// Works in another of the member's organizations.
   Future<void> setPressActiveOrganization({required String organizationId});
@@ -6750,6 +6765,15 @@ class CommunityPost {
   /// rooms.
   final bool hardTopic;
 
+  /// The member holds it.
+  final bool held;
+
+  /// The member saved it to the private shelf.
+  final bool saved;
+
+  /// How many held it — only ever on the member's own post.
+  final PlatformInt64? holdCount;
+
   const CommunityPost({
     required this.id,
     required this.spaceId,
@@ -6769,6 +6793,9 @@ class CommunityPost {
     this.mediaPath,
     required this.topics,
     required this.hardTopic,
+    required this.held,
+    required this.saved,
+    this.holdCount,
   });
 
   @override
@@ -6790,7 +6817,10 @@ class CommunityPost {
       editedAt.hashCode ^
       mediaPath.hashCode ^
       topics.hashCode ^
-      hardTopic.hashCode;
+      hardTopic.hashCode ^
+      held.hashCode ^
+      saved.hashCode ^
+      holdCount.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6814,7 +6844,10 @@ class CommunityPost {
           editedAt == other.editedAt &&
           mediaPath == other.mediaPath &&
           topics == other.topics &&
-          hardTopic == other.hardTopic;
+          hardTopic == other.hardTopic &&
+          held == other.held &&
+          saved == other.saved &&
+          holdCount == other.holdCount;
 }
 
 /// The community on Today.

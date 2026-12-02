@@ -2654,6 +2654,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func muteNewsSource(source: String) throws 
     
     /**
+     * Muted handles, on the device.
+     */
+    func mutedHandles() throws  -> [String]
+    
+    /**
      * Headlines for Today (`symbol` empty) or one holding, as of `now`
      * (RFC 3339 with the holder's offset; empty for the device's clock).
      * `expanded` shows a holding's rows past the first ones.
@@ -4168,6 +4173,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func saveTopic(topic: TopicInput) throws  -> String
     
     /**
+     * The shelf: saved posts, newest save first.
+     */
+    func savedPosts() throws  -> [CommunityPost]
+    
+    /**
      * Published posts in a room containing the words (two characters or more).
      *
      * # Errors
@@ -4623,6 +4633,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setHabitSmallVersion(id: String, text: String) throws 
     
     /**
+     * Mutes a handle, or unmutes it. Quiet — they are never told.
+     */
+    func setHandleMuted(handle: String, muted: Bool) throws 
+    
+    /**
      * Hides or shows the house bot's posts (the device keeps it at once).
      *
      * # Errors
@@ -4731,6 +4746,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidPractice`, the online errors.
      */
     func setPathStep(enrollmentId: String, position: UInt32, done: Bool) throws 
+    
+    /**
+     * Holds a post, or unholds it — the feed's one gesture.
+     */
+    func setPostHeld(postId: String, held: Bool) throws 
+    
+    /**
+     * Saves a post to the private shelf, or takes it off.
+     */
+    func setPostSaved(postId: String, saved: Bool) throws 
     
     /**
      * Works in another of the member's organizations.
@@ -9602,6 +9627,18 @@ open func muteNewsSource(source: String)throws   {try rustCallWithError(FfiConve
 }
     
     /**
+     * Muted handles, on the device.
+     */
+open func mutedHandles()throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_muted_handles(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Headlines for Today (`symbol` empty) or one holding, as of `now`
      * (RFC 3339 with the holder's offset; empty for the device's clock).
      * `expanded` shows a holding's rows past the first ones.
@@ -13208,6 +13245,18 @@ open func saveTopic(topic: TopicInput)throws  -> String  {
 }
     
     /**
+     * The shelf: saved posts, newest save first.
+     */
+open func savedPosts()throws  -> [CommunityPost]  {
+    return try  FfiConverterSequenceTypeCommunityPost.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_saved_posts(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Published posts in a room containing the words (two characters or more).
      *
      * # Errors
@@ -14316,6 +14365,19 @@ open func setHabitSmallVersion(id: String, text: String)throws   {try rustCallWi
 }
     
     /**
+     * Mutes a handle, or unmutes it. Quiet — they are never told.
+     */
+open func setHandleMuted(handle: String, muted: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_handle_muted(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(handle),
+        FfiConverterBool.lower(muted),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Hides or shows the house bot's posts (the device keeps it at once).
      *
      * # Errors
@@ -14545,6 +14607,32 @@ open func setPathStep(enrollmentId: String, position: UInt32, done: Bool)throws 
         FfiConverterString.lower(enrollmentId),
         FfiConverterUInt32.lower(position),
         FfiConverterBool.lower(done),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Holds a post, or unholds it — the feed's one gesture.
+     */
+open func setPostHeld(postId: String, held: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_post_held(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(postId),
+        FfiConverterBool.lower(held),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Saves a post to the private shelf, or takes it off.
+     */
+open func setPostSaved(postId: String, saved: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_post_saved(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(postId),
+        FfiConverterBool.lower(saved),uniffiCallStatus
     )
 }
 }
@@ -23933,6 +24021,18 @@ public struct CommunityPost: Equatable, Hashable {
      * rooms.
      */
     public var hardTopic: Bool
+    /**
+     * The member holds it.
+     */
+    public var held: Bool
+    /**
+     * The member saved it to the private shelf.
+     */
+    public var saved: Bool
+    /**
+     * How many held it — only ever on the member's own post.
+     */
+    public var holdCount: Int64?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -23949,7 +24049,16 @@ public struct CommunityPost: Equatable, Hashable {
         /**
          * About self-harm or suicide: never in For you, under the cover in
          * rooms.
-         */hardTopic: Bool) {
+         */hardTopic: Bool, 
+        /**
+         * The member holds it.
+         */held: Bool, 
+        /**
+         * The member saved it to the private shelf.
+         */saved: Bool, 
+        /**
+         * How many held it — only ever on the member's own post.
+         */holdCount: Int64?) {
         self.id = id
         self.spaceId = spaceId
         self.parentId = parentId
@@ -23968,6 +24077,9 @@ public struct CommunityPost: Equatable, Hashable {
         self.mediaPath = mediaPath
         self.topics = topics
         self.hardTopic = hardTopic
+        self.held = held
+        self.saved = saved
+        self.holdCount = holdCount
     }
 
     
@@ -24003,7 +24115,10 @@ public struct FfiConverterTypeCommunityPost: FfiConverterRustBuffer {
                 editedAt: FfiConverterOptionString.read(from: &buf), 
                 mediaPath: FfiConverterOptionString.read(from: &buf), 
                 topics: FfiConverterSequenceString.read(from: &buf), 
-                hardTopic: FfiConverterBool.read(from: &buf)
+                hardTopic: FfiConverterBool.read(from: &buf), 
+                held: FfiConverterBool.read(from: &buf), 
+                saved: FfiConverterBool.read(from: &buf), 
+                holdCount: FfiConverterOptionInt64.read(from: &buf)
         )
     }
 
@@ -24026,6 +24141,9 @@ public struct FfiConverterTypeCommunityPost: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.mediaPath, into: &buf)
         FfiConverterSequenceString.write(value.topics, into: &buf)
         FfiConverterBool.write(value.hardTopic, into: &buf)
+        FfiConverterBool.write(value.held, into: &buf)
+        FfiConverterBool.write(value.saved, into: &buf)
+        FfiConverterOptionInt64.write(value.holdCount, into: &buf)
     }
 }
 
@@ -72554,6 +72672,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mute_news_source() != 37456) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_muted_handles() != 40801) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_news() != 41455) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -73343,6 +73464,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_topic() != 63388) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_saved_posts() != 56971) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room() != 35767) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -73595,6 +73719,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_habit_small_version() != 57350) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_handle_muted() != 47239) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots() != 8412) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -73638,6 +73765,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() != 2854) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_held() != 11478) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_saved() != 60899) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_active_organization() != 41516) {
