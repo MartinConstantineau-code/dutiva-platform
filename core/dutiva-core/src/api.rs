@@ -1658,7 +1658,9 @@ mod tests {
         }
         #[cfg(feature = "tally")]
         fn invest_ai(&self, _: &str, body: &serde_json::Value) -> Result<(u16, serde_json::Value)> {
-            self.0.ai_calls.lock().unwrap().push(body.clone());
+            if body["action"] != "calls" {
+                self.0.ai_calls.lock().unwrap().push(body.clone());
+            }
             if body["action"] != "chat" {
                 return Ok((200, serde_json::json!({ "ok": true })));
             }
