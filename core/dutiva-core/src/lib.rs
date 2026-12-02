@@ -237,7 +237,6 @@ pub use assistant::{
 
 #[cfg(feature = "sync")]
 pub use api::{Core, SyncReport};
-#[cfg(feature = "portfolio")]
 #[cfg(all(feature = "portfolio", feature = "tally"))]
 pub use calls::{
     CallExitView, CallPlacementView, CallReasonView, CallSizeView, CallTrancheView,
@@ -272,6 +271,7 @@ pub use mira::{MiraEvent, MiraMessage, MiraPage, MiraProposal};
 pub use news::{HeadlineView, NewsDayView, NewsView};
 #[cfg(feature = "voice")]
 pub use own_voice::{OWN_VOICE, OwnVoice};
+#[cfg(feature = "portfolio")]
 pub use portfolio::{Change, HoldingView, OvernightItem, PortfolioView, TrendPoint, ValueTrend};
 #[cfg(feature = "safety")]
 pub use safety::{
