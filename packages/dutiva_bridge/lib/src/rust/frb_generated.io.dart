@@ -696,6 +696,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunityThread dco_decode_community_thread(dynamic raw);
 
   @protected
+  CommunityTopic dco_decode_community_topic(dynamic raw);
+
+  @protected
   CompiledLine dco_decode_compiled_line(dynamic raw);
 
   @protected
@@ -1177,6 +1180,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CommunitySpace> dco_decode_list_community_space(dynamic raw);
+
+  @protected
+  List<CommunityTopic> dco_decode_list_community_topic(dynamic raw);
 
   @protected
   List<CompiledLine> dco_decode_list_compiled_line(dynamic raw);
@@ -1719,6 +1725,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<RankedPost> dco_decode_list_ranked_post(dynamic raw);
+
+  @protected
   List<RecordItem> dco_decode_list_record_item(dynamic raw);
 
   @protected
@@ -1876,6 +1885,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ThesisFinding> dco_decode_list_thesis_finding(dynamic raw);
+
+  @protected
+  List<TopicView> dco_decode_list_topic_view(dynamic raw);
 
   @protected
   List<Trade> dco_decode_list_trade(dynamic raw);
@@ -2430,6 +2442,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ProviderNote dco_decode_provider_note(dynamic raw);
 
   @protected
+  RankedPost dco_decode_ranked_post(dynamic raw);
+
+  @protected
   RecordItem dco_decode_record_item(dynamic raw);
 
   @protected
@@ -2695,6 +2710,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TopicInput dco_decode_topic_input(dynamic raw);
+
+  @protected
+  TopicView dco_decode_topic_view(dynamic raw);
 
   @protected
   Trade dco_decode_trade(dynamic raw);
@@ -3403,6 +3421,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunityThread sse_decode_community_thread(SseDeserializer deserializer);
 
   @protected
+  CommunityTopic sse_decode_community_topic(SseDeserializer deserializer);
+
+  @protected
   CompiledLine sse_decode_compiled_line(SseDeserializer deserializer);
 
   @protected
@@ -3886,6 +3907,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CommunitySpace> sse_decode_list_community_space(SseDeserializer deserializer);
+
+  @protected
+  List<CommunityTopic> sse_decode_list_community_topic(SseDeserializer deserializer);
 
   @protected
   List<CompiledLine> sse_decode_list_compiled_line(SseDeserializer deserializer);
@@ -4428,6 +4452,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<RankedPost> sse_decode_list_ranked_post(SseDeserializer deserializer);
+
+  @protected
   List<RecordItem> sse_decode_list_record_item(SseDeserializer deserializer);
 
   @protected
@@ -4585,6 +4612,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ThesisFinding> sse_decode_list_thesis_finding(SseDeserializer deserializer);
+
+  @protected
+  List<TopicView> sse_decode_list_topic_view(SseDeserializer deserializer);
 
   @protected
   List<Trade> sse_decode_list_trade(SseDeserializer deserializer);
@@ -5141,6 +5171,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ProviderNote sse_decode_provider_note(SseDeserializer deserializer);
 
   @protected
+  RankedPost sse_decode_ranked_post(SseDeserializer deserializer);
+
+  @protected
   RecordItem sse_decode_record_item(SseDeserializer deserializer);
 
   @protected
@@ -5406,6 +5439,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TopicInput sse_decode_topic_input(SseDeserializer deserializer);
+
+  @protected
+  TopicView sse_decode_topic_view(SseDeserializer deserializer);
 
   @protected
   Trade sse_decode_trade(SseDeserializer deserializer);
@@ -6153,6 +6189,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_community_thread(CommunityThread self, SseSerializer serializer);
 
   @protected
+  void sse_encode_community_topic(CommunityTopic self, SseSerializer serializer);
+
+  @protected
   void sse_encode_compiled_line(CompiledLine self, SseSerializer serializer);
 
   @protected
@@ -6652,6 +6691,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_community_space(List<CommunitySpace> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_community_topic(List<CommunityTopic> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_compiled_line(List<CompiledLine> self, SseSerializer serializer);
@@ -7209,6 +7251,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_ranked_post(List<RankedPost> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_record_item(List<RecordItem> self, SseSerializer serializer);
 
   @protected
@@ -7396,6 +7441,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_thesis_finding(List<ThesisFinding> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_topic_view(List<TopicView> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_trade(List<Trade> self, SseSerializer serializer);
@@ -7971,6 +8019,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_provider_note(ProviderNote self, SseSerializer serializer);
 
   @protected
+  void sse_encode_ranked_post(RankedPost self, SseSerializer serializer);
+
+  @protected
   void sse_encode_record_item(RecordItem self, SseSerializer serializer);
 
   @protected
@@ -8236,6 +8287,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_topic_input(TopicInput self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_topic_view(TopicView self, SseSerializer serializer);
 
   @protected
   void sse_encode_trade(Trade self, SseSerializer serializer);

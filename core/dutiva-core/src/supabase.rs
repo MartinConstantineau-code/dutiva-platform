@@ -1764,6 +1764,32 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "community")]
+    fn fetch_topic_list(
+        &self,
+        access_token: &str,
+    ) -> Result<Vec<crate::community::CommunityTopic>> {
+        self.get(
+            "/rest/v1/community_topics?select=key,name_en,name_fr,position&active=is.true&order=position",
+            access_token,
+        )
+    }
+
+    #[cfg(feature = "community")]
+    fn fetch_for_you_pool(&self, access_token: &str) -> Result<Vec<crate::community::Post>> {
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/rpc/for_you_pool",
+            access_token,
+            &json!({}),
+            None,
+        )?;
+        if status != 200 {
+            return Err(CoreError::Server(format!("pool_http_{status}")));
+        }
+        serde_json::from_value(body).map_err(|_| CoreError::Server("bad_response".into()))
+    }
+
+    #[cfg(feature = "community")]
     fn fetch_posts(
         &self,
         access_token: &str,
@@ -1773,7 +1799,7 @@ impl Remote for Supabase {
         limit: u32,
     ) -> Result<Vec<crate::community::Post>> {
         const COLS: &str = "id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,\
-             is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path";
+             is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic";
         let mut path = match parent {
             None => format!(
                 "/rest/v1/community_posts?select={COLS}&space_id=eq.{}&parent_id=is.null\
@@ -1802,7 +1828,7 @@ impl Remote for Supabase {
         let rows: Vec<crate::community::Post> = self.get(
             &format!(
                 "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,\
-                 status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path\
+                 status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic\
                  &id=eq.{}",
                 query_value(post_id)
             ),

@@ -51,6 +51,9 @@ pub enum DutivaError {
     /// A community post or report the rules refuse.
     #[error("invalid_post")]
     InvalidPost,
+    /// A topic key outside the fixed list, or a bad source.
+    #[error("invalid_topic")]
+    InvalidTopic,
     /// A photo refused before it leaves the device (`type` or `size`).
     #[error("invalid_photo: {code}")]
     InvalidPhoto { code: String },
@@ -115,6 +118,7 @@ impl From<CoreError> for DutivaError {
             CoreError::InvalidGuide => Self::InvalidGuide,
             CoreError::InvalidPractice => Self::InvalidPractice,
             CoreError::InvalidPost => Self::InvalidPost,
+            CoreError::InvalidTopic => Self::InvalidTopic,
             CoreError::InvalidPhoto(code) => Self::InvalidPhoto { code },
             CoreError::InvalidSentinel(code) => Self::InvalidSentinel { code },
             CoreError::InvalidSpeech(code) => Self::InvalidSpeech { code },
@@ -702,6 +706,11 @@ pub struct CommunityPost {
     pub edited_at: Option<String>,
     /// A photo with it (`photo_url` shows it).
     pub media_path: Option<String>,
+    /// The judge's topic labels, from the server's fixed list.
+    pub topics: Vec<String>,
+    /// About self-harm or suicide: never in For you, under the cover in
+    /// rooms.
+    pub hard_topic: bool,
 }
 
 fn community_space(s: dutiva_core::community::Space) -> CommunitySpace {
@@ -737,7 +746,36 @@ fn community_post(p: dutiva_core::community::Post) -> CommunityPost {
         published_at: p.published_at,
         edited_at: p.edited_at,
         media_path: p.media_path,
+        topics: p.topics,
+        hard_topic: p.hard_topic,
     }
+}
+
+/// One topic in the server's fixed, moderated list (ADR-0009).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CommunityTopic {
+    pub key: String,
+    pub name_en: String,
+    pub name_fr: String,
+    pub position: i64,
+}
+
+/// One topic the member is working on — in the vault on this device,
+/// never sent.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct TopicView {
+    pub key: String,
+    /// `member` or `mira` (a suggestion they confirmed).
+    pub source: String,
+    pub created_at: String,
+}
+
+/// A post as For you shows it, with why it's here.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct RankedPost {
+    pub post: CommunityPost,
+    /// The first overlapping topic — "Because you follow sleep".
+    pub reason: Option<String>,
 }
 
 /// A thread: its first post and its replies, oldest first.
@@ -8287,6 +8325,73 @@ impl DutivaCore {
     ///
     /// # Errors
     /// The online errors.
+    /// The server's fixed topic list, in order.
+    pub fn topic_list(&self) -> Result<Vec<CommunityTopic>> {
+        Ok(self
+            .0
+            .topic_list()?
+            .into_iter()
+            .map(|t| CommunityTopic {
+                key: t.key,
+                name_en: t.name_en,
+                name_fr: t.name_fr,
+                position: t.position,
+            })
+            .collect())
+    }
+
+    /// The member's topics, oldest first — never sent anywhere.
+    pub fn topics(&self) -> Result<Vec<TopicView>> {
+        Ok(self
+            .0
+            .topics()?
+            .into_iter()
+            .map(|t| TopicView {
+                key: t.key,
+                source: t.source,
+                created_at: t.created_at,
+            })
+            .collect())
+    }
+
+    /// The "not interested" keys.
+    pub fn topic_blocks(&self) -> Result<Vec<String>> {
+        Ok(self.0.topic_blocks()?)
+    }
+
+    /// Pick a topic (`source` `member` or `mira`).
+    pub fn add_topic(&self, key: String, source: String) -> Result<()> {
+        Ok(self.0.add_topic(&key, &source)?)
+    }
+
+    /// Take a topic off.
+    pub fn remove_topic(&self, key: String) -> Result<()> {
+        Ok(self.0.remove_topic(&key)?)
+    }
+
+    /// "Not interested in this topic".
+    pub fn block_topic(&self, key: String) -> Result<()> {
+        Ok(self.0.block_topic(&key)?)
+    }
+
+    /// Undo a "not interested".
+    pub fn unblock_topic(&self, key: String) -> Result<()> {
+        Ok(self.0.unblock_topic(&key)?)
+    }
+
+    /// For you, ranked on the device.
+    pub fn for_you(&self) -> Result<Vec<RankedPost>> {
+        Ok(self
+            .0
+            .for_you()?
+            .into_iter()
+            .map(|r| RankedPost {
+                post: community_post(r.post),
+                reason: r.reason,
+            })
+            .collect())
+    }
+
     pub fn threads(&self, space_id: String, before: Option<String>) -> Result<Vec<CommunityPost>> {
         Ok(self
             .0
