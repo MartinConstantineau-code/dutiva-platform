@@ -247,17 +247,32 @@ impl Core {
             out.push(PrivateMoment::MiraLine { line });
         }
 
-        // Today's small kindnesses, until ticked.
-        let open: Vec<(String, String, Option<String>)> = self
-            .habits(today)?
-            .into_iter()
+        // Today's small kindnesses, once a day, until ticked. The
+        // moment also stands when there are none yet — it is the only
+        // way a first kindness is ever added — and it leaves for the
+        // day once everything is ticked.
+        let all = self.habits(today)?;
+        let open: Vec<(String, String, Option<String>)> = all
+            .iter()
             .filter(|h| !h.done)
-            .map(|h| (h.id, h.name, h.small_version))
+            .map(|h| (h.id.clone(), h.name.clone(), h.small_version.clone()))
             .collect();
-        if !open.is_empty() {
+        if !open.is_empty() || all.is_empty() {
             out.push(PrivateMoment::Habits { open });
         }
         Ok(out)
+    }
+
+    /// Weaves the private moments into a feed's posts, or leaves only
+    /// the check-in link when the switch is off.
+    fn finish_feed(&self, posts: Vec<RankedPost>, today: &str) -> Result<Vec<FeedItem>> {
+        if self.db().meta_get(MOMENTS_OFF_KEY)?.is_some() {
+            let mut out = vec![FeedItem::CheckinLink];
+            out.extend(posts.into_iter().map(|p| FeedItem::Post(Box::new(p))));
+            return Ok(out);
+        }
+        let moments = self.moments(today)?;
+        Ok(weave(posts, moments))
     }
 
     /// For you, whole: the ranked posts with the private moments woven
@@ -270,13 +285,36 @@ impl Core {
     /// The online and store errors.
     pub fn for_you_feed(&self, today: &str) -> Result<Vec<FeedItem>> {
         let posts = self.for_you()?;
-        if self.db().meta_get(MOMENTS_OFF_KEY)?.is_some() {
-            let mut out = vec![FeedItem::CheckinLink];
-            out.extend(posts.into_iter().map(|p| FeedItem::Post(Box::new(p))));
-            return Ok(out);
+        self.finish_feed(posts, today)
+    }
+
+    /// Following, whole: the pool in posting order — no ranking, no
+    /// cap (ADR-0009, decision 2 ranks For you only), no private
+    /// moments: they are For you's reading, woven there; Following is
+    /// the member's chosen order, posts only. The quiet rules still
+    /// hold: muted handles leave, hard-topic posts stay (the
+    /// safe-messaging cover is the card's, as in the rooms).
+    ///
+    /// # Errors
+    /// The online and store errors.
+    pub fn following_feed(&self, today: &str) -> Result<Vec<FeedItem>> {
+        self.community_product()?;
+        let mut pool = self.online_call(|t| self.remote.fetch_for_you_pool(t))?;
+        let me = self.member_id()?;
+        let muted = self.muted_handles()?;
+        pool.retain(|p| !muted.contains(&p.handle_text));
+        for p in &mut pool {
+            p.mine = p.author_id.as_deref() == Some(me.as_str());
         }
-        let moments = self.moments(today)?;
-        Ok(weave(posts, moments))
+        self.enrich_actions(&mut pool)?;
+        for p in &mut pool {
+            p.author_id = None;
+        }
+        let _ = today;
+        Ok(pool
+            .into_iter()
+            .map(|post| FeedItem::Post(Box::new(RankedPost { post, reason: None })))
+            .collect())
     }
 
     /// Whether "Private moments in my feed" is on (the default).

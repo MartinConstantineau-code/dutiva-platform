@@ -783,7 +783,12 @@ class PostCard extends StatefulWidget {
     this.onOpen,
     required this.onChange,
     this.room,
+    this.reason,
   });
+
+  /// Why For you chose it — the overlapping topic, when one did
+  /// (ADR-0009): "Because you follow sleep", never a score.
+  final String? reason;
   final CorePort core;
   final CommunityPost post;
   final VoidCallback? onOpen;
@@ -803,6 +808,102 @@ class PostCard extends StatefulWidget {
 class _PostCardState extends State<PostCard> {
   bool _reported = false;
   bool _appealed = false;
+  bool _expanded = false;
+  bool _revealed = false;
+  bool _held = false;
+  bool _savedPost = false;
+  bool _holding = false;
+  bool _saving = false;
+
+  /// Held: the one gesture, quiet by construction (ADR-0009) — a light
+  /// tap of haptics, no notification, no count beside the action.
+  Future<void> _hold() async {
+    if (_holding) return;
+    final p = widget.post;
+    final next = !(p.held || _held);
+    setState(() {
+      _holding = true;
+      _held = next;
+    });
+    Feel.selection();
+    try {
+      await widget.core.setPostHeld(p.id, next);
+    } on Failure catch (f) {
+      if (mounted) {
+        setState(() => _held = !next);
+        showFailure(context, f);
+      }
+    } finally {
+      if (mounted) setState(() => _holding = false);
+    }
+  }
+
+  /// Save: into Story's Saved shelf, private — nobody else ever reads it.
+  Future<void> _savePost() async {
+    if (_saving) return;
+    final p = widget.post;
+    final next = !(p.saved || _savedPost);
+    setState(() {
+      _saving = true;
+      _savedPost = next;
+    });
+    Feel.selection();
+    try {
+      await widget.core.setPostSaved(p.id, next);
+    } on Failure catch (f) {
+      if (mounted) {
+        setState(() => _savedPost = !next);
+        showFailure(context, f);
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  /// Mute this handle: quiet, and the list never leaves the device.
+  Future<void> _mute() async {
+    try {
+      await widget.core.setHandleMuted(widget.post.handleText, true);
+      Feel.selection();
+      if (mounted) await widget.onChange();
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    }
+  }
+
+  /// "Not interested in this topic": out of For you on this device,
+  /// undone in Story. When the post carries several, the member picks.
+  Future<void> _notInterested() async {
+    final topics = widget.post.topics;
+    if (topics.isEmpty) return;
+    String key = topics.first;
+    if (topics.length > 1) {
+      final picked = await showModalBottomSheet<String>(
+        context: context,
+        sheetAnimationStyle: motionStyle(context),
+        useRootNavigator: true,
+        showDragHandle: true,
+        builder: (c) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final topic in topics)
+                ListTile(title: Text(topic), onTap: () => Navigator.of(c).pop(topic)),
+            ],
+          ),
+        ),
+      );
+      if (picked == null) return;
+      key = picked;
+    }
+    try {
+      await widget.core.blockTopic(key);
+      Feel.selection();
+      if (mounted) await widget.onChange();
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    }
+  }
 
   Future<void> _edit() async {
     final changed = await showModalBottomSheet<bool>(
@@ -869,7 +970,12 @@ class _PostCardState extends State<PostCard> {
     } on Failure {
       // Reported or not, the web shows it as reported.
     }
-    if (mounted) setState(() => _reported = true);
+    if (mounted) {
+      setState(() => _reported = true);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(context.t(WellnessCommunity.reportSent)), persist: false),
+      );
+    }
   }
 
   @override
@@ -961,14 +1067,68 @@ class _PostCardState extends State<PostCard> {
                               ),
                           ],
                         ),
+                        // Why For you chose it, when it did (ADR-0009):
+                        // "Because you follow sleep", never a score.
+                        if (widget.reason case final reason?)
+                          Text(
+                            context.tf(S.becauseYouFollow, {'topic': reason}),
+                            key: ValueKey('post-reason-${p.id}'),
+                            style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall),
+                          ),
                       ],
                     ),
+                  ),
+                  _PostOverflow(
+                    post: p,
+                    me: widget.me,
+                    reported: _reported,
+                    deleting: _deleting,
+                    onEdit: _edit,
+                    onDelete: _delete,
+                    onReport: _report,
+                    onMute: _mute,
+                    onNotInterested: _notInterested,
+                    onNote: () => requestNoteSheet(context, widget.core, p, widget.onMira ?? () {}),
                   ),
                 ],
               ),
               const SizedBox(height: WellnessSpace.md),
-              if (p.body.isNotEmpty) Text(p.body, style: TextStyle(color: t.text, height: 1.55)),
-              if (p.mediaPath case final path?) CommunityPhoto(core: widget.core, path: path),
+              // A hard topic stays behind the safe-messaging cover
+              // until the member asks, in the feed as in the rooms.
+              if (p.hardTopic && !_revealed)
+                Container(
+                  key: ValueKey('cover-${p.id}'),
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(WellnessSpace.lg),
+                  decoration: BoxDecoration(
+                    color: t.surface2,
+                    borderRadius: BorderRadius.circular(WellnessRadii.control),
+                    border: Border.all(color: t.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(context.t(S.hardCover), style: TextStyle(color: t.text2, height: 1.5)),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton(
+                          key: ValueKey('reveal-${p.id}'),
+                          onPressed: () => setState(() => _revealed = true),
+                          child: Text(context.t(S.hardShow)),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else ...[
+                if (p.body.isNotEmpty)
+                  _ClampText(
+                    body: p.body,
+                    expanded: _expanded,
+                    onToggle: () => setState(() => _expanded = !_expanded),
+                  ),
+                if (p.mediaPath case final path?) CommunityPhoto(core: widget.core, path: path),
+              ],
               if (p.mine && p.status != 'published')
                 Container(
                   key: ValueKey('status-${p.id}'),
@@ -1006,53 +1166,57 @@ class _PostCardState extends State<PostCard> {
                           child: Text(context.t(WellnessCommunity.appealCta)),
                         ),
                 ),
-              // The buttons' own padding is taken back on the left, so the
-              // first action starts where the words do.
+              const SizedBox(height: WellnessSpace.sm),
+              // The action row (spec section 3): icon buttons with
+              // labels, no counts beside any of them. Held and Save are
+              // quiet — nobody is told; Save is the member's own shelf.
               Transform.translate(
                 offset: const Offset(-WellnessSpace.md, 0),
-                child: Wrap(
-                  spacing: WellnessSpace.xs,
+                child: Row(
                   children: [
-                    if (widget.onOpen != null)
-                      TextButton(
-                        onPressed: widget.onOpen,
-                        child: Text(context.t(WellnessCommunity.reply)),
-                      ),
-                    if (p.editable)
-                      TextButton(
-                        key: ValueKey('edit-${p.id}'),
-                        onPressed: _edit,
-                        child: Text(context.t(WellnessCommunity.postEdit)),
-                      ),
-                    if (p.mine)
-                      TextButton(
-                        key: ValueKey('delete-${p.id}'),
-                        onPressed: _deleting ? null : _delete,
-                        child: Text(context.t(WellnessCommunity.delete)),
-                      )
-                    else if (p.status == 'published' &&
-                        widget.me?.tier == 'established' &&
-                        !p.isBot &&
-                        !p.isPrompt)
-                      TextButton(
-                        key: ValueKey('note-${p.id}'),
-                        onPressed: () =>
-                            requestNoteSheet(context, widget.core, p, widget.onMira ?? () {}),
-                        child: Text(context.t(WellnessCommunity.noteCta)),
-                      ),
-                    if (!p.mine && p.status == 'published')
-                      TextButton(
-                        style: TextButton.styleFrom(foregroundColor: t.danger),
-                        onPressed: _reported ? null : _report,
-                        child: Text(
-                          context.t(
-                            _reported ? WellnessCommunity.reportSent : WellnessCommunity.report,
-                          ),
-                        ),
-                      ),
+                    _FeedAction(
+                      key: ValueKey('held-${p.id}'),
+                      icon: p.held || _held ? LucideIcons.handHeart : LucideIcons.handHeart,
+                      label: context.t(S.actionHeld),
+                      active: p.held || _held,
+                      busy: _holding,
+                      onTap: p.mine ? null : _hold,
+                    ),
+                    _FeedAction(
+                      key: ValueKey('reply-${p.id}'),
+                      icon: LucideIcons.messageCircle,
+                      label: context.t(WellnessCommunity.reply),
+                      onTap: widget.onOpen,
+                    ),
+                    _FeedAction(
+                      key: ValueKey('save-${p.id}'),
+                      icon: LucideIcons.bookmark,
+                      label: context.t(S.actionSave),
+                      active: p.saved || _savedPost,
+                      busy: _saving,
+                      onTap: _savePost,
+                    ),
+                    _FeedAction(
+                      key: ValueKey('mira-${p.id}'),
+                      icon: LucideIcons.sparkles,
+                      label: context.t(S.talkToMira),
+                      onTap: widget.onMira,
+                    ),
                   ],
                 ),
               ),
+              // The feed's only number, and only the author ever sees it.
+              if (p.mine && (p.holdCount ?? 0) > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: WellnessSpace.xs),
+                  child: Text(
+                    (p.holdCount ?? 0) == 1
+                        ? context.t(S.heldThisOne)
+                        : context.tf(S.heldThis, {'n': '${p.holdCount}'}),
+                    key: ValueKey('hold-count-${p.id}'),
+                    style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall),
+                  ),
+                ),
             ],
           ),
         ),
@@ -1347,6 +1511,7 @@ class Composer extends StatefulWidget {
     required this.placeholder,
     required this.onPosted,
     required this.onMira,
+    this.initial,
   });
   final CorePort core;
   final CommunityMe me;
@@ -1356,13 +1521,17 @@ class Composer extends StatefulWidget {
   final Future<void> Function() onPosted;
   final VoidCallback onMira;
 
+  /// Words already in the field — a milestone being shared is the
+  /// member's own words, shown in full before it can go (ADR-0009).
+  final String? initial;
+
   @override
   State<Composer> createState() => _ComposerState();
 }
 
 class _ComposerState extends State<Composer> {
   static const _max = 1200;
-  final _body = TextEditingController();
+  late final _body = TextEditingController(text: widget.initial);
   bool _busy = false;
   bool _support = false;
   String? _problem;
@@ -1596,6 +1765,185 @@ class SupportCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The post card's overflow (spec section 3): Report, Mute this handle,
+/// Not interested in this topic; Edit and Delete on one's own, and a
+/// private note where the rooms allow one.
+class _PostOverflow extends StatelessWidget {
+  const _PostOverflow({
+    required this.post,
+    required this.me,
+    required this.reported,
+    required this.deleting,
+    required this.onEdit,
+    required this.onDelete,
+    required this.onReport,
+    required this.onMute,
+    required this.onNotInterested,
+    required this.onNote,
+  });
+  final CommunityPost post;
+  final CommunityMe? me;
+  final bool reported;
+  final bool deleting;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+  final VoidCallback onReport;
+  final VoidCallback onMute;
+  final VoidCallback onNotInterested;
+  final VoidCallback onNote;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = post;
+    final note =
+        !p.mine && p.status == 'published' && me?.tier == 'established' && !p.isBot && !p.isPrompt;
+    return PopupMenuButton<String>(
+      key: ValueKey('overflow-${p.id}'),
+      icon: const Icon(LucideIcons.ellipsis, size: 18),
+      tooltip: '',
+      onSelected: (choice) => switch (choice) {
+        'edit' => onEdit(),
+        'delete' => onDelete(),
+        'report' => onReport(),
+        'mute' => onMute(),
+        'topic' => onNotInterested(),
+        'note' => onNote(),
+        _ => null,
+      },
+      itemBuilder: (c) => [
+        if (p.editable)
+          PopupMenuItem(
+            value: 'edit',
+            key: ValueKey('edit-${p.id}'),
+            child: Text(c.t(WellnessCommunity.postEdit)),
+          ),
+        if (p.mine)
+          PopupMenuItem(
+            value: 'delete',
+            key: ValueKey('delete-${p.id}'),
+            child: Text(c.t(WellnessCommunity.delete)),
+          ),
+        if (note)
+          PopupMenuItem(
+            value: 'note',
+            key: ValueKey('note-${p.id}'),
+            child: Text(c.t(WellnessCommunity.noteCta)),
+          ),
+        if (!p.mine) ...[
+          if (p.topics.isNotEmpty)
+            PopupMenuItem(
+              value: 'topic',
+              key: ValueKey('topic-${p.id}'),
+              child: Text(c.t(S.notInterested)),
+            ),
+          PopupMenuItem(
+            value: 'mute',
+            key: ValueKey('mute-${p.id}'),
+            child: Text(c.t(S.muteHandle)),
+          ),
+          PopupMenuItem(
+            value: 'report',
+            key: ValueKey('report-${p.id}'),
+            enabled: !reported,
+            child: Text(c.t(reported ? WellnessCommunity.reportSent : WellnessCommunity.report)),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// One of the post card's actions: a small icon with its label under it.
+/// No count ever stands beside one (ADR-0009).
+class _FeedAction extends StatelessWidget {
+  const _FeedAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.active = false,
+    this.busy = false,
+    this.onTap,
+  });
+  final IconData icon;
+  final String label;
+  final bool active;
+  final bool busy;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final color = active ? t.accentStrong : t.text2;
+    return Expanded(
+      child: InkWell(
+        onTap: busy ? null : onTap,
+        borderRadius: BorderRadius.circular(WellnessRadii.control),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: wellnessMinTarget),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: color, fontSize: WellnessTypeScale.label),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The post's words: five lines, then "more" (spec section 3).
+class _ClampText extends StatelessWidget {
+  const _ClampText({required this.body, required this.expanded, required this.onToggle});
+  final String body;
+  final bool expanded;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final style = TextStyle(color: t.text, height: 1.55);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final painter = TextPainter(
+          text: TextSpan(text: body, style: style),
+          maxLines: 5,
+          textDirection: Directionality.of(context),
+        )..layout(maxWidth: box.maxWidth);
+        final overflows = painter.didExceedMaxLines;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              body,
+              style: style,
+              maxLines: expanded ? null : 5,
+              overflow: expanded ? null : TextOverflow.ellipsis,
+            ),
+            if (overflows)
+              InkWell(
+                onTap: onToggle,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: WellnessSpace.xs),
+                  child: Text(
+                    context.t(expanded ? S.readLess : S.readMore),
+                    style: TextStyle(color: t.accentStrong, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

@@ -1834,6 +1834,10 @@ class FakeCore implements CorePort {
     pinned: false,
     mine: mine,
     createdAt: createdAt,
+    topics: const [],
+    hardTopic: false,
+    held: false,
+    saved: false,
   );
 
   @override
@@ -1959,6 +1963,131 @@ class FakeCore implements CorePort {
   @override
   Future<List<CommunityPost>> threads(String spaceId, {String? before}) async =>
       posts.where((p) => p.parentId == null).toList();
+
+  // The feed (ADR-0009): the fake weaves the same moments the core
+  /// would — today's check-in first until done, then the unticked small
+  /// kindnesses — so screens can be checked as the member sees them.
+  /// Posts come back in posting order in both tabs here; the ranking is
+  /// the core's, tested in Rust.
+  Future<List<FeedItemView>> _feed(String today) async {
+    final out = <FeedItemView>[];
+    final done = checkins[today]?.mood != null;
+    out.add(
+      FeedItemView(
+        kind: 'moment',
+        moment: PrivateMomentView(
+          kind: 'checkin_today',
+          checkinDone: done,
+          daysAgo: PlatformInt64Util.from(0),
+          habits: const [],
+        ),
+      ),
+    );
+    final dayHabits = await habits(today);
+    final open = dayHabits.where((h) => !h.done).toList();
+    if (open.isNotEmpty || dayHabits.isEmpty) {
+      out.add(
+        FeedItemView(
+          kind: 'moment',
+          moment: PrivateMomentView(
+            kind: 'habits',
+            checkinDone: false,
+            daysAgo: PlatformInt64Util.from(0),
+            habits: [
+              for (final h in open) HabitItem(id: h.id, name: h.name, smallVersion: h.smallVersion),
+            ],
+          ),
+        ),
+      );
+    }
+    out.addAll([
+      for (final p in posts.where((p) => p.parentId == null)) FeedItemView(kind: 'post', post: p),
+    ]);
+    return out;
+  }
+
+  @override
+  Future<List<FeedItemView>> forYouFeed(String today) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    return _feed(today);
+  }
+
+  @override
+  Future<List<FeedItemView>> followingFeed(String today) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    // Moments are For you's; Following is the member's chosen order,
+    // posts only.
+    return [
+      for (final p in posts.where((p) => p.parentId == null)) FeedItemView(kind: 'post', post: p),
+    ];
+  }
+
+  /// What the member held or saved, for the card's filled state.
+  final heldPosts = <String>{};
+  final savedPosts = <String>{};
+  final mutedHandlesList = <String>[];
+  final blockedTopicsList = <String>[];
+
+  CommunityPost _postWith(CommunityPost p, {bool? held, bool? saved}) => CommunityPost(
+    id: p.id,
+    spaceId: p.spaceId,
+    parentId: p.parentId,
+    handleText: p.handleText,
+    body: p.body,
+    status: p.status,
+    statusReason: p.statusReason,
+    isBot: p.isBot,
+    isPrompt: p.isPrompt,
+    pinned: p.pinned,
+    mine: p.mine,
+    editable: p.editable,
+    createdAt: p.createdAt,
+    publishedAt: p.publishedAt,
+    editedAt: p.editedAt,
+    mediaPath: p.mediaPath,
+    topics: p.topics,
+    hardTopic: p.hardTopic,
+    held: held ?? p.held,
+    saved: saved ?? p.saved,
+    holdCount: p.holdCount,
+  );
+
+  @override
+  Future<void> setPostHeld(String postId, bool held) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    held ? heldPosts.add(postId) : heldPosts.remove(postId);
+    final i = posts.indexWhere((p) => p.id == postId);
+    if (i >= 0) posts[i] = _postWith(posts[i], held: held);
+  }
+
+  @override
+  Future<void> setPostSaved(String postId, bool saved) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    saved ? savedPosts.add(postId) : savedPosts.remove(postId);
+    final i = posts.indexWhere((p) => p.id == postId);
+    if (i >= 0) posts[i] = _postWith(posts[i], saved: saved);
+  }
+
+  @override
+  Future<void> setHandleMuted(String handle, bool muted) async {
+    muted ? mutedHandlesList.add(handle) : mutedHandlesList.remove(handle);
+  }
+
+  @override
+  Future<List<String>> mutedHandles() async => mutedHandlesList;
+
+  @override
+  Future<void> blockTopic(String key) async {
+    blockedTopicsList.add(key);
+  }
+
+  @override
+  Future<void> unblockTopic(String key) async {
+    blockedTopicsList.remove(key);
+  }
+
+  @override
+  Future<List<String>> topicBlocks() async => blockedTopicsList;
   @override
   Future<CommunityThread> thread(String postId) async => CommunityThread(
     first: posts.firstWhere((p) => p.id == postId),

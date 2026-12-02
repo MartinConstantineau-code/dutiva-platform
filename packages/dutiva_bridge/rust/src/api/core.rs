@@ -8543,6 +8543,15 @@ impl DutivaCore {
             .collect())
     }
 
+    pub fn following_feed(&self, today: String) -> Result<Vec<FeedItemView>, Failure> {
+        Ok(self
+            .0
+            .following_feed(&today)?
+            .into_iter()
+            .map(feed_item)
+            .collect())
+    }
+
     /// Whether "Private moments in my feed" is on.
     pub fn private_moments_on(&self) -> Result<bool, Failure> {
         Ok(self.0.private_moments_on()?)

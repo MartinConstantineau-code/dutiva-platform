@@ -181,6 +181,21 @@ abstract interface class CorePort {
   Future<PostOutcome> shareToSquare(String note);
   Future<void> reportPost(String postId, String reason, String? note);
   Future<PostOutcome> editPost(String postId, String body);
+
+  // The feed (ADR-0009): For you ranked on the device and Following in
+  // posting order, each whole with the private moments woven in; `today`
+  // is `YYYY-MM-DD`, the device's local date. Held and Save are the post
+  // card's quiet gestures; muting a handle and "not interested" stay on
+  // this device.
+  Future<List<FeedItemView>> forYouFeed(String today);
+  Future<List<FeedItemView>> followingFeed(String today);
+  Future<void> setPostHeld(String postId, bool held);
+  Future<void> setPostSaved(String postId, bool saved);
+  Future<void> setHandleMuted(String handle, bool muted);
+  Future<List<String>> mutedHandles();
+  Future<void> blockTopic(String key);
+  Future<void> unblockTopic(String key);
+  Future<List<String>> topicBlocks();
   Future<void> appeal(String kind, String id, {String? note});
   Future<void> reportNote(String messageId, String reason, String? note);
 
@@ -858,6 +873,27 @@ class RustCore implements CorePort {
   @override
   Future<PostOutcome> editPost(String postId, String body) =>
       _core.editPost(postId: postId, body: body);
+  @override
+  Future<List<FeedItemView>> forYouFeed(String today) => _core.forYouFeed(today: today);
+  @override
+  Future<List<FeedItemView>> followingFeed(String today) => _core.followingFeed(today: today);
+  @override
+  Future<void> setPostHeld(String postId, bool held) =>
+      _core.setPostHeld(postId: postId, held: held);
+  @override
+  Future<void> setPostSaved(String postId, bool saved) =>
+      _core.setPostSaved(postId: postId, saved: saved);
+  @override
+  Future<void> setHandleMuted(String handle, bool muted) =>
+      _core.setHandleMuted(handle: handle, muted: muted);
+  @override
+  Future<List<String>> mutedHandles() => _core.mutedHandles();
+  @override
+  Future<void> blockTopic(String key) => _core.blockTopic(key: key);
+  @override
+  Future<void> unblockTopic(String key) => _core.unblockTopic(key: key);
+  @override
+  Future<List<String>> topicBlocks() => _core.topicBlocks();
   @override
   Future<void> appeal(String kind, String id, {String? note}) =>
       _core.appeal(kind: kind, id: id, note: note);

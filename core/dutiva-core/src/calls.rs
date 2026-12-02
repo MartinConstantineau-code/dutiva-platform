@@ -583,8 +583,7 @@ impl Core {
         let themes = answer
             .get("ideaThemes")
             .and_then(Value::as_array)
-            .map(|xs| xs.iter().filter_map(Value::as_str).collect::<Vec<_>>())
-            .unwrap_or_default();
+            .map_or_default(|xs| xs.iter().filter_map(Value::as_str).collect::<Vec<_>>());
         self.db().meta_set(
             IDEA_THEMES,
             Some(&serde_json::to_string(&themes).unwrap_or_default()),
@@ -637,8 +636,7 @@ impl Core {
         let saved = answer
             .get("themes")
             .and_then(Value::as_array)
-            .map(|xs| xs.iter().filter_map(Value::as_str).collect::<Vec<_>>())
-            .unwrap_or_default();
+            .map_or_default(|xs| xs.iter().filter_map(Value::as_str).collect::<Vec<_>>());
         self.db().meta_set(
             IDEA_THEMES,
             Some(&serde_json::to_string(&saved).unwrap_or_default()),

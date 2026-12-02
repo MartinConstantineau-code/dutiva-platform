@@ -280,6 +280,73 @@ abstract final class S {
   /// Newer posts waiting while the member reads further down
   /// [FR self-authored].
   static const streamNew = Msg('New posts', 'Nouvelles publications');
+
+  // The feed (ADR-0009; docs/specs/wellness-social-feed.md), section 12.
+  // [FR self-authored] throughout.
+  static const feedForYou = Msg('For you', 'Pour vous');
+  static const feedFollowing = Msg('Following', 'Abonnements');
+  static const feedComposePrompt = Msg('What’s on your mind?', 'Qu’avez-vous en tête?');
+  static const onlyYou = Msg('Only you', 'Rien que pour vous');
+  static const becauseYouFollow = Msg(
+    'Because you follow {topic}',
+    'Parce que vous suivez {topic}',
+  );
+  static const heldThis = Msg('{n} people held this', '{n} personnes ont accueilli ceci');
+  static const heldThisOne = Msg('One person held this', 'Une personne a accueilli ceci');
+  static const showOlder = Msg('Show older posts', 'Afficher les publications plus anciennes');
+  static const switchToFollowing = Msg('Switch to Following', 'Passer aux abonnements');
+  static const actionHeld = Msg('Held', 'Accueilli');
+  static const actionSave = Msg('Save', 'Garder');
+  static const talkToMira = Msg('Talk to Mira', 'Parler à Mira');
+  static const muteHandle = Msg('Mute this handle', 'Masquer ce pseudo');
+  static const unmuteHandle = Msg('Unmute this handle', 'Réafficher ce pseudo');
+  static const notInterested = Msg('Not interested in this topic', 'Ce sujet ne m’intéresse pas');
+  static const hardCover = Msg(
+    'This post talks about self-harm.',
+    'Cette publication parle d’automutilation.',
+  );
+  static const hardShow = Msg('Show it', 'L’afficher');
+  static const readMore = Msg('more', 'plus');
+  static const readLess = Msg('less', 'moins');
+  static const openTheDay = Msg('Open the day', 'Ouvrir la journée');
+  static const weekAgoLine = Msg(
+    'A week ago today, you were here.',
+    'Il y a une semaine, vous étiez là.',
+  );
+  static const monthAgoLine = Msg(
+    'A month ago today, you were here.',
+    'Il y a un mois, vous étiez là.',
+  );
+  static const yearAgoLine = Msg(
+    'A year ago today, you were here.',
+    'Il y a un an, vous étiez là.',
+  );
+  static const shareAsPost = Msg('Share as a post…', 'Partager en publication…');
+  static const momentHide = Msg('Hide', 'Masquer');
+  static const checkinDoneLine = Msg(
+    'You checked in today.',
+    'Vous avez fait votre bilan aujourd’hui.',
+  );
+  static const checkinLinkLine = Msg(
+    'Today’s check-in, whenever you’re ready.',
+    'Le bilan du jour, quand vous voulez.',
+  );
+  static const followPeopleHint = Msg(
+    'Follow people from their profile.',
+    'Suivez des gens depuis leur profil.',
+  );
+  static const topicsEmptyHint = Msg(
+    'Tell For you what you’re working on.',
+    'Dites à Pour vous ce sur quoi vous travaillez.',
+  );
+  static const offlineFeed = Msg(
+    'Showing what was here when you were last online.',
+    'Voici ce qui était là lors de votre dernière connexion.',
+  );
+  static const miraMomentHint = Msg(
+    'A line from Mira, only for you.',
+    'Un mot de Mira, rien que pour vous.',
+  );
   static const caughtUp = Msg('You’re caught up.', 'Vous êtes à jour.');
   static const caughtUpBody = Msg(
     'That’s the whole feed, by design. Nothing new is hiding below, and nothing here needs you.',
