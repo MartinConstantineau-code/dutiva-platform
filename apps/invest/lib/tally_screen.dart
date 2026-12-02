@@ -9,6 +9,8 @@
 // when it stopped too soon; on a computer Enter sends (the Advisor audit,
 // 2026-11-30, for every assistant).
 
+import 'dart:convert';
+
 import 'package:dutiva_assistant/dutiva_assistant.dart'
     show AnswerWidth, ConversationFollow, ReplyTools, SendOnEnter;
 import 'package:dutiva_bridge/dutiva_bridge.dart';
@@ -799,6 +801,69 @@ class CrisisCard extends StatelessWidget {
   }
 }
 
+class _IdeaDetails extends StatelessWidget {
+  const _IdeaDetails({required this.payload});
+  final String payload;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final decoded = () {
+      try {
+        return jsonDecode(payload);
+      } on FormatException {
+        return null;
+      }
+    }();
+    if (decoded is! Map) return const SizedBox.shrink();
+    final french = context.isFrench;
+    String localized(String en, String fr) {
+      final frValue = decoded[fr];
+      final enValue = decoded[en];
+      if (french && frValue is String && frValue.trim().isNotEmpty) return frValue;
+      return enValue is String ? enValue : '';
+    }
+
+    final body = localized('case', 'caseFr');
+    final wrong = localized('proveWrong', 'proveWrongFr');
+    final sources = decoded['sources'] is List ? decoded['sources'] as List : const [];
+    final bodyStyle = TextStyle(color: t.text2, fontSize: TypeScale.bodySmall, height: 1.35);
+    final label = TextStyle(color: t.text3, fontSize: TypeScale.label);
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (body.isNotEmpty) Text(body, style: bodyStyle),
+          if (wrong.isNotEmpty) ...[
+            const SizedBox(height: Space.sm),
+            Text(context.t(InvestCallCopy.ideaProveWrong), style: label),
+            Text(wrong, style: bodyStyle),
+          ],
+          if (sources.isNotEmpty) ...[
+            const SizedBox(height: Space.sm),
+            Text(context.t(InvestCallCopy.ideaSources), style: label),
+            for (final source in sources.take(3))
+              if (source is Map && source['title'] is String)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: InkWell(
+                    onTap: source['url'] is String
+                        ? () => launchUrl(Uri.parse(source['url'] as String))
+                        : null,
+                    child: Text(
+                      source['title'] as String,
+                      style: bodyStyle.copyWith(color: t.signal),
+                    ),
+                  ),
+                ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// The review inbox: everything Tally or the daily check proposed,
 /// waiting for a yes. Nothing applies until the holder accepts it.
 class InboxScreen extends StatelessWidget {
@@ -854,6 +919,7 @@ class InboxScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: Space.xs),
                         Text(s.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        if (s.kind == 'idea') _IdeaDetails(payload: s.payload),
                         const SizedBox(height: Space.md),
                         Wrap(
                           spacing: Space.sm,

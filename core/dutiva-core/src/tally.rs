@@ -167,6 +167,8 @@ pub struct SuggestionView {
     pub kind: String,
     /// In the holder's language where written.
     pub title: String,
+    /// The server's JSON payload, kept so review cards can show their evidence.
+    pub payload: String,
     /// When it was proposed.
     pub created_at: String,
 }
@@ -371,7 +373,7 @@ impl Store {
         let suggestions = self
             .conn
             .prepare(
-                "SELECT id, kind, title, title_fr, created_at FROM tally_suggestions
+                "SELECT id, kind, title, title_fr, payload, created_at FROM tally_suggestions
                  ORDER BY created_at DESC, id",
             )?
             .query_map([], |r| {
@@ -385,7 +387,8 @@ impl Store {
                     } else {
                         en
                     },
-                    created_at: r.get(4)?,
+                    payload: r.get(4)?,
+                    created_at: r.get(5)?,
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;

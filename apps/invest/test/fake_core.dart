@@ -1643,6 +1643,7 @@ class FakeCore implements CorePort {
       id: 's1',
       kind: 'goal',
       title: 'Keep XEQT near 40% of the portfolio',
+      payload: '{}',
       createdAt: '2026-11-20T15:01:00Z',
     ),
   ];

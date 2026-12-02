@@ -24027,17 +24027,22 @@ class TallySuggestion {
   final String id;
   final String kind;
   final String title;
+
+  /// The server's JSON payload, for review-card evidence.
+  final String payload;
   final String createdAt;
 
   const TallySuggestion({
     required this.id,
     required this.kind,
     required this.title,
+    required this.payload,
     required this.createdAt,
   });
 
   @override
-  int get hashCode => id.hashCode ^ kind.hashCode ^ title.hashCode ^ createdAt.hashCode;
+  int get hashCode =>
+      id.hashCode ^ kind.hashCode ^ title.hashCode ^ payload.hashCode ^ createdAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -24047,6 +24052,7 @@ class TallySuggestion {
           id == other.id &&
           kind == other.kind &&
           title == other.title &&
+          payload == other.payload &&
           createdAt == other.createdAt;
 }
 

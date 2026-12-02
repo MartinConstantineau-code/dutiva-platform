@@ -57252,11 +57252,13 @@ impl SseDecode for crate::api::core::TallySuggestion {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_kind = <String>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_payload = <String>::sse_decode(deserializer);
         let mut var_createdAt = <String>::sse_decode(deserializer);
         return crate::api::core::TallySuggestion {
             id: var_id,
             kind: var_kind,
             title: var_title,
+            payload: var_payload,
             created_at: var_createdAt,
         };
     }
@@ -71372,6 +71374,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::TallySuggestion {
             self.id.into_into_dart().into_dart(),
             self.kind.into_into_dart().into_dart(),
             self.title.into_into_dart().into_dart(),
+            self.payload.into_into_dart().into_dart(),
             self.created_at.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -80329,6 +80332,7 @@ impl SseEncode for crate::api::core::TallySuggestion {
         <String>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.kind, serializer);
         <String>::sse_encode(self.title, serializer);
+        <String>::sse_encode(self.payload, serializer);
         <String>::sse_encode(self.created_at, serializer);
     }
 }

@@ -173,6 +173,11 @@ abstract final class InvestCallCopy {
     'The server’s reason is not named yet',
     'La raison du serveur n’est pas encore nommée',
   ); // [FR self-authored]
+  static const ideaProveWrong = Msg(
+    'What would prove it wrong',
+    'Ce qui la réfuterait',
+  ); // [FR self-authored]
+  static const ideaSources = Msg('Sources', 'Sources'); // [FR self-authored]
   static const askIdeas = Msg(
     'Ask Tally for ideas',
     'Demander des idées à Tally',

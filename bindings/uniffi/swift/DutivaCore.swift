@@ -59910,14 +59910,22 @@ public struct TallySuggestion: Equatable, Hashable {
     public var id: String
     public var kind: String
     public var title: String
+    /**
+     * The server's JSON payload, for review-card evidence.
+     */
+    public var payload: String
     public var createdAt: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, kind: String, title: String, createdAt: String) {
+    public init(id: String, kind: String, title: String, 
+        /**
+         * The server's JSON payload, for review-card evidence.
+         */payload: String, createdAt: String) {
         self.id = id
         self.kind = kind
         self.title = title
+        self.payload = payload
         self.createdAt = createdAt
     }
 
@@ -59940,6 +59948,7 @@ public struct FfiConverterTypeTallySuggestion: FfiConverterRustBuffer {
                 id: FfiConverterString.read(from: &buf), 
                 kind: FfiConverterString.read(from: &buf), 
                 title: FfiConverterString.read(from: &buf), 
+                payload: FfiConverterString.read(from: &buf), 
                 createdAt: FfiConverterString.read(from: &buf)
         )
     }
@@ -59948,6 +59957,7 @@ public struct FfiConverterTypeTallySuggestion: FfiConverterRustBuffer {
         FfiConverterString.write(value.id, into: &buf)
         FfiConverterString.write(value.kind, into: &buf)
         FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.payload, into: &buf)
         FfiConverterString.write(value.createdAt, into: &buf)
     }
 }

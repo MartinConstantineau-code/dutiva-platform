@@ -60866,6 +60866,11 @@ data class TallySuggestion (
     , 
     var `title`: kotlin.String
     , 
+    /**
+     * The server's JSON payload, for review-card evidence.
+     */
+    var `payload`: kotlin.String
+    , 
     var `createdAt`: kotlin.String
     
 ){
@@ -60887,6 +60892,7 @@ public object FfiConverterTypeTallySuggestion: FfiConverterRustBuffer<TallySugge
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
         )
     }
 
@@ -60894,6 +60900,7 @@ public object FfiConverterTypeTallySuggestion: FfiConverterRustBuffer<TallySugge
             FfiConverterString.allocationSize(value.`id`) +
             FfiConverterString.allocationSize(value.`kind`) +
             FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`payload`) +
             FfiConverterString.allocationSize(value.`createdAt`)
     )
 
@@ -60901,6 +60908,7 @@ public object FfiConverterTypeTallySuggestion: FfiConverterRustBuffer<TallySugge
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`kind`, buf)
             FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`payload`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
     }
 }

@@ -37792,12 +37792,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TallySuggestion dco_decode_tally_suggestion(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return TallySuggestion(
       id: dco_decode_String(arr[0]),
       kind: dco_decode_String(arr[1]),
       title: dco_decode_String(arr[2]),
-      createdAt: dco_decode_String(arr[3]),
+      payload: dco_decode_String(arr[3]),
+      createdAt: dco_decode_String(arr[4]),
     );
   }
 
@@ -50666,8 +50667,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_id = sse_decode_String(deserializer);
     var var_kind = sse_decode_String(deserializer);
     var var_title = sse_decode_String(deserializer);
+    var var_payload = sse_decode_String(deserializer);
     var var_createdAt = sse_decode_String(deserializer);
-    return TallySuggestion(id: var_id, kind: var_kind, title: var_title, createdAt: var_createdAt);
+    return TallySuggestion(
+      id: var_id,
+      kind: var_kind,
+      title: var_title,
+      payload: var_payload,
+      createdAt: var_createdAt,
+    );
   }
 
   @protected
@@ -59727,6 +59735,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.id, serializer);
     sse_encode_String(self.kind, serializer);
     sse_encode_String(self.title, serializer);
+    sse_encode_String(self.payload, serializer);
     sse_encode_String(self.createdAt, serializer);
   }
 

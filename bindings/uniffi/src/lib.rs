@@ -2585,6 +2585,8 @@ pub struct TallySuggestion {
     pub id: String,
     pub kind: String,
     pub title: String,
+    /// The server's JSON payload, for review-card evidence.
+    pub payload: String,
     pub created_at: String,
 }
 
@@ -7841,6 +7843,7 @@ impl DutivaCore {
                     id: s.id,
                     kind: s.kind,
                     title: s.title,
+                    payload: s.payload,
                     created_at: s.created_at,
                 })
                 .collect(),
