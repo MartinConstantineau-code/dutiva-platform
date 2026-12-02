@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 38;
+const SCHEMA_VERSION: i64 = 39;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -142,6 +142,8 @@ const MIGRATIONS: &[&str] = &[
     // 38 — the member's topics, in the vault on the device (topics.rs,
     // ADR-0009)
     include_str!("migrations/0038_vault_topics.sql"),
+    // 39 — milestones the member marked in Story (moments.rs, ADR-0009)
+    include_str!("migrations/0039_vault_milestones.sql"),
 ];
 
 /// An open, unlocked database.

@@ -1075,6 +1075,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you_feed(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_assistant_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_careers_claire_thread(
@@ -1321,6 +1323,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mark_milestone(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_member_name(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memories(
@@ -1328,6 +1332,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memories_due_for_review(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memory(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_milestone_shared(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_milestones(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection(
     ): Int
@@ -1358,6 +1366,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_threads(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_unsent(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_moments(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mute_news_source(
     ): Int
@@ -1797,6 +1807,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_write_release(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_private_moments_on(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_provider_note(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_realized_csv(
@@ -2089,6 +2101,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_private_moments_on(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_rule_enabled(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_active_organization(
@@ -2268,6 +2282,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock_topic(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unmark_milestone(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unmute_news_source(
     ): Int
@@ -2708,6 +2724,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_for_you(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_for_you_feed(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_assistant_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_careers_claire_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2954,6 +2972,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_live_watch(`ptr`: Long,`topic`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mark_milestone(`ptr`: Long,`text`: RustBuffer.ByValue,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_member_name(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memories(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2961,6 +2981,10 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memories_due_for_review(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_milestone_shared(`ptr`: Long,`id`: RustBuffer.ByValue,`postId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_milestones(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_checkin_reflection(`ptr`: Long,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`sensoryLoad`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -2991,6 +3015,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_unsent(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_moments(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mute_news_source(`ptr`: Long,`source`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -3430,6 +3456,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_write_release(`ptr`: Long,`angle`: RustBuffer.ByValue,`facts`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_private_moments_on(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_provider_note(`ptr`: Long,`today`: RustBuffer.ByValue,`days`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_realized_csv(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3722,6 +3750,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_private_moments_on(`ptr`: Long,`on`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_rule_enabled(`ptr`: Long,`id`: RustBuffer.ByValue,`enabled`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_sentinel_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3901,6 +3931,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unblock(`ptr`: Long,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unblock_topic(`ptr`: Long,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unmark_milestone(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unmute_news_source(`ptr`: Long,`source`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -4746,6 +4778,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you() and 0xFFFF) != 48562) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you_feed() and 0xFFFF) != 27236) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_assistant_thread() and 0xFFFF) != 49027) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5115,6 +5150,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch() and 0xFFFF) != 41526) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mark_milestone() and 0xFFFF) != 60210) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_member_name() and 0xFFFF) != 13514) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5125,6 +5163,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() and 0xFFFF) != 48354) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_milestone_shared() and 0xFFFF) != 54008) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_milestones() and 0xFFFF) != 40376) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection() and 0xFFFF) != 43727) {
@@ -5170,6 +5214,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_unsent() and 0xFFFF) != 48966) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_moments() and 0xFFFF) != 15560) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mute_news_source() and 0xFFFF) != 37456) {
@@ -5829,6 +5876,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_write_release() and 0xFFFF) != 47966) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_private_moments_on() and 0xFFFF) != 49864) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_provider_note() and 0xFFFF) != 46151) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -6267,6 +6317,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model() and 0xFFFF) != 50118) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_private_moments_on() and 0xFFFF) != 50449) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_rule_enabled() and 0xFFFF) != 55459) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -6535,6 +6588,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock_topic() and 0xFFFF) != 21552) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unmark_milestone() and 0xFFFF) != 34431) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unmute_news_source() and 0xFFFF) != 48010) {
@@ -8473,6 +8529,11 @@ public interface DutivaCoreInterface {
     fun `forYou`(): List<RankedPost>
     
     /**
+     * For you, whole: ranked posts with private moments woven in.
+     */
+    fun `forYouFeed`(`today`: kotlin.String): List<FeedItemView>
+    
+    /**
      * Forgets one conversation kept on this device.
      *
      * # Errors
@@ -9179,6 +9240,11 @@ public interface DutivaCoreInterface {
     fun `liveWatch`(`topic`: kotlin.String, `id`: kotlin.String?, `listener`: LiveListener)
     
     /**
+     * Marks a milestone: the member's words and the day they chose.
+     */
+    fun `markMilestone`(`text`: kotlin.String, `day`: kotlin.String): kotlin.String
+    
+    /**
      * The name on the member's account, if they gave one.
      *
      * # Errors
@@ -9209,6 +9275,16 @@ public interface DutivaCoreInterface {
      * `MemoryNotFound`.
      */
     fun `memory`(`id`: kotlin.String): Memory
+    
+    /**
+     * Notes the milestone became a post.
+     */
+    fun `milestoneShared`(`id`: kotlin.String, `postId`: kotlin.String)
+    
+    /**
+     * The milestones the member marked in Story, newest first.
+     */
+    fun `milestones`(): List<MilestoneView>
     
     /**
      * Mira's reflection on the check-in just saved, or `None`.
@@ -9340,6 +9416,11 @@ public interface DutivaCoreInterface {
      * `InvalidMessage` for a malformed id or a product without Mira.
      */
     fun `miraUnsent`(`threadId`: kotlin.String?): MiraUnsent?
+    
+    /**
+     * Today's private moments, in priority order.
+     */
+    fun `moments`(`today`: kotlin.String): List<PrivateMomentView>
     
     /**
      * Hides a publisher's headlines (through the server).
@@ -10489,6 +10570,11 @@ public interface DutivaCoreInterface {
     fun `pressWriteRelease`(`angle`: kotlin.String, `facts`: kotlin.String): PressDraft
     
     /**
+     * Whether "Private moments in my feed" is on.
+     */
+    fun `privateMomentsOn`(): kotlin.Boolean
+    
+    /**
      * What the provider notes hold for the `days` days ending `today`.
      *
      * # Errors
@@ -11439,6 +11525,11 @@ public interface DutivaCoreInterface {
     fun `setPressPaigeOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
     
     /**
+     * Turns private moments in the feed on or off.
+     */
+    fun `setPrivateMomentsOn`(`on`: kotlin.Boolean)
+    
+    /**
      * Turns an alert rule on or off.
      *
      * # Errors
@@ -12028,6 +12119,11 @@ public interface DutivaCoreInterface {
      * Undo a "not interested".
      */
     fun `unblockTopic`(`key`: kotlin.String)
+    
+    /**
+     * Takes a milestone mark off.
+     */
+    fun `unmarkMilestone`(`id`: kotlin.String)
     
     /**
      * Shows a muted publisher's headlines again (through the server).
@@ -14704,6 +14800,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * For you, whole: ranked posts with private moments woven in.
+     */
+    @Throws(DutivaException::class)override fun `forYouFeed`(`today`: kotlin.String): List<FeedItemView> {
+            return FfiConverterSequenceTypeFeedItemView.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_for_you_feed(
+        it,
+        
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Forgets one conversation kept on this device.
      *
      * # Errors
@@ -16998,6 +17112,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Marks a milestone: the member's words and the day they chose.
+     */
+    @Throws(DutivaException::class)override fun `markMilestone`(`text`: kotlin.String, `day`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mark_milestone(
+        it,
+        
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`day`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The name on the member's account, if they gave one.
      *
      * # Errors
@@ -17071,6 +17204,41 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Notes the milestone became a post.
+     */
+    @Throws(DutivaException::class)override fun `milestoneShared`(`id`: kotlin.String, `postId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_milestone_shared(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`postId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The milestones the member marked in Story, newest first.
+     */
+    @Throws(DutivaException::class)override fun `milestones`(): List<MilestoneView> {
+            return FfiConverterSequenceTypeMilestoneView.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_milestones(
+        it,
+        _status)
 }
     }
     )
@@ -17411,6 +17579,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterOptionalString.lower(`threadId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Today's private moments, in priority order.
+     */
+    @Throws(DutivaException::class)override fun `moments`(`today`: kotlin.String): List<PrivateMomentView> {
+            return FfiConverterSequenceTypePrivateMomentView.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_moments(
+        it,
+        
+        FfiConverterString.lower(`today`),_status)
 }
     }
     )
@@ -21402,6 +21588,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Whether "Private moments in my feed" is on.
+     */
+    @Throws(DutivaException::class)override fun `privateMomentsOn`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_private_moments_on(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * What the provider notes hold for the `days` days ending `today`.
      *
      * # Errors
@@ -24232,6 +24435,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Turns private moments in the feed on or off.
+     */
+    @Throws(DutivaException::class)override fun `setPrivateMomentsOn`(`on`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_private_moments_on(
+        it,
+        
+        FfiConverterBoolean.lower(`on`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Turns an alert rule on or off.
      *
      * # Errors
@@ -25988,6 +26208,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`key`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Takes a milestone mark off.
+     */
+    @Throws(DutivaException::class)override fun `unmarkMilestone`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_unmark_milestone(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
 }
     }
     
@@ -34828,6 +35065,61 @@ public object FfiConverterTypeExerciseRun: FfiConverterRustBuffer<ExerciseRun> {
 
 
 /**
+ * The feed, whole: a ranked post, a private moment, or the check-in
+ * link. `kind` is `post`, `moment` or `checkin_link`.
+ */
+data class FeedItemView (
+    var `kind`: kotlin.String
+    , 
+    var `post`: CommunityPost?
+    , 
+    /**
+     * `post`: the first overlapping topic ("Because you follow sleep").
+     */
+    var `reason`: kotlin.String?
+    , 
+    var `moment`: PrivateMomentView?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFeedItemView: FfiConverterRustBuffer<FeedItemView> {
+    override fun read(buf: ByteBuffer): FeedItemView {
+        return FeedItemView(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalTypeCommunityPost.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalTypePrivateMomentView.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FeedItemView) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalTypeCommunityPost.allocationSize(value.`post`) +
+            FfiConverterOptionalString.allocationSize(value.`reason`) +
+            FfiConverterOptionalTypePrivateMomentView.allocationSize(value.`moment`)
+    )
+
+    override fun write(value: FeedItemView, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalTypeCommunityPost.write(value.`post`, buf)
+            FfiConverterOptionalString.write(value.`reason`, buf)
+            FfiConverterOptionalTypePrivateMomentView.write(value.`moment`, buf)
+    }
+}
+
+
+
+/**
  * Gentle checks on a guide line being written: offers only.
  */
 data class GentleChecks (
@@ -35482,6 +35774,52 @@ public object FfiConverterTypeHabit: FfiConverterRustBuffer<Habit> {
             FfiConverterOptionalString.write(value.`smallVersion`, buf)
             FfiConverterBoolean.write(value.`done`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+    }
+}
+
+
+
+/**
+ * One of today's small kindnesses in a Habits moment.
+ */
+data class HabitItem (
+    var `id`: kotlin.String
+    , 
+    var `name`: kotlin.String
+    , 
+    var `smallVersion`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHabitItem: FfiConverterRustBuffer<HabitItem> {
+    override fun read(buf: ByteBuffer): HabitItem {
+        return HabitItem(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HabitItem) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterOptionalString.allocationSize(value.`smallVersion`)
+    )
+
+    override fun write(value: HabitItem, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterOptionalString.write(value.`smallVersion`, buf)
     }
 }
 
@@ -44230,6 +44568,62 @@ public object FfiConverterTypeMemory: FfiConverterRustBuffer<Memory> {
             FfiConverterOptionalString.write(value.`expiresAt`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+    }
+}
+
+
+
+/**
+ * A milestone the member marked in Story.
+ */
+data class MilestoneView (
+    var `id`: kotlin.String
+    , 
+    var `text`: kotlin.String
+    , 
+    var `day`: kotlin.String
+    , 
+    var `createdAt`: kotlin.String
+    , 
+    var `sharedPostId`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMilestoneView: FfiConverterRustBuffer<MilestoneView> {
+    override fun read(buf: ByteBuffer): MilestoneView {
+        return MilestoneView(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MilestoneView) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterString.allocationSize(value.`day`) +
+            FfiConverterString.allocationSize(value.`createdAt`) +
+            FfiConverterOptionalString.allocationSize(value.`sharedPostId`)
+    )
+
+    override fun write(value: MilestoneView, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterString.write(value.`day`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+            FfiConverterOptionalString.write(value.`sharedPostId`, buf)
     }
 }
 
@@ -54863,6 +55257,92 @@ public object FfiConverterTypePressSuggestion: FfiConverterRustBuffer<PressSugge
 
 
 /**
+ * A private moment in the feed, flat: `kind` says which
+ * (`checkin_today`, `week_ago`, `milestone_share`, `mira_line`,
+ * `habits`); only its fields are set.
+ */
+data class PrivateMomentView (
+    var `kind`: kotlin.String
+    , 
+    /**
+     * `checkin_today`: the check-in is done.
+     */
+    var `checkinDone`: kotlin.Boolean
+    , 
+    /**
+     * `week_ago`: 7, 30 or 365.
+     */
+    var `daysAgo`: kotlin.Long
+    , 
+    /**
+     * `week_ago`/`milestone_share`: the day, `YYYY-MM-DD`.
+     */
+    var `day`: kotlin.String?
+    , 
+    /**
+     * `milestone_share`: the vault milestone's id.
+     */
+    var `milestoneId`: kotlin.String?
+    , 
+    /**
+     * `milestone_share`/`mira_line`: the words.
+     */
+    var `text`: kotlin.String?
+    , 
+    /**
+     * `habits`: the unticked kindnesses.
+     */
+    var `habits`: List<HabitItem>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePrivateMomentView: FfiConverterRustBuffer<PrivateMomentView> {
+    override fun read(buf: ByteBuffer): PrivateMomentView {
+        return PrivateMomentView(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeHabitItem.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PrivateMomentView) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterBoolean.allocationSize(value.`checkinDone`) +
+            FfiConverterLong.allocationSize(value.`daysAgo`) +
+            FfiConverterOptionalString.allocationSize(value.`day`) +
+            FfiConverterOptionalString.allocationSize(value.`milestoneId`) +
+            FfiConverterOptionalString.allocationSize(value.`text`) +
+            FfiConverterSequenceTypeHabitItem.allocationSize(value.`habits`)
+    )
+
+    override fun write(value: PrivateMomentView, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterBoolean.write(value.`checkinDone`, buf)
+            FfiConverterLong.write(value.`daysAgo`, buf)
+            FfiConverterOptionalString.write(value.`day`, buf)
+            FfiConverterOptionalString.write(value.`milestoneId`, buf)
+            FfiConverterOptionalString.write(value.`text`, buf)
+            FfiConverterSequenceTypeHabitItem.write(value.`habits`, buf)
+    }
+}
+
+
+
+/**
  * What the provider notes hold: the member's words and counts.
  */
 data class ProviderNote (
@@ -63796,6 +64276,38 @@ public object FfiConverterOptionalTypeCheckin: FfiConverterRustBuffer<Checkin?> 
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeCommunityPost: FfiConverterRustBuffer<CommunityPost?> {
+    override fun read(buf: ByteBuffer): CommunityPost? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeCommunityPost.read(buf)
+    }
+
+    override fun allocationSize(value: CommunityPost?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeCommunityPost.allocationSize(value)
+        }
+    }
+
+    override fun write(value: CommunityPost?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeCommunityPost.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeCommunitySpace: FfiConverterRustBuffer<CommunitySpace?> {
     override fun read(buf: ByteBuffer): CommunitySpace? {
         if (buf.get().toInt() == 0) {
@@ -64490,6 +65002,38 @@ public object FfiConverterOptionalTypePressPaigeAction: FfiConverterRustBuffer<P
         } else {
             buf.put(1)
             FfiConverterTypePressPaigeAction.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypePrivateMomentView: FfiConverterRustBuffer<PrivateMomentView?> {
+    override fun read(buf: ByteBuffer): PrivateMomentView? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypePrivateMomentView.read(buf)
+    }
+
+    override fun allocationSize(value: PrivateMomentView?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypePrivateMomentView.allocationSize(value)
+        }
+    }
+
+    override fun write(value: PrivateMomentView?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypePrivateMomentView.write(value, buf)
         }
     }
 }
@@ -66020,6 +66564,34 @@ public object FfiConverterSequenceTypeExerciseAnswer: FfiConverterRustBuffer<Lis
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeFeedItemView: FfiConverterRustBuffer<List<FeedItemView>> {
+    override fun read(buf: ByteBuffer): List<FeedItemView> {
+        val len = buf.getInt()
+        return List<FeedItemView>(len) {
+            FfiConverterTypeFeedItemView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FeedItemView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFeedItemView.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FeedItemView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFeedItemView.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeGlanceDay: FfiConverterRustBuffer<List<GlanceDay>> {
     override fun read(buf: ByteBuffer): List<GlanceDay> {
         val len = buf.getInt()
@@ -66178,6 +66750,34 @@ public object FfiConverterSequenceTypeHabit: FfiConverterRustBuffer<List<Habit>>
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHabit.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHabitItem: FfiConverterRustBuffer<List<HabitItem>> {
+    override fun read(buf: ByteBuffer): List<HabitItem> {
+        val len = buf.getInt()
+        return List<HabitItem>(len) {
+            FfiConverterTypeHabitItem.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HabitItem>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHabitItem.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HabitItem>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHabitItem.write(it, buf)
         }
     }
 }
@@ -68278,6 +68878,34 @@ public object FfiConverterSequenceTypeMemory: FfiConverterRustBuffer<List<Memory
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeMemory.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeMilestoneView: FfiConverterRustBuffer<List<MilestoneView>> {
+    override fun read(buf: ByteBuffer): List<MilestoneView> {
+        val len = buf.getInt()
+        return List<MilestoneView>(len) {
+            FfiConverterTypeMilestoneView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MilestoneView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeMilestoneView.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MilestoneView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMilestoneView.write(it, buf)
         }
     }
 }
@@ -70742,6 +71370,34 @@ public object FfiConverterSequenceTypePressSuggestion: FfiConverterRustBuffer<Li
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypePressSuggestion.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePrivateMomentView: FfiConverterRustBuffer<List<PrivateMomentView>> {
+    override fun read(buf: ByteBuffer): List<PrivateMomentView> {
+        val len = buf.getInt()
+        return List<PrivateMomentView>(len) {
+            FfiConverterTypePrivateMomentView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PrivateMomentView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePrivateMomentView.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PrivateMomentView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePrivateMomentView.write(it, buf)
         }
     }
 }

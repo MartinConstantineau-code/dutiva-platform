@@ -668,6 +668,13 @@ impl Core {
                 .mira_checkin_reflection(t, mood, energy, sensory_load, note, lang)
         })?;
         let text = text.trim();
+        if !text.is_empty() {
+            // The feed's Mira-line moment draws this without another
+            // call. The day is the server's UTC day — good enough for a
+            // once-a-day line; the member's own day is the app's to pass.
+            let today = time::OffsetDateTime::now_utc().date().to_string();
+            let _ = self.keep_mira_line(&today, text);
+        }
         Ok((!text.is_empty()).then(|| text.to_owned()))
     }
 

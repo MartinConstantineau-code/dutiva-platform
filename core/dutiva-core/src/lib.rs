@@ -140,6 +140,8 @@ pub mod mira;
     feature = "careers"
 ))]
 pub(crate) mod model_api;
+#[cfg(all(feature = "community", feature = "journal"))]
+pub mod moments;
 #[cfg(feature = "news")]
 pub mod news;
 #[cfg(feature = "community")]

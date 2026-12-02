@@ -1752,6 +1752,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func forYou() throws  -> [RankedPost]
     
     /**
+     * For you, whole: ranked posts with private moments woven in.
+     */
+    func forYouFeed(today: String) throws  -> [FeedItemView]
+    
+    /**
      * Forgets one conversation kept on this device.
      *
      * # Errors
@@ -2458,6 +2463,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func liveWatch(topic: String, id: String?, listener: LiveListener) throws 
     
     /**
+     * Marks a milestone: the member's words and the day they chose.
+     */
+    func markMilestone(text: String, day: String) throws  -> String
+    
+    /**
      * The name on the member's account, if they gave one.
      *
      * # Errors
@@ -2488,6 +2498,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `MemoryNotFound`.
      */
     func memory(id: String) throws  -> Memory
+    
+    /**
+     * Notes the milestone became a post.
+     */
+    func milestoneShared(id: String, postId: String) throws 
+    
+    /**
+     * The milestones the member marked in Story, newest first.
+     */
+    func milestones() throws  -> [MilestoneView]
     
     /**
      * Mira's reflection on the check-in just saved, or `None`.
@@ -2619,6 +2639,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidMessage` for a malformed id or a product without Mira.
      */
     func miraUnsent(threadId: String?) throws  -> MiraUnsent?
+    
+    /**
+     * Today's private moments, in priority order.
+     */
+    func moments(today: String) throws  -> [PrivateMomentView]
     
     /**
      * Hides a publisher's headlines (through the server).
@@ -3768,6 +3793,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func pressWriteRelease(angle: String, facts: String) throws  -> PressDraft
     
     /**
+     * Whether "Private moments in my feed" is on.
+     */
+    func privateMomentsOn() throws  -> Bool
+    
+    /**
      * What the provider notes hold for the `days` days ending `today`.
      *
      * # Errors
@@ -4718,6 +4748,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setPressPaigeOwnModel(url: String, model: String, key: String?) throws 
     
     /**
+     * Turns private moments in the feed on or off.
+     */
+    func setPrivateMomentsOn(on: Bool) throws 
+    
+    /**
      * Turns an alert rule on or off.
      *
      * # Errors
@@ -5307,6 +5342,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Undo a "not interested".
      */
     func unblockTopic(key: String) throws 
+    
+    /**
+     * Takes a milestone mark off.
+     */
+    func unmarkMilestone(id: String) throws 
     
     /**
      * Shows a muted publisher's headlines again (through the server).
@@ -7474,6 +7514,19 @@ open func forYou()throws  -> [RankedPost]  {
 }
     
     /**
+     * For you, whole: ranked posts with private moments woven in.
+     */
+open func forYouFeed(today: String)throws  -> [FeedItemView]  {
+    return try  FfiConverterSequenceTypeFeedItemView.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_for_you_feed(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(today),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Forgets one conversation kept on this device.
      *
      * # Errors
@@ -9156,6 +9209,20 @@ open func liveWatch(topic: String, id: String?, listener: LiveListener)throws   
 }
     
     /**
+     * Marks a milestone: the member's words and the day they chose.
+     */
+open func markMilestone(text: String, day: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_mark_milestone(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(day),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The name on the member's account, if they gave one.
      *
      * # Errors
@@ -9212,6 +9279,31 @@ open func memory(id: String)throws  -> Memory  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_memory(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Notes the milestone became a post.
+     */
+open func milestoneShared(id: String, postId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_milestone_shared(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(postId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The milestones the member marked in Story, newest first.
+     */
+open func milestones()throws  -> [MilestoneView]  {
+    return try  FfiConverterSequenceTypeMilestoneView.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_milestones(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -9477,6 +9569,19 @@ open func miraUnsent(threadId: String?)throws  -> MiraUnsent?  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_mira_unsent(
             self.uniffiCloneHandle(),
         FfiConverterOptionString.lower(threadId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Today's private moments, in priority order.
+     */
+open func moments(today: String)throws  -> [PrivateMomentView]  {
+    return try  FfiConverterSequenceTypePrivateMomentView.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_moments(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(today),uniffiCallStatus
     )
 })
 }
@@ -12370,6 +12475,18 @@ open func pressWriteRelease(angle: String, facts: String)throws  -> PressDraft  
 }
     
     /**
+     * Whether "Private moments in my feed" is on.
+     */
+open func privateMomentsOn()throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_private_moments_on(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * What the provider notes hold for the `days` days ending `today`.
      *
      * # Errors
@@ -14471,6 +14588,18 @@ open func setPressPaigeOwnModel(url: String, model: String, key: String?)throws 
 }
     
     /**
+     * Turns private moments in the feed on or off.
+     */
+open func setPrivateMomentsOn(on: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_private_moments_on(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(on),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Turns an alert rule on or off.
      *
      * # Errors
@@ -15782,6 +15911,18 @@ open func unblockTopic(key: String)throws   {try rustCallWithError(FfiConverterT
     uniffi_dutiva_uniffi_fn_method_dutivacore_unblock_topic(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(key),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Takes a milestone mark off.
+     */
+open func unmarkMilestone(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_unmark_milestone(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
     )
 }
 }
@@ -24900,6 +25041,78 @@ public func FfiConverterTypeExerciseRun_lower(_ value: ExerciseRun) -> RustBuffe
 
 
 /**
+ * The feed, whole: a ranked post, a private moment, or the check-in
+ * link. `kind` is `post`, `moment` or `checkin_link`.
+ */
+public struct FeedItemView: Equatable, Hashable {
+    public var kind: String
+    public var post: CommunityPost?
+    /**
+     * `post`: the first overlapping topic ("Because you follow sleep").
+     */
+    public var reason: String?
+    public var moment: PrivateMomentView?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(kind: String, post: CommunityPost?, 
+        /**
+         * `post`: the first overlapping topic ("Because you follow sleep").
+         */reason: String?, moment: PrivateMomentView?) {
+        self.kind = kind
+        self.post = post
+        self.reason = reason
+        self.moment = moment
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension FeedItemView: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeFeedItemView: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FeedItemView {
+        return
+            try FeedItemView(
+                kind: FfiConverterString.read(from: &buf), 
+                post: FfiConverterOptionTypeCommunityPost.read(from: &buf), 
+                reason: FfiConverterOptionString.read(from: &buf), 
+                moment: FfiConverterOptionTypePrivateMomentView.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: FeedItemView, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionTypeCommunityPost.write(value.post, into: &buf)
+        FfiConverterOptionString.write(value.reason, into: &buf)
+        FfiConverterOptionTypePrivateMomentView.write(value.moment, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFeedItemView_lift(_ buf: RustBuffer) throws -> FeedItemView {
+    return try FfiConverterTypeFeedItemView.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFeedItemView_lower(_ value: FeedItemView) -> RustBuffer {
+    return FfiConverterTypeFeedItemView.lower(value)
+}
+
+
+/**
  * Gentle checks on a guide line being written: offers only.
  */
 public struct GentleChecks: Equatable, Hashable {
@@ -25725,6 +25938,67 @@ public func FfiConverterTypeHabit_lift(_ buf: RustBuffer) throws -> Habit {
 #endif
 public func FfiConverterTypeHabit_lower(_ value: Habit) -> RustBuffer {
     return FfiConverterTypeHabit.lower(value)
+}
+
+
+/**
+ * One of today's small kindnesses in a Habits moment.
+ */
+public struct HabitItem: Equatable, Hashable {
+    public var id: String
+    public var name: String
+    public var smallVersion: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String, smallVersion: String?) {
+        self.id = id
+        self.name = name
+        self.smallVersion = smallVersion
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HabitItem: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHabitItem: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HabitItem {
+        return
+            try HabitItem(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                smallVersion: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HabitItem, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.smallVersion, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHabitItem_lift(_ buf: RustBuffer) throws -> HabitItem {
+    return try FfiConverterTypeHabitItem.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHabitItem_lower(_ value: HabitItem) -> RustBuffer {
+    return FfiConverterTypeHabitItem.lower(value)
 }
 
 
@@ -37477,6 +37751,75 @@ public func FfiConverterTypeMemory_lift(_ buf: RustBuffer) throws -> Memory {
 #endif
 public func FfiConverterTypeMemory_lower(_ value: Memory) -> RustBuffer {
     return FfiConverterTypeMemory.lower(value)
+}
+
+
+/**
+ * A milestone the member marked in Story.
+ */
+public struct MilestoneView: Equatable, Hashable {
+    public var id: String
+    public var text: String
+    public var day: String
+    public var createdAt: String
+    public var sharedPostId: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, text: String, day: String, createdAt: String, sharedPostId: String?) {
+        self.id = id
+        self.text = text
+        self.day = day
+        self.createdAt = createdAt
+        self.sharedPostId = sharedPostId
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MilestoneView: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMilestoneView: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MilestoneView {
+        return
+            try MilestoneView(
+                id: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                day: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterString.read(from: &buf), 
+                sharedPostId: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MilestoneView, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterString.write(value.day, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+        FfiConverterOptionString.write(value.sharedPostId, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMilestoneView_lift(_ buf: RustBuffer) throws -> MilestoneView {
+    return try FfiConverterTypeMilestoneView.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMilestoneView_lower(_ value: MilestoneView) -> RustBuffer {
+    return FfiConverterTypeMilestoneView.lower(value)
 }
 
 
@@ -51757,6 +52100,121 @@ public func FfiConverterTypePressSuggestion_lower(_ value: PressSuggestion) -> R
 
 
 /**
+ * A private moment in the feed, flat: `kind` says which
+ * (`checkin_today`, `week_ago`, `milestone_share`, `mira_line`,
+ * `habits`); only its fields are set.
+ */
+public struct PrivateMomentView: Equatable, Hashable {
+    public var kind: String
+    /**
+     * `checkin_today`: the check-in is done.
+     */
+    public var checkinDone: Bool
+    /**
+     * `week_ago`: 7, 30 or 365.
+     */
+    public var daysAgo: Int64
+    /**
+     * `week_ago`/`milestone_share`: the day, `YYYY-MM-DD`.
+     */
+    public var day: String?
+    /**
+     * `milestone_share`: the vault milestone's id.
+     */
+    public var milestoneId: String?
+    /**
+     * `milestone_share`/`mira_line`: the words.
+     */
+    public var text: String?
+    /**
+     * `habits`: the unticked kindnesses.
+     */
+    public var habits: [HabitItem]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(kind: String, 
+        /**
+         * `checkin_today`: the check-in is done.
+         */checkinDone: Bool, 
+        /**
+         * `week_ago`: 7, 30 or 365.
+         */daysAgo: Int64, 
+        /**
+         * `week_ago`/`milestone_share`: the day, `YYYY-MM-DD`.
+         */day: String?, 
+        /**
+         * `milestone_share`: the vault milestone's id.
+         */milestoneId: String?, 
+        /**
+         * `milestone_share`/`mira_line`: the words.
+         */text: String?, 
+        /**
+         * `habits`: the unticked kindnesses.
+         */habits: [HabitItem]) {
+        self.kind = kind
+        self.checkinDone = checkinDone
+        self.daysAgo = daysAgo
+        self.day = day
+        self.milestoneId = milestoneId
+        self.text = text
+        self.habits = habits
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PrivateMomentView: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePrivateMomentView: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PrivateMomentView {
+        return
+            try PrivateMomentView(
+                kind: FfiConverterString.read(from: &buf), 
+                checkinDone: FfiConverterBool.read(from: &buf), 
+                daysAgo: FfiConverterInt64.read(from: &buf), 
+                day: FfiConverterOptionString.read(from: &buf), 
+                milestoneId: FfiConverterOptionString.read(from: &buf), 
+                text: FfiConverterOptionString.read(from: &buf), 
+                habits: FfiConverterSequenceTypeHabitItem.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PrivateMomentView, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterBool.write(value.checkinDone, into: &buf)
+        FfiConverterInt64.write(value.daysAgo, into: &buf)
+        FfiConverterOptionString.write(value.day, into: &buf)
+        FfiConverterOptionString.write(value.milestoneId, into: &buf)
+        FfiConverterOptionString.write(value.text, into: &buf)
+        FfiConverterSequenceTypeHabitItem.write(value.habits, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePrivateMomentView_lift(_ buf: RustBuffer) throws -> PrivateMomentView {
+    return try FfiConverterTypePrivateMomentView.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePrivateMomentView_lower(_ value: PrivateMomentView) -> RustBuffer {
+    return FfiConverterTypePrivateMomentView.lower(value)
+}
+
+
+/**
  * What the provider notes hold: the member's words and counts.
  */
 public struct ProviderNote: Equatable, Hashable {
@@ -62906,6 +63364,30 @@ fileprivate struct FfiConverterOptionTypeCheckin: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeCommunityPost: FfiConverterRustBuffer {
+    typealias SwiftType = CommunityPost?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeCommunityPost.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeCommunityPost.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeCommunitySpace: FfiConverterRustBuffer {
     typealias SwiftType = CommunitySpace?
 
@@ -63426,6 +63908,30 @@ fileprivate struct FfiConverterOptionTypePressPaigeAction: FfiConverterRustBuffe
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypePressPaigeAction.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypePrivateMomentView: FfiConverterRustBuffer {
+    typealias SwiftType = PrivateMomentView?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePrivateMomentView.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePrivateMomentView.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -64750,6 +65256,31 @@ fileprivate struct FfiConverterSequenceTypeExerciseAnswer: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeFeedItemView: FfiConverterRustBuffer {
+    typealias SwiftType = [FeedItemView]
+
+    public static func write(_ value: [FeedItemView], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeFeedItemView.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [FeedItemView] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [FeedItemView]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeFeedItemView.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeGlanceDay: FfiConverterRustBuffer {
     typealias SwiftType = [GlanceDay]
 
@@ -64892,6 +65423,31 @@ fileprivate struct FfiConverterSequenceTypeHabit: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHabit.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHabitItem: FfiConverterRustBuffer {
+    typealias SwiftType = [HabitItem]
+
+    public static func write(_ value: [HabitItem], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHabitItem.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HabitItem] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HabitItem]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHabitItem.read(from: &buf))
         }
         return seq
     }
@@ -66767,6 +67323,31 @@ fileprivate struct FfiConverterSequenceTypeMemory: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeMemory.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeMilestoneView: FfiConverterRustBuffer {
+    typealias SwiftType = [MilestoneView]
+
+    public static func write(_ value: [MilestoneView], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeMilestoneView.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [MilestoneView] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [MilestoneView]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeMilestoneView.read(from: &buf))
         }
         return seq
     }
@@ -68967,6 +69548,31 @@ fileprivate struct FfiConverterSequenceTypePressSuggestion: FfiConverterRustBuff
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypePressSuggestion.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePrivateMomentView: FfiConverterRustBuffer {
+    typealias SwiftType = [PrivateMomentView]
+
+    public static func write(_ value: [PrivateMomentView], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePrivateMomentView.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PrivateMomentView] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PrivateMomentView]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePrivateMomentView.read(from: &buf))
         }
         return seq
     }
@@ -71504,6 +72110,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you() != 48562) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you_feed() != 27236) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_assistant_thread() != 49027) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -71873,6 +72482,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch() != 41526) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mark_milestone() != 60210) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_member_name() != 13514) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -71883,6 +72495,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() != 48354) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_milestone_shared() != 54008) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_milestones() != 40376) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection() != 43727) {
@@ -71928,6 +72546,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_unsent() != 48966) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_moments() != 15560) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mute_news_source() != 37456) {
@@ -72587,6 +73208,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_write_release() != 47966) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_private_moments_on() != 49864) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_provider_note() != 46151) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -73025,6 +73649,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model() != 50118) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_private_moments_on() != 50449) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_rule_enabled() != 55459) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -73293,6 +73920,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock_topic() != 21552) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_unmark_milestone() != 34431) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_unmute_news_source() != 48010) {

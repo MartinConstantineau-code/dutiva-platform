@@ -778,6 +778,125 @@ pub struct RankedPost {
     pub reason: Option<String>,
 }
 
+fn private_moment(m: dutiva_core::moments::PrivateMoment) -> PrivateMomentView {
+    use dutiva_core::moments::PrivateMoment as M;
+    let mut v = PrivateMomentView {
+        kind: String::new(),
+        checkin_done: false,
+        days_ago: 0,
+        day: None,
+        milestone_id: None,
+        text: None,
+        habits: vec![],
+    };
+    match m {
+        M::CheckinToday { done } => {
+            v.kind = "checkin_today".into();
+            v.checkin_done = done;
+        }
+        M::WeekAgo { days, day } => {
+            v.kind = "week_ago".into();
+            v.days_ago = days;
+            v.day = Some(day);
+        }
+        M::MilestoneShare { id, text, day } => {
+            v.kind = "milestone_share".into();
+            v.milestone_id = Some(id);
+            v.text = Some(text);
+            v.day = Some(day);
+        }
+        M::MiraLine { line } => {
+            v.kind = "mira_line".into();
+            v.text = Some(line);
+        }
+        M::Habits { open } => {
+            v.kind = "habits".into();
+            v.habits = open
+                .into_iter()
+                .map(|(id, name, small_version)| HabitItem {
+                    id,
+                    name,
+                    small_version,
+                })
+                .collect();
+        }
+    }
+    v
+}
+
+fn feed_item(i: dutiva_core::moments::FeedItem) -> FeedItemView {
+    use dutiva_core::moments::FeedItem as F;
+    match i {
+        F::Post(r) => FeedItemView {
+            kind: "post".into(),
+            post: Some(community_post(r.post)),
+            reason: r.reason,
+            moment: None,
+        },
+        F::Moment(m) => FeedItemView {
+            kind: "moment".into(),
+            post: None,
+            reason: None,
+            moment: Some(private_moment(m)),
+        },
+        F::CheckinLink => FeedItemView {
+            kind: "checkin_link".into(),
+            post: None,
+            reason: None,
+            moment: None,
+        },
+    }
+}
+
+/// One of today's small kindnesses in a Habits moment.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct HabitItem {
+    pub id: String,
+    pub name: String,
+    pub small_version: Option<String>,
+}
+
+/// A private moment in the feed, flat: `kind` says which
+/// (`checkin_today`, `week_ago`, `milestone_share`, `mira_line`,
+/// `habits`); only its fields are set.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct PrivateMomentView {
+    pub kind: String,
+    /// `checkin_today`: the check-in is done.
+    pub checkin_done: bool,
+    /// `week_ago`: 7, 30 or 365.
+    pub days_ago: i64,
+    /// `week_ago`/`milestone_share`: the day, `YYYY-MM-DD`.
+    pub day: Option<String>,
+    /// `milestone_share`: the vault milestone's id.
+    pub milestone_id: Option<String>,
+    /// `milestone_share`/`mira_line`: the words.
+    pub text: Option<String>,
+    /// `habits`: the unticked kindnesses.
+    pub habits: Vec<HabitItem>,
+}
+
+/// The feed, whole: a ranked post, a private moment, or the check-in
+/// link. `kind` is `post`, `moment` or `checkin_link`.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct FeedItemView {
+    pub kind: String,
+    pub post: Option<CommunityPost>,
+    /// `post`: the first overlapping topic ("Because you follow sleep").
+    pub reason: Option<String>,
+    pub moment: Option<PrivateMomentView>,
+}
+
+/// A milestone the member marked in Story.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MilestoneView {
+    pub id: String,
+    pub text: String,
+    pub day: String,
+    pub created_at: String,
+    pub shared_post_id: Option<String>,
+}
+
 /// A thread: its first post and its replies, oldest first.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct CommunityThread {
@@ -8390,6 +8509,67 @@ impl DutivaCore {
                 reason: r.reason,
             })
             .collect())
+    }
+
+    /// Today's private moments, in priority order.
+    pub fn moments(&self, today: String) -> Result<Vec<PrivateMomentView>> {
+        Ok(self
+            .0
+            .moments(&today)?
+            .into_iter()
+            .map(private_moment)
+            .collect())
+    }
+
+    /// For you, whole: ranked posts with private moments woven in.
+    pub fn for_you_feed(&self, today: String) -> Result<Vec<FeedItemView>> {
+        Ok(self
+            .0
+            .for_you_feed(&today)?
+            .into_iter()
+            .map(feed_item)
+            .collect())
+    }
+
+    /// Whether "Private moments in my feed" is on.
+    pub fn private_moments_on(&self) -> Result<bool> {
+        Ok(self.0.private_moments_on()?)
+    }
+
+    /// Turns private moments in the feed on or off.
+    pub fn set_private_moments_on(&self, on: bool) -> Result<()> {
+        Ok(self.0.set_private_moments_on(on)?)
+    }
+
+    /// The milestones the member marked in Story, newest first.
+    pub fn milestones(&self) -> Result<Vec<MilestoneView>> {
+        Ok(self
+            .0
+            .milestones()?
+            .into_iter()
+            .map(|m| MilestoneView {
+                id: m.id,
+                text: m.text,
+                day: m.day,
+                created_at: m.created_at,
+                shared_post_id: m.shared_post_id,
+            })
+            .collect())
+    }
+
+    /// Marks a milestone: the member's words and the day they chose.
+    pub fn mark_milestone(&self, text: String, day: String) -> Result<String> {
+        Ok(self.0.mark_milestone(&text, &day)?)
+    }
+
+    /// Takes a milestone mark off.
+    pub fn unmark_milestone(&self, id: String) -> Result<()> {
+        Ok(self.0.unmark_milestone(&id)?)
+    }
+
+    /// Notes the milestone became a post.
+    pub fn milestone_shared(&self, id: String, post_id: String) -> Result<()> {
+        Ok(self.0.milestone_shared(&id, &post_id)?)
     }
 
     pub fn threads(&self, space_id: String, before: Option<String>) -> Result<Vec<CommunityPost>> {
