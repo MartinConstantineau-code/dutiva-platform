@@ -229,6 +229,11 @@ Every app and both adapters hold one `Core` per product per device.
 | `mark_milestone(text, day)` | Marks a milestone: the member's words and the day they chose, kept in the vault. | `InvalidMemory` |
 | `unmark_milestone(id)` | Takes a milestone mark off. | `Store` |
 | `milestone_shared(id, post_id)` | Notes the milestone became a post — the member shared it themselves; it stops appearing as a moment. | `Store` |
+| `set_post_held(post_id, held)` | Holds a post, or unholds it — the feed's one gesture. Quiet: no notification, no list of who. | the online errors |
+| `set_post_saved(post_id, saved)` | Saves a post to the private shelf in Story, or takes it off. Nobody else ever reads the shelf. | the online errors |
+| `saved_posts()` | The shelf: saved posts, newest save first; a post since removed or expired leaves it quietly. | the online errors |
+| `muted_handles()` | The handles the member muted — on the device only, like the topics. | `Store` |
+| `set_handle_muted(handle, muted)` | Mutes a handle (quiet — they are never told), or unmutes it; muted handles leave every read. | `Store` |
 | `mira_thread()` | The member's newest conversation with Mira, or a new one. | `SignedOut`, `Offline`, `Server`, `InvalidMessage` |
 | `mira_threads()` | The member's conversations, most recently active first, each with its own title (if any) and its newest message as one plain line. | as `mira_thread` |
 | `mira_new_thread()` | A new conversation; the old ones stay, and an empty newest one is reused. | as `mira_thread` |

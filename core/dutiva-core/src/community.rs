@@ -173,11 +173,21 @@ pub struct Pulse {
 
 /// Where the member's "Bot replies" choice is kept on the device.
 const HIDE_BOTS_KEY: &str = "community_hide_bots";
+/// Handles the member muted — on the device only, like the topics.
+const MUTED_KEY: &str = "community_muted_handles";
 
 /// Drops the house bot's posts when the member hid them.
 fn without_bots(posts: &mut Vec<Post>, hide: bool) {
     if hide {
         posts.retain(|p| !p.is_bot);
+    }
+}
+
+/// Muted handles leave every read. Quiet — a muted member is never
+/// told, and the list never leaves the device.
+fn without_muted(posts: &mut Vec<Post>, muted: &[String]) {
+    if !muted.is_empty() {
+        posts.retain(|p| !muted.contains(&p.handle_text));
     }
 }
 
@@ -251,6 +261,16 @@ pub struct Post {
     /// safe-messaging cover.
     #[serde(default)]
     pub hard_topic: bool,
+    /// The member holds it (set by the core, never sent).
+    #[serde(skip)]
+    pub held: bool,
+    /// The member saved it to the private shelf (set by the core).
+    #[serde(skip)]
+    pub saved: bool,
+    /// How many held it — only ever set on the member's own post, the
+    /// feed's one number; anyone else's post carries none.
+    #[serde(skip)]
+    pub hold_count: Option<i64>,
 }
 
 /// Marks the member's own posts and forgets every author id.
@@ -407,6 +427,197 @@ impl Core {
         Ok(t)
     }
 
+    /// Muted handles, on the device. A muted handle's posts leave every
+    /// read; unmuting is in the same list.
+    ///
+    /// # Errors
+    /// [`CoreError::Store`].
+    pub fn muted_handles(&self) -> Result<Vec<String>> {
+        let raw = self.db().meta_get(MUTED_KEY)?;
+        Ok(raw
+            .and_then(|r| serde_json::from_str(&r).ok())
+            .unwrap_or_default())
+    }
+
+    /// Mutes a handle (quiet — they are never told), or unmutes it.
+    ///
+    /// # Errors
+    /// [`CoreError::Store`].
+    pub fn set_handle_muted(&self, handle: &str, muted: bool) -> Result<()> {
+        let mut list = self.muted_handles()?;
+        list.retain(|h| h != handle);
+        if muted {
+            list.push(handle.to_owned());
+        }
+        let raw = serde_json::to_string(&list).unwrap_or_else(|_| "[]".into());
+        self.db().meta_set(MUTED_KEY, Some(&raw))
+    }
+
+    /// Holds a post, or unholds it — the feed's one gesture. Quiet: no
+    /// notification, no list of who.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn set_post_held(&self, post_id: &str, held: bool) -> Result<()> {
+        self.community_product()?;
+        if held {
+            self.online_call(|t| {
+                self.remote
+                    .insert_row(
+                        t,
+                        "community_holds",
+                        &serde_json::json!({ "post_id": post_id }),
+                    )
+                    .map(|_| ())
+            })
+        } else {
+            self.online_call(|t| {
+                self.remote.delete_rows(
+                    t,
+                    &format!(
+                        "/rest/v1/community_holds?post_id=eq.{}",
+                        path_value(post_id)
+                    ),
+                )
+            })
+        }
+    }
+
+    /// Saves a post to the private shelf in Story, or takes it off.
+    /// Nobody else ever reads the shelf.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn set_post_saved(&self, post_id: &str, saved: bool) -> Result<()> {
+        self.community_product()?;
+        if saved {
+            self.online_call(|t| {
+                self.remote
+                    .insert_row(
+                        t,
+                        "community_saves",
+                        &serde_json::json!({ "post_id": post_id }),
+                    )
+                    .map(|_| ())
+            })
+        } else {
+            self.online_call(|t| {
+                self.remote.delete_rows(
+                    t,
+                    &format!(
+                        "/rest/v1/community_saves?post_id=eq.{}",
+                        path_value(post_id)
+                    ),
+                )
+            })
+        }
+    }
+
+    /// The shelf: saved posts, newest save first. A post since removed
+    /// or expired leaves the shelf quietly.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn saved_posts(&self) -> Result<Vec<Post>> {
+        self.community_product()?;
+        let me = self.member_id()?;
+        let rows = self.online_call(|t| {
+            self.remote.get_rows(
+                t,
+                "/rest/v1/community_saves?select=post_id&order=created_at.desc&limit=200",
+            )
+        })?;
+        let ids: Vec<String> = rows
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|r| r["post_id"].as_str().map(str::to_owned))
+                    .collect()
+            })
+            .unwrap_or_default();
+        if ids.is_empty() {
+            return Ok(vec![]);
+        }
+        let list = ids.join(",");
+        let rows = self.online_call(|t| {
+            self.remote.get_rows(
+                t,
+                &format!(
+                    "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic&id=in.({list})&status=eq.published"
+                ),
+            )
+        })?;
+        let mut posts: Vec<Post> =
+            serde_json::from_value(rows).map_err(|_| CoreError::Server("bad_response".into()))?;
+        // RLS reads own rows only for the authors; the saved order is
+        // the shelf's order.
+        posts.sort_by_key(|p| ids.iter().position(|i| i == &p.id).unwrap_or(usize::MAX));
+        mark_mine(&mut posts, &me);
+        self.enrich_actions(&mut posts)?;
+        for p in &mut posts {
+            p.author_id = None;
+        }
+        Ok(posts)
+    }
+
+    /// Marks the member's holds and saves on the posts, and the
+    /// author-only hold count on their own. Never a list of who.
+    pub(crate) fn enrich_actions(&self, posts: &mut [Post]) -> Result<()> {
+        if posts.is_empty() {
+            return Ok(());
+        }
+        let list = posts
+            .iter()
+            .map(|p| p.id.clone())
+            .collect::<Vec<_>>()
+            .join(",");
+        let held = self.online_call(|t| {
+            self.remote.get_rows(
+                t,
+                &format!("/rest/v1/community_holds?select=post_id&post_id=in.({list})"),
+            )
+        })?;
+        let held_ids: Vec<String> = held
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|r| r["post_id"].as_str().map(str::to_owned))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let saved = self.online_call(|t| {
+            self.remote.get_rows(
+                t,
+                &format!("/rest/v1/community_saves?select=post_id&post_id=in.({list})"),
+            )
+        })?;
+        let saved_ids: Vec<String> = saved
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|r| r["post_id"].as_str().map(str::to_owned))
+                    .collect()
+            })
+            .unwrap_or_default();
+        for p in posts.iter_mut() {
+            p.held = held_ids.contains(&p.id);
+            p.saved = saved_ids.contains(&p.id);
+            if p.mine {
+                let n = self.online_call(|t| {
+                    self.remote.get_rows(
+                        t,
+                        &format!(
+                            "/rest/v1/rpc/community_hold_count?p_post={}",
+                            path_value(&p.id)
+                        ),
+                    )
+                })?;
+                p.hold_count = n.as_i64();
+            }
+        }
+        Ok(())
+    }
+
     /// Joins a room (or leaves it).
     ///
     /// # Errors
@@ -430,6 +641,11 @@ impl Core {
         })?;
         mark_mine(&mut posts, &me);
         without_bots(&mut posts, self.hide_bots()?);
+        without_muted(&mut posts, &self.muted_handles()?);
+        self.enrich_actions(&mut posts)?;
+        for p in &mut posts {
+            p.author_id = None;
+        }
         Ok(posts)
     }
 
@@ -453,7 +669,14 @@ impl Core {
         mark_mine(&mut first, &me);
         mark_mine(&mut replies, &me);
         without_bots(&mut replies, self.hide_bots()?);
-        let [first] = first;
+        without_muted(&mut replies, &self.muted_handles()?);
+        self.enrich_actions(&mut first)?;
+        self.enrich_actions(&mut replies)?;
+        let [mut first] = first;
+        first.author_id = None;
+        for p in &mut replies {
+            p.author_id = None;
+        }
         Ok((first, replies))
     }
 

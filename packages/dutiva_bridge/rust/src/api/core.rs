@@ -714,6 +714,12 @@ pub struct CommunityPost {
     /// About self-harm or suicide: never in For you, under the cover in
     /// rooms.
     pub hard_topic: bool,
+    /// The member holds it.
+    pub held: bool,
+    /// The member saved it to the private shelf.
+    pub saved: bool,
+    /// How many held it — only ever on the member's own post.
+    pub hold_count: Option<i64>,
 }
 
 fn community_space(s: dutiva_core::community::Space) -> CommunitySpace {
@@ -751,6 +757,9 @@ fn community_post(p: dutiva_core::community::Post) -> CommunityPost {
         media_path: p.media_path,
         topics: p.topics,
         hard_topic: p.hard_topic,
+        held: p.held,
+        saved: p.saved,
+        hold_count: p.hold_count,
     }
 }
 
@@ -8573,6 +8582,36 @@ impl DutivaCore {
     /// Notes the milestone became a post.
     pub fn milestone_shared(&self, id: String, post_id: String) -> Result<(), Failure> {
         Ok(self.0.milestone_shared(&id, &post_id)?)
+    }
+
+    /// Holds a post, or unholds it — the feed's one gesture.
+    pub fn set_post_held(&self, post_id: String, held: bool) -> Result<(), Failure> {
+        Ok(self.0.set_post_held(&post_id, held)?)
+    }
+
+    /// Saves a post to the private shelf, or takes it off.
+    pub fn set_post_saved(&self, post_id: String, saved: bool) -> Result<(), Failure> {
+        Ok(self.0.set_post_saved(&post_id, saved)?)
+    }
+
+    /// The shelf: saved posts, newest save first.
+    pub fn saved_posts(&self) -> Result<Vec<CommunityPost>, Failure> {
+        Ok(self
+            .0
+            .saved_posts()?
+            .into_iter()
+            .map(community_post)
+            .collect())
+    }
+
+    /// Muted handles, on the device.
+    pub fn muted_handles(&self) -> Result<Vec<String>, Failure> {
+        Ok(self.0.muted_handles()?)
+    }
+
+    /// Mutes a handle, or unmutes it. Quiet — they are never told.
+    pub fn set_handle_muted(&self, handle: String, muted: bool) -> Result<(), Failure> {
+        Ok(self.0.set_handle_muted(&handle, muted)?)
     }
 
     pub fn threads(

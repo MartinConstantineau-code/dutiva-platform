@@ -362,6 +362,9 @@ mod tests {
                 media_path: None,
                 topics: vec![],
                 hard_topic: false,
+                held: false,
+                saved: false,
+                hold_count: None,
             },
             reason: None,
         }
