@@ -857,6 +857,8 @@ abstract class DutivaCore implements RustOpaqueInterface {
     String? closing,
   });
 
+  Future<List<FeedItemView>> followingFeed({required String today});
+
   /// For you, ranked on the device.
   Future<List<RankedPost>> forYou();
 

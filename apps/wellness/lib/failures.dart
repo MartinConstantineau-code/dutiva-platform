@@ -30,6 +30,8 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.invalidSentinel => WellnessCommon.loadFailed,
   FailureKind.invalidCareers => WellnessCommon.loadFailed,
   FailureKind.invalidShelf => WellnessCommon.loadFailed,
+  // A topic key outside the server's fixed list; the app only ever sends listed ones.
+  FailureKind.invalidTopic => WellnessCommon.loadFailed,
   // Ledger failures cannot happen here: Wellness has no ledger.
   FailureKind.invalidAmount ||
   FailureKind.overdraft ||

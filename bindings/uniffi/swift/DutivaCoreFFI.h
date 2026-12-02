@@ -993,6 +993,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_export_data(uint64_t ptr, R
 void uniffi_dutiva_uniffi_fn_method_dutivacore_finish_exercise(uint64_t ptr, RustBuffer run_id, RustBuffer answers, RustBuffer closing, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FOLLOWING_FEED
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FOLLOWING_FEED
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_following_feed(uint64_t ptr, RustBuffer today, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FOR_YOU
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FOR_YOU
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_for_you(uint64_t ptr, RustCallStatus *_Nonnull out_status
@@ -5866,6 +5871,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_export_data(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FINISH_EXERCISE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FINISH_EXERCISE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FOLLOWING_FEED
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FOLLOWING_FEED
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_following_feed(void
     
 );
 #endif

@@ -1073,6 +1073,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_following_feed(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you_feed(
@@ -2732,6 +2734,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_finish_exercise(`ptr`: Long,`runId`: RustBuffer.ByValue,`answers`: RustBuffer.ByValue,`closing`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_following_feed(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_for_you(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_for_you_feed(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -4793,6 +4797,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise() and 0xFFFF) != 25000) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_following_feed() and 0xFFFF) != 32019) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you() and 0xFFFF) != 48562) {
@@ -8557,6 +8564,8 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `finishExercise`(`runId`: kotlin.String, `answers`: List<ExerciseAnswer>, `closing`: kotlin.String?)
+    
+    fun `followingFeed`(`today`: kotlin.String): List<FeedItemView>
     
     /**
      * For you, ranked on the device.
@@ -14839,6 +14848,21 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    @Throws(DutivaException::class)override fun `followingFeed`(`today`: kotlin.String): List<FeedItemView> {
+            return FfiConverterSequenceTypeFeedItemView.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_following_feed(
+        it,
+        
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
     
 
     

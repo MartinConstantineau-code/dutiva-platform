@@ -1746,6 +1746,8 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      */
     func finishExercise(runId: String, answers: [ExerciseAnswer], closing: String?) throws 
     
+    func followingFeed(today: String) throws  -> [FeedItemView]
+    
     /**
      * For you, ranked on the device.
      */
@@ -7524,6 +7526,16 @@ open func finishExercise(runId: String, answers: [ExerciseAnswer], closing: Stri
         FfiConverterOptionString.lower(closing),uniffiCallStatus
     )
 }
+}
+    
+open func followingFeed(today: String)throws  -> [FeedItemView]  {
+    return try  FfiConverterSequenceTypeFeedItemView.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_following_feed(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(today),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -72223,6 +72235,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise() != 25000) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_following_feed() != 32019) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you() != 48562) {

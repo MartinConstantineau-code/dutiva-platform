@@ -311,7 +311,12 @@ class _HomeShellState extends State<HomeShell>
                       children: [
                         _stack(
                           0,
-                          HomeScreen(vault: vault, now: widget.now, onYou: () => _openYou(0)),
+                          HomeScreen(
+                            vault: vault,
+                            now: widget.now,
+                            onYou: () => _openYou(0),
+                            onOpenStory: () => _show(1),
+                          ),
                         ),
                         _stack(
                           1,

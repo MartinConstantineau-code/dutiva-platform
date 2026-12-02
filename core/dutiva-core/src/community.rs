@@ -527,14 +527,11 @@ impl Core {
                 "/rest/v1/community_saves?select=post_id&order=created_at.desc&limit=200",
             )
         })?;
-        let ids: Vec<String> = rows
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .filter_map(|r| r["post_id"].as_str().map(str::to_owned))
-                    .collect()
-            })
-            .unwrap_or_default();
+        let ids: Vec<String> = rows.as_array().map_or_default(|a| {
+            a.iter()
+                .filter_map(|r| r["post_id"].as_str().map(str::to_owned))
+                .collect()
+        });
         if ids.is_empty() {
             return Ok(vec![]);
         }
@@ -577,28 +574,22 @@ impl Core {
                 &format!("/rest/v1/community_holds?select=post_id&post_id=in.({list})"),
             )
         })?;
-        let held_ids: Vec<String> = held
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .filter_map(|r| r["post_id"].as_str().map(str::to_owned))
-                    .collect()
-            })
-            .unwrap_or_default();
+        let held_ids: Vec<String> = held.as_array().map_or_default(|a| {
+            a.iter()
+                .filter_map(|r| r["post_id"].as_str().map(str::to_owned))
+                .collect()
+        });
         let saved = self.online_call(|t| {
             self.remote.get_rows(
                 t,
                 &format!("/rest/v1/community_saves?select=post_id&post_id=in.({list})"),
             )
         })?;
-        let saved_ids: Vec<String> = saved
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .filter_map(|r| r["post_id"].as_str().map(str::to_owned))
-                    .collect()
-            })
-            .unwrap_or_default();
+        let saved_ids: Vec<String> = saved.as_array().map_or_default(|a| {
+            a.iter()
+                .filter_map(|r| r["post_id"].as_str().map(str::to_owned))
+                .collect()
+        });
         for p in posts.iter_mut() {
             p.held = held_ids.contains(&p.id);
             p.saved = saved_ids.contains(&p.id);

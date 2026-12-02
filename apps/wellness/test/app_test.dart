@@ -86,9 +86,38 @@ Future<void> openMiraMenu(WidgetTester tester) async {
 /// Scrolls Today's list until [finder] is built and on screen: the
 /// check-in comes first, so what follows starts below the fold on a phone.
 Future<void> scrollTo(WidgetTester tester, Finder finder) async {
-  if (finder.hitTestable().evaluate().isNotEmpty) return;
-  await tester.scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
-  await tester.pumpAndSettle();
+  // A lazy list builds only what is near the viewport. A kept-alive card
+  // can stay in the element tree after scrolling out again, but then its
+  // render object is deliberately not laid out; ensureVisible and tap
+  // cannot use it until the viewport lays it out once more. Move in small,
+  // non-ballistic steps so a card near the fold is found while it is still
+  // in layout, rather than after a fling has carried it past.
+  bool laidOut() => finder.evaluate().any((e) {
+    final render = e.renderObject;
+    return render != null && render.attached && !render.debugNeedsLayout;
+  });
+
+  Future<void> reveal() async {
+    await tester.ensureVisible(finder.first);
+    await tester.pumpAndSettle();
+  }
+
+  for (var i = 0; i < 60; i++) {
+    if (laidOut()) {
+      await reveal();
+      return;
+    }
+    // The feed's two tabs both keep a Scrollable alive in the IndexedStack;
+    // only the visible one can be hit-tested, and dragging an offstage one
+    // is a no-op.
+    final scrollable = find.byType(Scrollable).hitTestable();
+    if (scrollable.evaluate().isEmpty) return;
+    final state = tester.state<ScrollableState>(scrollable.first);
+    final position = state.position;
+    position.jumpTo(position.pixels + 120);
+    await tester.pumpAndSettle();
+  }
+  if (laidOut()) await reveal();
 }
 
 /// Goes to one of the four places (ADR-0007) by its label.
@@ -114,6 +143,15 @@ Future<void> goTo(WidgetTester tester, Msg place, {bool french = false}) async {
 Future<void> openMiraTab(WidgetTester tester, {bool french = false}) async {
   await goTo(tester, S.placeTalk, french: french);
   await tester.tap(find.byKey(const ValueKey('talk-mira')));
+  await tester.pumpAndSettle();
+}
+
+/// One of the post card's overflow actions (ADR-0009: the row itself
+/// is Held, Reply, Save and Mira; the rest live in the overflow).
+Future<void> tapPostMenu(WidgetTester tester, String postId, String key) async {
+  await tester.tap(find.byKey(ValueKey('overflow-$postId')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(ValueKey('$key-$postId')).hitTestable().last);
   await tester.pumpAndSettle();
 }
 
@@ -196,7 +234,7 @@ void main() {
       await tester.enterText(find.byType(TextField), FakeCore.goodCode);
       await tester.tap(find.text(WellnessCommon.verify.en));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
+      expect(find.byKey(const ValueKey('feed-tabs')), findsOneWidget);
       expect(kept[pendingCodeKey], isNull);
     });
 
@@ -262,7 +300,7 @@ void main() {
       await tester.enterText(find.byType(TextField), FakeCore.goodCode);
       await tester.tap(find.text(WellnessCommon.verify.en));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
+      expect(find.byKey(const ValueKey('feed-tabs')), findsOneWidget);
       expect(core.syncs, greaterThan(0));
     });
   });
@@ -319,8 +357,8 @@ void main() {
   group('today', () {
     testWidgets('meets the member where the day is, and asks for nothing', (tester) async {
       await pumpApp(tester);
-      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
+      expect(find.byKey(const ValueKey('feed-tabs')), findsOneWidget);
+      expect(find.byKey(const ValueKey('feed-tabs')), findsOneWidget);
       // A draft and a review question wait: said softly, never as a score.
       await scrollTo(tester, find.text('2 waiting for you'));
       expect(find.text('2 waiting for you'), findsOneWidget);
@@ -335,7 +373,7 @@ void main() {
         theme: ThemeMode.dark,
         now: () => DateTime(2026, 11, 10, 23),
       );
-      final context = tester.element(find.byKey(const ValueKey('home-welcome')));
+      final context = tester.element(find.byKey(const ValueKey('feed-tabs')));
       expect(Theme.of(context).brightness, Brightness.dark);
       expect(WellnessTokens.of(context), WellnessTokens.dark);
       expect(find.text(S.placeHome.fr), findsOneWidget);
@@ -438,7 +476,7 @@ void main() {
         pendingSync: false,
       );
       await pumpApp(tester, core: core, language: 'fr', theme: ThemeMode.dark);
-      await scrollTo(tester, find.text(S.checkinTitle.fr));
+      await tap(tester, find.byKey(const ValueKey('checkin-done')));
       expect(find.text(S.checkinTitle.fr), findsOneWidget);
       expect(find.text('Une marche ce matin.'), findsOneWidget);
       expect(saveButton(WellnessToday.update.fr), findsOneWidget);
@@ -1675,14 +1713,18 @@ void main() {
     );
 
     testWidgets(
-      'Home: the welcome card says the date; Circles: the grove says what it is and ends',
+      'Home: the feed opens with its tabs and composer; Circles: the grove says what it is and ends',
       (tester) async {
         final core = FakeCore()..me = river;
         await pumpApp(tester, core: core);
-        expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
-        expect(find.byKey(const ValueKey('home-date')), findsOneWidget);
-        expect(find.byKey(const ValueKey('home-mira')), findsOneWidget);
-        // The grove is Circles' now, never Home's.
+        // Home is the feed now (ADR-0009): the tabs, the composer card,
+        // and the check-in as a private moment, marked "Only you".
+        expect(find.byKey(const ValueKey('feed-tabs')), findsOneWidget);
+        expect(find.byKey(const ValueKey('feed-compose')), findsOneWidget);
+        expect(find.text(S.onlyYou.en), findsWidgets);
+        expect(find.text(S.feedForYou.en), findsOneWidget);
+        expect(find.text(S.feedFollowing.en), findsOneWidget);
+        // The grove is Circles', never Home's.
         expect(find.text(S.streamTitle.en), findsNothing);
         await goTo(tester, S.placeCircles);
         await scrollTo(tester, find.text(S.streamTitle.en));
@@ -1699,8 +1741,11 @@ void main() {
       UrlLauncherPlatform.instance = launcher;
       addTearDown(() => UrlLauncherPlatform.instance = MethodChannelUrlLauncher());
       await pumpApp(tester);
-      await scrollTo(tester, find.byKey(const ValueKey('pause-tile-ground')));
-      await tester.tap(find.byKey(const ValueKey('pause-tile-ground')));
+      // The feed's end offers the way on: a pause, Mira, a room's prompt.
+      await scrollTo(tester, find.byKey(const ValueKey('end-pause')));
+      await tester.tap(find.byKey(const ValueKey('end-pause')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('pause-ground')));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const ValueKey('pause-safety')));
       await tester.pumpAndSettle();
@@ -1739,15 +1784,15 @@ void main() {
       expect(newer, lessThan(older));
       await scrollTo(tester, find.byKey(const ValueKey('caught-up')));
       expect(find.text(S.caughtUp.en), findsOneWidget);
-      // Home ends with a pause and a read, no "caught up" of its own.
+      // Home is the feed: it ends caught up, offering the way on —
+      // a pause — never more loading.
       await goTo(tester, S.placeHome);
-      for (final id in ['breathe', 'ground', 'soften']) {
-        await scrollTo(tester, find.byKey(ValueKey('pause-tile-$id')));
-      }
-      await scrollTo(tester, find.byKey(const ValueKey('from-library')));
-      expect(find.text('Winding down'), findsOneWidget);
-      await scrollTo(tester, find.byKey(const ValueKey('pause-tile-ground')));
-      await tester.tap(find.byKey(const ValueKey('pause-tile-ground')));
+      await scrollTo(tester, find.byKey(const ValueKey('end-pause')));
+      expect(find.text(S.caughtUp.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('end-switch')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('end-pause')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('pause-ground')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('ground')), findsOneWidget);
       expect(find.byKey(const ValueKey('pause-safety')), findsOneWidget);
@@ -1794,10 +1839,10 @@ void main() {
       final away = FakeCore()
         ..communityFailure = const Failure(kind: FailureKind.offline, code: '');
       await pumpApp(tester, core: away);
-      // Home's own part never waits on the community.
-      await scrollTo(tester, find.byKey(const ValueKey('pause-tile-soften')));
+      // Home says so quietly and offers the retry, never a spinner.
+      expect(find.byKey(const ValueKey('feed-retry')), findsOneWidget);
       await goTo(tester, S.placeCircles);
-      expect(find.text(WellnessCommon.tryAgain.en), findsOneWidget);
+      expect(find.text(WellnessCommon.tryAgain.en), findsWidgets);
     });
 
     testWidgets('the glance says what was done; Your days go back in time', (tester) async {
@@ -1842,12 +1887,11 @@ void main() {
       expect(find.text('A good walk.'), findsOneWidget);
     });
 
-    testWidgets('in the preview, no stream and no read; the pauses stay', (tester) async {
+    testWidgets('in the preview, no stream and no read', (tester) async {
       await pumpApp(tester, core: FakeCore()..email = null, preview: true);
       expect(find.byKey(const ValueKey('community-stream')), findsNothing);
       expect(find.byKey(const ValueKey('all-rooms')), findsNothing);
       expect(find.byKey(const ValueKey('from-library')), findsNothing);
-      await scrollTo(tester, find.byKey(const ValueKey('pause-tile-soften')));
     });
   });
 
@@ -2220,19 +2264,6 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('Mira greets the member, or Today says she is here', (tester) async {
-      await pumpApp(tester);
-      expect(find.text(WellnessArrival.fallback.en), findsOneWidget);
-    });
-
-    testWidgets('her greeting, when she has one', (tester) async {
-      final core = FakeCore()..greetingText = 'Good to see you. Yesterday you wrote about a walk.';
-      final (vault, _) = await pumpApp(tester, core: core);
-      expect(vault.greeting, core.greetingText);
-      expect(find.text(core.greetingText!), findsOneWidget);
-      expect(find.text(WellnessArrival.fallback.en), findsNothing);
-    });
-
     testWidgets('a pause: breathe counts six slow breaths; ground walks five senses', (
       tester,
     ) async {
@@ -2391,7 +2422,7 @@ void main() {
       expect(find.byKey(const ValueKey('mira-corner')), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
+      expect(find.byKey(const ValueKey('feed-tabs')), findsOneWidget);
       // Asked again while open: still one Mira, not two.
       vault.mira.open();
       await tester.pumpAndSettle();
@@ -2521,19 +2552,6 @@ void main() {
         for (final seed in [WellnessMira.seedDay, WellnessMira.seedLog, WellnessMira.seedExplain]) {
           expect(find.text(fr ? seed.fr : seed.en), findsOneWidget);
         }
-      });
-
-      testWidgets('Home greets with her figure beside her line (${tag(size, lang, dark)})', (
-        tester,
-      ) async {
-        await pumpApp(
-          tester,
-          size: size,
-          language: lang,
-          theme: dark ? ThemeMode.dark : ThemeMode.light,
-        );
-        expect(find.byKey(const ValueKey('mira-figure-arrival')), findsOneWidget);
-        expect(find.byKey(const ValueKey('greeting')), findsOneWidget);
       });
     }
 
@@ -2758,7 +2776,7 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('shelf-memories')), findsNothing);
-      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
+      expect(find.byKey(const ValueKey('feed-tabs')), findsOneWidget);
     });
   });
 
@@ -2872,7 +2890,9 @@ void main() {
       await openCommunity(tester);
       await tester.tap(find.byKey(const ValueKey('room-open-floor')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(WellnessCommunity.report.en));
+      await tester.tap(find.byKey(const ValueKey('overflow-c0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(WellnessCommunity.report.en).hitTestable().last);
       await tester.pumpAndSettle();
       await tester.tap(find.text(WellnessCommunity.reportReasons['abuse']!.en));
       await tester.tap(find.text(WellnessCommunity.reportSend.en));
@@ -2984,7 +3004,7 @@ void main() {
         ..posts.add(FakeCore.postOf('c0', 'Small win today.'));
       await pumpApp(tester, core: core);
       await openRoom(tester);
-      await tester.tap(find.byKey(const ValueKey('note-c0')));
+      await tapPostMenu(tester, 'c0', 'note');
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('note-request-field')), 'Same here.');
       await tester.pump();
@@ -3006,7 +3026,13 @@ void main() {
         ..posts.add(FakeCore.postOf('c0', 'Hello.'));
       await pumpApp(tester, core: core);
       await openRoom(tester);
+      await tester.tap(find.byKey(const ValueKey('overflow-c0')));
+      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('note-c0')), findsNothing);
+      // The report and mute are still a new member's to use.
+      expect(find.byKey(const ValueKey('report-c0')), findsOneWidget);
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
     });
 
     testWidgets('a room and a conversation fetch again when the channel says so', (tester) async {
@@ -3038,7 +3064,7 @@ void main() {
         ..posts.add(FakeCore.postOf('c0', 'First words.', mine: true));
       await pumpApp(tester, core: core);
       await openRoom(tester);
-      await tester.tap(find.byKey(const ValueKey('edit-c0')));
+      await tapPostMenu(tester, 'c0', 'edit');
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('edit-body')), 'Better words.');
       await tester.pumpAndSettle();
@@ -3048,7 +3074,7 @@ void main() {
       expect(find.text('Better words.'), findsOneWidget);
 
       core.editFailure = const Failure(kind: FailureKind.rejected, code: 'not_editable');
-      await tester.tap(find.byKey(const ValueKey('edit-c0')));
+      await tapPostMenu(tester, 'c0', 'edit');
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('edit-body')), 'Again.');
       await tester.pumpAndSettle();
@@ -3431,7 +3457,7 @@ void main() {
         ..posts.add(FakeCore.postOf('c0', 'First words.', mine: true));
       await pumpApp(tester, core: core);
       await openRoom(tester);
-      await tester.tap(find.byKey(const ValueKey('edit-c0')));
+      await tapPostMenu(tester, 'c0', 'edit');
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('edit-body')), heavy);
       await tester.pumpAndSettle();
@@ -3482,7 +3508,7 @@ void main() {
         ..posts.add(FakeCore.postOf('c0', 'Small win today.'));
       await pumpApp(tester, core: core);
       await openRoom(tester);
-      await tester.tap(find.byKey(const ValueKey('note-c0')));
+      await tapPostMenu(tester, 'c0', 'note');
       await tester.pumpAndSettle();
       core.offline = true;
       await tester.enterText(find.byKey(const ValueKey('note-request-field')), heavy);
@@ -3658,7 +3684,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('shelf-memories')), findsNothing);
-    expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
+    expect(find.byKey(const ValueKey('feed-tabs')), findsOneWidget);
   });
 
   group('the journal, the letter and Your record', () {
@@ -4195,17 +4221,17 @@ void main() {
       expect(asked, ['Unlock Dutiva Wellness']);
       expect(find.byKey(const ValueKey('app-locked')), findsOneWidget);
       // The app is under the lock, never shown or reached.
-      expect(find.byKey(const ValueKey('home-welcome')).hitTestable(), findsNothing);
+      expect(find.byKey(const ValueKey('feed-tabs')).hitTestable(), findsNothing);
       await tester.tap(find.text(S.unlock.en));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('app-locked')), findsNothing);
-      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
+      expect(find.byKey(const ValueKey('feed-tabs')), findsOneWidget);
     });
 
     testWidgets('off, it never asks', (tester) async {
       final asked = await pumpLocked(tester, lock: false, answers: []);
       expect(asked, isEmpty);
-      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
+      expect(find.byKey(const ValueKey('feed-tabs')), findsOneWidget);
     });
   });
 

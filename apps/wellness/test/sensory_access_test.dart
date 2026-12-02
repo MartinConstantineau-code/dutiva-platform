@@ -508,7 +508,7 @@ void main() {
       // A tall window, so the whole of Home builds at once and the
       // absences below mean something.
       await pumpApp(tester, prefs: prefs, size: const Size(400, 4000));
-      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
+      expect(find.byKey(const ValueKey('feed-tabs')), findsOneWidget);
       expect(find.text(WellnessToday.habitsTitle.en), findsOneWidget);
       expect(find.text('2 waiting for you'), findsNothing);
       expect(find.text(S.streamTitle.en), findsNothing);
