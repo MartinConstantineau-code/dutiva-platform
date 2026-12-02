@@ -227,6 +227,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CheckupInput dco_decode_box_autoadd_checkup_input(dynamic raw);
 
   @protected
+  CommunityPost dco_decode_box_autoadd_community_post(dynamic raw);
+
+  @protected
   CommunitySpace dco_decode_box_autoadd_community_space(dynamic raw);
 
   @protected
@@ -462,6 +465,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressRelease dco_decode_box_autoadd_press_release(dynamic raw);
+
+  @protected
+  PrivateMomentView dco_decode_box_autoadd_private_moment_view(dynamic raw);
 
   @protected
   RecordTrade dco_decode_box_autoadd_record_trade(dynamic raw);
@@ -737,6 +743,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FailureKind dco_decode_failure_kind(dynamic raw);
 
   @protected
+  FeedItemView dco_decode_feed_item_view(dynamic raw);
+
+  @protected
   GentleChecks dco_decode_gentle_checks(dynamic raw);
 
   @protected
@@ -765,6 +774,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Habit dco_decode_habit(dynamic raw);
+
+  @protected
+  HabitItem dco_decode_habit_item(dynamic raw);
 
   @protected
   HabitKeep dco_decode_habit_keep(dynamic raw);
@@ -1208,6 +1220,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ExerciseAnswer> dco_decode_list_exercise_answer(dynamic raw);
 
   @protected
+  List<FeedItemView> dco_decode_list_feed_item_view(dynamic raw);
+
+  @protected
   List<GlanceDay> dco_decode_list_glance_day(dynamic raw);
 
   @protected
@@ -1224,6 +1239,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Habit> dco_decode_list_habit(dynamic raw);
+
+  @protected
+  List<HabitItem> dco_decode_list_habit_item(dynamic raw);
 
   @protected
   List<HabitKeep> dco_decode_list_habit_keep(dynamic raw);
@@ -1452,6 +1470,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Memory> dco_decode_list_memory(dynamic raw);
+
+  @protected
+  List<MilestoneView> dco_decode_list_milestone_view(dynamic raw);
 
   @protected
   List<MiraFeedback> dco_decode_list_mira_feedback(dynamic raw);
@@ -1727,6 +1748,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<PrivateMomentView> dco_decode_list_private_moment_view(dynamic raw);
+
+  @protected
   List<RankedPost> dco_decode_list_ranked_post(dynamic raw);
 
   @protected
@@ -1920,6 +1944,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Memory dco_decode_memory(dynamic raw);
+
+  @protected
+  MilestoneView dco_decode_milestone_view(dynamic raw);
 
   @protected
   MiraEvent dco_decode_mira_event(dynamic raw);
@@ -2201,6 +2228,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Checkin? dco_decode_opt_box_autoadd_checkin(dynamic raw);
 
   @protected
+  CommunityPost? dco_decode_opt_box_autoadd_community_post(dynamic raw);
+
+  @protected
   CommunitySpace? dco_decode_opt_box_autoadd_community_space(dynamic raw);
 
   @protected
@@ -2271,6 +2301,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressPaigeAction? dco_decode_opt_box_autoadd_press_paige_action(dynamic raw);
+
+  @protected
+  PrivateMomentView? dco_decode_opt_box_autoadd_private_moment_view(dynamic raw);
 
   @protected
   SentinelMembership? dco_decode_opt_box_autoadd_sentinel_membership(dynamic raw);
@@ -2439,6 +2472,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressSuggestion dco_decode_press_suggestion(dynamic raw);
+
+  @protected
+  PrivateMomentView dco_decode_private_moment_view(dynamic raw);
 
   @protected
   ProviderNote dco_decode_provider_note(dynamic raw);
@@ -2952,6 +2988,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CheckupInput sse_decode_box_autoadd_checkup_input(SseDeserializer deserializer);
 
   @protected
+  CommunityPost sse_decode_box_autoadd_community_post(SseDeserializer deserializer);
+
+  @protected
   CommunitySpace sse_decode_box_autoadd_community_space(SseDeserializer deserializer);
 
   @protected
@@ -3187,6 +3226,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressRelease sse_decode_box_autoadd_press_release(SseDeserializer deserializer);
+
+  @protected
+  PrivateMomentView sse_decode_box_autoadd_private_moment_view(SseDeserializer deserializer);
 
   @protected
   RecordTrade sse_decode_box_autoadd_record_trade(SseDeserializer deserializer);
@@ -3462,6 +3504,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FailureKind sse_decode_failure_kind(SseDeserializer deserializer);
 
   @protected
+  FeedItemView sse_decode_feed_item_view(SseDeserializer deserializer);
+
+  @protected
   GentleChecks sse_decode_gentle_checks(SseDeserializer deserializer);
 
   @protected
@@ -3490,6 +3535,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Habit sse_decode_habit(SseDeserializer deserializer);
+
+  @protected
+  HabitItem sse_decode_habit_item(SseDeserializer deserializer);
 
   @protected
   HabitKeep sse_decode_habit_keep(SseDeserializer deserializer);
@@ -3935,6 +3983,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ExerciseAnswer> sse_decode_list_exercise_answer(SseDeserializer deserializer);
 
   @protected
+  List<FeedItemView> sse_decode_list_feed_item_view(SseDeserializer deserializer);
+
+  @protected
   List<GlanceDay> sse_decode_list_glance_day(SseDeserializer deserializer);
 
   @protected
@@ -3951,6 +4002,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Habit> sse_decode_list_habit(SseDeserializer deserializer);
+
+  @protected
+  List<HabitItem> sse_decode_list_habit_item(SseDeserializer deserializer);
 
   @protected
   List<HabitKeep> sse_decode_list_habit_keep(SseDeserializer deserializer);
@@ -4179,6 +4233,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Memory> sse_decode_list_memory(SseDeserializer deserializer);
+
+  @protected
+  List<MilestoneView> sse_decode_list_milestone_view(SseDeserializer deserializer);
 
   @protected
   List<MiraFeedback> sse_decode_list_mira_feedback(SseDeserializer deserializer);
@@ -4454,6 +4511,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<PrivateMomentView> sse_decode_list_private_moment_view(SseDeserializer deserializer);
+
+  @protected
   List<RankedPost> sse_decode_list_ranked_post(SseDeserializer deserializer);
 
   @protected
@@ -4647,6 +4707,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Memory sse_decode_memory(SseDeserializer deserializer);
+
+  @protected
+  MilestoneView sse_decode_milestone_view(SseDeserializer deserializer);
 
   @protected
   MiraEvent sse_decode_mira_event(SseDeserializer deserializer);
@@ -4928,6 +4991,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Checkin? sse_decode_opt_box_autoadd_checkin(SseDeserializer deserializer);
 
   @protected
+  CommunityPost? sse_decode_opt_box_autoadd_community_post(SseDeserializer deserializer);
+
+  @protected
   CommunitySpace? sse_decode_opt_box_autoadd_community_space(SseDeserializer deserializer);
 
   @protected
@@ -4998,6 +5064,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressPaigeAction? sse_decode_opt_box_autoadd_press_paige_action(SseDeserializer deserializer);
+
+  @protected
+  PrivateMomentView? sse_decode_opt_box_autoadd_private_moment_view(SseDeserializer deserializer);
 
   @protected
   SentinelMembership? sse_decode_opt_box_autoadd_sentinel_membership(SseDeserializer deserializer);
@@ -5168,6 +5237,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressSuggestion sse_decode_press_suggestion(SseDeserializer deserializer);
+
+  @protected
+  PrivateMomentView sse_decode_private_moment_view(SseDeserializer deserializer);
 
   @protected
   ProviderNote sse_decode_provider_note(SseDeserializer deserializer);
@@ -5708,6 +5780,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_checkup_input(CheckupInput self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_community_post(CommunityPost self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_community_space(CommunitySpace self, SseSerializer serializer);
 
   @protected
@@ -5946,6 +6021,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_press_release(PressRelease self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_private_moment_view(PrivateMomentView self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_record_trade(RecordTrade self, SseSerializer serializer);
@@ -6230,6 +6308,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_failure_kind(FailureKind self, SseSerializer serializer);
 
   @protected
+  void sse_encode_feed_item_view(FeedItemView self, SseSerializer serializer);
+
+  @protected
   void sse_encode_gentle_checks(GentleChecks self, SseSerializer serializer);
 
   @protected
@@ -6258,6 +6339,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_habit(Habit self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_habit_item(HabitItem self, SseSerializer serializer);
 
   @protected
   void sse_encode_habit_keep(HabitKeep self, SseSerializer serializer);
@@ -6719,6 +6803,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_exercise_answer(List<ExerciseAnswer> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_feed_item_view(List<FeedItemView> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_glance_day(List<GlanceDay> self, SseSerializer serializer);
 
   @protected
@@ -6735,6 +6822,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_habit(List<Habit> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_habit_item(List<HabitItem> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_habit_keep(List<HabitKeep> self, SseSerializer serializer);
@@ -6972,6 +7062,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_memory(List<Memory> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_milestone_view(List<MilestoneView> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_mira_feedback(List<MiraFeedback> self, SseSerializer serializer);
@@ -7253,6 +7346,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_private_moment_view(List<PrivateMomentView> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_ranked_post(List<RankedPost> self, SseSerializer serializer);
 
   @protected
@@ -7476,6 +7572,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_memory(Memory self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_milestone_view(MilestoneView self, SseSerializer serializer);
 
   @protected
   void sse_encode_mira_event(MiraEvent self, SseSerializer serializer);
@@ -7763,6 +7862,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_checkin(Checkin? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_community_post(CommunityPost? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_community_space(CommunitySpace? self, SseSerializer serializer);
 
   @protected
@@ -7837,6 +7939,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_press_paige_action(
     PressPaigeAction? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_private_moment_view(
+    PrivateMomentView? self,
     SseSerializer serializer,
   );
 
@@ -8016,6 +8124,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_press_suggestion(PressSuggestion self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_private_moment_view(PrivateMomentView self, SseSerializer serializer);
 
   @protected
   void sse_encode_provider_note(ProviderNote self, SseSerializer serializer);

@@ -6630,3 +6630,12 @@ mod tests {
         }
     }
 }
+
+impl Core {
+    /// Keeps Mira's line of the day when a reflection arrives, so the
+    /// feed's moment can draw it without any further call (moments.rs).
+    pub(crate) fn keep_mira_line(&self, today: &str, line: &str) -> Result<()> {
+        self.db().meta_set("mira_line", Some(line))?;
+        self.db().meta_set("mira_line_day", Some(today))
+    }
+}

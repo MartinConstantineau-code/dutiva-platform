@@ -25,6 +25,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `practice.rs` | `practice` | Guided exercises and paths from the server's catalogues: runs started and finished, one active path at a time, a path finished when its last step is checked. Online only. See [Practices](#practices). |
 | `community.rs` | `community` | The community: rooms, threads and replies under handles, every post through `community-submit` (the server decides it), reports. Online only. See [The community](#the-community). |
 | `topics.rs` | `community` | The member's topics in the vault on the device — never sent (store migration 38): picks with their source (`member` or a confirmed Mira suggestion), the "not interested" list with undo, and For you ranked on the device from the server's pool (`for_you`) — topic overlap, recency and variety, never engagement; hard-topic and blocked-topic posts are never chosen; cap 30. |
+| `moments.rs` | `community` + `journal` | Private moments woven into the feed on the device (ADR-0009, decision 3): today's check-in first until done, a day exactly 7, 30 or 365 back, milestones the member marked in Story (store migration 39 — they leave the device only when the member shares them as a post), Mira's line of the day, today's unticked small kindnesses; the weaving keeps at most one moment every five posts and never two in a row; the "Private moments in my feed" switch (on by default) leaves only the check-in as a one-line link. `for_you_feed` is the feed the app renders. |
 | `notes.rs` | `community` | Private notes: the inbox (incoming requests, the member's own refused or expired ones, conversations, blocks), a thread, asking to write from a post, answering, sending, blocking, reporting. Member ids stay in the core. See [The community](#the-community). |
 | `media.rs` | `photo` | Photos in the community: re-encoded to JPEG on the device (no metadata leaves it), uploaded to the private bucket, shown through hour-long signed links. Pulls in `image`. |
 | `library.rs` | `practice` | The library's reads (`portal_knowledge`, member reads in the member's language, not retracted), their reading time, the theme an exercise sits under, and the Knowledge Centre's topics (`list_knowledge_topics`) with their sureness, differences and sources. |
@@ -220,6 +221,14 @@ Every app and both adapters hold one `Core` per product per device.
 | `block_topic(key)` | "Not interested in this topic" — out of For you on the device until undone. | `Store` |
 | `unblock_topic(key)` | Undoes a "not interested". | `Store` |
 | `for_you()` | The server's pool, ranked on the device: topic overlap, recency and variety; hard-topic and "not interested" posts never chosen; at most 30, each with its reason. | the online errors |
+| `moments(today)` | Today's private moments, in priority order, drawn from the vault. Empty bar the check-in when the switch is off. | `Store` |
+| `for_you_feed(today)` | For you, whole: the ranked posts with the private moments woven in; with the switch off, the check-in link then the posts. The feed the app renders. | the online errors |
+| `private_moments_on()` | Whether "Private moments in my feed" is on (the default). | `Store` |
+| `set_private_moments_on(on)` | Turns private moments in the feed on or off. | `Store` |
+| `milestones()` | The milestones the member marked in Story, newest first. | `Store` |
+| `mark_milestone(text, day)` | Marks a milestone: the member's words and the day they chose, kept in the vault. | `InvalidMemory` |
+| `unmark_milestone(id)` | Takes a milestone mark off. | `Store` |
+| `milestone_shared(id, post_id)` | Notes the milestone became a post — the member shared it themselves; it stops appearing as a moment. | `Store` |
 | `mira_thread()` | The member's newest conversation with Mira, or a new one. | `SignedOut`, `Offline`, `Server`, `InvalidMessage` |
 | `mira_threads()` | The member's conversations, most recently active first, each with its own title (if any) and its newest message as one plain line. | as `mira_thread` |
 | `mira_new_thread()` | A new conversation; the old ones stay, and an empty newest one is reused. | as `mira_thread` |
