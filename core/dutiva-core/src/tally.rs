@@ -167,6 +167,8 @@ pub struct SuggestionView {
     pub kind: String,
     /// In the holder's language where written.
     pub title: String,
+    /// The server's JSON payload, kept so review cards can show their evidence.
+    pub payload: String,
     /// When it was proposed.
     pub created_at: String,
 }
@@ -371,7 +373,7 @@ impl Store {
         let suggestions = self
             .conn
             .prepare(
-                "SELECT id, kind, title, title_fr, created_at FROM tally_suggestions
+                "SELECT id, kind, title, title_fr, payload, created_at FROM tally_suggestions
                  ORDER BY created_at DESC, id",
             )?
             .query_map([], |r| {
@@ -385,7 +387,8 @@ impl Store {
                     } else {
                         en
                     },
-                    created_at: r.get(4)?,
+                    payload: r.get(4)?,
+                    created_at: r.get(5)?,
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -471,7 +474,7 @@ impl Core {
         }
     }
 
-    fn tally_online<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+    pub(crate) fn tally_online<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
         let session = self.fresh_session()?;
         match call(&session.access_token) {
             Err(CoreError::SignedOut) => call(&self.renew(&session)?.access_token),
@@ -716,7 +719,7 @@ impl Core {
         Ok(())
     }
 
-    fn ai_ok(&self, body: &Value) -> Result<Value> {
+    pub(crate) fn ai_ok(&self, body: &Value) -> Result<Value> {
         let (status, answer) = self.tally_online(|token| self.remote.invest_ai(token, body))?;
         if (200..300).contains(&status) {
             Ok(answer)

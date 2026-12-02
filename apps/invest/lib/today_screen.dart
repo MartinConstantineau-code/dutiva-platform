@@ -13,6 +13,7 @@ import 'adaptive.dart';
 import 'assistant.dart';
 import 'book.dart';
 import 'charter_screen.dart' show DropCard;
+import 'calls_screen.dart';
 import 'checkups_screen.dart' show HeldByStateCard;
 import 'headlines.dart';
 import 'portfolio_view.dart';
@@ -97,6 +98,7 @@ class _TodayScreenState extends State<TodayScreen> {
               const SizedBox(height: Space.md),
             ],
             TodayWorth(book: book),
+            CallsTodayCard(book: book),
             HeldByStateCard(book: book, openCheckups: widget.openCheckups),
             _NextStep(book: book, waiting: book.waiting, openTally: widget.openTally),
             OvernightCard(book: book),

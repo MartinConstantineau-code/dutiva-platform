@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'amounts.dart';
 import 'book.dart';
+import 'calls_screen.dart';
 import 'strings.dart';
 
 /// An arrow for a direction, never a colour (D20).
@@ -297,6 +298,7 @@ class _HoldingRow extends StatelessWidget {
       _ => null,
     };
     final label = TextStyle(color: t.text3, fontSize: TypeScale.label);
+    final call = callFor(book, h.assetClass, h.symbol);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
       child: Row(
@@ -311,6 +313,24 @@ class _HoldingRow extends StatelessWidget {
                   h.name == h.symbol ? h.accountName : '${h.symbol} · ${h.accountName}',
                   style: TextStyle(color: t.text2, fontSize: TypeScale.bodySmall),
                 ),
+                if (call != null) ...[
+                  const SizedBox(height: Space.xs),
+                  InkWell(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => CallsScreen(book: book, focusSymbol: h.symbol),
+                      ),
+                    ),
+                    child: Text(
+                      context.t(investCallStance(call.stance)),
+                      style: TextStyle(
+                        color: t.signal,
+                        fontSize: TypeScale.bodySmall,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: Space.xs),
                 Text(
                   value == null ? '—' : shownMoney(context, book, value, base),

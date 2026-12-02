@@ -8,8 +8,9 @@ leaves the external tier untouched.
 ## Phase 1: the engine and Tally's read
 
 **Built 2026-12-01** (`invest` 6e18315, 60dfc41): 31 engine tests, the
-sweep and tool tests; `invest_calls` applied to production. Waiting on
-deploying `invest-bot` and `invest-ai`. On the founder's book today every
+sweep and tool tests; `invest_calls` applied to production. `invest-bot`
+v83 and `invest-ai` v94 are deployed and the 2026-12-02 sweep wrote the
+founder's first live calls. On the founder's book today every
 call is `hold`: five check-ups aren't checked yet, six holdings are over
 A6's template caps (a review without a signed Charter), and there's no
 cash to size a buy.
@@ -37,28 +38,34 @@ The server computes calls; Tally can explain them. No new screens yet.
 
 ## Phase 2: drafts on crossings and the score
 
-- The sweep files a draft order when a tranche's level or an exit line
-  is crossed, through `draftGate` and `charterGate`; one open draft per
-  call.
-- Scorekeeping: each call measured at 1, 3, 6 and 12 months against the
-  benchmark and against doing nothing; `rule_tune` when a rule keeps
-  losing.
+**Built 2026-12-02**: the sweep files draft orders from an open tranche
+or a trim/exit call, deduped daily; scores are measured at 1, 3, 6 and
+12 months against the sleeve benchmark and against doing nothing. The
+benchmarks and wider crypto defaults are server constants. Once enough
+calls are measured, a persistently underperforming rule files a
+bilingual `rule_tune` review card with its measured evidence; accepting
+that card is only the holder's acknowledgement and never rewrites the
+engine or Charter without a separate human decision.
 
 ## Phase 3: ideas
 
-- `invest-ai` `draft-ideas` (weekly, and on request): up to three
-  `idea` suggestions from the watchlist and the holder's themes, every
-  claim cited, no price, size or account. Accepting adds the symbol to
-  the watchlist and starts its thesis draft.
+**Built 2026-12-02**: `invest-ai` files up to three cited `idea`
+suggestions weekly and on request; accepting one watches the symbol and
+starts its unscanned thesis draft. Tally never sets a price, size or
+account. The holder can edit the research themes through the calls
+surface; the server defaults apply until then.
 
 ## Phase 4: the native app
 
-- The core reads `invest_calls` and the score (store migration, both
-  bindings, parity in `docs/wiki/Core.md`).
-- Today: "This week's calls". A holding: its stance, levels and reasons,
-  with "Draft the order" when a call's level is crossed. Ideas in
-  Tally's inbox. A calls screen with the track record.
-- Every string in `dutiva_l10n`, French marked `[FR self-authored]`.
+**Built 2026-12-02**: the core reads and stores calls, scores and idea
+themes through `invest-ai` and exposes them in both bindings. Today has
+"This week's calls", a holding links its stance to the calls surface,
+the calls surface shows levels, reasons, non-registered sell tax
+context (an estimated capital gain/loss and the superficial-loss window
+when the estimate is a loss), the track record, an ask-Tally action and
+theme editing, and ideas arrive in Tally's existing review inbox. Every string is in `dutiva_l10n`, French marked
+`[FR self-authored]`. The external tier reads an empty surface and sees
+nothing new.
 
 ## Phase 5: the web app
 

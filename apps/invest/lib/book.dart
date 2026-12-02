@@ -72,6 +72,10 @@ class Book extends ChangeNotifier implements AssistantHost {
   /// The book marked at the last prices the device read (the core's).
   Portfolio? portfolio;
 
+  /// The server-computed calls and their track record (the core's copy;
+  /// empty for the external tier).
+  InvestCalls? calls;
+
   /// The last 30 daily values (Today) and the last 400 (Portfolio).
   ValueTrend? trend;
   ValueTrend? longTrend;
@@ -633,6 +637,7 @@ class Book extends ChangeNotifier implements AssistantHost {
     _due = await _core.memoriesDueForReview();
     steady = await _core.steady(today);
     portfolio = await _core.portfolio();
+    calls = await _core.investCalls();
     trend = await _core.valueTrend(30);
     longTrend = await _core.valueTrend(400);
     final now = _clock().toUtc().toIso8601String();
@@ -755,4 +760,16 @@ class Book extends ChangeNotifier implements AssistantHost {
 
   @override
   Future<List<AgentProposal>> agentLog() => _core.agentLog(200);
+
+  /// Asks Tally for ideas now, then reads the server's answer back.
+  Future<void> requestInvestIdeas() async {
+    await _core.requestInvestIdeas();
+    await _reload();
+  }
+
+  /// Replaces the themes Tally researches.
+  Future<void> saveInvestIdeaThemes(List<String> themes) async {
+    await _core.saveInvestIdeaThemes(themes);
+    await _reload();
+  }
 }

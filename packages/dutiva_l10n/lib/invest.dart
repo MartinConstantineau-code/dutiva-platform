@@ -15,6 +15,7 @@ import 'src/msg.dart';
 
 export 'src/msg.dart';
 
+part 'src/invest/calls.dart';
 part 'src/invest/charter.dart';
 part 'src/invest/charter_builder.dart';
 part 'src/invest/checkups.dart';

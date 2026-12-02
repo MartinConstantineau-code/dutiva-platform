@@ -1,11 +1,11 @@
 # ADR-0036: Invest makes calls on the holder's own book
 
-**Status:** Proposed (2026-12-01). The founder chose who it is for, how
-calls are made, the horizon and where ideas come from that day. Phase 1
-is built in the `invest` repo (2026-12-01: the engine, `invest_calls`,
-the sweep pass and Tally's `read_calls`; the table is in production, the
-two functions await a deploy); the [plan](../plans/invest-calls.md) has
-the rest.
+**Status:** Accepted (2026-12-01). The founder chose who it is for, how
+calls are made, the horizon and where ideas come from that day, then
+chose one benchmark per sleeve, wider crypto defaults inside the same
+rules, and default idea themes the holder can edit. The server and the
+native surfaces are built in the `invest` and platform repos; the
+[plan](../plans/invest-calls.md) records each phase.
 **Date:** 2026-12-01
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** Dutiva Invest: its server (the `invest` repo's engine in
@@ -172,12 +172,12 @@ Thesis spec (Invest `docs/THESIS-PRINCIPLES.md`),
   would need registration or a model that gives only untailored content;
   that is a separate decision, not a setting.
 
-## Open questions
+## Resolved questions
 
-- **The themes list:** start from the Charter's A5.3 tags (AI compute
-  and semis, space and satellite, quantum, crypto L1) plus
-  infrastructure and emerging tech, or ask on first use?
-- **The benchmark** for the track record: one (an all-world index) or
-  one per sleeve?
-- **Crypto:** the same entry and exit rules with wider defaults, or its
-  own set?
+- **The themes list:** the engine starts with the default themes in the
+  ADR, and the holder can edit that list. Tally uses the holder's list
+  once one exists.
+- **The benchmark** for the track record: one benchmark per sleeve,
+  stored with the call at issue.
+- **Crypto:** the same entry and exit rules, with wider defaults for
+  crypto's deeper normal drops.

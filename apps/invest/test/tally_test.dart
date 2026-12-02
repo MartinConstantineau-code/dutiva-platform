@@ -80,6 +80,7 @@ void main() {
           id: 's2',
           kind: 'watchlist',
           title: 'Watch VFV.TO',
+          payload: '{}',
           createdAt: '2026-11-19T00:00:00Z',
         ),
       );
@@ -93,5 +94,23 @@ void main() {
     await tap(tester, find.byKey(const ValueKey('dismiss-s2')));
     expect(core.tallyCalls.last, ('dismiss', 's2'));
     expect(find.text(InvestTally.inboxEmpty.en), findsOneWidget);
+  });
+  testWidgets('an idea shows its case, proof line, and sources', (tester) async {
+    final core = FakeCore()
+      ..inbox.add(
+        const TallySuggestion(
+          id: 'idea1',
+          kind: 'idea',
+          title: 'VRT: AI compute infrastructure',
+          payload: '{"case":"Backlog and power demand support the research case.","proveWrong":"Backlog conversion slows.","sources":[{"title":"Company backlog update","url":"https://example.com/backlog"}]}',
+          createdAt: '2026-12-01T00:00:00Z',
+        ),
+      );
+    await pumpApp(tester, core: core);
+    await openTally(tester);
+    await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text('Backlog and power demand support the research case.'), findsOneWidget);
+    expect(find.text('Backlog conversion slows.'), findsOneWidget);
+    expect(find.text('Company backlog update'), findsOneWidget);
   });
 }

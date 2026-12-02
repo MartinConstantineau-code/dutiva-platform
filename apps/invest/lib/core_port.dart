@@ -51,6 +51,15 @@ abstract interface class CorePort {
 
   // The portfolio (phase 1): the core's copy of the server's rows, marked.
   Future<Portfolio> portfolio();
+
+  /// Invest's server-computed calls and their track record (ADR-0036).
+  Future<InvestCalls> investCalls();
+
+  /// Asks Tally to research ideas now (internal tier only).
+  Future<void> requestInvestIdeas();
+
+  /// Replaces the themes Tally researches (internal tier only).
+  Future<void> saveInvestIdeaThemes(List<String> themes);
   Future<ValueTrend> valueTrend(int days);
   Future<List<OvernightItem>> overnight(String lang);
 
@@ -295,6 +304,15 @@ class RustCore implements CorePort {
 
   @override
   Future<Portfolio> portfolio() => _core.portfolio();
+  @override
+  Future<InvestCalls> investCalls() => _core.investCalls();
+
+  @override
+  Future<void> requestInvestIdeas() => _core.requestInvestIdeas();
+
+  @override
+  Future<void> saveInvestIdeaThemes(List<String> themes) =>
+      _core.saveInvestIdeaThemes(themes: themes);
   @override
   Future<ValueTrend> valueTrend(int days) => _core.valueTrend(days: days);
   @override
