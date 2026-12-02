@@ -218,6 +218,8 @@ pub mod supabase;
 pub mod tally;
 #[cfg(feature = "checkups")]
 pub mod thesis_spec;
+#[cfg(feature = "community")]
+pub mod topics;
 #[cfg(feature = "trades")]
 pub mod trades;
 #[cfg(feature = "voice")]

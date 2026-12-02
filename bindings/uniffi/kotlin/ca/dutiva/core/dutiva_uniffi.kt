@@ -843,6 +843,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_record_item(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_topic(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_approve(
@@ -908,6 +910,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_turn(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_block_in_thread(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_block_topic(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending(
     ): Int
@@ -1068,6 +1072,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_export_data(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_assistant_thread(
     ): Int
@@ -1823,6 +1829,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_record_item(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_topic(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_account(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_hr_advisor_thread(
@@ -2247,11 +2255,19 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_threads(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_topic_blocks(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_topic_list(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_topics(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_trades(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_transcribe(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock_topic(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unmute_news_source(
     ): Int
@@ -2460,6 +2476,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_add_record_item(`ptr`: Long,`kind`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`occurredOn`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_add_topic(`ptr`: Long,`key`: RustBuffer.ByValue,`source`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_affirm_guide_line(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_approve(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2525,6 +2543,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_block_in_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_block_topic(`ptr`: Long,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_pending(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2686,6 +2706,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_finish_exercise(`ptr`: Long,`runId`: RustBuffer.ByValue,`answers`: RustBuffer.ByValue,`closing`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_for_you(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_assistant_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_careers_claire_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3440,6 +3462,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remove_record_item(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remove_topic(`ptr`: Long,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_rename_account(`ptr`: Long,`id`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_rename_hr_advisor_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3864,11 +3888,19 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_threads(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`before`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_topic_blocks(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_topic_list(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_topics(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_trades(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_transcribe(`ptr`: Long,`pcm`: RustBuffer.ByValue,`sampleRate`: Int,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unblock(`ptr`: Long,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unblock_topic(`ptr`: Long,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unmute_news_source(`ptr`: Long,`source`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -4366,6 +4398,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_add_record_item() and 0xFFFF) != 971) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_add_topic() and 0xFFFF) != 7826) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line() and 0xFFFF) != 39882) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4463,6 +4498,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_block_in_thread() and 0xFFFF) != 21410) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_block_topic() and 0xFFFF) != 38548) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending() and 0xFFFF) != 32629) {
@@ -4703,6 +4741,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise() and 0xFFFF) != 25000) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you() and 0xFFFF) != 48562) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_assistant_thread() and 0xFFFF) != 49027) {
@@ -5836,6 +5877,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_record_item() and 0xFFFF) != 34177) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_topic() and 0xFFFF) != 26800) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_account() and 0xFFFF) != 29106) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -6469,7 +6513,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_thread() and 0xFFFF) != 45607) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_threads() and 0xFFFF) != 53248) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_threads() and 0xFFFF) != 32223) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_topic_blocks() and 0xFFFF) != 9286) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_topic_list() and 0xFFFF) != 2705) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_topics() and 0xFFFF) != 61249) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_trades() and 0xFFFF) != 12879) {
@@ -6479,6 +6532,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock() and 0xFFFF) != 57738) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock_topic() and 0xFFFF) != 21552) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unmute_news_source() and 0xFFFF) != 48010) {
@@ -7617,6 +7673,11 @@ public interface DutivaCoreInterface {
     fun `addRecordItem`(`kind`: kotlin.String, `title`: kotlin.String, `note`: kotlin.String?, `occurredOn`: kotlin.String?): kotlin.String
     
     /**
+     * Pick a topic (`source` `member` or `mira`).
+     */
+    fun `addTopic`(`key`: kotlin.String, `source`: kotlin.String)
+    
+    /**
      * "Still true?" — yes.
      *
      * # Errors
@@ -7855,6 +7916,11 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `blockInThread`(`threadId`: kotlin.String)
+    
+    /**
+     * "Not interested in this topic".
+     */
+    fun `blockTopic`(`key`: kotlin.String)
     
     /**
      * Takes back an entry that has never left the device.
@@ -8400,6 +8466,11 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `finishExercise`(`runId`: kotlin.String, `answers`: List<ExerciseAnswer>, `closing`: kotlin.String?)
+    
+    /**
+     * For you, ranked on the device.
+     */
+    fun `forYou`(): List<RankedPost>
     
     /**
      * Forgets one conversation kept on this device.
@@ -10550,6 +10621,11 @@ public interface DutivaCoreInterface {
     fun `removeRecordItem`(`id`: kotlin.String)
     
     /**
+     * Take a topic off.
+     */
+    fun `removeTopic`(`key`: kotlin.String)
+    
+    /**
      * Renames an account.
      *
      * # Errors
@@ -11901,13 +11977,26 @@ public interface DutivaCoreInterface {
      */
     fun `thread`(`postId`: kotlin.String): CommunityThread
     
+    fun `threads`(`spaceId`: kotlin.String, `before`: kotlin.String?): List<CommunityPost>
+    
+    /**
+     * The "not interested" keys.
+     */
+    fun `topicBlocks`(): List<kotlin.String>
+    
     /**
      * A room's threads, 30 at a time.
      *
      * # Errors
      * The online errors.
+     * The server's fixed topic list, in order.
      */
-    fun `threads`(`spaceId`: kotlin.String, `before`: kotlin.String?): List<CommunityPost>
+    fun `topicList`(): List<CommunityTopic>
+    
+    /**
+     * The member's topics, oldest first — never sent anywhere.
+     */
+    fun `topics`(): List<TopicView>
     
     /**
      * Everything the Trades screen shows, as of `now` (RFC 3339; empty
@@ -11934,6 +12023,11 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `unblock`(`key`: kotlin.String)
+    
+    /**
+     * Undo a "not interested".
+     */
+    fun `unblockTopic`(`key`: kotlin.String)
     
     /**
      * Shows a muted publisher's headlines again (through the server).
@@ -12327,6 +12421,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Pick a topic (`source` `member` or `mira`).
+     */
+    @Throws(DutivaException::class)override fun `addTopic`(`key`: kotlin.String, `source`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_add_topic(
+        it,
+        
+        FfiConverterString.lower(`key`),
+        FfiConverterString.lower(`source`),_status)
+}
+    }
+    
     
 
     
@@ -13004,6 +13116,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * "Not interested in this topic".
+     */
+    @Throws(DutivaException::class)override fun `blockTopic`(`key`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_block_topic(
+        it,
+        
+        FfiConverterString.lower(`key`),_status)
 }
     }
     
@@ -14554,6 +14683,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * For you, ranked on the device.
+     */
+    @Throws(DutivaException::class)override fun `forYou`(): List<RankedPost> {
+            return FfiConverterSequenceTypeRankedPost.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_for_you(
+        it,
+        _status)
+}
+    }
+    )
+    }
     
 
     
@@ -21596,6 +21742,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Take a topic off.
+     */
+    @Throws(DutivaException::class)override fun `removeTopic`(`key`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_remove_topic(
+        it,
+        
+        FfiConverterString.lower(`key`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Renames an account.
      *
      * # Errors
@@ -25677,12 +25840,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     
 
     
-    /**
-     * A room's threads, 30 at a time.
-     *
-     * # Errors
-     * The online errors.
-     */
     @Throws(DutivaException::class)override fun `threads`(`spaceId`: kotlin.String, `before`: kotlin.String?): List<CommunityPost> {
             return FfiConverterSequenceTypeCommunityPost.lift(
     callWithHandle {
@@ -25692,6 +25849,61 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`spaceId`),
         FfiConverterOptionalString.lower(`before`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The "not interested" keys.
+     */
+    @Throws(DutivaException::class)override fun `topicBlocks`(): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_topic_blocks(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A room's threads, 30 at a time.
+     *
+     * # Errors
+     * The online errors.
+     * The server's fixed topic list, in order.
+     */
+    @Throws(DutivaException::class)override fun `topicList`(): List<CommunityTopic> {
+            return FfiConverterSequenceTypeCommunityTopic.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_topic_list(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's topics, oldest first — never sent anywhere.
+     */
+    @Throws(DutivaException::class)override fun `topics`(): List<TopicView> {
+            return FfiConverterSequenceTypeTopicView.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_topics(
+        it,
+        _status)
 }
     }
     )
@@ -25756,6 +25968,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_unblock(
+        it,
+        
+        FfiConverterString.lower(`key`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Undo a "not interested".
+     */
+    @Throws(DutivaException::class)override fun `unblockTopic`(`key`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_unblock_topic(
         it,
         
         FfiConverterString.lower(`key`),_status)
@@ -33721,6 +33950,17 @@ data class CommunityPost (
      * A photo with it (`photo_url` shows it).
      */
     var `mediaPath`: kotlin.String?
+    , 
+    /**
+     * The judge's topic labels, from the server's fixed list.
+     */
+    var `topics`: List<kotlin.String>
+    , 
+    /**
+     * About self-harm or suicide: never in For you, under the cover in
+     * rooms.
+     */
+    var `hardTopic`: kotlin.Boolean
     
 ){
     
@@ -33753,6 +33993,8 @@ public object FfiConverterTypeCommunityPost: FfiConverterRustBuffer<CommunityPos
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
@@ -33772,7 +34014,9 @@ public object FfiConverterTypeCommunityPost: FfiConverterRustBuffer<CommunityPos
             FfiConverterString.allocationSize(value.`createdAt`) +
             FfiConverterOptionalString.allocationSize(value.`publishedAt`) +
             FfiConverterOptionalString.allocationSize(value.`editedAt`) +
-            FfiConverterOptionalString.allocationSize(value.`mediaPath`)
+            FfiConverterOptionalString.allocationSize(value.`mediaPath`) +
+            FfiConverterSequenceString.allocationSize(value.`topics`) +
+            FfiConverterBoolean.allocationSize(value.`hardTopic`)
     )
 
     override fun write(value: CommunityPost, buf: ByteBuffer) {
@@ -33792,6 +34036,8 @@ public object FfiConverterTypeCommunityPost: FfiConverterRustBuffer<CommunityPos
             FfiConverterOptionalString.write(value.`publishedAt`, buf)
             FfiConverterOptionalString.write(value.`editedAt`, buf)
             FfiConverterOptionalString.write(value.`mediaPath`, buf)
+            FfiConverterSequenceString.write(value.`topics`, buf)
+            FfiConverterBoolean.write(value.`hardTopic`, buf)
     }
 }
 
@@ -34006,6 +34252,57 @@ public object FfiConverterTypeCommunityThread: FfiConverterRustBuffer<CommunityT
     override fun write(value: CommunityThread, buf: ByteBuffer) {
             FfiConverterTypeCommunityPost.write(value.`first`, buf)
             FfiConverterSequenceTypeCommunityPost.write(value.`replies`, buf)
+    }
+}
+
+
+
+/**
+ * One topic in the server's fixed, moderated list (ADR-0009).
+ */
+data class CommunityTopic (
+    var `key`: kotlin.String
+    , 
+    var `nameEn`: kotlin.String
+    , 
+    var `nameFr`: kotlin.String
+    , 
+    var `position`: kotlin.Long
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCommunityTopic: FfiConverterRustBuffer<CommunityTopic> {
+    override fun read(buf: ByteBuffer): CommunityTopic {
+        return CommunityTopic(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CommunityTopic) = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterString.allocationSize(value.`nameEn`) +
+            FfiConverterString.allocationSize(value.`nameFr`) +
+            FfiConverterLong.allocationSize(value.`position`)
+    )
+
+    override fun write(value: CommunityTopic, buf: ByteBuffer) {
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterString.write(value.`nameEn`, buf)
+            FfiConverterString.write(value.`nameFr`, buf)
+            FfiConverterLong.write(value.`position`, buf)
     }
 }
 
@@ -54640,6 +54937,50 @@ public object FfiConverterTypeProviderNote: FfiConverterRustBuffer<ProviderNote>
 
 
 /**
+ * A post as For you shows it, with why it's here.
+ */
+data class RankedPost (
+    var `post`: CommunityPost
+    , 
+    /**
+     * The first overlapping topic — "Because you follow sleep".
+     */
+    var `reason`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRankedPost: FfiConverterRustBuffer<RankedPost> {
+    override fun read(buf: ByteBuffer): RankedPost {
+        return RankedPost(
+            FfiConverterTypeCommunityPost.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RankedPost) = (
+            FfiConverterTypeCommunityPost.allocationSize(value.`post`) +
+            FfiConverterOptionalString.allocationSize(value.`reason`)
+    )
+
+    override fun write(value: RankedPost, buf: ByteBuffer) {
+            FfiConverterTypeCommunityPost.write(value.`post`, buf)
+            FfiConverterOptionalString.write(value.`reason`, buf)
+    }
+}
+
+
+
+/**
  * One item on Your record.
  */
 data class RecordItem (
@@ -61200,6 +61541,56 @@ public object FfiConverterTypeTopicInput: FfiConverterRustBuffer<TopicInput> {
 
 
 /**
+ * One topic the member is working on — in the vault on this device,
+ * never sent.
+ */
+data class TopicView (
+    var `key`: kotlin.String
+    , 
+    /**
+     * `member` or `mira` (a suggestion they confirmed).
+     */
+    var `source`: kotlin.String
+    , 
+    var `createdAt`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTopicView: FfiConverterRustBuffer<TopicView> {
+    override fun read(buf: ByteBuffer): TopicView {
+        return TopicView(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: TopicView) = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterString.allocationSize(value.`source`) +
+            FfiConverterString.allocationSize(value.`createdAt`)
+    )
+
+    override fun write(value: TopicView, buf: ByteBuffer) {
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterString.write(value.`source`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
  * One trade from draft to done (Invest).
  */
 data class Trade (
@@ -62097,6 +62488,15 @@ sealed class DutivaException: kotlin.Exception() {
     }
     
     /**
+     * A topic key outside the fixed list, or a bad source.
+     */
+    class InvalidTopic(
+        ) : DutivaException() {
+        override val message
+            get() = ""
+    }
+    
+    /**
      * A photo refused before it leaves the device (`type` or `size`).
      */
     class InvalidPhoto(
@@ -62288,43 +62688,44 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
             9 -> DutivaException.InvalidGuide()
             10 -> DutivaException.InvalidPractice()
             11 -> DutivaException.InvalidPost()
-            12 -> DutivaException.InvalidPhoto(
+            12 -> DutivaException.InvalidTopic()
+            13 -> DutivaException.InvalidPhoto(
                 FfiConverterString.read(buf),
                 )
-            13 -> DutivaException.InvalidSpeech(
+            14 -> DutivaException.InvalidSpeech(
                 FfiConverterString.read(buf),
                 )
-            14 -> DutivaException.InvalidHr(
+            15 -> DutivaException.InvalidHr(
                 FfiConverterString.read(buf),
                 )
-            15 -> DutivaException.InvalidCareers(
+            16 -> DutivaException.InvalidCareers(
                 FfiConverterString.read(buf),
                 )
-            16 -> DutivaException.InvalidShelf(
+            17 -> DutivaException.InvalidShelf(
                 FfiConverterString.read(buf),
                 )
-            17 -> DutivaException.InvalidPress(
+            18 -> DutivaException.InvalidPress(
                 FfiConverterString.read(buf),
                 )
-            18 -> DutivaException.InvalidSentinel(
+            19 -> DutivaException.InvalidSentinel(
                 FfiConverterString.read(buf),
                 )
-            19 -> DutivaException.InvalidOps(
+            20 -> DutivaException.InvalidOps(
                 FfiConverterString.read(buf),
                 )
-            20 -> DutivaException.StoreLocked()
-            21 -> DutivaException.SignedOut()
-            22 -> DutivaException.Offline()
-            23 -> DutivaException.Rejected(
+            21 -> DutivaException.StoreLocked()
+            22 -> DutivaException.SignedOut()
+            23 -> DutivaException.Offline()
+            24 -> DutivaException.Rejected(
                 FfiConverterString.read(buf),
                 )
-            24 -> DutivaException.Server(
+            25 -> DutivaException.Server(
                 FfiConverterString.read(buf),
                 )
-            25 -> DutivaException.Store(
+            26 -> DutivaException.Store(
                 FfiConverterString.read(buf),
                 )
-            26 -> DutivaException.LocalVoice(
+            27 -> DutivaException.LocalVoice(
                 FfiConverterString.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
@@ -62374,6 +62775,10 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 4UL
             )
             is DutivaException.InvalidPost -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is DutivaException.InvalidTopic -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
             )
@@ -62498,75 +62903,79 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 buf.putInt(11)
                 Unit
             }
-            is DutivaException.InvalidPhoto -> {
+            is DutivaException.InvalidTopic -> {
                 buf.putInt(12)
-                FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidSpeech -> {
+            is DutivaException.InvalidPhoto -> {
                 buf.putInt(13)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidHr -> {
+            is DutivaException.InvalidSpeech -> {
                 buf.putInt(14)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidCareers -> {
+            is DutivaException.InvalidHr -> {
                 buf.putInt(15)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidShelf -> {
+            is DutivaException.InvalidCareers -> {
                 buf.putInt(16)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidPress -> {
+            is DutivaException.InvalidShelf -> {
                 buf.putInt(17)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidSentinel -> {
+            is DutivaException.InvalidPress -> {
                 buf.putInt(18)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidOps -> {
+            is DutivaException.InvalidSentinel -> {
                 buf.putInt(19)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.StoreLocked -> {
+            is DutivaException.InvalidOps -> {
                 buf.putInt(20)
-                Unit
-            }
-            is DutivaException.SignedOut -> {
-                buf.putInt(21)
-                Unit
-            }
-            is DutivaException.Offline -> {
-                buf.putInt(22)
-                Unit
-            }
-            is DutivaException.Rejected -> {
-                buf.putInt(23)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Server -> {
+            is DutivaException.StoreLocked -> {
+                buf.putInt(21)
+                Unit
+            }
+            is DutivaException.SignedOut -> {
+                buf.putInt(22)
+                Unit
+            }
+            is DutivaException.Offline -> {
+                buf.putInt(23)
+                Unit
+            }
+            is DutivaException.Rejected -> {
                 buf.putInt(24)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Store -> {
+            is DutivaException.Server -> {
                 buf.putInt(25)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.LocalVoice -> {
+            is DutivaException.Store -> {
                 buf.putInt(26)
+                FfiConverterString.write(value.`code`, buf)
+                Unit
+            }
+            is DutivaException.LocalVoice -> {
+                buf.putInt(27)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
@@ -65377,6 +65786,34 @@ public object FfiConverterSequenceTypeCommunitySpace: FfiConverterRustBuffer<Lis
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCommunitySpace.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCommunityTopic: FfiConverterRustBuffer<List<CommunityTopic>> {
+    override fun read(buf: ByteBuffer): List<CommunityTopic> {
+        val len = buf.getInt()
+        return List<CommunityTopic>(len) {
+            FfiConverterTypeCommunityTopic.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CommunityTopic>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCommunityTopic.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CommunityTopic>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCommunityTopic.write(it, buf)
         }
     }
 }
@@ -70315,6 +70752,34 @@ public object FfiConverterSequenceTypePressSuggestion: FfiConverterRustBuffer<Li
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeRankedPost: FfiConverterRustBuffer<List<RankedPost>> {
+    override fun read(buf: ByteBuffer): List<RankedPost> {
+        val len = buf.getInt()
+        return List<RankedPost>(len) {
+            FfiConverterTypeRankedPost.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<RankedPost>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeRankedPost.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<RankedPost>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeRankedPost.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeRecordItem: FfiConverterRustBuffer<List<RecordItem>> {
     override fun read(buf: ByteBuffer): List<RecordItem> {
         val len = buf.getInt()
@@ -71761,6 +72226,34 @@ public object FfiConverterSequenceTypeThesisFinding: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeThesisFinding.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeTopicView: FfiConverterRustBuffer<List<TopicView>> {
+    override fun read(buf: ByteBuffer): List<TopicView> {
+        val len = buf.getInt()
+        return List<TopicView>(len) {
+            FfiConverterTypeTopicView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<TopicView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeTopicView.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<TopicView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeTopicView.write(it, buf)
         }
     }
 }

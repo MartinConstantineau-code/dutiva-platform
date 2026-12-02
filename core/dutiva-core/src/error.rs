@@ -50,6 +50,10 @@ pub enum CoreError {
     /// post that is not there, or a product without a community.
     #[error("invalid_post")]
     InvalidPost,
+    /// A topic key outside the fixed list, or a source that is not
+    /// `member` or `mira`.
+    #[error("invalid_topic")]
+    InvalidTopic,
     /// A photo refused before it leaves the device: `type` (not a JPEG,
     /// PNG or WebP) or `size` (over 5 MiB).
     #[error("invalid_photo: {0}")]

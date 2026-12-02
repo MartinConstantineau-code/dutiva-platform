@@ -97,6 +97,22 @@ pub struct CommunityMe {
     pub joined: Vec<String>,
 }
 
+/// One topic in the server's fixed, moderated list (ADR-0009). The
+/// member picks theirs in Story; the pick itself never leaves the
+/// device.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct CommunityTopic {
+    /// Stable key (`sleep`, `grief`…).
+    pub key: String,
+    /// Its name, English.
+    pub name_en: String,
+    /// Its name, French.
+    pub name_fr: String,
+    /// Its place in the list.
+    #[serde(default)]
+    pub position: i64,
+}
+
 /// A room.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct Space {
@@ -168,7 +184,7 @@ fn without_bots(posts: &mut Vec<Post>, hide: bool) {
 /// The week's count stops here: a pulse, not a statistic.
 pub const PULSE_WEEK_CAP: u32 = 500;
 
-const PULSE_COLS: &str = "id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,\
+const PULSE_COLS: &str = "id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,topics,hard_topic,\
      is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path";
 
 /// A post or a reply, as the member may see it.
@@ -225,6 +241,16 @@ pub struct Post {
     /// A photo with it (held for a person to look at first).
     #[serde(default)]
     pub media_path: Option<String>,
+    /// The judge's topic labels, from the server's fixed list
+    /// (ADR-0009). The device ranks For you by them; the member's own
+    /// topics never leave the vault.
+    #[serde(default)]
+    pub topics: Vec<String>,
+    /// The server marked this post as about self-harm or suicide. Never
+    /// chosen for For you; shown in rooms and Following under the
+    /// safe-messaging cover.
+    #[serde(default)]
+    pub hard_topic: bool,
 }
 
 /// Marks the member's own posts and forgets every author id.
@@ -292,7 +318,7 @@ impl Core {
         self.community_product()
     }
 
-    fn community_product(&self) -> Result<()> {
+    pub(crate) fn community_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
             Ok(())
         } else {
@@ -300,7 +326,7 @@ impl Core {
         }
     }
 
-    fn member_id(&self) -> Result<String> {
+    pub(crate) fn member_id(&self) -> Result<String> {
         Ok(self.fresh_session()?.user_id)
     }
 
@@ -366,6 +392,19 @@ impl Core {
         let mut s = self.online_call(|t| self.remote.fetch_spaces(t))?;
         s.sort_by_key(|x| x.position);
         Ok(s)
+    }
+
+    /// The server's fixed topic list, in order — the picker's choices.
+    /// What the member picks is kept in the vault on the device and is
+    /// never sent back.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn topic_list(&self) -> Result<Vec<CommunityTopic>> {
+        self.community_product()?;
+        let mut t = self.online_call(|t2| self.remote.fetch_topic_list(t2))?;
+        t.sort_by_key(|x| x.position);
+        Ok(t)
     }
 
     /// Joins a room (or leaves it).

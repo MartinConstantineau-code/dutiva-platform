@@ -787,6 +787,31 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// The server's fixed, moderated topic list (active rows).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn fetch_topic_list(
+        &self,
+        access_token: &str,
+    ) -> Result<Vec<crate::community::CommunityTopic>> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
+    /// The For you pool: published posts in public spaces, joined spaces
+    /// and from followed members, recent first, blocked authors out. The
+    /// device ranks it; it is never ranked on the server.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn fetch_for_you_pool(&self, access_token: &str) -> Result<Vec<crate::community::Post>> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
     /// Calls one of the member's `PostgREST` functions; its JSON answer.
     ///
     /// # Errors

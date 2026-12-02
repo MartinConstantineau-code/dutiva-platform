@@ -952,6 +952,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func addRecordItem(kind: String, title: String, note: String?, occurredOn: String?) throws  -> String
     
     /**
+     * Pick a topic (`source` `member` or `mira`).
+     */
+    func addTopic(key: String, source: String) throws 
+    
+    /**
      * "Still true?" — yes.
      *
      * # Errors
@@ -1190,6 +1195,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func blockInThread(threadId: String) throws 
+    
+    /**
+     * "Not interested in this topic".
+     */
+    func blockTopic(key: String) throws 
     
     /**
      * Takes back an entry that has never left the device.
@@ -1735,6 +1745,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func finishExercise(runId: String, answers: [ExerciseAnswer], closing: String?) throws 
+    
+    /**
+     * For you, ranked on the device.
+     */
+    func forYou() throws  -> [RankedPost]
     
     /**
      * Forgets one conversation kept on this device.
@@ -3885,6 +3900,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func removeRecordItem(id: String) throws 
     
     /**
+     * Take a topic off.
+     */
+    func removeTopic(key: String) throws 
+    
+    /**
      * Renames an account.
      *
      * # Errors
@@ -5236,13 +5256,26 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      */
     func thread(postId: String) throws  -> CommunityThread
     
+    func threads(spaceId: String, before: String?) throws  -> [CommunityPost]
+    
+    /**
+     * The "not interested" keys.
+     */
+    func topicBlocks() throws  -> [String]
+    
     /**
      * A room's threads, 30 at a time.
      *
      * # Errors
      * The online errors.
+     * The server's fixed topic list, in order.
      */
-    func threads(spaceId: String, before: String?) throws  -> [CommunityPost]
+    func topicList() throws  -> [CommunityTopic]
+    
+    /**
+     * The member's topics, oldest first — never sent anywhere.
+     */
+    func topics() throws  -> [TopicView]
     
     /**
      * Everything the Trades screen shows, as of `now` (RFC 3339; empty
@@ -5269,6 +5302,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func unblock(key: String) throws 
+    
+    /**
+     * Undo a "not interested".
+     */
+    func unblockTopic(key: String) throws 
     
     /**
      * Shows a muted publisher's headlines again (through the server).
@@ -5734,6 +5772,19 @@ open func addRecordItem(kind: String, title: String, note: String?, occurredOn: 
         FfiConverterOptionString.lower(occurredOn),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Pick a topic (`source` `member` or `mira`).
+     */
+open func addTopic(key: String, source: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_add_topic(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(key),
+        FfiConverterString.lower(source),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -6247,6 +6298,18 @@ open func blockInThread(threadId: String)throws   {try rustCallWithError(FfiConv
     uniffi_dutiva_uniffi_fn_method_dutivacore_block_in_thread(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * "Not interested in this topic".
+     */
+open func blockTopic(key: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_block_topic(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(key),uniffiCallStatus
     )
 }
 }
@@ -7396,6 +7459,18 @@ open func finishExercise(runId: String, answers: [ExerciseAnswer], closing: Stri
         FfiConverterOptionString.lower(closing),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * For you, ranked on the device.
+     */
+open func forYou()throws  -> [RankedPost]  {
+    return try  FfiConverterSequenceTypeRankedPost.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_for_you(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -12556,6 +12631,18 @@ open func removeRecordItem(id: String)throws   {try rustCallWithError(FfiConvert
 }
     
     /**
+     * Take a topic off.
+     */
+open func removeTopic(key: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_remove_topic(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(key),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Renames an account.
      *
      * # Errors
@@ -15585,12 +15672,6 @@ open func thread(postId: String)throws  -> CommunityThread  {
 })
 }
     
-    /**
-     * A room's threads, 30 at a time.
-     *
-     * # Errors
-     * The online errors.
-     */
 open func threads(spaceId: String, before: String?)throws  -> [CommunityPost]  {
     return try  FfiConverterSequenceTypeCommunityPost.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -15598,6 +15679,46 @@ open func threads(spaceId: String, before: String?)throws  -> [CommunityPost]  {
             self.uniffiCloneHandle(),
         FfiConverterString.lower(spaceId),
         FfiConverterOptionString.lower(before),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The "not interested" keys.
+     */
+open func topicBlocks()throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_topic_blocks(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A room's threads, 30 at a time.
+     *
+     * # Errors
+     * The online errors.
+     * The server's fixed topic list, in order.
+     */
+open func topicList()throws  -> [CommunityTopic]  {
+    return try  FfiConverterSequenceTypeCommunityTopic.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_topic_list(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's topics, oldest first — never sent anywhere.
+     */
+open func topics()throws  -> [TopicView]  {
+    return try  FfiConverterSequenceTypeTopicView.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_topics(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -15647,6 +15768,18 @@ open func transcribe(pcm: Data, sampleRate: UInt32, lang: String)throws  -> Stri
 open func unblock(key: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_unblock(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(key),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Undo a "not interested".
+     */
+open func unblockTopic(key: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_unblock_topic(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(key),uniffiCallStatus
     )
@@ -23650,6 +23783,15 @@ public struct CommunityPost: Equatable, Hashable {
      * A photo with it (`photo_url` shows it).
      */
     public var mediaPath: String?
+    /**
+     * The judge's topic labels, from the server's fixed list.
+     */
+    public var topics: [String]
+    /**
+     * About self-harm or suicide: never in For you, under the cover in
+     * rooms.
+     */
+    public var hardTopic: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -23659,7 +23801,14 @@ public struct CommunityPost: Equatable, Hashable {
          */editable: Bool, createdAt: String, publishedAt: String?, editedAt: String?, 
         /**
          * A photo with it (`photo_url` shows it).
-         */mediaPath: String?) {
+         */mediaPath: String?, 
+        /**
+         * The judge's topic labels, from the server's fixed list.
+         */topics: [String], 
+        /**
+         * About self-harm or suicide: never in For you, under the cover in
+         * rooms.
+         */hardTopic: Bool) {
         self.id = id
         self.spaceId = spaceId
         self.parentId = parentId
@@ -23676,6 +23825,8 @@ public struct CommunityPost: Equatable, Hashable {
         self.publishedAt = publishedAt
         self.editedAt = editedAt
         self.mediaPath = mediaPath
+        self.topics = topics
+        self.hardTopic = hardTopic
     }
 
     
@@ -23709,7 +23860,9 @@ public struct FfiConverterTypeCommunityPost: FfiConverterRustBuffer {
                 createdAt: FfiConverterString.read(from: &buf), 
                 publishedAt: FfiConverterOptionString.read(from: &buf), 
                 editedAt: FfiConverterOptionString.read(from: &buf), 
-                mediaPath: FfiConverterOptionString.read(from: &buf)
+                mediaPath: FfiConverterOptionString.read(from: &buf), 
+                topics: FfiConverterSequenceString.read(from: &buf), 
+                hardTopic: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -23730,6 +23883,8 @@ public struct FfiConverterTypeCommunityPost: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.publishedAt, into: &buf)
         FfiConverterOptionString.write(value.editedAt, into: &buf)
         FfiConverterOptionString.write(value.mediaPath, into: &buf)
+        FfiConverterSequenceString.write(value.topics, into: &buf)
+        FfiConverterBool.write(value.hardTopic, into: &buf)
     }
 }
 
@@ -24014,6 +24169,71 @@ public func FfiConverterTypeCommunityThread_lift(_ buf: RustBuffer) throws -> Co
 #endif
 public func FfiConverterTypeCommunityThread_lower(_ value: CommunityThread) -> RustBuffer {
     return FfiConverterTypeCommunityThread.lower(value)
+}
+
+
+/**
+ * One topic in the server's fixed, moderated list (ADR-0009).
+ */
+public struct CommunityTopic: Equatable, Hashable {
+    public var key: String
+    public var nameEn: String
+    public var nameFr: String
+    public var position: Int64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(key: String, nameEn: String, nameFr: String, position: Int64) {
+        self.key = key
+        self.nameEn = nameEn
+        self.nameFr = nameFr
+        self.position = position
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CommunityTopic: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCommunityTopic: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CommunityTopic {
+        return
+            try CommunityTopic(
+                key: FfiConverterString.read(from: &buf), 
+                nameEn: FfiConverterString.read(from: &buf), 
+                nameFr: FfiConverterString.read(from: &buf), 
+                position: FfiConverterInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CommunityTopic, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.key, into: &buf)
+        FfiConverterString.write(value.nameEn, into: &buf)
+        FfiConverterString.write(value.nameFr, into: &buf)
+        FfiConverterInt64.write(value.position, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCommunityTopic_lift(_ buf: RustBuffer) throws -> CommunityTopic {
+    return try FfiConverterTypeCommunityTopic.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCommunityTopic_lower(_ value: CommunityTopic) -> RustBuffer {
+    return FfiConverterTypeCommunityTopic.lower(value)
 }
 
 
@@ -51624,6 +51844,69 @@ public func FfiConverterTypeProviderNote_lower(_ value: ProviderNote) -> RustBuf
 
 
 /**
+ * A post as For you shows it, with why it's here.
+ */
+public struct RankedPost: Equatable, Hashable {
+    public var post: CommunityPost
+    /**
+     * The first overlapping topic — "Because you follow sleep".
+     */
+    public var reason: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(post: CommunityPost, 
+        /**
+         * The first overlapping topic — "Because you follow sleep".
+         */reason: String?) {
+        self.post = post
+        self.reason = reason
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RankedPost: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRankedPost: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RankedPost {
+        return
+            try RankedPost(
+                post: FfiConverterTypeCommunityPost.read(from: &buf), 
+                reason: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RankedPost, into buf: inout [UInt8]) {
+        FfiConverterTypeCommunityPost.write(value.post, into: &buf)
+        FfiConverterOptionString.write(value.reason, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRankedPost_lift(_ buf: RustBuffer) throws -> RankedPost {
+    return try FfiConverterTypeRankedPost.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRankedPost_lower(_ value: RankedPost) -> RustBuffer {
+    return FfiConverterTypeRankedPost.lower(value)
+}
+
+
+/**
  * One item on Your record.
  */
 public struct RecordItem: Equatable, Hashable {
@@ -60332,6 +60615,74 @@ public func FfiConverterTypeTopicInput_lower(_ value: TopicInput) -> RustBuffer 
 
 
 /**
+ * One topic the member is working on — in the vault on this device,
+ * never sent.
+ */
+public struct TopicView: Equatable, Hashable {
+    public var key: String
+    /**
+     * `member` or `mira` (a suggestion they confirmed).
+     */
+    public var source: String
+    public var createdAt: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(key: String, 
+        /**
+         * `member` or `mira` (a suggestion they confirmed).
+         */source: String, createdAt: String) {
+        self.key = key
+        self.source = source
+        self.createdAt = createdAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TopicView: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTopicView: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TopicView {
+        return
+            try TopicView(
+                key: FfiConverterString.read(from: &buf), 
+                source: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TopicView, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.key, into: &buf)
+        FfiConverterString.write(value.source, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTopicView_lift(_ buf: RustBuffer) throws -> TopicView {
+    return try FfiConverterTypeTopicView.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTopicView_lower(_ value: TopicView) -> RustBuffer {
+    return FfiConverterTypeTopicView.lower(value)
+}
+
+
+/**
  * One trade from draft to done (Invest).
  */
 public struct Trade: Equatable, Hashable {
@@ -61336,6 +61687,10 @@ enum DutivaError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
      */
     case InvalidPost
     /**
+     * A topic key outside the fixed list, or a bad source.
+     */
+    case InvalidTopic
+    /**
      * A photo refused before it leaves the device (`type` or `size`).
      */
     case InvalidPhoto(code: String
@@ -61450,43 +61805,44 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
         case 9: return .InvalidGuide
         case 10: return .InvalidPractice
         case 11: return .InvalidPost
-        case 12: return .InvalidPhoto(
+        case 12: return .InvalidTopic
+        case 13: return .InvalidPhoto(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 13: return .InvalidSpeech(
+        case 14: return .InvalidSpeech(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 14: return .InvalidHr(
+        case 15: return .InvalidHr(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 15: return .InvalidCareers(
+        case 16: return .InvalidCareers(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 16: return .InvalidShelf(
+        case 17: return .InvalidShelf(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 17: return .InvalidPress(
+        case 18: return .InvalidPress(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 18: return .InvalidSentinel(
+        case 19: return .InvalidSentinel(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 19: return .InvalidOps(
+        case 20: return .InvalidOps(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 20: return .StoreLocked
-        case 21: return .SignedOut
-        case 22: return .Offline
-        case 23: return .Rejected(
+        case 21: return .StoreLocked
+        case 22: return .SignedOut
+        case 23: return .Offline
+        case 24: return .Rejected(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 24: return .Server(
+        case 25: return .Server(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 25: return .Store(
+        case 26: return .Store(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 26: return .LocalVoice(
+        case 27: return .LocalVoice(
             code: try FfiConverterString.read(from: &buf)
             )
 
@@ -61545,75 +61901,79 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
             writeInt(&buf, Int32(11))
         
         
-        case let .InvalidPhoto(code):
+        case .InvalidTopic:
             writeInt(&buf, Int32(12))
-            FfiConverterString.write(code, into: &buf)
-            
         
-        case let .InvalidSpeech(code):
+        
+        case let .InvalidPhoto(code):
             writeInt(&buf, Int32(13))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .InvalidHr(code):
+        case let .InvalidSpeech(code):
             writeInt(&buf, Int32(14))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .InvalidCareers(code):
+        case let .InvalidHr(code):
             writeInt(&buf, Int32(15))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .InvalidShelf(code):
+        case let .InvalidCareers(code):
             writeInt(&buf, Int32(16))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .InvalidPress(code):
+        case let .InvalidShelf(code):
             writeInt(&buf, Int32(17))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .InvalidSentinel(code):
+        case let .InvalidPress(code):
             writeInt(&buf, Int32(18))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .InvalidOps(code):
+        case let .InvalidSentinel(code):
             writeInt(&buf, Int32(19))
             FfiConverterString.write(code, into: &buf)
             
         
-        case .StoreLocked:
+        case let .InvalidOps(code):
             writeInt(&buf, Int32(20))
-        
-        
-        case .SignedOut:
-            writeInt(&buf, Int32(21))
-        
-        
-        case .Offline:
-            writeInt(&buf, Int32(22))
-        
-        
-        case let .Rejected(code):
-            writeInt(&buf, Int32(23))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .Server(code):
+        case .StoreLocked:
+            writeInt(&buf, Int32(21))
+        
+        
+        case .SignedOut:
+            writeInt(&buf, Int32(22))
+        
+        
+        case .Offline:
+            writeInt(&buf, Int32(23))
+        
+        
+        case let .Rejected(code):
             writeInt(&buf, Int32(24))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .Store(code):
+        case let .Server(code):
             writeInt(&buf, Int32(25))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .LocalVoice(code):
+        case let .Store(code):
             writeInt(&buf, Int32(26))
+            FfiConverterString.write(code, into: &buf)
+            
+        
+        case let .LocalVoice(code):
+            writeInt(&buf, Int32(27))
             FfiConverterString.write(code, into: &buf)
             
         }
@@ -64182,6 +64542,31 @@ fileprivate struct FfiConverterSequenceTypeCommunitySpace: FfiConverterRustBuffe
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeCommunitySpace.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeCommunityTopic: FfiConverterRustBuffer {
+    typealias SwiftType = [CommunityTopic]
+
+    public static func write(_ value: [CommunityTopic], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCommunityTopic.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CommunityTopic] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CommunityTopic]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCommunityTopic.read(from: &buf))
         }
         return seq
     }
@@ -68590,6 +68975,31 @@ fileprivate struct FfiConverterSequenceTypePressSuggestion: FfiConverterRustBuff
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeRankedPost: FfiConverterRustBuffer {
+    typealias SwiftType = [RankedPost]
+
+    public static func write(_ value: [RankedPost], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeRankedPost.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [RankedPost] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [RankedPost]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeRankedPost.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeRecordItem: FfiConverterRustBuffer {
     typealias SwiftType = [RecordItem]
 
@@ -69890,6 +70300,31 @@ fileprivate struct FfiConverterSequenceTypeThesisFinding: FfiConverterRustBuffer
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeTopicView: FfiConverterRustBuffer {
+    typealias SwiftType = [TopicView]
+
+    public static func write(_ value: [TopicView], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeTopicView.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [TopicView] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [TopicView]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeTopicView.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeTrade: FfiConverterRustBuffer {
     typealias SwiftType = [Trade]
 
@@ -70721,6 +71156,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_add_record_item() != 971) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_add_topic() != 7826) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line() != 39882) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -70818,6 +71256,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_block_in_thread() != 21410) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_block_topic() != 38548) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending() != 32629) {
@@ -71058,6 +71499,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise() != 25000) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you() != 48562) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_assistant_thread() != 49027) {
@@ -72191,6 +72635,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_record_item() != 34177) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_topic() != 26800) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_account() != 29106) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -72824,7 +73271,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_thread() != 45607) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_threads() != 53248) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_threads() != 32223) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_topic_blocks() != 9286) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_topic_list() != 2705) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_topics() != 61249) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_trades() != 12879) {
@@ -72834,6 +73290,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock() != 57738) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock_topic() != 21552) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_unmute_news_source() != 48010) {
