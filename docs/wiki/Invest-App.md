@@ -80,7 +80,10 @@ Money and date formatting comes from `dutiva_l10n`
 
 A startup failure logs only its type and message (never keys or book
 data) and shows a sentence: configuration, a known `Failure`, or a
-generic store error.
+generic store error. In the browser a store failure also offers
+"Start fresh on this device", behind a destructive confirmation; it
+forgets the browser vault and reloads, so entries not yet synced never
+reach the server.
 
 ## `CorePort` and `Book`
 
@@ -818,7 +821,8 @@ Until then it is built and checked, not served.
   from an emailed sign-in link takes it over at once, since the tab that
   asked for the link stays open on a phone. The window that lost the
   vault saves nothing more (it is saved within a second of any change)
-  and reloads to wait.
+  and reloads to wait. If the vault itself cannot open, the startup
+error offers the confirmed "Start fresh on this device" recovery above.
 - **Your plan** offers "Install Dutiva Invest" where the browser has
   an install prompt, on iPhone or iPad says how to add it from Share,
   and on Android how to install it from Chrome's menu (`InstallCard`,

@@ -17,7 +17,7 @@ import 'package:dutiva_design/places.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_web/browser_bar.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, resetWebVault, takeOverVault;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -25,6 +25,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'adaptive.dart';
 import 'book.dart';
 import 'core_port.dart';
 import 'failures.dart';
@@ -169,6 +170,7 @@ class InvestApp extends StatefulWidget {
     this.unlock = deviceUnlock,
     this.links,
     this.places,
+    this.resetDeviceCopy,
   });
 
   /// Where the holder is, in the browser's address bar and tab title; a
@@ -181,6 +183,9 @@ class InvestApp extends StatefulWidget {
 
   /// How the app lock asks the device (a fake in tests).
   final Unlocker unlock;
+
+  /// Confirmed recovery for a browser vault that cannot open (a fake in tests).
+  final Future<void> Function()? resetDeviceCopy;
   final Future<Book> boot;
   final Prefs prefs;
 
@@ -253,7 +258,11 @@ class _InvestAppState extends State<InvestApp> {
       if (snap.hasError) {
         // The failure's type and message only: never keys or book data.
         debugPrint('invest: startup failed: ${snap.error.runtimeType}: ${snap.error}');
-        return _BootError(error: snap.error!);
+        return _BootError(
+          error: snap.error!,
+          resetDeviceCopy:
+              widget.resetDeviceCopy ?? (kIsWeb ? () => resetWebVault(webVaultName) : null),
+        );
       }
       if (!snap.hasData) return const _Opening();
       return _Root(book: snap.data!, unlock: widget.unlock, links: widget.links, places: _places);
@@ -378,8 +387,9 @@ class _OpeningState extends State<_Opening> {
 }
 
 class _BootError extends StatelessWidget {
-  const _BootError({required this.error});
+  const _BootError({required this.error, this.resetDeviceCopy});
   final Object error;
+  final Future<void> Function()? resetDeviceCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -403,6 +413,28 @@ class _BootError extends StatelessWidget {
                   key: const ValueKey('use-here'),
                   onPressed: () => takeOverVault(webVaultName),
                   child: Text(context.t(S.useHere)),
+                ),
+              ],
+              if (resetDeviceCopy != null &&
+                  error is! _NotConfigured &&
+                  error is! VaultOpenElsewhere) ...[
+                const SizedBox(height: Space.lg),
+                FilledButton(
+                  key: const ValueKey('start-fresh'),
+                  onPressed: () async {
+                    final ok = await confirm(
+                      context,
+                      title: context.t(S.startFresh),
+                      body: context.t(S.startFreshBody),
+                      confirmLabel: context.t(S.startFresh),
+                      cancelLabel: context.t(S.cancel),
+                      destructive: true,
+                    );
+                    if (!context.mounted || !ok) return;
+                    Feel.warning();
+                    await resetDeviceCopy!();
+                  },
+                  child: Text(context.t(S.startFresh)),
                 ),
               ],
             ],

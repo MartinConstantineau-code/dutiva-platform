@@ -97,6 +97,14 @@ Future<DutivaCore> openWebVault({
 /// reloads and takes the vault named [name] from the other window.
 void takeOverVault(String name) => _vault(name).takeOver();
 
+/// Forgets the vault named [name] and reloads into a fresh one. Only a
+/// confirmed recovery action may call it: entries not yet synced never
+/// reach the server.
+Future<void> resetWebVault(String name) async {
+  await _vault(name).forget().toDart;
+  _location.reload();
+}
+
 /// A second key of the app's own, kept as the vault's is (32 random bytes,
 /// wrapped by a non-extractable WebCrypto key) under its own [name]:
 /// Library's key for its items (ADR-0028, decision 2), apart from its
