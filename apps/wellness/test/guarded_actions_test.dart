@@ -32,13 +32,35 @@ Future<Vault> pumpApp(WidgetTester tester, FakeCore core) async {
   return vault;
 }
 
-/// Scrolls the first list until [finder] is built and on screen.
+/// Scrolls a list until [finder] is built and laid out on screen.
 Future<void> scrollTo(WidgetTester tester, Finder finder) async {
-  if (finder.hitTestable().evaluate().isEmpty) {
-    await tester.scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
+  int laidOut() {
+    final elements = finder.evaluate().toList();
+    for (var i = 0; i < elements.length; i++) {
+      final render = elements[i].renderObject;
+      if (render != null && render.attached && !render.debugNeedsLayout) return i;
+    }
+    return -1;
   }
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
+
+  Future<void> reveal(int index) async {
+    await tester.ensureVisible(finder.at(index));
+    await tester.pumpAndSettle();
+  }
+
+  final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+  final start = Offset(size.width / 2, size.height * .72);
+  for (var i = 0; i < 60; i++) {
+    final found = laidOut();
+    if (found >= 0) {
+      await reveal(found);
+      return;
+    }
+    await tester.dragFrom(start, const Offset(0, -140));
+    await tester.pumpAndSettle();
+  }
+  final found = laidOut();
+  if (found >= 0) await reveal(found);
 }
 
 const river = CommunityMe(
@@ -155,15 +177,19 @@ void main() {
       ..me = river
       ..posts.add(FakeCore.postOf('c0', 'First words.', mine: true));
     await pumpApp(tester, core);
-    // The posts are Circles' (the grove moved from Home, 2026-11-29).
-    await tester.tap(find.text(S.placeCircles.en).last);
-    await tester.pumpAndSettle();
+    // The post is in Home's feed (ADR-0009).
     final delete = find.byKey(const ValueKey('delete-c0'));
-    await scrollTo(tester, delete);
+    Future<void> chooseDelete() async {
+      final overflow = find.byKey(const ValueKey('overflow-c0'));
+      await scrollTo(tester, overflow);
+      await tester.tap(overflow);
+      await tester.pumpAndSettle();
+      await tester.tap(delete);
+      await tester.pumpAndSettle();
+    }
 
     // Asked, and cancelled: nothing goes.
-    await tester.tap(delete);
-    await tester.pumpAndSettle();
+    await chooseDelete();
     expect(dialog, findsOneWidget);
     await tester.tap(find.text(WellnessCommon.cancel.en));
     await tester.pumpAndSettle();
@@ -176,8 +202,7 @@ void main() {
 
     // Confirmed, offline: the post stays, with why.
     core.deleteFailure = offline;
-    await tester.tap(delete);
-    await tester.pumpAndSettle();
+    await chooseDelete();
     await tester.tap(yes);
     await tester.pumpAndSettle();
     expect(core.posts, hasLength(1));
@@ -185,8 +210,7 @@ void main() {
 
     // Confirmed, online: gone.
     core.deleteFailure = null;
-    await tester.tap(delete);
-    await tester.pumpAndSettle();
+    await chooseDelete();
     await tester.tap(yes);
     await tester.pumpAndSettle();
     expect(core.posts, isEmpty);

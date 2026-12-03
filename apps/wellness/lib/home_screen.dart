@@ -37,6 +37,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
     final hideCounts = PrefsScope.maybeOf(context)?.hideCounts ?? false;
+    final focusMode = PrefsScope.maybeOf(context)?.focusMode ?? false;
     return ListenableBuilder(
       listenable: vault,
       builder: (context, _) => Scaffold(
@@ -75,7 +76,7 @@ class HomeScreen extends StatelessWidget {
                   child: SyncChip(failure: f),
                 ),
               // What waits on the member: a quiet line, never a badge.
-              if (vault.waiting > 0)
+              if (vault.waiting > 0 && !focusMode)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     WellnessSpace.lg,

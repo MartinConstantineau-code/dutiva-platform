@@ -43,12 +43,35 @@ Future<(Vault, Prefs)> pumpApp(
   return (vault, p);
 }
 
-/// Scrolls a list until [finder] is built and on screen.
+/// Scrolls a list until [finder] is built and laid out on screen.
 Future<void> scrollTo(WidgetTester tester, Finder finder) async {
-  if (finder.hitTestable().evaluate().isNotEmpty) return;
-  await tester.scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
+  int laidOut() {
+    final elements = finder.evaluate().toList();
+    for (var i = 0; i < elements.length; i++) {
+      final render = elements[i].renderObject;
+      if (render != null && render.attached && !render.debugNeedsLayout) return i;
+    }
+    return -1;
+  }
+
+  Future<void> reveal(int index) async {
+    await tester.ensureVisible(finder.at(index));
+    await tester.pumpAndSettle();
+  }
+
+  final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+  final start = Offset(size.width / 2, size.height * .72);
+  for (var i = 0; i < 60; i++) {
+    final found = laidOut();
+    if (found >= 0) {
+      await reveal(found);
+      return;
+    }
+    await tester.dragFrom(start, const Offset(0, -140));
+    await tester.pumpAndSettle();
+  }
+  final found = laidOut();
+  if (found >= 0) await reveal(found);
 }
 
 /// Scrolls [f] into view if needed, makes sure it is visible, taps it,
@@ -187,9 +210,9 @@ void main() {
       expect(find.text(WellnessArrival.takePause.en), findsOneWidget);
     });
 
-    testWidgets('Home offers it as a fourth tile', (tester) async {
+    testWidgets('Home’s end offers it', (tester) async {
       await pumpApp(tester);
-      await tapIn(tester, find.byKey(const ValueKey('pause-tile-box')));
+      await openPausePractice(tester, 'box');
       expect(find.byKey(const ValueKey('box')), findsOneWidget);
       expect(find.text(WellnessPause.boxInhale.en), findsOneWidget);
     });
