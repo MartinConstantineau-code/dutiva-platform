@@ -26,8 +26,17 @@ import 'strings.dart';
 import 'vault.dart';
 
 class WellnessFeed extends StatefulWidget {
-  const WellnessFeed({super.key, required this.vault, this.now, required this.onOpenStory});
+  const WellnessFeed({
+    super.key,
+    required this.vault,
+    this.now,
+    required this.onOpenStory,
+    this.leading,
+  });
   final Vault vault;
+
+  /// What belongs at the top of the feed but must scroll away with it.
+  final Widget? leading;
 
   /// The clock, for tests; the device's otherwise.
   final DateTime Function()? now;
@@ -450,6 +459,10 @@ class WellnessFeedState extends State<WellnessFeed> {
         ? mutedUntil
         : MaterialLocalizations.of(context).formatMediumDate(mutedDay);
     return [
+      if (widget.leading case final leading?) ...[
+        leading,
+        const SizedBox(height: WellnessSpace.md),
+      ],
       CheckinRow(
         core: widget.vault.core,
         onCheckin: _showCheckin,
@@ -1021,7 +1034,7 @@ class _CheckinDoneState extends State<_CheckinDone> {
 
   @override
   Widget build(BuildContext context) {
-    if (_open) return CheckinCard(vault: widget.vault, now: widget.now);
+    if (_open) return CheckinCard(vault: widget.vault, now: widget.now, framed: false);
     final t = WellnessTokens.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1088,7 +1101,7 @@ class _MomentCard extends StatelessWidget {
       'checkin_today' =>
         moment.checkinDone
             ? _CheckinDone(vault: vault, now: now ?? DateTime.now)
-            : CheckinCard(vault: vault, now: now ?? DateTime.now),
+            : CheckinCard(vault: vault, now: now ?? DateTime.now, framed: false),
       'week_ago' => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

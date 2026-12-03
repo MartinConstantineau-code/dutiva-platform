@@ -74,31 +74,6 @@ class HomeScreen extends StatelessWidget {
                   ),
                   child: SyncChip(failure: f),
                 ),
-              // Mira's offers (ADR-0034) stay above the feed: asked once
-              // the member has a habit or a check-in, each theirs to
-              // take or leave.
-              if (!vault.preview &&
-                  (vault.habits.isNotEmpty || vault.history.isNotEmpty) &&
-                  vault.agent?.chosen == false)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    WellnessSpace.lg,
-                    WellnessSpace.sm,
-                    WellnessSpace.lg,
-                    0,
-                  ),
-                  child: AgentQuestion(host: MiraHost(vault), look: wellnessLook(vault)),
-                ),
-              if (!vault.preview && vault.proposals.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    WellnessSpace.lg,
-                    WellnessSpace.sm,
-                    WellnessSpace.lg,
-                    0,
-                  ),
-                  child: AgentSuggestions(host: MiraHost(vault), look: wellnessLook(vault)),
-                ),
               // What waits on the member: a quiet line, never a badge.
               if (vault.waiting > 0)
                 Padding(
@@ -121,12 +96,43 @@ class HomeScreen extends StatelessWidget {
                 ),
               const SizedBox(height: WellnessSpace.md),
               Expanded(
-                child: WellnessFeed(vault: vault, now: now, onOpenStory: onOpenStory ?? () {}),
+                child: WellnessFeed(
+                  vault: vault,
+                  now: now,
+                  onOpenStory: onOpenStory ?? () {},
+                  leading: AssistantOffers(vault: vault),
+                ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Mira's offers (ADR-0034): first in the feed when there is one, but never
+/// a fixed block above it — on a phone a fixed offer can take the screen
+/// away from the check-in and posts. Each offer is still the member's to
+/// take or leave.
+class AssistantOffers extends StatelessWidget {
+  const AssistantOffers({super.key, required this.vault});
+  final Vault vault;
+
+  @override
+  Widget build(BuildContext context) {
+    if (vault.preview) return const SizedBox.shrink();
+    final ask =
+        (vault.habits.isNotEmpty || vault.history.isNotEmpty) && vault.agent?.chosen == false;
+    final suggestions = vault.proposals.isNotEmpty;
+    if (!ask && !suggestions) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (ask) AgentQuestion(host: MiraHost(vault), look: wellnessLook(vault)),
+        if (ask && suggestions) const SizedBox(height: WellnessSpace.sm),
+        if (suggestions) AgentSuggestions(host: MiraHost(vault), look: wellnessLook(vault)),
+      ],
     );
   }
 }

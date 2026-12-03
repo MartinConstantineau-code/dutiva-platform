@@ -62,8 +62,12 @@ import 'voice.dart';
 enum _Ack { none, saved, failed }
 
 class CheckinCard extends StatefulWidget {
-  const CheckinCard({super.key, required this.vault, required this.now});
+  const CheckinCard({super.key, required this.vault, required this.now, this.framed = true});
   final Vault vault;
+
+  /// Whether the card draws its own frame. A private moment's shell already
+  /// frames it in the feed; a second frame there only crowds a phone.
+  final bool framed;
 
   /// The clock: the day's prompt turns over at local midnight.
   final DateTime Function() now;
@@ -396,6 +400,238 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
         : widget.vault.today == null
         ? WellnessToday.save
         : WellnessToday.update;
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(header: true, child: Text(context.t(S.checkinTitle), style: text.titleLarge)),
+        const SizedBox(height: WellnessSpace.xs + 2),
+        Text(
+          context.t(WellnessToday.hint),
+          style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall, height: 1.6),
+        ),
+        if (widget.vault.hasModes) ...[
+          const SizedBox(height: WellnessSpace.xl),
+          _DayMode(vault: widget.vault),
+        ],
+        const SizedBox(height: WellnessSpace.xl),
+        _FeelingRow(
+          label: WellnessToday.moodLabel,
+          words: WellnessToday.moodWords,
+          dots: true,
+          value: _mood,
+          onPick: (v) {
+            setState(() {
+              _mood = v;
+              if (v != null) _moodUncertain = false;
+            });
+            _changed();
+          },
+          notSure: _moodUncertain,
+          onNotSure: (on) {
+            Feel.selection();
+            setState(() {
+              _moodUncertain = on;
+              if (on) _mood = null;
+            });
+            _changed();
+          },
+        ),
+        const SizedBox(height: WellnessSpace.lg + 4),
+        _SensoryRow(
+          label: WellnessToday.energyLabel,
+          words: WellnessToday.energyWords,
+          sliderKey: 'energy-slider',
+          value: _energy,
+          onPick: (v) {
+            if (v != _energy) Feel.selection();
+            setState(() => _energy = v);
+            _changed();
+          },
+        ),
+        const SizedBox(height: WellnessSpace.lg + 4),
+        _SensoryRow(
+          label: WellnessToday.sensoryLabel,
+          words: WellnessToday.sensoryWords,
+          sliderKey: 'sensory-slider',
+          value: _sensory,
+          onPick: (v) {
+            if (v != _sensory) Feel.selection();
+            setState(() => _sensory = v);
+            _changed();
+          },
+        ),
+        const SizedBox(height: WellnessSpace.xl),
+        Divider(color: t.border.withValues(alpha: 0.5), height: 1),
+        const SizedBox(height: WellnessSpace.xl),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                context.t(WellnessToday.prompts[_prompt]),
+                style: text.titleMedium?.copyWith(height: 1.45),
+              ),
+            ),
+            IconButton(
+              tooltip: context.t(WellnessToday.anotherQuestion),
+              onPressed: () {
+                Feel.selection();
+                setState(() => _promptTurns++);
+              },
+              icon: Icon(LucideIcons.refreshCw, size: 16, color: t.text3),
+            ),
+          ],
+        ),
+        const SizedBox(height: WellnessSpace.md),
+        TextField(
+          key: const ValueKey('checkin-note'),
+          controller: _note,
+          minLines: 3,
+          maxLines: null,
+          keyboardType: TextInputType.multiline,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            hintText: context.t(WellnessToday.placeholder),
+            suffixIcon: micFor(context, _note, id: 'checkin-mic'),
+          ),
+        ),
+        const SizedBox(height: WellnessSpace.sm),
+        Row(
+          children: [
+            Icon(_miraReads ? LucideIcons.sparkles : LucideIcons.lock, size: 12, color: t.text3),
+            const SizedBox(width: WellnessSpace.xs + 2),
+            Flexible(
+              child: Text(
+                context.t(_miraReads ? WellnessToday.miraHint : WellnessToday.visibilityJustMeNote),
+                style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: WellnessSpace.lg),
+        VisibilityChoice(
+          miraReads: _miraReads,
+          keyPrefix: 'visibility',
+          onChanged: (reads) {
+            setState(() {
+              _miraReads = reads;
+              // "Just me" takes the note nowhere: a square share
+              // picked earlier goes with it.
+              if (!reads) {
+                _share = false;
+                _shareRow = false;
+              }
+            });
+            _changed();
+          },
+        ),
+        if (_handle case final h? when _miraReads)
+          SwitchListTile.adaptive(
+            key: const ValueKey('share-to-square'),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(context.t(WellnessCommunity.shareToggle)),
+            subtitle: Text(context.tf(WellnessCommunity.shareAs, {'handle': h})),
+            value: _share && _note.text.trim().isNotEmpty,
+            onChanged: _note.text.trim().isEmpty
+                ? null
+                : (on) {
+                    Feel.selection();
+                    setState(() => _share = on);
+                  },
+          ),
+        if (_handle != null &&
+            _miraReads &&
+            (PrefsScope.maybeOf(context)?.shareCheckinsRow ?? false))
+          SwitchListTile.adaptive(
+            key: const ValueKey('share-to-row'),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(context.t(S.shareCheckinsRow)),
+            value: _shareRow,
+            onChanged: (on) {
+              Feel.selection();
+              setState(() => _shareRow = on);
+            },
+          ),
+        const SizedBox(height: WellnessSpace.lg),
+        Wrap(
+          spacing: WellnessSpace.lg,
+          runSpacing: WellnessSpace.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            FilledButton(
+              onPressed: _hasContent && !_saving ? _save : null,
+              child: Text(context.t(label)),
+            ),
+            if (!widget.vault.preview)
+              TextButton.icon(
+                onPressed: () => widget.vault.mira.open(context.t(WellnessMira.tellSeed)),
+                icon: Icon(LucideIcons.sparkles, size: 14, color: t.accentStrong),
+                label: Text(context.t(WellnessMira.tellInstead)),
+              ),
+          ],
+        ),
+        if (_ack == _Ack.saved) ...[
+          _Acknowledgment(mood: _savedMood),
+          if (_reflection case final reflection?)
+            _Reflection(
+              text: reflection,
+              onDiscuss: widget.vault.preview
+                  ? null
+                  : () => widget.vault.mira.open(
+                      context.tf(WellnessMira.discussReflectionSeed, {
+                        'quote': seedQuote(reflection),
+                      }),
+                    ),
+              onDismiss: () => setState(() => _reflection = null),
+            ),
+          if (_shareSaid case final said?)
+            Padding(
+              padding: const EdgeInsets.only(top: WellnessSpace.sm),
+              child: Text(
+                context.t(said),
+                key: const ValueKey('share-said'),
+                style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall),
+              ),
+            ),
+          if (_shareCrisis)
+            Padding(
+              padding: const EdgeInsets.only(top: WellnessSpace.md),
+              child: SupportCard(
+                onMira: () => widget.vault.mira.open(),
+                onDismiss: () => setState(() => _shareCrisis = false),
+              ),
+            ),
+          if ((_savedMood ?? 3) <= 2)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('slow-minute'),
+                onPressed: () => openPause(context, widget.vault, practice: 'breathe'),
+                icon: Icon(LucideIcons.wind, size: 14, color: t.accentStrong),
+                label: Text(context.t(WellnessArrival.slowMinute)),
+              ),
+            ),
+        ] else if (_ack == _Ack.failed || refused)
+          Padding(
+            padding: const EdgeInsets.only(top: WellnessSpace.md),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                context.t(WellnessToday.saveFailed),
+                style: TextStyle(color: t.text2, height: 1.55),
+              ),
+            ),
+          ),
+      ],
+    );
+    if (!widget.framed) {
+      return KeyedSubtree(
+        key: const ValueKey('checkin'),
+        child: Material(color: Colors.transparent, child: body),
+      );
+    }
     return Card(
       key: const ValueKey('checkin'),
       color: Color.alphaBlend(t.accentSoft.withValues(alpha: 0.5), t.surface),
@@ -403,241 +639,7 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
         borderRadius: BorderRadius.circular(WellnessRadii.panel),
         side: BorderSide(color: t.accent.withValues(alpha: 0.35)),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(WellnessSpace.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(header: true, child: Text(context.t(S.checkinTitle), style: text.titleLarge)),
-            const SizedBox(height: WellnessSpace.xs + 2),
-            Text(
-              context.t(WellnessToday.hint),
-              style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall, height: 1.6),
-            ),
-            if (widget.vault.hasModes) ...[
-              const SizedBox(height: WellnessSpace.xl),
-              _DayMode(vault: widget.vault),
-            ],
-            const SizedBox(height: WellnessSpace.xl),
-            _FeelingRow(
-              label: WellnessToday.moodLabel,
-              words: WellnessToday.moodWords,
-              dots: true,
-              value: _mood,
-              onPick: (v) {
-                setState(() {
-                  _mood = v;
-                  if (v != null) _moodUncertain = false;
-                });
-                _changed();
-              },
-              notSure: _moodUncertain,
-              onNotSure: (on) {
-                Feel.selection();
-                setState(() {
-                  _moodUncertain = on;
-                  if (on) _mood = null;
-                });
-                _changed();
-              },
-            ),
-            const SizedBox(height: WellnessSpace.lg + 4),
-            _SensoryRow(
-              label: WellnessToday.energyLabel,
-              words: WellnessToday.energyWords,
-              sliderKey: 'energy-slider',
-              value: _energy,
-              onPick: (v) {
-                if (v != _energy) Feel.selection();
-                setState(() => _energy = v);
-                _changed();
-              },
-            ),
-            const SizedBox(height: WellnessSpace.lg + 4),
-            _SensoryRow(
-              label: WellnessToday.sensoryLabel,
-              words: WellnessToday.sensoryWords,
-              sliderKey: 'sensory-slider',
-              value: _sensory,
-              onPick: (v) {
-                if (v != _sensory) Feel.selection();
-                setState(() => _sensory = v);
-                _changed();
-              },
-            ),
-            const SizedBox(height: WellnessSpace.xl),
-            Divider(color: t.border.withValues(alpha: 0.5), height: 1),
-            const SizedBox(height: WellnessSpace.xl),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    context.t(WellnessToday.prompts[_prompt]),
-                    style: text.titleMedium?.copyWith(height: 1.45),
-                  ),
-                ),
-                IconButton(
-                  tooltip: context.t(WellnessToday.anotherQuestion),
-                  onPressed: () {
-                    Feel.selection();
-                    setState(() => _promptTurns++);
-                  },
-                  icon: Icon(LucideIcons.refreshCw, size: 16, color: t.text3),
-                ),
-              ],
-            ),
-            const SizedBox(height: WellnessSpace.md),
-            TextField(
-              key: const ValueKey('checkin-note'),
-              controller: _note,
-              minLines: 3,
-              maxLines: null,
-              keyboardType: TextInputType.multiline,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText: context.t(WellnessToday.placeholder),
-                suffixIcon: micFor(context, _note, id: 'checkin-mic'),
-              ),
-            ),
-            const SizedBox(height: WellnessSpace.sm),
-            Row(
-              children: [
-                Icon(
-                  _miraReads ? LucideIcons.sparkles : LucideIcons.lock,
-                  size: 12,
-                  color: t.text3,
-                ),
-                const SizedBox(width: WellnessSpace.xs + 2),
-                Flexible(
-                  child: Text(
-                    context.t(
-                      _miraReads ? WellnessToday.miraHint : WellnessToday.visibilityJustMeNote,
-                    ),
-                    style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: WellnessSpace.lg),
-            VisibilityChoice(
-              miraReads: _miraReads,
-              keyPrefix: 'visibility',
-              onChanged: (reads) {
-                setState(() {
-                  _miraReads = reads;
-                  // "Just me" takes the note nowhere: a square share
-                  // picked earlier goes with it.
-                  if (!reads) {
-                    _share = false;
-                    _shareRow = false;
-                  }
-                });
-                _changed();
-              },
-            ),
-            if (_handle case final h? when _miraReads)
-              SwitchListTile.adaptive(
-                key: const ValueKey('share-to-square'),
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                title: Text(context.t(WellnessCommunity.shareToggle)),
-                subtitle: Text(context.tf(WellnessCommunity.shareAs, {'handle': h})),
-                value: _share && _note.text.trim().isNotEmpty,
-                onChanged: _note.text.trim().isEmpty
-                    ? null
-                    : (on) {
-                        Feel.selection();
-                        setState(() => _share = on);
-                      },
-              ),
-            if (_handle != null &&
-                _miraReads &&
-                (PrefsScope.maybeOf(context)?.shareCheckinsRow ?? false))
-              SwitchListTile.adaptive(
-                key: const ValueKey('share-to-row'),
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                title: Text(context.t(S.shareCheckinsRow)),
-                value: _shareRow,
-                onChanged: (on) {
-                  Feel.selection();
-                  setState(() => _shareRow = on);
-                },
-              ),
-            const SizedBox(height: WellnessSpace.lg),
-            Wrap(
-              spacing: WellnessSpace.lg,
-              runSpacing: WellnessSpace.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                FilledButton(
-                  onPressed: _hasContent && !_saving ? _save : null,
-                  child: Text(context.t(label)),
-                ),
-                if (!widget.vault.preview)
-                  TextButton.icon(
-                    onPressed: () => widget.vault.mira.open(context.t(WellnessMira.tellSeed)),
-                    icon: Icon(LucideIcons.sparkles, size: 14, color: t.accentStrong),
-                    label: Text(context.t(WellnessMira.tellInstead)),
-                  ),
-              ],
-            ),
-            if (_ack == _Ack.saved) ...[
-              _Acknowledgment(mood: _savedMood),
-              if (_reflection case final reflection?)
-                _Reflection(
-                  text: reflection,
-                  onDiscuss: widget.vault.preview
-                      ? null
-                      : () => widget.vault.mira.open(
-                          context.tf(WellnessMira.discussReflectionSeed, {
-                            'quote': seedQuote(reflection),
-                          }),
-                        ),
-                  onDismiss: () => setState(() => _reflection = null),
-                ),
-              if (_shareSaid case final said?)
-                Padding(
-                  padding: const EdgeInsets.only(top: WellnessSpace.sm),
-                  child: Text(
-                    context.t(said),
-                    key: const ValueKey('share-said'),
-                    style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall),
-                  ),
-                ),
-              if (_shareCrisis)
-                Padding(
-                  padding: const EdgeInsets.only(top: WellnessSpace.md),
-                  child: SupportCard(
-                    onMira: () => widget.vault.mira.open(),
-                    onDismiss: () => setState(() => _shareCrisis = false),
-                  ),
-                ),
-              if ((_savedMood ?? 3) <= 2)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    key: const ValueKey('slow-minute'),
-                    onPressed: () => openPause(context, widget.vault, practice: 'breathe'),
-                    icon: Icon(LucideIcons.wind, size: 14, color: t.accentStrong),
-                    label: Text(context.t(WellnessArrival.slowMinute)),
-                  ),
-                ),
-            ] else if (_ack == _Ack.failed || refused)
-              Padding(
-                padding: const EdgeInsets.only(top: WellnessSpace.md),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    context.t(WellnessToday.saveFailed),
-                    style: TextStyle(color: t.text2, height: 1.55),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
+      child: Padding(padding: const EdgeInsets.all(WellnessSpace.xl), child: body),
     );
   }
 }
