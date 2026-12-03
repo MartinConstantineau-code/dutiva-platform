@@ -790,30 +790,29 @@ saved encrypted (no SQLite header), the same vault reopened after a
 reload, and a sign-in request from a browser worker answered offline
 by an unreachable test address.
 
-**Live (2026-11-18):** `wellness.dutiva.ca/app` serves this app,
-replacing the old member app; the landing pages, the privacy policy and
-the staff console (`/community/review`) stay on the Wellness repo's
-site, and `/fr/app` and the member community pages redirect here. How:
+**Live (2026-11-18; unified hosting since 2026-11-28):**
+`wellness.dutiva.ca/app` serves this app from this repo's one Vercel
+project, replacing the old member app; the landing pages, the privacy
+policy and the staff console (`/community/review`) come from the
+Wellness repo's site in the same deployment, and `/fr/app` and the
+member community pages redirect here. How:
 
-1. `tool/build_web_core.sh wellness` (WSL), then
-   `flutter build web --wasm --release --no-web-resources-cdn
-   --base-href /app/` with the live project's `SUPABASE_URL` and its
-   publishable key as `SUPABASE_ANON_KEY` (Git Bash needs
-   `MSYS_NO_PATHCONV=1` or it rewrites `/app/`), then `dart run
-   tool/web_shell.dart wellness`.
-2. Copy `build/web` without `*.symbols` and `*.d.ts` into the Wellness
-   repo's `public/app/` (about 47 MB: both builds ship, the WebAssembly
-   one skwasm runs and the JavaScript one for browsers without WasmGC).
-3. In the Wellness repo: `npm run check`, commit, push, and `vercel
-   --prod --yes` (its GitLab push doesn't deploy on its own; see its
-   `docs/wiki/Deployment.md`). After a rollback, promote by hand
-   (`vercel promote <url>`).
+1. In this repo, run `tool/deploy_web.sh --build wellness --sites
+   wellness --wellness-site <wellness repo> --prod` with the live
+   project's public address in `WELLNESS_SUPABASE_URL` and its
+   publishable key in `WELLNESS_SUPABASE_ANON_KEY`. The script rebuilds
+   the browser core, refreshes the pinned device-model runtimes, builds
+   and stamps the app, validates the hardened build marker and assets,
+   assembles the product site, and deploys.
+2. After a rollback, promote the known-good deployment by hand (`vercel
+   promote <url>`).
 
-`/app` has its own headers there (the Wellness repo's `vercel.json`,
-guarded by its `scripts/securityHeaders.test.mjs`): cross-origin
-isolation, and a policy with scripts only from the site, never inline,
-Wasm compiled and eval allowed (flutter_rust_bridge's loader evaluates
-one line at start). The first deploy forbade eval and failed to open;
+`/app` has its own headers there (`deploy/hosted/wellness.json` in this
+repo, applied on the Wellness host by `deploy/vercel.dart`):
+cross-origin isolation, and a policy with scripts only from the site,
+never inline, Wasm compiled and eval allowed (flutter_rust_bridge's
+loader evaluates one line at start). The first deploy forbade eval and
+failed to open;
 it was rolled back within minutes. Seen live in Chrome: the app opens
 (first frame 608 ms, vault ready 946 ms, cold), and a code request for
 an uninvited address gets the server's invite-list answer. The live
