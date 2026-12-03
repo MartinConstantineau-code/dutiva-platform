@@ -272,11 +272,11 @@ The older grove stream is on Circles (`community_stream.dart`).
   moderation states stay the server's words.
 - **The check-in row:** the member's circle first, then followed
   members' shared check-ins for their 24 hours. A circle opens the
-  full-screen viewer: sideways swipes or arrow keys move between
-  check-ins, down or Escape closes, and Held is the only action on
-  someone else's circle. Write privately sits in the viewer's overflow
-  when the member's trust tier allows it; one's own circle carries Take
-  down there. There are no timers or progress bars.
+  full-screen viewer: sideways swipes, mouse drags, arrow keys or, on a
+  wide window, side arrows move between check-ins; down or Escape closes,
+  and Held is the only action on someone else's circle. Write privately
+  sits in the viewer's overflow when the member's trust tier allows it;
+  one's own circle carries Take down there. There are no timers or progress bars.
 - **Profiles:** handle, the optional about line, shared milestones and
   posts, and Follow. Nobody sees follower counts, join dates, trust or
   followed-by lines. The overflow offers Write privately where trust

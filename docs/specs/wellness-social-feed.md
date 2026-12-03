@@ -158,7 +158,8 @@ lock is on, the lock covers all of it, as now.
 - **Opening one** shows a full-screen card on the ambient light: the
   mood word in the display face, the line if any, the handle and the
   time.
-  - Swipe sideways (or the arrow keys) for the next. Swipe down or
+  - Swipe sideways, drag with a mouse, use the arrow keys or, on a
+    wide window, use the side arrows for the next. Swipe down or
     Escape closes it.
   - Its one action is Held. "Write privately" sits in the overflow
     where trust allows.

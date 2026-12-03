@@ -413,6 +413,8 @@ abstract final class S {
   );
   static const checkinShared = Msg('Shared to today’s row.', 'Partagé dans la rangée du jour.');
   static const checkinTakenDown = Msg('Taken down.', 'Retiré.');
+  static const checkinPrevious = Msg('Previous check-in', 'Bilan précédent');
+  static const checkinNext = Msg('Next check-in', 'Bilan suivant');
   static const takeDown = Msg('Take down', 'Retirer');
   static const audience = Msg('Who can see it', 'Qui peut le voir');
   static const audienceSquare = Msg('The square', 'La place');

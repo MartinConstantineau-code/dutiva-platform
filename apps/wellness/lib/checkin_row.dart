@@ -8,6 +8,7 @@ import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 
 import 'community_screen.dart';
@@ -212,9 +213,10 @@ class _Circle extends StatelessWidget {
   }
 }
 
-/// The full-screen check-in viewer (spec section 4): sideways swipes or
-/// arrow keys move through today's circles, swipe down or Escape closes,
-/// and Held stays the only gesture on someone else's circle.
+/// The full-screen check-in viewer (spec section 4): sideways swipes,
+/// mouse drags, arrow keys or wide-window side arrows move through today's
+/// circles, swipe down or Escape closes, and Held stays the only gesture on
+/// someone else's circle.
 class _CheckinViewer extends StatefulWidget {
   const _CheckinViewer({
     required this.core,
@@ -239,12 +241,14 @@ class _CheckinViewer extends StatefulWidget {
 class _CheckinViewerState extends State<_CheckinViewer> {
   late final PageController _pages;
   late List<SharedCheckin> _circles;
+  late int _page;
   final _busy = <String>{};
 
   @override
   void initState() {
     super.initState();
     _circles = widget.circles;
+    _page = widget.initialIndex;
     _pages = PageController(initialPage: widget.initialIndex);
     _markOpened(_circles[widget.initialIndex]);
   }
@@ -280,7 +284,7 @@ class _CheckinViewerState extends State<_CheckinViewer> {
   }
 
   void _move(int delta) {
-    final page = (_pages.page ?? _pages.initialPage.toDouble()).round() + delta;
+    final page = _page + delta;
     if (page < 0 || page >= _circles.length) return;
     _pages.animateToPage(
       page,
@@ -312,12 +316,7 @@ class _CheckinViewerState extends State<_CheckinViewer> {
     });
   }
 
-  SharedCheckin get _current {
-    final page = _pages.hasClients
-        ? (_pages.page ?? _pages.initialPage.toDouble()).round()
-        : widget.initialIndex;
-    return _circles[page.clamp(0, _circles.length - 1)];
-  }
+  SharedCheckin get _current => _circles[_page];
 
   void _writePrivately(SharedCheckin circle) {
     requestHandleNoteSheet(context, widget.core, circle.handleText, widget.onMira ?? () {});
@@ -331,6 +330,12 @@ class _CheckinViewerState extends State<_CheckinViewer> {
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
+    final inheritedScroll = ScrollConfiguration.of(context);
+    final pageScroll = inheritedScroll.copyWith(
+      scrollbars: false,
+      dragDevices: {...inheritedScroll.dragDevices, PointerDeviceKind.mouse},
+    );
+    final wide = MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint;
     return Scaffold(
       key: const ValueKey('checkin-viewer'),
       backgroundColor: t.bg,
@@ -352,14 +357,46 @@ class _CheckinViewerState extends State<_CheckinViewer> {
                 children: [
                   PageView.builder(
                     controller: _pages,
+                    scrollBehavior: pageScroll,
                     itemCount: _circles.length,
-                    onPageChanged: (i) => _markOpened(_circles[i]),
+                    onPageChanged: (i) {
+                      setState(() => _page = i);
+                      _markOpened(_circles[i]);
+                    },
                     itemBuilder: (c, i) => _CheckinPage(
                       circle: _circles[i],
                       busy: _busy.contains(_circles[i].id),
                       onHold: () => _hold(_circles[i]),
                     ),
                   ),
+                  if (wide && _circles.length > 1) ...[
+                    PositionedDirectional(
+                      start: WellnessSpace.lg,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: _CheckinPageButton(
+                          buttonKey: const ValueKey('checkin-page-previous'),
+                          tooltip: context.t(S.checkinPrevious),
+                          icon: LucideIcons.chevronLeft,
+                          onPressed: _page == 0 ? null : () => _move(-1),
+                        ),
+                      ),
+                    ),
+                    PositionedDirectional(
+                      end: WellnessSpace.lg,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: _CheckinPageButton(
+                          buttonKey: const ValueKey('checkin-page-next'),
+                          tooltip: context.t(S.checkinNext),
+                          icon: LucideIcons.chevronRight,
+                          onPressed: _page == _circles.length - 1 ? null : () => _move(1),
+                        ),
+                      ),
+                    ),
+                  ],
                   Positioned(
                     top: WellnessSpace.sm,
                     left: WellnessSpace.sm,
@@ -412,6 +449,28 @@ class _CheckinViewerState extends State<_CheckinViewer> {
       ),
     );
   }
+}
+
+class _CheckinPageButton extends StatelessWidget {
+  const _CheckinPageButton({
+    required this.buttonKey,
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final Key buttonKey;
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton.filledTonal(
+    key: buttonKey,
+    tooltip: tooltip,
+    onPressed: onPressed,
+    icon: Icon(icon),
+  );
 }
 
 class _CheckinPage extends StatelessWidget {
