@@ -61,14 +61,16 @@ core-exports:
 # bundled SDK, which ships only the AOT frontend-server snapshot and
 # cannot run `dart test`. envFor reads the NDK's version from
 # $ANDROID_SDK_ROOT/ndk/<version>; the stub dir is the fixture the unit
-# test needs, not a real toolchain.
+# test needs, not a real toolchain. `buildEnvironment` looks for the
+# archiver by path, so the stub carries that one empty file.
 build-tool:
   stage: test
   image: dart:3.14.0
   variables:
     ANDROID_SDK_ROOT: /tmp/android-sdk-stub
   script:
-  - mkdir -p "$ANDROID_SDK_ROOT/ndk/26.1.10909125"
+  - mkdir -p "$ANDROID_SDK_ROOT/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin"
+  - touch "$ANDROID_SDK_ROOT/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
   - cd packages/dutiva_bridge/cargokit/build_tool
   - dart pub get
   - dart analyze
