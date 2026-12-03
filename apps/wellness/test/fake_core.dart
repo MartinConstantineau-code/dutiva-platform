@@ -1767,8 +1767,10 @@ class FakeCore implements CorePort {
   CommunityMe me = const CommunityMe(tier: 'new', suspended: false, joined: []);
   final List<CommunityPost> posts = [];
   final List<String> submitted = [];
+  final List<String> postAudiences = [];
   PostOutcome nextOutcome = const PostOutcome(status: 'published', crisis: false);
   final List<(String, String)> reports = [];
+  final List<(String, String)> handleNoteRequests = [];
 
   static const exercise = Exercise(
     id: 'ex1',
@@ -1819,6 +1821,8 @@ class FakeCore implements CorePort {
     String body, {
     String? parent,
     bool mine = false,
+    String kind = 'post',
+    String? milestoneOn,
     String status = 'published',
     String createdAt = '2026-11-10T09:00:00Z',
   }) => CommunityPost(
@@ -1836,6 +1840,8 @@ class FakeCore implements CorePort {
     createdAt: createdAt,
     topics: const [],
     hardTopic: false,
+    kind: kind,
+    milestoneOn: milestoneOn,
     held: false,
     saved: false,
   );
@@ -1983,6 +1989,21 @@ class FakeCore implements CorePort {
         ),
       ),
     );
+    for (final milestone in markedMilestones.where((m) => m.sharedPostId == null)) {
+      out.add(
+        FeedItemView(
+          kind: 'moment',
+          moment: PrivateMomentView(
+            kind: 'milestone_share',
+            checkinDone: false,
+            daysAgo: PlatformInt64Util.from(0),
+            habits: const [],
+            text: milestone.text,
+            milestoneId: milestone.id,
+          ),
+        ),
+      );
+    }
     final dayHabits = await habits(today);
     final open = dayHabits.where((h) => !h.done).toList();
     if (open.isNotEmpty || dayHabits.isEmpty) {
@@ -2012,19 +2033,34 @@ class FakeCore implements CorePort {
     return _feed(today);
   }
 
+  int _followingPages = 0;
+
   @override
   Future<List<FeedItemView>> followingFeed(String today) async {
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    _followingPages = 0;
     // Moments are For you's; Following is the member's chosen order,
-    // posts only.
+    // posts only. The fake keeps the page small enough for a pagination
+    // test to exercise "Show older posts".
     return [
-      for (final p in posts.where((p) => p.parentId == null)) FeedItemView(kind: 'post', post: p),
+      for (final p in posts.where((p) => p.parentId == null).take(2))
+        FeedItemView(kind: 'post', post: p),
+    ];
+  }
+
+  @override
+  Future<List<FeedItemView>> followingFeedPage(String today, String? before) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    final all = posts.where((p) => p.parentId == null).toList();
+    _followingPages += 1;
+    return [
+      for (final p in all.skip(_followingPages * 2).take(2)) FeedItemView(kind: 'post', post: p),
     ];
   }
 
   /// What the member held or saved, for the card's filled state.
   final heldPosts = <String>{};
-  final savedPosts = <String>{};
+  final savedPostIds = <String>{};
   final mutedHandlesList = <String>[];
   final blockedTopicsList = <String>[];
 
@@ -2047,6 +2083,8 @@ class FakeCore implements CorePort {
     mediaPath: p.mediaPath,
     topics: p.topics,
     hardTopic: p.hardTopic,
+    kind: p.kind,
+    milestoneOn: p.milestoneOn,
     held: held ?? p.held,
     saved: saved ?? p.saved,
     holdCount: p.holdCount,
@@ -2063,7 +2101,7 @@ class FakeCore implements CorePort {
   @override
   Future<void> setPostSaved(String postId, bool saved) async {
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
-    saved ? savedPosts.add(postId) : savedPosts.remove(postId);
+    saved ? savedPostIds.add(postId) : savedPostIds.remove(postId);
     final i = posts.indexWhere((p) => p.id == postId);
     if (i >= 0) posts[i] = _postWith(posts[i], saved: saved);
   }
@@ -2088,6 +2126,206 @@ class FakeCore implements CorePort {
 
   @override
   Future<List<String>> topicBlocks() async => blockedTopicsList;
+
+  /// Today's circles and the quiet following choices the tests make.
+  final rowCheckins = <SharedCheckin>[];
+  final openedCheckins = <String>{};
+  final heldCheckins = <String>{};
+  final followingHandles = <String>{};
+  final blockedHandles = <String>{};
+  final sharedMilestoneCalls = <(String, String, String)>[];
+
+  static SharedCheckin checkinOf(
+    String id,
+    String handle,
+    String mood, {
+    String? line,
+    bool mine = false,
+  }) => SharedCheckin(
+    id: id,
+    handleText: handle,
+    mood: mood,
+    line: line,
+    status: 'published',
+    createdAt: '2026-11-10T09:00:00Z',
+    publishedAt: '2026-11-10T09:00:00Z',
+    mine: mine,
+    opened: false,
+    held: false,
+  );
+
+  SharedCheckin _checkinWith(SharedCheckin c, {bool? opened, bool? held}) => SharedCheckin(
+    id: c.id,
+    handleText: c.handleText,
+    mood: c.mood,
+    line: c.line,
+    status: c.status,
+    createdAt: c.createdAt,
+    publishedAt: c.publishedAt,
+    mine: c.mine,
+    opened: opened ?? c.opened,
+    held: held ?? c.held,
+  );
+
+  @override
+  Future<List<SharedCheckin>> sharedCheckins() async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    return [
+      for (final c in rowCheckins)
+        _checkinWith(c, opened: openedCheckins.contains(c.id), held: heldCheckins.contains(c.id)),
+    ];
+  }
+
+  @override
+  Future<void> markCheckinOpened(String id) async {
+    openedCheckins.add(id);
+  }
+
+  @override
+  Future<PostOutcome> shareCheckin(String mood, String? line, String lang) async {
+    rowCheckins.removeWhere((c) => c.mine);
+    rowCheckins.insert(
+      0,
+      checkinOf(
+        'mine-${rowCheckins.length}',
+        me.handle ?? 'quiet river',
+        mood,
+        line: line,
+        mine: true,
+      ),
+    );
+    return nextOutcome;
+  }
+
+  @override
+  Future<void> setCheckinHeld(String checkinId, bool held) async {
+    held ? heldCheckins.add(checkinId) : heldCheckins.remove(checkinId);
+  }
+
+  @override
+  Future<void> takeDownCheckin(String checkinId) async {
+    rowCheckins.removeWhere((c) => c.id == checkinId);
+  }
+
+  @override
+  Future<CommunityProfile> profile(String handle) async {
+    final clean = handle.replaceFirst('@', '');
+    final profilePosts = posts
+        .where(
+          (p) =>
+              p.handleText.replaceFirst('@', '').toLowerCase() == clean.toLowerCase() &&
+              p.parentId == null,
+        )
+        .toList();
+    return CommunityProfile(
+      handle: clean,
+      about: about.isEmpty ? 'A little about $clean.' : about,
+      following: followingHandles.contains(clean),
+      mine: me.handle != null && me.handle!.toLowerCase() == clean.toLowerCase(),
+      milestones: profilePosts.where((p) => p.kind == 'milestone').toList(),
+      posts: profilePosts.where((p) => p.kind != 'milestone').toList(),
+    );
+  }
+
+  @override
+  Future<void> setHandleFollowing(String handle, bool following) async {
+    following ? followingHandles.add(handle) : followingHandles.remove(handle);
+  }
+
+  @override
+  Future<void> setHandleBlocked(String handle, bool blocked) async {
+    blocked ? blockedHandles.add(handle) : blockedHandles.remove(handle);
+    if (blocked) followingHandles.remove(handle);
+  }
+
+  @override
+  Future<PostOutcome> shareMilestone(String spaceId, String milestoneId, String audience) async {
+    sharedMilestoneCalls.add((spaceId, milestoneId, audience));
+    final m = markedMilestones.firstWhere((m) => m.id == milestoneId);
+    final id = 'mp${posts.length + 1}';
+    posts.insert(0, postOf(id, m.text, kind: 'milestone', milestoneOn: m.day, mine: true));
+    await milestoneShared(milestoneId, id);
+    return PostOutcome(status: 'published', postId: id, crisis: false);
+  }
+
+  String about = '';
+
+  @override
+  Future<PostOutcome> setAbout(String value) async {
+    about = value;
+    return nextOutcome;
+  }
+
+  final memberTopics = <TopicView>[];
+  final markedMilestones = <MilestoneView>[];
+  bool privateMoments = true;
+
+  @override
+  Future<List<CommunityTopic>> topicList() async => const [
+    CommunityTopic(key: 'sleep', nameEn: 'Sleep', nameFr: 'Sommeil', position: 1),
+    CommunityTopic(key: 'anxiety', nameEn: 'Anxiety', nameFr: 'Anxiété', position: 2),
+  ];
+
+  @override
+  Future<List<TopicView>> topics() async => memberTopics;
+
+  @override
+  Future<void> addTopic(String key, String source) async {
+    if (!memberTopics.any((t) => t.key == key)) {
+      memberTopics.add(TopicView(key: key, source: source, createdAt: '2026-11-10T09:00:00Z'));
+    }
+  }
+
+  @override
+  Future<void> removeTopic(String key) async {
+    memberTopics.removeWhere((t) => t.key == key);
+  }
+
+  @override
+  Future<List<CommunityPost>> savedPosts() async =>
+      posts.where((p) => p.saved || savedPostIds.contains(p.id)).toList();
+
+  @override
+  Future<String> markMilestone(String text, String day) async {
+    final id = 'm${markedMilestones.length + 1}';
+    markedMilestones.insert(
+      0,
+      MilestoneView(id: id, text: text, day: day, createdAt: '2026-11-10T09:00:00Z'),
+    );
+    return id;
+  }
+
+  @override
+  Future<void> unmarkMilestone(String id) async {
+    markedMilestones.removeWhere((m) => m.id == id);
+  }
+
+  @override
+  Future<void> milestoneShared(String id, String postId) async {
+    final i = markedMilestones.indexWhere((m) => m.id == id);
+    if (i >= 0) {
+      final m = markedMilestones[i];
+      markedMilestones[i] = MilestoneView(
+        id: m.id,
+        text: m.text,
+        day: m.day,
+        createdAt: m.createdAt,
+        sharedPostId: postId,
+      );
+    }
+  }
+
+  @override
+  Future<List<MilestoneView>> milestones() async => markedMilestones;
+
+  @override
+  Future<bool> privateMomentsOn() async => privateMoments;
+
+  @override
+  Future<void> setPrivateMomentsOn(bool on) async {
+    privateMoments = on;
+  }
+
   @override
   Future<CommunityThread> thread(String postId) async => CommunityThread(
     first: posts.firstWhere((p) => p.id == postId),
@@ -2113,9 +2351,11 @@ class FakeCore implements CorePort {
     String body, {
     String? parentId,
     String? mediaPath,
+    String audience = 'square',
   }) async {
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
     submitted.add(body.trim());
+    postAudiences.add(audience);
     final o = nextOutcome;
     if (o.status == 'published' && !o.crisis) {
       posts.add(postOf('c${posts.length}', body.trim(), parent: parentId, mine: true));
@@ -2208,6 +2448,20 @@ class FakeCore implements CorePort {
   }
 
   @override
+  Future<NoteRequestOutcome> requestNoteToHandle(
+    String handle,
+    String body, {
+    String? mediaPath,
+  }) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    if (me.tier != 'established') {
+      throw const Failure(kind: FailureKind.rejected, code: 'tier_gate');
+    }
+    handleNoteRequests.add((handle, body.trim()));
+    return const NoteRequestOutcome(status: 'pending', crisis: false);
+  }
+
+  @override
   Future<String?> respondNote(String requestId, bool accept) async {
     responses.add((requestId, accept));
     return accept ? 't1' : null;
@@ -2283,7 +2537,7 @@ class FakeCore implements CorePort {
       // holds them alone, and an English shelf holds none.
       reads.where((r) => (lang == 'fr') == r.slug.endsWith('-fr')).toList();
 
-  List<KnowledgeTopic> topics = const [];
+  List<KnowledgeTopic> knowledgeTopicItems = const [];
 
   /// Counted, held open, or failed for the once-per-screen fetch tests.
   int knowledgeTopicsCalls = 0;
@@ -2297,7 +2551,7 @@ class FakeCore implements CorePort {
       return Future.error(StateError('offline'));
     }
     final hold = knowledgeTopicsHold;
-    return hold != null ? hold.future : Future.value(topics);
+    return hold != null ? hold.future : Future.value(knowledgeTopicItems);
   }
 
   bool staff = false;
@@ -2319,8 +2573,7 @@ class FakeCore implements CorePort {
   final Map<String, StreamController<LiveEvent>> live = {};
   @override
   Stream<LiveEvent> liveWatch(String topic, {String? id}) {
-    final c = StreamController<LiveEvent>();
-    live['$topic:${id ?? ''}'] = c;
+    final c = live.putIfAbsent('$topic:${id ?? ''}', () => StreamController<LiveEvent>.broadcast());
     return c.stream;
   }
 

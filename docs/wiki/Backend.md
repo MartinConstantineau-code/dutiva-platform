@@ -82,6 +82,31 @@ Every request sends the anon key as `apikey`. Reads and writes carry the
 member's access token as the bearer, so RLS scopes every row to them.
 Sign-in calls use the anon key as the bearer.
 
+## Wellness's social-feed contract
+
+The Wellness project owns the community schema and `community-submit`; this
+repo owns only the client contract. The feed-specific rules are:
+
+- `for_you_pool(max_age, lim, p_before)` returns published top-level
+  square-audience posts in public or joined spaces, plus followed members'
+  square posts, newest first and blocked pairs out. `p_before` pages older
+  posts; the device, never the server, ranks For you.
+- `following_pool(max_age, lim, p_before)` returns top-level posts in
+  posting order across the square, joined rooms and followed members.
+  Followers-only posts enter only through a quiet follow. One client tap
+  asks for one cursor page; nothing loads itself.
+- `community_set_block(handle, blocked)` resolves the public handle
+  server-side, writes the caller's block and drops follows both ways. No
+  member id or notification crosses to the blocked member.
+- A milestone post is `kind = milestone` with the member-chosen
+  `milestone_on` date. `community-submit` accepts it only as a top-level
+  post with a valid date; the client marks the vault milestone shared only
+  after acceptance.
+- `note_request` accepts either `recipientId` (the post-anchored flow)
+  or `recipientHandle` (profiles and shared check-ins). Handle resolution
+  happens in the edge function, then the same tier, block, rate-limit and
+  moderation pipeline applies.
+
 ## The contract the core relies on
 
 - **`invest-bot` applies each `opId` once.** A resend after a lost

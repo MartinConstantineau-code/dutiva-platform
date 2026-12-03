@@ -275,7 +275,7 @@ impl Core {
     /// The online and store errors.
     pub fn for_you(&self) -> Result<Vec<RankedPost>> {
         self.community_product()?;
-        let pool = self.online_call(|t| self.remote.fetch_for_you_pool(t))?;
+        let pool = self.online_call(|t| self.remote.fetch_for_you_pool(t, None, 200))?;
         let topics = self
             .db()
             .vault_topics()?
@@ -329,6 +329,8 @@ mod tests {
             media_path: None,
             topics: topics.iter().map(ToString::to_string).collect(),
             hard_topic: hard,
+            kind: "post".into(),
+            milestone_on: None,
             held: false,
             saved: false,
             hold_count: None,
@@ -395,6 +397,15 @@ mod tests {
         ];
         let out = rank_for_you(people, &[], &[]);
         assert_eq!(ids(&out), ["p1", "p2", "other", "p3"]);
+    }
+
+    #[test]
+    fn engagement_never_changes_the_order() {
+        let mut held = post("held", "s1", "a", &[], false, "2026-12-01T10:00:00Z");
+        held.hold_count = Some(1000);
+        let fresh = post("fresh", "s1", "b", &[], false, "2026-12-02T10:00:00Z");
+        let out = rank_for_you(vec![held, fresh], &[], &[]);
+        assert_eq!(ids(&out), ["fresh", "held"]);
     }
 
     #[test]

@@ -22,6 +22,7 @@ import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 import 'background_sync.dart' show backgroundTask;
 import 'june_debug_screen.dart';
 import 'mira_data_screen.dart';
+import 'profile_screen.dart';
 import 'push_offer.dart';
 import 'reminders_card.dart';
 import 'your_data.dart';
@@ -97,6 +98,10 @@ class YouScreen extends StatelessWidget {
                   ],
                   const SizedBox(height: WellnessSpace.xl),
                   PreferenceControls(prefs: prefs),
+                  if (!vault.preview) ...[
+                    const SizedBox(height: WellnessSpace.lg),
+                    SocialFeedSettings(vault: vault, prefs: prefs),
+                  ],
                   const SizedBox(height: WellnessSpace.lg),
                   SensoryAccessSection(prefs: prefs),
                   if (!vault.preview) LetterSwitch(prefs: prefs),
@@ -205,6 +210,82 @@ class YouScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The feed's member-facing choices (ADR-0009, section 5): opening the
+/// member's own quiet profile, and whether private moments and check-in
+/// sharing appear. None of it publishes anything by itself.
+class SocialFeedSettings extends StatefulWidget {
+  const SocialFeedSettings({super.key, required this.vault, required this.prefs});
+
+  final Vault vault;
+  final Prefs prefs;
+
+  @override
+  State<SocialFeedSettings> createState() => _SocialFeedSettingsState();
+}
+
+class _SocialFeedSettingsState extends State<SocialFeedSettings> {
+  bool? _privateMoments;
+  String? _handle;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.vault.core.privateMomentsOn().then((on) {
+      if (mounted) setState(() => _privateMoments = on);
+    }, onError: (Object _) {});
+    widget.vault.core.communityMe().then((me) {
+      if (mounted && me.handleStatus == 'active') setState(() => _handle = me.handle);
+    }, onError: (Object _) {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return Card(
+      key: const ValueKey('you-feed-settings'),
+      margin: EdgeInsets.zero,
+      child: Column(
+        children: [
+          if (_handle case final handle?)
+            ListTile(
+              key: const ValueKey('you-profile'),
+              leading: Icon(LucideIcons.circleUserRound, color: t.accentStrong),
+              title: Text(context.t(S.yourProfile)),
+              subtitle: Text(handle, style: TextStyle(color: t.text2)),
+              trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ProfileScreen(
+                    core: widget.vault.core,
+                    handle: handle,
+                    onMira: () => widget.vault.mira.open(),
+                  ),
+                ),
+              ),
+            ),
+          SwitchListTile.adaptive(
+            key: const ValueKey('you-private-moments'),
+            title: Text(context.t(S.privateMomentsFeed)),
+            value: _privateMoments ?? true,
+            onChanged: _privateMoments == null
+                ? null
+                : (on) async {
+                    setState(() => _privateMoments = on);
+                    await widget.vault.core.setPrivateMomentsOn(on);
+                  },
+          ),
+          SwitchListTile.adaptive(
+            key: const ValueKey('you-share-checkins-row'),
+            title: Text(context.t(S.shareCheckinsRow)),
+            value: widget.prefs.shareCheckinsRow,
+            onChanged: (on) => widget.prefs.setShareCheckinsRow(on),
+          ),
+        ],
+      ),
     );
   }
 }

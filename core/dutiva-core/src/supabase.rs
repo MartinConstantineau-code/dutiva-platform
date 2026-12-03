@@ -398,6 +398,7 @@ impl Remote for Supabase {
     }
 
     #[cfg(any(
+        feature = "community",
         feature = "mira",
         feature = "hr_workspace",
         feature = "press_workspace",
@@ -410,6 +411,7 @@ impl Remote for Supabase {
     }
 
     #[cfg(any(
+        feature = "community",
         feature = "mira",
         feature = "hr_workspace",
         feature = "press_workspace",
@@ -1668,7 +1670,7 @@ impl Remote for Supabase {
         Ok((paths, enrollments))
     }
 
-    #[cfg(feature = "practice")]
+    #[cfg(any(feature = "practice", feature = "community"))]
     fn insert_row(&self, access_token: &str, table: &str, row: &Value) -> Result<String> {
         let (status, body) = self.write(
             false,
@@ -1775,12 +1777,45 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "community")]
-    fn fetch_for_you_pool(&self, access_token: &str) -> Result<Vec<crate::community::Post>> {
+    fn fetch_for_you_pool(
+        &self,
+        access_token: &str,
+        before: Option<&str>,
+        limit: u32,
+    ) -> Result<Vec<crate::community::Post>> {
+        let mut args = json!({ "lim": limit });
+        if let Some(before) = before {
+            args["p_before"] = json!(before);
+        }
         let (status, body) = self.write(
             false,
             "/rest/v1/rpc/for_you_pool",
             access_token,
-            &json!({}),
+            &args,
+            None,
+        )?;
+        if status != 200 {
+            return Err(CoreError::Server(format!("pool_http_{status}")));
+        }
+        serde_json::from_value(body).map_err(|_| CoreError::Server("bad_response".into()))
+    }
+
+    #[cfg(feature = "community")]
+    fn fetch_following_pool(
+        &self,
+        access_token: &str,
+        before: Option<&str>,
+        limit: u32,
+    ) -> Result<Vec<crate::community::Post>> {
+        let mut args = json!({ "lim": limit });
+        if let Some(before) = before {
+            args["p_before"] = json!(before);
+        }
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/rpc/following_pool",
+            access_token,
+            &args,
             None,
         )?;
         if status != 200 {
@@ -1799,7 +1834,7 @@ impl Remote for Supabase {
         limit: u32,
     ) -> Result<Vec<crate::community::Post>> {
         const COLS: &str = "id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,\
-             is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic";
+             is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic,kind,milestone_on";
         let mut path = match parent {
             None => format!(
                 "/rest/v1/community_posts?select={COLS}&space_id=eq.{}&parent_id=is.null\
@@ -1828,7 +1863,7 @@ impl Remote for Supabase {
         let rows: Vec<crate::community::Post> = self.get(
             &format!(
                 "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,\
-                 status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic\
+                 status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic,kind,milestone_on\
                  &id=eq.{}",
                 query_value(post_id)
             ),
@@ -1839,6 +1874,7 @@ impl Remote for Supabase {
 
     #[cfg(any(
         feature = "practice",
+        feature = "community",
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",

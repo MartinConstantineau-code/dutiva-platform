@@ -81,6 +81,7 @@ Future<void> main() async {
   String? readingType;
   String? hideCounts;
   String? focusMode;
+  String? shareCheckinsRow;
   String? serverUrl;
   String? serverKey;
   String? pendingCode;
@@ -96,6 +97,7 @@ Future<void> main() async {
     readingType = await store.getString(readingTypeKey);
     hideCounts = await store.getString(hideCountsKey);
     focusMode = await store.getString(focusModeKey);
+    shareCheckinsRow = await store.getString(shareCheckinsRowKey);
     serverUrl = await store.getString(serverUrlKey);
     serverKey = await store.getString(serverKeyKey);
     pendingCode = await store.getString(pendingCodeKey);
@@ -114,6 +116,7 @@ Future<void> main() async {
     readingType: readingType == 'on',
     hideCounts: hideCounts == 'on',
     focusMode: focusMode == 'on',
+    shareCheckinsRow: shareCheckinsRow == 'on',
     serverUrl: serverUrl,
     serverKey: serverKey,
     pendingCode: pendingCode,

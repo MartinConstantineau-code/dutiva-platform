@@ -3690,7 +3690,7 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         let o = phone
-            .post("s1", None, "  A small win today.  ", None)
+            .post("s1", None, "  A small win today.  ", None, "square")
             .unwrap();
         assert_eq!(o.status, "published");
         assert_eq!(
@@ -3701,17 +3701,17 @@ mod tests {
             serde_json::json!({ "status": "held", "postId": "c2", "crisis": true }),
         ));
         let o = phone
-            .post("s1", Some("c1"), "I can't do this anymore", None)
+            .post("s1", Some("c1"), "I can't do this anymore", None, "square")
             .unwrap();
         assert!(o.crisis);
         assert_eq!(fake.submitted.lock().unwrap()[1]["parentId"], "c1");
         *fake.submit_answer.lock().unwrap() = Some(Err(CoreError::Rejected("rate_limited".into())));
         assert!(
-            matches!(phone.post("s1", None, "Again", None), Err(CoreError::Rejected(c)) if c == "rate_limited")
+            matches!(phone.post("s1", None, "Again", None, "square"), Err(CoreError::Rejected(c)) if c == "rate_limited")
         );
         for bad in ["   ", &"x".repeat(1201)] {
             assert!(matches!(
-                phone.post("s1", None, bad, None),
+                phone.post("s1", None, bad, None, "square"),
                 Err(CoreError::InvalidPost)
             ));
         }
@@ -3726,7 +3726,7 @@ mod tests {
         ));
         let (invest, _) = signed_in();
         assert!(matches!(
-            invest.post("s1", None, "Hi", None),
+            invest.post("s1", None, "Hi", None, "square"),
             Err(CoreError::InvalidPost)
         ));
     }

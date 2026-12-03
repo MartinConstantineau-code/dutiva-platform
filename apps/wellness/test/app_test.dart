@@ -1328,7 +1328,7 @@ void main() {
       final core = FakeCore()
         ..miraSources = const [read, topicSrc, paper]
         ..reads = const [enRead]
-        ..topics = const [topic]
+        ..knowledgeTopicItems = const [topic]
         ..miraProposals = const [];
       // A laptop, so the three titles hold one line and its spacing
       // can be measured straight across.
@@ -1430,7 +1430,7 @@ void main() {
       const pamphlet = MiraSource(slug: 'c1', title: 'A pamphlet', kind: 'corpus');
       final core = FakeCore()
         ..miraSources = const [gone, pamphlet]
-        ..topics = const []
+        ..knowledgeTopicItems = const []
         ..miraProposals = const [];
       await pumpApp(tester, core: core);
       await openMira(tester);
@@ -1563,7 +1563,7 @@ void main() {
       // answer lands — it is marked when it leaves, not when it returns.
       final core = FakeCore()
         ..miraSources = const [topicSrc]
-        ..topics = const [topic]
+        ..knowledgeTopicItems = const [topic]
         ..knowledgeTopicsHold = Completer<List<KnowledgeTopic>>()
         ..miraProposals = const [];
       await pumpApp(tester, core: core);
@@ -1582,7 +1582,7 @@ void main() {
     testWidgets('a failed ask retries once at the next notice, never in a loop', (tester) async {
       final core = FakeCore()
         ..miraSources = const [topicSrc]
-        ..topics = const [topic]
+        ..knowledgeTopicItems = const [topic]
         ..knowledgeTopicsFailures = 1
         ..miraProposals = const [];
       await pumpApp(tester, core: core);
@@ -1601,7 +1601,7 @@ void main() {
     testWidgets('a second failure asks no more', (tester) async {
       final core = FakeCore()
         ..miraSources = const [topicSrc]
-        ..topics = const [topic]
+        ..knowledgeTopicItems = const [topic]
         ..knowledgeTopicsFailures = 2
         ..miraProposals = const [];
       await pumpApp(tester, core: core);
@@ -1621,7 +1621,7 @@ void main() {
       final core = FakeCore()
         ..miraSources = const [read, topicSrc, paper]
         ..reads = const [enRead]
-        ..topics = const [topic]
+        ..knowledgeTopicItems = const [topic]
         ..miraProposals = const [];
       await pumpApp(tester, core: core, size: laptop);
       await openMira(tester);
@@ -1645,7 +1645,7 @@ void main() {
       final core = FakeCore()
         ..miraSources = const [read, topicSrc, paper]
         ..reads = const [enRead]
-        ..topics = const [topic]
+        ..knowledgeTopicItems = const [topic]
         ..miraProposals = const [];
       await pumpApp(tester, core: core, size: laptop);
       await openMira(tester);
@@ -1843,6 +1843,383 @@ void main() {
       expect(find.byKey(const ValueKey('feed-retry')), findsOneWidget);
       await goTo(tester, S.placeCircles);
       expect(find.text(WellnessCommon.tryAgain.en), findsWidgets);
+    });
+
+    testWidgets('an empty check-in row still offers the member’s own check-in', (tester) async {
+      final core = FakeCore()..me = river;
+      await pumpApp(tester, core: core);
+      expect(find.text(S.checkinRowTitle.en), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('checkin-add')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('checkin-note')), findsOneWidget);
+    });
+
+    testWidgets('the check-in row opens a circle and Held stays quiet', (tester) async {
+      final core = FakeCore()
+        ..me = river
+        ..rowCheckins.add(FakeCore.checkinOf('k1', 'sam', 'steady', line: 'A slow morning.'));
+      await pumpApp(tester, core: core);
+      expect(find.text(S.checkinRowTitle.en), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('checkin-k1')));
+      await tester.pumpAndSettle();
+      expect(find.text('A slow morning.'), findsOneWidget);
+      expect(core.openedCheckins, {'k1'});
+      await tester.tap(find.byKey(const ValueKey('hold-checkin-k1')));
+      await tester.pumpAndSettle();
+      expect(core.heldCheckins, {'k1'});
+    });
+
+    testWidgets('a handle opens its profile and Follow is quiet', (tester) async {
+      final core = FakeCore()
+        ..me = river
+        ..posts.addAll([
+          FakeCore.postOf('c0', 'A small win.'),
+          FakeCore.postOf('c1', 'Back at work, three days a week', kind: 'milestone'),
+        ]);
+      await pumpApp(tester, core: core);
+      await scrollTo(tester, find.byKey(const ValueKey('profile-sam')));
+      await tester.tap(find.byKey(const ValueKey('profile-sam')).first);
+      await tester.pumpAndSettle();
+      expect(find.text(S.milestonesTitle.en), findsOneWidget);
+      expect(find.text('Back at work, three days a week'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('profile-follow')));
+      await tester.pumpAndSettle();
+      expect(core.followingHandles, {'sam'});
+      expect(find.text(S.followingAction.en), findsOneWidget);
+    });
+
+    testWidgets('the composer offers Your followers as the audience', (tester) async {
+      final core = FakeCore()..me = river;
+      await pumpApp(tester, core: core);
+      await tester.tap(find.byKey(const ValueKey('feed-compose')));
+      await tester.pumpAndSettle();
+      expect(find.text(S.audienceSquare.en), findsOneWidget);
+      await tester.tap(find.text(S.audienceFollowers.en));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('community-composer')),
+        'For the people who chose me.',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, WellnessCommunity.post.en));
+      await tester.pumpAndSettle();
+      expect(core.postAudiences, ['followers']);
+    });
+
+    testWidgets('the check-in viewer moves sideways without a timer or a count', (tester) async {
+      final core = FakeCore()
+        ..me = river
+        ..rowCheckins.addAll([
+          FakeCore.checkinOf('k1', 'sam', 'steady', line: 'A slow morning.'),
+          FakeCore.checkinOf('k2', 'lee', 'tender', line: 'A quiet afternoon.'),
+        ]);
+      await pumpApp(tester, core: core);
+      await tester.tap(find.byKey(const ValueKey('checkin-k1')));
+      await tester.pumpAndSettle();
+      expect(find.text('A slow morning.'), findsOneWidget);
+      await tester.drag(find.text('A slow morning.'), const Offset(-420, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('A quiet afternoon.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('hold-checkin-k2')), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('a profile offers quiet write, mute, block and report actions', (tester) async {
+      const established = CommunityMe(
+        handle: 'quiet river',
+        handleStatus: 'active',
+        tier: 'established',
+        suspended: false,
+        joined: [],
+      );
+      final core = FakeCore()
+        ..me = established
+        ..posts.add(FakeCore.postOf('c0', 'A small win.'));
+      await pumpApp(tester, core: core);
+      await scrollTo(tester, find.byKey(const ValueKey('profile-sam')));
+      await tester.tap(find.byKey(const ValueKey('profile-sam')).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('profile-overflow')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('profile-write')), findsOneWidget);
+      expect(find.byKey(const ValueKey('profile-report')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('profile-mute')));
+      await tester.pumpAndSettle();
+      expect(core.mutedHandlesList, ['sam']);
+      await tester.tap(find.byKey(const ValueKey('profile-overflow')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('profile-block')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, S.blockHandle.en));
+      await tester.pumpAndSettle();
+      expect(core.blockedHandles, {'sam'});
+    });
+
+    testWidgets('a check-in and a profile can ask to write privately by handle', (tester) async {
+      const established = CommunityMe(
+        handle: 'quiet river',
+        handleStatus: 'active',
+        tier: 'established',
+        suspended: false,
+        joined: [],
+      );
+      final core = FakeCore()
+        ..me = established
+        ..posts.add(FakeCore.postOf('c0', 'A small win.'))
+        ..rowCheckins.add(FakeCore.checkinOf('k1', 'sam', 'steady'));
+      await pumpApp(tester, core: core);
+
+      await tester.tap(find.byKey(const ValueKey('checkin-k1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('checkin-overflow')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('write-checkin-k1')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('note-request-field')),
+        'Your line stayed with me.',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('note-request-send')));
+      await tester.pumpAndSettle();
+      expect(core.handleNoteRequests, [('sam', 'Your line stayed with me.')]);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      await scrollTo(tester, find.byKey(const ValueKey('profile-sam')));
+      await tester.tap(find.byKey(const ValueKey('profile-sam')).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('profile-overflow')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('profile-write')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('note-request-field')), 'May I write?');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('note-request-send')));
+      await tester.pumpAndSettle();
+      expect(core.handleNoteRequests.last, ('sam', 'May I write?'));
+    });
+
+    testWidgets('a milestone asks for its audience, then becomes a dated post', (tester) async {
+      final core = FakeCore()..me = river;
+      core.markedMilestones.add(
+        const MilestoneView(
+          id: 'm1',
+          text: 'Back at work, three days a week',
+          day: '2026-11-30',
+          createdAt: '2026-11-30T09:00:00Z',
+        ),
+      );
+      await pumpApp(tester, core: core);
+      await scrollTo(tester, find.byKey(const ValueKey('moment-share')));
+      // Private until the member chooses: nothing has gone anywhere.
+      expect(core.sharedMilestoneCalls, isEmpty);
+      expect(core.posts, isEmpty);
+      await tester.tap(find.byKey(const ValueKey('moment-share')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('audience-choose')), findsOneWidget);
+      final audience = tester.getRect(find.byKey(const ValueKey('composer-audience')));
+      await tester.tapAt(Offset(audience.right - 12, audience.center.dy));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, WellnessCommunity.post.en));
+      await tester.pumpAndSettle();
+      expect(core.sharedMilestoneCalls, [(FakeCore.square.id, 'm1', 'followers')]);
+      expect(core.markedMilestones.single.sharedPostId, isNotNull);
+      await scrollTo(tester, find.byKey(const ValueKey('milestone-body-c1')));
+      expect(find.text('Back at work, three days a week'), findsOneWidget);
+    });
+
+    testWidgets('Following loads one older page only when asked', (tester) async {
+      final core = FakeCore()
+        ..me = river
+        ..posts.addAll([
+          FakeCore.postOf('c0', 'The oldest note.'),
+          FakeCore.postOf('c1', 'The middle note.'),
+          FakeCore.postOf('c2', 'The newest note.'),
+        ]);
+      await pumpApp(tester, core: core);
+      await tester.tap(find.text(S.feedFollowing.en));
+      await tester.pumpAndSettle();
+      expect(find.text('The oldest note.'), findsOneWidget);
+      expect(find.text('The middle note.'), findsOneWidget);
+      expect(find.text('The newest note.'), findsNothing);
+      await scrollTo(tester, find.byKey(const ValueKey('feed-older')));
+      await tester.tap(find.byKey(const ValueKey('feed-older')));
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text('The newest note.'));
+      expect(find.text('The newest note.'), findsOneWidget);
+    });
+
+    testWidgets('new posts wait behind one quiet line while reading below', (tester) async {
+      final core = FakeCore()
+        ..me = river
+        ..posts.addAll([for (var i = 0; i < 8; i++) FakeCore.postOf('c$i', 'A note $i.')]);
+      await pumpApp(tester, core: core);
+      await tester.tap(find.text(S.feedFollowing.en));
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 3; i++) {
+        await scrollTo(tester, find.byKey(const ValueKey('feed-older')));
+        await tester.tap(find.byKey(const ValueKey('feed-older')));
+        await tester.pumpAndSettle();
+      }
+      await scrollTo(tester, find.text('A note 7.'));
+      await tester.fling(find.text('A note 7.'), const Offset(0, -500), 1200);
+      await tester.pumpAndSettle();
+      core.posts.insert(0, FakeCore.postOf('new', 'A note that just arrived.'));
+      core.live['space:${FakeCore.square.id}']?.add(LiveEvent.changed);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('feed-new')), findsOneWidget);
+      expect(find.text('A note that just arrived.'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('feed-new')));
+      await tester.pumpAndSettle();
+      expect(find.text('A note that just arrived.'), findsOneWidget);
+    });
+
+    testWidgets('a muted or suspended account reads the feed but cannot compose', (tester) async {
+      const muted = CommunityMe(
+        handle: 'quiet river',
+        handleStatus: 'active',
+        tier: 'new',
+        mutedUntil: '2026-12-05T12:00:00Z',
+        suspended: false,
+        joined: [],
+      );
+      final core = FakeCore()
+        ..me = muted
+        ..posts.add(FakeCore.postOf('c0', 'A readable note.'));
+      await pumpApp(tester, core: core);
+      expect(find.byKey(const ValueKey('feed-posting-paused')), findsOneWidget);
+      expect(find.byKey(const ValueKey('feed-compose')), findsNothing);
+      expect(find.textContaining('Posting is paused until'), findsOneWidget);
+      await scrollTo(tester, find.text('A readable note.'));
+      expect(find.text('A readable note.'), findsOneWidget);
+    });
+
+    testWidgets('private moments never reach the server', (tester) async {
+      const secret = 'Back at work, three days a week';
+      final core = FakeCore()
+        ..posts.add(FakeCore.postOf('c0', 'A small win.'))
+        ..markedMilestones.add(
+          const MilestoneView(
+            id: 'm-private',
+            text: secret,
+            day: '2026-11-30',
+            createdAt: '2026-12-01T10:00:00Z',
+          ),
+        );
+      await pumpApp(tester, core: core);
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text(secret));
+      expect(find.text(secret), findsOneWidget);
+      expect(core.submitted, isEmpty);
+      expect(core.sharedMilestoneCalls, isEmpty);
+      expect(core.handleNoteRequests, isEmpty);
+      expect(core.posts.any((p) => p.body.contains(secret)), isFalse);
+    });
+
+    testWidgets('no public count shows on posts, profiles or circles in either language', (
+      tester,
+    ) async {
+      final counts = RegExp(
+        r'(^|\s)\d+\s+(people|personnes|members|membres|followers|abonnés|held|accueilli)',
+        caseSensitive: false,
+      );
+      for (final language in ['en', 'fr']) {
+        final core = FakeCore()
+          ..me = river
+          ..posts.add(FakeCore.postOf('c0', 'A quiet note.'))
+          ..rowCheckins.add(FakeCore.checkinOf('k1', 'sam', 'steady'));
+        await pumpApp(tester, core: core, language: language);
+        await scrollTo(tester, find.byKey(const ValueKey('profile-sam')));
+        await tester.tap(find.byKey(const ValueKey('profile-sam')).first);
+        await tester.pumpAndSettle();
+        final words = tester
+            .widgetList<Text>(find.byType(Text))
+            .map((w) => w.data ?? w.textSpan?.toPlainText() ?? '');
+        expect(words.where((w) => counts.hasMatch(w)), isEmpty, reason: language);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('Story keeps the topics and saved shelves', (tester) async {
+      final core = FakeCore()..me = river;
+      core.posts.add(FakeCore.postOf('c0', 'Worth keeping.'));
+      await core.setPostSaved('c0', true);
+      await core.blockTopic('rest');
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
+      await scrollTo(tester, find.byKey(const ValueKey('shelf-saved')));
+      await tester.tap(find.byKey(const ValueKey('shelf-saved')));
+      await tester.pumpAndSettle();
+      expect(find.text('Worth keeping.'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.byKey(const ValueKey('shelf-topics')));
+      await tester.tap(find.byKey(const ValueKey('shelf-topics')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('blocked-topic-rest')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('undo-topic-rest')));
+      await tester.pumpAndSettle();
+      expect(core.blockedTopicsList, isEmpty);
+      await tester.tap(find.byKey(const ValueKey('topic-sleep')));
+      await tester.pumpAndSettle();
+      expect(core.memberTopics.map((t) => t.key), ['sleep']);
+    });
+
+    testWidgets('You opens the feed settings and the member profile', (tester) async {
+      final core = FakeCore()..me = river;
+      await pumpApp(tester, core: core);
+      await goTo(tester, WellnessCommon.you);
+      expect(find.byKey(const ValueKey('you-feed-settings')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('you-share-checkins-row')));
+      await tester.pumpAndSettle();
+      expect(
+        PrefsScope.of(tester.element(find.byKey(const ValueKey('you-feed-settings'))))
+            .shareCheckinsRow,
+        isTrue,
+      );
+      await tester.tap(find.byKey(const ValueKey('you-private-moments')));
+      await tester.pumpAndSettle();
+      expect(core.privateMoments, isFalse);
+      await tester.tap(find.byKey(const ValueKey('you-profile')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('profile-edit-about')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('profile-edit-about')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('profile-about-input')),
+        'Writing through small days.',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('profile-about-save')));
+      await tester.pumpAndSettle();
+      expect(core.about, 'Writing through small days.');
+    });
+
+    testWidgets('a finished check-in can be marked as a milestone', (tester) async {
+      final core = FakeCore()..me = river;
+      core.checkins['2026-11-10'] = const Checkin(
+        day: '2026-11-10',
+        mood: 4,
+        miraReads: true,
+        note: 'A good walk.',
+        pendingSync: false,
+      );
+      await pumpApp(tester, core: core);
+      await tester.tap(find.byKey(const ValueKey('checkin-mark-milestone')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('milestone-text')),
+        'Back outside every day.',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, S.milestoneMark.en));
+      await tester.pumpAndSettle();
+      expect(core.markedMilestones.single.text, 'Back outside every day.');
     });
 
     testWidgets('the glance says what was done; Your days go back in time', (tester) async {
@@ -3228,7 +3605,7 @@ void main() {
       final core = FakeCore()
         ..staff = true
         ..indexLeft.add(3)
-        ..topics = const [
+        ..knowledgeTopicItems = const [
           KnowledgeTopic(
             slug: 'sleep-and-mood',
             area: 'body_sleep',
@@ -3353,7 +3730,7 @@ void main() {
       tester,
     ) async {
       final core = FakeCore()
-        ..topics = const [
+        ..knowledgeTopicItems = const [
           KnowledgeTopic(
             slug: 'sleep-and-mood',
             area: 'body_sleep',

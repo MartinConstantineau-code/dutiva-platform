@@ -77,7 +77,10 @@ code in this repository. Read it alongside:
   ranked on the device from the member's private topics, the private
   journey woven into the member's own feed, and a clear end. Designed
   in [the social feed spec](../specs/wellness-social-feed.md), awaiting
-  sign-off. Not built.
+  sign-off. Phases 1–5 are built in the Flutter app and core: the two
+  tabs and post actions, private moments, today's check-in row, quiet
+  profiles and following, composer audience, topics and saved shelves,
+  and the member's feed settings.
 - [ADR-0017](../adr/0017-one-shared-look.md) (accepted 2026-11-22):
   one shared look across every Dutiva app and site, from one shared
   token base under one set of role names; a product adds only its

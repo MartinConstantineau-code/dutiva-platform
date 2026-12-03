@@ -373,6 +373,45 @@ impl Core {
         }
     }
 
+    /// Asks to write to a handle directly — from a profile or a shared
+    /// check-in, where there is no post to anchor the request to. The
+    /// server resolves the handle, so member ids stay off the client.
+    ///
+    /// # Errors
+    /// As [`Core::request_note`].
+    pub fn request_note_to_handle(
+        &self,
+        handle: &str,
+        body: &str,
+        media_path: Option<&str>,
+    ) -> Result<NoteRequestOutcome> {
+        self.community_ready()?;
+        let b = if media_path.is_some() {
+            body.trim()
+        } else {
+            check_body(body)?
+        };
+        let mut req = json!({ "action": "note_request", "recipientHandle": handle, "body": b });
+        if let Some(m) = media_path {
+            req["mediaPath"] = json!(m);
+        }
+        match self.online_call(|t| self.remote.community_submit(t, &req)) {
+            Ok(v) => Ok(NoteRequestOutcome {
+                status: v["status"].as_str().unwrap_or("held").to_owned(),
+                reason: v["reason"].as_str().map(str::to_owned),
+                crisis: v["crisis"].as_bool().unwrap_or(false),
+                thread_id: None,
+            }),
+            Err(CoreError::Rejected(code)) if code == "thread_exists" => Ok(NoteRequestOutcome {
+                status: code,
+                reason: None,
+                crisis: false,
+                thread_id: None,
+            }),
+            Err(e) => Err(e),
+        }
+    }
+
     /// Accepts a request (returns the new thread's id) or lets it go.
     ///
     /// # Errors

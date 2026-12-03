@@ -54,6 +54,7 @@ import 'strings.dart' show S;
 import 'community_screen.dart';
 import 'mira.dart';
 import 'pause_screen.dart';
+import 'settings.dart';
 import 'vault.dart';
 import 'visibility.dart';
 import 'voice.dart';
@@ -138,6 +139,7 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
 
   /// Share this note to the public square (off each time, never kept).
   bool _share = false;
+  bool _shareRow = false;
 
   /// What the server said about the shared copy.
   Msg? _shareSaid;
@@ -161,6 +163,34 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
       if (mounted) setState(() => _handle = ok ? me.handle : null);
     } on Failure {
       // No community today: the card simply offers no sharing.
+    }
+  }
+
+  Future<void> _shareToRow(String mood, String? line, String lang) async {
+    Msg said;
+    var crisis = wordsInCrisis(widget.vault.core, [mood, line ?? ''].join('\n'));
+    if (crisis && mounted) setState(() => _shareCrisis = true);
+    try {
+      final o = await widget.vault.core.shareCheckin(mood, line, lang);
+      crisis = crisis || o.crisis;
+      final reason = o.reason?.trim() ?? '';
+      said = switch (o.status) {
+        'published' => WellnessCommunity.sharePublished,
+        'rejected' when reason.isEmpty => S.shareRejectedPlain,
+        'rejected' => Msg(
+          WellnessCommunity.shareRejected.en.replaceAll('{reason}', reason),
+          WellnessCommunity.shareRejected.fr.replaceAll('{reason}', reason),
+        ),
+        _ => WellnessCommunity.shareHeld,
+      };
+    } on Failure {
+      said = WellnessCommunity.shareError;
+    }
+    if (mounted) {
+      setState(() {
+        _shareSaid = crisis && !identical(said, WellnessCommunity.shareError) ? null : said;
+        _shareCrisis = crisis;
+      });
     }
   }
 
@@ -269,6 +299,9 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
     final note = _note.text;
     final lang = Localizations.localeOf(context).languageCode;
     final share = _share && note.trim().isNotEmpty ? note : null;
+    final rowMood = mood == null
+        ? context.t(WellnessToday.moodNotSure)
+        : context.t(WellnessToday.moodWords[(mood - 1).clamp(0, 4)]);
     // The device's crisis rule runs before any text leaves it (ADR-0007,
     // decision 5): a note that trips it gets the support card, never a
     // model reflection — and the reflection is never requested.
@@ -294,6 +327,11 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
         });
       }
       if (share != null) await _shareNote(share);
+      final shareRow = _shareRow;
+      _shareRow = false;
+      if (shareRow && (mood != null || note.trim().isNotEmpty)) {
+        await _shareToRow(rowMood, note.trim().isEmpty ? null : note.trim(), lang);
+      }
       if (!mounted) return;
       setState(() {
         _fill(widget.vault.today);
@@ -490,7 +528,10 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
                   _miraReads = reads;
                   // "Just me" takes the note nowhere: a square share
                   // picked earlier goes with it.
-                  if (!reads) _share = false;
+                  if (!reads) {
+                    _share = false;
+                    _shareRow = false;
+                  }
                 });
                 _changed();
               },
@@ -509,6 +550,20 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
                         Feel.selection();
                         setState(() => _share = on);
                       },
+              ),
+            if (_handle != null &&
+                _miraReads &&
+                (PrefsScope.maybeOf(context)?.shareCheckinsRow ?? false))
+              SwitchListTile.adaptive(
+                key: const ValueKey('share-to-row'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(context.t(S.shareCheckinsRow)),
+                value: _shareRow,
+                onChanged: (on) {
+                  Feel.selection();
+                  setState(() => _shareRow = on);
+                },
               ),
             const SizedBox(height: WellnessSpace.lg),
             Wrap(

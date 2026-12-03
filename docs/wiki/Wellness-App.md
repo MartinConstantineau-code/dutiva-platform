@@ -24,7 +24,7 @@ memories.
 | Screen | What it shows |
 |---|---|
 | Sign-in | Open sign-up (ADR-0011): any email, then the emailed code; the same code signs in or makes the account (the core asks with `create_user` on, for Wellness only, and the database gives a new account its member row). The cloud AI stays invite-only, decided by the server (`mira_ai_access`): without it Mira's chat answers with her fixed invite-only words, the greeting keeps the app's own line, there is no weekly letter, and voice stays on the device. Drawn as the web portal drew it (the founder's direction, 2026-11-18): a bar with the leaf mark (on the web, back to the home page; the brand's name beside it from 640 wide), the theme switch and the language switch, then one soft card on the page colour with the mark, the title, the field (its label for screen readers, `you@example.com` as its placeholder) and the pill button. Verify stays dimmed until the code is whole. Problems read in clay, as on the web. The standing disclaimer isn't on this card (it is the site footer's and the hard-day card's), as on the web. |
-| Home | Today, then people ([ADR-0010](../adr/0010-wellness-home-grove.md), proposed, draws it). The welcome (`hero_banner.dart`, the founder's hero spec): the hills painting filling the card, and on a dark fade at its foot the date, a gold rule and "Welcome back, {name}. Go gently today." (the line under it on wide windows only); Mira's line on the warm panel under it, the day's check-in and small kindnesses, and what waits on the member as a quiet line ("2 waiting for you"). Then the member's rooms and the square, newest first, in posting order, under "Your grove" (see [Home's stream](#homes-stream)), and the "You're caught up" card with the pauses and a read. A failed sync shows as a chip. |
+| Home | Today, then people ([ADR-0010](../adr/0010-wellness-home-grove.md), proposed, draws it). The welcome (`hero_banner.dart`, the founder's hero spec): the hills painting filling the card, and on a dark fade at its foot the date, a gold rule and "Welcome back, {name}. Go gently today." (the line under it on wide windows only); Mira's line on the warm panel under it, the day's check-in and small kindnesses, and what waits on the member as a quiet line ("2 waiting for you"). Then the social feed's For you and Following tabs (see [Home's social feed](#homes-social-feed)), ending at "You're caught up" with a quiet way on. A failed sync shows as a chip. |
 | Talk | Every conversation in one inbox: Mira pinned first, then note requests, the member's sent requests, conversations and blocks. Before the member has a community name, Mira alone, with a line saying where notes come from. From 1200 wide (`wellnessTwoPanes`, a desktop window or browser) the inbox and the open conversation sit side by side: Mira until a note thread is opened, and Mira again whenever she's asked for from anywhere. |
 | Story | "Only you see this. Mira reads what you let her." (its eye opens Your data). Add (a filled button, not in the preview) asks what: a page (Your days' composer, brought into view), something for the record, or a line for the field guide. Then the "Who can see your journey" card (one switch per part: the mood chart, the milestones, the journal, Mira's patterns), the shelves (What Mira knows, the field guide, Your record, the hard-day card once it has a line, the library), the path in progress, the week at a glance, and Your days. |
 | What Mira knows | "Still true?" for memories past their review date (Yes, Not anymore); Mira's proposals (Remember this, No thanks); everything kept, with who said it ("you told her", "suggested by Mira"), where it lives ("on this device") and whether Mira may read it (an eye to change it); send to another app; Forget; and Teach Mira. |
@@ -46,7 +46,8 @@ memories.
 | `home_shell.dart` | Five places since [ADR-0010](../adr/0010-wellness-home-grove.md) (Home, Journey, Mira, Messages (named Listeners until 2026-12-01), Circles; You opens from Home's header; Mira opens in her own place, Ctrl+1 to Ctrl+5), where the rest of this row says four: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840, labels always shown and no badges. Each place has its own stack; Back pops within a place first, then goes Home. Mira opens on Talk's stack, or in Talk's second pane from 1200 wide (the shell holds which conversation is open there). Switching fades over `WellnessMotion.fast` (instant with reduced motion, as are pages, sheets and dialogs: see the Design system page), and Ctrl+1 to Ctrl+5 switch places inside a focus scope that keeps them working (in the browser, which keeps Ctrl+1 to Ctrl+8 for its own tabs, Alt+1 to Alt+5 too). The ambient light sits behind all five. Each place and You have an address (`/app/journey`, `/app/you`, Mira's conversation `/app/mira/talk`) and a tab title; Escape goes back and Ctrl+K finds a place ([On a computer](Design-System.md#on-a-computer)). |
 | `atmosphere.dart` | `dayPhase` and the greeting; `Atmosphere`, the web's three pools of warm light (`glow1`-`glow3`) on the page. Still: motion is for content. |
 | `home_screen.dart`, `talk_screen.dart`, `story_screen.dart`, `you_screen.dart` | The four places; `SyncChip` and `QuietLine` (one quiet line, the whole line the target) in `home_screen.dart`. |
-| `community_stream.dart` | Home's stream (`CommunityStream`) and its end (`CaughtUp`). |
+| `feed_screen.dart` | Home's social feed (`WellnessFeed`): tabs, private moments, the check-in row, profiles, milestones and paging. |
+| `community_stream.dart` | Circles' grove stream (`CommunityStream`) and its end (`CaughtUp`). |
 | `mira_corner.dart` | `MiraCorner`, the first screen of Mira's place: who she is and is not, the way into her conversation, and the ways on. |
 | `brand_header.dart` | `BrandHeader`, the header Home and Journey share: the mark, the name, "Grow at your pace", light or dark, and the way to You. |
 | `learn_links.dart` | `LearnLinks`, the one card that opens the library and the Knowledge Centre (after Home's end, under the rooms in Circles), and the two marks every door to them uses. |
@@ -251,36 +252,55 @@ commit `c04af9f`), over the core's `mira_*` calls:
   day, picked by the member's local day, as the check-in's prompt). The read stays quiet when out of reach, and isn't in the
   preview. Paths are on Story.
 
-## Home's stream
+## Home's social feed
 
-ADR-0007 and [the spec](../specs/wellness-four-places.md), Home
-(`community_stream.dart`). It replaces the old pulse card.
+[ADR-0009](../adr/0009-wellness-feels-social.md) and
+[the feed spec](../specs/wellness-social-feed.md), Home (`feed_screen.dart`).
+The older grove stream is on Circles (`community_stream.dart`).
 
-- **What it shows:** the member's joined rooms and the public ones, at
-  most 20 posts, newest first, in posting order. Each post names its
-  room. There are no counts, no ranking and no more loading past the
-  end.
-- **Room chips** filter it (All, then each room) once there are two
-  rooms.
-- **The composer card** ("Share in {room}") opens the `Composer` in a
-  sheet. It writes to the chosen room, or the square under "All", and
-  the crisis check runs before the post leaves.
-- **With no handle,** the member can read the stream, and a card offers
-  "Choose a name for the community" (All rooms).
-- **Muted or suspended** shows as a plain line.
-- **Out of reach** shows as one line, and the rest of Home never waits
-  on it.
-- **All rooms** opens the rooms directory.
-- **Loading** shows still placeholders that don't shimmer.
-- **Live:** the stream watches each room it reads (`LiveRefresh`, the
-  45 s poll when the channel is down). Edits and removals apply in
-  place. A new post fades in and rises 8 dp when the stream's top is on
-  screen; while the member reads further down it waits, and "New posts"
-  floats at the top of Home, over the page, so nothing moves under
-  them. Tapping it brings the posts in and goes up to them.
-- **Not in the preview.**
-- **On a device:** `integration_test/four_places_preview.dart` runs the
-  real app over the tests' fake core with sample posts (no server).
+- **Two tabs:** For you and Following in the adaptive segmented control;
+  they cross-fade over the fast motion token (instantly with reduced
+  motion) while each keeps its scroll place. For you is ranked in the
+  core on the device from topic overlap,
+  recency and variety — never on the server and never by reactions,
+  replies, views or counts. Following is posting order. Private moments
+  are woven only into For you; they stay in the vault until the member
+  chooses an action.
+- **Posts:** the grown `PostCard` names its room and keeps Held,
+  Save, Reply and Talk to Mira count-free. Counts are exposed only to
+  the author as the quiet "people held this" line; hard-topic covers and
+  moderation states stay the server's words.
+- **The check-in row:** the member's circle first, then followed
+  members' shared check-ins for their 24 hours. A circle opens the
+  full-screen viewer: sideways swipes or arrow keys move between
+  check-ins, down or Escape closes, and Held is the only action on
+  someone else's circle. Write privately sits in the viewer's overflow
+  when the member's trust tier allows it; one's own circle carries Take
+  down there. There are no timers or progress bars.
+- **Profiles:** handle, the optional about line, shared milestones and
+  posts, and Follow. Nobody sees follower counts, join dates, trust or
+  followed-by lines. The overflow offers Write privately where trust
+  allows, then Mute, Block and Report; block goes through the core's
+  `set_handle_blocked`, which
+  the server resolves from the handle so user ids do not cross to the
+  client.
+- **Milestones:** marking one writes only the vault. Sharing opens the
+  composer with its audience deliberately unset; the member chooses the
+  square or followers before Send. `share_milestone` posts the member's
+  words with the date they chose (`kind = milestone`, `milestone_on`)
+  and marks the vault copy shared only after the server accepts it.
+- **Ends and arrivals:** For you ends after its cap with one quiet way
+  on and Switch to Following. Following shows "You're caught up" and
+  loads one older page only when Show older posts is tapped
+  (`following_feed_page`, thirty at a time). Pulling refreshes either
+  tab. Live room updates are merged without discarding older loaded
+  pages; while the member is scrolled down, new posts wait behind the
+  floating "New posts" line rather than moving the page.
+- **States:** the feed stays readable without a handle, offline keeps
+  what was loaded with its quiet note, private moments and the member's
+  circle never wait on the network, and a muted or suspended account
+  sees the pause in place of the composer card. Loading uses still
+  placeholders, never shimmer.
 
 ## The community
 

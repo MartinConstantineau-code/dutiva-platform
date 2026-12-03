@@ -152,12 +152,19 @@ abstract interface class CorePort {
   Future<List<CommunityPost>> threads(String spaceId, {String? before});
   Future<CommunityThread> thread(String postId);
   Future<void> createHandle(String handle);
-  Future<PostOutcome> post(String spaceId, String body, {String? parentId, String? mediaPath});
+  Future<PostOutcome> post(
+    String spaceId,
+    String body, {
+    String? parentId,
+    String? mediaPath,
+    String audience = 'square',
+  });
 
   // Private notes, photos, the library.
   Future<NotesInbox> notes();
   Future<NoteThreadView> noteThread(String threadId, {String? before});
   Future<NoteRequestOutcome> requestNote(String postId, String body, {String? mediaPath});
+  Future<NoteRequestOutcome> requestNoteToHandle(String handle, String body, {String? mediaPath});
   Future<String?> respondNote(String requestId, bool accept);
   Future<PostOutcome> sendNote(String threadId, String body, {String? mediaPath});
   Future<void> blockInThread(String threadId);
@@ -189,6 +196,7 @@ abstract interface class CorePort {
   // this device.
   Future<List<FeedItemView>> forYouFeed(String today);
   Future<List<FeedItemView>> followingFeed(String today);
+  Future<List<FeedItemView>> followingFeedPage(String today, String? before);
   Future<void> setPostHeld(String postId, bool held);
   Future<void> setPostSaved(String postId, bool saved);
   Future<void> setHandleMuted(String handle, bool muted);
@@ -196,6 +204,34 @@ abstract interface class CorePort {
   Future<void> blockTopic(String key);
   Future<void> unblockTopic(String key);
   Future<List<String>> topicBlocks();
+
+  // The check-in row, profiles and quiet following (ADR-0009, decisions
+  // 4-6). Opened rings stay on this device; nobody is told who follows
+  // or holds, and no counts cross the core.
+  Future<List<SharedCheckin>> sharedCheckins();
+  Future<void> markCheckinOpened(String id);
+  Future<PostOutcome> shareCheckin(String mood, String? line, String lang);
+  Future<void> setCheckinHeld(String checkinId, bool held);
+  Future<void> takeDownCheckin(String checkinId);
+  Future<CommunityProfile> profile(String handle);
+  Future<void> setHandleFollowing(String handle, bool following);
+  Future<void> setHandleBlocked(String handle, bool blocked);
+  Future<PostOutcome> shareMilestone(String spaceId, String milestoneId, String audience);
+  Future<PostOutcome> setAbout(String about);
+
+  // Phase 5's member-owned shelves and switches: topics, saved posts,
+  // milestones and private moments (ADR-0009, decisions 2, 3 and 5).
+  Future<List<CommunityTopic>> topicList();
+  Future<List<TopicView>> topics();
+  Future<void> addTopic(String key, String source);
+  Future<void> removeTopic(String key);
+  Future<List<CommunityPost>> savedPosts();
+  Future<String> markMilestone(String text, String day);
+  Future<void> unmarkMilestone(String id);
+  Future<void> milestoneShared(String id, String postId);
+  Future<List<MilestoneView>> milestones();
+  Future<bool> privateMomentsOn();
+  Future<void> setPrivateMomentsOn(bool on);
   Future<void> appeal(String kind, String id, {String? note});
   Future<void> reportNote(String messageId, String reason, String? note);
 
@@ -814,8 +850,19 @@ class RustCore implements CorePort {
   @override
   Future<void> createHandle(String handle) => _core.createHandle(handle: handle);
   @override
-  Future<PostOutcome> post(String spaceId, String body, {String? parentId, String? mediaPath}) =>
-      _core.post(spaceId: spaceId, parentId: parentId, body: body, mediaPath: mediaPath);
+  Future<PostOutcome> post(
+    String spaceId,
+    String body, {
+    String? parentId,
+    String? mediaPath,
+    String audience = 'square',
+  }) => _core.post(
+    spaceId: spaceId,
+    parentId: parentId,
+    body: body,
+    mediaPath: mediaPath,
+    audience: audience,
+  );
   @override
   Future<NotesInbox> notes() => _core.notes();
   @override
@@ -824,6 +871,10 @@ class RustCore implements CorePort {
   @override
   Future<NoteRequestOutcome> requestNote(String postId, String body, {String? mediaPath}) =>
       _core.requestNote(postId: postId, body: body, mediaPath: mediaPath);
+
+  @override
+  Future<NoteRequestOutcome> requestNoteToHandle(String handle, String body, {String? mediaPath}) =>
+      _core.requestNoteToHandle(handle: handle, body: body, mediaPath: mediaPath);
   @override
   Future<String?> respondNote(String requestId, bool accept) =>
       _core.respondNote(requestId: requestId, accept: accept);
@@ -878,6 +929,10 @@ class RustCore implements CorePort {
   @override
   Future<List<FeedItemView>> followingFeed(String today) => _core.followingFeed(today: today);
   @override
+  Future<List<FeedItemView>> followingFeedPage(String today, String? before) =>
+      _core.followingFeedPage(today: today, before: before);
+
+  @override
   Future<void> setPostHeld(String postId, bool held) =>
       _core.setPostHeld(postId: postId, held: held);
   @override
@@ -894,6 +949,58 @@ class RustCore implements CorePort {
   Future<void> unblockTopic(String key) => _core.unblockTopic(key: key);
   @override
   Future<List<String>> topicBlocks() => _core.topicBlocks();
+  @override
+  Future<List<SharedCheckin>> sharedCheckins() => _core.sharedCheckins();
+  @override
+  Future<void> markCheckinOpened(String id) => _core.markCheckinOpened(id: id);
+  @override
+  Future<PostOutcome> shareCheckin(String mood, String? line, String lang) =>
+      _core.shareCheckin(mood: mood, line: line, lang: lang);
+  @override
+  Future<void> setCheckinHeld(String checkinId, bool held) =>
+      _core.setCheckinHeld(checkinId: checkinId, held: held);
+  @override
+  Future<void> takeDownCheckin(String checkinId) => _core.takeDownCheckin(checkinId: checkinId);
+  @override
+  Future<CommunityProfile> profile(String handle) => _core.profile(handle: handle);
+  @override
+  Future<void> setHandleFollowing(String handle, bool following) =>
+      _core.setHandleFollowing(handle: handle, following: following);
+
+  @override
+  Future<void> setHandleBlocked(String handle, bool blocked) =>
+      _core.setHandleBlocked(handle: handle, blocked: blocked);
+
+  @override
+  Future<PostOutcome> shareMilestone(String spaceId, String milestoneId, String audience) =>
+      _core.shareMilestone(spaceId: spaceId, milestoneId: milestoneId, audience: audience);
+
+  @override
+  Future<PostOutcome> setAbout(String about) => _core.setAbout(about: about);
+  @override
+  Future<List<CommunityTopic>> topicList() => _core.topicList();
+  @override
+  Future<List<TopicView>> topics() => _core.topics();
+  @override
+  Future<void> addTopic(String key, String source) => _core.addTopic(key: key, source: source);
+  @override
+  Future<void> removeTopic(String key) => _core.removeTopic(key: key);
+  @override
+  Future<List<CommunityPost>> savedPosts() => _core.savedPosts();
+  @override
+  Future<String> markMilestone(String text, String day) =>
+      _core.markMilestone(text: text, day: day);
+  @override
+  Future<void> unmarkMilestone(String id) => _core.unmarkMilestone(id: id);
+  @override
+  Future<void> milestoneShared(String id, String postId) =>
+      _core.milestoneShared(id: id, postId: postId);
+  @override
+  Future<List<MilestoneView>> milestones() => _core.milestones();
+  @override
+  Future<bool> privateMomentsOn() => _core.privateMomentsOn();
+  @override
+  Future<void> setPrivateMomentsOn(bool on) => _core.setPrivateMomentsOn(on_: on);
   @override
   Future<void> appeal(String kind, String id, {String? note}) =>
       _core.appeal(kind: kind, id: id, note: note);
