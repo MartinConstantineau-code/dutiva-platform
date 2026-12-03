@@ -664,15 +664,24 @@ dart run tool/web_shell.dart wellness     # stamps the offline shell; from the r
 tries the network first, asking the server itself rather than the
 browser's HTTP cache so its headers (the Content-Security-Policy above
 all) are always current, and falls back to the cached app. The app's own
-files go to the network first too (a cheap "not modified" when nothing
-changed) and fall back to the cache when offline or after 4 s; the
-renderer stays cache-first, its cache named for its files. Until
-2026-11-20 the app's files were cache-first, so a page fetched fresh ran
-the previous build's code: every member was one build behind after a
-deploy, and a browser that rarely visited far behind. It never touches another origin, so the
-member's data goes only through the core. `tool/web_shell.dart` stamps
-it after each build: a version hashed from the built files, so a new
-build is a new cache (the version goes into the page too, as
+files use the cache for the page's stamped build first, then the
+network. A build cache counts only after a completion marker is written
+following its whole precache; if the page names a build whose complete
+cache is absent, the worker uses the network rather than another build's
+files. Offline, it serves only a cached page stamped with its own build,
+so a slow network or interrupted update cannot mix two builds. An open
+tab keeps the cache for the build it is running until it closes or moves
+on, so cleanup never pulls its files out from under it. The renderer
+stays cache-first while the page is the worker's build, its cache named
+for its files. Until 2026-11-20 the app's files were cache-first without
+this version check, so a page fetched fresh ran the previous build's
+code: every member was one build behind after a deploy, and a browser
+that rarely visited far behind. Until 2026-12-03 a four-second network
+timeout could still fall back to the previous build during an update.
+The shell never touches another origin, so the member's data goes only
+through the core. `tool/web_shell.dart` stamps it after each build: a
+version hashed from the built files, so a new build is a new cache (the
+version goes into the page too, as
 `dutiva-build`, so each build changes the page and every browser fetches
 it whole: a "not modified" reply carries no Content-Security-Policy, and
 a page that never changed kept the policy of the copy first cached; the
