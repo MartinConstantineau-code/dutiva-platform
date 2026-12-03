@@ -1233,6 +1233,8 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Wellness","S.checkinLineHint","A short line, if you want. No names or contact details.","Une courte phrase, si vous voulez. Pas de noms ni de coordonnées.","",,
 "Dutiva Wellness","S.checkinShared","Shared to today’s row.","Partagé dans la rangée du jour.","",,
 "Dutiva Wellness","S.checkinTakenDown","Taken down.","Retiré.","",,
+"Dutiva Wellness","S.checkinPrevious","Previous check-in","Bilan précédent","Wellness: checkin_row",,
+"Dutiva Wellness","S.checkinNext","Next check-in","Bilan suivant","Wellness: checkin_row",,
 "Dutiva Wellness","S.takeDown","Take down","Retirer","Wellness: checkin_row",,
 "Dutiva Wellness","S.audience","Who can see it","Qui peut le voir","",,
 "Dutiva Wellness","S.audienceSquare","The square","La place","Wellness: Community",,

@@ -1938,12 +1938,44 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('checkin-k1')));
       await tester.pumpAndSettle();
       expect(find.text('A slow morning.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('checkin-page-next')), findsNothing);
       await tester.drag(find.text('A slow morning.'), const Offset(-420, 0));
       await tester.pumpAndSettle();
       expect(find.text('A quiet afternoon.'), findsOneWidget);
       expect(find.byKey(const ValueKey('hold-checkin-k2')), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('on a laptop the viewer pages with a mouse and visible controls', (tester) async {
+      final core = FakeCore()
+        ..me = river
+        ..rowCheckins.addAll([
+          FakeCore.checkinOf('k1', 'sam', 'steady', line: 'A slow morning.'),
+          FakeCore.checkinOf('k2', 'lee', 'tender', line: 'A quiet afternoon.'),
+        ]);
+      await pumpApp(tester, core: core, size: laptop);
+      await tester.tap(find.byKey(const ValueKey('checkin-k1')));
+      await tester.pumpAndSettle();
+
+      final previous = find.byKey(const ValueKey('checkin-page-previous'));
+      final next = find.byKey(const ValueKey('checkin-page-next'));
+      expect(previous, findsOneWidget);
+      expect(next, findsOneWidget);
+      expect(tester.widget<IconButton>(previous).onPressed, isNull);
+
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(find.text('A quiet afternoon.'), findsOneWidget);
+      expect(tester.widget<IconButton>(next).onPressed, isNull);
+
+      await tester.drag(
+        find.text('A quiet afternoon.'),
+        const Offset(900, 0),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('A slow morning.'), findsOneWidget);
     });
 
     testWidgets('a profile offers quiet write, mute, block and report actions', (tester) async {
