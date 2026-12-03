@@ -16,7 +16,7 @@ touches a server in this session.
 
 ## Repository
 
-`dutiva-canada/dutiva-platform` (write): `core/dutiva-core`
+`martin.constantineau/dutiva-platform` (write): `core/dutiva-core`
 (`shelf_crypt.rs`, a new `shelf_pack.rs`, the `shelf` domain), the
 bindings, `tool/shelf_bench.py`.
 

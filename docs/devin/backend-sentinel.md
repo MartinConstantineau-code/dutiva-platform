@@ -17,7 +17,7 @@ address outside the local test network.
 
 - `dutiva-canada/cyber-security` (write): migrations, functions, the
   seed, specs, `docs/FACTS.md`.
-- `dutiva-canada/dutiva-platform` (read-only): `core/dutiva-core/src/sentinel*.rs`,
+- `martin.constantineau/dutiva-platform` (read-only): `core/dutiva-core/src/sentinel*.rs`,
   `apps/sentinel/test/fake_core.dart`, `docs/wiki/Sentinel-App.md`,
   ADR-0019, ADR-0024 (decision 6 above all), ADR-0018.
 

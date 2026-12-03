@@ -11,7 +11,7 @@ platform: a shared Rust core (`core/dutiva-core`), two binding surfaces
 `bindings/uniffi`), shared Flutter packages, and one Flutter app per
 product in `apps/`. Each product's backend is its own Supabase project,
 kept in its own repository. The platform repository is
-`gitlab.com/dutiva-canada/dutiva-platform`.
+`gitlab.com/martin.constantineau/dutiva-platform`.
 
 ## Read before you change anything
 

@@ -16,7 +16,7 @@ audit of everything the core calls.
 - `dutiva-canada/wellness` (write): migrations, `mira-chat`,
   `community-submit`, `portal-embed`, `portal-voice`, `portal-notify`,
   `docs/CANONICAL_FACTS.md`.
-- `dutiva-canada/dutiva-platform` (read-only): the contract, in the core's
+- `martin.constantineau/dutiva-platform` (read-only): the contract, in the core's
   Wellness modules (`mira.rs`, `checkin.rs`, `guide.rs`, `memory.rs`,
   `community.rs`, `notes.rs`, `media.rs`, `library.rs`, `practice.rs`,
   `journal.rs`, `habits.rs`, `voice.rs`, `live.rs` and others the grep

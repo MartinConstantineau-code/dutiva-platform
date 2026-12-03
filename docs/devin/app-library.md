@@ -14,7 +14,7 @@ report, because the ADR comes back before anything else is built.
 
 ## Repository
 
-`dutiva-canada/dutiva-platform` (write): `core/dutiva-core`
+`martin.constantineau/dutiva-platform` (write): `core/dutiva-core`
 (`shelf_crypt.rs` and the new `shelf` domain behind Cargo feature
 `shelf`), the bindings, a new `apps/library`, `tool/shelf_bench.py`.
 

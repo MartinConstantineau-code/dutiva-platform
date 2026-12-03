@@ -13,7 +13,7 @@ backend in `dutiva-canada/ops`.
 
 ## Repositories
 
-- `dutiva-canada/dutiva-platform` (write): `apps/ops`, the core's
+- `martin.constantineau/dutiva-platform` (write): `apps/ops`, the core's
   `ops*` modules (`ops.rs`, `ops_finance.rs`, `ops_governance.rs`,
   `ops_helm.rs`, `ops_records.rs`, `ops_relationships.rs`,
   `ops_work.rs`), the bindings, `package:dutiva_l10n/ops.dart`.

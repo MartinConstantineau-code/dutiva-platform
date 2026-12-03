@@ -14,7 +14,7 @@ seen on a device and in the browser.
 
 ## Repositories
 
-- `dutiva-canada/dutiva-platform` (write): `apps/sentinel`, the core's
+- `martin.constantineau/dutiva-platform` (write): `apps/sentinel`, the core's
   `sentinel*` modules (`sentinel.rs`, `sentinel_book.rs`,
   `sentinel_tests.rs`, `sentinel_vigil.rs`), the bindings.
 - `dutiva-canada/cyber-security` (read-only): specs, `docs/FACTS.md`,

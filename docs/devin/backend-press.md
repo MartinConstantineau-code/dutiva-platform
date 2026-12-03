@@ -16,7 +16,7 @@ do not create one.
 - `dutiva-canada/pr` (write): `supabase/migrations` (`0001_shared`,
   `0002_press`, then more), `supabase/functions`, the specs,
   `docs/FACTS.md`.
-- `dutiva-canada/dutiva-platform` (read-only): `core/dutiva-core/src/press*.rs`,
+- `martin.constantineau/dutiva-platform` (read-only): `core/dutiva-core/src/press*.rs`,
   `apps/press/test/fake_core.dart`, `docs/wiki/Press-App.md`, ADR-0019,
   ADR-0022, ADR-0018.
 

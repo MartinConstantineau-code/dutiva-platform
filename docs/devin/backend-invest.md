@@ -17,7 +17,7 @@ the founder applies and deploys.
 - `dutiva-canada/invest` (write): `supabase/migrations`,
   `supabase/functions/invest-bot`, `supabase/functions/invest-ai`,
   `docs/FACTS.md`.
-- `dutiva-canada/dutiva-platform` (read-only): the contract.
+- `martin.constantineau/dutiva-platform` (read-only): the contract.
   `docs/wiki/Backend.md` has the full table of calls; the source is
   `core/dutiva-core/src/supabase.rs` and the Invest modules
   (`ledger.rs`, `portfolio.rs`, `checkups.rs`, `charter*.rs`,

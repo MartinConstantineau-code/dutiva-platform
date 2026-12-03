@@ -13,7 +13,7 @@ real project; and close what that turns up. Backend work is
 
 ## Repository
 
-`dutiva-canada/dutiva-platform` (write): `apps/wellness`,
+`martin.constantineau/dutiva-platform` (write): `apps/wellness`,
 `core/dutiva-core`, `packages/dutiva_voice`, `packages/dutiva_mira`,
 `packages/dutiva_carry`, `packages/dutiva_web`, the bindings as needed.
 

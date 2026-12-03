@@ -13,7 +13,7 @@ cutover plan ready.
 
 ## Repositories
 
-- `dutiva-canada/dutiva-platform` (write): `apps/careers`, the core's
+- `martin.constantineau/dutiva-platform` (write): `apps/careers`, the core's
   `careers*` modules, the bindings.
 - `dutiva-canada/hr` (read-only): the current candidate portal and the
   public job board, as the parity reference.

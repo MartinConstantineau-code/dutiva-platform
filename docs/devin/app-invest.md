@@ -14,7 +14,7 @@ platform repository.
 
 ## Repository
 
-`dutiva-canada/dutiva-platform` (write): `apps/invest`,
+`martin.constantineau/dutiva-platform` (write): `apps/invest`,
 `apps/invest-wear`, `core/dutiva-core`, the bindings and the shared
 packages as needed.
 
