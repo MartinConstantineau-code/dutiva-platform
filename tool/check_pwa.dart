@@ -325,6 +325,21 @@ Future<void> main() async {
       'sw.js was stamped (tool/web_shell.dart stamps a build)',
     );
     _must(sw.contains("const CACHE = 'dutiva-$app-'"), app, 'sw.js cache is not named for $app');
+    _must(
+      sw.contains('__dutiva_cache_complete') &&
+          sw.contains('__dutiva_client_build/') &&
+          sw.contains('pageBuild'),
+      app,
+      'sw.js does not gate caches on a complete stamped build',
+    );
+    _must(
+      !sw.contains('APP_WAIT') &&
+          !sw.contains('Promise.race') &&
+          !sw.contains('clients.claim') &&
+          sw.contains("{ cache: 'no-store' }"),
+      app,
+      'sw.js can still mix builds through a timed or HTTP-cached fallback',
+    );
     _must(sw.contains("addEventListener('fetch'"), app, 'sw.js serves nothing offline');
     _must(sw.contains("searchParams.has('share-target')"), app, 'sw.js takes no share');
     if (_noCarry.contains(app)) {
