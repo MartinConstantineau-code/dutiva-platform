@@ -1221,13 +1221,13 @@ class _PostCardState extends State<PostCard> {
                 ),
               ),
               // The feed's only number, and only the author ever sees it.
-              if (p.mine && (p.holdCount ?? 0) > 0)
+              if (p.mine && (p.holdCount?.toInt() ?? 0) > 0)
                 Padding(
                   padding: const EdgeInsets.only(top: WellnessSpace.xs),
                   child: Text(
-                    (p.holdCount ?? 0) == 1
+                    (p.holdCount?.toInt() ?? 0) == 1
                         ? context.t(S.heldThisOne)
-                        : context.tf(S.heldThis, {'n': '${p.holdCount}'}),
+                        : context.tf(S.heldThis, {'n': '${p.holdCount?.toInt() ?? 0}'}),
                     key: ValueKey('hold-count-${p.id}'),
                     style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall),
                   ),
