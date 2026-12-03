@@ -100,7 +100,7 @@ class AdaptiveChoice<T extends Object> extends StatelessWidget {
 
   /// Each value and its label, in order.
   final Map<T, String> options;
-  final T selected;
+  final T? selected;
 
   /// Null disables the control.
   final ValueChanged<T>? onChanged;
@@ -132,7 +132,8 @@ class AdaptiveChoice<T extends Object> extends StatelessWidget {
         for (final MapEntry(key: v, value: label) in options.entries)
           ButtonSegment(value: v, label: Text(label)),
       ],
-      selected: {selected},
+      selected: selected == null ? <T>{} : {selected as T},
+      emptySelectionAllowed: selected == null,
       onSelectionChanged: onChanged == null ? null : (s) => pick(s.first),
       showSelectedIcon: false,
     );

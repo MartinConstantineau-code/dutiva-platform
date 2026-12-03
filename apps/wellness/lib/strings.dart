@@ -300,6 +300,14 @@ abstract final class S {
   static const talkToMira = Msg('Talk to Mira', 'Parler à Mira');
   static const muteHandle = Msg('Mute this handle', 'Masquer ce pseudo');
   static const unmuteHandle = Msg('Unmute this handle', 'Réafficher ce pseudo');
+  static const writePrivately = Msg('Write privately', 'Écrire en privé'); // [FR self-authored]
+  static const blockHandle = Msg('Block this handle', 'Bloquer ce pseudo'); // [FR self-authored]
+  static const reportHandle = Msg('Report', 'Signaler'); // [FR self-authored]
+  static const blockHandleConfirm = Msg(
+    'Block this handle? Neither of you will see the other in the community, and follows are removed both ways.',
+    'Bloquer ce pseudo? Aucun de vous ne verra l’autre dans la communauté, et les abonnements sont retirés des deux côtés.',
+  ); // [FR self-authored]
+  static const handleBlocked = Msg('Blocked.', 'Bloqué.'); // [FR self-authored]
   static const notInterested = Msg('Not interested in this topic', 'Ce sujet ne m’intéresse pas');
   static const hardCover = Msg(
     'This post talks about self-harm.',
@@ -394,4 +402,69 @@ abstract final class S {
     'Saved here. The public copy wasn’t posted.',
     'Enregistré ici. La version publique n’a pas été publiée.',
   );
+
+  // Today's check-in row, profiles and quiet following (ADR-0009,
+  // decisions 4–6) [FR self-authored].
+  static const checkinRowTitle = Msg('Today’s check-ins', 'Les bilans du jour');
+  static const checkinAddYours = Msg('Add yours', 'Ajouter le vôtre');
+  static const checkinLineHint = Msg(
+    'A short line, if you want. No names or contact details.',
+    'Une courte phrase, si vous voulez. Pas de noms ni de coordonnées.',
+  );
+  static const checkinShared = Msg('Shared to today’s row.', 'Partagé dans la rangée du jour.');
+  static const checkinTakenDown = Msg('Taken down.', 'Retiré.');
+  static const takeDown = Msg('Take down', 'Retirer');
+  static const audience = Msg('Who can see it', 'Qui peut le voir');
+  static const audienceSquare = Msg('The square', 'La place');
+  static const audienceFollowers = Msg('Your followers', 'Vos abonnements');
+  static const postingPausedUntil = Msg(
+    'Posting is paused until {when}.',
+    'La publication est suspendue jusqu’au {when}.',
+  ); // [FR self-authored]
+
+  static const audienceChoose = Msg(
+    'Choose where this milestone goes before sending.',
+    'Choisissez où va ce jalon avant de l’envoyer.',
+  ); // [FR self-authored]
+  static const audienceFollowersNote = Msg(
+    'Only people who follow you see it, quietly.',
+    'Seulement les gens qui vous suivent le voient, discrètement.',
+  );
+  static const openProfile = Msg('Open profile', 'Ouvrir le profil');
+  static const follow = Msg('Follow', 'Suivre');
+  static const followingAction = Msg('Following', 'Abonné');
+  static const unfollow = Msg('Unfollow', 'Ne plus suivre');
+  static const editAbout = Msg('Edit about', 'Modifier la présentation');
+  static const aboutHint = Msg(
+    'A few words, if you want. No real names or contact details.',
+    'Quelques mots, si vous voulez. Pas de vrais noms ni de coordonnées.',
+  );
+  static const saveAbout = Msg('Save', 'Enregistrer');
+  static const aboutHeld = Msg(
+    'Kept with your profile. A person will look at the line first.',
+    'Conservé avec votre profil. Une personne regardera la ligne d’abord.',
+  ); // [FR self-authored]
+  static const aboutRejected = Msg(
+    'That line cannot appear on the profile.',
+    'Cette ligne ne peut pas apparaître sur le profil.',
+  ); // [FR self-authored]
+  static const milestonesTitle = Msg('Milestones', 'Jalons');
+  static const postsTitle = Msg('Posts', 'Publications');
+  static const profileEmpty = Msg('Nothing shared yet.', 'Rien de partagé pour l’instant.');
+  static const milestoneShare = Msg('Share as a milestone', 'Partager comme jalon');
+  static const milestoneShared = Msg('Shared as a milestone.', 'Partagé comme jalon.');
+  static const savedShelf = Msg('Saved', 'Gardés');
+  static const topicsShelf = Msg('Topics', 'Sujets');
+  static const topicsBlocked = Msg('Not interested', 'Sujets écartés'); // [FR self-authored]
+  static const undo = Msg('Undo', 'Annuler'); // [FR self-authored]
+  static const addTopicHint = Msg('Add a topic', 'Ajouter un sujet');
+  static const privateMomentsFeed = Msg(
+    'Private moments in my feed',
+    'Moments privés dans mon fil',
+  );
+  static const shareCheckinsRow = Msg(
+    'Share check-ins to today’s row',
+    'Partager les bilans dans la rangée du jour',
+  );
+  static const yourProfile = Msg('Your profile', 'Votre profil');
 }

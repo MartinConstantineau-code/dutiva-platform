@@ -33,6 +33,7 @@ const largerTextKey = 'wellness.larger_text';
 const readingTypeKey = 'wellness.reading_type';
 const hideCountsKey = 'wellness.hide_counts';
 const focusModeKey = 'wellness.focus_mode';
+const shareCheckinsRowKey = 'wellness.share_checkins_row';
 
 /// A sign-in code sent and not yet entered: `<ms since epoch>|<email>`.
 /// Chrome on a phone may reload the tab while the member reads their mail;
@@ -65,6 +66,7 @@ class Prefs extends ChangeNotifier {
     this.readingType = false,
     this.hideCounts = false,
     this.focusMode = false,
+    this.shareCheckinsRow = false,
     this.ownServer,
     this.pendingCode,
     required this.write,
@@ -83,6 +85,7 @@ class Prefs extends ChangeNotifier {
     bool readingType = false,
     bool hideCounts = false,
     bool focusMode = false,
+    bool shareCheckinsRow = false,
     String? serverUrl,
     String? serverKey,
     String? pendingCode,
@@ -98,6 +101,7 @@ class Prefs extends ChangeNotifier {
     readingType: readingType,
     hideCounts: hideCounts,
     focusMode: focusMode,
+    shareCheckinsRow: shareCheckinsRow,
     ownServer: serverFor(
       savedUrl: serverUrl,
       savedKey: serverKey,
@@ -156,6 +160,9 @@ class Prefs extends ChangeNotifier {
 
   /// One thing at a time: today only, then the rest waits.
   bool focusMode;
+
+  /// Saving a check-in also offers it to today's row (this device).
+  bool shareCheckinsRow;
 
   /// The six sensory and access settings, as every app reads them
   /// (dutiva_access).
@@ -236,6 +243,12 @@ class Prefs extends ChangeNotifier {
     focusMode = on;
     notifyListeners();
     await write(focusModeKey, on ? 'on' : null);
+  }
+
+  Future<void> setShareCheckinsRow(bool on) async {
+    shareCheckinsRow = on;
+    notifyListeners();
+    await write(shareCheckinsRowKey, on ? 'on' : null);
   }
 
   Future<void> setVoiceReplies(bool on) async {

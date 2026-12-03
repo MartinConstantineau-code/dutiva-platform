@@ -189,7 +189,9 @@ Every app and both adapters hold one `Core` per product per device.
 | `threads(space_id, before)` | A room's threads, pinned first then newest, 30 at a time; each marked `mine` or not, with no author id. | the online errors |
 | `thread(post_id)` | A thread's first post and its replies, oldest first. | `InvalidPost` |
 | `create_handle(handle)` | Chooses the handle (checked here first, decided by the server). | `Rejected` (`handle_invalid:<reason>`, `handle_taken`) |
-| `post(space_id, parent_id, body, media_path)` | Posts or replies through `community-submit`, with a photo from `upload_photo` when given (a photo may stand without words); returns what the server decided (`published`, `held`, `rejected` with its reason, and `crisis`). | `InvalidPost`, `Rejected` (`rate_limited`, `muted`, `suspended`…) |
+| `post(space_id, parent_id, body, media_path, audience)` | Posts or replies through `community-submit`, with a photo from `upload_photo` when given (a photo may stand without words); a top-level audience is `square` or `followers`; returns what the server decided (`published`, `held`, `rejected` with its reason, and `crisis`). | `InvalidPost`, `Rejected` (`rate_limited`, `muted`, `suspended`…) |
+| `shared_checkins()` / `share_checkin(mood, line, lang)` / `mark_checkin_opened(id)` / `set_checkin_held(id, held)` / `take_down_checkin(id)` | Today's shared check-in row: fresh published circles with the member's first; sharing goes through `community-submit` and its crisis/moderation lane; opened rings stay on the device, Held is quiet, and the author can take a circle down. | `InvalidPost`, the online errors |
+| `profile(handle)` / `set_handle_following(handle, following)` / `set_about(about)` | A handle's quiet profile — handle, moderated about line, shared milestones and posts, never counts, dates, trust or ids — plus quiet follow/unfollow by handle; the member's own about line goes through the moderated `set_about` submit action. | `InvalidPost`, the online errors |
 | `search_room(space_id, query)` | Published posts in a room containing the words (two characters or more), newest first, 30 at most. | the online errors |
 | `share_to_square(note)` | Shares a check-in's note to the public square (`source: record_share`); the server decides it like any post. | `InvalidPost` |
 | `notes()` | The notes inbox: incoming pending requests, the member's own refused or expired ones, conversations newest first, blocks. | the online errors |
@@ -223,7 +225,8 @@ Every app and both adapters hold one `Core` per product per device.
 | `for_you()` | The server's pool, ranked on the device: topic overlap, recency and variety; hard-topic and "not interested" posts never chosen; at most 30, each with its reason. | the online errors |
 | `moments(today)` | Today's private moments, in priority order, drawn from the vault. Empty bar the check-in when the switch is off. | `Store` |
 | `for_you_feed(today)` | For you, whole: the ranked posts with the private moments woven in; with the switch off, the check-in link then the posts. The feed the app renders. | the online errors |
-| `following_feed(today)` | Following, whole: the pool in posting order, the muted filtered out, no moments — they live in For you only, so a moment never shows twice. The second tab the app renders. | the online errors |
+| `following_feed(today)` | Following's first page: the pool in posting order, the muted filtered out, no moments — they live in For you only, so a moment never shows twice. The second tab the app renders. | the online errors |
+| `following_feed_page(today, before)` | Following's next older page: thirty posts before the cursor, still posting order. One tap asks for one page; it never loads itself. | the online errors |
 | `private_moments_on()` | Whether "Private moments in my feed" is on (the default). | `Store` |
 | `set_private_moments_on(on)` | Turns private moments in the feed on or off. | `Store` |
 | `milestones()` | The milestones the member marked in Story, newest first. | `Store` |
@@ -235,6 +238,9 @@ Every app and both adapters hold one `Core` per product per device.
 | `saved_posts()` | The shelf: saved posts, newest save first; a post since removed or expired leaves it quietly. | the online errors |
 | `muted_handles()` | The handles the member muted — on the device only, like the topics. | `Store` |
 | `set_handle_muted(handle, muted)` | Mutes a handle (quiet — they are never told), or unmutes it; muted handles leave every read. | `Store` |
+| `set_handle_blocked(handle, blocked)` | Blocks or unblocks a handle quietly. The server resolves the handle and drops follows both ways; nobody is told. | the online errors |
+| `request_note_to_handle(handle, body, media_path)` | Asks to write to a handle directly, from a profile or shared check-in; the server resolves the handle, applies the same tier, block, rate and moderation rules as a post-anchored request, and member ids stay off the client. | `InvalidPost`, `Rejected`, the online errors |
+| `share_milestone(space_id, milestone_id, audience)` | Shares a vault milestone the member chose, as a dated milestone post to the square or followers; the vault copy is marked shared only when the server accepts it. | `InvalidMemory`, the online errors |
 | `mira_thread()` | The member's newest conversation with Mira, or a new one. | `SignedOut`, `Offline`, `Server`, `InvalidMessage` |
 | `mira_threads()` | The member's conversations, most recently active first, each with its own title (if any) and its newest message as one plain line. | as `mira_thread` |
 | `mira_new_thread()` | A new conversation; the old ones stay, and an empty newest one is reused. | as `mira_thread` |

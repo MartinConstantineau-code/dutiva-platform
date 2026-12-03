@@ -784,6 +784,7 @@ class PostCard extends StatefulWidget {
     required this.onChange,
     this.room,
     this.reason,
+    this.onProfile,
   });
 
   /// Why For you chose it — the overlapping topic, when one did
@@ -800,6 +801,9 @@ class PostCard extends StatefulWidget {
   /// The member, to offer "Private note" (established members only).
   final CommunityMe? me;
   final VoidCallback? onMira;
+
+  /// Opens the author's quiet profile (ADR-0009, decision 6).
+  final VoidCallback? onProfile;
 
   @override
   State<PostCard> createState() => _PostCardState();
@@ -1003,7 +1007,7 @@ class _PostCardState extends State<PostCard> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _HandleMark(handle: p.handleText, dutiva: p.isPrompt),
+                  HandleMark(handle: p.handleText, dutiva: p.isPrompt),
                   const SizedBox(width: WellnessSpace.md),
                   Expanded(
                     child: Column(
@@ -1012,10 +1016,17 @@ class _PostCardState extends State<PostCard> {
                         Row(
                           children: [
                             Flexible(
-                              child: Text(
-                                who,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              child: GestureDetector(
+                                key: widget.onProfile == null
+                                    ? null
+                                    : ValueKey('profile-${p.handleText}'),
+                                behavior: HitTestBehavior.opaque,
+                                onTap: widget.onProfile,
+                                child: Text(
+                                  who,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                ),
                               ),
                             ),
                             if (p.isBot) ...[
@@ -1121,13 +1132,17 @@ class _PostCardState extends State<PostCard> {
                   ),
                 )
               else ...[
-                if (p.body.isNotEmpty)
-                  _ClampText(
-                    body: p.body,
-                    expanded: _expanded,
-                    onToggle: () => setState(() => _expanded = !_expanded),
-                  ),
-                if (p.mediaPath case final path?) CommunityPhoto(core: widget.core, path: path),
+                if (p.kind == 'milestone')
+                  _MilestoneBody(post: p)
+                else ...[
+                  if (p.body.isNotEmpty)
+                    _ClampText(
+                      body: p.body,
+                      expanded: _expanded,
+                      onToggle: () => setState(() => _expanded = !_expanded),
+                    ),
+                  if (p.mediaPath case final path?) CommunityPhoto(core: widget.core, path: path),
+                ],
               ],
               if (p.mine && p.status != 'published')
                 Container(
@@ -1225,6 +1240,49 @@ class _PostCardState extends State<PostCard> {
   }
 }
 
+/// A shared milestone's own body (spec section 5): a soft clay panel,
+/// a small leaf, the member's words in the display face and the date
+/// they chose — never the post's media treatment.
+class _MilestoneBody extends StatelessWidget {
+  const _MilestoneBody({required this.post});
+
+  final CommunityPost post;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final day = DateTime.tryParse(post.milestoneOn ?? '');
+    final loc = MaterialLocalizations.of(context);
+    return Container(
+      key: ValueKey('milestone-body-${post.id}'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(WellnessSpace.lg),
+      decoration: BoxDecoration(
+        color: t.claySoft,
+        borderRadius: BorderRadius.circular(WellnessRadii.control),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(LucideIcons.leaf, size: 18, color: t.accentStrong),
+          const SizedBox(height: WellnessSpace.sm),
+          Text(
+            post.body,
+            style: wellnessDisplay(size: WellnessTypeScale.titleLarge, color: t.text),
+          ),
+          if (day != null) ...[
+            const SizedBox(height: WellnessSpace.sm),
+            Text(
+              loc.formatMediumDate(day),
+              style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// When a post was written, in words: "Just now", minutes, hours,
 /// "Yesterday", then days. Null when the server's time cannot be read.
 String? postAgo(BuildContext context, String at, {DateTime? now}) {
@@ -1241,10 +1299,11 @@ String? postAgo(BuildContext context, String at, {DateTime? now}) {
 /// The mark beside a post: the handle's first letter in a soft circle, or
 /// a leaf for Dutiva's own prompts. Decoration only; the handle is said
 /// beside it.
-class _HandleMark extends StatelessWidget {
-  const _HandleMark({required this.handle, required this.dutiva});
+class HandleMark extends StatelessWidget {
+  const HandleMark({super.key, required this.handle, required this.dutiva, this.size = 40});
   final String handle;
   final bool dutiva;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -1252,8 +1311,8 @@ class _HandleMark extends StatelessWidget {
     final name = handle.replaceFirst('@', '').trim();
     return ExcludeSemantics(
       child: Container(
-        width: 40,
-        height: 40,
+        width: size,
+        height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: t.accentSoft,
@@ -1512,6 +1571,8 @@ class Composer extends StatefulWidget {
     required this.onPosted,
     required this.onMira,
     this.initial,
+    this.allowAudience = false,
+    this.milestoneId,
   });
   final CorePort core;
   final CommunityMe me;
@@ -1525,6 +1586,15 @@ class Composer extends StatefulWidget {
   /// member's own words, shown in full before it can go (ADR-0009).
   final String? initial;
 
+  /// Whether the composer offers the quiet audience choice (a top-level
+  /// feed post). Replies inherit their thread's audience and don't ask.
+  final bool allowAudience;
+
+  /// The vault milestone being shared. Its words and chosen day stay in
+  /// the core; the field shows them in full only so the member can read
+  /// what will go.
+  final String? milestoneId;
+
   @override
   State<Composer> createState() => _ComposerState();
 }
@@ -1534,6 +1604,7 @@ class _ComposerState extends State<Composer> {
   late final _body = TextEditingController(text: widget.initial);
   bool _busy = false;
   bool _support = false;
+  bool? _followers;
   String? _problem;
 
   /// The uploaded photo's path, until the post goes.
@@ -1542,6 +1613,9 @@ class _ComposerState extends State<Composer> {
   @override
   void initState() {
     super.initState();
+    // A milestone's audience is off until the member chooses it; an
+    // ordinary post keeps the spec's square default.
+    _followers = widget.milestoneId == null ? false : null;
     _body.addListener(() => setState(() {}));
   }
 
@@ -1559,12 +1633,17 @@ class _ComposerState extends State<Composer> {
       if (crisis) _support = true;
     });
     try {
-      final o = await widget.core.post(
-        widget.spaceId,
-        _body.text,
-        parentId: widget.parentId,
-        mediaPath: _photo,
-      );
+      final audience = _followers == true ? 'followers' : 'square';
+      final milestoneId = widget.milestoneId;
+      final o = milestoneId == null
+          ? await widget.core.post(
+              widget.spaceId,
+              _body.text,
+              parentId: widget.parentId,
+              mediaPath: _photo,
+              audience: audience,
+            )
+          : await widget.core.shareMilestone(widget.spaceId, milestoneId, audience);
       if (!mounted) return;
       if (o.crisis) {
         setState(() => _support = true);
@@ -1623,7 +1702,9 @@ class _ComposerState extends State<Composer> {
       );
     }
     final left = _max - _body.text.characters.length;
-    final canPost = (_body.text.trim().isNotEmpty || _photo != null) && left >= 0 && !_busy;
+    final audienceReady = widget.milestoneId == null || _followers != null;
+    final canPost =
+        (_body.text.trim().isNotEmpty || _photo != null) && left >= 0 && !_busy && audienceReady;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1653,6 +1734,32 @@ class _ComposerState extends State<Composer> {
               style: TextStyle(color: t.clay),
             ),
           ),
+        if (widget.allowAudience) ...[
+          const SizedBox(height: WellnessSpace.sm),
+          AdaptiveChoice<bool>(
+            key: const ValueKey('composer-audience'),
+            options: {false: context.t(S.audienceSquare), true: context.t(S.audienceFollowers)},
+            selected: _followers,
+            onChanged: (v) => setState(() => _followers = v),
+          ),
+          if (widget.milestoneId != null && _followers == null)
+            Padding(
+              padding: const EdgeInsets.only(top: WellnessSpace.xs),
+              child: Text(
+                context.t(S.audienceChoose),
+                key: const ValueKey('audience-choose'),
+                style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+              ),
+            ),
+          if (_followers == true)
+            Padding(
+              padding: const EdgeInsets.only(top: WellnessSpace.xs),
+              child: Text(
+                context.t(S.audienceFollowersNote),
+                style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+              ),
+            ),
+        ],
         const SizedBox(height: WellnessSpace.sm),
         if (_photo != null)
           Padding(
@@ -1664,26 +1771,27 @@ class _ComposerState extends State<Composer> {
           ),
         Row(
           children: [
-            TextButton.icon(
-              key: const ValueKey('attach-photo'),
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      if (_photo != null) return setState(() => _photo = null);
-                      final (path, problem) = await pickPhoto(widget.core);
-                      if (!mounted) return;
-                      setState(() {
-                        _photo = path ?? _photo;
-                        _problem = problem == null ? _problem : context.t(problem);
-                      });
-                    },
-              icon: Icon(_photo == null ? LucideIcons.imagePlus : LucideIcons.x, size: 16),
-              label: Text(
-                context.t(
-                  _photo == null ? WellnessCommunity.photoAttach : WellnessCommunity.photoRemove,
+            if (widget.milestoneId == null)
+              TextButton.icon(
+                key: const ValueKey('attach-photo'),
+                onPressed: _busy
+                    ? null
+                    : () async {
+                        if (_photo != null) return setState(() => _photo = null);
+                        final (path, problem) = await pickPhoto(widget.core);
+                        if (!mounted) return;
+                        setState(() {
+                          _photo = path ?? _photo;
+                          _problem = problem == null ? _problem : context.t(problem);
+                        });
+                      },
+                icon: Icon(_photo == null ? LucideIcons.imagePlus : LucideIcons.x, size: 16),
+                label: Text(
+                  context.t(
+                    _photo == null ? WellnessCommunity.photoAttach : WellnessCommunity.photoRemove,
+                  ),
                 ),
               ),
-            ),
             const Spacer(),
             FilledButton(
               onPressed: canPost ? _send : null,

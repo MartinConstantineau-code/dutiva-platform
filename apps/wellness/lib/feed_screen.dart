@@ -14,10 +14,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'checkin_card.dart';
+import 'checkin_row.dart';
 import 'community_screen.dart';
 import 'community_stream.dart' show CaughtUp;
+import 'failures.dart';
+import 'live.dart';
 import 'habits_card.dart';
 import 'pause_screen.dart';
+import 'profile_screen.dart';
 import 'strings.dart';
 import 'vault.dart';
 
@@ -41,6 +45,8 @@ class WellnessFeedState extends State<WellnessFeed> {
   List<CommunitySpace> _spaces = const [];
   List<FeedItemView>? _forYou;
   List<FeedItemView>? _following;
+  bool _followingMore = true;
+  bool _loadingOlder = false;
   bool _away = false;
   bool _offlineNote = false;
 
@@ -50,6 +56,24 @@ class WellnessFeedState extends State<WellnessFeed> {
 
   /// The room each chip filters by, on Following.
   String? _room;
+  final GlobalKey _checkinKey = GlobalKey();
+
+  /// Live channels for the rooms Following reads; newer posts wait as a
+  /// quiet line while the member is reading further down.
+  final _lives = <String, LiveRefresh>{};
+  List<FeedItemView>? _held;
+  final _fresh = <String>{};
+  final _top = GlobalKey();
+  final _followingScroll = ScrollController();
+  final _newLine = OverlayPortalController();
+
+  void _syncNewLine() {
+    if (_held != null) {
+      _newLine.show();
+    } else if (_newLine.isShowing) {
+      _newLine.hide();
+    }
+  }
 
   String get _today {
     final d = (widget.now ?? DateTime.now)();
@@ -62,8 +86,120 @@ class WellnessFeedState extends State<WellnessFeed> {
     _load();
   }
 
+  @override
+  void dispose() {
+    for (final live in _lives.values) {
+      live.dispose();
+    }
+    _followingScroll.dispose();
+    super.dispose();
+  }
+
+  List<CommunitySpace> get _reading {
+    final joined = _me?.joined ?? const <String>[];
+    return [
+      for (final space in _spaces)
+        if (space.isPublic || joined.contains(space.id)) space,
+    ];
+  }
+
+  void _watch() {
+    final ids = {for (final room in _reading) room.id};
+    for (final gone in _lives.keys.where((id) => !ids.contains(id)).toList()) {
+      _lives.remove(gone)!.dispose();
+    }
+    for (final id in ids) {
+      _lives.putIfAbsent(
+        id,
+        () => LiveRefresh(
+          core: widget.vault.core,
+          topic: 'space',
+          id: id,
+          onChange: () {
+            if (mounted) _arrive();
+          },
+          visible: () => mounted && _tab == 1 && TickerMode.valuesOf(context).enabled,
+        ),
+      );
+    }
+  }
+
+  bool get _readingBelow =>
+      _followingScroll.hasClients && _followingScroll.position.pixels > WellnessSpace.lg;
+
+  List<FeedItemView> _mergedFollowing(List<FeedItemView> latest) {
+    final current = _following ?? const <FeedItemView>[];
+    final incoming = {for (final item in latest) item.post?.id}.nonNulls.toSet();
+    return [
+      ...latest,
+      for (final item in current)
+        if (item.post case final post?)
+          if (!incoming.contains(post.id)) item,
+    ];
+  }
+
+  Future<void> _arrive() async {
+    final List<FeedItemView> items;
+    try {
+      items = await widget.vault.core.followingFeed(_today);
+    } on Failure {
+      return;
+    }
+    if (!mounted) return;
+    final current = _following ?? const <FeedItemView>[];
+    final known = {for (final item in current) item.post?.id}.nonNulls.toSet();
+    final newer = [
+      for (final item in items)
+        if (item.post case final post?)
+          if (!known.contains(post.id)) post.id,
+    ];
+    if (newer.isNotEmpty && _readingBelow) {
+      setState(() => _held = items);
+      _syncNewLine();
+      return;
+    }
+    setState(() {
+      _fresh
+        ..clear()
+        ..addAll(newer);
+      _following = _mergedFollowing(items);
+      _held = null;
+    });
+    _syncNewLine();
+  }
+
+  void _showHeld() {
+    final held = _held;
+    if (held == null) return;
+    final current = _following ?? const <FeedItemView>[];
+    final known = {for (final item in current) item.post?.id}.nonNulls.toSet();
+    setState(() {
+      _fresh
+        ..clear()
+        ..addAll([
+          for (final item in held)
+            if (item.post case final post?)
+              if (!known.contains(post.id)) post.id,
+        ]);
+      _following = _mergedFollowing(held);
+      _held = null;
+    });
+    _syncNewLine();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_followingScroll.hasClients) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _followingScroll.jumpTo(0);
+      } else {
+        _followingScroll.animateTo(0, duration: WellnessMotion.settle, curve: Curves.easeOutCubic);
+      }
+    });
+  }
+
   Future<void> _load() async {
-    setState(() => _away = false);
+    setState(() {
+      _away = false;
+      _followingMore = true;
+    });
     try {
       final me = await widget.vault.core.communityMe();
       final spaces = await widget.vault.core.spaces();
@@ -88,6 +224,7 @@ class WellnessFeedState extends State<WellnessFeed> {
         if (forYou != null) _forYou = forYou;
         if (following != null) _following = following;
       });
+      _watch();
     } on Failure {
       if (mounted) setState(() => _away = true);
     }
@@ -104,7 +241,7 @@ class WellnessFeedState extends State<WellnessFeed> {
     return _spaces.isEmpty ? null : _spaces.first;
   }
 
-  Future<void> _compose({String? initial}) async {
+  Future<void> _compose({String? initial, String? milestoneId}) async {
     final me = _me;
     final room = _square;
     if (me == null || room == null) return;
@@ -132,10 +269,12 @@ class WellnessFeedState extends State<WellnessFeed> {
               ),
               const SizedBox(height: WellnessSpace.md),
               Composer(
+                allowAudience: true,
                 core: widget.vault.core,
                 me: me,
                 spaceId: room.id,
                 initial: initial,
+                milestoneId: milestoneId,
                 placeholder: WellnessCommunity.composerThread,
                 onPosted: () async => Navigator.of(c).pop(),
                 onMira: () {
@@ -191,30 +330,109 @@ class WellnessFeedState extends State<WellnessFeed> {
         ),
       );
     }
-    return IndexedStack(
-      index: _tab,
-      children: [
-        _FeedList(
-          key: const ValueKey('feed-for-you'),
-          items: _forYou,
-          rooms: rooms,
-          feed: this,
-          emptyHint: context.t(S.topicsEmptyHint),
-          end: _ForYouEnd(onSwitch: () => setState(() => _tab = 1), vault: widget.vault),
+    return OverlayPortal(
+      controller: _newLine,
+      overlayChildBuilder: (c) => Positioned(
+        top: MediaQuery.paddingOf(c).top + WellnessSpace.md,
+        left: 0,
+        right: 0,
+        child: Center(
+          child: FilledButton.tonalIcon(
+            key: const ValueKey('feed-new'),
+            onPressed: _showHeld,
+            icon: const Icon(LucideIcons.arrowUp, size: 16),
+            label: Text(c.t(S.streamNew)),
+          ),
         ),
-        _FollowingList(
-          key: const ValueKey('feed-following'),
-          items: _following,
-          rooms: rooms,
-          feed: this,
-          spaces: _spaces,
-          room: _room,
-          onRoom: (r) {
-            Feel.selection();
-            setState(() => _room = r);
-          },
+      ),
+      child: _CrossFadeTabs(
+        index: _tab,
+        children: [
+          _FeedList(
+            key: const ValueKey('feed-for-you'),
+            items: _forYou,
+            rooms: rooms,
+            feed: this,
+            emptyHint: context.t(S.topicsEmptyHint),
+            end: _ForYouEnd(onSwitch: () => setState(() => _tab = 1), vault: widget.vault),
+          ),
+          _FollowingList(
+            key: const ValueKey('feed-following'),
+            items: _following,
+            rooms: rooms,
+            feed: this,
+            spaces: _spaces,
+            room: _room,
+            onRoom: (r) {
+              Feel.selection();
+              setState(() => _room = r);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _loadOlder() async {
+    if (_loadingOlder || !_followingMore) return;
+    final current = _following ?? const <FeedItemView>[];
+    final posts = [for (final item in current) ?item.post];
+    if (posts.isEmpty) return;
+    var oldest = posts.first;
+    var oldestAt = DateTime.tryParse(oldest.publishedAt ?? oldest.createdAt) ?? DateTime(2100);
+    for (final post in posts.skip(1)) {
+      final at = DateTime.tryParse(post.publishedAt ?? post.createdAt);
+      if (at != null && at.isBefore(oldestAt)) {
+        oldest = post;
+        oldestAt = at;
+      }
+    }
+    setState(() => _loadingOlder = true);
+    try {
+      final page = await widget.vault.core.followingFeedPage(
+        _today,
+        oldest.publishedAt ?? oldest.createdAt,
+      );
+      if (!mounted) return;
+      final seen = {for (final item in current) item.post?.id}.nonNulls.toSet();
+      final fresh = [
+        for (final item in page)
+          if (item.post case final post?)
+            if (!seen.contains(post.id)) item,
+      ];
+      setState(() {
+        _following = [...?_following, ...fresh];
+        _followingMore = fresh.isNotEmpty;
+      });
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    } finally {
+      if (mounted) setState(() => _loadingOlder = false);
+    }
+  }
+
+  Widget _followingEnd() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const CaughtUp(),
+      if (_followingMore)
+        Center(
+          child: TextButton(
+            key: const ValueKey('feed-older'),
+            onPressed: _loadingOlder ? null : _loadOlder,
+            child: Text(context.t(S.showOlder)),
+          ),
         ),
-      ],
+    ],
+  );
+
+  void _showCheckin() {
+    final c = _checkinKey.currentContext;
+    if (c == null) return;
+    Scrollable.ensureVisible(
+      c,
+      duration: MediaQuery.disableAnimationsOf(c) ? Duration.zero : WellnessMotion.settle,
+      alignment: 0.05,
     );
   }
 
@@ -224,7 +442,21 @@ class WellnessFeedState extends State<WellnessFeed> {
     final t = WellnessTokens.of(context);
     final me = _me;
     final active = me != null && me.handle != null && me.handleStatus == 'active';
+    final mutedUntil = me?.mutedUntil;
+    final mutedDay = mutedUntil == null ? null : DateTime.tryParse(mutedUntil);
+    final mutedWhen = mutedUntil == null
+        ? null
+        : mutedDay == null
+        ? mutedUntil
+        : MaterialLocalizations.of(context).formatMediumDate(mutedDay);
     return [
+      CheckinRow(
+        core: widget.vault.core,
+        onCheckin: _showCheckin,
+        onChanged: _load,
+        onMira: () => widget.vault.mira.open(),
+      ),
+      const SizedBox(height: WellnessSpace.md),
       AdaptiveChoice<int>(
         key: const ValueKey('feed-tabs'),
         options: {0: context.t(S.feedForYou), 1: context.t(S.feedFollowing)},
@@ -234,7 +466,22 @@ class WellnessFeedState extends State<WellnessFeed> {
       const SizedBox(height: WellnessSpace.md),
       // The composer card: "What's on your mind?", opening the sheet on
       // the square. Without a handle yet it asks for one, as now.
-      active
+      active && (me.suspended || me.mutedUntil != null)
+          ? Card(
+              child: ListTile(
+                key: const ValueKey('feed-posting-paused'),
+                leading: Icon(LucideIcons.pause, color: t.text2),
+                title: Text(
+                  me.suspended
+                      ? context.t(WellnessCommunity.suspended)
+                      : me.mutedUntil == null
+                      ? context.t(WellnessCommunity.muted)
+                      : context.tf(S.postingPausedUntil, {'when': mutedWhen ?? me.mutedUntil!}),
+                  style: TextStyle(color: t.text2, height: 1.5),
+                ),
+              ),
+            )
+          : active
           ? _ComposeCard(onTap: () => _compose())
           : Card(
               child: ListTile(
@@ -267,6 +514,7 @@ class WellnessFeedState extends State<WellnessFeed> {
       final moment = item.moment;
       if (moment == null || _hiddenMoments.contains(index)) return const SizedBox.shrink();
       return Padding(
+        key: moment.kind == 'checkin_today' ? _checkinKey : null,
         padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
         child: _MomentCard(
           moment: moment,
@@ -274,7 +522,7 @@ class WellnessFeedState extends State<WellnessFeed> {
           now: widget.now,
           onOpenStory: widget.onOpenStory,
           onMira: () => widget.vault.mira.open(),
-          onShareMilestone: (text, id) => _compose(initial: text),
+          onShareMilestone: (text, id) => _compose(initial: text, milestoneId: id),
           onHide: () => setState(() => _hiddenMoments.add(index)),
         ),
       );
@@ -301,16 +549,51 @@ class WellnessFeedState extends State<WellnessFeed> {
     if (p == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
-      child: PostCard(
-        core: widget.vault.core,
-        post: p,
-        me: _me,
-        room: rooms[p.spaceId],
-        reason: item.reason,
-        onMira: () => widget.vault.mira.open(),
-        onChange: _load,
-        onOpen: () => _openThread(p, rooms),
+      child: _FeedArrive(
+        fresh: _fresh.contains(p.id),
+        child: PostCard(
+          core: widget.vault.core,
+          post: p,
+          me: _me,
+          room: rooms[p.spaceId],
+          reason: item.reason,
+          onMira: () => widget.vault.mira.open(),
+          onChange: _load,
+          onOpen: () => _openThread(p, rooms),
+          onProfile: p.isPrompt || p.isBot
+              ? null
+              : () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ProfileScreen(
+                      core: widget.vault.core,
+                      handle: p.handleText,
+                      onMira: () => widget.vault.mira.open(),
+                    ),
+                  ),
+                ),
+        ),
       ),
+    );
+  }
+}
+
+class _FeedArrive extends StatelessWidget {
+  const _FeedArrive({required this.fresh, required this.child});
+  final bool fresh;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!fresh || MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: WellnessMotion.settle,
+      curve: Curves.easeOut,
+      builder: (context, v, child) => Opacity(
+        opacity: v,
+        child: Transform.translate(offset: Offset(0, 8 * (1 - v)), child: child),
+      ),
+      child: child,
     );
   }
 }
@@ -325,12 +608,16 @@ class _FeedList extends StatelessWidget {
     required this.feed,
     required this.emptyHint,
     required this.end,
+    this.topKey,
+    this.controller,
   });
   final List<FeedItemView>? items;
   final Map<String, String> rooms;
   final WellnessFeedState feed;
   final String emptyHint;
   final Widget end;
+  final Key? topKey;
+  final ScrollController? controller;
 
   @override
   Widget build(BuildContext context) {
@@ -338,6 +625,7 @@ class _FeedList extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: feed._load,
       child: ListView(
+        controller: controller,
         padding: const EdgeInsets.fromLTRB(
           WellnessSpace.lg,
           WellnessSpace.sm,
@@ -345,6 +633,7 @@ class _FeedList extends StatelessWidget {
           WellnessSpace.xl,
         ),
         children: [
+          if (topKey != null) SizedBox(key: topKey, height: 0),
           ...feed._header(),
           if (items == null) ...[
             for (var i = 0; i < 3; i++)
@@ -437,10 +726,90 @@ class _FollowingList extends StatelessWidget {
             rooms: rooms,
             feed: feed,
             emptyHint: context.t(S.followPeopleHint),
-            end: const CaughtUp(),
+            end: feed._followingEnd(),
+            topKey: feed._top,
+            controller: feed._followingScroll,
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The two feeds cross-fade over `motion.fastMs` (spec section 9). Both
+/// stay in the tree, so each keeps its scroll place; once the fade ends
+/// the hidden one is offstage and cannot be hit or read.
+class _CrossFadeTabs extends StatefulWidget {
+  const _CrossFadeTabs({required this.index, required this.children});
+
+  final int index;
+  final List<Widget> children;
+
+  @override
+  State<_CrossFadeTabs> createState() => _CrossFadeTabsState();
+}
+
+class _CrossFadeTabsState extends State<_CrossFadeTabs> with SingleTickerProviderStateMixin {
+  late int _shown = widget.index;
+  int? _leaving;
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    duration: WellnessMotion.fast,
+    value: 1,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _fade.addStatusListener((status) {
+      if (status == AnimationStatus.completed && _leaving != null && mounted) {
+        setState(() => _leaving = null);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(_CrossFadeTabs old) {
+    super.didUpdateWidget(old);
+    if (widget.index == _shown) return;
+    _leaving = _shown;
+    _shown = widget.index;
+    _fade.duration = MediaQuery.disableAnimationsOf(context) ? Duration.zero : WellnessMotion.fast;
+    _fade.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _fade,
+      builder: (context, _) => Stack(
+        fit: StackFit.expand,
+        children: [
+          for (var i = 0; i < widget.children.length; i++)
+            Offstage(
+              offstage: i != _shown && i != _leaving,
+              child: IgnorePointer(
+                ignoring: i != _shown,
+                child: ExcludeSemantics(
+                  excluding: i != _shown,
+                  child: TickerMode(
+                    enabled: i == _shown,
+                    child: Opacity(
+                      opacity: i == _shown ? _fade.value : 1 - _fade.value,
+                      child: widget.children[i],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -592,29 +961,99 @@ class _CheckinDone extends StatefulWidget {
 
 class _CheckinDoneState extends State<_CheckinDone> {
   bool _open = false;
+  bool _marking = false;
+
+  /// Marks today's check-in as a milestone. The words stay in the vault;
+  /// sharing one afterwards is a separate, explicit step.
+  Future<void> _mark() async {
+    if (_marking) return;
+    final today = widget.vault.today;
+    final initial = today?.note?.trim() ?? '';
+    final words = await showAdaptiveDialog<String>(
+      context: context,
+      animationStyle: motionStyle(context),
+      builder: (c) {
+        final field = TextEditingController(text: initial);
+        return AlertDialog.adaptive(
+          title: Text(c.t(S.milestoneMark)),
+          content: TextField(
+            key: const ValueKey('milestone-text'),
+            controller: field,
+            minLines: 2,
+            maxLines: 4,
+            maxLength: 280,
+            autofocus: initial.isEmpty,
+          ),
+          actions: [
+            adaptiveAction(
+              c,
+              onPressed: () => Navigator.pop(c),
+              child: Text(c.t(WellnessCommon.cancel)),
+            ),
+            adaptiveAction(
+              c,
+              primary: true,
+              onPressed: () => Navigator.pop(c, field.text.trim()),
+              child: Text(c.t(S.milestoneMark)),
+            ),
+          ],
+        );
+      },
+    );
+    if (!mounted || words == null || words.isEmpty) return;
+    setState(() => _marking = true);
+    try {
+      final d = widget.now();
+      final day =
+          '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      await widget.vault.core.markMilestone(words, day);
+      Feel.commit();
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(SnackBar(content: Text(context.t(S.milestoneShared))));
+      }
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    } finally {
+      if (mounted) setState(() => _marking = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     if (_open) return CheckinCard(vault: widget.vault, now: widget.now);
     final t = WellnessTokens.of(context);
-    return InkWell(
-      key: const ValueKey('checkin-done'),
-      borderRadius: BorderRadius.circular(WellnessRadii.control),
-      onTap: () => setState(() => _open = true),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: WellnessSpace.sm),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                context.t(S.checkinDoneLine),
-                style: TextStyle(color: t.text2, height: 1.5),
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          key: const ValueKey('checkin-done'),
+          borderRadius: BorderRadius.circular(WellnessRadii.control),
+          onTap: () => setState(() => _open = true),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: WellnessSpace.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    context.t(S.checkinDoneLine),
+                    style: TextStyle(color: t.text2, height: 1.5),
+                  ),
+                ),
+                Icon(LucideIcons.chevronRight, size: 16, color: t.text3),
+              ],
             ),
-            Icon(LucideIcons.chevronRight, size: 16, color: t.text3),
-          ],
+          ),
         ),
-      ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            key: const ValueKey('checkin-mark-milestone'),
+            onPressed: _marking ? null : _mark,
+            child: Text(context.t(S.milestoneMark)),
+          ),
+        ),
+      ],
     );
   }
 }

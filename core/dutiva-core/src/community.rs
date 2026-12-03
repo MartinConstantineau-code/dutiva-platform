@@ -175,6 +175,8 @@ pub struct Pulse {
 const HIDE_BOTS_KEY: &str = "community_hide_bots";
 /// Handles the member muted — on the device only, like the topics.
 const MUTED_KEY: &str = "community_muted_handles";
+/// Shared check-ins the member opened today — on the device only.
+const OPENED_CHECKINS_KEY: &str = "community_opened_checkins";
 
 /// Drops the house bot's posts when the member hid them.
 fn without_bots(posts: &mut Vec<Post>, hide: bool) {
@@ -194,7 +196,7 @@ fn without_muted(posts: &mut Vec<Post>, muted: &[String]) {
 /// The week's count stops here: a pulse, not a statistic.
 pub const PULSE_WEEK_CAP: u32 = 500;
 
-const PULSE_COLS: &str = "id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,topics,hard_topic,\
+const PULSE_COLS: &str = "id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,topics,hard_topic,kind,milestone_on,\
      is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path";
 
 /// A post or a reply, as the member may see it.
@@ -261,6 +263,13 @@ pub struct Post {
     /// safe-messaging cover.
     #[serde(default)]
     pub hard_topic: bool,
+    /// `post` or `milestone` — a shared milestone draws its own card
+    /// style (ADR-0009, section 5).
+    #[serde(default = "post_kind")]
+    pub kind: String,
+    /// The date the member chose for a shared milestone, `YYYY-MM-DD`.
+    #[serde(default)]
+    pub milestone_on: Option<String>,
     /// The member holds it (set by the core, never sent).
     #[serde(skip)]
     pub held: bool,
@@ -271,6 +280,10 @@ pub struct Post {
     /// feed's one number; anyone else's post carries none.
     #[serde(skip)]
     pub hold_count: Option<i64>,
+}
+
+fn post_kind() -> String {
+    "post".into()
 }
 
 /// Marks the member's own posts and forgets every author id.
@@ -303,6 +316,59 @@ pub fn like_escape(term: &str) -> String {
     term.replace('\\', "\\\\")
         .replace('%', "\\%")
         .replace('_', "\\_")
+}
+
+/// One circle in today's shared check-in row. The author id is read only
+/// to tell the member's own circle, then cleared before it leaves the core.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct SharedCheckin {
+    /// The shared check-in's id.
+    pub id: String,
+    /// The author, read only to mark `mine`; cleared by the core.
+    #[serde(default)]
+    pub user_id: Option<String>,
+    /// The author's handle, as shared.
+    pub handle_text: String,
+    /// The mood word.
+    pub mood: String,
+    /// The optional line.
+    #[serde(default)]
+    pub line: Option<String>,
+    /// `held`, `published`, `removed`, `rejected` or `hidden`.
+    pub status: String,
+    /// RFC 3339.
+    pub created_at: String,
+    /// RFC 3339, once published.
+    #[serde(default)]
+    pub published_at: Option<String>,
+    /// The member's own circle (set by the core).
+    #[serde(skip)]
+    pub mine: bool,
+    /// Already opened today (kept on this device; never sent).
+    #[serde(skip)]
+    pub opened: bool,
+    /// The member holds it (their own row only; never a count).
+    #[serde(skip)]
+    pub held: bool,
+}
+
+/// A handle's profile (ADR-0009, decision 6): only what the member chose
+/// to show — the about line, shared milestones and posts. No counts, join
+/// date, trust level or follower list.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Profile {
+    /// The handle.
+    pub handle: String,
+    /// The published about line, empty until the member writes one.
+    pub about: String,
+    /// The reader follows this handle.
+    pub following: bool,
+    /// This is the reader's own profile.
+    pub mine: bool,
+    /// Shared milestones, newest first.
+    pub milestones: Vec<Post>,
+    /// Other posts, newest first.
+    pub posts: Vec<Post>,
 }
 
 /// What the server decided about a post.
@@ -540,7 +606,7 @@ impl Core {
             self.remote.get_rows(
                 t,
                 &format!(
-                    "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic&id=in.({list})&status=eq.published"
+                    "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic,kind,milestone_on&id=in.({list})&status=eq.published"
                 ),
             )
         })?;
@@ -607,6 +673,315 @@ impl Core {
             }
         }
         Ok(())
+    }
+
+    /// Today's shared check-in row: the member's own shared circle first,
+    /// then the fresh published circles newest first. Rows older than 24
+    /// hours are out by rule; opened rings are kept on this device only.
+    ///
+    /// # Errors
+    /// The online and store errors.
+    pub fn shared_checkins(&self) -> Result<Vec<SharedCheckin>> {
+        self.community_product()?;
+        let me = self.member_id()?;
+        let cutoff = (time::OffsetDateTime::now_utc() - time::Duration::hours(24))
+            .format(&time::format_description::well_known::Rfc3339)
+            .unwrap_or_default();
+        let rows = self.online_call(|t| {
+            self.remote.get_rows(
+                t,
+                &format!(
+                    "/rest/v1/community_checkins?select=id,user_id,handle_text,mood,line,status,created_at,published_at&created_at=gt.{}&order=created_at.desc&limit=100",
+                    path_value(&cutoff)
+                ),
+            )
+        })?;
+        let mut items: Vec<SharedCheckin> =
+            serde_json::from_value(rows).map_err(|_| CoreError::Server("bad_response".into()))?;
+        let opened = self.opened_checkins()?;
+        let ids = items
+            .iter()
+            .map(|c| c.id.clone())
+            .collect::<Vec<_>>()
+            .join(",");
+        let held_rows = if ids.is_empty() {
+            Value::Array(vec![])
+        } else {
+            self.online_call(|t| {
+                self.remote.get_rows(
+                    t,
+                    &format!(
+                        "/rest/v1/community_checkin_holds?select=checkin_id&checkin_id=in.({ids})"
+                    ),
+                )
+            })?
+        };
+        let held: Vec<String> = held_rows.as_array().map_or_default(|a| {
+            a.iter()
+                .filter_map(|r| r["checkin_id"].as_str().map(str::to_owned))
+                .collect()
+        });
+        for c in &mut items {
+            c.mine = c.user_id.as_deref() == Some(me.as_str());
+            c.opened = opened.contains(&c.id);
+            c.held = held.contains(&c.id);
+            c.user_id = None;
+        }
+        items.sort_by_key(|c| (!c.mine, c.created_at.clone()));
+        items.reverse();
+        items.sort_by_key(|c| !c.mine);
+        Ok(items)
+    }
+
+    fn opened_checkins(&self) -> Result<Vec<String>> {
+        Ok(self
+            .db()
+            .meta_get(OPENED_CHECKINS_KEY)?
+            .and_then(|raw| serde_json::from_str(&raw).ok())
+            .unwrap_or_default())
+    }
+
+    /// Marks a circle opened. The ring is the only newness signal, and
+    /// this fact never leaves the device.
+    ///
+    /// # Errors
+    /// [`CoreError::Store`].
+    pub fn mark_checkin_opened(&self, id: &str) -> Result<()> {
+        let mut opened = self.opened_checkins()?;
+        if !opened.iter().any(|x| x == id) {
+            opened.push(id.to_owned());
+        }
+        // The row fades every day; keeping a bounded recent list is enough.
+        if opened.len() > 200 {
+            let start = opened.len() - 200;
+            opened = opened.split_off(start);
+        }
+        self.db().meta_set(
+            OPENED_CHECKINS_KEY,
+            Some(&serde_json::to_string(&opened).unwrap_or_else(|_| "[]".into())),
+        )
+    }
+
+    /// Shares today's check-in to the row, off by default every time. The
+    /// server applies the same crisis check and moderation verdict as a
+    /// post; the core never decides it here.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidPost`] for bad length or language; the online errors.
+    pub fn share_checkin(&self, mood: &str, line: Option<&str>, lang: &str) -> Result<PostOutcome> {
+        self.community_product()?;
+        let mood = mood.trim();
+        let line = line.map(str::trim).filter(|x| !x.is_empty());
+        if mood.is_empty()
+            || mood.chars().count() > 40
+            || line.is_some_and(|x| x.chars().count() > MAX_NOTE)
+            || !matches!(lang, "en" | "fr")
+        {
+            return Err(CoreError::InvalidPost);
+        }
+        let mut req = json!({ "action": "share_checkin", "mood": mood, "lang": lang });
+        if let Some(line) = line {
+            req["line"] = json!(line);
+        }
+        let v = self.online_call(|t| self.remote.community_submit(t, &req))?;
+        let mut out = PostOutcome::from_server(&v);
+        out.post_id = v["checkinId"].as_str().map(str::to_owned).or(out.post_id);
+        Ok(out)
+    }
+
+    /// Holds a shared check-in, or unholds it. Quiet: no notification,
+    /// no count, no list of who.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn set_checkin_held(&self, checkin_id: &str, held: bool) -> Result<()> {
+        self.community_product()?;
+        if held {
+            self.online_call(|t| {
+                self.remote
+                    .insert_row(
+                        t,
+                        "community_checkin_holds",
+                        &json!({ "checkin_id": checkin_id }),
+                    )
+                    .map(|_| ())
+            })
+        } else {
+            self.online_call(|t| {
+                self.remote.delete_rows(
+                    t,
+                    &format!(
+                        "/rest/v1/community_checkin_holds?checkin_id=eq.{}",
+                        path_value(checkin_id)
+                    ),
+                )
+            })
+        }
+    }
+
+    /// Takes the member's own shared check-in down before the row fades.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn take_down_checkin(&self, checkin_id: &str) -> Result<()> {
+        self.community_product()?;
+        self.online_call(|t| {
+            self.remote.rpc(
+                t,
+                "community_take_down_checkin",
+                &json!({ "p_checkin": checkin_id }),
+            )
+        })
+        .map(|_| ())
+    }
+
+    /// A handle's profile, with its shared milestones and posts. The
+    /// server answers only the safe public shape; the core never adds
+    /// counts, dates, trust or follower lists.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidPost`] when the handle is not there; the online errors.
+    pub fn profile(&self, handle: &str) -> Result<Profile> {
+        self.community_product()?;
+        let v = self.online_call(|t| {
+            self.remote
+                .rpc(t, "community_profile_page", &json!({ "p_handle": handle }))
+        })?;
+        let row = v
+            .as_array()
+            .and_then(|a| a.first())
+            .cloned()
+            .ok_or(CoreError::InvalidPost)?;
+        let me = self.member_id()?;
+        let h = row["handle"].as_str().unwrap_or(handle).to_owned();
+        let rows = self.online_call(|t| {
+            self.remote.get_rows(
+                t,
+                &format!(
+                    "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic,kind,milestone_on&handle_text=ilike.{}&status=eq.published&parent_id=is.null&order=published_at.desc&limit=100",
+                    path_value(&h)
+                ),
+            )
+        })?;
+        let mut posts: Vec<Post> =
+            serde_json::from_value(rows).map_err(|_| CoreError::Server("bad_response".into()))?;
+        mark_mine(&mut posts, &me);
+        self.enrich_actions(&mut posts)?;
+        for p in &mut posts {
+            p.author_id = None;
+        }
+        let milestones = posts
+            .iter()
+            .filter(|p| p.kind == "milestone")
+            .cloned()
+            .collect::<Vec<_>>();
+        let posts = posts
+            .into_iter()
+            .filter(|p| p.kind != "milestone")
+            .collect::<Vec<_>>();
+        Ok(Profile {
+            handle: h,
+            about: row["about"].as_str().unwrap_or_default().to_owned(),
+            following: row["following"].as_bool().unwrap_or(false),
+            mine: row["mine"].as_bool().unwrap_or(false),
+            milestones,
+            posts,
+        })
+    }
+
+    /// Follows a handle, or unfollows it. Quiet by rule: they are never
+    /// told, nobody can list followers, and there are no counts.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn set_handle_following(&self, handle: &str, following: bool) -> Result<()> {
+        self.community_product()?;
+        self.online_call(|t| {
+            self.remote.rpc(
+                t,
+                "community_set_follow",
+                &json!({ "p_handle": handle, "p_follow": following }),
+            )
+        })
+        .map(|_| ())
+    }
+
+    /// Blocks a handle, or unblocks it. Quiet by rule: they are never
+    /// told, the block drops follows both ways on the server, and the
+    /// member's own row is the only one they can read.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn set_handle_blocked(&self, handle: &str, blocked: bool) -> Result<()> {
+        self.community_product()?;
+        self.online_call(|t| {
+            self.remote.rpc(
+                t,
+                "community_set_block",
+                &json!({ "p_handle": handle, "p_block": blocked }),
+            )
+        })
+        .map(|_| ())
+    }
+
+    /// Shares a vault milestone as its own kind of post. The member's
+    /// words and chosen day come from the vault, never retyped by the
+    /// client; once the server accepts the submission (published or
+    /// held), the milestone stops appearing as a private moment.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMemory`] when the milestone is not in the
+    /// vault; the online errors.
+    pub fn share_milestone(
+        &self,
+        space_id: &str,
+        milestone_id: &str,
+        audience: &str,
+    ) -> Result<PostOutcome> {
+        self.community_product()?;
+        let milestone = self
+            .db()
+            .vault_milestones()?
+            .into_iter()
+            .find(|m| m.id == milestone_id)
+            .ok_or(crate::CoreError::InvalidMemory)?;
+        let audience = if audience == "followers" {
+            "followers"
+        } else {
+            "square"
+        };
+        let req = json!({
+            "action": "post",
+            "spaceId": space_id,
+            "body": milestone.text,
+            "audience": audience,
+            "kind": "milestone",
+            "milestoneOn": milestone.day,
+        });
+        let v = self.online_call(|t| self.remote.community_submit(t, &req))?;
+        let out = PostOutcome::from_server(&v);
+        if out.status != "rejected"
+            && let Some(post_id) = out.post_id.clone()
+        {
+            self.db().share_vault_milestone(milestone_id, &post_id)?;
+        }
+        Ok(out)
+    }
+
+    /// Saves the profile's one about line; the server screens and
+    /// moderates it like any public words (140 characters at most).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidPost`] for a long line; the online errors.
+    pub fn set_about(&self, about: &str) -> Result<PostOutcome> {
+        self.community_product()?;
+        let about = about.trim();
+        if about.chars().count() > 140 {
+            return Err(CoreError::InvalidPost);
+        }
+        let req = json!({ "action": "set_about", "about": about });
+        let v = self.online_call(|t| self.remote.community_submit(t, &req))?;
+        Ok(PostOutcome::from_server(&v))
     }
 
     /// Joins a room (or leaves it).
@@ -702,6 +1077,7 @@ impl Core {
         parent_id: Option<&str>,
         body: &str,
         media_path: Option<&str>,
+        audience: &str,
     ) -> Result<PostOutcome> {
         self.community_product()?;
         let b = body.trim();
@@ -709,7 +1085,13 @@ impl Core {
         if (b.is_empty() && media_path.is_none()) || b.chars().count() > MAX_POST {
             return Err(CoreError::InvalidPost);
         }
-        let mut req = json!({ "action": "post", "spaceId": space_id, "body": b });
+        let audience = if audience == "followers" {
+            "followers"
+        } else {
+            "square"
+        };
+        let mut req =
+            json!({ "action": "post", "spaceId": space_id, "body": b, "audience": audience });
         if let Some(p) = parent_id {
             req["parentId"] = json!(p);
         }

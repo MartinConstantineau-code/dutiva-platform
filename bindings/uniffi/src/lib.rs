@@ -711,6 +711,10 @@ pub struct CommunityPost {
     /// About self-harm or suicide: never in For you, under the cover in
     /// rooms.
     pub hard_topic: bool,
+    /// `post` or `milestone` — a shared milestone's own card style.
+    pub kind: String,
+    /// The date the member chose for a shared milestone, `YYYY-MM-DD`.
+    pub milestone_on: Option<String>,
     /// The member holds it.
     pub held: bool,
     /// The member saved it to the private shelf.
@@ -754,9 +758,67 @@ fn community_post(p: dutiva_core::community::Post) -> CommunityPost {
         media_path: p.media_path,
         topics: p.topics,
         hard_topic: p.hard_topic,
+        kind: p.kind,
+        milestone_on: p.milestone_on,
         held: p.held,
         saved: p.saved,
         hold_count: p.hold_count,
+    }
+}
+
+/// One circle in today's shared check-in row.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct SharedCheckin {
+    pub id: String,
+    pub handle_text: String,
+    pub mood: String,
+    pub line: Option<String>,
+    pub status: String,
+    pub created_at: String,
+    pub published_at: Option<String>,
+    /// The member's own circle.
+    pub mine: bool,
+    /// Already opened today, kept on this device only.
+    pub opened: bool,
+    /// The member holds it.
+    pub held: bool,
+}
+
+/// A handle's profile: only what the member chose to show. No counts,
+/// dates, trust or follower lists.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CommunityProfile {
+    pub handle: String,
+    pub about: String,
+    pub following: bool,
+    pub mine: bool,
+    pub milestones: Vec<CommunityPost>,
+    pub posts: Vec<CommunityPost>,
+}
+
+fn shared_checkin(c: dutiva_core::community::SharedCheckin) -> SharedCheckin {
+    SharedCheckin {
+        id: c.id,
+        handle_text: c.handle_text,
+        mood: c.mood,
+        line: c.line,
+        status: c.status,
+        created_at: c.created_at,
+        published_at: c.published_at,
+        mine: c.mine,
+        opened: c.opened,
+        held: c.held,
+    }
+}
+
+fn community_profile(p: dutiva_core::community::Profile) -> CommunityProfile {
+    CommunityProfile {
+        handle: p.handle,
+        about: p.about,
+        following: p.following,
+        mine: p.mine,
+        milestones: p.milestones.into_iter().map(community_post).collect(),
+        posts: p.posts.into_iter().map(community_post).collect(),
     }
 }
 
@@ -8549,6 +8611,105 @@ impl DutivaCore {
             .collect())
     }
 
+    /// Following's next older page, thirty posts per tap.
+    pub fn following_feed_page(
+        &self,
+        today: String,
+        before: Option<String>,
+    ) -> Result<Vec<FeedItemView>> {
+        Ok(self
+            .0
+            .following_feed_page(&today, before.as_deref())?
+            .into_iter()
+            .map(feed_item)
+            .collect())
+    }
+
+    /// Today's shared check-in row: the member's own circle first.
+    pub fn shared_checkins(&self) -> Result<Vec<SharedCheckin>> {
+        Ok(self
+            .0
+            .shared_checkins()?
+            .into_iter()
+            .map(shared_checkin)
+            .collect())
+    }
+
+    /// Marks a circle opened; kept on this device only.
+    pub fn mark_checkin_opened(&self, id: String) -> Result<()> {
+        Ok(self.0.mark_checkin_opened(&id)?)
+    }
+
+    /// Shares today's check-in to the row; the server decides its status.
+    pub fn share_checkin(
+        &self,
+        mood: String,
+        line: Option<String>,
+        lang: String,
+    ) -> Result<PostOutcome> {
+        let out = self.0.share_checkin(&mood, line.as_deref(), &lang)?;
+        Ok(PostOutcome {
+            status: out.status,
+            post_id: out.post_id,
+            reason: out.reason,
+            crisis: out.crisis,
+        })
+    }
+
+    /// Holds a shared check-in, or unholds it.
+    pub fn set_checkin_held(&self, checkin_id: String, held: bool) -> Result<()> {
+        Ok(self.0.set_checkin_held(&checkin_id, held)?)
+    }
+
+    /// Takes the member's own shared check-in down.
+    pub fn take_down_checkin(&self, checkin_id: String) -> Result<()> {
+        Ok(self.0.take_down_checkin(&checkin_id)?)
+    }
+
+    /// A handle's profile, with shared milestones and posts.
+    pub fn profile(&self, handle: String) -> Result<CommunityProfile> {
+        Ok(community_profile(self.0.profile(&handle)?))
+    }
+
+    /// Follows a handle, or unfollows it. Quiet — they are never told.
+    pub fn set_handle_following(&self, handle: String, following: bool) -> Result<()> {
+        Ok(self.0.set_handle_following(&handle, following)?)
+    }
+
+    /// Blocks a handle, or unblocks it. Quiet — they are never told.
+    pub fn set_handle_blocked(&self, handle: String, blocked: bool) -> Result<()> {
+        Ok(self.0.set_handle_blocked(&handle, blocked)?)
+    }
+
+    /// Shares a vault milestone as its own kind of post.
+    pub fn share_milestone(
+        &self,
+        space_id: String,
+        milestone_id: String,
+        audience: String,
+    ) -> Result<PostOutcome> {
+        let out = self
+            .0
+            .share_milestone(&space_id, &milestone_id, &audience)?;
+        Ok(PostOutcome {
+            status: out.status,
+            post_id: out.post_id,
+            reason: out.reason,
+            crisis: out.crisis,
+        })
+    }
+
+    /// Saves the profile's one about line; the server moderates it.
+    pub fn set_about(&self, about: String) -> Result<PostOutcome> {
+        let out = self.0.set_about(&about)?;
+        Ok(PostOutcome {
+            status: out.status,
+            post_id: out.post_id,
+            reason: out.reason,
+            crisis: out.crisis,
+        })
+    }
+
     /// Whether "Private moments in my feed" is on.
     pub fn private_moments_on(&self) -> Result<bool> {
         Ok(self.0.private_moments_on()?)
@@ -8659,12 +8820,14 @@ impl DutivaCore {
         parent_id: Option<String>,
         body: String,
         media_path: Option<String>,
+        audience: String,
     ) -> Result<PostOutcome> {
         let o = self.0.post(
             &space_id,
             parent_id.as_deref(),
             &body,
             media_path.as_deref(),
+            &audience,
         )?;
         Ok(PostOutcome {
             status: o.status,
@@ -8849,6 +9012,26 @@ impl DutivaCore {
         let o = self
             .0
             .request_note(&post_id, &body, media_path.as_deref())?;
+        Ok(NoteRequestOutcome {
+            status: o.status,
+            reason: o.reason,
+            crisis: o.crisis,
+        })
+    }
+
+    /// Asks to write to a handle directly, from a profile or check-in.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn request_note_to_handle(
+        &self,
+        handle: String,
+        body: String,
+        media_path: Option<String>,
+    ) -> Result<NoteRequestOutcome> {
+        let o = self
+            .0
+            .request_note_to_handle(&handle, &body, media_path.as_deref())?;
         Ok(NoteRequestOutcome {
             status: o.status,
             reason: o.reason,

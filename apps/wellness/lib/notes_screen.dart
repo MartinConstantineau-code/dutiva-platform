@@ -671,11 +671,29 @@ Future<void> requestNoteSheet(
   builder: (c) => _RequestSheet(core: core, post: post, onMira: onMira),
 );
 
+/// Asking to write to a handle directly, from a profile or a check-in.
+Future<void> requestHandleNoteSheet(
+  BuildContext context,
+  CorePort core,
+  String handle,
+  VoidCallback onMira,
+) => showModalBottomSheet<void>(
+  context: context,
+  sheetAnimationStyle: motionStyle(context),
+  useRootNavigator: true,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (c) => _RequestSheet(core: core, handle: handle, onMira: onMira),
+);
+
 class _RequestSheet extends StatefulWidget {
-  const _RequestSheet({required this.core, required this.post, required this.onMira});
+  const _RequestSheet({required this.core, this.post, this.handle, required this.onMira});
   final CorePort core;
-  final CommunityPost post;
+  final CommunityPost? post;
+  final String? handle;
   final VoidCallback onMira;
+
+  String get recipientHandle => post?.handleText ?? handle ?? '';
 
   @override
   State<_RequestSheet> createState() => _RequestSheetState();
@@ -707,7 +725,10 @@ class _RequestSheetState extends State<_RequestSheet> {
       if (crisis) _support = true;
     });
     try {
-      final o = await widget.core.requestNote(widget.post.id, _body.text);
+      final post = widget.post;
+      final o = post == null
+          ? await widget.core.requestNoteToHandle(widget.recipientHandle, _body.text)
+          : await widget.core.requestNote(post.id, _body.text);
       if (!mounted) return;
       setState(() {
         _support = _support || o.crisis;
@@ -752,7 +773,7 @@ class _RequestSheetState extends State<_RequestSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              context.tf(WellnessCommunity.noteTo, {'handle': widget.post.handleText}),
+              context.tf(WellnessCommunity.noteTo, {'handle': widget.recipientHandle}),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Text(context.t(WellnessCommunity.noteRequestHint), style: TextStyle(color: t.text2)),

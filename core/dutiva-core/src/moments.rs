@@ -298,8 +298,17 @@ impl Core {
     /// # Errors
     /// The online and store errors.
     pub fn following_feed(&self, today: &str) -> Result<Vec<FeedItem>> {
+        self.following_feed_page(today, None)
+    }
+
+    /// Following's next older page: thirty posts before `before`, still
+    /// in posting order. One tap asks for one page; it never loads itself.
+    ///
+    /// # Errors
+    /// The online and store errors.
+    pub fn following_feed_page(&self, today: &str, before: Option<&str>) -> Result<Vec<FeedItem>> {
         self.community_product()?;
-        let mut pool = self.online_call(|t| self.remote.fetch_for_you_pool(t))?;
+        let mut pool = self.online_call(|t| self.remote.fetch_following_pool(t, before, 30))?;
         let me = self.member_id()?;
         let muted = self.muted_handles()?;
         pool.retain(|p| !muted.contains(&p.handle_text));
@@ -400,6 +409,8 @@ mod tests {
                 media_path: None,
                 topics: vec![],
                 hard_topic: false,
+                kind: "post".into(),
+                milestone_on: None,
                 held: false,
                 saved: false,
                 hold_count: None,

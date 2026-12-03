@@ -692,7 +692,7 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(feature = "practice")]
+    #[cfg(any(feature = "practice", feature = "community"))]
     fn insert_row(
         &self,
         access_token: &str,
@@ -807,9 +807,30 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract.
     #[cfg(feature = "community")]
-    fn fetch_for_you_pool(&self, access_token: &str) -> Result<Vec<crate::community::Post>> {
-        let _ = access_token;
+    fn fetch_for_you_pool(
+        &self,
+        access_token: &str,
+        before: Option<&str>,
+        limit: u32,
+    ) -> Result<Vec<crate::community::Post>> {
+        let _ = (access_token, before, limit);
         Err(crate::CoreError::Offline)
+    }
+
+    /// The Following pool: the square, joined spaces and followed
+    /// members in posting order, including followers-only posts only for
+    /// their quiet followers. No ranking happens on the server.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn fetch_following_pool(
+        &self,
+        access_token: &str,
+        before: Option<&str>,
+        limit: u32,
+    ) -> Result<Vec<crate::community::Post>> {
+        self.fetch_for_you_pool(access_token, before, limit)
     }
 
     /// Calls one of the member's `PostgREST` functions; its JSON answer.
@@ -818,6 +839,7 @@ pub trait Remote: Send + Sync {
     /// See the trait's error contract.
     #[cfg(any(
         feature = "practice",
+        feature = "community",
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",
@@ -868,6 +890,7 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract.
     #[cfg(any(
+        feature = "community",
         feature = "mira",
         feature = "hr_workspace",
         feature = "press_workspace",
@@ -885,6 +908,7 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract.
     #[cfg(any(
+        feature = "community",
         feature = "mira",
         feature = "hr_workspace",
         feature = "press_workspace",

@@ -395,15 +395,28 @@ class _YourDaysState extends State<YourDays> with AutomaticKeepAliveClientMixin 
   void _writeRequested() {
     if (!mounted || widget.vault.preview) return;
     setState(() => _writing = true);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    void reveal([int tries = 0]) {
       final c = _composerKey.currentContext;
-      if (c == null) return;
+      if (c == null || !mounted) return;
+      final render = c.findRenderObject();
+      // Story may jump the lazy list straight here: the element can exist
+      // a frame before its render box is laid out. Wait for that frame —
+      // ensureVisible itself cannot use a NEEDS-LAYOUT box.
+      if (render is RenderBox && render.debugNeedsLayout) {
+        if (tries < 30) WidgetsBinding.instance.addPostFrameCallback((_) => reveal(tries + 1));
+        return;
+      }
       Scrollable.ensureVisible(
         c,
         duration: MediaQuery.disableAnimationsOf(c) ? Duration.zero : WellnessMotion.settle,
         alignment: 0.1,
       );
-    });
+      // A long lazy list can still be discovering its extent beneath the
+      // composer's own jump; ask again for a few frames until it settles.
+      if (tries < 30) WidgetsBinding.instance.addPostFrameCallback((_) => reveal(tries + 1));
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => reveal());
   }
 
   @override

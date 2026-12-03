@@ -30,6 +30,7 @@ import 'mood_chart.dart';
 import 'paths_card.dart';
 import 'record_screen.dart';
 import 'settings.dart';
+import 'social_shelves.dart';
 import 'strings.dart';
 import 'vault.dart';
 import 'your_data.dart';
@@ -118,11 +119,12 @@ class _StoryScreenState extends State<StoryScreen> {
         // each jump lays out more, so a handful is plenty.
         var tries = 0;
         void bringIn() {
-          if (_daysKey.currentContext != null) {
+          if (_daysKey.currentContext case final c?) {
+            Scrollable.ensureVisible(c, duration: Duration.zero, alignment: 1);
             _write.value++;
             return;
           }
-          if (tries++ >= 10 || !_scroll.hasClients) return;
+          if (tries++ >= 30 || !_scroll.hasClients) return;
           _scroll.jumpTo(_scroll.position.maxScrollExtent);
           WidgetsBinding.instance.addPostFrameCallback((_) => bringIn());
         }
@@ -199,6 +201,21 @@ class _StoryScreenState extends State<StoryScreen> {
               title: context.t(WellnessKnowledge.title),
               line: context.t(S.learnKnowledge),
               onTap: () => open(KnowledgeCentreScreen(vault: vault)),
+            ),
+          if (!vault.preview)
+            _Shelf(
+              key: const ValueKey('shelf-topics'),
+              icon: LucideIcons.tags,
+              title: context.t(S.topicsShelf),
+              line: context.t(S.topicsEmptyHint),
+              onTap: () => open(TopicsShelfScreen(core: vault.core)),
+            ),
+          if (!vault.preview)
+            _Shelf(
+              key: const ValueKey('shelf-saved'),
+              icon: LucideIcons.bookmark,
+              title: context.t(S.savedShelf),
+              onTap: () => open(SavedShelfScreen(core: vault.core)),
             ),
         ];
         return Scaffold(
@@ -332,7 +349,10 @@ class _StoryScreenState extends State<StoryScreen> {
                     ),
                   ],
                   const SizedBox(height: WellnessSpace.xl),
-                  YourDays(key: _daysKey, vault: vault, write: _write),
+                  SizedBox(
+                    key: _daysKey,
+                    child: YourDays(vault: vault, write: _write),
+                  ),
                 ],
               ),
             ),

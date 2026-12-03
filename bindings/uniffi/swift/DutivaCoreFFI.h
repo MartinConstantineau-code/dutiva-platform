@@ -245,21 +245,21 @@ typedef void (*UniffiForeignFutureCompleteVoid)(uint64_t, UniffiForeignFutureRes
 #endif
 #ifndef UNIFFI_FFIDEF_CALLBACK_INTERFACE_ASSISTANT_LISTENER_METHOD0
 #define UNIFFI_FFIDEF_CALLBACK_INTERFACE_ASSISTANT_LISTENER_METHOD0
-typedef void (*UniffiCallbackInterfaceAssistantListenerMethod0)(uint64_t, RustBuffer, int8_t* _Nonnull, 
+typedef void (*UniffiCallbackInterfaceAssistantListenerMethod0)(uint64_t, RustBuffer, int8_t* _Nonnull,
         RustCallStatus *_Nonnull uniffiCallStatus
     );
 
 #endif
 #ifndef UNIFFI_FFIDEF_CALLBACK_INTERFACE_LIVE_LISTENER_METHOD0
 #define UNIFFI_FFIDEF_CALLBACK_INTERFACE_LIVE_LISTENER_METHOD0
-typedef void (*UniffiCallbackInterfaceLiveListenerMethod0)(uint64_t, RustBuffer, int8_t* _Nonnull, 
+typedef void (*UniffiCallbackInterfaceLiveListenerMethod0)(uint64_t, RustBuffer, int8_t* _Nonnull,
         RustCallStatus *_Nonnull uniffiCallStatus
     );
 
 #endif
 #ifndef UNIFFI_FFIDEF_CALLBACK_INTERFACE_MIRA_LISTENER_METHOD0
 #define UNIFFI_FFIDEF_CALLBACK_INTERFACE_MIRA_LISTENER_METHOD0
-typedef void (*UniffiCallbackInterfaceMiraListenerMethod0)(uint64_t, RustBuffer, int8_t* _Nonnull, 
+typedef void (*UniffiCallbackInterfaceMiraListenerMethod0)(uint64_t, RustBuffer, int8_t* _Nonnull,
         RustCallStatus *_Nonnull uniffiCallStatus
     );
 
@@ -364,13 +364,13 @@ uint64_t uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_wellness(RustBuffer
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_DUTIVACORE_PREVIEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_DUTIVACORE_PREVIEW
 uint64_t uniffi_dutiva_uniffi_fn_constructor_dutivacore_preview(RustCallStatus *_Nonnull out_status
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_DUTIVACORE_WELLNESS_PREVIEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_DUTIVACORE_WELLNESS_PREVIEW
 uint64_t uniffi_dutiva_uniffi_fn_constructor_dutivacore_wellness_preview(RustCallStatus *_Nonnull out_status
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ACCEPT_LINK
@@ -998,6 +998,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_finish_exercise(uint64_t ptr, Rus
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_following_feed(uint64_t ptr, RustBuffer today, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FOLLOWING_FEED_PAGE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FOLLOWING_FEED_PAGE
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_following_feed_page(uint64_t ptr, RustBuffer today, RustBuffer before, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FOR_YOU
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FOR_YOU
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_for_you(uint64_t ptr, RustCallStatus *_Nonnull out_status
@@ -1621,6 +1626,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_library_reads(uint64_t ptr,
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_LIVE_WATCH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_LIVE_WATCH
 void uniffi_dutiva_uniffi_fn_method_dutivacore_live_watch(uint64_t ptr, RustBuffer topic, RustBuffer id, uint64_t listener, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MARK_CHECKIN_OPENED
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MARK_CHECKIN_OPENED
+void uniffi_dutiva_uniffi_fn_method_dutivacore_mark_checkin_opened(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MARK_MILESTONE
@@ -2475,7 +2485,7 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_portfolio(uint64_t ptr, Rus
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_POST
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_POST
-RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_post(uint64_t ptr, RustBuffer space_id, RustBuffer parent_id, RustBuffer body, RustBuffer media_path, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_post(uint64_t ptr, RustBuffer space_id, RustBuffer parent_id, RustBuffer body, RustBuffer media_path, RustBuffer audience, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PRESS_ACTIVE_MEMBERSHIP
@@ -2843,6 +2853,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_press_write_release(uint64_
 int8_t uniffi_dutiva_uniffi_fn_method_dutivacore_private_moments_on(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PROFILE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PROFILE
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_profile(uint64_t ptr, RustBuffer handle, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PROVIDER_NOTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PROVIDER_NOTE
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_provider_note(uint64_t ptr, RustBuffer today, uint32_t days, RustCallStatus *_Nonnull out_status
@@ -2966,6 +2981,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_request_invest_ideas(uint64_t ptr
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REQUEST_NOTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REQUEST_NOTE
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_request_note(uint64_t ptr, RustBuffer post_id, RustBuffer body, RustBuffer media_path, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REQUEST_NOTE_TO_HANDLE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REQUEST_NOTE_TO_HANDLE
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_request_note_to_handle(uint64_t ptr, RustBuffer handle, RustBuffer body, RustBuffer media_path, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_RESPOND_NOTE
@@ -3428,6 +3448,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_watch_summary(uint
 void uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_withdraw_invite(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_ABOUT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_ABOUT
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_set_about(uint64_t ptr, RustBuffer about, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_ALERT_STATUS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_ALERT_STATUS
 void uniffi_dutiva_uniffi_fn_method_dutivacore_set_alert_status(uint64_t ptr, RustBuffer id, RustBuffer status, RustCallStatus *_Nonnull out_status
@@ -3451,6 +3476,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_set_careers_claire_own_model(uint
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_CAREERS_CLAIRE_SHARES_PROFILE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_CAREERS_CLAIRE_SHARES_PROFILE
 void uniffi_dutiva_uniffi_fn_method_dutivacore_set_careers_claire_shares_profile(uint64_t ptr, int8_t on, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_CHECKIN_HELD
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_CHECKIN_HELD
+void uniffi_dutiva_uniffi_fn_method_dutivacore_set_checkin_held(uint64_t ptr, RustBuffer checkin_id, int8_t held, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_CLOUD_AI_CONSENT
@@ -3486,6 +3516,16 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_set_habit_done(uint64_t ptr, Rust
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_HABIT_SMALL_VERSION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_HABIT_SMALL_VERSION
 void uniffi_dutiva_uniffi_fn_method_dutivacore_set_habit_small_version(uint64_t ptr, RustBuffer id, RustBuffer text, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_HANDLE_BLOCKED
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_HANDLE_BLOCKED
+void uniffi_dutiva_uniffi_fn_method_dutivacore_set_handle_blocked(uint64_t ptr, RustBuffer handle, int8_t blocked, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_HANDLE_FOLLOWING
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_HANDLE_FOLLOWING
+void uniffi_dutiva_uniffi_fn_method_dutivacore_set_handle_following(uint64_t ptr, RustBuffer handle, int8_t following, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_HANDLE_MUTED
@@ -3643,9 +3683,19 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_set_storage_mode(uint64_t ptr, Ru
 void uniffi_dutiva_uniffi_fn_method_dutivacore_settle_assistant_proposal(uint64_t ptr, RustBuffer message_id, uint32_t index, int8_t keep, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_CHECKIN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_CHECKIN
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_share_checkin(uint64_t ptr, RustBuffer mood, RustBuffer line, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_JOURNAL_ENTRY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_JOURNAL_ENTRY
 void uniffi_dutiva_uniffi_fn_method_dutivacore_share_journal_entry(uint64_t ptr, RustBuffer id, int8_t shared, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_MILESTONE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_MILESTONE
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_share_milestone(uint64_t ptr, RustBuffer space_id, RustBuffer milestone_id, RustBuffer audience, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_RECORD_ITEM
@@ -3656,6 +3706,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_share_record_item(uint64_t ptr, R
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_TO_SQUARE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_TO_SQUARE
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_share_to_square(uint64_t ptr, RustBuffer note, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARED_CHECKINS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARED_CHECKINS
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_shared_checkins(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARED_WITH_MIRA_COUNT
@@ -3961,6 +4016,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_sync(uint64_t ptr, RustCall
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SYNTHESIZE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SYNTHESIZE
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_synthesize(uint64_t ptr, RustBuffer text, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_TAKE_DOWN_CHECKIN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_TAKE_DOWN_CHECKIN
+void uniffi_dutiva_uniffi_fn_method_dutivacore_take_down_checkin(uint64_t ptr, RustBuffer checkin_id, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_TALLY
@@ -4321,7 +4381,7 @@ void uniffi_dutiva_uniffi_fn_free_voicecall(uint64_t handle, RustCallStatus *_No
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_VOICECALL_NEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_VOICECALL_NEW
 uint64_t uniffi_dutiva_uniffi_fn_constructor_voicecall_new(RustCallStatus *_Nonnull out_status
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_EAR_ENDED
@@ -4427,7 +4487,7 @@ RustBuffer uniffi_dutiva_uniffi_fn_func_carried_text(RustBuffer raw, RustCallSta
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_CORE_VERSION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_CORE_VERSION
 RustBuffer uniffi_dutiva_uniffi_fn_func_core_version(RustCallStatus *_Nonnull out_status
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_CRISIS_SIGNAL
@@ -4438,7 +4498,7 @@ RustBuffer uniffi_dutiva_uniffi_fn_func_crisis_signal(RustBuffer text, RustCallS
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_CRISIS_WINDOW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_CRISIS_WINDOW
 uint32_t uniffi_dutiva_uniffi_fn_func_crisis_window(RustCallStatus *_Nonnull out_status
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_GUIDE_GENTLE_CHECKS
@@ -4504,7 +4564,7 @@ RustBuffer uniffi_dutiva_uniffi_fn_func_hr_overtime_pay(RustBuffer jurisdiction,
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_RECORD_SPECS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_RECORD_SPECS
 RustBuffer uniffi_dutiva_uniffi_fn_func_hr_record_specs(RustCallStatus *_Nonnull out_status
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_RENDER_DOCUMENT
@@ -4540,7 +4600,7 @@ int8_t uniffi_dutiva_uniffi_fn_func_own_model_is_cloud(RustBuffer url, RustCallS
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_OWN_MODEL_SUGGESTIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_OWN_MODEL_SUGGESTIONS
 RustBuffer uniffi_dutiva_uniffi_fn_func_own_model_suggestions(RustCallStatus *_Nonnull out_status
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_SENTINEL_ADDRESS_PUBLIC
@@ -4881,5077 +4941,5149 @@ void ffi_dutiva_uniffi_rust_future_complete_void(uint64_t handle, RustCallStatus
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CAREERS_PREFILL_PROFILE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CAREERS_PREFILL_PROFILE
 uint16_t uniffi_dutiva_uniffi_checksum_func_careers_prefill_profile(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CAREERS_READ_RESUME
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CAREERS_READ_RESUME
 uint16_t uniffi_dutiva_uniffi_checksum_func_careers_read_resume(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CARRIED_TEXT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CARRIED_TEXT
 uint16_t uniffi_dutiva_uniffi_checksum_func_carried_text(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CORE_VERSION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CORE_VERSION
 uint16_t uniffi_dutiva_uniffi_checksum_func_core_version(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CRISIS_SIGNAL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CRISIS_SIGNAL
 uint16_t uniffi_dutiva_uniffi_checksum_func_crisis_signal(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CRISIS_WINDOW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CRISIS_WINDOW
 uint16_t uniffi_dutiva_uniffi_checksum_func_crisis_window(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_GENTLE_CHECKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_GENTLE_CHECKS
 uint16_t uniffi_dutiva_uniffi_checksum_func_guide_gentle_checks(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_SECTION_KINDS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_SECTION_KINDS
 uint16_t uniffi_dutiva_uniffi_checksum_func_guide_section_kinds(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_SUGGEST_LINK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_SUGGEST_LINK
 uint16_t uniffi_dutiva_uniffi_checksum_func_guide_suggest_link(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_APPLICATION_STATUS_CHOICES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_APPLICATION_STATUS_CHOICES
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_application_status_choices(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_CATEGORIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_CATEGORIES
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_document_categories(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_QUESTIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_QUESTIONS
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_document_questions(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_TEMPLATES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_TEMPLATES
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_document_templates(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_FLOWS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_FLOWS
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_flows(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_GUIDE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_GUIDE
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_guide(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_GUIDES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_GUIDES
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_guides(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_NOTICE_WEEKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_NOTICE_WEEKS
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_notice_weeks(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_OVERTIME_PAY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_OVERTIME_PAY
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_overtime_pay(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_RECORD_SPECS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_RECORD_SPECS
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_record_specs(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_RENDER_DOCUMENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_RENDER_DOCUMENT
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_render_document(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_TERMINATION_PAY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_TERMINATION_PAY
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_termination_pay(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_LIPSYNC_LINE_KEY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_LIPSYNC_LINE_KEY
 uint16_t uniffi_dutiva_uniffi_checksum_func_lipsync_line_key(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_LIPSYNC_SPOKEN_FORM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_LIPSYNC_SPOKEN_FORM
 uint16_t uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_OWN_MODEL_ADDRESS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_OWN_MODEL_ADDRESS
 uint16_t uniffi_dutiva_uniffi_checksum_func_own_model_address(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_OWN_MODEL_IS_CLOUD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_OWN_MODEL_IS_CLOUD
 uint16_t uniffi_dutiva_uniffi_checksum_func_own_model_is_cloud(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_OWN_MODEL_SUGGESTIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_OWN_MODEL_SUGGESTIONS
 uint16_t uniffi_dutiva_uniffi_checksum_func_own_model_suggestions(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_SENTINEL_ADDRESS_PUBLIC
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_SENTINEL_ADDRESS_PUBLIC
 uint16_t uniffi_dutiva_uniffi_checksum_func_sentinel_address_public(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_SENTINEL_CANONICAL_IDENTIFIER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_SENTINEL_CANONICAL_IDENTIFIER
 uint16_t uniffi_dutiva_uniffi_checksum_func_sentinel_canonical_identifier(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_SENTINEL_CHECK_TIER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_SENTINEL_CHECK_TIER
 uint16_t uniffi_dutiva_uniffi_checksum_func_sentinel_check_tier(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_SENTINEL_POSTURE_BAND
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_SENTINEL_POSTURE_BAND
 uint16_t uniffi_dutiva_uniffi_checksum_func_sentinel_posture_band(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_SENTINEL_TRIAGE_ALLOWED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_SENTINEL_TRIAGE_ALLOWED
 uint16_t uniffi_dutiva_uniffi_checksum_func_sentinel_triage_allowed(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_THINK_SOURCE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_THINK_SOURCE
 uint16_t uniffi_dutiva_uniffi_checksum_func_think_source(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_THREAD_CRISIS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_THREAD_CRISIS
 uint16_t uniffi_dutiva_uniffi_checksum_func_thread_crisis(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LINE_SOURCE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LINE_SOURCE
 uint16_t uniffi_dutiva_uniffi_checksum_func_voice_line_source(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LISTEN_ROUTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LISTEN_ROUTE
 uint16_t uniffi_dutiva_uniffi_checksum_func_voice_listen_route(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LOCAL_OK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LOCAL_OK
 uint16_t uniffi_dutiva_uniffi_checksum_func_voice_local_ok(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_PACK_VOICE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_PACK_VOICE
 uint16_t uniffi_dutiva_uniffi_checksum_func_voice_pack_voice(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_RECIPE_PROBLEMS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_RECIPE_PROBLEMS
 uint16_t uniffi_dutiva_uniffi_checksum_func_voice_recipe_problems(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_SPEAK_PLAN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_SPEAK_PLAN
 uint16_t uniffi_dutiva_uniffi_checksum_func_voice_speak_plan(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_SPOKEN_TEXT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_SPOKEN_TEXT
 uint16_t uniffi_dutiva_uniffi_checksum_func_voice_spoken_text(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICES_MATCH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICES_MATCH
 uint16_t uniffi_dutiva_uniffi_checksum_func_voices_match(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_ASSISTANTLISTENER_ON_EVENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_ASSISTANTLISTENER_ON_EVENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_assistantlistener_on_event(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ACCEPT_LINK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ACCEPT_LINK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_link(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ACCEPT_SUGGESTION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ACCEPT_SUGGESTION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_suggestion(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ACCOUNTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ACCOUNTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_ACCOUNT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_ACCOUNT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_add_account(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_CHECK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_CHECK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_add_check(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_GUIDE_LINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_GUIDE_LINE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_add_guide_line(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_HABIT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_HABIT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_add_habit(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_JOURNAL_ENTRY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_JOURNAL_ENTRY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_add_journal_entry(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_RECORD_ITEM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_RECORD_ITEM
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_add_record_item(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_TOPIC
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_TOPIC
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_add_topic(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AFFIRM_GUIDE_LINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AFFIRM_GUIDE_LINE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_APPROVE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_APPROVE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_approve(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_ASK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_ASK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_ask(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_DECLINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_DECLINE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_decline(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_EFFECTIVE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_EFFECTIVE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_effective(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_LATER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_LATER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_later(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_LOG
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_LOG
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_log(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_MUTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_MUTE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_mute(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_PROPOSALS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_PROPOSALS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_proposals(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_RUN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_RUN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_run(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SET_ACT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SET_ACT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_act(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SET_DAILY_MAX
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SET_DAILY_MAX
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_daily_max(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SET_LEVEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SET_LEVEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_level(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SET_PAUSED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SET_PAUSED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_paused(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SET_WEEKLY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SET_WEEKLY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_weekly(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SETTINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SETTINGS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_settings(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_UNDO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_UNDO
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_undo(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_UNMUTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_UNMUTE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_unmute(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ANSWER_CHECK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ANSWER_CHECK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_check(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ANSWER_DECISION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ANSWER_DECISION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_decision(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ANSWER_MEMORY_REVIEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ANSWER_MEMORY_REVIEW
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_memory_review(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_APPEAL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_APPEAL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_appeal(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_APPROVE_TRADE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_APPROVE_TRADE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_approve_trade(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_ANSWER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_ANSWER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_answer(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_ASK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_ASK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_ask(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_ASKED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_ASKED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_asked(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_BRAIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_BRAIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_brain(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_CONTEXT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_CONTEXT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_context(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_OWN_SEND
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_OWN_SEND
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_own_send(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_PROPOSALS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_PROPOSALS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_proposals(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_TAKE_BACK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_TAKE_BACK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_take_back(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_TURN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_TURN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_turn(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_BLOCK_IN_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_BLOCK_IN_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_block_in_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_BLOCK_TOPIC
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_BLOCK_TOPIC
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_block_topic(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CANCEL_PENDING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CANCEL_PENDING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CANCEL_TRADE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CANCEL_TRADE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_trade(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_AGENT_APPLICATIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_AGENT_APPLICATIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_applications(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_AGENT_SCAN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_AGENT_SCAN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_scan(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_AGENT_SETTINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_AGENT_SETTINGS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_settings(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_AGENT_SKIP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_AGENT_SKIP
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_skip(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_AGENT_SUBMIT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_AGENT_SUBMIT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_submit(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_APPLICATIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_APPLICATIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_applications(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_APPLY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_APPLY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_apply(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_BOARD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_BOARD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_BOARD_FACETS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_BOARD_FACETS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board_facets(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_BRAIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_BRAIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_brain(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_LOCAL_ANSWER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_LOCAL_ANSWER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_local_answer(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_LOCAL_TURN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_LOCAL_TURN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_local_turn(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_MESSAGES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_MESSAGES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_messages(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_OWN_PROBE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_OWN_PROBE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_own_probe(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_REFRESH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_REFRESH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_refresh(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_SEND
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_SEND
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_send(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_SHARES_PROFILE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_SHARES_PROFILE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_shares_profile(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_THREADS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CLAIRE_THREADS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_threads(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CONSENT_AUTO_SUBMIT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_CONSENT_AUTO_SUBMIT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_consent_auto_submit(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_DELETE_PROFILE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_DELETE_PROFILE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_delete_profile(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_EXPORT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_EXPORT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_export(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_POSTING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_POSTING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_posting(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_PROFILE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_PROFILE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_profile(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_SAVE_AGENT_SETTINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_SAVE_AGENT_SETTINGS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_save_agent_settings(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_SAVE_PROFILE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_SAVE_PROFILE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_save_profile(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_TOOL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_TOOL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_tool(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_WITHDRAW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_WITHDRAW
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_WITHDRAW_AUTO_SUBMIT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CAREERS_WITHDRAW_AUTO_SUBMIT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw_auto_submit(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CARRY_TEXT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CARRY_TEXT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_carry_text(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CASH_TOTALS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CASH_TOTALS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_cash_totals(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CHARTER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CHARTER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_charter(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CHARTER_DRAFT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CHARTER_DRAFT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_charter_draft(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CHECKIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CHECKIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CHECKUP_HISTORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CHECKUP_HISTORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_checkup_history(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CHECKUPS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CHECKUPS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_CAREERS_CLAIRE_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_CAREERS_CLAIRE_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_careers_claire_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_HR_ADVISOR_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_HR_ADVISOR_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_hr_advisor_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_OPS_HELM_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_OPS_HELM_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_ops_helm_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_OWN_VOICE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_OWN_VOICE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_PRESS_PAIGE_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_PRESS_PAIGE_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_press_paige_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_SENTINEL_VIGIL_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLEAR_SENTINEL_VIGIL_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_sentinel_vigil_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLOUD_AI_ACCESS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLOUD_AI_ACCESS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLOUD_AI_CONSENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLOUD_AI_CONSENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLOUD_AI_ON
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CLOUD_AI_ON
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_on(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_COMMUNITY_ME
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_COMMUNITY_ME
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_community_me(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_COMMUNITY_PULSE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_COMMUNITY_PULSE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_community_pulse(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CONFIRM_CHARTER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CONFIRM_CHARTER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_confirm_charter(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CONFIRM_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CONFIRM_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_confirm_memory(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CREATE_HANDLE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CREATE_HANDLE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_create_handle(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DECLINE_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DECLINE_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_memory(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DECLINE_MIRA_PROPOSAL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DECLINE_MIRA_PROPOSAL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_mira_proposal(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_ACCOUNT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_ACCOUNT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_account(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_CHECKUP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_CHECKUP
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_checkup(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_GOAL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_GOAL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_goal(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_JOURNAL_ENTRY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_JOURNAL_ENTRY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_journal_entry(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_MIRA_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_MIRA_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_mira_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_POST
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_POST
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_post(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_RECURRING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_RECURRING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_recurring(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_RULE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_RULE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_rule(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_SCENARIO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_SCENARIO
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_scenario(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_TOPIC
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_TOPIC
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_topic(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DISCARD_CHARTER_DRAFT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DISCARD_CHARTER_DRAFT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_discard_charter_draft(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DISMISS_REJECTED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DISMISS_REJECTED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DISMISS_SUGGESTION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DISMISS_SUGGESTION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_suggestion(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DRAFT_TRADE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DRAFT_TRADE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_draft_trade(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DROP_DEVICE_TOKEN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DROP_DEVICE_TOKEN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_device_token(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DROP_PUSH_ENDPOINT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DROP_PUSH_ENDPOINT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_push_endpoint(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_CHARTER_DRAFT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_CHARTER_DRAFT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_charter_draft(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_GUIDE_LINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_GUIDE_LINE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_guide_line(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_JOURNAL_ENTRY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_JOURNAL_ENTRY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_journal_entry(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_memory(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_POST
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_POST
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_post(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ENTRIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ENTRIES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_entries(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EXERCISES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EXERCISES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_exercises(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EXPORT_DATA
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EXPORT_DATA
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_export_data(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FINISH_EXERCISE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FINISH_EXERCISE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FOLLOWING_FEED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FOLLOWING_FEED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_following_feed(void
-    
+
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FOLLOWING_FEED_PAGE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FOLLOWING_FEED_PAGE
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_following_feed_page(void
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FOR_YOU
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FOR_YOU
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FOR_YOU_FEED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FOR_YOU_FEED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you_feed(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_ASSISTANT_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_ASSISTANT_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_assistant_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_CAREERS_CLAIRE_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_CAREERS_CLAIRE_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_careers_claire_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_HR_ADVISOR_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_HR_ADVISOR_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_HR_FLOW_RUN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_HR_FLOW_RUN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_flow_run(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_MONEY_FEELINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_MONEY_FEELINGS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_PRESS_PAIGE_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_PRESS_PAIGE_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_press_paige_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_SENTINEL_VIGIL_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_SENTINEL_VIGIL_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_sentinel_vigil_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_GLANCE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_GLANCE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_glance(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_GUIDE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_GUIDE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_guide(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_GUIDE_VERSIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_GUIDE_VERSIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_guide_versions(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HABITS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HABITS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_habits(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HIDE_BOTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HIDE_BOTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hide_bots(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ACTIVE_MEMBERSHIP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ACTIVE_MEMBERSHIP
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_active_membership(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADD_CASE_NOTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADD_CASE_NOTE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_add_case_note(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_ATTACH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_ATTACH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_attach(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_ATTACHMENTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_ATTACHMENTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_attachments(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_BRAIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_BRAIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_brain(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_CLEAR_ATTACHMENTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_CLEAR_ATTACHMENTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_clear_attachments(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_DETACH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_DETACH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_detach(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_LOCAL_ANSWER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_LOCAL_ANSWER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_local_answer(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_LOCAL_TURN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_LOCAL_TURN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_local_turn(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_MESSAGES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_MESSAGES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_messages(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_OWN_PROBE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_OWN_PROBE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_own_probe(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_SEND
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_SEND
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_send(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_THREADS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ADVISOR_THREADS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_threads(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_AGENT_CEILING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_AGENT_CEILING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_agent_ceiling(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ANALYTICS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ANALYTICS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_analytics(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_APPLICATIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_APPLICATIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_applications(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_APPROVE_DOCUMENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_APPROVE_DOCUMENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_approve_document(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ARCHIVE_DOCUMENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ARCHIVE_DOCUMENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_archive_document(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ASSIGN_MODEL_ROUTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ASSIGN_MODEL_ROUTE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_assign_model_route(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_BILLING_CHECKOUT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_BILLING_CHECKOUT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_checkout(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_BILLING_PORTAL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_BILLING_PORTAL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_portal(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CANDIDATE_ASSESSMENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CANDIDATE_ASSESSMENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_candidate_assessment(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CASE_NOTES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CASE_NOTES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_case_notes(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CASES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CASES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CLOSE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CLOSE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_close_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CLOSING_ORGANIZATIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CLOSING_ORGANIZATIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_closing_organizations(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_COMPLETION_RECORD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_COMPLETION_RECORD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_completion_record(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_COMPLIANCE_SCORE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_COMPLIANCE_SCORE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_compliance_score(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CONFIRM_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CONFIRM_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_confirm_memory(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CORRECT_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CORRECT_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_correct_memory(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CREATE_DOCUMENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CREATE_DOCUMENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_document(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CREATE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CREATE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DEADLINES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DEADLINES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_deadlines(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DECLINE_BY_TOKEN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DECLINE_BY_TOKEN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_decline_by_token(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DOCUMENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DOCUMENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DOCUMENT_EXPORTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DOCUMENT_EXPORTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document_exports(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DOCUMENTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DOCUMENTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_documents(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DOOR
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DOOR
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_door(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_EXPORT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_EXPORT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_EXPORT_DOCUMENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_EXPORT_DOCUMENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export_document(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_EXPORT_DOCUMENT_PDF
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_EXPORT_DOCUMENT_PDF
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export_document_pdf(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FINDINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FINDINGS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_ANSWER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_ANSWER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_answer(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_BACK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_BACK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_back(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_RUN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_RUN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_run(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_RUNS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_RUNS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_runs(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_START
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_START
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_start(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FORGET_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FORGET_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_forget_memory(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_INVITATIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_INVITATIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invitations(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_INVITE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_INVITE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invite(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_IS_STAFF
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_IS_STAFF
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_is_staff(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_KEEP_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_KEEP_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_keep_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_LAW_UPDATES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_LAW_UPDATES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_LEAVE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_LEAVE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_leave_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_MANAGER_CHOICES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_MANAGER_CHOICES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_manager_choices(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_MARK_NOTIFICATIONS_READ
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_MARK_NOTIFICATIONS_READ
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_mark_notifications_read(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_MEMBERSHIPS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_MEMBERSHIPS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memberships(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_MEMORY_FACTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_MEMORY_FACTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memory_facts(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_MODEL_PROVIDERS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_MODEL_PROVIDERS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_model_providers(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_MODEL_ROUTES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_MODEL_ROUTES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_model_routes(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_NOTIFICATIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_NOTIFICATIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_notifications(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_OBLIGATIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_OBLIGATIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_obligations(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_PEOPLE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_PEOPLE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_people(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_POLICIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_POLICIES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_policies(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_RECORDS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_RECORDS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_records(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_REGISTER_MODEL_PROVIDER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_REGISTER_MODEL_PROVIDER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_register_model_provider(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_REMOVE_MEMBER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_REMOVE_MEMBER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_remove_member(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_REVOKE_INVITATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_REVOKE_INVITATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_revoke_invitation(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_RUN_ACTION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_RUN_ACTION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_run_action(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_CASE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_CASE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_FINDING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_FINDING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_finding(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_OBLIGATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_OBLIGATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_obligation(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_PERSON
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_PERSON
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_person(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_POLICY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_POLICY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_policy(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_RECORD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_RECORD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_record(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_TASK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_TASK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_task(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SCORE_HISTORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SCORE_HISTORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_score_history(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SEND_FOR_SIGNATURE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SEND_FOR_SIGNATURE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_send_for_signature(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SET_AGENT_CEILING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SET_AGENT_CEILING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_agent_ceiling(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SET_APPLICATION_STATUS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SET_APPLICATION_STATUS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_application_status(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SET_MEMBER_ROLE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SET_MEMBER_ROLE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_role(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SET_MEMBER_SCOPE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SET_MEMBER_SCOPE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SET_MODEL_PROVIDER_ACTIVE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SET_MODEL_PROVIDER_ACTIVE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_model_provider_active(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SIGN_BY_TOKEN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SIGN_BY_TOKEN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_sign_by_token(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SIGNING_PACKAGE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SIGNING_PACKAGE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_signing_package(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SIGNING_VIEWED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SIGNING_VIEWED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_signing_viewed(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_STORED_EXPORT_LINK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_STORED_EXPORT_LINK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_stored_export_link(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SUPPORT_REQUEST
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SUPPORT_REQUEST
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_support_request(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_TASKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_TASKS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_tasks(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_TEAM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_TEAM
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_team(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_VOID_SIGNATURE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_VOID_SIGNATURE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_void_signature(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_INDEX_REVIEWED_KNOWLEDGE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_INDEX_REVIEWED_KNOWLEDGE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_index_reviewed_knowledge(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_INVEST_CALLS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_INVEST_CALLS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_invest_calls(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_JOURNAL_ENTRIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_JOURNAL_ENTRIES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_JOURNEY_PRIVACY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_JOURNEY_PRIVACY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_journey_privacy(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_CARRIED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_CARRIED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_carried(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_MIRA_EXERCISE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_MIRA_EXERCISE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_exercise(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_MIRA_GUIDE_LINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_MIRA_GUIDE_LINE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_guide_line(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_MIRA_PATH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_MIRA_PATH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_path(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_MIRA_PROPOSAL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_MIRA_PROPOSAL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_proposal(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KNOWLEDGE_REVIEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KNOWLEDGE_REVIEW
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_knowledge_review(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KNOWLEDGE_STAFF
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KNOWLEDGE_STAFF
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_knowledge_staff(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KNOWLEDGE_TOPICS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KNOWLEDGE_TOPICS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_knowledge_topics(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_LAST_SYNC_AT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_LAST_SYNC_AT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_last_sync_at(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_LEAVE_PATH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_LEAVE_PATH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_leave_path(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_LIBRARY_READS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_LIBRARY_READS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_library_reads(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_LIVE_WATCH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_LIVE_WATCH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch(void
-    
+
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MARK_CHECKIN_OPENED
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MARK_CHECKIN_OPENED
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mark_checkin_opened(void
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MARK_MILESTONE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MARK_MILESTONE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mark_milestone(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMBER_NAME
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMBER_NAME
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_member_name(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORIES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_memories(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORIES_DUE_FOR_REVIEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORIES_DUE_FOR_REVIEW
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_memories_due_for_review(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_memory(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MILESTONE_SHARED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MILESTONE_SHARED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_milestone_shared(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MILESTONES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MILESTONES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_milestones(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_CHECKIN_REFLECTION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_CHECKIN_REFLECTION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_CLEAR_UNSENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_CLEAR_UNSENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_clear_unsent(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_FEEDBACK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_FEEDBACK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_feedback(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_FEEDBACK_FOR
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_FEEDBACK_FOR
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_feedback_for(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_GREETING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_GREETING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_greeting(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_HOLD_UNSENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_HOLD_UNSENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_hold_unsent(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_MESSAGES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_MESSAGES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_messages(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_NEW_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_NEW_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_new_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_RETRY_UNSENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_RETRY_UNSENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_retry_unsent(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_SEND
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_SEND
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_send(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_SEND_WITH_PHOTOS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_SEND_WITH_PHOTOS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_send_with_photos(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_TAKE_BACK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_TAKE_BACK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_take_back(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_THREADS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_THREADS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_threads(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_UNSENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_UNSENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_unsent(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MOMENTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MOMENTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_moments(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MUTE_NEWS_SOURCE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MUTE_NEWS_SOURCE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mute_news_source(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MUTED_HANDLES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MUTED_HANDLES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_muted_handles(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_NEWS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_NEWS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_news(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_NOTE_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_NOTE_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_NOTES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_NOTES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_notes(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ACCOUNT_BALANCE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ACCOUNT_BALANCE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_account_balance(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ACCOUNT_BALANCES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ACCOUNT_BALANCES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_account_balances(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ACCOUNTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ACCOUNTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_accounts(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ACTIVATE_PLAN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ACTIVATE_PLAN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_activate_plan(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ACTIVE_MEMBERSHIP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ACTIVE_MEMBERSHIP
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_active_membership(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ACTIVITIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ACTIVITIES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_activities(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ADD_DOCUMENT_VERSION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ADD_DOCUMENT_VERSION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_add_document_version(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_AGENT_CEILING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_AGENT_CEILING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_agent_ceiling(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_APPROVALS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_APPROVALS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_approvals(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_AUDIT_EVENTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_AUDIT_EVENTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_audit_events(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_CANCEL_CLOSE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_CANCEL_CLOSE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_cancel_close_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_CAPITAL_CALLS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_CAPITAL_CALLS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_capital_calls(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_CLOSE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_CLOSE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_close_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_COMMITMENTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_COMMITMENTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_commitments(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_COMMS_DRAFTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_COMMS_DRAFTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_drafts(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_COMMS_LOG
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_COMMS_LOG
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_log(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_COMMS_MAILTO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_COMMS_MAILTO
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_mailto(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_COMPANIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_COMPANIES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_companies(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_CONTACTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_CONTACTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_contacts(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_CREATE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_CREATE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_create_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DEALS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DEALS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_deals(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DECIDE_APPROVAL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DECIDE_APPROVAL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_decide_approval(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DELETE_ACCOUNT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DELETE_ACCOUNT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_account(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DELETE_ACCOUNT_BLOCKERS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DELETE_ACCOUNT_BLOCKERS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_account_blockers(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DELETE_RECORD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DELETE_RECORD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_record(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DOCUMENT_DUPLICATES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DOCUMENT_DUPLICATES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_document_duplicates(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DOCUMENT_LINKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DOCUMENT_LINKS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_document_links(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DOCUMENT_VERSIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DOCUMENT_VERSIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_document_versions(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DOCUMENTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DOCUMENTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_documents(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DOCUMENTS_FOR
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DOCUMENTS_FOR
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_documents_for(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DOOR
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_DOOR
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_door(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ENTITIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_ENTITIES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_entities(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_EXPORT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_EXPORT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_export(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_EXPORT_CSV
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_EXPORT_CSV
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_export_csv(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_FILINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_FILINGS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_filings(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_FINANCE_DECISIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_FINANCE_DECISIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_finance_decisions(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_GOV_DECISIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_GOV_DECISIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_gov_decisions(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_GOV_RECORDS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_GOV_RECORDS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_gov_records(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_BRAIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_BRAIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_brain(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_CLEAR_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_CLEAR_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_clear_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_CONFIRM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_CONFIRM
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_confirm(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_DELETE_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_DELETE_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_delete_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_DISMISS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_DISMISS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_dismiss(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_DRAFT_COMMS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_DRAFT_COMMS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_comms(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_DRAFT_DOCUMENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_DRAFT_DOCUMENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_document(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_DRAFT_PLAN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_DRAFT_PLAN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_plan(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_FEEDBACK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_FEEDBACK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_feedback(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_FORGET_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_FORGET_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_forget_memory(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_HISTORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_HISTORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_history(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_INBOX
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_INBOX
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_inbox(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_KEEP_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_KEEP_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_keep_memory(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_LOCAL_ANSWER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_LOCAL_ANSWER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_local_answer(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_LOCAL_TURN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_LOCAL_TURN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_local_turn(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_MESSAGES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_MESSAGES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_messages(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_OWN_PROBE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_OWN_PROBE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_own_probe(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_PROPOSALS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_PROPOSALS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_proposals(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_REFRESH_THREADS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_REFRESH_THREADS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_refresh_threads(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_REGENERATE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_REGENERATE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_regenerate(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_RENAME_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_RENAME_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_rename_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_REVIEW_MEMORIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_REVIEW_MEMORIES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_review_memories(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_SEND
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_SEND
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_send(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_SUMMARY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_SUMMARY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_summary(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_THREADS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_THREADS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_threads(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_TOOLS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_TOOLS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_tools(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_UNDO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HELM_UNDO
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_undo(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HOLDINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HOLDINGS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_holdings(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HOME
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_HOME
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_home(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_INVITATION_MAILTO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_INVITATION_MAILTO
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invitation_mailto(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_INVITATIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_INVITATIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invitations(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_INVITE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_INVITE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invite(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_KNOWLEDGE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_KNOWLEDGE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_knowledge(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_LEAVE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_LEAVE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_leave_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MARK_FILING_FILED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MARK_FILING_FILED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_mark_filing_filed(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MARK_KNOWLEDGE_REVIEWED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MARK_KNOWLEDGE_REVIEWED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_mark_knowledge_reviewed(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MARK_NOTIFICATION_READ
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MARK_NOTIFICATION_READ
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_mark_notification_read(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MEMBERSHIPS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MEMBERSHIPS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_memberships(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MERGE_CONTACT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MERGE_CONTACT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_merge_contact(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MOVE_PLAN_STEP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MOVE_PLAN_STEP
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_move_plan_step(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MOVEMENTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MOVEMENTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_movements(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MY_MEMBER_ID
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_MY_MEMBER_ID
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_my_member_id(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_NOTIFICATIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_NOTIFICATIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_notifications(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_OFFICERS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_OFFICERS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_officers(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_OPPORTUNITIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_OPPORTUNITIES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_opportunities(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_PARTIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_PARTIES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_parties(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_PLAN_STEPS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_PLAN_STEPS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_plan_steps(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_PLANS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_PLANS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_plans(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_RECORD_COMMS_SENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_RECORD_COMMS_SENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_comms_sent(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_RECORD_KINDS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_RECORD_KINDS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_kinds(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_RECORD_TITLE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_RECORD_TITLE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_title(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_RECORDS_OF
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_RECORDS_OF
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_records_of(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_REMOVE_MEMBER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_REMOVE_MEMBER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_remove_member(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_REQUEST_APPROVAL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_REQUEST_APPROVAL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_request_approval(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_ACCOUNT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_ACCOUNT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_account(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_ACTIVITY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_ACTIVITY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_activity(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_CAPITAL_CALL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_CAPITAL_CALL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_capital_call(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_COMMITMENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_COMMITMENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_commitment(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_COMMS_DRAFT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_COMMS_DRAFT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_comms_draft(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_COMMS_LOG
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_COMMS_LOG
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_comms_log(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_COMPANY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_COMPANY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_company(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_CONTACT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_CONTACT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_contact(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_DEAL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_DEAL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_deal(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_DOCUMENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_DOCUMENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_document(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_DOCUMENT_LINK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_DOCUMENT_LINK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_document_link(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_ENTITY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_ENTITY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_entity(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_FILING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_FILING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_filing(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_FINANCE_DECISION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_FINANCE_DECISION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_finance_decision(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_GOV_DECISION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_GOV_DECISION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_gov_decision(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_GOV_RECORD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_GOV_RECORD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_gov_record(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_HOLDING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_HOLDING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_holding(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_KNOWLEDGE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_KNOWLEDGE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_knowledge(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_MOVEMENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_MOVEMENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_movement(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_OFFICER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_OFFICER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_officer(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_OPPORTUNITY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_OPPORTUNITY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_opportunity(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_PARTY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_PARTY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_party(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_PLAN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_PLAN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_plan(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_PLAN_STEP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_PLAN_STEP
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_plan_step(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_SHAREHOLDER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_SHAREHOLDER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_shareholder(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_TASK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_TASK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_task(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_WORKFLOW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SAVE_WORKFLOW
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_workflow(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SET_AGENT_CEILING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SET_AGENT_CEILING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_agent_ceiling(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SET_DISPLAY_NAME
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SET_DISPLAY_NAME
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_display_name(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SET_ROLE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SET_ROLE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_role(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SET_TASK_STATUS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SET_TASK_STATUS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_task_status(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SHAREHOLDERS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_SHAREHOLDERS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_shareholders(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_START_WORKFLOW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_START_WORKFLOW
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_start_workflow(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_TASKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_TASKS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_tasks(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_TEAM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_TEAM
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_team(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_UNFILE_FILING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_UNFILE_FILING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_unfile_filing(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_UPDATE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_UPDATE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_update_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_WITHDRAW_INVITATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_WITHDRAW_INVITATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_withdraw_invitation(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_WORKFLOW_RUNS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_WORKFLOW_RUNS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_workflow_runs(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_WORKFLOWS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OPS_WORKFLOWS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_workflows(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OVERNIGHT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OVERNIGHT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_overnight(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OWN_MODEL_PROBE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OWN_MODEL_PROBE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_own_model_probe(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OWN_SPEECH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OWN_SPEECH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_own_speech(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OWN_VOICE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OWN_VOICE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_own_voice(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PAIR_GUIDE_LINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PAIR_GUIDE_LINE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_pair_guide_line(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PATHS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PATHS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_paths(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PHOTO_URL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PHOTO_URL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_photo_url(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PORTFOLIO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PORTFOLIO
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_portfolio(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_POST
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_POST
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_post(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_ACTIVE_MEMBERSHIP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_ACTIVE_MEMBERSHIP
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_active_membership(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_ADD_TO_LIST
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_ADD_TO_LIST
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_add_to_list(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_AGENT_CEILING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_AGENT_CEILING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_agent_ceiling(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_ASSETS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_ASSETS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_assets(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_BRIEFS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_BRIEFS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_briefs(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CALENDAR
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CALENDAR
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_calendar(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CAMPAIGNS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CAMPAIGNS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_campaigns(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CHECK_GEO_PROMPT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CHECK_GEO_PROMPT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_check_geo_prompt(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CHECK_KEYWORD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CHECK_KEYWORD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_check_keyword(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CONTACTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CONTACTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_contacts(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CONTENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CONTENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_content(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CREATE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_CREATE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_create_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_DELETE_RECORD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_DELETE_RECORD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_delete_record(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_DESK_COUNTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_DESK_COUNTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_desk_counts(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_DESK_RUNS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_DESK_RUNS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_desk_runs(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_DOOR
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_DOOR
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_door(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_DRAFT_CONTENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_DRAFT_CONTENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_draft_content(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_FEEDS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_FEEDS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_feeds(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_FETCH_META
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_FETCH_META
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_fetch_meta(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_GEO_PROMPTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_GEO_PROMPTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_geo_prompts(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_KEYWORDS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_KEYWORDS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_keywords(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_LEAVE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_LEAVE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_leave_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_LIST_MEMBERS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_LIST_MEMBERS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_list_members(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_LISTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_LISTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_lists(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_MARK_PITCH_SENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_MARK_PITCH_SENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mark_pitch_sent(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_MEMBERSHIPS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_MEMBERSHIPS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_memberships(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_MENTIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_MENTIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mentions(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_MONTH_SUMMARY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_MONTH_SUMMARY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_month_summary(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_NEWSROOM_EMAIL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_NEWSROOM_EMAIL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_email(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_NEWSROOM_URL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_NEWSROOM_URL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_url(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_OUTLETS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_OUTLETS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_outlets(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_BRAIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_BRAIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_brain(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_LOCAL_ANSWER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_LOCAL_ANSWER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_answer(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_LOCAL_TURN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_LOCAL_TURN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_turn(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_MESSAGES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_MESSAGES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_messages(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_OWN_PROBE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_OWN_PROBE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_probe(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_SEND
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_SEND
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_send(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_THREADS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_THREADS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_threads(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_UNDO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PAIGE_UNDO
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_undo(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PITCH_MAILTO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PITCH_MAILTO
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_mailto(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PITCH_OUTCOME
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PITCH_OUTCOME
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_outcome(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PITCHES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PITCHES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitches(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PROPOSE_BRIEF
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PROPOSE_BRIEF
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_brief(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PROPOSE_MEDIA_LIST
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PROPOSE_MEDIA_LIST
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_media_list(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PROPOSE_PITCH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PROPOSE_PITCH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_pitch(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PROPOSE_PROMPTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PROPOSE_PROMPTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_prompts(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PUBLISH_RELEASE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_PUBLISH_RELEASE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_publish_release(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_RELEASES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_RELEASES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_releases(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_REPORT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_REPORT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_report(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_RESOLVE_SUGGESTION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_RESOLVE_SUGGESTION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_resolve_suggestion(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_RUN_SWEEP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_RUN_SWEEP
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_run_sweep(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_ASSET
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_ASSET
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_asset(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_BRIEF
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_BRIEF
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_brief(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_CAMPAIGN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_CAMPAIGN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_campaign(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_CONTACT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_CONTACT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_contact(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_CONTENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_CONTENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_content(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_FEED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_FEED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_feed(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_GEO_PROMPT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_GEO_PROMPT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_geo_prompt(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_KEYWORD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_KEYWORD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_keyword(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_LIST
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_LIST
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_list(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_MENTION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_MENTION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_mention(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_OUTLET
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_OUTLET
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_outlet(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_PITCH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_PITCH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_pitch(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_RELEASE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SAVE_RELEASE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_release(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SET_AGENT_CEILING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SET_AGENT_CEILING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_agent_ceiling(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SET_ASSET_VISIBLE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SET_ASSET_VISIBLE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_asset_visible(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SET_NEWSROOM_EMAIL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SET_NEWSROOM_EMAIL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_newsroom_email(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SUGGEST_TONE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SUGGEST_TONE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_suggest_tone(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SUGGESTIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_SUGGESTIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_suggestions(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_UNPUBLISH_RELEASE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_UNPUBLISH_RELEASE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_unpublish_release(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_WRITE_RELEASE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRESS_WRITE_RELEASE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_press_write_release(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRIVATE_MOMENTS_ON
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PRIVATE_MOMENTS_ON
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_private_moments_on(void
-    
+
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PROFILE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PROFILE
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_profile(void
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PROVIDER_NOTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PROVIDER_NOTE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_provider_note(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REALIZED_CSV
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REALIZED_CSV
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_realized_csv(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REASON_WORDS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REASON_WORDS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_reason_words(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECENT_CHECKINS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECENT_CHECKINS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_recent_checkins(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_CASH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_CASH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_record_cash(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_DIVIDEND
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_DIVIDEND
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_record_dividend(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_ITEMS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_ITEMS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_record_items(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_PAST_TRADE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_PAST_TRADE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_record_past_trade(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_SPLIT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_SPLIT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_record_split(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_TRADE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_TRADE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_record_trade(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMEMBER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMEMBER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_remember(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMINDER_PREFS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMINDER_PREFS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_reminder_prefs(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_CHECK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_CHECK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_check(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_GUIDE_LINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_GUIDE_LINE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_HABIT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_HABIT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_habit(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_RECORD_ITEM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_RECORD_ITEM
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_record_item(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_TOPIC
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_TOPIC
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_topic(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RENAME_ACCOUNT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RENAME_ACCOUNT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_account(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RENAME_HR_ADVISOR_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RENAME_HR_ADVISOR_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_hr_advisor_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RENAME_MIRA_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RENAME_MIRA_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_mira_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REPORT_NOTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REPORT_NOTE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_report_note(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REPORT_POST
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REPORT_POST
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_report_post(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REQUEST_CODE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REQUEST_CODE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REQUEST_INVEST_IDEAS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REQUEST_INVEST_IDEAS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_request_invest_ideas(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REQUEST_NOTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REQUEST_NOTE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_request_note(void
-    
+
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REQUEST_NOTE_TO_HANDLE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REQUEST_NOTE_TO_HANDLE
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_request_note_to_handle(void
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RESPOND_NOTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RESPOND_NOTE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_respond_note(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RESTORE_GUIDE_VERSION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RESTORE_GUIDE_VERSION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_restore_guide_version(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REVIEW_KNOWLEDGE_ITEM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REVIEW_KNOWLEDGE_ITEM
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_review_knowledge_item(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REVIEW_TOPIC
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REVIEW_TOPIC
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_review_topic(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REVOKE_ALL_MEMORY_CONSENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REVOKE_ALL_MEMORY_CONSENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_CHARTER_DRAFT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_CHARTER_DRAFT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_charter_draft(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_CHECK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_CHECK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_check(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_CHECKIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_CHECKIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_CHECKUP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_CHECKUP
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkup(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_DEVICE_TOKEN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_DEVICE_TOKEN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_device_token(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_GOAL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_GOAL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_goal(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_GUIDE_VERSION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_GUIDE_VERSION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_INVEST_IDEA_THEMES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_INVEST_IDEA_THEMES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_invest_idea_themes(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_PUSH_ENDPOINT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_PUSH_ENDPOINT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_push_endpoint(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_RECURRING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_RECURRING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_recurring(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_REMINDER_PREFS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_REMINDER_PREFS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_reminder_prefs(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_RULE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_RULE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_rule(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_SCENARIO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_SCENARIO
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_scenario(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_TOPIC
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_TOPIC
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_topic(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVED_POSTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVED_POSTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_saved_posts(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SEARCH_ROOM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SEARCH_ROOM
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SEND_NOTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SEND_NOTE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ACCEPT_RISK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ACCEPT_RISK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_accept_risk(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ACCEPT_SUGGESTION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ACCEPT_SUGGESTION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_accept_suggestion(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ACTIVE_MEMBERSHIP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ACTIVE_MEMBERSHIP
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_active_membership(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ADDRESS_PROOFS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ADDRESS_PROOFS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_address_proofs(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_AGENT_CEILING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_AGENT_CEILING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_agent_ceiling(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ARCHIVE_ASSET
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ARCHIVE_ASSET
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_archive_asset(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ASSESS_CONTROL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ASSESS_CONTROL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_assess_control(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ASSET
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ASSET
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_asset(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ASSETS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ASSETS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_assets(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ATTESTATIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_ATTESTATIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_attestations(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_CANCEL_DELETION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_CANCEL_DELETION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_cancel_deletion(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_CHECK_TARGETS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_CHECK_TARGETS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_check_targets(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_CHECK_VERIFICATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_CHECK_VERIFICATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_check_verification(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_CHECKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_CHECKS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_checks(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_CONTROLS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_CONTROLS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_controls(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_CREATE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_CREATE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_create_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DELETE_ACCOUNT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DELETE_ACCOUNT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_account(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DELETE_ASSET
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DELETE_ASSET
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_asset(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DELETE_ATTESTATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DELETE_ATTESTATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_attestation(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DELETE_CHECK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DELETE_CHECK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_check(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DELETE_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DELETE_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_memory(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DELETE_WATCH_ITEM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DELETE_WATCH_ITEM
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_watch_item(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DISMISS_SUGGESTION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DISMISS_SUGGESTION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_dismiss_suggestion(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DOOR
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_DOOR
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_door(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_EXPORT_JSON
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_EXPORT_JSON
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_export_json(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_FINDING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_FINDING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_finding(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_FINDING_EVENTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_FINDING_EVENTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_finding_events(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_FINDINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_FINDINGS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_findings(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_GATE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_GATE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_gate(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_IMPORT_REPORT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_IMPORT_REPORT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_import_report(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_IMPORTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_IMPORTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_imports(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_INTEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_INTEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_intel(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_INVITE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_INVITE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_invite(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_INVITES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_INVITES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_invites(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_LEAVE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_LEAVE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_leave_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_MEMBERSHIPS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_MEMBERSHIPS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_memberships(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_MEMORIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_MEMORIES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_memories(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_POSTURE_MARKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_POSTURE_MARKS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_posture_marks(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_PROBE_RUNS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_PROBE_RUNS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_probe_runs(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_REMOVE_MEMBER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_REMOVE_MEMBER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_remove_member(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_REQUEST_DELETION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_REQUEST_DELETION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_request_deletion(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_REVOKE_RISK_ACCEPT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_REVOKE_RISK_ACCEPT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_revoke_risk_accept(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_RISK_ACCEPTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_RISK_ACCEPTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_risk_accepts(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_RUN_CHECKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_RUN_CHECKS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_run_checks(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SAVE_ASSET
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SAVE_ASSET
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_asset(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SAVE_ATTESTATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SAVE_ATTESTATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_attestation(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SAVE_CHECK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SAVE_CHECK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_check(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SAVE_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SAVE_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_memory(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SAVE_WATCH_ITEM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SAVE_WATCH_ITEM
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_watch_item(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SET_AGENT_CEILING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SET_AGENT_CEILING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_agent_ceiling(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SET_ROLE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SET_ROLE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_role(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SET_SCAN_CEILING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SET_SCAN_CEILING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_scan_ceiling(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_START_VERIFICATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_START_VERIFICATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_start_verification(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SUGGESTIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SUGGESTIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_suggestions(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SWEEP_RUNS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_SWEEP_RUNS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_sweep_runs(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_TEAM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_TEAM
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_team(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_TRIAGE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_TRIAGE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_triage(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_TRIAGE_QUEUE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_TRIAGE_QUEUE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_triage_queue(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VERIFICATIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VERIFICATIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_verifications(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_BRAIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_BRAIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_brain(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_LOCAL_ANSWER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_LOCAL_ANSWER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_answer(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_LOCAL_TURN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_LOCAL_TURN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_turn(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_MESSAGES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_MESSAGES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_messages(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_OWN_PROBE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_OWN_PROBE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_own_probe(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_SEND
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_SEND
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_send(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_THREADS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_VIGIL_THREADS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_threads(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_WATCH_ITEMS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_WATCH_ITEMS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_watch_items(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_WATCH_SUMMARY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_WATCH_SUMMARY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_watch_summary(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_WITHDRAW_INVITE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SENTINEL_WITHDRAW_INVITE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_withdraw_invite(void
-    
+
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_ABOUT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_ABOUT
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_about(void
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_ALERT_STATUS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_ALERT_STATUS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_alert_status(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_ASSISTANT_BRAIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_ASSISTANT_BRAIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_assistant_brain(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_CAREERS_CLAIRE_BRAIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_CAREERS_CLAIRE_BRAIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_careers_claire_brain(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_CAREERS_CLAIRE_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_CAREERS_CLAIRE_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_careers_claire_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_CAREERS_CLAIRE_SHARES_PROFILE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_CAREERS_CLAIRE_SHARES_PROFILE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_careers_claire_shares_profile(void
-    
+
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_CHECKIN_HELD
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_CHECKIN_HELD
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_checkin_held(void
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_CLOUD_AI_CONSENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_CLOUD_AI_CONSENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_cloud_ai_consent(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_DAY_MODE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_DAY_MODE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_GUIDE_LINE_LINK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_GUIDE_LINE_LINK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_line_link(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_GUIDE_LINE_PROVIDER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_GUIDE_LINE_PROVIDER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_line_provider(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_GUIDE_SECTION_SHARED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_GUIDE_SECTION_SHARED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_section_shared(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HABIT_DONE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HABIT_DONE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_habit_done(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HABIT_SMALL_VERSION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HABIT_SMALL_VERSION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_habit_small_version(void
-    
+
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HANDLE_BLOCKED
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HANDLE_BLOCKED
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_handle_blocked(void
+
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HANDLE_FOLLOWING
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HANDLE_FOLLOWING
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_handle_following(void
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HANDLE_MUTED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HANDLE_MUTED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_handle_muted(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HIDE_BOTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HIDE_BOTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HR_ACTIVE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HR_ACTIVE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_active_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HR_ADVISOR_BRAIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HR_ADVISOR_BRAIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_advisor_brain(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HR_ADVISOR_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HR_ADVISOR_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_advisor_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_JOURNEY_PRIVACY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_JOURNEY_PRIVACY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_MEMORY_CONSENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_MEMORY_CONSENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_MEMORY_DEVICE_ONLY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_MEMORY_DEVICE_ONLY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_device_only(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_MONEY_FEELING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_MONEY_FEELING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_OPS_ACTIVE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_OPS_ACTIVE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_active_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_OPS_HELM_BRAIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_OPS_HELM_BRAIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_helm_brain(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_OPS_HELM_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_OPS_HELM_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_helm_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_OWN_VOICE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_OWN_VOICE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_OWN_VOICE_USE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_OWN_VOICE_USE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice_use(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_PATH_STEP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_PATH_STEP
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_POST_HELD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_POST_HELD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_held(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_POST_SAVED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_POST_SAVED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_saved(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_PRESS_ACTIVE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_PRESS_ACTIVE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_active_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_PRESS_PAIGE_BRAIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_PRESS_PAIGE_BRAIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_brain(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_PRESS_PAIGE_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_PRESS_PAIGE_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_PRIVATE_MOMENTS_ON
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_PRIVATE_MOMENTS_ON
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_private_moments_on(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_RULE_ENABLED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_RULE_ENABLED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_rule_enabled(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_SENTINEL_ACTIVE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_SENTINEL_ACTIVE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_active_organization(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_SENTINEL_VIGIL_BRAIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_SENTINEL_VIGIL_BRAIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_vigil_brain(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_SENTINEL_VIGIL_OWN_MODEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_SENTINEL_VIGIL_OWN_MODEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_vigil_own_model(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_SHOW_PAYWALLED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_SHOW_PAYWALLED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_SPACE_JOINED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_SPACE_JOINED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_STEADY_SETTINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_STEADY_SETTINGS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_steady_settings(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_STORAGE_MODE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_STORAGE_MODE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_storage_mode(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SETTLE_ASSISTANT_PROPOSAL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SETTLE_ASSISTANT_PROPOSAL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_settle_assistant_proposal(void
-    
+
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_CHECKIN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_CHECKIN
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_share_checkin(void
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_JOURNAL_ENTRY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_JOURNAL_ENTRY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_share_journal_entry(void
-    
+
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_MILESTONE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_MILESTONE
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_share_milestone(void
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_RECORD_ITEM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_RECORD_ITEM
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_share_record_item(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_TO_SQUARE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_TO_SQUARE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_share_to_square(void
-    
+
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARED_CHECKINS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARED_CHECKINS
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_checkins(void
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARED_WITH_MIRA_COUNT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARED_WITH_MIRA_COUNT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_with_mira_count(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_BOOK_CHAPTERS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_BOOK_CHAPTERS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_book_chapters(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_COLLECTIONS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_COLLECTIONS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_collections(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_DELETE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_DELETE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_delete(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_DELETE_COLLECTION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_DELETE_COLLECTION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_delete_collection(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_DELETE_FOREVER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_DELETE_FOREVER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_delete_forever(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_DELETED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_DELETED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_deleted(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_FETCH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_FETCH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_fetch(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_FILES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_FILES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_files(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_IMPORT_BEGIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_IMPORT_BEGIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_begin(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_IMPORT_CANCEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_IMPORT_CANCEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_cancel(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_IMPORT_CHUNK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_IMPORT_CHUNK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_chunk(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_IMPORT_FINISH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_IMPORT_FINISH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_finish(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_IMPORT_FLUSH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_IMPORT_FLUSH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_flush(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_ITEM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_ITEM
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_item(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_ITEMS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_ITEMS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_items(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_MP4_BOX
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_MP4_BOX
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_mp4_box(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OPEN_PIECE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OPEN_PIECE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_open_piece(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_ORIGINAL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_ORIGINAL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_original(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN_CLEAR
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN_CLEAR
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_clear(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN_PUT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN_PUT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_put(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN_SET
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN_SET
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_set(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN_SYNC
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN_SYNC
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_sync(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN_TEST
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN_TEST
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_test(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN_UPLOADS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_OWN_UPLOADS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_uploads(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_PIECES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_PIECES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_pieces(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_RECOMPACT_CHUNK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_RECOMPACT_CHUNK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_recompact_chunk(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_RECOMPACT_DUE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_RECOMPACT_DUE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_recompact_due(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_RECOMPACT_KEPT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_RECOMPACT_KEPT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_recompact_kept(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_RESTORE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_RESTORE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_restore(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SAVE_COLLECTION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SAVE_COLLECTION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_save_collection(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SEARCH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SEARCH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_search(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SET_IN_COLLECTION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SET_IN_COLLECTION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_in_collection(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SET_LEFT_OFF
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SET_LEFT_OFF
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_left_off(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SET_PLACE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SET_PLACE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_place(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SET_PNG_PIXELS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SET_PNG_PIXELS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_png_pixels(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SETTINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SETTINGS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_settings(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_STREAM_CLOSE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_STREAM_CLOSE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_close(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_STREAM_FRAGMENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_STREAM_FRAGMENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_fragment(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_STREAM_OPEN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_STREAM_OPEN
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_open(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SWEEP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_SWEEP
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_sweep(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_THUMBNAIL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_THUMBNAIL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_thumbnail(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_UPDATE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_UPDATE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_update(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_USAGE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHELF_USAGE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_usage(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHOW_AMOUNTS_TODAY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHOW_AMOUNTS_TODAY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_show_amounts_today(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SIGN_CHARTER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SIGN_CHARTER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_charter(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SIGN_CHARTER_REVIEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SIGN_CHARTER_REVIEW
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_charter_review(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SIGN_OUT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SIGN_OUT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SIGNED_IN_EMAIL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SIGNED_IN_EMAIL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_signed_in_email(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SPACES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SPACES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_spaces(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_START_CHARTER_DRAFT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_START_CHARTER_DRAFT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_start_charter_draft(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_START_EXERCISE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_START_EXERCISE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_start_exercise(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_START_PATH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_START_PATH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_start_path(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_STEADY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_STEADY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_steady(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_STOP_SHARING_EVERYTHING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_STOP_SHARING_EVERYTHING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_STORAGE_MODE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_STORAGE_MODE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_storage_mode(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_STRESS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_STRESS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_stress(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SUNDAY_LETTER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SUNDAY_LETTER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sunday_letter(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SYNC
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SYNC
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sync(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SYNTHESIZE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SYNTHESIZE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_synthesize(void
-    
+
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TAKE_DOWN_CHECKIN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TAKE_DOWN_CHECKIN
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_take_down_checkin(void
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_tally(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY_AVAILABLE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY_AVAILABLE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_available(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY_INTERVIEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY_INTERVIEW
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_interview(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY_MESSAGES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY_MESSAGES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_messages(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY_REACT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY_REACT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_react(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY_SEND
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY_SEND
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_send(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY_UNDO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TALLY_UNDO
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_undo(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_THESIS_ARCHETYPES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_THESIS_ARCHETYPES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_thesis_archetypes(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_thread(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_THREADS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_THREADS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_threads(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TOPIC_BLOCKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TOPIC_BLOCKS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_topic_blocks(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TOPIC_LIST
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TOPIC_LIST
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_topic_list(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TOPICS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TOPICS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_topics(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TRADES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TRADES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_trades(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TRANSCRIBE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_TRANSCRIBE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_transcribe(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UNBLOCK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UNBLOCK
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UNBLOCK_TOPIC
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UNBLOCK_TOPIC
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock_topic(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UNMARK_MILESTONE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UNMARK_MILESTONE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_unmark_milestone(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UNMUTE_NEWS_SOURCE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UNMUTE_NEWS_SOURCE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_unmute_news_source(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UNWATCH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UNWATCH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_unwatch(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UPLOAD_PHOTO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UPLOAD_PHOTO
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_upload_photo(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_VALUE_TREND
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_VALUE_TREND
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_value_trend(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_VERIFY_CODE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_VERIFY_CODE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_VOICE_CAPS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_VOICE_CAPS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_voice_caps(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_VOICE_SERVER_VOICE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_VOICE_SERVER_VOICE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_voice_server_voice(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_WATCH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_WATCH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_watch(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_WITHDRAW_CHARTER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_WITHDRAW_CHARTER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_withdraw_charter(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_YOUR_DAYS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_YOUR_DAYS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_your_days(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ADD_PART
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ADD_PART
 uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_add_part(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_FRAME
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_FRAME
 uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_frame(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_FRAME_HEARD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_FRAME_HEARD
 uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_frame_heard(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_LEARNED_PACE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_LEARNED_PACE
 uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_learned_pace(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ON_VOICE_END
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ON_VOICE_END
 uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_on_voice_end(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ON_VOICE_START
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ON_VOICE_START
 uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_on_voice_start(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ON_WORD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ON_WORD
 uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_on_word(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_SET_COMPLETE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_SET_COMPLETE
 uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_set_complete(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_SPOKEN_FORM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_SPOKEN_FORM
 uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_spoken_form(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_STOP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_STOP
 uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_stop(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIVELISTENER_ON_EVENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIVELISTENER_ON_EVENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_livelistener_on_event(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_CANCEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_CANCEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_localvoice_cancel(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_FITS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_FITS
 uint16_t uniffi_dutiva_uniffi_checksum_method_localvoice_fits(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_SPEAK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_SPEAK
 uint16_t uniffi_dutiva_uniffi_checksum_method_localvoice_speak(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_TUNE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_TUNE
 uint16_t uniffi_dutiva_uniffi_checksum_method_localvoice_tune(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_WARMUP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_WARMUP
 uint16_t uniffi_dutiva_uniffi_checksum_method_localvoice_warmup(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_MIRALISTENER_ON_EVENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_MIRALISTENER_ON_EVENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_miralistener_on_event(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_FINISH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_FINISH
 uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_finish(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_IS_OVER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_IS_OVER
 uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_is_over(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_NEXT_PART
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_NEXT_PART
 uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_next_part(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_PUSH_BYTES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_PUSH_BYTES
 uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_push_bytes(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_PUSH_LINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_PUSH_LINE
 uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_push_line(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_PUSH_WAV
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_PUSH_WAV
 uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_push_wav(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_VOICE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_VOICE
 uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_voice(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_EAR_ENDED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_EAR_ENDED
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_ear_ended(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_EAR_FAILED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_EAR_FAILED
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_ear_failed(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_END
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_END
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_end(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_GREET
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_GREET
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_greet(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_HEARD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_HEARD
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_heard(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_BUSY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_BUSY
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_reply_busy(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_DEADLINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_DEADLINE
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_reply_deadline(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_DELTA
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_DELTA
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_reply_delta(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_DONE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_DONE
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_reply_done(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_SILENCE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_SILENCE
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_silence(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_SPEECH_ENDED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_SPEECH_ENDED
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_speech_ended(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_SPEECH_STARTED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_SPEECH_STARTED
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_speech_started(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_START
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_START
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_start(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_TAP
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_TAP
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_tap(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_TOGGLE_MUTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_TOGGLE_MUTE
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_toggle_mute(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_TOGGLE_QUIET
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_TOGGLE_QUIET
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_toggle_quiet(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_VIEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_VIEW
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_view(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_CAREERS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_CAREERS
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_careers(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_HR
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_HR
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_LIBRARY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_LIBRARY
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_library(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_OPS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_OPS
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_ops(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_PRESS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_PRESS
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_SENTINEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_SENTINEL
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_sentinel(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_WELLNESS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_WELLNESS
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_PREVIEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_PREVIEW
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_preview(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_WELLNESS_PREVIEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_WELLNESS_PREVIEW
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_wellness_preview(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_DEVICE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_DEVICE
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_device(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_EXACT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_EXACT
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_exact(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_SILENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_SILENT
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_silent(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LOCALVOICE_LOAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LOCALVOICE_LOAD
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_localvoice_load(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_SPEECHSTREAM_NEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_SPEECHSTREAM_NEW
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_speechstream_new(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_VOICECALL_NEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_VOICECALL_NEW
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_voicecall_new(void
-    
+
 );
 #endif
 #ifndef UNIFFI_FFIDEF_FFI_DUTIVA_UNIFFI_UNIFFI_CONTRACT_VERSION
 #define UNIFFI_FFIDEF_FFI_DUTIVA_UNIFFI_UNIFFI_CONTRACT_VERSION
 uint32_t ffi_dutiva_uniffi_uniffi_contract_version(void
-    
+
 );
 #endif
 
