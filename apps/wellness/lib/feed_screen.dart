@@ -22,6 +22,7 @@ import 'live.dart';
 import 'habits_card.dart';
 import 'pause_screen.dart';
 import 'profile_screen.dart';
+import 'settings.dart';
 import 'strings.dart';
 import 'vault.dart';
 
@@ -420,20 +421,22 @@ class WellnessFeedState extends State<WellnessFeed> {
     }
   }
 
-  Widget _followingEnd() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      const CaughtUp(),
-      if (_followingMore)
-        Center(
-          child: TextButton(
-            key: const ValueKey('feed-older'),
-            onPressed: _loadingOlder ? null : _loadOlder,
-            child: Text(context.t(S.showOlder)),
-          ),
-        ),
-    ],
-  );
+  Widget _followingEnd() => (PrefsScope.maybeOf(context)?.focusMode ?? false)
+      ? const SizedBox.shrink()
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const CaughtUp(),
+            if (_followingMore)
+              Center(
+                child: TextButton(
+                  key: const ValueKey('feed-older'),
+                  onPressed: _loadingOlder ? null : _loadOlder,
+                  child: Text(context.t(S.showOlder)),
+                ),
+              ),
+          ],
+        );
 
   void _showCheckin() {
     final c = _checkinKey.currentContext;
@@ -836,6 +839,7 @@ class _ForYouEnd extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (PrefsScope.maybeOf(context)?.focusMode ?? false) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

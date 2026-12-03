@@ -40,9 +40,39 @@ Future<void> goTo(WidgetTester tester, Msg place) async {
   await tester.pumpAndSettle();
 }
 
+/// Scrolls a list until [finder] is built and laid out on screen.
+Future<void> scrollTo(WidgetTester tester, Finder finder) async {
+  int laidOut() {
+    final elements = finder.evaluate().toList();
+    for (var i = 0; i < elements.length; i++) {
+      final render = elements[i].renderObject;
+      if (render != null && render.attached && !render.debugNeedsLayout) return i;
+    }
+    return -1;
+  }
+
+  Future<void> reveal(int index) async {
+    await tester.ensureVisible(finder.at(index));
+    await tester.pumpAndSettle();
+  }
+
+  final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+  final start = Offset(size.width / 2, size.height * .72);
+  for (var i = 0; i < 60; i++) {
+    final found = laidOut();
+    if (found >= 0) {
+      await reveal(found);
+      return;
+    }
+    await tester.dragFrom(start, const Offset(0, -140));
+    await tester.pumpAndSettle();
+  }
+  final found = laidOut();
+  if (found >= 0) await reveal(found);
+}
+
 Future<void> tapIn(WidgetTester tester, Finder f) async {
-  await tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
-  await tester.pumpAndSettle();
+  await scrollTo(tester, f);
   await tester.tap(f);
   await tester.pumpAndSettle();
 }
@@ -173,7 +203,7 @@ void main() {
       final core = _AuditCore()..refuse = const Failure(kind: FailureKind.offline, code: 'offline');
       await pumpApp(tester, core);
       final field = find.byKey(const ValueKey('habit-add-field'));
-      await tester.scrollUntilVisible(field, 200, scrollable: find.byType(Scrollable).first);
+      await scrollTo(tester, field);
       await tester.enterText(field, 'Stretch');
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('habit-add')));
