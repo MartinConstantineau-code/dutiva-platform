@@ -14,7 +14,7 @@ once a paid plan allows its project. Do not create a project.
 
 - `dutiva-canada/ops` (write): migrations, functions, specs,
   `docs/FACTS.md`.
-- `dutiva-canada/dutiva-platform` (read-only): `core/dutiva-core/src/ops*.rs`,
+- `martin.constantineau/dutiva-platform` (read-only): `core/dutiva-core/src/ops*.rs`,
   `apps/ops/test/fake_core.dart`, `package:dutiva_l10n/ops.dart`
   (`OpsRules.codes`, the refusal codes), `docs/wiki/Ops-App.md`,
   ADR-0019, ADR-0023, ADR-0018.

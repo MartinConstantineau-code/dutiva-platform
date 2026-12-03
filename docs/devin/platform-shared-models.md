@@ -15,7 +15,7 @@ deploys.
 
 ## Repository
 
-`dutiva-canada/dutiva-platform` (write): `packages/dutiva_device_ai`
+`martin.constantineau/dutiva-platform` (write): `packages/dutiva_device_ai`
 (Dart, the Android plugin in Kotlin, the web side), the web ear and
 voice loaders, every app with an assistant (Wellness, Invest, HR,
 Careers), `deploy/`, `site/` or the Vercel config for the new origin,

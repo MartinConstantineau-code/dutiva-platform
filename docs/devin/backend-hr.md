@@ -15,7 +15,7 @@ cutover, take demo mode out, and leave the repo holding HR only.
 
 - `dutiva-canada/hr` (write): `supabase/migrations`, `supabase/functions`,
   `docs/CANONICAL_FACTS.md`.
-- `dutiva-canada/dutiva-platform` (read-only): the contract, in
+- `martin.constantineau/dutiva-platform` (read-only): the contract, in
   `core/dutiva-core/src/hr*.rs`, `careers*.rs`, `application_status.rs`,
   and the fakes `apps/hr/test/fake_core.dart`,
   `apps/careers/test/fake_core.dart`; ADR-0019, ADR-0020, ADR-0021,

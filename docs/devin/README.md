@@ -9,7 +9,7 @@ and the wiki win, and the prompt is fixed.
 ## How to use them
 
 1. Open a Devin session with the repositories the prompt names attached.
-   Client work happens in `dutiva-canada/dutiva-platform` (GitLab). A
+   Client work happens in `martin.constantineau/dutiva-platform` (GitLab). A
    backend prompt runs in the product's own repository, with this one
    attached read-only, because the client side of the contract lives
    here.

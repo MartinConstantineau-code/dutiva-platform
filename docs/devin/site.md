@@ -13,7 +13,7 @@ routing every host as ADR-0027 sets it.
 
 ## Repositories
 
-- `dutiva-canada/dutiva-platform` (write): `site/`, `deploy/`,
+- `martin.constantineau/dutiva-platform` (write): `site/`, `deploy/`,
   `tool/deploy_web.sh`.
 - Read-only, for the fact sheets: `dutiva-canada/hr`
   (`docs/CANONICAL_FACTS.md`), `dutiva-canada/invest` (`docs/FACTS.md`),

@@ -18,7 +18,7 @@ S3-compatible store. Do not create a Supabase project or a B2 bucket.
 - A new repository for Library's backend (the founder creates it; ask
   for its name if it is not attached), with the same layout as the
   other product repos.
-- `dutiva-canada/dutiva-platform` (read-only): ADR-0028 in full,
+- `martin.constantineau/dutiva-platform` (read-only): ADR-0028 in full,
   ADR-0029 (proposed; do not build), `core/dutiva-core/src/shelf_crypt.rs`
   and the `shelf` domain, `docs/wiki/Store-and-Encryption.md`.
 

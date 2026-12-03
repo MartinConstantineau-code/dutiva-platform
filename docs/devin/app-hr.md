@@ -13,7 +13,7 @@ backend changes are `backend-hr.md`.
 
 ## Repositories
 
-- `dutiva-canada/dutiva-platform` (write): `apps/hr`, the core's `hr*`
+- `martin.constantineau/dutiva-platform` (write): `apps/hr`, the core's `hr*`
   modules, the bindings, the shared packages.
 - `dutiva-canada/hr` (read-only): the React workspace
   (`src/features/app`) as the parity reference, `docs/CANONICAL_FACTS.md`,

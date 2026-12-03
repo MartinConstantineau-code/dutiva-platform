@@ -14,7 +14,7 @@ with `SUPABASE_URL` set leaves the testing build behind cleanly.
 
 ## Repositories
 
-- `dutiva-canada/dutiva-platform` (write): `apps/press`, the core's
+- `martin.constantineau/dutiva-platform` (write): `apps/press`, the core's
   `press*` modules, the bindings.
 - `dutiva-canada/pr` (read-only): its specs, `docs/FACTS.md`, and the
   migrations and functions (the contract to match).
