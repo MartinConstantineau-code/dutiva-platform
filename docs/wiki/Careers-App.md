@@ -141,10 +141,11 @@ Look now and "What Claire did". The `CorePort` calls are named
 
 ## The web app
 
-`tool/deploy_web.sh --build careers` builds it with `--base-href /app/`
-and serves it at `careers.dutiva.ca/app` from the one Vercel project
-([ADR-0027](../adr/0027-one-project-app-subdomains.md); the core for the
-browser first: `tool/build_web_core.sh careers`), with the app headers
+`tool/deploy_web.sh --build careers` rebuilds the browser core, builds
+the app with `--base-href /app/` and serves it at
+`careers.dutiva.ca/app` from the one Vercel project
+([ADR-0027](../adr/0027-one-project-app-subdomains.md)), with the app
+headers
 (its own permissions policy, `noindex`, the page itself uncached).
 `dutiva.ca/careers/portal/...` redirects there with its path, so a
 posting's Apply link still opens at the posting (`portalLink` reads

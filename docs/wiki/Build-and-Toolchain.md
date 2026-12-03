@@ -83,7 +83,18 @@ table, not this page, when a version moves.
   core, a testing build that keeps files on the device), assembles everything in `build/deploy`
   (each app under a private prefix such as `/_hr/`) and deploys; without
   `--prod` it is a preview, and `--test-hosts` makes a preview's host
-  rules answer an `x-dutiva-host` header. `deploy/vercel.dart` writes the
+  rules answer an `x-dutiva-host` header. Before each Flutter build the
+  script rebuilds that app's browser core itself, so a stale git-ignored
+  `web/pkg` cannot be paired with a new application build. Wellness's
+  ear, Mira's web runtime and June's engine, and Invest's Tally web
+  runtime, are refreshed the same way from their pinned inputs. Each
+  hardened build writes `apps/<app>/build/web-deploy.env` (ignored by
+  git) with the checked-out revision and a hash of the required browser
+  files; assembly refuses an app whose marker is absent, whose revision
+  or files no longer match, or whose required runtime files are missing.
+  Production also refuses a build made from a dirty worktree.
+  `--allow-incomplete-web` is a preview-only escape hatch and can never
+  be used with `--prod`. `deploy/vercel.dart` writes the
   routing and headers: the site's strict policy, the React CSP read from
   the HR repo's `vercel.json`, and for each app cross-origin isolation, a
   security policy that allows the Wasm build's code evaluation and the
@@ -96,16 +107,16 @@ table, not this page, when a version moves.
   www to the apex and hides the private prefixes; `deploy/sw.js`
   retires the old service workers at `/sw.js`, `/app/sw.js` and
   `/careers/portal/sw.js`.
-  Wellness's web app also needs, before `flutter build web`, the
-  device's own models' runtimes (all git-ignored):
-  `tool/fetch_web_ear.sh wellness` (the ear), `tool/fetch_web_gemma.sh
-  wellness` (Mira's mind: the shared Gemma worker and LiteRT-LM for the
-  web, bundled with esbuild, 118 MB with its four WebAssembly builds;
-  Invest's web app needs `tool/fetch_web_gemma.sh invest` the same way), `tool/build_web_june.sh
-  wellness` (June's engine, `bindings/june-web`, on Linux like the core)
-  and `dart run tool/june_web.dart <a tool/pocket_voice --out dir>` (her
-  three own files). Without the last two, June's download fails and the
-  screen says so. The rest of the app works.
+  The runtime scripts can also be run on their own when preparing a
+  build by hand: `tool/fetch_web_ear.sh wellness` (the ear),
+  `tool/fetch_web_gemma.sh wellness` or `invest` (Mira's or Tally's
+  mind: the shared Gemma worker and LiteRT-LM for the web, bundled with
+  esbuild, 118 MB with its four WebAssembly builds), and
+  `tool/build_web_june.sh wellness` (June's engine,
+  `bindings/june-web`, on Linux like the core). June's three own files
+  still come separately from the approved offline recipe (`dart run
+  tool/june_web.dart <a tool/pocket_voice --out dir>`); without them her
+  card says she is not offered here, and the rest of the app works.
 - **Android cross-builds:** `cargo-ndk` and the Rust targets
   `aarch64-linux-android`, `armv7-linux-androideabi` and
   `x86_64-linux-android`. For `local-voice` the x86_64 baseline is

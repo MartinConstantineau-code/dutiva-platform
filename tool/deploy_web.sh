@@ -13,6 +13,7 @@
 #                      [--sites wellness,invest|all] [--wellness-site <repo>]
 #                      [--invest-site <repo>]
 #                      [--site <dir>] [--test-hosts] [--no-deploy] [--prod]
+#                      [--allow-incomplete-web]
 #
 # --build       the Flutter apps to build first (base /app/). Every app with
 #               a build in apps/<app>/build/web is deployed either way:
@@ -31,9 +32,14 @@
 #               with --prod.
 # --no-deploy   assemble only (build/deploy, ignored by Git).
 # --prod        deploy to production; without it, a preview.
+# --allow-incomplete-web
+#               let a preview carry a build without its device-model
+#               runtime files, with a warning. Never with --prod.
 #
-# Before it, for each app built: its core for the browser, on Linux (WSL
-# here): tool/build_web_core.sh <app>.
+# For each app built, the script first prepares the browser assets itself:
+# the core bridge is rebuilt, and Wellness/Invest have their pinned model
+# runtimes refreshed. A production deploy never ships a build with those
+# runtime files missing; --allow-incomplete-web is for previews only.
 # From Windows PowerShell, run tool\deploy_web.ps1 with the same options: it
 # reports this script's real exit code (PowerShell 5.1 counts the Vercel
 # CLI's progress on stderr as an error).
@@ -61,6 +67,7 @@ site="$root/site"
 test_hosts=
 deploy=1
 prod=
+allow_incomplete=
 
 while (($#)); do
   case "$1" in
@@ -79,10 +86,13 @@ while (($#)); do
     --test-hosts) test_hosts=1; shift ;;
     --no-deploy) deploy=; shift ;;
     --prod) prod=1; shift ;;
+    --allow-incomplete-web) allow_incomplete=1; shift ;;
     *) echo "deploy_web: unknown option $1" >&2; exit 64 ;;
   esac
 done
 [[ -n "$prod" && -n "$test_hosts" ]] && { echo "deploy_web: --test-hosts is for a preview only" >&2; exit 64; }
+[[ -n "$prod" && -n "$allow_incomplete" ]] && {
+  echo "deploy_web: --allow-incomplete-web is for a preview only" >&2; exit 64; }
 [[ -f "$site/public/index.html" && -f "$site/vercel.json" ]] || {
   echo "deploy_web: $site has no public/index.html and vercel.json" >&2; exit 1; }
 
@@ -102,15 +112,202 @@ needs_hr_project() {
   needs_project HR
 }
 
+# The files a complete browser build carries. The first three are never
+# optional; the rest are an app's device-model runtime. These paths are
+# copied verbatim by flutter build web, so checking them in build/web
+# proves the deploy does not silently ship a partial app.
+web_asset_files() {
+  local app="$1"
+  cat <<'FILES'
+main.dart.wasm
+pkg/dutiva_bridge.js
+pkg/dutiva_bridge_bg.wasm
+FILES
+  case "$app" in
+    wellness)
+      cat <<'FILES'
+ear/vendor/transformers.min.js
+ear/vendor/ort-wasm-simd-threaded.mjs
+ear/vendor/ort-wasm-simd-threaded.wasm
+ear/vendor/VERSIONS.txt
+ear/vendor/LICENSE-transformers.txt
+mind/worker.js
+mind/vendor/litertlm.js
+mind/vendor/VERSIONS.txt
+mind/vendor/LICENSE-litert-lm.txt
+mind/vendor/litertlm_wasm_internal.js
+mind/vendor/litertlm_wasm_internal.wasm
+mind/vendor/litertlm_wasm_asyncify_internal.js
+mind/vendor/litertlm_wasm_asyncify_internal.wasm
+mind/vendor/litertlm_wasm_compat_internal.js
+mind/vendor/litertlm_wasm_compat_internal.wasm
+mind/vendor/litertlm_wasm_compat_asyncify_internal.js
+mind/vendor/litertlm_wasm_compat_asyncify_internal.wasm
+june/vendor/june.js
+june/vendor/june_bg.wasm
+june/vendor/june_simd_bg.wasm
+FILES
+      ;;
+    invest)
+      cat <<'FILES'
+mind/worker.js
+mind/vendor/litertlm.js
+mind/vendor/VERSIONS.txt
+mind/vendor/LICENSE-litert-lm.txt
+mind/vendor/litertlm_wasm_internal.js
+mind/vendor/litertlm_wasm_internal.wasm
+mind/vendor/litertlm_wasm_asyncify_internal.js
+mind/vendor/litertlm_wasm_asyncify_internal.wasm
+mind/vendor/litertlm_wasm_compat_internal.js
+mind/vendor/litertlm_wasm_compat_internal.wasm
+mind/vendor/litertlm_wasm_compat_asyncify_internal.js
+mind/vendor/litertlm_wasm_compat_asyncify_internal.wasm
+FILES
+      ;;
+  esac
+}
+
+validate_web_assets() {
+  local app="$1" base="$2" f
+  local missing_required=() missing_optional=()
+  while IFS= read -r f; do
+    [[ -s "$base/$f" ]] && continue
+    case "$f" in
+      main.dart.wasm|pkg/*) missing_required+=("$f") ;;
+      *) missing_optional+=("$f") ;;
+    esac
+  done < <(web_asset_files "$app")
+
+  if ((${#missing_required[@]})); then
+    echo "deploy_web: $app's browser build is missing required core files:" >&2
+    printf '  %s\n' "${missing_required[@]}" >&2
+    echo "  build it with tool/deploy_web.sh --build $app" >&2
+    exit 1
+  fi
+  if ((${#missing_optional[@]})); then
+    if [[ -n "$allow_incomplete" ]]; then
+      echo "deploy_web: warning: $app's browser build is missing device-model files:" >&2
+      printf '  %s\n' "${missing_optional[@]}" >&2
+    else
+      echo "deploy_web: $app's browser build is missing device-model files:" >&2
+      printf '  %s\n' "${missing_optional[@]}" >&2
+      echo "  build it with tool/deploy_web.sh --build $app; production never uses --allow-incomplete-web" >&2
+      exit 1
+    fi
+  fi
+
+  # June's voice files are optional as one set: the app may honestly say
+  # she is not offered here, but a partial set is only a broken build.
+  if [[ "$app" == wellness ]]; then
+    local present=0 voice_file
+    for voice_file in june/files/config.json june/files/tokenizer.json june/files/june-pocket.safetensors; do
+      [[ -s "$base/$voice_file" ]] && present=$((present + 1))
+    done
+    if ((present != 0 && present != 3)); then
+      echo "deploy_web: wellness has only $present of June's 3 browser voice files; install or remove the set" >&2
+      exit 1
+    fi
+  fi
+}
+
+web_assets_complete() {
+  local app="$1" base="$2" f
+  while IFS= read -r f; do
+    [[ -s "$base/$f" ]] || return 1
+  done < <(web_asset_files "$app")
+}
+
+web_assets_sha256() {
+  local app="$1" base="$2" f
+  (
+    cd "$base"
+    while IFS= read -r f; do sha256sum "$f"; done < <(web_asset_files "$app")
+    if [[ "$app" == wellness ]]; then
+      for f in june/files/config.json june/files/tokenizer.json june/files/june-pocket.safetensors; do
+        if [[ -f "$f" ]]; then sha256sum "$f"; fi
+      done
+    fi
+  ) | sha256sum | awk '{print $1}'
+}
+
+marker_path() { echo "$root/apps/$1/build/web-deploy.env"; }
+
+write_web_deploy_marker() {
+  local app="$1" marker complete asset_sha clean
+  marker="$(marker_path "$app")"
+  if web_assets_complete "$app" "$root/apps/$app/build/web"; then
+    complete=1
+    asset_sha="$(web_assets_sha256 "$app" "$root/apps/$app/build/web")"
+  else
+    complete=0
+    asset_sha=incomplete
+  fi
+  clean=1
+  [[ -z "$(git -C "$root" status --porcelain)" ]] || clean=0
+  {
+    printf 'head=%s\n' "$(git -C "$root" rev-parse HEAD)"
+    printf 'worktree_clean=%s\n' "$clean"
+    printf 'asset_sha256=%s\n' "$asset_sha"
+    printf 'complete=%s\n' "$complete"
+    printf 'built_utc=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  } >"$marker"
+}
+
+marker_value() { sed -n "s/^$2=//p" "$1" | head -1; }
+
+validate_web_deploy_marker() {
+  local app="$1" marker recorded_head recorded_complete recorded_clean recorded_sha actual_sha
+  marker="$(marker_path "$app")"
+  [[ -f "$marker" ]] || {
+    echo "deploy_web: $app has no hardened build marker; build it with tool/deploy_web.sh --build $app" >&2
+    exit 1
+  }
+  recorded_head="$(marker_value "$marker" head)"
+  [[ "$recorded_head" == "$(git -C "$root" rev-parse HEAD)" ]] || {
+    echo "deploy_web: $app's browser build is from $recorded_head, not the checked-out revision; rebuild it" >&2
+    exit 1
+  }
+  recorded_clean="$(marker_value "$marker" worktree_clean)"
+  if [[ "$recorded_clean" != 1 && -n "$prod" ]]; then
+    echo "deploy_web: $app's browser build came from a dirty worktree; production deploys build committed source only" >&2
+    exit 1
+  fi
+  recorded_complete="$(marker_value "$marker" complete)"
+  if [[ "$recorded_complete" != 1 && -z "$allow_incomplete" ]]; then
+    echo "deploy_web: $app's browser build was allowed to be incomplete; rebuild it without --allow-incomplete-web" >&2
+    exit 1
+  fi
+  if [[ "$recorded_complete" == 1 ]]; then
+    recorded_sha="$(marker_value "$marker" asset_sha256)"
+    actual_sha="$(web_assets_sha256 "$app" "$root/apps/$app/build/web")"
+    [[ "$recorded_sha" == "$actual_sha" ]] || {
+      echo "deploy_web: $app's browser files changed after the hardened build; rebuild it" >&2
+      exit 1
+    }
+  fi
+}
+
+prepare_web_assets() {
+  local app="$1"
+  bash "$root/tool/build_web_core.sh" "$app"
+  [[ -z "$allow_incomplete" ]] || return 0
+  case "$app" in
+    wellness)
+      bash "$root/tool/fetch_web_ear.sh" "$app"
+      bash "$root/tool/fetch_web_gemma.sh" "$app"
+      bash "$root/tool/build_web_june.sh" "$app"
+      ;;
+    invest)
+      bash "$root/tool/fetch_web_gemma.sh" "$app"
+      ;;
+  esac
+}
+
 # 1. The Flutter apps asked for.
 for app in "${build[@]}"; do
   [[ " ${all_apps[*]} " == *" $app "* ]] || { echo "deploy_web: unknown app $app" >&2; exit 64; }
   defines=()
   shell=()
-  [[ -f "$root/apps/$app/web/pkg/dutiva_bridge_bg.wasm" ]] || {
-    echo "deploy_web: no core for the browser in $app; run tool/build_web_core.sh $app first" >&2
-    exit 1
-  }
   case "$app" in
     hr|careers) app_defines HR ;;
     press) app_defines PRESS ;;
@@ -119,10 +316,13 @@ for app in "${build[@]}"; do
     wellness) app_defines WELLNESS ;;
     invest) app_defines INVEST ;;
   esac
+  prepare_web_assets "$app"
   # The base path is /app/; Git Bash would rewrite it into a Windows path.
   (cd "$root/apps/$app" && MSYS_NO_PATHCONV=1 flutter build web --release --wasm \
     --no-web-resources-cdn --base-href /app/ "${defines[@]}")
   (cd "$root" && dart run tool/web_shell.dart "$app" "${shell[@]}")
+  validate_web_assets "$app" "$root/apps/$app/build/web"
+  write_web_deploy_marker "$app"
 done
 
 # 2. HR's React build, for the shell routes it keeps on dutiva.ca.
@@ -190,6 +390,8 @@ for app in "${all_apps[@]}"; do
     echo "deploy_web: $web was not built with --base-href /app/; build it again (--build $app)" >&2
     exit 1
   }
+  validate_web_assets "$app" "$web"
+  validate_web_deploy_marker "$app"
   cp -r "$web" "$pub/_$app"
   # Never shipped: source maps and type declarations.
   rm -f "$pub/_$app/flutter.js.map" "$pub/_$app/pkg/"*.d.ts
