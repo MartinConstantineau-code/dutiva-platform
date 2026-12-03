@@ -248,6 +248,27 @@ Object? readJson(String path) {
   return f.existsSync() ? jsonDecode(f.readAsStringSync()) : null;
 }
 
+final bracketedIpv6Source = RegExp(
+  r'(?:^|\s)[a-z][a-z0-9+.-]*://\[',
+  caseSensitive: false,
+);
+
+/// CSP's host-source grammar cannot express an IPv6 literal; browsers
+/// ignore that one source. Keep a copied hosted policy from carrying one
+/// as if it were a working loopback grant.
+void rejectInvalidCspSources(String app, List<Map<String, dynamic>> rules) {
+  for (final rule in rules) {
+    for (final header in (rule['headers'] as List).cast<Map<String, dynamic>>()) {
+      if (header['key'] == 'Content-Security-Policy' &&
+          bracketedIpv6Source.hasMatch(header['value'] as String? ?? '')) {
+        fail(
+          "$app's Content-Security-Policy uses a bracketed IPv6 source, which CSP cannot express",
+        );
+      }
+    }
+  }
+}
+
 void main(List<String> args) {
   String? opt(String name) {
     final i = args.indexOf('--$name');
@@ -274,6 +295,9 @@ void main(List<String> args) {
                   as List)
               .cast<Map<String, dynamic>>(),
   };
+  for (final entry in hostedHeaders.entries) {
+    rejectInvalidCspSources(entry.key, entry.value);
+  }
   testHosts = args.contains('--test-hosts');
 
   final siteConfig =
