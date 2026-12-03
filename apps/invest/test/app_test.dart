@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -821,5 +823,28 @@ void main() {
     await tester.tap(find.text(S.unlock.en));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('app-locked')), findsNothing);
+  });
+
+  testWidgets('an unopened device copy offers a confirmed fresh start', (tester) async {
+    tester.view.physicalSize = phone;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final prefs = Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {});
+    var resets = 0;
+    final boot = Completer<Book>();
+    await tester.pumpWidget(
+      InvestApp(boot: boot.future, prefs: prefs, resetDeviceCopy: () async => resets++),
+    );
+    await tester.pump();
+    boot.completeError(StateError('store did not open'));
+    await tester.pumpAndSettle();
+    expect(find.text(S.errStore.en), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('start-fresh')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.startFreshBody.en), findsOneWidget);
+    expect(resets, 0);
+    await tester.tap(find.widgetWithText(FilledButton, S.startFresh.en).last);
+    await tester.pumpAndSettle();
+    expect(resets, 1);
   });
 }

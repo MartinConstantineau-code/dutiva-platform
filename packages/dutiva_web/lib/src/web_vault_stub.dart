@@ -17,6 +17,9 @@ Future<DutivaCore> openWebVault({
 /// Only the web build has another window to take the vault from.
 void takeOverVault(String name) {}
 
+/// Only the web build has a browser vault to reset.
+Future<void> resetWebVault(String name) async {}
+
 /// Only the web build keeps keys in the browser.
 Future<Uint8List> webVaultKey(String name) =>
     throw UnsupportedError('webVaultKey runs only in the browser');

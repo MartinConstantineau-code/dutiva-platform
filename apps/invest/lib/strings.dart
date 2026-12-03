@@ -566,9 +566,17 @@ abstract final class S {
     'Le serveur n’a pas répondu comme prévu. Vos mouvements sont conservés; réessayez sous peu.',
   );
   static const errStore = Msg(
-    'This device’s copy couldn’t be opened. Sign out and in again to rebuild it.',
-    'La copie de cet appareil n’a pas pu être ouverte. Déconnectez-vous puis reconnectez-vous pour la reconstruire.',
-  );
+    'This device’s copy couldn’t be opened. If reloading doesn’t open it, start fresh on this device.',
+    'La copie de cet appareil n’a pas pu être ouverte. Si le rechargement ne l’ouvre pas, repartez à neuf sur cet appareil.',
+  ); // [FR self-authored]
+  static const startFresh = Msg(
+    'Start fresh on this device',
+    'Repartir à neuf sur cet appareil',
+  ); // [FR self-authored]
+  static const startFreshBody = Msg(
+    'Starting fresh erases only this device’s copy. Entries not yet synced will not reach the server; everything already synced returns after you sign in again.',
+    'Repartir à neuf efface seulement la copie sur cet appareil. Les mouvements pas encore synchronisés n’atteindront pas le serveur; tout ce qui est déjà synchronisé revient après la reconnexion.',
+  ); // [FR self-authored]
   static const opening = Msg(
     'Waiting for this device’s key store. If your system asks to unlock it, do so to open your portfolio.',
     'En attente du trousseau de cet appareil. Si votre système demande de le déverrouiller, faites-le pour ouvrir votre portefeuille.',
