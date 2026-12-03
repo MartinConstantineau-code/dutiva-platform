@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dutiva_assistant/dutiva_assistant.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart' show CarryText;
@@ -1735,6 +1736,26 @@ void main() {
         expect(find.text(S.caughtUpBody.en), findsOneWidget);
       },
     );
+
+    testWidgets('the check-in moment has room inside its private shell on a phone', (tester) async {
+      final core = FakeCore()..me = river;
+      await pumpApp(tester, core: core);
+      await scrollTo(tester, find.byKey(const ValueKey('mood-not-sure')));
+      // The moment's shell already frames the check-in; drawing the card's
+      // own frame inside it once took a fifth of the phone's width away.
+      expect(tester.getSize(find.byKey(const ValueKey('mood-not-sure'))).width, greaterThan(100));
+    });
+
+    testWidgets("Mira's first choice is in the feed's scroll, not fixed over it", (tester) async {
+      final core = FakeCore()
+        ..me = river
+        ..agentChosen = false;
+      await core.addHabit('A glass of water');
+      await pumpApp(tester, core: core);
+      final question = find.byType(AgentQuestion).hitTestable();
+      expect(question, findsOneWidget);
+      expect(find.ancestor(of: question, matching: find.byType(ListView)), findsWidgets);
+    });
 
     testWidgets('9-8-8 under a pause is a link to the line, as under Mira', (tester) async {
       final launcher = _RecordingLauncher()..supportsLaunch = true;
