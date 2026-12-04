@@ -3,9 +3,10 @@
 **Status:** Accepted (2026-12-03, the founder's go-ahead). The feature
 foundation is built the same day: one umbrella feature per product in the
 core, `default` shrunk to `store,sync`, and both adapters explicitly
-naming `all-products` while their surfaces remain monolithic. Library's
-Flutter bridge is the first typed-stub product build; the UniFFI adapter
-and the other apps remain monolithic. The build order is at the end.
+naming `all-products` while their surfaces remain monolithic. Every app's
+Flutter web and Android bridge now uses the typed-stub product build; the
+UniFFI adapter, iOS and desktop wiring remain monolithic. The build order
+is at the end.
 **Date:** 2026-11-26
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `core/dutiva-core`, `packages/dutiva_bridge/rust`,
@@ -93,11 +94,18 @@ bridge now has product-named features. In a product build the generated
 surface is unchanged, but methods outside that product compile as typed
 stubs: they keep their signatures, return an internal `unsupported_product`
 failure (or an empty value for the few infallible methods), and never reach
-another product's core. Library is the first slice. `tool/build_web_core.sh
-library` builds `--no-default-features --features library,core-everything`;
+another product's core. Library was the first slice; the same wiring now
+covers every app's web and Android bridge. `tool/build_web_core.sh <app>`
+builds `--no-default-features --features <product>,core-everything`;
 `core-everything` is deliberately transitional because the adapter's
-conversion helpers are still monolithic. Removing it is the next bridge
-tranche, not a change to the product contract.
+conversion helpers and product-level free functions are still
+ungrouped. Invest and Wellness add `preview` in debug builds only, preserving their preview entry points while keeping
+it out of release builds. `tool/check_product_surface.py` statically proves
+that every release bridge call an app makes is real in that app's product
+build; Invest's and Wellness's shared device-assistant and account-export
+methods are deliberately available to both personal products. Removing
+`core-everything` is the next bridge tranche, not a change to the product
+contract.
 
 Baseline for the first vertical split: a release build of Library's
 monolithic bridge WebAssembly from the feature foundation was 17,937,673
@@ -110,6 +118,14 @@ monolithic baseline, 6,582,528 bytes smaller (28.5%). Compile-time use of
 the other products' core modules remains until `core-everything` is
 removed; the binary reduction comes from the stubbed call graph and
 dead-code elimination.
+
+The same monolithic baseline's remaining largest personal apps measure:
+Invest's typed-stub release WebAssembly is 13,828,780 bytes, 4,108,893
+smaller (22.9%); Wellness's is 13,729,817 bytes, 4,207,856 smaller
+(23.5%). Their release builds also leave `preview` out, as decision 3
+requires; debug builds keep it. The other five product builds use the same
+feature wiring and are compile-checked natively and for wasm32, with size
+measurement left to their own release passes.
 
 ## Consequences
 
