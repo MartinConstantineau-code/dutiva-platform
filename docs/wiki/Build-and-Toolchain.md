@@ -45,7 +45,8 @@ table, not this page, when a version moves.
   `store,sync`. Each product has one umbrella feature (`invest`,
   `wellness`, `hr`, `careers`, `press`, `ops`, `sentinel`, `library`) that
   composes its granular features; `all-products` names them all. Library
-  now has owned product objects in the core, Flutter and UniFFI; the other
+  now has owned product objects in the core, Flutter and UniFFI, and its
+  compatibility methods are removed from the monolithic surfaces; the other
   Flutter products keep monolithic generated surfaces, and the UniFFI crate
   still depends on every product while its split remains ahead. `preview` is separate and carries Invest and Wellness
   because its seeded book exercises both. `tool/check_product_features.sh`

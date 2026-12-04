@@ -200,6 +200,18 @@ shared Dart types remain ahead. Library's rebuilt release WebAssembly is
 6,043,655 bytes, essentially unchanged from the previous product-surface
 measurement.
 
+2026-12-04 — Library's compatibility surface is removed. `LibraryCore::open`
+is now the only public core constructor for the shelf; `Core::open_library`
+and the public shelf/own delegations are gone, and Library's tests use the
+facade directly. Both adapters remove the monolithic shelf/own methods too:
+Flutter and UniFFI callers use their `LibraryCore` objects, and the Kotlin
+and Swift checks are migrated to them. Library's generated Dart now keeps
+only shared assistant/bridge types canonical with the monolithic surface;
+shelf records are Library product types. The UniFFI crate still depends on
+`all-products`, adapter conversion glue is still copied rather than
+generated straight from the facade, the borrowing implementation seam
+remains inside `dutiva-core`, and the other products remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

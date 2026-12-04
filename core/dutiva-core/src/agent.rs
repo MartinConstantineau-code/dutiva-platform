@@ -1159,7 +1159,7 @@ impl Core {
     fn agent_product_candidates(&self, now: OffsetDateTime) -> Result<Vec<Candidate>> {
         #[cfg(feature = "shelf")]
         if self.library().shelf_product().is_ok() {
-            return self.shelf_candidates();
+            return self.library().shelf_candidates();
         }
         #[cfg(feature = "hr_workspace")]
         if self.hr_product().is_ok() {
@@ -1210,7 +1210,7 @@ impl Core {
     fn agent_do(&self, action: &str, payload: &Value) -> Result<Value> {
         match action {
             #[cfg(feature = "shelf")]
-            a if a.starts_with("shelf.") => self.shelf_agent_do(a, payload),
+            a if a.starts_with("shelf.") => self.library().shelf_agent_do(a, payload),
             #[cfg(feature = "hr_workspace")]
             a if a.starts_with("hr.") => self.hr_agent_do(a, payload),
             #[cfg(feature = "sentinel_workspace")]
@@ -1248,7 +1248,7 @@ impl Core {
     fn agent_can_undo(&self, action: &str, undo: &Value) -> Result<bool> {
         match action {
             #[cfg(feature = "shelf")]
-            a if a.starts_with("shelf.") => self.shelf_agent_can_undo(a, undo),
+            a if a.starts_with("shelf.") => self.library().shelf_agent_can_undo(a, undo),
             #[cfg(feature = "hr_workspace")]
             a if a.starts_with("hr.") => self.hr_agent_can_undo(a, undo),
             #[cfg(feature = "sentinel_workspace")]
@@ -1308,7 +1308,7 @@ impl Core {
     fn agent_take_back(&self, action: &str, undo: &Value) -> Result<()> {
         match action {
             #[cfg(feature = "shelf")]
-            a if a.starts_with("shelf.") => self.shelf_agent_undo(a, undo),
+            a if a.starts_with("shelf.") => self.library().shelf_agent_undo(a, undo),
             #[cfg(feature = "hr_workspace")]
             a if a.starts_with("hr.") => self.hr_agent_undo(a, undo),
             #[cfg(feature = "sentinel_workspace")]
@@ -1352,7 +1352,9 @@ impl Core {
     ///   that name: a collection named for the author, holding them.
     fn shelf_candidates(&self) -> Result<Vec<Candidate>> {
         use std::collections::BTreeMap;
-        let items = self.shelf_items(&crate::shelf::ShelfFilter::default())?;
+        let items = self
+            .library()
+            .shelf_items(&crate::shelf::ShelfFilter::default())?;
         let mut out = Vec::new();
 
         let mut by_hash: BTreeMap<[u8; 32], Vec<&crate::shelf::ShelfItem>> = BTreeMap::new();
@@ -1395,6 +1397,7 @@ impl Core {
         }
 
         let names: Vec<String> = self
+            .library()
             .shelf_collections()?
             .into_iter()
             .map(|c| c.name.to_lowercase())
@@ -1438,10 +1441,12 @@ impl Core {
                 // Checked again: both still here, still the same file, and
                 // the copy still holds nothing of its own.
                 let copy = self
+                    .library()
                     .shelf_item(&trash)?
                     .filter(|i| i.deleted_at.is_none())
                     .ok_or_else(|| rejected("gone"))?;
                 let kept = self
+                    .library()
                     .shelf_item(&keep)?
                     .filter(|i| i.deleted_at.is_none())
                     .ok_or_else(|| rejected("gone"))?;
@@ -1454,7 +1459,7 @@ impl Core {
                 if !same || !bare {
                     return Err(rejected("changed"));
                 }
-                self.shelf_delete(&trash)?;
+                self.library().shelf_delete(&trash)?;
                 Ok(json!({ "restore": trash }))
             }
             SHELF_COLLECT_AUTHOR => {
@@ -1467,7 +1472,8 @@ impl Core {
                 let live: Vec<String> = ids
                     .into_iter()
                     .filter(|id| {
-                        self.shelf_item(id)
+                        self.library()
+                            .shelf_item(id)
                             .ok()
                             .flatten()
                             .is_some_and(|i| i.deleted_at.is_none())
@@ -1476,9 +1482,9 @@ impl Core {
                 if live.len() < AUTHOR_MIN {
                     return Err(rejected("changed"));
                 }
-                let c = self.shelf_save_collection(None, &name)?;
+                let c = self.library().shelf_save_collection(None, &name)?;
                 for id in &live {
-                    self.shelf_set_in_collection(id, &c.id, true)?;
+                    self.library().shelf_set_in_collection(id, &c.id, true)?;
                 }
                 Ok(json!({ "collection": c.id }))
             }
@@ -1490,11 +1496,15 @@ impl Core {
         let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
         Ok(match action {
             SHELF_TRASH_DUPLICATE => self
+                .library()
                 .shelf_item(&s("restore"))?
                 .is_some_and(|i| i.deleted_at.is_some()),
             SHELF_COLLECT_AUTHOR => {
                 let id = s("collection");
-                self.shelf_collections()?.iter().any(|c| c.id == id)
+                self.library()
+                    .shelf_collections()?
+                    .iter()
+                    .any(|c| c.id == id)
             }
             _ => false,
         })
@@ -1503,8 +1513,8 @@ impl Core {
     fn shelf_agent_undo(&self, action: &str, undo: &Value) -> Result<()> {
         let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
         match action {
-            SHELF_TRASH_DUPLICATE => self.shelf_restore(&s("restore")),
-            SHELF_COLLECT_AUTHOR => self.shelf_delete_collection(&s("collection")),
+            SHELF_TRASH_DUPLICATE => self.library().shelf_restore(&s("restore")),
+            SHELF_COLLECT_AUTHOR => self.library().shelf_delete_collection(&s("collection")),
             _ => Err(rejected("cannot_undo")),
         }
     }
@@ -2039,16 +2049,16 @@ impl Core {
 #[cfg(all(test, feature = "shelf"))]
 mod tests {
     use super::*;
-    use crate::shelf::{SNIFF_LEN, ShelfEdit};
+    use crate::shelf::{LibraryCore, SNIFF_LEN, ShelfEdit};
     use crate::store::Store;
 
-    fn library() -> Core {
-        Core::library_with(Store::open_in_memory(&[1; 32]).unwrap(), &[9; 32]).unwrap()
+    fn library() -> LibraryCore {
+        LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[9; 32]).unwrap()
     }
 
     /// Keeps `bytes` as the app would (the chunks it would write are
     /// dropped: these tests never read an item back).
-    fn keep(core: &Core, name: &str, bytes: &[u8]) -> String {
+    fn keep(core: &LibraryCore, name: &str, bytes: &[u8]) -> String {
         let im = core
             .shelf_import_begin(
                 name,
@@ -2069,7 +2079,7 @@ mod tests {
     }
 
     /// Edits an item's own fields, keeping the rest.
-    fn edit(core: &Core, id: &str, f: impl FnOnce(&mut ShelfEdit)) {
+    fn edit(core: &LibraryCore, id: &str, f: impl FnOnce(&mut ShelfEdit)) {
         let i = core.shelf_item(id).unwrap().unwrap();
         let mut e = ShelfEdit {
             title: i.title,
@@ -2081,7 +2091,7 @@ mod tests {
         core.shelf_update(id, e).unwrap();
     }
 
-    fn by(core: &Core, id: &str, author: &str) {
+    fn by(core: &LibraryCore, id: &str, author: &str) {
         edit(core, id, |e| e.author = Some(author.into()));
     }
 
@@ -2297,9 +2307,9 @@ mod tests {
         keep(&core, "g.txt", &text(8));
         keep(&core, "h.txt", &text(8));
         let now = OffsetDateTime::now_utc();
-        core.agent_run_at(now).unwrap();
+        core.borrow().agent_run_at(now).unwrap();
         let later = now + time::Duration::days(PROPOSAL_DAYS) + time::Duration::minutes(1);
-        let run = core.agent_run_at(later).unwrap();
+        let run = core.borrow().agent_run_at(later).unwrap();
         // The waiting one expired; the copy is still there, so it is made again.
         assert_eq!((run.expired, run.proposed), (1, 1));
         assert_eq!(core.agent_log(10).unwrap()[0].state, "expired");

@@ -513,3 +513,52 @@ impl LibraryCore {
         Ok(self.0.agent_set_weekly(day)?.into())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{LibraryCore, ShelfFilter};
+
+    #[test]
+    fn the_product_object_imports_and_reads_a_file() {
+        let path = std::env::temp_dir().join(format!(
+            "dutiva-library-product-{}-{}.db",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .expect("time")
+                .as_nanos()
+        ));
+        let core = LibraryCore::open_library(
+            path.to_string_lossy().into_owned(),
+            vec![7; 32],
+            vec![9; 32],
+        )
+        .expect("open library product core");
+
+        assert!(
+            core.shelf_items(ShelfFilter {
+                kind: None,
+                collection: None,
+                sort: None,
+            })
+            .expect("read empty shelf")
+            .is_empty()
+        );
+        let _ = core.agent_settings().expect("read assistant settings");
+
+        let import = core
+            .shelf_import_begin("hello.txt".to_owned(), 5, b"hello".to_vec())
+            .expect("begin import");
+        let _ = core
+            .shelf_import_chunk(import.id.clone(), 0, b"hello".to_vec())
+            .expect("import chunk");
+        let _ = core
+            .shelf_import_flush(import.id.clone())
+            .expect("flush import");
+        let item = core.shelf_import_finish(import.id).expect("finish import");
+        assert!(core.shelf_item(item.id).expect("read item").is_some());
+
+        drop(core);
+        let _ = std::fs::remove_file(path);
+    }
+}

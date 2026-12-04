@@ -40,7 +40,6 @@ use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
-use crate::Core;
 use crate::error::{CoreError, Result};
 use crate::shelf::lock;
 use crate::shelf_crypt::SecretKey;
@@ -77,7 +76,7 @@ pub struct OwnSite {
     pub by_default: bool,
 }
 
-/// What [`Core::shelf_own_sync`] did.
+/// What [`LibraryCore::shelf_own_sync`] did.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OwnSync {
     /// Item or collection records written to the server.
@@ -88,7 +87,7 @@ pub struct OwnSync {
     pub removed: u32,
 }
 
-/// A chunk file the app hands [`Core::shelf_own_put`] to send.
+/// A chunk file the app hands [`LibraryCore::shelf_own_put`] to send.
 pub(crate) const OWN_CHUNK_DIR: &str = "chunks";
 
 /// The sealed item record: `v` pins the shape.
@@ -135,114 +134,6 @@ struct CollRecord {
     name: String,
     created_at: String,
     updated_at: String,
-}
-
-impl Core {
-    /// The person's own storage, if set up.
-    ///
-    /// # Errors
-    /// A store failure.
-    pub fn shelf_own(&self) -> Result<Option<OwnSite>> {
-        self.library().shelf_own()
-    }
-
-    /// Sets up (or replaces) the person's own storage: the endpoint —
-    /// `https`, or `http` at a private address only — the bucket, a key
-    /// prefix for its folder, the signing region (`""` for the usual
-    /// `us-east-1`), the access key pair and whether new items go there
-    /// by default. The endpoint and keys are checked by the rules in
-    /// [`crate::shelf_s3`]; the secret is kept in the vault and never
-    /// read back.
-    ///
-    /// # Errors
-    /// `Rejected`: `bad_address`, `not_private`, `empty_key`.
-    /// `InvalidShelf`: `not_library`. A store failure.
-    #[allow(clippy::too_many_arguments)] // a site's fields, set as one
-    pub fn shelf_own_set(
-        &self,
-        url: &str,
-        bucket: &str,
-        prefix: &str,
-        region: &str,
-        key_id: &str,
-        secret: &str,
-        by_default: bool,
-    ) -> Result<OwnSite> {
-        self.library()
-            .shelf_own_set(url, bucket, prefix, region, key_id, secret, by_default)
-    }
-
-    /// "Test the connection": lists the bucket's first key. A refused
-    /// call carries the plain code the app words (`wrong_key`,
-    /// `no_bucket`, `Offline` for "can't reach it").
-    ///
-    /// # Errors
-    /// `Rejected` `not_set` when there is nothing to test; the `S3`
-    /// error contract otherwise.
-    pub fn shelf_own_test(&self) -> Result<()> {
-        self.library().shelf_own_test()
-    }
-
-    /// Forgets the person's own storage (the secret included). Items
-    /// stay where they are; nothing is removed from the server.
-    ///
-    /// # Errors
-    /// A store failure.
-    pub fn shelf_own_clear(&self) -> Result<()> {
-        self.library().shelf_own_clear()
-    }
-
-    /// The chunk files whose sealed bytes the app should hand to
-    /// [`Core::shelf_own_put`]: every chunk an `own` item's manifest
-    /// names that the server isn't known to hold yet.
-    ///
-    /// # Errors
-    /// A store failure.
-    pub fn shelf_own_uploads(&self) -> Result<Vec<String>> {
-        self.library().shelf_own_uploads()
-    }
-
-    /// Sends one chunk file to the person's server (the bytes the app
-    /// read from its own copy) and marks it held there.
-    ///
-    /// # Errors
-    /// `Rejected` `not_set`, `bad_name`; the `S3` error contract.
-    pub fn shelf_own_put(&self, name: &str, bytes: &[u8]) -> Result<()> {
-        self.library().shelf_own_put(name, bytes)
-    }
-
-    /// Reads one piece of an `own` item: the sealed bytes fetched from
-    /// the person's server, opened to the plaintext. For a `shelf@2`
-    /// piece it is the whole chunk object; for a `shelf@1` item, the
-    /// byte range of its `.shelf` object.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `not_found`, `not_own`. `Rejected` `not_found`
-    /// when the object is gone; the `S3` error contract otherwise.
-    pub fn shelf_fetch(&self, id: &str, index: u32) -> Result<Vec<u8>> {
-        self.library().shelf_fetch(id, index)
-    }
-
-    /// The `own` half of sync: pushes queued forgets, changed records
-    /// and collection records; pulls what other devices changed; then
-    /// sweeps remote chunks no manifest of the library references —
-    /// which is only safe once every record is mirrored here, which the
-    /// pull just did.
-    ///
-    /// # Errors
-    /// The `S3` error contract; `InvalidShelf` `not_library`; a store
-    /// failure. A record that won't open is skipped, not fatal.
-    pub fn shelf_own_sync(&self) -> Result<OwnSync> {
-        self.library().shelf_own_sync()
-    }
-
-    // ── internals ───────────────────────────────────────────────────
-
-    /// Installs the test's object-store fake.
-    #[cfg(test)]
-    pub(crate) fn set_own_s3(&self, s3: Arc<dyn S3>) {
-        self.library().set_own_s3(s3);
-    }
 }
 
 impl crate::shelf::LibraryCoreRef<'_> {
@@ -1105,9 +996,12 @@ mod tests {
 
     const LIB: [u8; 32] = [7; 32];
 
-    fn device(s3: &Arc<MemS3>) -> Core {
-        let core = Core::library_with(crate::store::Store::open_in_memory(&[1; 32]).unwrap(), &LIB)
-            .unwrap();
+    fn device(s3: &Arc<MemS3>) -> crate::shelf::LibraryCore {
+        let core = crate::shelf::LibraryCore::with_store(
+            crate::store::Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+        )
+        .unwrap();
         core.shelf_own_set(
             "https://minio.example.com",
             "vault",
@@ -1118,13 +1012,17 @@ mod tests {
             false,
         )
         .unwrap();
-        core.set_own_s3(s3.clone());
+        core.borrow().set_own_s3(s3.clone());
         core
     }
 
     /// Imports `bytes` and moves the item to `own`, uploading each chunk
     /// file as the app would, then syncing.
-    fn keep_own(core: &Core, name: &str, bytes: &[u8]) -> crate::shelf::ShelfItem {
+    fn keep_own(
+        core: &crate::shelf::LibraryCore,
+        name: &str,
+        bytes: &[u8],
+    ) -> crate::shelf::ShelfItem {
         let im = core
             .shelf_import_begin(
                 name,
@@ -1230,7 +1128,8 @@ mod tests {
         let a = device(&s3);
         // A `shelf@1` item: its bytes are one `.shelf` file, not chunks —
         // nothing could be sent for it.
-        a.db()
+        a.borrow()
+            .db()
             .conn
             .execute(
                 "INSERT INTO shelf_items (id, kind, mime, playable, title, file_name, size, \
@@ -1316,8 +1215,11 @@ mod tests {
 
     #[test]
     fn http_to_a_public_address_is_refused() {
-        let core = Core::library_with(crate::store::Store::open_in_memory(&[1; 32]).unwrap(), &LIB)
-            .unwrap();
+        let core = crate::shelf::LibraryCore::with_store(
+            crate::store::Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+        )
+        .unwrap();
         assert!(matches!(
             core.shelf_own_set("http://s3.example.com", "b", "", "", "k", "s", false)
                 .unwrap_err(),

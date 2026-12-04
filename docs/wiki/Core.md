@@ -85,7 +85,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `sentinel_vigil.rs` | `sentinel_workspace` | Vigil, Sentinel's assistant, on the one AI pattern ([ADR-0018](../adr/0018-one-ai-pattern.md), [ADR-0024](../adr/0024-sentinel-native.md) decision 5): where it thinks (`dutiva`, `device`, `own`, this device's choice), the member's own model and key (private or a cloud provider, kept in the vault, sent only there), the crisis rule before any model (the fixed reply and 988; nothing sent), a `dutiva` turn through `sentinel-ai` (its proposal filed to the review queue, never run), a `device` or `own` turn that sees only Vigil's rules and the conversation, kept on this device. See [Sentinel](#sentinel). |
 | `sentinel_tests.rs` | `sentinel_workspace` (tests only) | Sentinel's core against a fake server: the door, the rules, what leaves the device (only member columns, the right verb per kind, deletes scoped to the organization) and what the server's rows become. |
 | `shelf_crypt.rs` | `shelf` | Dutiva Library's file encryption ([ADR-0028](../adr/0028-library-native-app.md), decision 2), `shelf@1`: each item sealed on the device in 1 MiB XChaCha20-Poly1305 chunks under its own random file key, the file key sealed under the person's library key and bound to the item's id; each chunk's nonce and associated data bind the format, the item, its index, the chunk size and the file's length, so a moved or swapped chunk does not open; an empty file is one empty chunk. Pure functions: no store, no I/O, no key written anywhere. The `shelf` domain (`shelf.rs`) is built on it. |
-| `shelf.rs` | `shelf` | Dutiva Library's shelf ([ADR-0028](../adr/0028-library-native-app.md), decisions 4 to 7; store migration 28): `LibraryCore::open` (with `Core::open_library` kept as the compatibility constructor) with no backend yet (a testing build, every item `device`), the library key held in memory and checked against a sealed probe in `meta` (`wrong_key`); importing (the kind judged from the first 64 KiB, never the name; every chunk sealed in order; the words read and an image's 320 px thumbnail made at finish for files up to 64 MiB; the file key wrapped under the library key, bound to the item); a chunk's place in the item's file and opening it; an EPUB's chapters in spine order; items, kinds, sorts and their limits (16 GiB a file, titles and authors 200 characters, 20 tags of 40, notes 4,000, collection names 80); FTS5 search over title, tags, notes, author and the file's words, diacritics folded, prefixes matched; Recently deleted for 30 days (`shelf_sweep` and `shelf_delete_forever` return the ids whose files the app removes); collections; where each item was left off; usage. The app keeps only sealed bytes. See [Library](#library). |
+| `shelf.rs` | `shelf` | Dutiva Library's shelf ([ADR-0028](../adr/0028-library-native-app.md), decisions 4 to 7; store migration 28): `LibraryCore::open` with no backend yet (a testing build, every item `device`), the library key held in memory and checked against a sealed probe in `meta` (`wrong_key`); importing (the kind judged from the first 64 KiB, never the name; every chunk sealed in order; the words read and an image's 320 px thumbnail made at finish for files up to 64 MiB; the file key wrapped under the library key, bound to the item); a chunk's place in the item's file and opening it; an EPUB's chapters in spine order; items, kinds, sorts and their limits (16 GiB a file, titles and authors 200 characters, 20 tags of 40, notes 4,000, collection names 80); FTS5 search over title, tags, notes, author and the file's words, diacritics folded, prefixes matched; Recently deleted for 30 days (`shelf_sweep` and `shelf_delete_forever` return the ids whose files the app removes); collections; where each item was left off; usage. The app keeps only sealed bytes. See [Library](#library). |
 | `shelf_pack.rs` | `shelf` | `shelf@2`, the format ([ADR-0029](../adr/0029-shelf-compression-dedup.md); [spec](../specs/shelf-format.md)): `Keys::derive` (the dedup and chunk-key keys, BLAKE3 `derive_key` from the library key), `pack` over any `Read` (`FastCDC` 2020 at 16 / 64 / 256 KiB, chunk ids keyed with the dedup key, what the library `has` and what this item already sealed skipped, zstd level 3 kept when 2% smaller with every compressed chunk checked, the incompressible shortcut on the first 256 KiB, each chunk sealed under its own key with the id bound in), the sealed `Manifest` (chunks and lengths, the stored and original lengths, the original's BLAKE3) with `locate` by binary search, `open_chunk` (the id recomputed from the plaintext), `rebuild` (the original's length and hash checked) and `recompact` (level 19 when it saves 2%; the id unchanged). Pure functions: no store; `Packer` takes an item a slice at a time and cuts the same chunks as the whole stream. Used by the `shelf` domain for every new item. |
 | `shelf_transform.rs` | `shelf` | `shelf@2`'s whole-file transforms ([ADR-0029](../adr/0029-shelf-compression-dedup.md), decision 4; [spec](../specs/shelf-format.md)): `from_jpeg` (a sequential JPEG repacked as JPEG XL with its reconstruction data) and `from_png` (a plain PNG's pixels as lossless JPEG XL), each kept only when it saves 2% and `jxl-oxide` gives back the original exactly; `original` (what a manifest's stored stream gives back, checked: the stream, the JPEG, or a fresh PNG of the same pixels). Encoding is libjxl's (`core/dutiva-jxl`, feature `shelf_jxl`, native builds); decoding is `jxl-oxide`'s, pure Rust, in every build. |
 | `shelf_media.rs` | `shelf` | Streaming a kept MP4 in a browser ([ADR-0028](../adr/0028-library-native-app.md), decision 6) without changing it: reads the file's own index (`moov`: sample sizes, offsets, decoding times, composition offsets, keyframes, chunk runs) for its first video and first audio track, names their codecs (H.264 from `avcC`; AAC from `esds`, Opus, FLAC), and plans fragments of about 2 s on keyframes: an init segment (the `moov` with its tables emptied and an `mvex`), and per fragment a `moof` and an `mdat` header written here with the original file's byte ranges that follow them. A video it can't name (HEVC, AV1, VP9 in MP4) is not streamed. |
@@ -111,7 +111,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 
 ## The `Core` API
 
-Every app and both adapters hold one `Core` per product per device.
+Every app and both adapters hold one core object per product per device: `Core` for the products still on the monolithic surface, `LibraryCore` for Library.
 
 | Method | Does | Fails with |
 |---|---|---|
@@ -125,7 +125,6 @@ Every app and both adapters hold one `Core` per product per device.
 | `open_ops(db_path, key, url, anon_key)` | Opens Dutiva Ops: its organizations and their records; no cash ledger, no personal vault. | As `open` |
 | `open_sentinel(db_path, key, url, anon_key)` | Opens Dutiva Sentinel: its organizations and their estates; no cash ledger, no personal vault. | As `open` |
 | `open_careers(db_path, key, url, anon_key)` | `open` against HR's project as Dutiva Careers (ADR-0026): a candidate's own records and the board, a vault of its own (never the HR app's), no ledger, no memory vault. Sign-up is open. A Careers sync sends the queued profile and applications, then reads the profile, the candidate's own applications and the board. | as `open` |
-| `open_library(db_path, key, library_key)` | Opens Dutiva Library (ADR-0028) with no project yet: the store with `key`, the items with `library_key`, which is held in memory and never written; every item kept on this device. A database file and keys of its own. | as `open`; `InvalidShelf("wrong_key")` when `library_key` is not the one this library's items were sealed under |
 | `request_code(email)` | Emails a one-time sign-in code or link, whichever the project's template carries (Invest's carries only the link; Wellness's the code). For Invest the link lands on the app's web surface: `redirect_to`, in the query string, names `/app`. Invite-only. | `Offline`, `Rejected` (`rate_limited`…) |
 | `verify_code(email, code)` | Signs in. A different person signing in on this device starts from an empty database. | `Rejected`, `Offline` |
 | `accept_link(url)` | Signs in from the mailed link's landing URL: the fragment carries the session tokens, `GET /auth/v1/user` says who they belong to, then `adopt_session` keeps it like a code does. The web build passes its address when it opens carrying tokens, or the auth server's refusal. | `Rejected` (`link_expired` for a used or expired link, `bad_link` for no usable tokens or another refusal), `SignedOut`, `Offline` |
@@ -1655,7 +1654,7 @@ wipes it all.
 
 Dutiva Library ([ADR-0028](../adr/0028-library-native-app.md)) keeps a
 person's own files, encrypted on the device. No project yet:
-`Core::open_library` opens with an always-offline backend (`offline.rs`)
+`LibraryCore::open` opens with an always-offline backend (`offline.rs`)
 and every item is `device` unless the person sets up their own
 S3-compatible server — the `own` place (`shelf_own.rs`, decision 14;
 store migration 32 adds `place` to `shelf_items`,
@@ -1676,6 +1675,10 @@ and every rule; the app keeps the files it is handed by name
 (`<chunk id>.chunk`, or `<item>.shelf` for a `shelf@1` item) and hands
 their bytes back to be opened. A file key never leaves the core, and
 neither does the library key.
+
+Every method in this table is on `dutiva_core::LibraryCore`. The Flutter
+adapter exposes it as `LibraryCore`; so does the UniFFI adapter for Kotlin
+and Swift.
 
 | Method | Does | Fails with |
 |---|---|---|
@@ -1703,8 +1706,7 @@ neither does the library key.
 | `shelf_fetch(id, index)` | A piece of an `own` item opened straight from the person's server — its chunk object, or a range of its `.shelf` object — when this device doesn't hold it. | `InvalidShelf` (`not_found`, `not_own`), `Rejected`, `Offline` |
 | `shelf_set_place(id, place)` | Where an item is kept: `device` or `own` (`bad_place` otherwise). `own` needs a site (`not_set`) and only takes `shelf@2` items — a `shelf@1` item's single file has no remote upload path (`not_supported`, as is `synced` until a backend exists). Moving to `own` queues its chunks for the server; moving back tells the server to forget the record. | `InvalidShelf` (`not_found`, `bad_place`, `not_supported`), `Rejected` (`not_set`) |
 
-Every method but `open_library` refuses another product
-(`InvalidShelf("not_library")`). A `shelf@2` piece is a whole chunk
+These methods are on `LibraryCore`, not the monolithic `Core`; a core opened for another product has no shelf surface. A `shelf@2` piece is a whole chunk
 file (`ShelfPiece.length` 0), since recompaction changes a chunk's size;
 a `shelf@1` piece is a range of the item's file. Store migration 31:
 `shelf_chunks.packed`. Of `shelf@2`, the dictionaries per kind are not

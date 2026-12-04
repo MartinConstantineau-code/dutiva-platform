@@ -8,6 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `agent_cap_in`, `assistant_event`, `attachments_in`, `bi_text`, `break_of`, `business_check`, `call_action`, `careers_agent_in`, `careers_agent_out`, `careers_application_out`, `careers_facets_out`, `careers_filter_in`, `careers_line_out`, `careers_message_out`, `careers_own_out`, `careers_package_out`, `careers_posting_out`, `careers_profile_in`, `careers_profile_out`, `careers_reply_out`, `careers_resume_in`, `careers_resume_out`, `careers_scan_out`, `careers_thread_out`, `careers_tool_out`, `careers_turn_out`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_profile`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `driver_inputs`, `drop_line`, `ear_failure`, `exercise`, `feed_item`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_application_out`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `invest_call`, `invest_calls`, `invest_score`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `ops_account_balance_out`, `ops_account_in`, `ops_account_out`, `ops_activity_in`, `ops_activity_out`, `ops_approval_out`, `ops_attachments_in`, `ops_audit_event_out`, `ops_capital_call_in`, `ops_capital_call_out`, `ops_chat_line_out`, `ops_commitment_in`, `ops_commitment_out`, `ops_comms_draft_in`, `ops_comms_draft_out`, `ops_comms_log_in`, `ops_comms_log_out`, `ops_company_in`, `ops_company_out`, `ops_contact_in`, `ops_contact_out`, `ops_deal_in`, `ops_deal_out`, `ops_document_in`, `ops_document_link_in`, `ops_document_link_out`, `ops_document_out`, `ops_document_version_out`, `ops_door_out`, `ops_entity_in`, `ops_entity_out`, `ops_export_file_out`, `ops_filing_in`, `ops_filing_out`, `ops_finance_decision_in`, `ops_finance_decision_out`, `ops_gov_decision_in`, `ops_gov_decision_out`, `ops_gov_record_in`, `ops_gov_record_out`, `ops_helm_draft_out`, `ops_helm_memory_out`, `ops_helm_message_out`, `ops_helm_outcome_out`, `ops_helm_plan_step_out`, `ops_helm_proposal_out`, `ops_helm_reply_out`, `ops_helm_settled_out`, `ops_helm_source_out`, `ops_helm_summary_out`, `ops_helm_thread_out`, `ops_helm_tool_out`, `ops_helm_tools_out`, `ops_helm_turn_out`, `ops_holding_in`, `ops_holding_out`, `ops_home_out`, `ops_invitation_out`, `ops_knowledge_entry_in`, `ops_knowledge_entry_out`, `ops_membership_out`, `ops_movement_in`, `ops_movement_out`, `ops_notification_out`, `ops_officer_in`, `ops_officer_out`, `ops_opportunity_in`, `ops_opportunity_out`, `ops_own_model_out`, `ops_party_in`, `ops_party_out`, `ops_plan_in`, `ops_plan_out`, `ops_plan_step_in`, `ops_plan_step_out`, `ops_recent_item_out`, `ops_record_kind_out`, `ops_record_ref_out`, `ops_shareholder_in`, `ops_shareholder_out`, `ops_task_in`, `ops_task_out`, `ops_team_member_out`, `ops_workflow_in`, `ops_workflow_out`, `ops_workflow_run_out`, `outcome_of`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_calendar_item_out`, `press_campaign_in`, `press_campaign_out`, `press_chat_line_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_desk_counts_out`, `press_desk_run_out`, `press_door_out`, `press_draft_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_own_model_out`, `press_paige_action_out`, `press_paige_message_out`, `press_paige_reply_out`, `press_paige_thread_out`, `press_paige_turn_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `press_report_out`, `press_report_outlet_out`, `press_suggestion_out`, `private_moment`, `proposal`, `review_desk`, `review_evidence`, `run`, `sentinel_address_proof_out`, `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attachment_in`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_challenge_out`, `sentinel_chat_line_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_check_params_in`, `sentinel_check_params_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_event_out`, `sentinel_finding_out`, `sentinel_gate_out`, `sentinel_import_out`, `sentinel_intel_item_out`, `sentinel_invite_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_own_model_out`, `sentinel_posture_mark_out`, `sentinel_probe_run_out`, `sentinel_risk_accept_out`, `sentinel_scope_in`, `sentinel_scope_out`, `sentinel_stack_item_in`, `sentinel_stack_item_out`, `sentinel_suggestion_out`, `sentinel_sweep_run_out`, `sentinel_team_member_out`, `sentinel_verification_out`, `sentinel_verify_outcome_out`, `sentinel_vigil_message_out`, `sentinel_vigil_reply_out`, `sentinel_vigil_thread_out`, `sentinel_vigil_turn_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`, `sentinel_watch_summary_out`, `shared_checkin`, `shelf_files_out`, `shelf_item_out`, `shelf_ms`, `shelf_size`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `OwnSite`, `ShelfBox`, `ShelfChapter`, `ShelfCollection`, `ShelfEdit`, `ShelfFile`, `ShelfFragment`, `ShelfHit`, `ShelfImport`, `ShelfItem`, `ShelfPiece`, `ShelfPosition`, `ShelfSettings`, `ShelfSpan`, `ShelfStream`, `ShelfUsage`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
@@ -17,8 +18,7 @@ List<String> guideSectionKinds({required String section}) =>
 
 /// Where a person's own model usually listens (Ollama, LM Studio, and the
 /// common local ports), for "find it for me".
-List<String> ownModelSuggestions() =>
-    RustLib.instance.api.crateApiCoreOwnModelSuggestions();
+List<String> ownModelSuggestions() => RustLib.instance.api.crateApiCoreOwnModelSuggestions();
 
 /// A model's address as the core would keep it, or why not
 /// (`not_private`, `bad_address`): the app checks as the person types.
@@ -82,17 +82,12 @@ bool voicesMatch({required String a, required String b}) =>
 /// What stops a recorded pack's recipe (JSON, `None` when it has none)
 /// from standing for `voice`, in words; empty when it passes.
 List<String> voiceRecipeProblems({String? recipe, required String voice}) =>
-    RustLib.instance.api.crateApiCoreVoiceRecipeProblems(
-      recipe: recipe,
-      voice: voice,
-    );
+    RustLib.instance.api.crateApiCoreVoiceRecipeProblems(recipe: recipe, voice: voice);
 
 /// The voice a recorded pack may report: `voice` when its recipe passes,
 /// else empty (a pack with no approved recipe never plays).
-String voicePackVoice({required String voice, String? recipe}) => RustLib
-    .instance
-    .api
-    .crateApiCoreVoicePackVoice(voice: voice, recipe: recipe);
+String voicePackVoice({required String voice, String? recipe}) =>
+    RustLib.instance.api.crateApiCoreVoicePackVoice(voice: voice, recipe: recipe);
 
 /// A reply as it is said aloud: the words, never the markdown.
 String voiceSpokenText({required String markdown}) =>
@@ -127,10 +122,7 @@ String lipsyncLineKey({required String text}) =>
 /// What a voice is given for `caption` in `lang` (written forms such as
 /// `9-8-8` said in words); the caption keeps the written form.
 String lipsyncSpokenForm({required String caption, required String lang}) =>
-    RustLib.instance.api.crateApiCoreLipsyncSpokenForm(
-      caption: caption,
-      lang: lang,
-    );
+    RustLib.instance.api.crateApiCoreLipsyncSpokenForm(caption: caption, lang: lang);
 
 /// The member's words before they go: a crisis signal never waits on the
 /// network and never reaches a model, so the app asks before sending.
@@ -160,13 +152,10 @@ ThinkSource thinkSource({
 /// Statutory minimum weeks of notice for `completed_months` of service
 /// in `jurisdiction` (`ON`, `QC`, `FED`); `None` where it is not
 /// encoded, which the app shows as a hedge, never as zero.
-int? hrNoticeWeeks({
-  required String jurisdiction,
-  required int completedMonths,
-}) => RustLib.instance.api.crateApiCoreHrNoticeWeeks(
-  jurisdiction: jurisdiction,
-  completedMonths: completedMonths,
-);
+int? hrNoticeWeeks({required String jurisdiction, required int completedMonths}) => RustLib
+    .instance
+    .api
+    .crateApiCoreHrNoticeWeeks(jurisdiction: jurisdiction, completedMonths: completedMonths);
 
 /// Statutory termination pay in lieu of notice; `None` where the
 /// jurisdiction is not encoded.
@@ -218,10 +207,7 @@ List<HrTemplateCategory> hrDocumentCategories({required String lang}) =>
 ///
 /// # Errors
 /// `InvalidHr("no_template")`.
-List<HrTemplateQuestion> hrDocumentQuestions({
-  required String tid,
-  required String lang,
-}) =>
+List<HrTemplateQuestion> hrDocumentQuestions({required String tid, required String lang}) =>
     RustLib.instance.api.crateApiCoreHrDocumentQuestions(tid: tid, lang: lang);
 
 /// A template filled with `answers` for `ctx`.
@@ -232,11 +218,7 @@ HrRendered hrRenderDocument({
   required String tid,
   required List<HrAnswer> answers,
   required HrDocContext ctx,
-}) => RustLib.instance.api.crateApiCoreHrRenderDocument(
-  tid: tid,
-  answers: answers,
-  ctx: ctx,
-);
+}) => RustLib.instance.api.crateApiCoreHrRenderDocument(tid: tid, answers: answers, ctx: ctx);
 
 /// Every HR workflow, in `lang`.
 List<HrFlowSummary> hrFlows({required String lang}) =>
@@ -254,28 +236,19 @@ HrGuide hrGuide({required String slug, required String lang}) =>
     RustLib.instance.api.crateApiCoreHrGuide(slug: slug, lang: lang);
 
 /// Every schema-driven HR record kind, with its fields.
-List<HrRecordSpec> hrRecordSpecs() =>
-    RustLib.instance.api.crateApiCoreHrRecordSpecs();
+List<HrRecordSpec> hrRecordSpecs() => RustLib.instance.api.crateApiCoreHrRecordSpecs();
 
 /// A résumé file's words, read into the profile's fields (PDF, Word or
 /// plain text, on the device).
-CareersResumeFields careersReadResume({
-  required String name,
-  required List<int> bytes,
-}) => RustLib.instance.api.crateApiCoreCareersReadResume(
-  name: name,
-  bytes: bytes,
-);
+CareersResumeFields careersReadResume({required String name, required List<int> bytes}) =>
+    RustLib.instance.api.crateApiCoreCareersReadResume(name: name, bytes: bytes);
 
 /// The profile with what a résumé says: its text replaces the résumé;
 /// every other field fills only where the candidate left it empty.
 CareersProfile careersPrefillProfile({
   required CareersProfile profile,
   required CareersResumeFields read,
-}) => RustLib.instance.api.crateApiCoreCareersPrefillProfile(
-  profile: profile,
-  read: read,
-);
+}) => RustLib.instance.api.crateApiCoreCareersPrefillProfile(profile: profile, read: read);
 
 /// The statuses an employer may choose for an application now in
 /// `status` (none for one the candidate withdrew).
@@ -283,13 +256,8 @@ List<String> hrApplicationStatusChoices({required String status}) =>
     RustLib.instance.api.crateApiCoreHrApplicationStatusChoices(status: status);
 
 /// An asset's identifier in the canonical form the server keeps (ADR-0024).
-String sentinelCanonicalIdentifier({
-  required String kind,
-  required String input,
-}) => RustLib.instance.api.crateApiCoreSentinelCanonicalIdentifier(
-  kind: kind,
-  input: input,
-);
+String sentinelCanonicalIdentifier({required String kind, required String input}) =>
+    RustLib.instance.api.crateApiCoreSentinelCanonicalIdentifier(kind: kind, input: input);
 
 /// The band a posture score falls in: `strong`, `guarded`, `exposed`, `critical`.
 String sentinelPostureBand({required int score}) =>
@@ -328,11 +296,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// # Errors
   /// `Rejected` (`account_name`, `invalid_kind`, `invalid_currency`),
   /// the online errors.
-  Future<String> addAccount({
-    required String name,
-    required String kind,
-    required String currency,
-  });
+  Future<String> addAccount({required String name, required String kind, required String currency});
 
   /// Adds a question (`break` or `drift`) to a check-up.
   ///
@@ -455,16 +419,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// # Errors
   /// `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`),
   /// the online errors.
-  Future<void> answerDecision({
-    required String id,
-    required String outcome,
-    String? note,
-  });
+  Future<void> answerDecision({required String id, required String outcome, String? note});
 
-  Future<void> answerMemoryReview({
-    required String id,
-    required bool stillTrue,
-  });
+  Future<void> answerMemoryReview({required String id, required bool stillTrue});
 
   /// Asks a person to look again (`post`, `note` or `request`).
   Future<void> appeal({required String kind, required String id, String? note});
@@ -543,10 +500,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   ///
   /// # Errors
   /// `InvalidMessage` for words not in that thread; a vault write.
-  Future<String> assistantTakeBack({
-    required String threadId,
-    required String messageId,
-  });
+  Future<String> assistantTakeBack({required String threadId, required String messageId});
 
   /// Builds a turn for a model on this device, after the crisis check;
   /// the person's words are filed (a crisis turn files the fixed reply,
@@ -630,18 +584,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// One conversation's messages, oldest first.
-  Future<List<CareersClaireMessage>> careersClaireMessages({
-    required String threadId,
-  });
+  Future<List<CareersClaireMessage>> careersClaireMessages({required String threadId});
 
   /// The candidate's own model, if one is kept.
   Future<CareersOwnModel?> careersClaireOwnModel();
 
   /// The models an address serves.
-  Future<List<String>> careersClaireOwnProbe({
-    required String url,
-    String? key,
-  });
+  Future<List<String>> careersClaireOwnProbe({required String url, String? key});
 
   /// Reads Claire's conversations on Dutiva's server again (online).
   Future<void> careersClaireRefresh();
@@ -661,10 +610,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// The candidate agrees, in the consent wording of `version`, to
   /// applications sent on their behalf, up to `daily_cap` a day.
-  Future<void> careersConsentAutoSubmit({
-    required String version,
-    required int dailyCap,
-  });
+  Future<void> careersConsentAutoSubmit({required String version, required int dailyCap});
 
   /// Deletes the candidate's profile and its applications (online).
   Future<void> careersDeleteProfile();
@@ -679,9 +625,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<CareersProfile?> careersProfile();
 
   /// Saves the agent's settings, queued.
-  Future<void> careersSaveAgentSettings({
-    required CareersAgentSettings settings,
-  });
+  Future<void> careersSaveAgentSettings({required CareersAgentSettings settings});
 
   /// Saves the candidate's profile, queued; its id.
   Future<String> careersSaveProfile({required CareersProfile profile});
@@ -798,10 +742,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> declineMemory({required String id});
 
   /// Declines a proposal.
-  Future<void> declineMiraProposal({
-    required String messageId,
-    required int index,
-  });
+  Future<void> declineMiraProposal({required String messageId, required int index});
 
   /// Erases the account on the server, then forgets this device's copy.
   Future<void> deleteAccount();
@@ -892,20 +833,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Changes a line's words and kind; new words re-affirm it.
-  Future<void> editGuideLine({
-    required String id,
-    required String body,
-    required String kind,
-  });
+  Future<void> editGuideLine({required String id, required String body, required String kind});
 
   /// Replaces an entry's words.
   Future<void> editJournalEntry({required String id, required String body});
 
-  Future<void> editMemory({
-    required String id,
-    required String text,
-    required String kind,
-  });
+  Future<void> editMemory({required String id, required String text, required String kind});
 
   /// Changes the words of the member's own post; the server decides again.
   Future<PostOutcome> editPost({required String postId, required String body});
@@ -928,10 +861,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<FeedItemView>> followingFeed({required String today});
 
   /// Following's next older page, thirty posts per tap.
-  Future<List<FeedItemView>> followingFeedPage({
-    required String today,
-    String? before,
-  });
+  Future<List<FeedItemView>> followingFeedPage({required String today, String? before});
 
   /// For you, ranked on the device.
   Future<List<RankedPost>> forYou();
@@ -987,10 +917,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<String> hrAddCaseNote({required String caseId, required String body});
 
   /// Attaches a file to the next Advisor message, read on this device.
-  Future<HrAttachment> hrAdvisorAttach({
-    required String name,
-    required List<int> bytes,
-  });
+  Future<HrAttachment> hrAdvisorAttach({required String name, required List<int> bytes});
 
   /// What is attached to the next message, in order.
   Future<List<HrAttachment>> hrAdvisorAttachments();
@@ -1068,10 +995,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Stripe's checkout for a plan (online), to open in the browser.
-  Future<String> hrBillingCheckout({
-    required String plan,
-    required String period,
-  });
+  Future<String> hrBillingCheckout({required String plan, required String period});
 
   /// Stripe's billing portal (online), to open in the browser.
   Future<String> hrBillingPortal();
@@ -1094,10 +1018,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<HrClosingOrganization>> hrClosingOrganizations();
 
   /// A signed document's completion record as text.
-  Future<HrExportFile> hrCompletionRecord({
-    required String id,
-    required String lang,
-  });
+  Future<HrExportFile> hrCompletionRecord({required String id, required String lang});
 
   /// HR's compliance score now, from the device's copy.
   Future<HrScore> hrComplianceScore();
@@ -1114,10 +1035,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Creates the member's organization (self-serve) and lets them in.
   /// `Rejected("waitlist")` or `Rejected("capacity_reached")` when the
   /// platform is full.
-  Future<HrDoor> hrCreateOrganization({
-    required String name,
-    String? legalName,
-  });
+  Future<HrDoor> hrCreateOrganization({required String name, String? legalName});
 
   /// The open cases' and tasks' due dates, soonest first (offline).
   Future<List<HrDeadline>> hrDeadlines();
@@ -1126,10 +1044,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> hrDeclineByToken({required String token});
 
   /// One document, its current version drawn, its trail and signers.
-  Future<HrDocumentDetail> hrDocument({
-    required String id,
-    required String lang,
-  });
+  Future<HrDocumentDetail> hrDocument({required String id, required String lang});
 
   /// A document's stored copies, newest first (offline).
   Future<List<HrStoredExport>> hrDocumentExports({required String id});
@@ -1153,20 +1068,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// A signed document as a watermarked PDF (online; owners and admins).
-  Future<HrExportFile> hrExportDocumentPdf({
-    required String id,
-    required String lang,
-  });
+  Future<HrExportFile> hrExportDocumentPdf({required String id, required String lang});
 
   /// The findings: open first, most severe first.
   Future<List<HrFinding>> hrFindings();
 
   /// Answers the step a run is at.
-  Future<HrFlowRun> hrFlowAnswer({
-    required String id,
-    String? answer,
-    required String lang,
-  });
+  Future<HrFlowRun> hrFlowAnswer({required String id, String? answer, required String lang});
 
   /// Goes back one step.
   Future<HrFlowRun> hrFlowBack({required String id, required String lang});
@@ -1217,11 +1125,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<HrMembership>> hrMemberships();
 
   /// The Advisor's facts, for one person, case or conversation when given.
-  Future<List<HrMemoryFact>> hrMemoryFacts({
-    String? scope,
-    String? entityId,
-    required String lang,
-  });
+  Future<List<HrMemoryFact>> hrMemoryFacts({String? scope, String? entityId, required String lang});
 
   /// The model providers, by name (online; staff only).
   Future<List<HrModelProvider>> hrModelProviders();
@@ -1245,10 +1149,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<HrPolicy>> hrPolicies();
 
   /// The records of `kind`, for one person when given.
-  Future<List<HrGenericRecord>> hrRecords({
-    required String kind,
-    String? personId,
-  });
+  Future<List<HrGenericRecord>> hrRecords({required String kind, String? personId});
 
   /// Registers a provider; its id (online; staff only).
   Future<String> hrRegisterModelProvider({
@@ -1319,16 +1220,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<AgentCap>> hrSetAgentCeiling({required List<AgentCap> caps});
 
   /// Moves an application to `status`, sent at the next sync.
-  Future<void> hrSetApplicationStatus({
-    required String id,
-    required String status,
-  });
+  Future<void> hrSetApplicationStatus({required String id, required String status});
 
   /// Changes a member's role (online).
-  Future<void> hrSetMemberRole({
-    required String memberId,
-    required String role,
-  });
+  Future<void> hrSetMemberRole({required String memberId, required String role});
 
   /// Changes a scoped member's modules and end date (online).
   Future<void> hrSetMemberScope({
@@ -1338,10 +1233,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Turns a provider on or off (online; staff only).
-  Future<void> hrSetModelProviderActive({
-    required String providerId,
-    required bool active,
-  });
+  Future<void> hrSetModelProviderActive({required String providerId, required bool active});
 
   /// Signs with the typed name and the signature's PNG; whether the
   /// document is now signed by everyone.
@@ -1358,10 +1250,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> hrSigningViewed({required String token});
 
   /// A signed link to a stored copy, good for an hour (online).
-  Future<String> hrStoredExportLink({
-    required String exportId,
-    required String lang,
-  });
+  Future<String> hrStoredExportLink({required String exportId, required String lang});
 
   /// Asks Dutiva for help (online); the request's reference.
   Future<HrTicket> hrSupportRequest({
@@ -1401,10 +1290,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Starts an exercise Mira suggested, on the member's yes.
-  Future<ExerciseRun> keepMiraExercise({
-    required String messageId,
-    required int index,
-  });
+  Future<ExerciseRun> keepMiraExercise({required String messageId, required int index});
 
   /// Adds a line Mira proposed, in the member's final words; returns its id.
   Future<String> keepMiraGuideLine({
@@ -1480,15 +1366,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> miraClearUnsent({required String threadId});
 
   /// `helpful` or `unhelpful` on one of Mira's replies.
-  Future<void> miraFeedback({
-    required String messageId,
-    required String signal,
-  });
+  Future<void> miraFeedback({required String messageId, required String signal});
 
   /// The member's answers on these replies.
-  Future<List<MiraFeedback>> miraFeedbackFor({
-    required List<String> messageIds,
-  });
+  Future<List<MiraFeedback>> miraFeedbackFor({required List<String> messageIds});
 
   /// Mira's greeting for the member arriving, or `None`.
   Future<String?> miraGreeting({required String lang});
@@ -1516,10 +1397,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// "Send now" (`force`). No double send: a newest page already
   /// holding the words clears the hold instead. Streams like
   /// `mira_send`.
-  Stream<MiraEvent> miraRetryUnsent({
-    required String threadId,
-    required bool force,
-  });
+  Stream<MiraEvent> miraRetryUnsent({required String threadId, required bool force});
 
   /// Sends the member's message; Mira's answer arrives on the stream.
   /// Cancelling the stream stops reading (the server still saves the
@@ -1540,10 +1418,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Takes back the member's message and what followed; its words.
-  Future<String> miraTakeBack({
-    required String threadId,
-    required String messageId,
-  });
+  Future<String> miraTakeBack({required String threadId, required String messageId});
 
   /// The member's conversation with Mira (the newest, or a new one).
   Future<String> miraThread();
@@ -1574,11 +1449,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   ///
   /// # Errors
   /// Another product or a bad time; a store failure.
-  Future<News> news({
-    required String symbol,
-    required String now,
-    required bool expanded,
-  });
+  Future<News> news({required String symbol, required String now, required bool expanded});
 
   /// A thread's notes, oldest first; older with `before`.
   Future<NoteThreadView> noteThread({required String threadId, String? before});
@@ -1627,19 +1498,6 @@ abstract class DutivaCore implements RustOpaqueInterface {
     key: key,
     supabaseUrl: supabaseUrl,
     anonKey: anonKey,
-  );
-
-  /// Dutiva Library's core (ADR-0028) with no project yet: a testing
-  /// build, every item kept on this device. `key` opens the store;
-  /// `library_key` opens the items and is never written.
-  static Future<DutivaCore> openLibrary({
-    required String dbPath,
-    required List<int> key,
-    required List<int> libraryKey,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpenLibrary(
-    dbPath: dbPath,
-    key: key,
-    libraryKey: libraryKey,
   );
 
   /// Opens Dutiva Ops (ADR-0023): its organizations and their records.
@@ -1705,10 +1563,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<OpsAccount>> opsAccounts();
 
   /// Activates a draft or proposed plan starting on `start` (`YYYY-MM-DD`): each step becomes a task, due `offset_days` after the start, assigned to its default, sourced to the step. Its id.
-  Future<List<String>> opsActivatePlan({
-    required String id,
-    required String start,
-  });
+  Future<List<String>> opsActivatePlan({required String id, required String start});
 
   /// The organization the member works in: the one chosen, else the first.
   Future<OpsMembership?> opsActiveMembership();
@@ -1767,11 +1622,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<OpsDeal>> opsDeals();
 
   /// Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
-  Future<void> opsDecideApproval({
-    required String id,
-    required bool approve,
-    required String note,
-  });
+  Future<void> opsDecideApproval({required String id, required bool approve, required String note});
 
   /// Deletes the member's Ops account (online), then forgets this device's copy; the organizations it leaves closing.
   Future<List<String>> opsDeleteAccount();
@@ -1789,18 +1640,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<OpsDocumentLink>> opsDocumentLinks();
 
   /// A document's versions, by number (offline).
-  Future<List<OpsDocumentVersion>> opsDocumentVersions({
-    required String documentId,
-  });
+  Future<List<OpsDocumentVersion>> opsDocumentVersions({required String documentId});
 
   /// The documents, the latest changed first (offline).
   Future<List<OpsDocument>> opsDocuments();
 
   /// The documents linked to a record (offline): records surface their documents by link.
-  Future<List<OpsDocument>> opsDocumentsFor({
-    required String entityType,
-    required String entityId,
-  });
+  Future<List<OpsDocument>> opsDocumentsFor({required String entityType, required String entityId});
 
   /// The door (online): claims any invitation waiting for this email, then reads the member's organizations and each one's team.
   Future<OpsDoor> opsDoor();
@@ -1918,16 +1764,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<OpsHelmThread>> opsHelmRefreshThreads();
 
   /// Asks Helm again for a server conversation's last answer (online).
-  Future<OpsHelmReply> opsHelmRegenerate({
-    required String threadId,
-    required String lang,
-  });
+  Future<OpsHelmReply> opsHelmRegenerate({required String threadId, required String lang});
 
   /// Renames a conversation (a server one online).
-  Future<void> opsHelmRenameThread({
-    required String threadId,
-    required String title,
-  });
+  Future<void> opsHelmRenameThread({required String threadId, required String title});
 
   /// Up to three memories Helm proposes from a conversation (online); drafts until kept.
   Future<List<OpsHelmMemory>> opsHelmReviewMemories({
@@ -1944,10 +1784,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// The organization's or a module's summary: the server's counts, worded (online).
-  Future<OpsHelmSummary> opsHelmSummary({
-    required String scope,
-    required String lang,
-  });
+  Future<OpsHelmSummary> opsHelmSummary({required String scope, required String lang});
 
   /// The member's conversations with Helm, newest first (offline).
   Future<List<OpsHelmThread>> opsHelmThreads();
@@ -1956,10 +1793,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<OpsHelmTools> opsHelmTools();
 
   /// Undoes the drafts of an assistant turn while each is as written (online); how many went back.
-  Future<int> opsHelmUndo({
-    required String threadId,
-    required String messageId,
-  });
+  Future<int> opsHelmUndo({required String threadId, required String messageId});
 
   /// The holdings (offline).
   Future<List<OpsHolding>> opsHoldings();
@@ -2206,10 +2040,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<String>> ownModelProbe({required String url, String? key});
 
   /// What Mira says in the member's voice: one part per sentence, in order.
-  Future<List<OwnSpeechPart>> ownSpeech({
-    required String text,
-    required String lang,
-  });
+  Future<List<OwnSpeechPart>> ownSpeech({required String text, required String lang});
 
   /// The member's own speech provider, if one is kept.
   Future<OwnVoice?> ownVoice();
@@ -2239,10 +2070,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<PressMembership?> pressActiveMembership();
 
   /// Puts a contact on a list, once (offline, queued).
-  Future<String> pressAddToList({
-    required String listId,
-    required String contactId,
-  });
+  Future<String> pressAddToList({required String listId, required String contactId});
 
   /// Press: how far the organization lets Paige go, kind by kind
   /// (only the kinds it lowers).
@@ -2371,9 +2199,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// A conversation's messages (offline).
-  Future<List<PressPaigeMessage>> pressPaigeMessages({
-    required String threadId,
-  });
+  Future<List<PressPaigeMessage>> pressPaigeMessages({required String threadId});
 
   /// The member's own model for Paige, if set.
   Future<PressOwnModel?> pressPaigeOwnModel();
@@ -2393,10 +2219,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<PressPaigeThread>> pressPaigeThreads();
 
   /// Undoes what Paige did in an assistant turn, while the server can (online).
-  Future<void> pressPaigeUndo({
-    required String threadId,
-    required String messageId,
-  });
+  Future<void> pressPaigeUndo({required String threadId, required String messageId});
 
   /// The `mailto:` that hands a pitch to the member's own mail.
   Future<String> pressPitchMailto({required String id, required String lang});
@@ -2443,17 +2266,11 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<PressRelease>> pressReleases();
 
   /// The month's report (`YYYY-MM`), from stored rows, as of the reader's `today`.
-  Future<PressReport> pressReport({
-    required String month,
-    required String today,
-  });
+  Future<PressReport> pressReport({required String month, required String today});
 
   /// Accepts or dismisses a review-queue proposal (online); a release for the
   /// newsroom comes back by id, for the person's own publish.
-  Future<String?> pressResolveSuggestion({
-    required String id,
-    required bool accept,
-  });
+  Future<String?> pressResolveSuggestion({required String id, required bool accept});
 
   /// Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
   Future<void> pressRunSweep({required String what});
@@ -2502,10 +2319,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<AgentCap>> pressSetAgentCeiling({required List<AgentCap> caps});
 
   /// Shows a press-kit asset in the public newsroom, or takes it out: the human act.
-  Future<void> pressSetAssetVisible({
-    required String id,
-    required bool visible,
-  });
+  Future<void> pressSetAssetVisible({required String id, required bool visible});
 
   /// Sets the newsroom's contact email (online; owners and admins).
   Future<void> pressSetNewsroomEmail({required String email});
@@ -2524,15 +2338,11 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> pressUnpublishRelease({required String id});
 
   /// A release draft in both languages (online); it fills the form only.
-  Future<PressDraft> pressWriteRelease({
-    required String angle,
-    required String facts,
-  });
+  Future<PressDraft> pressWriteRelease({required String angle, required String facts});
 
   /// The seeded, always-offline preview book (two CAD accounts, nobody
   /// signed in). For demos and previews; nothing reaches a network.
-  static Future<DutivaCore> preview() =>
-      RustLib.instance.api.crateApiCoreDutivaCorePreview();
+  static Future<DutivaCore> preview() => RustLib.instance.api.crateApiCoreDutivaCorePreview();
 
   /// Whether "Private moments in my feed" is on.
   Future<bool> privateMomentsOn();
@@ -2600,10 +2410,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// # Errors
   /// `Rejected` (`order_not_open`, `invalid_price`, the server's own),
   /// the online errors.
-  Future<TradeOutcome> recordTrade({
-    required String id,
-    required RecordTrade record,
-  });
+  Future<TradeOutcome> recordTrade({required String id, required RecordTrade record});
 
   Future<String> remember({required NewMemory new_});
 
@@ -2615,11 +2422,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// # Errors
   /// `Rejected` (`rewrite_reason_required`, `check_not_found`), the
   /// online errors.
-  Future<void> removeCheck({
-    required String thesisId,
-    required String checkId,
-    String? reason,
-  });
+  Future<void> removeCheck({required String thesisId, required String checkId, String? reason});
 
   /// Removes a line (archived).
   Future<void> removeGuideLine({required String id});
@@ -2641,30 +2444,16 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Names a conversation on this device; an empty name goes back to
   /// its first words.
-  Future<void> renameHrAdvisorThread({
-    required String threadId,
-    required String title,
-  });
+  Future<void> renameHrAdvisorThread({required String threadId, required String title});
 
   /// Gives a conversation the member's own title; empty resets it.
-  Future<void> renameMiraThread({
-    required String threadId,
-    required String title,
-  });
+  Future<void> renameMiraThread({required String threadId, required String title});
 
   /// Reports a note.
-  Future<void> reportNote({
-    required String messageId,
-    required String reason,
-    String? note,
-  });
+  Future<void> reportNote({required String messageId, required String reason, String? note});
 
   /// Reports a post.
-  Future<void> reportPost({
-    required String postId,
-    required String reason,
-    String? note,
-  });
+  Future<void> reportPost({required String postId, required String reason, String? note});
 
   Future<void> requestCode({required String email});
 
@@ -2686,10 +2475,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Accepts a request (the new thread's id) or lets it go.
-  Future<String?> respondNote({
-    required String requestId,
-    required bool accept,
-  });
+  Future<String?> respondNote({required String requestId, required bool accept});
 
   /// Brings an earlier version back; the result is kept as a new one.
   Future<void> restoreGuideVersion({required String versionId});
@@ -2697,13 +2483,8 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Puts a vault's saved bytes back at `db_path` before it is opened
   /// there (the browser, ADR-0008); never over a vault already there.
   /// The bytes stay encrypted: only the key that wrote them opens them.
-  static Future<void> restoreVaultSnapshot({
-    required String dbPath,
-    required List<int> bytes,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreRestoreVaultSnapshot(
-    dbPath: dbPath,
-    bytes: bytes,
-  );
+  static Future<void> restoreVaultSnapshot({required String dbPath, required List<int> bytes}) =>
+      RustLib.instance.api.crateApiCoreDutivaCoreRestoreVaultSnapshot(dbPath: dbPath, bytes: bytes);
 
   /// Decides one item: approve, publish, send back (with a note), retire.
   Future<void> reviewKnowledgeItem({
@@ -2734,11 +2515,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// `Rejected` (`check_question`, `check_bucket`, `check_driver`,
   /// `check_operator`, `check_source`, `check_max`, `check_not_found`,
   /// `rewrite_reason_required`, …), the online errors.
-  Future<void> saveCheck({
-    required String thesisId,
-    required CheckInput check,
-    String? reason,
-  });
+  Future<void> saveCheck({required String thesisId, required CheckInput check, String? reason});
 
   /// Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
   Future<Checkin> saveCheckin({
@@ -2761,10 +2538,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Keeps a native device's push address (`apns` or `fcm`), saved
   /// again whenever the OS rotates the token.
-  Future<void> saveDeviceToken({
-    required String platform,
-    required String token,
-  });
+  Future<void> saveDeviceToken({required String platform, required String token});
 
   /// Writes a goal; its id.
   ///
@@ -2810,10 +2584,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   ///
   /// # Errors
   /// `Rejected` (`scenario_name`, `invalid_shock`), the online errors.
-  Future<void> saveScenario({
-    required String name,
-    required List<StressShock> shocks,
-  });
+  Future<void> saveScenario({required String name, required List<StressShock> shocks});
 
   /// Writes a topic; its id.
   ///
@@ -2827,17 +2598,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<CommunityPost>> savedPosts();
 
   /// Published posts in a room containing the words (two characters or more).
-  Future<List<CommunityPost>> searchRoom({
-    required String spaceId,
-    required String query,
-  });
+  Future<List<CommunityPost>> searchRoom({required String spaceId, required String query});
 
   /// Sends a note; the server decides it.
-  Future<PostOutcome> sendNote({
-    required String threadId,
-    required String body,
-    String? mediaPath,
-  });
+  Future<PostOutcome> sendNote({required String threadId, required String body, String? mediaPath});
 
   /// Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
   Future<String> sentinelAcceptRisk({
@@ -2853,19 +2617,14 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<SentinelMembership?> sentinelActiveMembership();
 
   /// An asset's address proofs (offline).
-  Future<List<SentinelAddressProof>> sentinelAddressProofs({
-    required String assetId,
-  });
+  Future<List<SentinelAddressProof>> sentinelAddressProofs({required String assetId});
 
   /// Sentinel: how far the organization lets Vigil go, kind by kind
   /// (only the kinds it lowers).
   Future<List<AgentCap>> sentinelAgentCeiling();
 
   /// Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
-  Future<void> sentinelArchiveAsset({
-    required String id,
-    required bool archived,
-  });
+  Future<void> sentinelArchiveAsset({required String id, required bool archived});
 
   /// Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
   Future<void> sentinelAssessControl({
@@ -2890,9 +2649,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<SentinelAsset>> sentinelCheckTargets({required String checkId});
 
   /// Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
-  Future<SentinelVerifyOutcome> sentinelCheckVerification({
-    required String assetId,
-  });
+  Future<SentinelVerifyOutcome> sentinelCheckVerification({required String assetId});
 
   /// The checks (offline): by kind, then title.
   Future<List<SentinelCheck>> sentinelChecks();
@@ -2934,24 +2691,16 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<SentinelFinding> sentinelFinding({required String id});
 
   /// A finding's history, oldest first (offline).
-  Future<List<SentinelFindingEvent>> sentinelFindingEvents({
-    required String findingId,
-  });
+  Future<List<SentinelFindingEvent>> sentinelFindingEvents({required String findingId});
 
   /// The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
   Future<List<SentinelFinding>> sentinelFindings();
 
   /// Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
-  Future<SentinelGate> sentinelGate({
-    required String assetId,
-    required String checkKind,
-  });
+  Future<SentinelGate> sentinelGate({required String assetId, required String checkKind});
 
   /// Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
-  Future<SentinelImport> sentinelImportReport({
-    required String fileName,
-    required String content,
-  });
+  Future<SentinelImport> sentinelImportReport({required String fileName, required String content});
 
   /// The imported reports, newest first (offline).
   Future<List<SentinelImport>> sentinelImports();
@@ -3012,9 +2761,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Sentinel: sets the organization's ceiling (an admin's). `rejected`
   /// (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`admin_only`).
-  Future<List<AgentCap>> sentinelSetAgentCeiling({
-    required List<AgentCap> caps,
-  });
+  Future<List<AgentCap>> sentinelSetAgentCeiling({required List<AgentCap> caps});
 
   /// Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
   Future<void> sentinelSetRole({required String userId, required String role});
@@ -3038,19 +2785,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<SentinelTeamMember>> sentinelTeam();
 
   /// Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
-  Future<void> sentinelTriage({
-    required String id,
-    required String status,
-    required String note,
-  });
+  Future<void> sentinelTriage({required String id, required String status, required String note});
 
   /// The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
   Future<List<SentinelFinding>> sentinelTriageQueue();
 
   /// An asset's verification challenges, newest first (offline).
-  Future<List<SentinelVerification>> sentinelVerifications({
-    required String assetId,
-  });
+  Future<List<SentinelVerification>> sentinelVerifications({required String assetId});
 
   /// Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
   Future<String> sentinelVigilBrain();
@@ -3072,18 +2813,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// A conversation's messages (offline).
-  Future<List<SentinelVigilMessage>> sentinelVigilMessages({
-    required String threadId,
-  });
+  Future<List<SentinelVigilMessage>> sentinelVigilMessages({required String threadId});
 
   /// The member's own model, if set.
   Future<SentinelOwnModel?> sentinelVigilOwnModel();
 
   /// The models an own address offers (for "Find it for me").
-  Future<List<String>> sentinelVigilOwnProbe({
-    required String url,
-    String? key,
-  });
+  Future<List<String>> sentinelVigilOwnProbe({required String url, String? key});
 
   /// Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
   Future<SentinelVigilReply> sentinelVigilSend({
@@ -3124,11 +2860,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> setCareersClaireBrain({required String brain});
 
   /// Keeps the candidate's own model and, if given, their key.
-  Future<void> setCareersClaireOwnModel({
-    required String url,
-    required String model,
-    String? key,
-  });
+  Future<void> setCareersClaireOwnModel({required String url, required String model, String? key});
 
   /// Turns sharing the profile with a local model on or off.
   Future<void> setCareersClaireSharesProfile({required bool on_});
@@ -3143,45 +2875,25 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<Checkin> setDayMode({required String day, String? mode});
 
   /// Points a line at one thing, or at nothing when both are `None`.
-  Future<void> setGuideLineLink({
-    required String id,
-    String? linkType,
-    String? linkRef,
-  });
+  Future<void> setGuideLineLink({required String id, String? linkType, String? linkRef});
 
   /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
-  Future<void> setGuideLineProvider({
-    required String id,
-    required bool include,
-  });
+  Future<void> setGuideLineProvider({required String id, required bool include});
 
   /// Lets Mira read a section, or stops her (never `s6`).
-  Future<void> setGuideSectionShared({
-    required String section,
-    required bool shared,
-  });
+  Future<void> setGuideSectionShared({required String section, required bool shared});
 
   /// Ticks a habit on `day`, or unticks it.
-  Future<void> setHabitDone({
-    required String id,
-    required String day,
-    required bool done,
-  });
+  Future<void> setHabitDone({required String id, required String day, required bool done});
 
   /// Sets a habit's low-battery version; empty clears it.
   Future<void> setHabitSmallVersion({required String id, required String text});
 
   /// Blocks a handle, or unblocks it. Quiet — they are never told.
-  Future<void> setHandleBlocked({
-    required String handle,
-    required bool blocked,
-  });
+  Future<void> setHandleBlocked({required String handle, required bool blocked});
 
   /// Follows a handle, or unfollows it. Quiet — they are never told.
-  Future<void> setHandleFollowing({
-    required String handle,
-    required bool following,
-  });
+  Future<void> setHandleFollowing({required String handle, required bool following});
 
   /// Mutes a handle, or unmutes it. Quiet — they are never told.
   Future<void> setHandleMuted({required String handle, required bool muted});
@@ -3196,32 +2908,19 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> setHrAdvisorBrain({required String brain});
 
   /// Keeps the member's own model (`key`: `Some("")` forgets it).
-  Future<void> setHrAdvisorOwnModel({
-    required String url,
-    required String model,
-    String? key,
-  });
+  Future<void> setHrAdvisorOwnModel({required String url, required String model, String? key});
 
   /// Opens or closes one part of the journey to Mira (S7).
-  Future<void> setJourneyPrivacy({
-    required String part_,
-    required bool allowed,
-  });
+  Future<void> setJourneyPrivacy({required String part_, required bool allowed});
 
   Future<void> setMemoryConsent({required String id, required bool allow});
 
   /// Returns the memory's id afterwards: moving it to the device gives it a new one.
-  Future<String> setMemoryDeviceOnly({
-    required String id,
-    required bool deviceOnly,
-  });
+  Future<String> setMemoryDeviceOnly({required String id, required bool deviceOnly});
 
   /// How the holder feels about money today: `settled`, `uneasy`, `anxious`,
   /// or `skipped`. Stays on this device.
-  Future<Steady> setMoneyFeeling({
-    required String day,
-    required String feeling,
-  });
+  Future<Steady> setMoneyFeeling({required String day, required String feeling});
 
   /// Works in another of the member's organizations.
   Future<void> setOpsActiveOrganization({required String organizationId});
@@ -3230,11 +2929,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> setOpsHelmBrain({required String brain});
 
   /// Keeps the member's own model for Helm (its key, if typed, stays in the vault).
-  Future<void> setOpsHelmOwnModel({
-    required String url,
-    required String model,
-    String? key,
-  });
+  Future<void> setOpsHelmOwnModel({required String url, required String model, String? key});
 
   /// Keeps the person's own model and key or token (`Some("")` forgets
   /// it, `None` keeps the one kept for the same address).
@@ -3242,11 +2937,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// # Errors
   /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
   /// empty model name; a vault write.
-  Future<void> setOwnModel({
-    required String url,
-    required String model,
-    String? key,
-  });
+  Future<void> setOwnModel({required String url, required String model, String? key});
 
   /// Keeps the member's own provider: `https` anywhere or `http` at a private
   /// address, the models and the voice's name, and their key (`None` keeps
@@ -3282,11 +2973,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> setPressPaigeBrain({required String brain});
 
   /// Keeps the member's own model (its key, if typed, stays in the vault).
-  Future<void> setPressPaigeOwnModel({
-    required String url,
-    required String model,
-    String? key,
-  });
+  Future<void> setPressPaigeOwnModel({required String url, required String model, String? key});
 
   /// Turns private moments in the feed on or off.
   Future<void> setPrivateMomentsOn({required bool on_});
@@ -3304,11 +2991,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> setSentinelVigilBrain({required String brain});
 
   /// Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
-  Future<void> setSentinelVigilOwnModel({
-    required String url,
-    required String model,
-    String? key,
-  });
+  Future<void> setSentinelVigilOwnModel({required String url, required String model, String? key});
 
   /// Shows or hides hard-paywalled sources, on this device only.
   ///
@@ -3320,10 +3003,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> setSpaceJoined({required String spaceId, required bool joined});
 
   /// The daily check-in on or off, and "Hide dollar amounts".
-  Future<void> setSteadySettings({
-    required bool checkinOn,
-    required bool hideAmounts,
-  });
+  Future<void> setSteadySettings({required bool checkinOn, required bool hideAmounts});
 
   /// Sets where the member's own records are kept. `Rejected`
   /// (`unknown_storage`).
@@ -3342,11 +3022,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Shares today's check-in to the row; the server decides its status.
-  Future<PostOutcome> shareCheckin({
-    required String mood,
-    String? line,
-    required String lang,
-  });
+  Future<PostOutcome> shareCheckin({required String mood, String? line, required String lang});
 
   /// Lets Mira read an entry, or takes that back.
   Future<void> shareJournalEntry({required String id, required bool shared});
@@ -3372,207 +3048,6 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// journey switch is off counts nothing).
   Future<int> sharedWithMiraCount();
 
-  /// A book's chapters, from its whole file.
-  Future<List<ShelfChapter>> shelfBookChapters({required List<int> bytes});
-
-  /// Every collection, by name.
-  Future<List<ShelfCollection>> shelfCollections();
-
-  /// Moves an item to Recently deleted.
-  Future<void> shelfDelete({required String id});
-
-  /// Deletes a collection; its items stay.
-  Future<void> shelfDeleteCollection({required String id});
-
-  /// Deletes an item for good; the app removes the files returned.
-  Future<List<String>> shelfDeleteForever({required String id});
-
-  /// What is in Recently deleted.
-  Future<List<ShelfItem>> shelfDeleted();
-
-  /// Reads one piece of an `own` item: the sealed bytes fetched from
-  /// the person's server, opened to the plaintext.
-  /// `InvalidShelf` (`not_found`, `not_own`).
-  Future<Uint8List> shelfFetch({required String id, required int index});
-
-  /// Every file the library keeps on this device.
-  Future<List<String>> shelfFiles();
-
-  /// Begins keeping a file from its name, size and first bytes.
-  Future<ShelfImport> shelfImportBegin({
-    required String fileName,
-    required PlatformInt64 size,
-    required List<int> head,
-  });
-
-  /// Drops an import under way.
-  Future<void> shelfImportCancel({required String id});
-
-  /// Takes slice `index` of an import; returns the chunks new to the
-  /// library, for the app to keep.
-  Future<List<ShelfFile>> shelfImportChunk({
-    required String id,
-    required int index,
-    required List<int> plain,
-  });
-
-  /// Finishes an import once it is flushed and its chunks are kept.
-  Future<ShelfItem> shelfImportFinish({required String id});
-
-  /// Seals what is left once every slice is in: the last new chunks.
-  Future<List<ShelfFile>> shelfImportFlush({required String id});
-
-  /// One item, deleted or not.
-  Future<ShelfItem?> shelfItem({required String id});
-
-  /// The items on the shelf.
-  Future<List<ShelfItem>> shelfItems({required ShelfFilter filter});
-
-  /// A top-level MP4 box's header, from the bytes at its start.
-  Future<ShelfBox?> shelfMp4Box({required List<int> head});
-
-  /// Opens piece `index` of an item from its sealed bytes.
-  Future<Uint8List> shelfOpenPiece({
-    required String id,
-    required int index,
-    required List<int> sealed,
-  });
-
-  /// An item's file from its pieces opened end to end: the original
-  /// JPEG of a `jpeg_jxl` item, a fresh PNG of a `png_jxl_pixels` one,
-  /// checked.
-  Future<Uint8List> shelfOriginal({
-    required String id,
-    required List<int> stored,
-  });
-
-  /// The person's own storage, if set up.
-  Future<OwnSite?> shelfOwn();
-
-  /// Forgets the person's own storage (the secret included). Items
-  /// stay where they are; nothing is removed from the server.
-  Future<void> shelfOwnClear();
-
-  /// Sends one chunk file to the person's server (the bytes the app
-  /// read from its own copy). `Rejected` (`not_set`, `bad_name`).
-  Future<void> shelfOwnPut({required String name, required List<int> bytes});
-
-  /// Sets up (or replaces) the person's own storage: the endpoint —
-  /// `https`, or `http` at a private address only — the bucket, a key
-  /// prefix, the signing region (`""` for `us-east-1`), the access key
-  /// pair and whether new items go there by default. `Rejected`
-  /// (`bad_address`, `not_private`, `empty_key`).
-  Future<OwnSite> shelfOwnSet({
-    required String url,
-    required String bucket,
-    required String prefix,
-    required String region,
-    required String keyId,
-    required String secret,
-    required bool byDefault,
-  });
-
-  /// Pushes what changed here, pulls what changed on the person's
-  /// server, and applies forgets. `Rejected` (`not_set`), `Offline`
-  /// when it can't be reached.
-  Future<OwnSync> shelfOwnSync();
-
-  /// "Test the connection": lists the bucket's first key. `Rejected`
-  /// (`not_set`, `wrong_key`, `no_bucket`), `Offline` when it can't be
-  /// reached.
-  Future<void> shelfOwnTest();
-
-  /// The chunk files whose sealed bytes the app should hand to
-  /// `shelf_own_put`: every chunk an `own` item's manifest names that
-  /// the server isn't known to hold yet.
-  Future<List<String>> shelfOwnUploads();
-
-  /// The pieces an item is made of, in order.
-  Future<List<ShelfPiece>> shelfPieces({required String id});
-
-  /// A chunk's checked replacement to write over its file, or none when
-  /// recompacting it isn't worth it.
-  Future<ShelfFile?> shelfRecompactChunk({
-    required String name,
-    required List<int> sealed,
-  });
-
-  /// The chunks to recompact now, given the device's state: charging,
-  /// an unmetered network, and how long it has been idle.
-  Future<List<String>> shelfRecompactDue({
-    required bool charging,
-    required bool unmetered,
-    required int idleSecs,
-  });
-
-  /// Records that a recompacted chunk was written over its file.
-  Future<void> shelfRecompactKept({required String name});
-
-  /// Brings an item back from Recently deleted.
-  Future<void> shelfRestore({required String id});
-
-  /// Makes a collection (no `id`) or renames one.
-  Future<ShelfCollection> shelfSaveCollection({
-    String? id,
-    required String name,
-  });
-
-  /// Items matching every word of `query`, best first.
-  Future<List<ShelfHit>> shelfSearch({required String query});
-
-  /// Puts an item in a collection, or takes it out.
-  Future<void> shelfSetInCollection({
-    required String item,
-    required String collection,
-    required bool member,
-  });
-
-  /// Keeps where an item was left off.
-  Future<void> shelfSetLeftOff({
-    required String id,
-    required String locator,
-    required double fraction,
-  });
-
-  /// Where an item is kept: `device` (this device only) or `own` (its
-  /// sealed pieces and record sync to the person's own server).
-  /// `Rejected` (`bad_place`, `not_set`); `InvalidShelf` (`not_found`).
-  Future<ShelfItem> shelfSetPlace({required String id, required String place});
-
-  /// Records whether the person agrees that a PNG may be kept as its
-  /// pixels.
-  Future<ShelfSettings> shelfSetPngPixels({required bool agreed});
-
-  /// Library's settings the core keeps.
-  Future<ShelfSettings> shelfSettings();
-
-  /// Closes a stream.
-  Future<void> shelfStreamClose({required String id});
-
-  /// Fragment `index` of an open stream.
-  Future<ShelfFragment> shelfStreamFragment({
-    required String id,
-    required int index,
-  });
-
-  /// Opens an MP4 for streaming from its index (the whole `moov` box).
-  Future<ShelfStream> shelfStreamOpen({
-    required String id,
-    required List<int> moov,
-  });
-
-  /// Removes what has waited out Recently deleted; the app removes their files.
-  Future<List<String>> shelfSweep();
-
-  /// An item's thumbnail (a JPEG), if it has one.
-  Future<Uint8List?> shelfThumbnail({required String id});
-
-  /// Changes an item's title, tags, notes and author.
-  Future<ShelfItem> shelfUpdate({required String id, required ShelfEdit edit});
-
-  /// What the library holds on this device.
-  Future<ShelfUsage> shelfUsage();
-
   /// "Show amounts anyway", for this day only.
   Future<Steady> showAmountsToday({required String day});
 
@@ -3581,11 +3056,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// # Errors
   /// `Rejected` (`draft_not_found`, `name_required`, `reason_required`,
   /// the server's own), the online errors.
-  Future<void> signCharter({
-    required String draftId,
-    required String name,
-    String? reason,
-  });
+  Future<void> signCharter({required String draftId, required String name, String? reason});
 
   /// Signs the draft as the annual review: every test answered.
   ///
@@ -3613,10 +3084,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<CharterDraft> startCharterDraft({required String now});
 
   /// Starts a run of an exercise; returns its id.
-  Future<String> startExercise({
-    required String exerciseId,
-    required bool proposedByMira,
-  });
+  Future<String> startExercise({required String exerciseId, required bool proposedByMira});
 
   /// Starts a path (one active at a time); returns the enrolment's id.
   Future<String> startPath({required String pathId});
@@ -3638,11 +3106,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<Stress> stress({required List<StressShock> shocks});
 
   /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
-  Future<Letter?> sundayLetter({
-    required String today,
-    required String lang,
-    required bool write,
-  });
+  Future<Letter?> sundayLetter({required String today, required String lang, required bool write});
 
   Future<SyncResult> sync_();
 
@@ -3680,10 +3144,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   ///
   /// # Errors
   /// Another product or language; a store failure.
-  Future<List<TallyMessage>> tallyMessages({
-    required String threadId,
-    required String lang,
-  });
+  Future<List<TallyMessage>> tallyMessages({required String threadId, required String lang});
 
   /// `helpful`, `incorrect`, `unclear` or `risky` on one answer.
   ///
@@ -3703,11 +3164,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// `Rejected` (`empty_message`, `message_too_long`, `device_brain`,
   /// `thread_on_device`, `no_own_model`, `needs_key`, the server's own),
   /// the online errors.
-  Future<TallySent> tallySend({
-    String? threadId,
-    required String text,
-    required String lang,
-  });
+  Future<TallySent> tallySend({String? threadId, required String text, required String lang});
 
   /// Takes back the proposals one answer filed.
   ///
@@ -3721,10 +3178,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// A thread with its replies.
   Future<CommunityThread> thread({required String postId});
 
-  Future<List<CommunityPost>> threads({
-    required String spaceId,
-    String? before,
-  });
+  Future<List<CommunityPost>> threads({required String spaceId, String? before});
 
   /// The "not interested" keys.
   Future<List<String>> topicBlocks();
@@ -3841,19 +3295,13 @@ abstract class LipsyncLine implements RustOpaqueInterface {
     required String caption,
     required String lang,
     required double pace,
-  }) => RustLib.instance.api.crateApiCoreLipsyncLineDevice(
-    caption: caption,
-    lang: lang,
-    pace: pace,
-  );
+  }) =>
+      RustLib.instance.api.crateApiCoreLipsyncLineDevice(caption: caption, lang: lang, pace: pace);
 
   /// A sentence spoken by an exact source in `lang`: its lips come from
   /// the parts' tracks, on the heard clock (the player's position, s).
   static LipsyncLine exact({required String caption, required String lang}) =>
-      RustLib.instance.api.crateApiCoreLipsyncLineExact(
-        caption: caption,
-        lang: lang,
-      );
+      RustLib.instance.api.crateApiCoreLipsyncLineExact(caption: caption, lang: lang);
 
   /// The frame to draw at `wall`.
   LipsyncFrame frame({required double wall});
@@ -3878,10 +3326,7 @@ abstract class LipsyncLine implements RustOpaqueInterface {
 
   /// A sentence shown silently, at reading pace from the first frame.
   static LipsyncLine silent({required String caption, required String lang}) =>
-      RustLib.instance.api.crateApiCoreLipsyncLineSilent(
-        caption: caption,
-        lang: lang,
-      );
+      RustLib.instance.api.crateApiCoreLipsyncLineSilent(caption: caption, lang: lang);
 
   /// What the voice must be given.
   String spokenForm();
@@ -3999,11 +3444,7 @@ abstract class VoiceCall implements RustOpaqueInterface {
   List<CallAction> greet({required String text});
 
   /// The ear heard words: a phrase forming, or a finished one.
-  List<CallAction> heard({
-    required int session,
-    required String text,
-    required bool isFinal,
-  });
+  List<CallAction> heard({required int session, required String text, required bool isFinal});
 
   /// A call not yet started.
   factory VoiceCall() => RustLib.instance.api.crateApiCoreVoiceCallNew();
@@ -4016,11 +3457,7 @@ abstract class VoiceCall implements RustOpaqueInterface {
 
   /// More of her reply arrived; `safety` as the event's (`MiraEvent`):
   /// the server marked it part of a safety reply.
-  List<CallAction> replyDelta({
-    required int turn,
-    required String text,
-    required bool safety,
-  });
+  List<CallAction> replyDelta({required int turn, required String text, required bool safety});
 
   /// Her reply is complete, or failed.
   List<CallAction> replyDone({required int turn, required bool ok});
@@ -4243,11 +3680,7 @@ class AgentRun {
   /// Pending proposals that expired.
   final int expired;
 
-  const AgentRun({
-    required this.proposed,
-    required this.done,
-    required this.expired,
-  });
+  const AgentRun({required this.proposed, required this.done, required this.expired});
 
   @override
   int get hashCode => proposed.hashCode ^ done.hashCode ^ expired.hashCode;
@@ -4433,16 +3866,10 @@ class AssistantEvent {
   final AssistantTurn? turn;
   final AssistantReply? reply;
 
-  const AssistantEvent({
-    required this.kind,
-    required this.text,
-    this.turn,
-    this.reply,
-  });
+  const AssistantEvent({required this.kind, required this.text, this.turn, this.reply});
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ text.hashCode ^ turn.hashCode ^ reply.hashCode;
+  int get hashCode => kind.hashCode ^ text.hashCode ^ turn.hashCode ^ reply.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -4470,11 +3897,7 @@ class AssistantReply {
   });
 
   @override
-  int get hashCode =>
-      threadId.hashCode ^
-      messageId.hashCode ^
-      text.hashCode ^
-      proposals.hashCode;
+  int get hashCode => threadId.hashCode ^ messageId.hashCode ^ text.hashCode ^ proposals.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -4552,10 +3975,7 @@ class BiText {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is BiText &&
-          runtimeType == other.runtimeType &&
-          en == other.en &&
-          fr == other.fr;
+      other is BiText && runtimeType == other.runtimeType && en == other.en && fr == other.fr;
 }
 
 /// Someone the member blocked; `key` is what unblocking takes.
@@ -4701,12 +4121,7 @@ class CallAction {
 
   @override
   int get hashCode =>
-      action.hashCode ^
-      id.hashCode ^
-      text.hashCode ^
-      ms.hashCode ^
-      on_.hashCode ^
-      safety.hashCode;
+      action.hashCode ^ id.hashCode ^ text.hashCode ^ ms.hashCode ^ on_.hashCode ^ safety.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5011,11 +4426,7 @@ class CapacityFactor {
   final int points;
   final int max;
 
-  const CapacityFactor({
-    required this.id,
-    required this.points,
-    required this.max,
-  });
+  const CapacityFactor({required this.id, required this.points, required this.max});
 
   @override
   int get hashCode => id.hashCode ^ points.hashCode ^ max.hashCode;
@@ -5461,11 +4872,7 @@ class CareersClaireMessage {
   /// When (RFC 3339), if known.
   final String? at;
 
-  const CareersClaireMessage({
-    required this.role,
-    required this.content,
-    this.at,
-  });
+  const CareersClaireMessage({required this.role, required this.content, this.at});
 
   @override
   int get hashCode => role.hashCode ^ content.hashCode ^ at.hashCode;
@@ -5553,8 +4960,7 @@ class CareersClaireThread {
   });
 
   @override
-  int get hashCode =>
-      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
+  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5589,8 +4995,7 @@ class CareersClaireTurn {
   });
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
+  int get hashCode => kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5670,8 +5075,7 @@ class CareersOwnModel {
   });
 
   @override
-  int get hashCode =>
-      url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6207,8 +5611,7 @@ class CharterArticle {
   });
 
   @override
-  int get hashCode =>
-      id.hashCode ^ errors.hashCode ^ warns.hashCode ^ compiled.hashCode;
+  int get hashCode => id.hashCode ^ errors.hashCode ^ warns.hashCode ^ compiled.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6349,11 +5752,7 @@ class CharterFinding {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      severity.hashCode ^
-      article.hashCode ^
-      subject.hashCode ^
-      count.hashCode;
+      id.hashCode ^ severity.hashCode ^ article.hashCode ^ subject.hashCode ^ count.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6569,11 +5968,7 @@ class CharterWaiting {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      version.hashCode ^
-      effectiveAt.hashCode ^
-      canConfirm.hashCode ^
-      reason.hashCode;
+      id.hashCode ^ version.hashCode ^ effectiveAt.hashCode ^ canConfirm.hashCode ^ reason.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6876,11 +6271,7 @@ class CheckupDriver {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      text.hashCode ^
-      ownText.hashCode ^
-      category.hashCode ^
-      checkpointDate.hashCode;
+      id.hashCode ^ text.hashCode ^ ownText.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6909,8 +6300,7 @@ class CheckupHistoryDiff {
   });
 
   @override
-  int get hashCode =>
-      field.hashCode ^ added.hashCode ^ removed.hashCode ^ changed.hashCode;
+  int get hashCode => field.hashCode ^ added.hashCode ^ removed.hashCode ^ changed.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -7377,8 +6767,7 @@ class CommunityPulse {
   });
 
   @override
-  int get hashCode =>
-      square.hashCode ^ posts.hashCode ^ weekCount.hashCode ^ rooms.hashCode;
+  int get hashCode => square.hashCode ^ posts.hashCode ^ weekCount.hashCode ^ rooms.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -7500,8 +6889,7 @@ class CommunityTopic {
   });
 
   @override
-  int get hashCode =>
-      key.hashCode ^ nameEn.hashCode ^ nameFr.hashCode ^ position.hashCode;
+  int get hashCode => key.hashCode ^ nameEn.hashCode ^ nameFr.hashCode ^ position.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -7520,11 +6908,7 @@ class CompiledLine {
   final String key;
   final List<String> args;
 
-  const CompiledLine({
-    required this.kind,
-    required this.key,
-    required this.args,
-  });
+  const CompiledLine({required this.kind, required this.key, required this.args});
 
   @override
   int get hashCode => kind.hashCode ^ key.hashCode ^ args.hashCode;
@@ -7615,16 +6999,10 @@ class DriverInput {
   final String category;
   final String? checkpointDate;
 
-  const DriverInput({
-    this.id,
-    required this.text,
-    required this.category,
-    this.checkpointDate,
-  });
+  const DriverInput({this.id, required this.text, required this.category, this.checkpointDate});
 
   @override
-  int get hashCode =>
-      id.hashCode ^ text.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
+  int get hashCode => id.hashCode ^ text.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -7950,8 +7328,7 @@ class FeedItemView {
   const FeedItemView({required this.kind, this.post, this.reason, this.moment});
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ post.hashCode ^ reason.hashCode ^ moment.hashCode;
+  int get hashCode => kind.hashCode ^ post.hashCode ^ reason.hashCode ^ moment.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -7987,10 +7364,7 @@ class GentleChecks {
 
   @override
   int get hashCode =>
-      tooLong.hashCode ^
-      kinder.hashCode ^
-      namesLabel.hashCode ^
-      needsFullDay.hashCode;
+      tooLong.hashCode ^ kinder.hashCode ^ namesLabel.hashCode ^ needsFullDay.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8330,8 +7704,7 @@ class GuideVersion {
   });
 
   @override
-  int get hashCode =>
-      id.hashCode ^ createdAt.hashCode ^ reason.hashCode ^ lineCount.hashCode;
+  int get hashCode => id.hashCode ^ createdAt.hashCode ^ reason.hashCode ^ lineCount.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8366,11 +7739,7 @@ class Habit {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      name.hashCode ^
-      smallVersion.hashCode ^
-      done.hashCode ^
-      pendingSync.hashCode;
+      id.hashCode ^ name.hashCode ^ smallVersion.hashCode ^ done.hashCode ^ pendingSync.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8495,11 +7864,7 @@ class HeldState {
   });
 
   @override
-  int get hashCode =>
-      symbol.hashCode ^
-      assetClass.hashCode ^
-      state.hashCode ^
-      checkupId.hashCode;
+  int get hashCode => symbol.hashCode ^ assetClass.hashCode ^ state.hashCode ^ checkupId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8637,8 +8002,7 @@ class HrActionOutcome {
   });
 
   @override
-  int get hashCode =>
-      status.hashCode ^ entityId.hashCode ^ count.hashCode ^ items.hashCode;
+  int get hashCode => status.hashCode ^ entityId.hashCode ^ count.hashCode ^ items.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8817,8 +8181,7 @@ class HrAdvisorThread {
   });
 
   @override
-  int get hashCode =>
-      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
+  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8853,8 +8216,7 @@ class HrAdvisorTurn {
   });
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
+  int get hashCode => kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9158,19 +8520,11 @@ class HrAssessment {
   /// The authenticity scores.
   final HrAuthenticity? scores;
 
-  const HrAssessment({
-    this.screening,
-    this.workSample,
-    this.interview,
-    this.scores,
-  });
+  const HrAssessment({this.screening, this.workSample, this.interview, this.scores});
 
   @override
   int get hashCode =>
-      screening.hashCode ^
-      workSample.hashCode ^
-      interview.hashCode ^
-      scores.hashCode;
+      screening.hashCode ^ workSample.hashCode ^ interview.hashCode ^ scores.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9210,11 +8564,7 @@ class HrAttachment {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      kind.hashCode ^
-      name.hashCode ^
-      size.hashCode ^
-      truncated.hashCode;
+      id.hashCode ^ kind.hashCode ^ name.hashCode ^ size.hashCode ^ truncated.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9405,8 +8755,7 @@ class HrCase {
     this.syncError,
   });
 
-  static Future<HrCase> default_() =>
-      RustLib.instance.api.crateApiCoreHrCaseDefault();
+  static Future<HrCase> default_() => RustLib.instance.api.crateApiCoreHrCaseDefault();
 
   @override
   int get hashCode =>
@@ -9591,10 +8940,7 @@ class HrClosingOrganization {
 
   @override
   int get hashCode =>
-      organizationId.hashCode ^
-      name.hashCode ^
-      requestedAt.hashCode ^
-      purgeAfter.hashCode;
+      organizationId.hashCode ^ name.hashCode ^ requestedAt.hashCode ^ purgeAfter.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9665,16 +9011,10 @@ class HrDeadline {
   /// The day it is due (`YYYY-MM-DD`).
   final String date;
 
-  const HrDeadline({
-    required this.kind,
-    required this.id,
-    required this.title,
-    required this.date,
-  });
+  const HrDeadline({required this.kind, required this.id, required this.title, required this.date});
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ id.hashCode ^ title.hashCode ^ date.hashCode;
+  int get hashCode => kind.hashCode ^ id.hashCode ^ title.hashCode ^ date.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9827,16 +9167,10 @@ class HrDocEvent {
   /// When.
   final String? at;
 
-  const HrDocEvent({
-    required this.event,
-    required this.actor,
-    this.meta,
-    this.at,
-  });
+  const HrDocEvent({required this.event, required this.actor, this.meta, this.at});
 
   @override
-  int get hashCode =>
-      event.hashCode ^ actor.hashCode ^ meta.hashCode ^ at.hashCode;
+  int get hashCode => event.hashCode ^ actor.hashCode ^ meta.hashCode ^ at.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9982,8 +9316,7 @@ class HrDocumentDetail {
   });
 
   @override
-  int get hashCode =>
-      document.hashCode ^ blocks.hashCode ^ events.hashCode ^ signers.hashCode;
+  int get hashCode => document.hashCode ^ blocks.hashCode ^ events.hashCode ^ signers.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -10149,8 +9482,7 @@ class HrExportFile {
   });
 
   @override
-  int get hashCode =>
-      name.hashCode ^ mime.hashCode ^ bytes.hashCode ^ exportId.hashCode;
+  int get hashCode => name.hashCode ^ mime.hashCode ^ bytes.hashCode ^ exportId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -10190,11 +9522,7 @@ class HrFieldSpec {
 
   @override
   int get hashCode =>
-      key.hashCode ^
-      kind.hashCode ^
-      required_.hashCode ^
-      options.hashCode ^
-      max.hashCode;
+      key.hashCode ^ kind.hashCode ^ required_.hashCode ^ options.hashCode ^ max.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -10279,8 +9607,7 @@ class HrFinding {
     this.syncError,
   });
 
-  static Future<HrFinding> default_() =>
-      RustLib.instance.api.crateApiCoreHrFindingDefault();
+  static Future<HrFinding> default_() => RustLib.instance.api.crateApiCoreHrFindingDefault();
 
   @override
   int get hashCode =>
@@ -10347,11 +9674,7 @@ class HrFlowDomain {
   /// Points available.
   final int max;
 
-  const HrFlowDomain({
-    required this.domain,
-    required this.total,
-    required this.max,
-  });
+  const HrFlowDomain({required this.domain, required this.total, required this.max});
 
   @override
   int get hashCode => domain.hashCode ^ total.hashCode ^ max.hashCode;
@@ -10772,11 +10095,7 @@ class HrGuideBlock {
 
   @override
   int get hashCode =>
-      kind.hashCode ^
-      text.hashCode ^
-      items.hashCode ^
-      instead.hashCode ^
-      notThis.hashCode;
+      kind.hashCode ^ text.hashCode ^ items.hashCode ^ instead.hashCode ^ notThis.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -10956,16 +10275,10 @@ class HrInvitation {
   /// When it expires.
   final String? expiresAt;
 
-  const HrInvitation({
-    required this.id,
-    required this.email,
-    required this.role,
-    this.expiresAt,
-  });
+  const HrInvitation({required this.id, required this.email, required this.role, this.expiresAt});
 
   @override
-  int get hashCode =>
-      id.hashCode ^ email.hashCode ^ role.hashCode ^ expiresAt.hashCode;
+  int get hashCode => id.hashCode ^ email.hashCode ^ role.hashCode ^ expiresAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -11603,8 +10916,7 @@ class HrObligation {
     this.syncError,
   });
 
-  static Future<HrObligation> default_() =>
-      RustLib.instance.api.crateApiCoreHrObligationDefault();
+  static Future<HrObligation> default_() => RustLib.instance.api.crateApiCoreHrObligationDefault();
 
   @override
   int get hashCode =>
@@ -11766,8 +11078,7 @@ class HrOvertimePay {
   });
 
   @override
-  int get hashCode =>
-      hours.hashCode ^ threshold.hashCode ^ rate.hashCode ^ pay.hashCode;
+  int get hashCode => hours.hashCode ^ threshold.hashCode ^ rate.hashCode ^ pay.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -11802,8 +11113,7 @@ class HrOwnModel {
   });
 
   @override
-  int get hashCode =>
-      url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -11885,8 +11195,7 @@ class HrPerson {
     this.syncError,
   });
 
-  static Future<HrPerson> default_() =>
-      RustLib.instance.api.crateApiCoreHrPersonDefault();
+  static Future<HrPerson> default_() => RustLib.instance.api.crateApiCoreHrPersonDefault();
 
   @override
   int get hashCode =>
@@ -11963,8 +11272,7 @@ class HrPolicy {
     this.syncError,
   });
 
-  static Future<HrPolicy> default_() =>
-      RustLib.instance.api.crateApiCoreHrPolicyDefault();
+  static Future<HrPolicy> default_() => RustLib.instance.api.crateApiCoreHrPolicyDefault();
 
   @override
   int get hashCode =>
@@ -12017,11 +11325,7 @@ class HrProposedAction {
 
   @override
   int get hashCode =>
-      tool.hashCode ^
-      summary.hashCode ^
-      params.hashCode ^
-      writes.hashCode ^
-      allowed.hashCode;
+      tool.hashCode ^ summary.hashCode ^ params.hashCode ^ writes.hashCode ^ allowed.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12119,11 +11423,7 @@ class HrRendered {
   /// Merge fields in all.
   final int total;
 
-  const HrRendered({
-    required this.blocks,
-    required this.filled,
-    required this.total,
-  });
+  const HrRendered({required this.blocks, required this.filled, required this.total});
 
   @override
   int get hashCode => blocks.hashCode ^ filled.hashCode ^ total.hashCode;
@@ -12161,10 +11461,7 @@ class HrScore {
 
   @override
   int get hashCode =>
-      score.hashCode ^
-      capped.hashCode ^
-      openCritical.hashCode ^
-      components.hashCode;
+      score.hashCode ^ capped.hashCode ^ openCritical.hashCode ^ components.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12191,16 +11488,10 @@ class HrScoreComponent {
   /// The share done, 0 to 100; none when nothing counts.
   final int? pct;
 
-  const HrScoreComponent({
-    required this.key,
-    required this.done,
-    required this.total,
-    this.pct,
-  });
+  const HrScoreComponent({required this.key, required this.done, required this.total, this.pct});
 
   @override
-  int get hashCode =>
-      key.hashCode ^ done.hashCode ^ total.hashCode ^ pct.hashCode;
+  int get hashCode => key.hashCode ^ done.hashCode ^ total.hashCode ^ pct.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12224,11 +11515,7 @@ class HrScoreSnapshot {
   /// The headcount that month, if known.
   final int? headcount;
 
-  const HrScoreSnapshot({
-    required this.month,
-    required this.score,
-    this.headcount,
-  });
+  const HrScoreSnapshot({required this.month, required this.score, this.headcount});
 
   @override
   int get hashCode => month.hashCode ^ score.hashCode ^ headcount.hashCode;
@@ -12543,10 +11830,7 @@ class HrSkill {
 
   @override
   int get hashCode =>
-      skill.hashCode ^
-      demonstrated.hashCode ^
-      evidence.hashCode ^
-      proficiency.hashCode;
+      skill.hashCode ^ demonstrated.hashCode ^ evidence.hashCode ^ proficiency.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12573,16 +11857,10 @@ class HrStoredExport {
   /// When.
   final String? createdAt;
 
-  const HrStoredExport({
-    required this.id,
-    required this.version,
-    this.sizeBytes,
-    this.createdAt,
-  });
+  const HrStoredExport({required this.id, required this.version, this.sizeBytes, this.createdAt});
 
   @override
-  int get hashCode =>
-      id.hashCode ^ version.hashCode ^ sizeBytes.hashCode ^ createdAt.hashCode;
+  int get hashCode => id.hashCode ^ version.hashCode ^ sizeBytes.hashCode ^ createdAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12652,8 +11930,7 @@ class HrTask {
     this.syncError,
   });
 
-  static Future<HrTask> default_() =>
-      RustLib.instance.api.crateApiCoreHrTaskDefault();
+  static Future<HrTask> default_() => RustLib.instance.api.crateApiCoreHrTaskDefault();
 
   @override
   int get hashCode =>
@@ -12771,11 +12048,7 @@ class HrTemplateCategory {
   /// What it holds.
   final String description;
 
-  const HrTemplateCategory({
-    required this.id,
-    required this.name,
-    required this.description,
-  });
+  const HrTemplateCategory({required this.id, required this.name, required this.description});
 
   @override
   int get hashCode => id.hashCode ^ name.hashCode ^ description.hashCode;
@@ -12953,11 +12226,7 @@ class HrTerminationPay {
   final String weeklyWage;
   final String pay;
 
-  const HrTerminationPay({
-    required this.weeks,
-    required this.weeklyWage,
-    required this.pay,
-  });
+  const HrTerminationPay({required this.weeks, required this.weeklyWage, required this.pay});
 
   @override
   int get hashCode => weeks.hashCode ^ weeklyWage.hashCode ^ pay.hashCode;
@@ -13095,11 +12364,7 @@ class InvestAlert {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      symbol.hashCode ^
-      text.hashCode ^
-      status.hashCode ^
-      createdAt.hashCode;
+      id.hashCode ^ symbol.hashCode ^ text.hashCode ^ status.hashCode ^ createdAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13412,10 +12677,7 @@ class JourneyPrivacy {
 
   @override
   int get hashCode =>
-      moodChart.hashCode ^
-      milestones.hashCode ^
-      journal.hashCode ^
-      patterns.hashCode;
+      moodChart.hashCode ^ milestones.hashCode ^ journal.hashCode ^ patterns.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13651,11 +12913,7 @@ class LinkCandidate {
   final String linkRef;
   final String label;
 
-  const LinkCandidate({
-    required this.linkType,
-    required this.linkRef,
-    required this.label,
-  });
+  const LinkCandidate({required this.linkType, required this.linkRef, required this.label});
 
   @override
   int get hashCode => linkType.hashCode ^ linkRef.hashCode ^ label.hashCode;
@@ -13858,11 +13116,7 @@ class LocalProposal {
 
   @override
   int get hashCode =>
-      messageId.hashCode ^
-      index.hashCode ^
-      kind.hashCode ^
-      value.hashCode ^
-      state.hashCode;
+      messageId.hashCode ^ index.hashCode ^ kind.hashCode ^ value.hashCode ^ state.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13907,11 +13161,7 @@ class LocalVoiceAssets {
 
   @override
   int get hashCode =>
-      voiceId.hashCode ^
-      config.hashCode ^
-      weights.hashCode ^
-      tokenizer.hashCode ^
-      voice.hashCode;
+      voiceId.hashCode ^ config.hashCode ^ weights.hashCode ^ tokenizer.hashCode ^ voice.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -14017,11 +13267,7 @@ class MilestoneView {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      text.hashCode ^
-      day.hashCode ^
-      createdAt.hashCode ^
-      sharedPostId.hashCode;
+      id.hashCode ^ text.hashCode ^ day.hashCode ^ createdAt.hashCode ^ sharedPostId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -14307,11 +13553,7 @@ class MiraSource {
 
   @override
   int get hashCode =>
-      slug.hashCode ^
-      title.hashCode ^
-      kind.hashCode ^
-      sourceLabel.hashCode ^
-      sourceUrl.hashCode;
+      slug.hashCode ^ title.hashCode ^ kind.hashCode ^ sourceLabel.hashCode ^ sourceUrl.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -14803,11 +14045,7 @@ class NoteRequestOutcome {
   final String? reason;
   final bool crisis;
 
-  const NoteRequestOutcome({
-    required this.status,
-    this.reason,
-    required this.crisis,
-  });
+  const NoteRequestOutcome({required this.status, this.reason, required this.crisis});
 
   @override
   int get hashCode => status.hashCode ^ reason.hashCode ^ crisis.hashCode;
@@ -14837,11 +14075,7 @@ class NoteThread {
   });
 
   @override
-  int get hashCode =>
-      id.hashCode ^
-      otherHandle.hashCode ^
-      lastAt.hashCode ^
-      lastFromThem.hashCode;
+  int get hashCode => id.hashCode ^ otherHandle.hashCode ^ lastAt.hashCode ^ lastFromThem.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -14870,10 +14104,7 @@ class NoteThreadView {
 
   @override
   int get hashCode =>
-      otherHandle.hashCode ^
-      blocked.hashCode ^
-      messages.hashCode ^
-      hasMore.hashCode;
+      otherHandle.hashCode ^ blocked.hashCode ^ messages.hashCode ^ hasMore.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -14901,8 +14132,7 @@ class NotesInbox {
   });
 
   @override
-  int get hashCode =>
-      incoming.hashCode ^ sent.hashCode ^ threads.hashCode ^ blocked.hashCode;
+  int get hashCode => incoming.hashCode ^ sent.hashCode ^ threads.hashCode ^ blocked.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -14956,8 +14186,7 @@ class OpsAccount {
     this.syncError,
   });
 
-  static Future<OpsAccount> default_() =>
-      RustLib.instance.api.crateApiCoreOpsAccountDefault();
+  static Future<OpsAccount> default_() => RustLib.instance.api.crateApiCoreOpsAccountDefault();
 
   @override
   int get hashCode =>
@@ -14998,11 +14227,7 @@ class OpsAccountBalance {
   /// Its currency (ISO 4217).
   final String currency;
 
-  const OpsAccountBalance({
-    required this.accountId,
-    required this.balance,
-    required this.currency,
-  });
+  const OpsAccountBalance({required this.accountId, required this.balance, required this.currency});
 
   @override
   int get hashCode => accountId.hashCode ^ balance.hashCode ^ currency.hashCode;
@@ -15070,8 +14295,7 @@ class OpsActivity {
     this.syncError,
   });
 
-  static Future<OpsActivity> default_() =>
-      RustLib.instance.api.crateApiCoreOpsActivityDefault();
+  static Future<OpsActivity> default_() => RustLib.instance.api.crateApiCoreOpsActivityDefault();
 
   @override
   int get hashCode =>
@@ -15599,8 +14823,7 @@ class OpsCommsLog {
     this.syncError,
   });
 
-  static Future<OpsCommsLog> default_() =>
-      RustLib.instance.api.crateApiCoreOpsCommsLogDefault();
+  static Future<OpsCommsLog> default_() => RustLib.instance.api.crateApiCoreOpsCommsLogDefault();
 
   @override
   int get hashCode =>
@@ -15675,8 +14898,7 @@ class OpsCompany {
     this.syncError,
   });
 
-  static Future<OpsCompany> default_() =>
-      RustLib.instance.api.crateApiCoreOpsCompanyDefault();
+  static Future<OpsCompany> default_() => RustLib.instance.api.crateApiCoreOpsCompanyDefault();
 
   @override
   int get hashCode =>
@@ -15755,8 +14977,7 @@ class OpsContact {
     this.syncError,
   });
 
-  static Future<OpsContact> default_() =>
-      RustLib.instance.api.crateApiCoreOpsContactDefault();
+  static Future<OpsContact> default_() => RustLib.instance.api.crateApiCoreOpsContactDefault();
 
   @override
   int get hashCode =>
@@ -15859,8 +15080,7 @@ class OpsDeal {
     this.syncError,
   });
 
-  static Future<OpsDeal> default_() =>
-      RustLib.instance.api.crateApiCoreOpsDealDefault();
+  static Future<OpsDeal> default_() => RustLib.instance.api.crateApiCoreOpsDealDefault();
 
   @override
   int get hashCode =>
@@ -15957,8 +15177,7 @@ class OpsDocument {
     this.syncError,
   });
 
-  static Future<OpsDocument> default_() =>
-      RustLib.instance.api.crateApiCoreOpsDocumentDefault();
+  static Future<OpsDocument> default_() => RustLib.instance.api.crateApiCoreOpsDocumentDefault();
 
   @override
   int get hashCode =>
@@ -16192,8 +15411,7 @@ class OpsEntity {
     this.syncError,
   });
 
-  static Future<OpsEntity> default_() =>
-      RustLib.instance.api.crateApiCoreOpsEntityDefault();
+  static Future<OpsEntity> default_() => RustLib.instance.api.crateApiCoreOpsEntityDefault();
 
   @override
   int get hashCode =>
@@ -16234,11 +15452,7 @@ class OpsExportFile {
   /// Its text.
   final String text;
 
-  const OpsExportFile({
-    required this.name,
-    required this.mime,
-    required this.text,
-  });
+  const OpsExportFile({required this.name, required this.mime, required this.text});
 
   @override
   int get hashCode => name.hashCode ^ mime.hashCode ^ text.hashCode;
@@ -16302,8 +15516,7 @@ class OpsFiling {
     this.syncError,
   });
 
-  static Future<OpsFiling> default_() =>
-      RustLib.instance.api.crateApiCoreOpsFilingDefault();
+  static Future<OpsFiling> default_() => RustLib.instance.api.crateApiCoreOpsFilingDefault();
 
   @override
   int get hashCode =>
@@ -16544,8 +15757,7 @@ class OpsGovRecord {
     this.syncError,
   });
 
-  static Future<OpsGovRecord> default_() =>
-      RustLib.instance.api.crateApiCoreOpsGovRecordDefault();
+  static Future<OpsGovRecord> default_() => RustLib.instance.api.crateApiCoreOpsGovRecordDefault();
 
   @override
   int get hashCode =>
@@ -16690,12 +15902,7 @@ class OpsHelmMemory {
   });
 
   @override
-  int get hashCode =>
-      id.hashCode ^
-      kind.hashCode ^
-      key.hashCode ^
-      value.hashCode ^
-      scope.hashCode;
+  int get hashCode => id.hashCode ^ kind.hashCode ^ key.hashCode ^ value.hashCode ^ scope.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -17030,11 +16237,7 @@ class OpsHelmSettled {
   /// A failure's code.
   final String? error;
 
-  const OpsHelmSettled({
-    required this.proposalId,
-    required this.status,
-    this.error,
-  });
+  const OpsHelmSettled({required this.proposalId, required this.status, this.error});
 
   @override
   int get hashCode => proposalId.hashCode ^ status.hashCode ^ error.hashCode;
@@ -17122,8 +16325,7 @@ class OpsHelmSummary {
   });
 
   @override
-  int get hashCode =>
-      scope.hashCode ^ stats.hashCode ^ intro.hashCode ^ source.hashCode;
+  int get hashCode => scope.hashCode ^ stats.hashCode ^ intro.hashCode ^ source.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -17150,16 +16352,10 @@ class OpsHelmThread {
   /// Kept on this device only.
   final bool local;
 
-  const OpsHelmThread({
-    required this.id,
-    required this.title,
-    this.updatedAt,
-    required this.local,
-  });
+  const OpsHelmThread({required this.id, required this.title, this.updatedAt, required this.local});
 
   @override
-  int get hashCode =>
-      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
+  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -17209,11 +16405,7 @@ class OpsHelmTools {
   /// The tools.
   final List<OpsHelmTool> tools;
 
-  const OpsHelmTools({
-    required this.role,
-    required this.tier,
-    required this.tools,
-  });
+  const OpsHelmTools({required this.role, required this.tier, required this.tools});
 
   @override
   int get hashCode => role.hashCode ^ tier.hashCode ^ tools.hashCode;
@@ -17250,8 +16442,7 @@ class OpsHelmTurn {
   });
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
+  int get hashCode => kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -17321,8 +16512,7 @@ class OpsHolding {
     this.syncError,
   });
 
-  static Future<OpsHolding> default_() =>
-      RustLib.instance.api.crateApiCoreOpsHoldingDefault();
+  static Future<OpsHolding> default_() => RustLib.instance.api.crateApiCoreOpsHoldingDefault();
 
   @override
   int get hashCode =>
@@ -17720,8 +16910,7 @@ class OpsMovement {
     this.syncError,
   });
 
-  static Future<OpsMovement> default_() =>
-      RustLib.instance.api.crateApiCoreOpsMovementDefault();
+  static Future<OpsMovement> default_() => RustLib.instance.api.crateApiCoreOpsMovementDefault();
 
   @override
   int get hashCode =>
@@ -17879,8 +17068,7 @@ class OpsOfficer {
     this.syncError,
   });
 
-  static Future<OpsOfficer> default_() =>
-      RustLib.instance.api.crateApiCoreOpsOfficerDefault();
+  static Future<OpsOfficer> default_() => RustLib.instance.api.crateApiCoreOpsOfficerDefault();
 
   @override
   int get hashCode =>
@@ -18030,8 +17218,7 @@ class OpsOwnModel {
   });
 
   @override
-  int get hashCode =>
-      url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -18089,8 +17276,7 @@ class OpsParty {
     this.syncError,
   });
 
-  static Future<OpsParty> default_() =>
-      RustLib.instance.api.crateApiCoreOpsPartyDefault();
+  static Future<OpsParty> default_() => RustLib.instance.api.crateApiCoreOpsPartyDefault();
 
   @override
   int get hashCode =>
@@ -18159,8 +17345,7 @@ class OpsPlan {
     this.syncError,
   });
 
-  static Future<OpsPlan> default_() =>
-      RustLib.instance.api.crateApiCoreOpsPlanDefault();
+  static Future<OpsPlan> default_() => RustLib.instance.api.crateApiCoreOpsPlanDefault();
 
   @override
   int get hashCode =>
@@ -18229,8 +17414,7 @@ class OpsPlanStep {
     this.syncError,
   });
 
-  static Future<OpsPlanStep> default_() =>
-      RustLib.instance.api.crateApiCoreOpsPlanStepDefault();
+  static Future<OpsPlanStep> default_() => RustLib.instance.api.crateApiCoreOpsPlanStepDefault();
 
   @override
   int get hashCode =>
@@ -18282,8 +17466,7 @@ class OpsRecentItem {
   });
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ id.hashCode ^ title.hashCode ^ at.hashCode;
+  int get hashCode => kind.hashCode ^ id.hashCode ^ title.hashCode ^ at.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -18512,8 +17695,7 @@ class OpsTask {
     this.syncError,
   });
 
-  static Future<OpsTask> default_() =>
-      RustLib.instance.api.crateApiCoreOpsTaskDefault();
+  static Future<OpsTask> default_() => RustLib.instance.api.crateApiCoreOpsTaskDefault();
 
   @override
   int get hashCode =>
@@ -18663,8 +17845,7 @@ class OpsWorkflow {
     this.syncError,
   });
 
-  static Future<OpsWorkflow> default_() =>
-      RustLib.instance.api.crateApiCoreOpsWorkflowDefault();
+  static Future<OpsWorkflow> default_() => RustLib.instance.api.crateApiCoreOpsWorkflowDefault();
 
   @override
   int get hashCode =>
@@ -18795,8 +17976,7 @@ class OwnModel {
   });
 
   @override
-  int get hashCode =>
-      url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -18826,64 +18006,6 @@ class OwnRule {
           runtimeType == other.runtimeType &&
           id == other.id &&
           missing == other.missing;
-}
-
-/// The person's own storage, as the settings screen shows it: everything
-/// but the secret, which `has_key` reports.
-class OwnSite {
-  /// The endpoint as typed (`https://…`, or `http://` a private address).
-  final String url;
-
-  /// The bucket.
-  final String bucket;
-
-  /// The key prefix the person chose, or the default.
-  final String prefix;
-
-  /// The signing region (`us-east-1` for `MinIO` and Garage).
-  final String region;
-
-  /// The access key id (the secret half is never read back).
-  final String keyId;
-
-  /// A secret is kept.
-  final bool hasKey;
-
-  /// New items go to `own` by default.
-  final bool byDefault;
-
-  const OwnSite({
-    required this.url,
-    required this.bucket,
-    required this.prefix,
-    required this.region,
-    required this.keyId,
-    required this.hasKey,
-    required this.byDefault,
-  });
-
-  @override
-  int get hashCode =>
-      url.hashCode ^
-      bucket.hashCode ^
-      prefix.hashCode ^
-      region.hashCode ^
-      keyId.hashCode ^
-      hasKey.hashCode ^
-      byDefault.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is OwnSite &&
-          runtimeType == other.runtimeType &&
-          url == other.url &&
-          bucket == other.bucket &&
-          prefix == other.prefix &&
-          region == other.region &&
-          keyId == other.keyId &&
-          hasKey == other.hasKey &&
-          byDefault == other.byDefault;
 }
 
 /// One sentence in the member's own voice: its lip track (JSON, version 1)
@@ -18917,14 +18039,9 @@ class OwnSync {
   /// Remote objects removed (forgets and swept chunks).
   final int removed;
 
-  const OwnSync({
-    required this.pushed,
-    required this.pulled,
-    required this.removed,
-  });
+  const OwnSync({required this.pushed, required this.pulled, required this.removed});
 
-  static Future<OwnSync> default_() =>
-      RustLib.instance.api.crateApiCoreOwnSyncDefault();
+  static Future<OwnSync> default_() => RustLib.instance.api.crateApiCoreOwnSyncDefault();
 
   @override
   int get hashCode => pushed.hashCode ^ pulled.hashCode ^ removed.hashCode;
@@ -19171,16 +18288,10 @@ class PostOutcome {
   final String? reason;
   final bool crisis;
 
-  const PostOutcome({
-    required this.status,
-    this.postId,
-    this.reason,
-    required this.crisis,
-  });
+  const PostOutcome({required this.status, this.postId, this.reason, required this.crisis});
 
   @override
-  int get hashCode =>
-      status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
+  int get hashCode => status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -19234,8 +18345,7 @@ class PressAsset {
     this.syncError,
   });
 
-  static Future<PressAsset> default_() =>
-      RustLib.instance.api.crateApiCorePressAssetDefault();
+  static Future<PressAsset> default_() => RustLib.instance.api.crateApiCorePressAssetDefault();
 
   @override
   int get hashCode =>
@@ -19331,8 +18441,7 @@ class PressBrief {
     this.syncError,
   });
 
-  static Future<PressBrief> default_() =>
-      RustLib.instance.api.crateApiCorePressBriefDefault();
+  static Future<PressBrief> default_() => RustLib.instance.api.crateApiCorePressBriefDefault();
 
   @override
   int get hashCode =>
@@ -19388,12 +18497,7 @@ class PressCalendarItem {
   });
 
   @override
-  int get hashCode =>
-      kind.hashCode ^
-      id.hashCode ^
-      title.hashCode ^
-      start.hashCode ^
-      end.hashCode;
+  int get hashCode => kind.hashCode ^ id.hashCode ^ title.hashCode ^ start.hashCode ^ end.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -19550,8 +18654,7 @@ class PressContact {
     this.syncError,
   });
 
-  static Future<PressContact> default_() =>
-      RustLib.instance.api.crateApiCorePressContactDefault();
+  static Future<PressContact> default_() => RustLib.instance.api.crateApiCorePressContactDefault();
 
   @override
   int get hashCode =>
@@ -19644,8 +18747,7 @@ class PressContent {
     this.syncError,
   });
 
-  static Future<PressContent> default_() =>
-      RustLib.instance.api.crateApiCorePressContentDefault();
+  static Future<PressContent> default_() => RustLib.instance.api.crateApiCorePressContentDefault();
 
   @override
   int get hashCode =>
@@ -19826,12 +18928,10 @@ class PressDraft {
     required this.bodyFr,
   });
 
-  static Future<PressDraft> default_() =>
-      RustLib.instance.api.crateApiCorePressDraftDefault();
+  static Future<PressDraft> default_() => RustLib.instance.api.crateApiCorePressDraftDefault();
 
   @override
-  int get hashCode =>
-      titleEn.hashCode ^ titleFr.hashCode ^ bodyEn.hashCode ^ bodyFr.hashCode;
+  int get hashCode => titleEn.hashCode ^ titleFr.hashCode ^ bodyEn.hashCode ^ bodyFr.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -19877,8 +18977,7 @@ class PressFeed {
     this.syncError,
   });
 
-  static Future<PressFeed> default_() =>
-      RustLib.instance.api.crateApiCorePressFeedDefault();
+  static Future<PressFeed> default_() => RustLib.instance.api.crateApiCorePressFeedDefault();
 
   @override
   int get hashCode =>
@@ -20019,8 +19118,7 @@ class PressKeyword {
     this.syncError,
   });
 
-  static Future<PressKeyword> default_() =>
-      RustLib.instance.api.crateApiCorePressKeywordDefault();
+  static Future<PressKeyword> default_() => RustLib.instance.api.crateApiCorePressKeywordDefault();
 
   @override
   int get hashCode =>
@@ -20073,8 +19171,7 @@ class PressLinkMeta {
       RustLib.instance.api.crateApiCorePressLinkMetaDefault();
 
   @override
-  int get hashCode =>
-      title.hashCode ^ source.hashCode ^ publishedAt.hashCode ^ url.hashCode;
+  int get hashCode => title.hashCode ^ source.hashCode ^ publishedAt.hashCode ^ url.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -20116,8 +19213,7 @@ class PressList {
     this.syncError,
   });
 
-  static Future<PressList> default_() =>
-      RustLib.instance.api.crateApiCorePressListDefault();
+  static Future<PressList> default_() => RustLib.instance.api.crateApiCorePressListDefault();
 
   @override
   int get hashCode =>
@@ -20216,11 +19312,7 @@ class PressMembership {
 
   @override
   int get hashCode =>
-      organizationId.hashCode ^
-      name.hashCode ^
-      slug.hashCode ^
-      role.hashCode ^
-      manages.hashCode;
+      organizationId.hashCode ^ name.hashCode ^ slug.hashCode ^ role.hashCode ^ manages.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -20283,8 +19375,7 @@ class PressMention {
     this.syncError,
   });
 
-  static Future<PressMention> default_() =>
-      RustLib.instance.api.crateApiCorePressMentionDefault();
+  static Future<PressMention> default_() => RustLib.instance.api.crateApiCorePressMentionDefault();
 
   @override
   int get hashCode =>
@@ -20359,8 +19450,7 @@ class PressOutlet {
     this.syncError,
   });
 
-  static Future<PressOutlet> default_() =>
-      RustLib.instance.api.crateApiCorePressOutletDefault();
+  static Future<PressOutlet> default_() => RustLib.instance.api.crateApiCorePressOutletDefault();
 
   @override
   int get hashCode =>
@@ -20412,8 +19502,7 @@ class PressOwnModel {
   });
 
   @override
-  int get hashCode =>
-      url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -20453,11 +19542,7 @@ class PressPaigeAction {
 
   @override
   int get hashCode =>
-      kind.hashCode ^
-      detail.hashCode ^
-      ok.hashCode ^
-      refId.hashCode ^
-      undone.hashCode;
+      kind.hashCode ^ detail.hashCode ^ ok.hashCode ^ refId.hashCode ^ undone.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -20498,11 +19583,7 @@ class PressPaigeMessage {
 
   @override
   int get hashCode =>
-      role.hashCode ^
-      content.hashCode ^
-      at.hashCode ^
-      messageId.hashCode ^
-      action.hashCode;
+      role.hashCode ^ content.hashCode ^ at.hashCode ^ messageId.hashCode ^ action.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -20595,8 +19676,7 @@ class PressPaigeThread {
   });
 
   @override
-  int get hashCode =>
-      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
+  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -20631,8 +19711,7 @@ class PressPaigeTurn {
   });
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
+  int get hashCode => kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -20706,8 +19785,7 @@ class PressPitch {
     this.syncError,
   });
 
-  static Future<PressPitch> default_() =>
-      RustLib.instance.api.crateApiCorePressPitchDefault();
+  static Future<PressPitch> default_() => RustLib.instance.api.crateApiCorePressPitchDefault();
 
   @override
   int get hashCode =>
@@ -20808,8 +19886,7 @@ class PressRelease {
     this.syncError,
   });
 
-  static Future<PressRelease> default_() =>
-      RustLib.instance.api.crateApiCorePressReleaseDefault();
+  static Future<PressRelease> default_() => RustLib.instance.api.crateApiCorePressReleaseDefault();
 
   @override
   int get hashCode =>
@@ -21261,16 +20338,10 @@ class RecordLine {
   final String? occurredOn;
   final String? note;
 
-  const RecordLine({
-    required this.kind,
-    required this.title,
-    this.occurredOn,
-    this.note,
-  });
+  const RecordLine({required this.kind, required this.title, this.occurredOn, this.note});
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ title.hashCode ^ occurredOn.hashCode ^ note.hashCode;
+  int get hashCode => kind.hashCode ^ title.hashCode ^ occurredOn.hashCode ^ note.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -21301,11 +20372,7 @@ class RecordTrade {
 
   @override
   int get hashCode =>
-      price.hashCode ^
-      reason.hashCode ^
-      expected.hashCode ^
-      glassReason.hashCode ^
-      glass.hashCode;
+      price.hashCode ^ reason.hashCode ^ expected.hashCode ^ glassReason.hashCode ^ glass.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -21427,11 +20494,7 @@ class RehearsalDrop {
 
   @override
   int get hashCode =>
-      level.hashCode ^
-      loss.hashCode ^
-      after.hashCode ^
-      months.hashCode ^
-      answer.hashCode;
+      level.hashCode ^ loss.hashCode ^ after.hashCode ^ months.hashCode ^ answer.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -21465,11 +20528,7 @@ class ReminderPrefs {
 
   @override
   int get hashCode =>
-      checkin.hashCode ^
-      habits.hashCode ^
-      timeLocal.hashCode ^
-      days.hashCode ^
-      quietUntil.hashCode;
+      checkin.hashCode ^ habits.hashCode ^ timeLocal.hashCode ^ days.hashCode ^ quietUntil.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -21601,11 +20660,7 @@ class ReviewEvidence {
   final int? line;
   final String supports;
 
-  const ReviewEvidence({
-    required this.quote,
-    this.line,
-    required this.supports,
-  });
+  const ReviewEvidence({required this.quote, this.line, required this.supports});
 
   @override
   int get hashCode => quote.hashCode ^ line.hashCode ^ supports.hashCode;
@@ -21635,8 +20690,7 @@ class ReviewSource {
   });
 
   @override
-  int get hashCode =>
-      key.hashCode ^ title.hashCode ^ license.hashCode ^ approved.hashCode;
+  int get hashCode => key.hashCode ^ title.hashCode ^ license.hashCode ^ approved.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -22032,11 +21086,7 @@ class SentinelAddressProof {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      assetId.hashCode ^
-      address.hashCode ^
-      provenAt.hashCode ^
-      expiresAt.hashCode;
+      id.hashCode ^ assetId.hashCode ^ address.hashCode ^ provenAt.hashCode ^ expiresAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -22669,10 +21719,7 @@ class SentinelDoor {
   /// The organizations they belong to.
   final List<SentinelMembership> memberships;
 
-  const SentinelDoor({
-    required this.needsOrganization,
-    required this.memberships,
-  });
+  const SentinelDoor({required this.needsOrganization, required this.memberships});
 
   @override
   int get hashCode => needsOrganization.hashCode ^ memberships.hashCode;
@@ -22930,8 +21977,7 @@ class SentinelGate {
   });
 
   @override
-  int get hashCode =>
-      allowed.hashCode ^ tier.hashCode ^ allowedTier.hashCode ^ reason.hashCode;
+  int get hashCode => allowed.hashCode ^ tier.hashCode ^ allowedTier.hashCode ^ reason.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -23120,16 +22166,10 @@ class SentinelInvite {
   /// When it lapses.
   final String? expiresAt;
 
-  const SentinelInvite({
-    required this.id,
-    required this.email,
-    required this.role,
-    this.expiresAt,
-  });
+  const SentinelInvite({required this.id, required this.email, required this.role, this.expiresAt});
 
   @override
-  int get hashCode =>
-      id.hashCode ^ email.hashCode ^ role.hashCode ^ expiresAt.hashCode;
+  int get hashCode => id.hashCode ^ email.hashCode ^ role.hashCode ^ expiresAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -23281,8 +22321,7 @@ class SentinelOwnModel {
   });
 
   @override
-  int get hashCode =>
-      url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -23543,11 +22582,7 @@ class SentinelScope {
   /// Every asset with one of these tags.
   final List<String> tags;
 
-  const SentinelScope({
-    required this.assetIds,
-    required this.kinds,
-    required this.tags,
-  });
+  const SentinelScope({required this.assetIds, required this.kinds, required this.tags});
 
   static Future<SentinelScope> default_() =>
       RustLib.instance.api.crateApiCoreSentinelScopeDefault();
@@ -23576,11 +22611,7 @@ class SentinelStackItem {
   /// Its version, if declared.
   final String? version;
 
-  const SentinelStackItem({
-    required this.ecosystem,
-    required this.name,
-    this.version,
-  });
+  const SentinelStackItem({required this.ecosystem, required this.name, this.version});
 
   static Future<SentinelStackItem> default_() =>
       RustLib.instance.api.crateApiCoreSentinelStackItemDefault();
@@ -23758,8 +22789,7 @@ class SentinelTeamMember {
   });
 
   @override
-  int get hashCode =>
-      userId.hashCode ^ email.hashCode ^ role.hashCode ^ joinedAt.hashCode;
+  int get hashCode => userId.hashCode ^ email.hashCode ^ role.hashCode ^ joinedAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -23846,15 +22876,10 @@ class SentinelVerifyOutcome {
   /// The addresses proven by a file challenge.
   final List<String> provenAddresses;
 
-  const SentinelVerifyOutcome({
-    required this.verified,
-    this.result,
-    required this.provenAddresses,
-  });
+  const SentinelVerifyOutcome({required this.verified, this.result, required this.provenAddresses});
 
   @override
-  int get hashCode =>
-      verified.hashCode ^ result.hashCode ^ provenAddresses.hashCode;
+  int get hashCode => verified.hashCode ^ result.hashCode ^ provenAddresses.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -23888,8 +22913,7 @@ class SentinelVigilMessage {
   });
 
   @override
-  int get hashCode =>
-      role.hashCode ^ content.hashCode ^ at.hashCode ^ suggestionId.hashCode;
+  int get hashCode => role.hashCode ^ content.hashCode ^ at.hashCode ^ suggestionId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -23975,8 +22999,7 @@ class SentinelVigilThread {
   });
 
   @override
-  int get hashCode =>
-      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
+  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -24011,8 +23034,7 @@ class SentinelVigilTurn {
   });
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
+  int get hashCode => kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -24228,146 +23250,6 @@ class SharedCheckin {
           held == other.held;
 }
 
-/// A top-level MP4 box's header.
-class ShelfBox {
-  /// Its four-letter type.
-  final String kind;
-
-  /// Its header's length: 8, or 16 with a 64-bit size.
-  final int header;
-
-  /// Its whole size; 0 runs to the end of the file.
-  final PlatformInt64 size;
-
-  const ShelfBox({
-    required this.kind,
-    required this.header,
-    required this.size,
-  });
-
-  @override
-  int get hashCode => kind.hashCode ^ header.hashCode ^ size.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfBox &&
-          runtimeType == other.runtimeType &&
-          kind == other.kind &&
-          header == other.header &&
-          size == other.size;
-}
-
-/// A book's chapter.
-class ShelfChapter {
-  /// Its heading, or empty.
-  final String title;
-
-  /// Its paragraphs, separated by blank lines.
-  final String text;
-
-  const ShelfChapter({required this.title, required this.text});
-
-  @override
-  int get hashCode => title.hashCode ^ text.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfChapter &&
-          runtimeType == other.runtimeType &&
-          title == other.title &&
-          text == other.text;
-}
-
-/// A collection.
-class ShelfCollection {
-  /// Its id.
-  final String id;
-
-  /// Its name.
-  final String name;
-
-  /// How many items it holds.
-  final int items;
-
-  const ShelfCollection({
-    required this.id,
-    required this.name,
-    required this.items,
-  });
-
-  @override
-  int get hashCode => id.hashCode ^ name.hashCode ^ items.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfCollection &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          name == other.name &&
-          items == other.items;
-}
-
-/// An edit to an item's own fields.
-class ShelfEdit {
-  /// Its title.
-  final String title;
-
-  /// Its tags.
-  final List<String> tags;
-
-  /// The person's notes.
-  final String notes;
-
-  /// Its author.
-  final String? author;
-
-  const ShelfEdit({
-    required this.title,
-    required this.tags,
-    required this.notes,
-    this.author,
-  });
-
-  @override
-  int get hashCode =>
-      title.hashCode ^ tags.hashCode ^ notes.hashCode ^ author.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfEdit &&
-          runtimeType == other.runtimeType &&
-          title == other.title &&
-          tags == other.tags &&
-          notes == other.notes &&
-          author == other.author;
-}
-
-/// A file the app keeps for the library: its name and sealed bytes.
-class ShelfFile {
-  /// `<chunk id>.chunk`, or `<item>.shelf` for a `shelf@1` item.
-  final String name;
-
-  /// Its sealed bytes.
-  final Uint8List bytes;
-
-  const ShelfFile({required this.name, required this.bytes});
-
-  @override
-  int get hashCode => name.hashCode ^ bytes.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfFile &&
-          runtimeType == other.runtimeType &&
-          name == other.name &&
-          bytes == other.bytes;
-}
-
 /// What to show and how to sort.
 class ShelfFilter {
   /// A kind, or every kind.
@@ -24381,8 +23263,7 @@ class ShelfFilter {
 
   const ShelfFilter({this.kind, this.collection, this.sort});
 
-  static Future<ShelfFilter> default_() =>
-      RustLib.instance.api.crateApiCoreShelfFilterDefault();
+  static Future<ShelfFilter> default_() => RustLib.instance.api.crateApiCoreShelfFilterDefault();
 
   @override
   int get hashCode => kind.hashCode ^ collection.hashCode ^ sort.hashCode;
@@ -24395,428 +23276,6 @@ class ShelfFilter {
           kind == other.kind &&
           collection == other.collection &&
           sort == other.sort;
-}
-
-/// One fragment: `head`, then the item's `ranges`, in order.
-class ShelfFragment {
-  /// The fragment's `moof` and its `mdat` header.
-  final Uint8List head;
-
-  /// Where its samples are in the item's decrypted file.
-  final List<ShelfSpan> ranges;
-
-  const ShelfFragment({required this.head, required this.ranges});
-
-  @override
-  int get hashCode => head.hashCode ^ ranges.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfFragment &&
-          runtimeType == other.runtimeType &&
-          head == other.head &&
-          ranges == other.ranges;
-}
-
-/// A search result.
-class ShelfHit {
-  /// The item.
-  final ShelfItem item;
-
-  /// The words around what matched.
-  final String snippet;
-
-  const ShelfHit({required this.item, required this.snippet});
-
-  @override
-  int get hashCode => item.hashCode ^ snippet.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfHit &&
-          runtimeType == other.runtimeType &&
-          item == other.item &&
-          snippet == other.snippet;
-}
-
-/// An import under way.
-class ShelfImport {
-  /// The new item's id.
-  final String id;
-
-  /// Its kind.
-  final String kind;
-
-  /// Its media type.
-  final String mime;
-
-  /// How many slices to hand over, in order.
-  final int slices;
-
-  /// Every slice's size but the last's.
-  final int sliceSize;
-
-  const ShelfImport({
-    required this.id,
-    required this.kind,
-    required this.mime,
-    required this.slices,
-    required this.sliceSize,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      kind.hashCode ^
-      mime.hashCode ^
-      slices.hashCode ^
-      sliceSize.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfImport &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          kind == other.kind &&
-          mime == other.mime &&
-          slices == other.slices &&
-          sliceSize == other.sliceSize;
-}
-
-/// One of Library's items.
-class ShelfItem {
-  /// Its id.
-  final String id;
-
-  /// `document`, `book`, `video`, `audio`, `image` or `other`.
-  final String kind;
-
-  /// Its media type, judged from its bytes.
-  final String mime;
-
-  /// Whether this app opens it.
-  final bool playable;
-
-  /// What the person calls it.
-  final String title;
-
-  /// The name of the file it came from.
-  final String fileName;
-
-  /// The file's size in bytes.
-  final PlatformInt64 size;
-
-  /// Where it is kept: `device`.
-  final String place;
-
-  /// Its format: 1 (`shelf@1`) or 2 (`shelf@2`).
-  final int format;
-
-  /// How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`; unless
-  /// `none`, read it whole through `shelf_original`.
-  final String transform;
-
-  /// Its tags.
-  final List<String> tags;
-
-  /// The person's notes on it.
-  final String notes;
-
-  /// A book's author, or whoever made it.
-  final String? author;
-
-  /// A document's pages, when read at import.
-  final int? pages;
-
-  /// Where it was left off, if it was opened.
-  final ShelfPosition? leftOff;
-
-  /// Whether it has a thumbnail.
-  final bool hasThumbnail;
-
-  /// The ids of the collections it is in.
-  final List<String> collections;
-
-  /// When it was kept (RFC 3339).
-  final String addedAt;
-
-  /// When its fields last changed.
-  final String updatedAt;
-
-  /// When it went to Recently deleted.
-  final String? deletedAt;
-
-  /// When Recently deleted removes it for good.
-  final String? purgeAt;
-
-  const ShelfItem({
-    required this.id,
-    required this.kind,
-    required this.mime,
-    required this.playable,
-    required this.title,
-    required this.fileName,
-    required this.size,
-    required this.place,
-    required this.format,
-    required this.transform,
-    required this.tags,
-    required this.notes,
-    this.author,
-    this.pages,
-    this.leftOff,
-    required this.hasThumbnail,
-    required this.collections,
-    required this.addedAt,
-    required this.updatedAt,
-    this.deletedAt,
-    this.purgeAt,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      kind.hashCode ^
-      mime.hashCode ^
-      playable.hashCode ^
-      title.hashCode ^
-      fileName.hashCode ^
-      size.hashCode ^
-      place.hashCode ^
-      format.hashCode ^
-      transform.hashCode ^
-      tags.hashCode ^
-      notes.hashCode ^
-      author.hashCode ^
-      pages.hashCode ^
-      leftOff.hashCode ^
-      hasThumbnail.hashCode ^
-      collections.hashCode ^
-      addedAt.hashCode ^
-      updatedAt.hashCode ^
-      deletedAt.hashCode ^
-      purgeAt.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfItem &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          kind == other.kind &&
-          mime == other.mime &&
-          playable == other.playable &&
-          title == other.title &&
-          fileName == other.fileName &&
-          size == other.size &&
-          place == other.place &&
-          format == other.format &&
-          transform == other.transform &&
-          tags == other.tags &&
-          notes == other.notes &&
-          author == other.author &&
-          pages == other.pages &&
-          leftOff == other.leftOff &&
-          hasThumbnail == other.hasThumbnail &&
-          collections == other.collections &&
-          addedAt == other.addedAt &&
-          updatedAt == other.updatedAt &&
-          deletedAt == other.deletedAt &&
-          purgeAt == other.purgeAt;
-}
-
-/// One piece of an item, in order.
-class ShelfPiece {
-  /// The file it is in.
-  final String file;
-
-  /// Where it starts in that file.
-  final PlatformInt64 offset;
-
-  /// How many sealed bytes to read; 0 for the whole file.
-  final int length;
-
-  /// How many bytes of the item it opens to.
-  final int plain;
-
-  const ShelfPiece({
-    required this.file,
-    required this.offset,
-    required this.length,
-    required this.plain,
-  });
-
-  @override
-  int get hashCode =>
-      file.hashCode ^ offset.hashCode ^ length.hashCode ^ plain.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfPiece &&
-          runtimeType == other.runtimeType &&
-          file == other.file &&
-          offset == other.offset &&
-          length == other.length &&
-          plain == other.plain;
-}
-
-/// Where an item was left off.
-class ShelfPosition {
-  /// Where, as the viewer that left it understands it.
-  final String locator;
-
-  /// How far through, 0 to 1.
-  final double fraction;
-
-  /// When it was left there.
-  final String at;
-
-  const ShelfPosition({
-    required this.locator,
-    required this.fraction,
-    required this.at,
-  });
-
-  @override
-  int get hashCode => locator.hashCode ^ fraction.hashCode ^ at.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfPosition &&
-          runtimeType == other.runtimeType &&
-          locator == other.locator &&
-          fraction == other.fraction &&
-          at == other.at;
-}
-
-/// Library's settings that the core keeps.
-class ShelfSettings {
-  /// Whether this build repacks JPEGs and PNGs as JPEG XL.
-  final bool canTransform;
-
-  /// Whether the person agreed that a PNG may be kept as its pixels.
-  final bool pngPixels;
-
-  const ShelfSettings({required this.canTransform, required this.pngPixels});
-
-  @override
-  int get hashCode => canTransform.hashCode ^ pngPixels.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfSettings &&
-          runtimeType == other.runtimeType &&
-          canTransform == other.canTransform &&
-          pngPixels == other.pngPixels;
-}
-
-/// Where a sealed chunk sits in its item's file.
-class ShelfSpan {
-  /// Its first byte.
-  final PlatformInt64 offset;
-
-  /// Its length, sealed.
-  final int length;
-
-  const ShelfSpan({required this.offset, required this.length});
-
-  @override
-  int get hashCode => offset.hashCode ^ length.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfSpan &&
-          runtimeType == other.runtimeType &&
-          offset == other.offset &&
-          length == other.length;
-}
-
-/// A stream opened for playing.
-class ShelfStream {
-  /// `video/mp4; codecs="…"` or `audio/mp4; codecs="…"`.
-  final String mime;
-
-  /// The init segment, appended first.
-  final Uint8List init;
-
-  /// How long it plays, in milliseconds.
-  final int durationMs;
-
-  /// Each fragment's start, in milliseconds.
-  final Uint32List startsMs;
-
-  const ShelfStream({
-    required this.mime,
-    required this.init,
-    required this.durationMs,
-    required this.startsMs,
-  });
-
-  @override
-  int get hashCode =>
-      mime.hashCode ^ init.hashCode ^ durationMs.hashCode ^ startsMs.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfStream &&
-          runtimeType == other.runtimeType &&
-          mime == other.mime &&
-          init == other.init &&
-          durationMs == other.durationMs &&
-          startsMs == other.startsMs;
-}
-
-/// What the library holds on this device.
-class ShelfUsage {
-  /// Items kept.
-  final int items;
-
-  /// Their files' sizes.
-  final PlatformInt64 bytes;
-
-  /// Items in Recently deleted.
-  final int deletedItems;
-
-  /// Their files' sizes.
-  final PlatformInt64 deletedBytes;
-
-  /// What the device stores for the library after `shelf@2`, sealed.
-  final PlatformInt64 stored;
-
-  const ShelfUsage({
-    required this.items,
-    required this.bytes,
-    required this.deletedItems,
-    required this.deletedBytes,
-    required this.stored,
-  });
-
-  @override
-  int get hashCode =>
-      items.hashCode ^
-      bytes.hashCode ^
-      deletedItems.hashCode ^
-      deletedBytes.hashCode ^
-      stored.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShelfUsage &&
-          runtimeType == other.runtimeType &&
-          items == other.items &&
-          bytes == other.bytes &&
-          deletedItems == other.deletedItems &&
-          deletedBytes == other.deletedBytes &&
-          stored == other.stored;
 }
 
 /// What the app reports when a call starts, for the call's language
@@ -24896,8 +23355,7 @@ class SpeakPlan {
   });
 
   @override
-  int get hashCode =>
-      voice.hashCode ^ packVoice.hashCode ^ sources.hashCode ^ safety.hashCode;
+  int get hashCode => voice.hashCode ^ packVoice.hashCode ^ sources.hashCode ^ safety.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -25091,21 +23549,11 @@ class StressLeg {
   final String? after;
   final String? change;
 
-  const StressLeg({
-    required this.symbol,
-    required this.name,
-    this.before,
-    this.after,
-    this.change,
-  });
+  const StressLeg({required this.symbol, required this.name, this.before, this.after, this.change});
 
   @override
   int get hashCode =>
-      symbol.hashCode ^
-      name.hashCode ^
-      before.hashCode ^
-      after.hashCode ^
-      change.hashCode;
+      symbol.hashCode ^ name.hashCode ^ before.hashCode ^ after.hashCode ^ change.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -25126,11 +23574,7 @@ class StressShock {
   final String pct;
   final bool fx;
 
-  const StressShock({
-    required this.symbol,
-    required this.pct,
-    required this.fx,
-  });
+  const StressShock({required this.symbol, required this.pct, required this.fx});
 
   @override
   int get hashCode => symbol.hashCode ^ pct.hashCode ^ fx.hashCode;
@@ -25160,8 +23604,7 @@ class SyncResult {
   });
 
   @override
-  int get hashCode =>
-      pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
+  int get hashCode => pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -25298,11 +23741,7 @@ class TallySuggestion {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      kind.hashCode ^
-      title.hashCode ^
-      payload.hashCode ^
-      createdAt.hashCode;
+      id.hashCode ^ kind.hashCode ^ title.hashCode ^ payload.hashCode ^ createdAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -25337,11 +23776,7 @@ class TallyThread {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      title.hashCode ^
-      updatedAt.hashCode ^
-      closed.hashCode ^
-      onDevice.hashCode;
+      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ closed.hashCode ^ onDevice.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -25370,8 +23805,7 @@ class ThesisArchetype {
   });
 
   @override
-  int get hashCode =>
-      archetype.hashCode ^ minPct.hashCode ^ maxPct.hashCode ^ role.hashCode;
+  int get hashCode => archetype.hashCode ^ minPct.hashCode ^ maxPct.hashCode ^ role.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -25440,11 +23874,7 @@ class TopicInput {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      theme.hashCode ^
-      direction.hashCode ^
-      symbols.hashCode ^
-      note.hashCode;
+      id.hashCode ^ theme.hashCode ^ direction.hashCode ^ symbols.hashCode ^ note.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -25467,11 +23897,7 @@ class TopicView {
   final String source;
   final String createdAt;
 
-  const TopicView({
-    required this.key,
-    required this.source,
-    required this.createdAt,
-  });
+  const TopicView({required this.key, required this.source, required this.createdAt});
 
   @override
   int get hashCode => key.hashCode ^ source.hashCode ^ createdAt.hashCode;
@@ -25702,11 +24128,7 @@ class TradeFill {
   final String price;
   final String filledAt;
 
-  const TradeFill({
-    required this.quantity,
-    required this.price,
-    required this.filledAt,
-  });
+  const TradeFill({required this.quantity, required this.price, required this.filledAt});
 
   @override
   int get hashCode => quantity.hashCode ^ price.hashCode ^ filledAt.hashCode;

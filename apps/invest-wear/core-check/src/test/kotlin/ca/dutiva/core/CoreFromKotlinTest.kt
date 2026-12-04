@@ -658,7 +658,7 @@ class CoreFromKotlinTest {
         val dir = Files.createTempDirectory("dutiva-library").toFile()
         val db = File(dir, "library.db").path
         val words = "Le notaire a confirmé la succession.".toByteArray()
-        DutivaCore.openLibrary(db, ByteArray(32) { 1 }, ByteArray(32) { 9 }).use { core ->
+        LibraryCore.open(db, ByteArray(32) { 1 }, ByteArray(32) { 9 }).use { core ->
             val im = core.shelfImportBegin("lettre.txt", words.size.toLong(), words)
             assertEquals("document", im.kind)
             val kept = (core.shelfImportChunk(im.id, 0u, words) + core.shelfImportFlush(im.id))
@@ -681,23 +681,23 @@ class CoreFromKotlinTest {
             assertEquals("not_streamable", e2.code)
         }
         val e = assertFailsWith<DutivaException.InvalidShelf> {
-            DutivaCore.openLibrary(db, ByteArray(32) { 1 }, ByteArray(32) { 8 })
+            LibraryCore.open(db, ByteArray(32) { 1 }, ByteArray(32) { 8 })
         }
         assertEquals("wrong_key", e.code)
         dir.deleteRecursively()
     }
 
-    private fun keepLibraryText(core: DutivaCore, name: String, words: ByteArray) {
+    private fun keepLibraryText(core: LibraryCore, name: String, words: ByteArray) {
         val im = core.shelfImportBegin(name, words.size.toLong(), words)
         core.shelfImportChunk(im.id, 0u, words)
         core.shelfImportFlush(im.id)
         core.shelfImportFinish(im.id)
     }
 
-    private fun withCopyProposal(body: (DutivaCore, AgentProposal) -> Unit) {
+    private fun withCopyProposal(body: (LibraryCore, AgentProposal) -> Unit) {
         val dir = Files.createTempDirectory("dutiva-agent").toFile()
         try {
-            DutivaCore.openLibrary(
+            LibraryCore.open(
                 File(dir, "library.db").path,
                 ByteArray(32) { 1 }, ByteArray(32) { 9 },
             ).use { core ->
