@@ -3,8 +3,9 @@
 **Status:** Accepted (2026-12-03, the founder's go-ahead). The feature
 foundation is built the same day: one umbrella feature per product in the
 core, `default` shrunk to `store,sync`, and both adapters explicitly
-naming `all-products` while their surfaces remain monolithic.
-The build order is at the end.
+naming `all-products` while their surfaces remain monolithic. Library's
+Flutter bridge is the first typed-stub product build; the UniFFI adapter
+and the other apps remain monolithic. The build order is at the end.
 **Date:** 2026-11-26
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `core/dutiva-core`, `packages/dutiva_bridge/rust`,
@@ -84,15 +85,31 @@ journey consent check is compiled only with the journal; and Press is
 included in the remote patch surface its ceiling write already used.
 `tool/check_product_features.sh` now checks `store,sync`, every product
 umbrella, `preview` and `all-products` in isolation, natively and for
-wasm32 when that target is installed. The bridge does not
-expose product-named features yet: its generated surface still references
-every product, so they would not compile.
+wasm32 when that target is installed.
 
-Baseline for the first vertical split: a release build of Library's current
-monolithic bridge WebAssembly from this foundation is 17,937,673 bytes
-(17.1 MiB). Wellness's existing build artifact has the same byte count,
-as expected while every app compiles the same `all-products,preview`
-bridge. No reduction is expected from this foundation alone.
+2026-12-03 — the founder chose the typed-stub path for the first vertical
+split rather than waiting for generated per-product Dart surfaces. The
+bridge now has product-named features. In a product build the generated
+surface is unchanged, but methods outside that product compile as typed
+stubs: they keep their signatures, return an internal `unsupported_product`
+failure (or an empty value for the few infallible methods), and never reach
+another product's core. Library is the first slice. `tool/build_web_core.sh
+library` builds `--no-default-features --features library,core-everything`;
+`core-everything` is deliberately transitional because the adapter's
+conversion helpers are still monolithic. Removing it is the next bridge
+tranche, not a change to the product contract.
+
+Baseline for the first vertical split: a release build of Library's
+monolithic bridge WebAssembly from the feature foundation was 17,937,673
+bytes (17.1 MiB). The typed-stub Library build is 12,166,636 bytes
+(11.6 MiB), 5,771,037 bytes smaller (32.2%). The smaller artifact was
+copied into a release Flutter web build and Library booted to its shelf in
+Chrome with cross-origin isolation. The same feature pair's native Linux
+release `libdutiva_bridge.so` is 16,486,624 bytes against a 23,069,152-byte
+monolithic baseline, 6,582,528 bytes smaller (28.5%). Compile-time use of
+the other products' core modules remains until `core-everything` is
+removed; the binary reduction comes from the stubbed call graph and
+dead-code elimination.
 
 ## Consequences
 

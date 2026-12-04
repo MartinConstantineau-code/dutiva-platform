@@ -2,12 +2,25 @@
 //! thread (flutter_rust_bridge's default), so a network sync never blocks
 //! a frame. Types are plain data; errors are a closed enum the app turns
 //! into en/fr copy.
+//!
+//! Product methods are paired: the real method behind its product feature,
+//! and a same-signature typed stub behind the complement. A new product
+//! method needs both halves in the same commit; shared store/sync, Library
+//! and agent methods stay unpaired in Library's first vertical slice.
+
+// In a product build many conversion helpers are intentionally unreferenced:
+// the generated surface still declares every product, but the other products'
+// methods are typed stubs (ADR-0031). The monolithic `all-products` build keeps
+// the warning because there an unused helper is real dead code.
+#![cfg_attr(not(feature = "all-products"), allow(dead_code))]
 
 use std::path::Path;
 
 use flutter_rust_bridge::frb;
 
-use dutiva_core::{CashKind, CoreError};
+#[cfg(feature = "invest")]
+use dutiva_core::CashKind;
+use dutiva_core::CoreError;
 
 use crate::frb_generated::StreamSink;
 
@@ -99,6 +112,14 @@ impl Failure {
             code: String::new(),
         }
     }
+}
+
+#[cfg(not(feature = "all-products"))]
+fn unsupported_product<T>() -> Result<T, Failure> {
+    Err(Failure {
+        kind: FailureKind::Server,
+        code: "unsupported_product".to_owned(),
+    })
 }
 
 impl From<CoreError> for Failure {
@@ -3535,6 +3556,7 @@ pub struct DutivaCore(dutiva_core::Core);
 impl DutivaCore {
     /// Opens (or creates) the encrypted database. `key` is 32 random bytes
     /// the app keeps in the platform's secure store.
+    #[cfg(feature = "invest")]
     pub fn open(
         db_path: String,
         key: Vec<u8>,
@@ -3549,16 +3571,35 @@ impl DutivaCore {
             .map_err(Into::into)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn open(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<DutivaCore, Failure> {
+        unsupported_product()
+    }
+
     /// The seeded, always-offline preview book (two CAD accounts, nobody
     /// signed in). For demos and previews; nothing reaches a network.
+    #[cfg(feature = "preview")]
     pub fn preview() -> Result<DutivaCore, Failure> {
         dutiva_core::Core::open_preview()
             .map(DutivaCore)
             .map_err(Into::into)
     }
 
+    #[cfg(not(feature = "preview"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn preview() -> Result<DutivaCore, Failure> {
+        unsupported_product()
+    }
+
     /// Wellness's core: its own account and memory vault, no cash ledger
     /// (ADR-0002). Give it a database file and key of its own.
+    #[cfg(feature = "wellness")]
     pub fn open_wellness(
         db_path: String,
         key: Vec<u8>,
@@ -3573,8 +3614,20 @@ impl DutivaCore {
             .map_err(Into::into)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn open_wellness(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<DutivaCore, Failure> {
+        unsupported_product()
+    }
+
     /// Dutiva HR's core (ADR-0020): an organization's records, no cash
     /// ledger, no personal vault. A database file and key of its own.
+    #[cfg(feature = "hr")]
     pub fn open_hr(
         db_path: String,
         key: Vec<u8>,
@@ -3589,7 +3642,19 @@ impl DutivaCore {
             .map_err(Into::into)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn open_hr(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<DutivaCore, Failure> {
+        unsupported_product()
+    }
+
     /// Opens Dutiva Press (ADR-0022): its organizations and their desks.
+    #[cfg(feature = "press")]
     pub fn open_press(
         db_path: String,
         key: Vec<u8>,
@@ -3604,7 +3669,19 @@ impl DutivaCore {
             .map_err(Into::into)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn open_press(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<DutivaCore, Failure> {
+        unsupported_product()
+    }
+
     /// Opens Dutiva Ops (ADR-0023): its organizations and their records.
+    #[cfg(feature = "ops")]
     pub fn open_ops(
         db_path: String,
         key: Vec<u8>,
@@ -3619,7 +3696,19 @@ impl DutivaCore {
             .map_err(Into::into)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn open_ops(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<DutivaCore, Failure> {
+        unsupported_product()
+    }
+
     /// The organizations this member belongs to, as last read (offline); an expired one included, flagged.
+    #[cfg(feature = "ops")]
     pub fn ops_memberships(&self) -> Result<Vec<OpsMembership>, Failure> {
         Ok(self
             .0
@@ -3629,37 +3718,86 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_memberships(&self) -> Result<Vec<OpsMembership>, Failure> {
+        unsupported_product()
+    }
+
     /// The organization the member works in: the one chosen, else the first.
+    #[cfg(feature = "ops")]
     pub fn ops_active_membership(&self) -> Result<Option<OpsMembership>, Failure> {
         Ok(self.0.ops_active_membership()?.map(ops_membership_out))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_active_membership(&self) -> Result<Option<OpsMembership>, Failure> {
+        unsupported_product()
+    }
+
     /// Works in another of the member's organizations.
+    #[cfg(feature = "ops")]
     pub fn set_ops_active_organization(&self, organization_id: String) -> Result<(), Failure> {
         Ok(self.0.set_ops_active_organization(&organization_id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_ops_active_organization(&self, organization_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The door (online): claims any invitation waiting for this email, then reads the member's organizations and each one's team.
+    #[cfg(feature = "ops")]
     pub fn ops_door(&self) -> Result<OpsDoor, Failure> {
         Ok(ops_door_out(self.0.ops_door()?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_door(&self) -> Result<OpsDoor, Failure> {
+        unsupported_product()
+    }
+
     /// Creates the member's organization (self-serve); they are its owner and work in it.
+    #[cfg(feature = "ops")]
     pub fn ops_create_organization(&self, name: String) -> Result<OpsDoor, Failure> {
         Ok(ops_door_out(self.0.ops_create_organization(&name)?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_create_organization(&self, name: String) -> Result<OpsDoor, Failure> {
+        unsupported_product()
+    }
+
     /// Leaves the active organization (online; an expired member may too); its records leave this device.
+    #[cfg(feature = "ops")]
     pub fn ops_leave_organization(&self) -> Result<OpsDoor, Failure> {
         Ok(ops_door_out(self.0.ops_leave_organization()?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_leave_organization(&self) -> Result<OpsDoor, Failure> {
+        unsupported_product()
+    }
+
     /// The member's own id in the active organization (what an assignee or an author names), as the last sync read the team.
+    #[cfg(feature = "ops")]
     pub fn ops_my_member_id(&self) -> Result<Option<String>, Failure> {
         Ok(self.0.ops_my_member_id()?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_my_member_id(&self) -> Result<Option<String>, Failure> {
+        unsupported_product()
+    }
+
     /// The active organization's team, by role then joining (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_team(&self) -> Result<Vec<OpsTeamMember>, Failure> {
         Ok(self
             .0
@@ -3669,7 +3807,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_team(&self) -> Result<Vec<OpsTeamMember>, Failure> {
+        unsupported_product()
+    }
+
     /// Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
+    #[cfg(feature = "ops")]
     pub fn ops_set_role(
         &self,
         user_id: String,
@@ -3682,12 +3827,32 @@ impl DutivaCore {
             .ops_set_role(&user_id, &role, &modules, access_expires_at.as_deref())?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_set_role(
+        &self,
+        user_id: String,
+        role: String,
+        modules: Vec<String>,
+        access_expires_at: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Removes someone from the active organization (online; owners and admins; the last owner stays).
+    #[cfg(feature = "ops")]
     pub fn ops_remove_member(&self, user_id: String) -> Result<(), Failure> {
         Ok(self.0.ops_remove_member(&user_id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_remove_member(&self, user_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Invites an address into the active organization (online; owners and admins; `ops_invite`): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the note ([`Core::ops_invitation_mailto`]) to the inviter's own mail. The invitation's id.
+    #[cfg(feature = "ops")]
     pub fn ops_invite(
         &self,
         email: String,
@@ -3700,7 +3865,20 @@ impl DutivaCore {
             .ops_invite(&email, &role, &modules, access_expires_at.as_deref())?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_invite(
+        &self,
+        email: String,
+        role: String,
+        modules: Vec<String>,
+        access_expires_at: Option<String>,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The note that invites `email` into the active organization as `role`, as a `mailto:` for the inviter's own mail, in `lang`'s words (`fr`, else English): the organization, the role, where to sign in ([`OPS_SIGN_IN_URL`]) and with which address. Offline; Ops sends nothing.
+    #[cfg(feature = "ops")]
     pub fn ops_invitation_mailto(
         &self,
         email: String,
@@ -3710,7 +3888,19 @@ impl DutivaCore {
         Ok(self.0.ops_invitation_mailto(&email, &role, &lang)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_invitation_mailto(
+        &self,
+        email: String,
+        role: String,
+        lang: String,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
+    #[cfg(feature = "ops")]
     pub fn ops_update_organization(
         &self,
         name: Option<String>,
@@ -3726,12 +3916,32 @@ impl DutivaCore {
         )?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_update_organization(
+        &self,
+        name: Option<String>,
+        legal_name: Option<String>,
+        country: Option<String>,
+        default_locale: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
+    #[cfg(feature = "ops")]
     pub fn ops_set_display_name(&self, name: String) -> Result<(), Failure> {
         Ok(self.0.ops_set_display_name(&name)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_set_display_name(&self, name: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The active organization's open invitations (online; owners and admins).
+    #[cfg(feature = "ops")]
     pub fn ops_invitations(&self) -> Result<Vec<OpsInvitation>, Failure> {
         Ok(self
             .0
@@ -3741,17 +3951,38 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_invitations(&self) -> Result<Vec<OpsInvitation>, Failure> {
+        unsupported_product()
+    }
+
     /// Withdraws an open invitation (online; owners and admins).
+    #[cfg(feature = "ops")]
     pub fn ops_withdraw_invitation(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.ops_withdraw_invitation(&id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_withdraw_invitation(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
+    #[cfg(feature = "ops")]
     pub fn ops_delete_record(&self, kind: String, id: String) -> Result<(), Failure> {
         Ok(self.0.ops_delete_record(&kind, &id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_delete_record(&self, kind: String, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The member's notifications, newest first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_notifications(&self) -> Result<Vec<OpsNotification>, Failure> {
         Ok(self
             .0
@@ -3761,12 +3992,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_notifications(&self) -> Result<Vec<OpsNotification>, Failure> {
+        unsupported_product()
+    }
+
     /// Marks a notification read (offline, queued).
+    #[cfg(feature = "ops")]
     pub fn ops_mark_notification_read(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.ops_mark_notification_read(&id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_mark_notification_read(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The organization's audit trail, newest first (owners and admins; the latest 200 as the last sync read them).
+    #[cfg(feature = "ops")]
     pub fn ops_audit_events(&self) -> Result<Vec<OpsAuditEvent>, Failure> {
         Ok(self
             .0
@@ -3776,7 +4021,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_audit_events(&self) -> Result<Vec<OpsAuditEvent>, Failure> {
+        unsupported_product()
+    }
+
     /// Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_proposals(&self) -> Result<Vec<OpsHelmProposal>, Failure> {
         Ok(self
             .0
@@ -3786,27 +4038,62 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_proposals(&self) -> Result<Vec<OpsHelmProposal>, Failure> {
+        unsupported_product()
+    }
+
     /// Home as of `now` (RFC 3339 with the member's offset; blank for this moment in UTC): the member's tasks due that day and those late, approvals they may decide, open opportunities, the records changed last, filings due within 30 days or late, unread notifications. From stored rows only, within the member's reach.
+    #[cfg(feature = "ops")]
     pub fn ops_home(&self, now: String) -> Result<OpsHome, Failure> {
         Ok(ops_home_out(self.0.ops_home(&now)?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_home(&self, now: String) -> Result<OpsHome, Failure> {
+        unsupported_product()
+    }
+
     /// Where Helm thinks on this device: `dutiva`, `device` or `own`.
+    #[cfg(feature = "ops")]
     pub fn ops_helm_brain(&self) -> Result<String, Failure> {
         Ok(self.0.ops_helm_brain()?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_brain(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Chooses where Helm thinks on this device; never synced.
+    #[cfg(feature = "ops")]
     pub fn set_ops_helm_brain(&self, brain: String) -> Result<(), Failure> {
         Ok(self.0.set_ops_helm_brain(&brain)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_ops_helm_brain(&self, brain: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The member's own model for Helm, if set.
+    #[cfg(feature = "ops")]
     pub fn ops_helm_own_model(&self) -> Result<Option<OpsOwnModel>, Failure> {
         Ok(self.0.ops_helm_own_model()?.map(ops_own_model_out))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_own_model(&self) -> Result<Option<OpsOwnModel>, Failure> {
+        unsupported_product()
+    }
+
     /// Keeps the member's own model for Helm (its key, if typed, stays in the vault).
+    #[cfg(feature = "ops")]
     pub fn set_ops_helm_own_model(
         &self,
         url: String,
@@ -3816,12 +4103,31 @@ impl DutivaCore {
         Ok(self.0.set_ops_helm_own_model(&url, &model, key)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_ops_helm_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Forgets the member's own model and its key.
+    #[cfg(feature = "ops")]
     pub fn clear_ops_helm_own_model(&self) -> Result<(), Failure> {
         Ok(self.0.clear_ops_helm_own_model()?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn clear_ops_helm_own_model(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The models an own address offers ("Find it for me").
+    #[cfg(feature = "ops")]
     pub fn ops_helm_own_probe(
         &self,
         url: String,
@@ -3830,12 +4136,30 @@ impl DutivaCore {
         Ok(self.0.ops_helm_own_probe(&url, key)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_own_probe(
+        &self,
+        url: String,
+        key: Option<String>,
+    ) -> Result<Vec<String>, Failure> {
+        unsupported_product()
+    }
+
     /// What this member's Helm is told of: role, tier and tools (online).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_tools(&self) -> Result<OpsHelmTools, Failure> {
         Ok(ops_helm_tools_out(self.0.ops_helm_tools()?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_tools(&self) -> Result<OpsHelmTools, Failure> {
+        unsupported_product()
+    }
+
     /// The member's conversations with Helm, newest first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_threads(&self) -> Result<Vec<OpsHelmThread>, Failure> {
         Ok(self
             .0
@@ -3845,7 +4169,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_threads(&self) -> Result<Vec<OpsHelmThread>, Failure> {
+        unsupported_product()
+    }
+
     /// Reads the member's server conversations again (online).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_refresh_threads(&self) -> Result<Vec<OpsHelmThread>, Failure> {
         Ok(self
             .0
@@ -3855,7 +4186,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_refresh_threads(&self) -> Result<Vec<OpsHelmThread>, Failure> {
+        unsupported_product()
+    }
+
     /// A conversation's messages as kept here (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_messages(&self, thread_id: String) -> Result<Vec<OpsHelmMessage>, Failure> {
         Ok(self
             .0
@@ -3865,7 +4203,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_messages(&self, thread_id: String) -> Result<Vec<OpsHelmMessage>, Failure> {
+        unsupported_product()
+    }
+
     /// Reads a server conversation's history again (online).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_history(&self, thread_id: String) -> Result<Vec<OpsHelmMessage>, Failure> {
         Ok(self
             .0
@@ -3875,7 +4220,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_history(&self, thread_id: String) -> Result<Vec<OpsHelmMessage>, Failure> {
+        unsupported_product()
+    }
+
     /// Sends the member's words to Helm where he thinks (`dutiva` or `own`), with any files; a crisis turn goes nowhere.
+    #[cfg(feature = "ops")]
     pub fn ops_helm_send(
         &self,
         thread_id: Option<String>,
@@ -3891,7 +4243,20 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        files: Vec<OpsAttachment>,
+    ) -> Result<OpsHelmReply, Failure> {
+        unsupported_product()
+    }
+
     /// Asks Helm again for a server conversation's last answer (online).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_regenerate(
         &self,
         thread_id: String,
@@ -3902,12 +4267,30 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_regenerate(
+        &self,
+        thread_id: String,
+        lang: String,
+    ) -> Result<OpsHelmReply, Failure> {
+        unsupported_product()
+    }
+
     /// Undoes the drafts of an assistant turn while each is as written (online); how many went back.
+    #[cfg(feature = "ops")]
     pub fn ops_helm_undo(&self, thread_id: String, message_id: String) -> Result<u32, Failure> {
         Ok(self.0.ops_helm_undo(&thread_id, &message_id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_undo(&self, thread_id: String, message_id: String) -> Result<u32, Failure> {
+        unsupported_product()
+    }
+
     /// The member's rating of an assistant turn: 1, -1 (with a reason) or 0 (online).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_feedback(
         &self,
         thread_id: String,
@@ -3920,22 +4303,56 @@ impl DutivaCore {
             .ops_helm_feedback(&thread_id, &message_id, rating, reason)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_feedback(
+        &self,
+        thread_id: String,
+        message_id: String,
+        rating: i32,
+        reason: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Renames a conversation (a server one online).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_rename_thread(&self, thread_id: String, title: String) -> Result<(), Failure> {
         Ok(self.0.ops_helm_rename_thread(&thread_id, &title)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_rename_thread(&self, thread_id: String, title: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Clears a conversation's messages and keeps it (a server one online).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_clear_thread(&self, thread_id: String) -> Result<(), Failure> {
         Ok(self.0.ops_helm_clear_thread(&thread_id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_clear_thread(&self, thread_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Deletes a conversation (a server one online; one kept here is forgotten).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_delete_thread(&self, thread_id: String) -> Result<(), Failure> {
         Ok(self.0.ops_helm_delete_thread(&thread_id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_delete_thread(&self, thread_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The turn for a model on this device (or the fixed reply for a crisis turn).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_local_turn(
         &self,
         thread_id: Option<String>,
@@ -3951,7 +4368,20 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_local_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        files: Vec<OpsAttachment>,
+    ) -> Result<OpsHelmTurn, Failure> {
+        unsupported_product()
+    }
+
     /// Files a reply from this device's model in the conversation kept here.
+    #[cfg(feature = "ops")]
     pub fn ops_helm_local_answer(
         &self,
         thread_id: Option<String>,
@@ -3967,7 +4397,20 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_local_answer(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        reply: String,
+        file_names: Vec<String>,
+    ) -> Result<OpsHelmReply, Failure> {
+        unsupported_product()
+    }
+
     /// The proposals waiting for a person, newest first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_inbox(&self) -> Result<Vec<OpsHelmProposal>, Failure> {
         Ok(self
             .0
@@ -3977,17 +4420,38 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_inbox(&self) -> Result<Vec<OpsHelmProposal>, Failure> {
+        unsupported_product()
+    }
+
     /// Confirms one of Helm's proposals (online): the server runs it under the confirmer's session.
+    #[cfg(feature = "ops")]
     pub fn ops_helm_confirm(&self, proposal_id: String) -> Result<OpsHelmSettled, Failure> {
         Ok(ops_helm_settled_out(self.0.ops_helm_confirm(&proposal_id)?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_confirm(&self, proposal_id: String) -> Result<OpsHelmSettled, Failure> {
+        unsupported_product()
+    }
+
     /// Dismisses one of Helm's proposals (online); nothing runs.
+    #[cfg(feature = "ops")]
     pub fn ops_helm_dismiss(&self, proposal_id: String) -> Result<OpsHelmSettled, Failure> {
         Ok(ops_helm_settled_out(self.0.ops_helm_dismiss(&proposal_id)?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_dismiss(&self, proposal_id: String) -> Result<OpsHelmSettled, Failure> {
+        unsupported_product()
+    }
+
     /// A comms draft from what it is for (online), handed to the member's own mail; nothing transmits.
+    #[cfg(feature = "ops")]
     pub fn ops_helm_draft_comms(
         &self,
         purpose: String,
@@ -4005,7 +4469,21 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_draft_comms(
+        &self,
+        purpose: String,
+        contact_id: Option<String>,
+        to_address: Option<String>,
+        channel: Option<String>,
+        lang: String,
+    ) -> Result<OpsHelmDraft, Failure> {
+        unsupported_product()
+    }
+
     /// A document draft from its title and a brief (online).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_draft_document(
         &self,
         title: String,
@@ -4023,7 +4501,21 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_draft_document(
+        &self,
+        title: String,
+        brief: String,
+        document_kind: Option<String>,
+        folder_path: Option<String>,
+        lang: String,
+    ) -> Result<OpsHelmDraft, Failure> {
+        unsupported_product()
+    }
+
     /// A proposed plan with its steps from a goal (online).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_draft_plan(
         &self,
         goal: String,
@@ -4037,7 +4529,19 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_draft_plan(
+        &self,
+        goal: String,
+        title: Option<String>,
+        lang: String,
+    ) -> Result<OpsHelmDraft, Failure> {
+        unsupported_product()
+    }
+
     /// Up to three memories Helm proposes from a conversation (online); drafts until kept.
+    #[cfg(feature = "ops")]
     pub fn ops_helm_review_memories(
         &self,
         thread_id: String,
@@ -4051,39 +4555,92 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_review_memories(
+        &self,
+        thread_id: String,
+        lang: String,
+    ) -> Result<Vec<OpsHelmMemory>, Failure> {
+        unsupported_product()
+    }
+
     /// Keeps a memory Helm proposed (online).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_keep_memory(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.ops_helm_keep_memory(&id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_keep_memory(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Forgets a memory Helm proposed (online).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_forget_memory(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.ops_helm_forget_memory(&id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_forget_memory(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The organization's or a module's summary: the server's counts, worded (online).
+    #[cfg(feature = "ops")]
     pub fn ops_helm_summary(&self, scope: String, lang: String) -> Result<OpsHelmSummary, Failure> {
         Ok(ops_helm_summary_out(
             self.0.ops_helm_summary(&scope, &lang)?,
         ))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_helm_summary(&self, scope: String, lang: String) -> Result<OpsHelmSummary, Failure> {
+        unsupported_product()
+    }
+
     /// Closes the active organization (its owner, typing its name; online): purged in 30 days unless cancelled.
+    #[cfg(feature = "ops")]
     pub fn ops_close_organization(&self, confirm_name: String) -> Result<OpsDoor, Failure> {
         Ok(ops_door_out(self.0.ops_close_organization(&confirm_name)?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_close_organization(&self, confirm_name: String) -> Result<OpsDoor, Failure> {
+        unsupported_product()
+    }
+
     /// Takes back the active organization's closing (an owner, before its purge; online).
+    #[cfg(feature = "ops")]
     pub fn ops_cancel_close_organization(&self) -> Result<OpsDoor, Failure> {
         Ok(ops_door_out(self.0.ops_cancel_close_organization()?))
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_cancel_close_organization(&self) -> Result<OpsDoor, Failure> {
+        unsupported_product()
+    }
+
     /// Deletes the member's Ops account (online), then forgets this device's copy; the organizations it leaves closing.
+    #[cfg(feature = "ops")]
     pub fn ops_delete_account(&self) -> Result<Vec<String>, Failure> {
         Ok(self.0.ops_delete_account()?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_delete_account(&self) -> Result<Vec<String>, Failure> {
+        unsupported_product()
+    }
+
     /// The member's organizations that keep their account (offline): those they alone own while others still belong, open ones only, as the door last read each team. After a `last_owner` refusal the door has just been read again, so these are the ones the server named.
+    #[cfg(feature = "ops")]
     pub fn ops_delete_account_blockers(&self) -> Result<Vec<OpsMembership>, Failure> {
         Ok(self
             .0
@@ -4093,7 +4650,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_delete_account_blockers(&self) -> Result<Vec<OpsMembership>, Failure> {
+        unsupported_product()
+    }
+
     /// Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
+    #[cfg(feature = "ops")]
     pub fn ops_record_kinds(&self) -> Result<Vec<OpsRecordKind>, Failure> {
         Ok(self
             .0
@@ -4103,7 +4667,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_record_kinds(&self) -> Result<Vec<OpsRecordKind>, Failure> {
+        unsupported_product()
+    }
+
     /// The stored records of a table the member reaches, each with what a person would call it, by that title (offline): what a link or an approval offers. A merged contact is left out.
+    #[cfg(feature = "ops")]
     pub fn ops_records_of(&self, table: String) -> Result<Vec<OpsRecordRef>, Failure> {
         Ok(self
             .0
@@ -4113,17 +4684,38 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_records_of(&self, table: String) -> Result<Vec<OpsRecordRef>, Failure> {
+        unsupported_product()
+    }
+
     /// What a person would call a stored record of `table`, if it is here and the member reaches it (offline): an approval's subject, a link.
+    #[cfg(feature = "ops")]
     pub fn ops_record_title(&self, table: String, id: String) -> Result<Option<String>, Failure> {
         Ok(self.0.ops_record_title(&table, &id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_record_title(&self, table: String, id: String) -> Result<Option<String>, Failure> {
+        unsupported_product()
+    }
+
     /// Everything the member reaches in the active organization, from the device's copy as of the last sync and what waits to be sent, as one JSON document (offline): the organization's profile, the member, the team, each module's records by table (money as exact decimal text beside its currency, dates as stored), their notifications, and the trail for owners and admins. No other organization's rows, no key or token. The trail's `export` row goes on the next sync. `lang` (`fr`, else English) words the note.
+    #[cfg(feature = "ops")]
     pub fn ops_export(&self, lang: String) -> Result<String, Failure> {
         Ok(self.0.ops_export(&lang)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_export(&self, lang: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Each table the member reaches that holds a record, as one CSV file (`crm_companies.csv`; offline; RFC 4180, a header of every column, `id` first; a list or an object as its JSON): the same rows as [`Core::ops_export`], one export for the trail.
+    #[cfg(feature = "ops")]
     pub fn ops_export_csv(&self) -> Result<Vec<OpsExportFile>, Failure> {
         Ok(self
             .0
@@ -4133,7 +4725,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_export_csv(&self) -> Result<Vec<OpsExportFile>, Failure> {
+        unsupported_product()
+    }
+
     /// The organization's companies, by name (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_companies(&self) -> Result<Vec<OpsCompany>, Failure> {
         Ok(self
             .0
@@ -4143,12 +4742,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_companies(&self) -> Result<Vec<OpsCompany>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a company (offline, queued).
+    #[cfg(feature = "ops")]
     pub fn ops_save_company(&self, c: OpsCompany) -> Result<String, Failure> {
         Ok(self.0.ops_save_company(&ops_company_in(c))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_company(&self, c: OpsCompany) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The organization's contacts, by name (offline); merged ones are kept as history, not listed.
+    #[cfg(feature = "ops")]
     pub fn ops_contacts(&self) -> Result<Vec<OpsContact>, Failure> {
         Ok(self
             .0
@@ -4158,17 +4771,38 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_contacts(&self) -> Result<Vec<OpsContact>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a contact (offline, queued); its dedupe key is made here and another unmerged contact with the same one is refused.
+    #[cfg(feature = "ops")]
     pub fn ops_save_contact(&self, c: OpsContact) -> Result<String, Failure> {
         Ok(self.0.ops_save_contact(&ops_contact_in(c))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_contact(&self, c: OpsContact) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Merges a contact into another (offline, queued): `from` points at `into` and its activities move there. Nothing is deleted.
+    #[cfg(feature = "ops")]
     pub fn ops_merge_contact(&self, from: String, into: String) -> Result<(), Failure> {
         Ok(self.0.ops_merge_contact(&from, &into)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_merge_contact(&self, from: String, into: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The organization's opportunities, newest first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_opportunities(&self) -> Result<Vec<OpsOpportunity>, Failure> {
         Ok(self
             .0
@@ -4178,12 +4812,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_opportunities(&self) -> Result<Vec<OpsOpportunity>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves an opportunity (offline, queued). Its stage moves among `lead`, `qualified` and `proposal`, then to `won` or `lost`, which stay; `closed_at` is stamped on closing; a reason only when lost.
+    #[cfg(feature = "ops")]
     pub fn ops_save_opportunity(&self, o: OpsOpportunity) -> Result<String, Failure> {
         Ok(self.0.ops_save_opportunity(&ops_opportunity_in(o))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_opportunity(&self, o: OpsOpportunity) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The organization's activities, latest first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_activities(&self) -> Result<Vec<OpsActivity>, Failure> {
         Ok(self
             .0
@@ -4193,12 +4841,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_activities(&self) -> Result<Vec<OpsActivity>, Failure> {
+        unsupported_product()
+    }
+
     /// Logs an activity (offline, queued); its links must be stored here.
+    #[cfg(feature = "ops")]
     pub fn ops_save_activity(&self, a: OpsActivity) -> Result<String, Failure> {
         Ok(self.0.ops_save_activity(&ops_activity_in(a))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_activity(&self, a: OpsActivity) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The organization's comms drafts, newest first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_comms_drafts(&self) -> Result<Vec<OpsCommsDraft>, Failure> {
         Ok(self
             .0
@@ -4208,22 +4870,50 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_comms_drafts(&self) -> Result<Vec<OpsCommsDraft>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a comms draft (offline, queued): `draft ⇄ approved`, or `dismissed`. A recorded or dismissed draft is final; `sent_recorded` comes only from [`Core::ops_record_comms_sent`].
+    #[cfg(feature = "ops")]
     pub fn ops_save_comms_draft(&self, d: OpsCommsDraft) -> Result<String, Failure> {
         Ok(self.0.ops_save_comms_draft(&ops_comms_draft_in(d))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_comms_draft(&self, d: OpsCommsDraft) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The `mailto:` that hands a draft to the member's own mail, to its `to_address` (blank: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
+    #[cfg(feature = "ops")]
     pub fn ops_comms_mailto(&self, id: String, lang: String) -> Result<String, Failure> {
         Ok(self.0.ops_comms_mailto(&id, &lang)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_comms_mailto(&self, id: String, lang: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Records that a draft went out, as the member attests (now, or the time given): `sent_recorded`, final.
+    #[cfg(feature = "ops")]
     pub fn ops_record_comms_sent(&self, id: String, at: Option<String>) -> Result<(), Failure> {
         Ok(self.0.ops_record_comms_sent(&id, at.as_deref())?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_record_comms_sent(&self, id: String, at: Option<String>) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The organization's comms log, latest first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_comms_log(&self) -> Result<Vec<OpsCommsLog>, Failure> {
         Ok(self
             .0
@@ -4233,42 +4923,98 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_comms_log(&self) -> Result<Vec<OpsCommsLog>, Failure> {
+        unsupported_product()
+    }
+
     /// Logs a correspondence (offline, queued).
+    #[cfg(feature = "ops")]
     pub fn ops_save_comms_log(&self, l: OpsCommsLog) -> Result<String, Failure> {
         Ok(self.0.ops_save_comms_log(&ops_comms_log_in(l))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_comms_log(&self, l: OpsCommsLog) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
+    #[cfg(feature = "ops")]
     pub fn ops_tasks(&self) -> Result<Vec<OpsTask>, Failure> {
         Ok(self.0.ops_tasks()?.into_iter().map(ops_task_out).collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_tasks(&self) -> Result<Vec<OpsTask>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a task (offline, queued). A new one is open, in progress or blocked; done and cancelled are final.
+    #[cfg(feature = "ops")]
     pub fn ops_save_task(&self, t: OpsTask) -> Result<String, Failure> {
         Ok(self.0.ops_save_task(&ops_task_in(t))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_task(&self, t: OpsTask) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Moves a task to another status (offline, queued), as a save would.
+    #[cfg(feature = "ops")]
     pub fn ops_set_task_status(&self, id: String, status: String) -> Result<(), Failure> {
         Ok(self.0.ops_set_task_status(&id, &status)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_set_task_status(&self, id: String, status: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The plans, newest first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_plans(&self) -> Result<Vec<OpsPlan>, Failure> {
         Ok(self.0.ops_plans()?.into_iter().map(ops_plan_out).collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_plans(&self) -> Result<Vec<OpsPlan>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a plan (offline, queued): `draft ⇄ proposed`, `active → completed`, anything but archived to `archived`. Activating is [`Core::ops_activate_plan`].
+    #[cfg(feature = "ops")]
     pub fn ops_save_plan(&self, p: OpsPlan) -> Result<String, Failure> {
         Ok(self.0.ops_save_plan(&ops_plan_in(p))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_plan(&self, p: OpsPlan) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Activates a draft or proposed plan starting on `start` (`YYYY-MM-DD`): each step becomes a task, due `offset_days` after the start, assigned to its default, sourced to the step. Its id.
+    #[cfg(feature = "ops")]
     pub fn ops_activate_plan(&self, id: String, start: String) -> Result<Vec<String>, Failure> {
         Ok(self.0.ops_activate_plan(&id, &start)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_activate_plan(&self, id: String, start: String) -> Result<Vec<String>, Failure> {
+        unsupported_product()
+    }
+
     /// A plan's steps, in order (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_plan_steps(&self, plan_id: String) -> Result<Vec<OpsPlanStep>, Failure> {
         Ok(self
             .0
@@ -4278,17 +5024,38 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_plan_steps(&self, plan_id: String) -> Result<Vec<OpsPlanStep>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a plan's step (offline, queued); a new one at position 0 goes after the last. Two steps never share a place.
+    #[cfg(feature = "ops")]
     pub fn ops_save_plan_step(&self, s: OpsPlanStep) -> Result<String, Failure> {
         Ok(self.0.ops_save_plan_step(&ops_plan_step_in(s))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_plan_step(&self, s: OpsPlanStep) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Moves a step to `position` (from 1; past the end is the end) and renumbers its plan 1, 2, 3… (offline, queued).
+    #[cfg(feature = "ops")]
     pub fn ops_move_plan_step(&self, id: String, position: u32) -> Result<(), Failure> {
         Ok(self.0.ops_move_plan_step(&id, position)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_move_plan_step(&self, id: String, position: u32) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The workflows, by title (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_workflows(&self) -> Result<Vec<OpsWorkflow>, Failure> {
         Ok(self
             .0
@@ -4298,12 +5065,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_workflows(&self) -> Result<Vec<OpsWorkflow>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a workflow (offline, queued): its steps in order, its recurrence, whether it fires.
+    #[cfg(feature = "ops")]
     pub fn ops_save_workflow(&self, w: OpsWorkflow) -> Result<String, Failure> {
         Ok(self.0.ops_save_workflow(&ops_workflow_in(w))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_workflow(&self, w: OpsWorkflow) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The workflows' latest runs, newest first, as the server wrote them.
+    #[cfg(feature = "ops")]
     pub fn ops_workflow_runs(&self) -> Result<Vec<OpsWorkflowRun>, Failure> {
         Ok(self
             .0
@@ -4313,7 +5094,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_workflow_runs(&self) -> Result<Vec<OpsWorkflowRun>, Failure> {
+        unsupported_product()
+    }
+
     /// Fires an active workflow by hand (online; Work's write; `ops_start_workflow`), about one linkable record or none: what waits is sent first, then the server writes the run and an open task per step, sourced to the run, which are read back. The run's id.
+    #[cfg(feature = "ops")]
     pub fn ops_start_workflow(
         &self,
         workflow_id: String,
@@ -4327,7 +5115,19 @@ impl DutivaCore {
         )?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_start_workflow(
+        &self,
+        workflow_id: String,
+        subject_type: Option<String>,
+        subject_id: Option<String>,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The approvals, pending first, then newest (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_approvals(&self) -> Result<Vec<OpsApproval>, Failure> {
         Ok(self
             .0
@@ -4337,7 +5137,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_approvals(&self) -> Result<Vec<OpsApproval>, Failure> {
+        unsupported_product()
+    }
+
     /// Asks for an approval of a record (offline, queued): pending, the member its requester. A subject the member reaches must be stored here. Its id.
+    #[cfg(feature = "ops")]
     pub fn ops_request_approval(
         &self,
         subject_type: String,
@@ -4349,7 +5156,19 @@ impl DutivaCore {
             .ops_request_approval(&subject_type, &subject_id, &note)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_request_approval(
+        &self,
+        subject_type: String,
+        subject_id: String,
+        note: String,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
+    #[cfg(feature = "ops")]
     pub fn ops_decide_approval(
         &self,
         id: String,
@@ -4359,7 +5178,19 @@ impl DutivaCore {
         Ok(self.0.ops_decide_approval(&id, approve, &note)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_decide_approval(
+        &self,
+        id: String,
+        approve: bool,
+        note: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The documents, the latest changed first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_documents(&self) -> Result<Vec<OpsDocument>, Failure> {
         Ok(self
             .0
@@ -4369,12 +5200,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_documents(&self) -> Result<Vec<OpsDocument>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a document's details (offline, queued); its versions come from [`Core::ops_add_document_version`].
+    #[cfg(feature = "ops")]
     pub fn ops_save_document(&self, d: OpsDocument) -> Result<String, Failure> {
         Ok(self.0.ops_save_document(&ops_document_in(d))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_document(&self, d: OpsDocument) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// A document's versions, by number (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_document_versions(
         &self,
         document_id: String,
@@ -4387,7 +5232,17 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_document_versions(
+        &self,
+        document_id: String,
+    ) -> Result<Vec<OpsDocumentVersion>, Failure> {
+        unsupported_product()
+    }
+
     /// Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), its text kept with it (at most 1 MiB) and its hash computed here; it becomes the document's current version. Its id.
+    #[cfg(feature = "ops")]
     pub fn ops_add_document_version(
         &self,
         document_id: String,
@@ -4399,12 +5254,31 @@ impl DutivaCore {
             .ops_add_document_version(&document_id, &storage_path, &content)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_add_document_version(
+        &self,
+        document_id: String,
+        storage_path: String,
+        content: String,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Other documents with the same content as this one (a warning; never merged).
+    #[cfg(feature = "ops")]
     pub fn ops_document_duplicates(&self, id: String) -> Result<Vec<String>, Failure> {
         Ok(self.0.ops_document_duplicates(&id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_document_duplicates(&self, id: String) -> Result<Vec<String>, Failure> {
+        unsupported_product()
+    }
+
     /// The links from documents to records (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_document_links(&self) -> Result<Vec<OpsDocumentLink>, Failure> {
         Ok(self
             .0
@@ -4414,7 +5288,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_document_links(&self) -> Result<Vec<OpsDocumentLink>, Failure> {
+        unsupported_product()
+    }
+
     /// The documents linked to a record (offline): records surface their documents by link.
+    #[cfg(feature = "ops")]
     pub fn ops_documents_for(
         &self,
         entity_type: String,
@@ -4428,12 +5309,30 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_documents_for(
+        &self,
+        entity_type: String,
+        entity_id: String,
+    ) -> Result<Vec<OpsDocument>, Failure> {
+        unsupported_product()
+    }
+
     /// Links a document to a record (offline, queued), once.
+    #[cfg(feature = "ops")]
     pub fn ops_save_document_link(&self, l: OpsDocumentLink) -> Result<String, Failure> {
         Ok(self.0.ops_save_document_link(&ops_document_link_in(l))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_document_link(&self, l: OpsDocumentLink) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The knowledge entries, by title (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_knowledge(&self) -> Result<Vec<OpsKnowledgeEntry>, Failure> {
         Ok(self
             .0
@@ -4443,17 +5342,38 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_knowledge(&self) -> Result<Vec<OpsKnowledgeEntry>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a knowledge entry (offline, queued); nothing returns to draft.
+    #[cfg(feature = "ops")]
     pub fn ops_save_knowledge(&self, k: OpsKnowledgeEntry) -> Result<String, Failure> {
         Ok(self.0.ops_save_knowledge(&ops_knowledge_entry_in(k))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_knowledge(&self, k: OpsKnowledgeEntry) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Marks a knowledge entry reviewed now (offline, queued).
+    #[cfg(feature = "ops")]
     pub fn ops_mark_knowledge_reviewed(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.ops_mark_knowledge_reviewed(&id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_mark_knowledge_reviewed(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The entities, by legal name (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_entities(&self) -> Result<Vec<OpsEntity>, Failure> {
         Ok(self
             .0
@@ -4463,12 +5383,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_entities(&self) -> Result<Vec<OpsEntity>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves an entity (offline, queued); its parent never makes a cycle.
+    #[cfg(feature = "ops")]
     pub fn ops_save_entity(&self, e: OpsEntity) -> Result<String, Failure> {
         Ok(self.0.ops_save_entity(&ops_entity_in(e))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_entity(&self, e: OpsEntity) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The parties, by name (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_parties(&self) -> Result<Vec<OpsParty>, Failure> {
         Ok(self
             .0
@@ -4478,12 +5412,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_parties(&self) -> Result<Vec<OpsParty>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a party (offline, queued). Its CRM company, when the member reaches relationships, must be stored here.
+    #[cfg(feature = "ops")]
     pub fn ops_save_party(&self, p: OpsParty) -> Result<String, Failure> {
         Ok(self.0.ops_save_party(&ops_party_in(p))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_party(&self, p: OpsParty) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The accounts, by name (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_accounts(&self) -> Result<Vec<OpsAccount>, Failure> {
         Ok(self
             .0
@@ -4493,12 +5441,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_accounts(&self) -> Result<Vec<OpsAccount>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves an account (offline, queued); its currency is fixed once it has movements.
+    #[cfg(feature = "ops")]
     pub fn ops_save_account(&self, a: OpsAccount) -> Result<String, Failure> {
         Ok(self.0.ops_save_account(&ops_account_in(a))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_account(&self, a: OpsAccount) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The movements, latest booked first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_movements(&self) -> Result<Vec<OpsMovement>, Failure> {
         Ok(self
             .0
@@ -4508,17 +5470,38 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_movements(&self) -> Result<Vec<OpsMovement>, Failure> {
+        unsupported_product()
+    }
+
     /// Books a movement (offline, queued): signed, never zero, in its account's currency.
+    #[cfg(feature = "ops")]
     pub fn ops_save_movement(&self, m: OpsMovement) -> Result<String, Failure> {
         Ok(self.0.ops_save_movement(&ops_movement_in(m))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_movement(&self, m: OpsMovement) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// An account's balance: the exact sum of its stored movements, in its currency (offline). A record, not a ledger: what was booked here.
+    #[cfg(feature = "ops")]
     pub fn ops_account_balance(&self, account_id: String) -> Result<String, Failure> {
         Ok(self.0.ops_account_balance(&account_id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_account_balance(&self, account_id: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Every account's balance at once (offline): the exact sum of each one's stored movements, in its currency, for each account the member reaches.
+    #[cfg(feature = "ops")]
     pub fn ops_account_balances(&self) -> Result<Vec<OpsAccountBalance>, Failure> {
         Ok(self
             .0
@@ -4528,7 +5511,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_account_balances(&self) -> Result<Vec<OpsAccountBalance>, Failure> {
+        unsupported_product()
+    }
+
     /// The holdings (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_holdings(&self) -> Result<Vec<OpsHolding>, Failure> {
         Ok(self
             .0
@@ -4538,22 +5528,50 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_holdings(&self) -> Result<Vec<OpsHolding>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a holding (offline, queued); its position's amounts exact.
+    #[cfg(feature = "ops")]
     pub fn ops_save_holding(&self, h: OpsHolding) -> Result<String, Failure> {
         Ok(self.0.ops_save_holding(&ops_holding_in(h))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_holding(&self, h: OpsHolding) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The deals, newest first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_deals(&self) -> Result<Vec<OpsDeal>, Failure> {
         Ok(self.0.ops_deals()?.into_iter().map(ops_deal_out).collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_deals(&self) -> Result<Vec<OpsDeal>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a deal (offline, queued): its stage moves among the open ones or to `closed` or `passed`, which stay.
+    #[cfg(feature = "ops")]
     pub fn ops_save_deal(&self, d: OpsDeal) -> Result<String, Failure> {
         Ok(self.0.ops_save_deal(&ops_deal_in(d))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_deal(&self, d: OpsDeal) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The commitments, each with `called` the exact sum of its received calls (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_commitments(&self) -> Result<Vec<OpsCommitment>, Failure> {
         Ok(self
             .0
@@ -4563,12 +5581,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_commitments(&self) -> Result<Vec<OpsCommitment>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a commitment (offline, queued). `called` is never sent; the commitment can't drop below what has been received, nor change currency once called.
+    #[cfg(feature = "ops")]
     pub fn ops_save_commitment(&self, c: OpsCommitment) -> Result<String, Failure> {
         Ok(self.0.ops_save_commitment(&ops_commitment_in(c))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_commitment(&self, c: OpsCommitment) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The capital calls, by due day (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_capital_calls(&self) -> Result<Vec<OpsCapitalCall>, Failure> {
         Ok(self
             .0
@@ -4578,12 +5610,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_capital_calls(&self) -> Result<Vec<OpsCapitalCall>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a capital call (offline, queued) in its commitment's currency; received, it is dated and counts toward `called`, which may not pass `committed`.
+    #[cfg(feature = "ops")]
     pub fn ops_save_capital_call(&self, c: OpsCapitalCall) -> Result<String, Failure> {
         Ok(self.0.ops_save_capital_call(&ops_capital_call_in(c))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_capital_call(&self, c: OpsCapitalCall) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The decision journal, latest first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_finance_decisions(&self) -> Result<Vec<OpsFinanceDecision>, Failure> {
         Ok(self
             .0
@@ -4593,14 +5639,28 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_finance_decisions(&self) -> Result<Vec<OpsFinanceDecision>, Failure> {
+        unsupported_product()
+    }
+
     /// Writes a decision journal entry (offline, queued), in the member's own words.
+    #[cfg(feature = "ops")]
     pub fn ops_save_finance_decision(&self, d: OpsFinanceDecision) -> Result<String, Failure> {
         Ok(self
             .0
             .ops_save_finance_decision(&ops_finance_decision_in(d))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_finance_decision(&self, d: OpsFinanceDecision) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The minute book, latest first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_gov_records(&self) -> Result<Vec<OpsGovRecord>, Failure> {
         Ok(self
             .0
@@ -4610,12 +5670,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_gov_records(&self) -> Result<Vec<OpsGovRecord>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a minute-book record (offline, queued): `draft → final → archived`; a final one never returns to draft.
+    #[cfg(feature = "ops")]
     pub fn ops_save_gov_record(&self, r: OpsGovRecord) -> Result<String, Failure> {
         Ok(self.0.ops_save_gov_record(&ops_gov_record_in(r))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_gov_record(&self, r: OpsGovRecord) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The governance decisions, latest first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_gov_decisions(&self) -> Result<Vec<OpsGovDecision>, Failure> {
         Ok(self
             .0
@@ -4625,12 +5699,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_gov_decisions(&self) -> Result<Vec<OpsGovDecision>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a governance decision (offline, queued).
+    #[cfg(feature = "ops")]
     pub fn ops_save_gov_decision(&self, d: OpsGovDecision) -> Result<String, Failure> {
         Ok(self.0.ops_save_gov_decision(&ops_gov_decision_in(d))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_gov_decision(&self, d: OpsGovDecision) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The directors and officers (offline): serving ones first.
+    #[cfg(feature = "ops")]
     pub fn ops_officers(&self) -> Result<Vec<OpsOfficer>, Failure> {
         Ok(self
             .0
@@ -4640,12 +5728,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_officers(&self) -> Result<Vec<OpsOfficer>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a director or officer (offline, queued); a resignation is not before the appointment.
+    #[cfg(feature = "ops")]
     pub fn ops_save_officer(&self, o: OpsOfficer) -> Result<String, Failure> {
         Ok(self.0.ops_save_officer(&ops_officer_in(o))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_officer(&self, o: OpsOfficer) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The shareholders, largest holding first (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_shareholders(&self) -> Result<Vec<OpsShareholder>, Failure> {
         Ok(self
             .0
@@ -4655,12 +5757,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_shareholders(&self) -> Result<Vec<OpsShareholder>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a shareholding (offline, queued); the count is exact.
+    #[cfg(feature = "ops")]
     pub fn ops_save_shareholder(&self, h: OpsShareholder) -> Result<String, Failure> {
         Ok(self.0.ops_save_shareholder(&ops_shareholder_in(h))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_shareholder(&self, h: OpsShareholder) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The filings, by due day (offline).
+    #[cfg(feature = "ops")]
     pub fn ops_filings(&self) -> Result<Vec<OpsFiling>, Failure> {
         Ok(self
             .0
@@ -4670,22 +5786,50 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_filings(&self) -> Result<Vec<OpsFiling>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves a filing (offline, queued). A new one is `upcoming` (blank) or `filed` (on `filed_at`, today when blank); a held one keeps its status, which only the sweep moves by date ([`Core::ops_mark_filing_filed`] records it filed, [`Core::ops_unfile_filing`] takes that back); a filed one is edited only once taken back.
+    #[cfg(feature = "ops")]
     pub fn ops_save_filing(&self, f: OpsFiling) -> Result<String, Failure> {
         Ok(self.0.ops_save_filing(&ops_filing_in(f))?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_save_filing(&self, f: OpsFiling) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Takes back a filing's filed mark (offline, queued): `upcoming` again, its filed day cleared; the sweep re-dates it on its next pass.
+    #[cfg(feature = "ops")]
     pub fn ops_unfile_filing(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.ops_unfile_filing(&id)?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_unfile_filing(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Records a filing filed, on `on` (today when blank): a member's record that it was filed, not a certification. Final.
+    #[cfg(feature = "ops")]
     pub fn ops_mark_filing_filed(&self, id: String, on: Option<String>) -> Result<(), Failure> {
         Ok(self.0.ops_mark_filing_filed(&id, on.as_deref())?)
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_mark_filing_filed(&self, id: String, on: Option<String>) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Opens Dutiva Sentinel (ADR-0024): its organizations and their estates.
+    #[cfg(feature = "sentinel")]
     pub fn open_sentinel(
         db_path: String,
         key: Vec<u8>,
@@ -4700,9 +5844,21 @@ impl DutivaCore {
             .map_err(Into::into)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn open_sentinel(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<DutivaCore, Failure> {
+        unsupported_product()
+    }
+
     // ------------------------------------------- Sentinel (ADR-0024) begin
 
     /// The organizations this member belongs to, as last read (offline).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_memberships(&self) -> Result<Vec<SentinelMembership>, Failure> {
         Ok(self
             .0
@@ -4712,7 +5868,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_memberships(&self) -> Result<Vec<SentinelMembership>, Failure> {
+        unsupported_product()
+    }
+
     /// The organization the member works in: the one chosen, else the first.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_active_membership(&self) -> Result<Option<SentinelMembership>, Failure> {
         Ok(self
             .0
@@ -4720,29 +5883,64 @@ impl DutivaCore {
             .map(sentinel_membership_out))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_active_membership(&self) -> Result<Option<SentinelMembership>, Failure> {
+        unsupported_product()
+    }
+
     /// Works in another of the member's organizations.
+    #[cfg(feature = "sentinel")]
     pub fn set_sentinel_active_organization(&self, organization_id: String) -> Result<(), Failure> {
         Ok(self.0.set_sentinel_active_organization(&organization_id)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_sentinel_active_organization(&self, organization_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The door (online): claims any invitation waiting for this email, then reads the member's organizations.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_door(&self) -> Result<SentinelDoor, Failure> {
         Ok(sentinel_door_out(self.0.sentinel_door()?))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_door(&self) -> Result<SentinelDoor, Failure> {
+        unsupported_product()
+    }
+
     /// Creates the member's organization (self-serve); they are its owner and work in it.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_create_organization(&self, name: String) -> Result<SentinelDoor, Failure> {
         Ok(sentinel_door_out(
             self.0.sentinel_create_organization(&name)?,
         ))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_create_organization(&self, name: String) -> Result<SentinelDoor, Failure> {
+        unsupported_product()
+    }
+
     /// Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_leave_organization(&self) -> Result<SentinelDoor, Failure> {
         Ok(sentinel_door_out(self.0.sentinel_leave_organization()?))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_leave_organization(&self) -> Result<SentinelDoor, Failure> {
+        unsupported_product()
+    }
+
     /// The register (offline): by kind, then identifier; archived assets only when asked for.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_assets(&self, include_archived: bool) -> Result<Vec<SentinelAsset>, Failure> {
         Ok(self
             .0
@@ -4752,27 +5950,62 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_assets(&self, include_archived: bool) -> Result<Vec<SentinelAsset>, Failure> {
+        unsupported_product()
+    }
+
     /// One asset (offline).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_asset(&self, id: String) -> Result<SentinelAsset, Failure> {
         Ok(sentinel_asset_out(self.0.sentinel_asset(&id)?))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_asset(&self, id: String) -> Result<SentinelAsset, Failure> {
+        unsupported_product()
+    }
+
     /// Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_save_asset(&self, a: SentinelAsset) -> Result<String, Failure> {
         Ok(self.0.sentinel_save_asset(&sentinel_asset_in(a))?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_save_asset(&self, a: SentinelAsset) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_archive_asset(&self, id: String, archived: bool) -> Result<(), Failure> {
         Ok(self.0.sentinel_archive_asset(&id, archived)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_archive_asset(&self, id: String, archived: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_delete_asset(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_delete_asset(&id)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_delete_asset(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// An asset's verification challenges, newest first (offline).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_verifications(
         &self,
         asset_id: String,
@@ -4785,7 +6018,17 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_verifications(
+        &self,
+        asset_id: String,
+    ) -> Result<Vec<SentinelVerification>, Failure> {
+        unsupported_product()
+    }
+
     /// An asset's address proofs (offline).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_address_proofs(
         &self,
         asset_id: String,
@@ -4798,7 +6041,17 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_address_proofs(
+        &self,
+        asset_id: String,
+    ) -> Result<Vec<SentinelAddressProof>, Failure> {
+        unsupported_product()
+    }
+
     /// Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_start_verification(
         &self,
         asset_id: String,
@@ -4809,7 +6062,18 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_start_verification(
+        &self,
+        asset_id: String,
+        method: String,
+    ) -> Result<SentinelChallenge, Failure> {
+        unsupported_product()
+    }
+
     /// Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_check_verification(
         &self,
         asset_id: String,
@@ -4819,7 +6083,17 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_check_verification(
+        &self,
+        asset_id: String,
+    ) -> Result<SentinelVerifyOutcome, Failure> {
+        unsupported_product()
+    }
+
     /// The checks (offline): by kind, then title.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_checks(&self) -> Result<Vec<SentinelCheck>, Failure> {
         Ok(self
             .0
@@ -4829,17 +6103,38 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_checks(&self) -> Result<Vec<SentinelCheck>, Failure> {
+        unsupported_product()
+    }
+
     /// Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_save_check(&self, c: SentinelCheck) -> Result<String, Failure> {
         Ok(self.0.sentinel_save_check(&sentinel_check_in(c))?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_save_check(&self, c: SentinelCheck) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_delete_check(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_delete_check(&id)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_delete_check(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The assets a check reaches now (offline).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_check_targets(&self, check_id: String) -> Result<Vec<SentinelAsset>, Failure> {
         Ok(self
             .0
@@ -4849,7 +6144,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_check_targets(&self, check_id: String) -> Result<Vec<SentinelAsset>, Failure> {
+        unsupported_product()
+    }
+
     /// Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_gate(
         &self,
         asset_id: String,
@@ -4860,7 +6162,18 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_gate(
+        &self,
+        asset_id: String,
+        check_kind: String,
+    ) -> Result<SentinelGate, Failure> {
+        unsupported_product()
+    }
+
     /// The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_findings(&self) -> Result<Vec<SentinelFinding>, Failure> {
         Ok(self
             .0
@@ -4870,12 +6183,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_findings(&self) -> Result<Vec<SentinelFinding>, Failure> {
+        unsupported_product()
+    }
+
     /// One finding (offline).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_finding(&self, id: String) -> Result<SentinelFinding, Failure> {
         Ok(sentinel_finding_out(self.0.sentinel_finding(&id)?))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_finding(&self, id: String) -> Result<SentinelFinding, Failure> {
+        unsupported_product()
+    }
+
     /// A finding's history, oldest first (offline).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_finding_events(
         &self,
         finding_id: String,
@@ -4888,12 +6215,29 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_finding_events(
+        &self,
+        finding_id: String,
+    ) -> Result<Vec<SentinelFindingEvent>, Failure> {
+        unsupported_product()
+    }
+
     /// Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_triage(&self, id: String, status: String, note: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_triage(&id, &status, &note)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_triage(&self, id: String, status: String, note: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_accept_risk(
         &self,
         finding_id: String,
@@ -4905,7 +6249,19 @@ impl DutivaCore {
             .sentinel_accept_risk(&finding_id, &reason, &expires_at)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_accept_risk(
+        &self,
+        finding_id: String,
+        reason: String,
+        expires_at: String,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The organization's risk-accepts, newest first (offline).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_risk_accepts(&self) -> Result<Vec<SentinelRiskAccept>, Failure> {
         Ok(self
             .0
@@ -4915,12 +6271,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_risk_accepts(&self) -> Result<Vec<SentinelRiskAccept>, Failure> {
+        unsupported_product()
+    }
+
     /// Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_revoke_risk_accept(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_revoke_risk_accept(&id)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_revoke_risk_accept(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The watch list (offline): by kind, then value.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_watch_items(&self) -> Result<Vec<SentinelWatchItem>, Failure> {
         Ok(self
             .0
@@ -4930,19 +6300,40 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_watch_items(&self) -> Result<Vec<SentinelWatchItem>, Failure> {
+        unsupported_product()
+    }
+
     /// Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_save_watch_item(&self, w: SentinelWatchItem) -> Result<String, Failure> {
         Ok(self
             .0
             .sentinel_save_watch_item(&sentinel_watch_item_in(w))?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_save_watch_item(&self, w: SentinelWatchItem) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Removes a watch item (offline, queued).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_delete_watch_item(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_delete_watch_item(&id)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_delete_watch_item(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_intel(&self) -> Result<Vec<SentinelIntelItem>, Failure> {
         Ok(self
             .0
@@ -4952,7 +6343,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_intel(&self) -> Result<Vec<SentinelIntelItem>, Failure> {
+        unsupported_product()
+    }
+
     /// A framework's controls with the organization's state (offline), in the catalogue's order.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_controls(&self, framework: String) -> Result<Vec<SentinelControl>, Failure> {
         Ok(self
             .0
@@ -4962,7 +6360,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_controls(&self, framework: String) -> Result<Vec<SentinelControl>, Failure> {
+        unsupported_product()
+    }
+
     /// Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_assess_control(
         &self,
         control_id: String,
@@ -4974,7 +6379,19 @@ impl DutivaCore {
             .sentinel_assess_control(&control_id, &status, &note)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_assess_control(
+        &self,
+        control_id: String,
+        status: String,
+        note: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The attestations (offline): soonest to lapse first.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_attestations(&self) -> Result<Vec<SentinelAttestation>, Failure> {
         Ok(self
             .0
@@ -4984,19 +6401,40 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_attestations(&self) -> Result<Vec<SentinelAttestation>, Failure> {
+        unsupported_product()
+    }
+
     /// Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_save_attestation(&self, a: SentinelAttestation) -> Result<String, Failure> {
         Ok(self
             .0
             .sentinel_save_attestation(&sentinel_attestation_in(a))?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_save_attestation(&self, a: SentinelAttestation) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_delete_attestation(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_delete_attestation(&id)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_delete_attestation(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The posture marks, newest first (offline): the Standing curve.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_posture_marks(&self) -> Result<Vec<SentinelPostureMark>, Failure> {
         Ok(self
             .0
@@ -5006,7 +6444,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_posture_marks(&self) -> Result<Vec<SentinelPostureMark>, Failure> {
+        unsupported_product()
+    }
+
     /// The sweep's runs, newest first (offline).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_sweep_runs(&self) -> Result<Vec<SentinelSweepRun>, Failure> {
         Ok(self
             .0
@@ -5016,7 +6461,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_sweep_runs(&self) -> Result<Vec<SentinelSweepRun>, Failure> {
+        unsupported_product()
+    }
+
     /// The probe log, newest first (offline): an asset's, or all.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_probe_runs(
         &self,
         asset_id: Option<String>,
@@ -5029,7 +6481,17 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_probe_runs(
+        &self,
+        asset_id: Option<String>,
+    ) -> Result<Vec<SentinelProbeRun>, Failure> {
+        unsupported_product()
+    }
+
     /// The imported reports, newest first (offline).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_imports(&self) -> Result<Vec<SentinelImport>, Failure> {
         Ok(self
             .0
@@ -5039,7 +6501,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_imports(&self) -> Result<Vec<SentinelImport>, Failure> {
+        unsupported_product()
+    }
+
     /// The review queue, newest first (offline): pending items only.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_suggestions(&self) -> Result<Vec<SentinelSuggestion>, Failure> {
         Ok(self
             .0
@@ -5049,24 +6518,52 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_suggestions(&self) -> Result<Vec<SentinelSuggestion>, Failure> {
+        unsupported_product()
+    }
+
     /// Dismisses a suggestion (offline, queued).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_dismiss_suggestion(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_dismiss_suggestion(&id)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_dismiss_suggestion(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_accept_suggestion(&self, id: String) -> Result<Option<String>, Failure> {
         Ok(self.0.sentinel_accept_suggestion(&id)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_accept_suggestion(&self, id: String) -> Result<Option<String>, Failure> {
+        unsupported_product()
+    }
+
     /// What Watch shows at `now` (RFC 3339), from the stored rows only.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_watch_summary(&self, now: String) -> Result<SentinelWatchSummary, Failure> {
         Ok(sentinel_watch_summary_out(
             self.0.sentinel_watch_summary(&now)?,
         ))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_watch_summary(&self, now: String) -> Result<SentinelWatchSummary, Failure> {
+        unsupported_product()
+    }
+
     /// The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_triage_queue(&self) -> Result<Vec<SentinelFinding>, Failure> {
         Ok(self
             .0
@@ -5076,12 +6573,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_triage_queue(&self) -> Result<Vec<SentinelFinding>, Failure> {
+        unsupported_product()
+    }
+
     /// Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_run_checks(&self) -> Result<Option<String>, Failure> {
         Ok(self.0.sentinel_run_checks()?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_run_checks(&self) -> Result<Option<String>, Failure> {
+        unsupported_product()
+    }
+
     /// Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_import_report(
         &self,
         file_name: String,
@@ -5092,12 +6603,30 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_import_report(
+        &self,
+        file_name: String,
+        content: String,
+    ) -> Result<SentinelImport, Failure> {
+        unsupported_product()
+    }
+
     /// Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_set_scan_ceiling(&self, tier: u32) -> Result<(), Failure> {
         Ok(self.0.sentinel_set_scan_ceiling(tier)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_set_scan_ceiling(&self, tier: u32) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The team (online): every member with their email and role.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_team(&self) -> Result<Vec<SentinelTeamMember>, Failure> {
         Ok(self
             .0
@@ -5107,7 +6636,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_team(&self) -> Result<Vec<SentinelTeamMember>, Failure> {
+        unsupported_product()
+    }
+
     /// The invitations waiting to be claimed (online): an owner's or admin's view.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_invites(&self) -> Result<Vec<SentinelInvite>, Failure> {
         Ok(self
             .0
@@ -5117,37 +6653,86 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_invites(&self) -> Result<Vec<SentinelInvite>, Failure> {
+        unsupported_product()
+    }
+
     /// Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_invite(&self, email: String, role: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_invite(&email, &role)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_invite(&self, email: String, role: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Withdraws an invitation (online).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_withdraw_invite(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_withdraw_invite(&id)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_withdraw_invite(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_set_role(&self, user_id: String, role: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_set_role(&user_id, &role)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_set_role(&self, user_id: String, role: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Removes a member (online).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_remove_member(&self, user_id: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_remove_member(&user_id)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_remove_member(&self, user_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_request_deletion(&self, typed_name: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_request_deletion(&typed_name)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_request_deletion(&self, typed_name: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Takes back a deletion request (online).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_cancel_deletion(&self) -> Result<(), Failure> {
         Ok(self.0.sentinel_cancel_deletion()?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_cancel_deletion(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// What the member asked Vigil to remember in this organization, newest first (offline). Only their own: no one else's is on this device.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_memories(&self) -> Result<Vec<SentinelMemory>, Failure> {
         Ok(self
             .0
@@ -5157,37 +6742,86 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_memories(&self) -> Result<Vec<SentinelMemory>, Failure> {
+        unsupported_product()
+    }
+
     /// Keeps something for Vigil to remember (offline, queued): a preference, context, decision or exception, about an asset or the whole estate. It shapes Vigil's words; it never suppresses a finding (that is a dismissal or a risk-accept).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_save_memory(&self, m: SentinelMemory) -> Result<String, Failure> {
         Ok(self.0.sentinel_save_memory(&sentinel_memory_in(m))?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_save_memory(&self, m: SentinelMemory) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Forgets a memory (offline, queued).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_delete_memory(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_delete_memory(&id)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_delete_memory(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_delete_account(&self) -> Result<(), Failure> {
         Ok(self.0.sentinel_delete_account()?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_delete_account(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_export_json(&self) -> Result<String, Failure> {
         Ok(self.0.sentinel_export_json()?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_export_json(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_vigil_brain(&self) -> Result<String, Failure> {
         Ok(self.0.sentinel_vigil_brain()?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_vigil_brain(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Chooses where Vigil thinks on this device; never synced. `own` needs the member's model first.
+    #[cfg(feature = "sentinel")]
     pub fn set_sentinel_vigil_brain(&self, brain: String) -> Result<(), Failure> {
         Ok(self.0.set_sentinel_vigil_brain(&brain)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_sentinel_vigil_brain(&self, brain: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The member's own model, if set.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_vigil_own_model(&self) -> Result<Option<SentinelOwnModel>, Failure> {
         Ok(self
             .0
@@ -5195,7 +6829,14 @@ impl DutivaCore {
             .map(sentinel_own_model_out))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_vigil_own_model(&self) -> Result<Option<SentinelOwnModel>, Failure> {
+        unsupported_product()
+    }
+
     /// Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
+    #[cfg(feature = "sentinel")]
     pub fn set_sentinel_vigil_own_model(
         &self,
         url: String,
@@ -5205,12 +6846,31 @@ impl DutivaCore {
         Ok(self.0.set_sentinel_vigil_own_model(&url, &model, key)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_sentinel_vigil_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
+    #[cfg(feature = "sentinel")]
     pub fn clear_sentinel_vigil_own_model(&self) -> Result<(), Failure> {
         Ok(self.0.clear_sentinel_vigil_own_model()?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn clear_sentinel_vigil_own_model(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The models an own address offers (for "Find it for me").
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_vigil_own_probe(
         &self,
         url: String,
@@ -5219,7 +6879,18 @@ impl DutivaCore {
         Ok(self.0.sentinel_vigil_own_probe(&url, key)?)
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_vigil_own_probe(
+        &self,
+        url: String,
+        key: Option<String>,
+    ) -> Result<Vec<String>, Failure> {
+        unsupported_product()
+    }
+
     /// The member's conversations with Vigil in the active organization, newest first (offline).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_vigil_threads(&self) -> Result<Vec<SentinelVigilThread>, Failure> {
         Ok(self
             .0
@@ -5229,7 +6900,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_vigil_threads(&self) -> Result<Vec<SentinelVigilThread>, Failure> {
+        unsupported_product()
+    }
+
     /// A conversation's messages (offline).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_vigil_messages(
         &self,
         thread_id: String,
@@ -5242,7 +6920,17 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_vigil_messages(
+        &self,
+        thread_id: String,
+    ) -> Result<Vec<SentinelVigilMessage>, Failure> {
+        unsupported_product()
+    }
+
     /// Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_vigil_send(
         &self,
         thread_id: Option<String>,
@@ -5263,7 +6951,20 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_vigil_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        files: Vec<SentinelAttachment>,
+    ) -> Result<SentinelVigilReply, Failure> {
+        unsupported_product()
+    }
+
     /// The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_vigil_local_turn(
         &self,
         thread_id: Option<String>,
@@ -5284,7 +6985,20 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_vigil_local_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        files: Vec<SentinelAttachment>,
+    ) -> Result<SentinelVigilTurn, Failure> {
+        unsupported_product()
+    }
+
     /// Files a reply from this device's model (or the member's own) in the conversation kept here.
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_vigil_local_answer(
         &self,
         thread_id: Option<String>,
@@ -5298,29 +7012,70 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_vigil_local_answer(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        reply: String,
+        file_names: Vec<String>,
+    ) -> Result<SentinelVigilReply, Failure> {
+        unsupported_product()
+    }
+
     /// Forgets a conversation kept on this device only.
+    #[cfg(feature = "sentinel")]
     pub fn forget_sentinel_vigil_thread(&self, thread_id: String) -> Result<(), Failure> {
         Ok(self.0.forget_sentinel_vigil_thread(&thread_id)?)
+    }
+
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn forget_sentinel_vigil_thread(&self, thread_id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
     // ------------------------------------------- Sentinel (ADR-0024) end
 
     /// Press's door (online): claims any waiting invitation, then reads the
     /// member's organizations. Run after sign-in.
+    #[cfg(feature = "press")]
     pub fn press_door(&self) -> Result<PressDoor, Failure> {
         Ok(press_door_out(self.0.press_door()?))
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_door(&self) -> Result<PressDoor, Failure> {
+        unsupported_product()
+    }
+
     /// Creates the member's organization's desk (self-serve); they own it.
+    #[cfg(feature = "press")]
     pub fn press_create_organization(&self, name: String) -> Result<PressDoor, Failure> {
         Ok(press_door_out(self.0.press_create_organization(&name)?))
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_create_organization(&self, name: String) -> Result<PressDoor, Failure> {
+        unsupported_product()
+    }
+
     /// Leaves the active organization (online); `last_owner` for its only owner.
+    #[cfg(feature = "press")]
     pub fn press_leave_organization(&self) -> Result<PressDoor, Failure> {
         Ok(press_door_out(self.0.press_leave_organization()?))
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_leave_organization(&self) -> Result<PressDoor, Failure> {
+        unsupported_product()
+    }
+
     /// The member's organizations, as last read.
+    #[cfg(feature = "press")]
     pub fn press_memberships(&self) -> Result<Vec<PressMembership>, Failure> {
         Ok(self
             .0
@@ -5330,17 +7085,38 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_memberships(&self) -> Result<Vec<PressMembership>, Failure> {
+        unsupported_product()
+    }
+
     /// The organization the member works in.
+    #[cfg(feature = "press")]
     pub fn press_active_membership(&self) -> Result<Option<PressMembership>, Failure> {
         Ok(self.0.press_active_membership()?.map(press_membership_out))
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_active_membership(&self) -> Result<Option<PressMembership>, Failure> {
+        unsupported_product()
+    }
+
     /// Works in another of the member's organizations.
+    #[cfg(feature = "press")]
     pub fn set_press_active_organization(&self, organization_id: String) -> Result<(), Failure> {
         Ok(self.0.set_press_active_organization(&organization_id)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_press_active_organization(&self, organization_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The desk's campaigns (offline).
+    #[cfg(feature = "press")]
     pub fn press_campaigns(&self) -> Result<Vec<PressCampaign>, Failure> {
         Ok(self
             .0
@@ -5350,12 +7126,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_campaigns(&self) -> Result<Vec<PressCampaign>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves one (offline, queued); its id.
+    #[cfg(feature = "press")]
     pub fn press_save_campaign(&self, campaign: PressCampaign) -> Result<String, Failure> {
         Ok(self.0.press_save_campaign(&press_campaign_in(campaign))?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_save_campaign(&self, campaign: PressCampaign) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The desk's content (offline).
+    #[cfg(feature = "press")]
     pub fn press_content(&self) -> Result<Vec<PressContent>, Failure> {
         Ok(self
             .0
@@ -5365,12 +7155,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_content(&self) -> Result<Vec<PressContent>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves one (offline, queued); its id.
+    #[cfg(feature = "press")]
     pub fn press_save_content(&self, content: PressContent) -> Result<String, Failure> {
         Ok(self.0.press_save_content(&press_content_in(content))?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_save_content(&self, content: PressContent) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The desk's releases (offline).
+    #[cfg(feature = "press")]
     pub fn press_releases(&self) -> Result<Vec<PressRelease>, Failure> {
         Ok(self
             .0
@@ -5380,12 +7184,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_releases(&self) -> Result<Vec<PressRelease>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves one (offline, queued); its id.
+    #[cfg(feature = "press")]
     pub fn press_save_release(&self, release: PressRelease) -> Result<String, Failure> {
         Ok(self.0.press_save_release(&press_release_in(release))?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_save_release(&self, release: PressRelease) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The desk's outlets (offline).
+    #[cfg(feature = "press")]
     pub fn press_outlets(&self) -> Result<Vec<PressOutlet>, Failure> {
         Ok(self
             .0
@@ -5395,12 +7213,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_outlets(&self) -> Result<Vec<PressOutlet>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves one (offline, queued); its id.
+    #[cfg(feature = "press")]
     pub fn press_save_outlet(&self, outlet: PressOutlet) -> Result<String, Failure> {
         Ok(self.0.press_save_outlet(&press_outlet_in(outlet))?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_save_outlet(&self, outlet: PressOutlet) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The desk's contacts (offline).
+    #[cfg(feature = "press")]
     pub fn press_contacts(&self) -> Result<Vec<PressContact>, Failure> {
         Ok(self
             .0
@@ -5410,12 +7242,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_contacts(&self) -> Result<Vec<PressContact>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves one (offline, queued); its id.
+    #[cfg(feature = "press")]
     pub fn press_save_contact(&self, contact: PressContact) -> Result<String, Failure> {
         Ok(self.0.press_save_contact(&press_contact_in(contact))?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_save_contact(&self, contact: PressContact) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The desk's pitches (offline).
+    #[cfg(feature = "press")]
     pub fn press_pitches(&self) -> Result<Vec<PressPitch>, Failure> {
         Ok(self
             .0
@@ -5425,12 +7271,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_pitches(&self) -> Result<Vec<PressPitch>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves one (offline, queued); its id.
+    #[cfg(feature = "press")]
     pub fn press_save_pitch(&self, pitch: PressPitch) -> Result<String, Failure> {
         Ok(self.0.press_save_pitch(&press_pitch_in(pitch))?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_save_pitch(&self, pitch: PressPitch) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The desk's mentions (offline).
+    #[cfg(feature = "press")]
     pub fn press_mentions(&self) -> Result<Vec<PressMention>, Failure> {
         Ok(self
             .0
@@ -5440,32 +7300,74 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_mentions(&self) -> Result<Vec<PressMention>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves one (offline, queued); its id.
+    #[cfg(feature = "press")]
     pub fn press_save_mention(&self, mention: PressMention) -> Result<String, Failure> {
         Ok(self.0.press_save_mention(&press_mention_in(mention))?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_save_mention(&self, mention: PressMention) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Publishes a release to the newsroom: the human act.
+    #[cfg(feature = "press")]
     pub fn press_publish_release(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.press_publish_release(&id)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_publish_release(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Takes a release back out of the newsroom.
+    #[cfg(feature = "press")]
     pub fn press_unpublish_release(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.press_unpublish_release(&id)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_unpublish_release(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The `mailto:` that hands a pitch to the member's own mail.
+    #[cfg(feature = "press")]
     pub fn press_pitch_mailto(&self, id: String, lang: String) -> Result<String, Failure> {
         Ok(self.0.press_pitch_mailto(&id, &lang)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_pitch_mailto(&self, id: String, lang: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Marks a pitch sent, as the human says it was.
+    #[cfg(feature = "press")]
     pub fn press_mark_pitch_sent(&self, id: String, at: Option<String>) -> Result<(), Failure> {
         Ok(self.0.press_mark_pitch_sent(&id, at)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_mark_pitch_sent(&self, id: String, at: Option<String>) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Records what came of a sent pitch.
+    #[cfg(feature = "press")]
     pub fn press_pitch_outcome(
         &self,
         id: String,
@@ -5475,7 +7377,19 @@ impl DutivaCore {
         Ok(self.0.press_pitch_outcome(&id, &outcome, &note)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_pitch_outcome(
+        &self,
+        id: String,
+        outcome: String,
+        note: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The editorial calendar between two days (offline).
+    #[cfg(feature = "press")]
     pub fn press_calendar(
         &self,
         from: String,
@@ -5490,12 +7404,31 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_calendar(
+        &self,
+        from: String,
+        to: String,
+        lang: String,
+    ) -> Result<Vec<PressCalendarItem>, Failure> {
+        unsupported_product()
+    }
+
     /// The Desk's counts as of `today` (offline).
+    #[cfg(feature = "press")]
     pub fn press_desk_counts(&self, today: String) -> Result<PressDeskCounts, Failure> {
         Ok(press_desk_counts_out(self.0.press_desk_counts(&today)?))
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_desk_counts(&self, today: String) -> Result<PressDeskCounts, Failure> {
+        unsupported_product()
+    }
+
     /// The desk's lists (offline).
+    #[cfg(feature = "press")]
     pub fn press_lists(&self) -> Result<Vec<PressList>, Failure> {
         Ok(self
             .0
@@ -5505,12 +7438,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_lists(&self) -> Result<Vec<PressList>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves one (offline, queued); its id.
+    #[cfg(feature = "press")]
     pub fn press_save_list(&self, list: PressList) -> Result<String, Failure> {
         Ok(self.0.press_save_list(&press_list_in(list))?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_save_list(&self, list: PressList) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The desk's keywords (offline).
+    #[cfg(feature = "press")]
     pub fn press_keywords(&self) -> Result<Vec<PressKeyword>, Failure> {
         Ok(self
             .0
@@ -5520,12 +7467,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_keywords(&self) -> Result<Vec<PressKeyword>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves one (offline, queued); its id.
+    #[cfg(feature = "press")]
     pub fn press_save_keyword(&self, keyword: PressKeyword) -> Result<String, Failure> {
         Ok(self.0.press_save_keyword(&press_keyword_in(keyword))?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_save_keyword(&self, keyword: PressKeyword) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The desk's geo prompts (offline).
+    #[cfg(feature = "press")]
     pub fn press_geo_prompts(&self) -> Result<Vec<PressGeoPrompt>, Failure> {
         Ok(self
             .0
@@ -5535,14 +7496,28 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_geo_prompts(&self) -> Result<Vec<PressGeoPrompt>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves one (offline, queued); its id.
+    #[cfg(feature = "press")]
     pub fn press_save_geo_prompt(&self, geo_prompt: PressGeoPrompt) -> Result<String, Failure> {
         Ok(self
             .0
             .press_save_geo_prompt(&press_geo_prompt_in(geo_prompt))?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_save_geo_prompt(&self, geo_prompt: PressGeoPrompt) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The desk's feeds (offline).
+    #[cfg(feature = "press")]
     pub fn press_feeds(&self) -> Result<Vec<PressFeed>, Failure> {
         Ok(self
             .0
@@ -5552,12 +7527,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_feeds(&self) -> Result<Vec<PressFeed>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves one (offline, queued); its id.
+    #[cfg(feature = "press")]
     pub fn press_save_feed(&self, feed: PressFeed) -> Result<String, Failure> {
         Ok(self.0.press_save_feed(&press_feed_in(feed))?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_save_feed(&self, feed: PressFeed) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The desk's briefs (offline).
+    #[cfg(feature = "press")]
     pub fn press_briefs(&self) -> Result<Vec<PressBrief>, Failure> {
         Ok(self
             .0
@@ -5567,12 +7556,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_briefs(&self) -> Result<Vec<PressBrief>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves one (offline, queued); its id.
+    #[cfg(feature = "press")]
     pub fn press_save_brief(&self, brief: PressBrief) -> Result<String, Failure> {
         Ok(self.0.press_save_brief(&press_brief_in(brief))?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_save_brief(&self, brief: PressBrief) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The desk's assets (offline).
+    #[cfg(feature = "press")]
     pub fn press_assets(&self) -> Result<Vec<PressAsset>, Failure> {
         Ok(self
             .0
@@ -5582,12 +7585,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_assets(&self) -> Result<Vec<PressAsset>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves one (offline, queued); its id.
+    #[cfg(feature = "press")]
     pub fn press_save_asset(&self, asset: PressAsset) -> Result<String, Failure> {
         Ok(self.0.press_save_asset(&press_asset_in(asset))?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_save_asset(&self, asset: PressAsset) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Who is on a list (offline).
+    #[cfg(feature = "press")]
     pub fn press_list_members(&self, list_id: String) -> Result<Vec<PressListMember>, Failure> {
         Ok(self
             .0
@@ -5597,7 +7614,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_list_members(&self, list_id: String) -> Result<Vec<PressListMember>, Failure> {
+        unsupported_product()
+    }
+
     /// Puts a contact on a list, once (offline, queued).
+    #[cfg(feature = "press")]
     pub fn press_add_to_list(
         &self,
         list_id: String,
@@ -5606,12 +7630,30 @@ impl DutivaCore {
         Ok(self.0.press_add_to_list(&list_id, &contact_id)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_add_to_list(
+        &self,
+        list_id: String,
+        contact_id: String,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Records a human's check of a keyword's rank (none: not in the first hundred).
+    #[cfg(feature = "press")]
     pub fn press_check_keyword(&self, id: String, position: Option<u8>) -> Result<(), Failure> {
         Ok(self.0.press_check_keyword(&id, position)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_check_keyword(&self, id: String, position: Option<u8>) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Records a person's spot-check of an AI-answer prompt.
+    #[cfg(feature = "press")]
     pub fn press_check_geo_prompt(
         &self,
         id: String,
@@ -5621,17 +7663,43 @@ impl DutivaCore {
         Ok(self.0.press_check_geo_prompt(&id, &result, &note)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_check_geo_prompt(
+        &self,
+        id: String,
+        result: String,
+        note: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Shows a press-kit asset in the public newsroom, or takes it out: the human act.
+    #[cfg(feature = "press")]
     pub fn press_set_asset_visible(&self, id: String, visible: bool) -> Result<(), Failure> {
         Ok(self.0.press_set_asset_visible(&id, visible)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_set_asset_visible(&self, id: String, visible: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Deletes a record (offline, queued); what went out is kept.
+    #[cfg(feature = "press")]
     pub fn press_delete_record(&self, kind: String, id: String) -> Result<(), Failure> {
         Ok(self.0.press_delete_record(&kind, &id)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_delete_record(&self, kind: String, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The review queue's pending proposals, as last synced (offline).
+    #[cfg(feature = "press")]
     pub fn press_suggestions(&self) -> Result<Vec<PressSuggestion>, Failure> {
         Ok(self
             .0
@@ -5641,7 +7709,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_suggestions(&self) -> Result<Vec<PressSuggestion>, Failure> {
+        unsupported_product()
+    }
+
     /// The sweep's latest runs, as last synced (offline).
+    #[cfg(feature = "press")]
     pub fn press_desk_runs(&self) -> Result<Vec<PressDeskRun>, Failure> {
         Ok(self
             .0
@@ -5651,13 +7726,27 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_desk_runs(&self) -> Result<Vec<PressDeskRun>, Failure> {
+        unsupported_product()
+    }
+
     /// The month's report (`YYYY-MM`), from stored rows, as of the reader's `today`.
+    #[cfg(feature = "press")]
     pub fn press_report(&self, month: String, today: String) -> Result<PressReport, Failure> {
         Ok(press_report_out(self.0.press_report(&month, &today)?))
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_report(&self, month: String, today: String) -> Result<PressReport, Failure> {
+        unsupported_product()
+    }
+
     /// The public newsroom's address in `lang`, or a release's there (none
     /// for a release not in the newsroom).
+    #[cfg(feature = "press")]
     pub fn press_newsroom_url(
         &self,
         lang: String,
@@ -5666,32 +7755,78 @@ impl DutivaCore {
         Ok(self.0.press_newsroom_url(&lang, release_id.as_deref())?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_newsroom_url(
+        &self,
+        lang: String,
+        release_id: Option<String>,
+    ) -> Result<Option<String>, Failure> {
+        unsupported_product()
+    }
+
     /// The newsroom's contact email, as last read; empty when none.
+    #[cfg(feature = "press")]
     pub fn press_newsroom_email(&self) -> Result<String, Failure> {
         Ok(self.0.press_newsroom_email()?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_newsroom_email(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Sets the newsroom's contact email (online; owners and admins).
+    #[cfg(feature = "press")]
     pub fn press_set_newsroom_email(&self, email: String) -> Result<(), Failure> {
         Ok(self.0.press_set_newsroom_email(&email)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_set_newsroom_email(&self, email: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Where Paige thinks on this device: `dutiva`, `device` or `own`.
+    #[cfg(feature = "press")]
     pub fn press_paige_brain(&self) -> Result<String, Failure> {
         Ok(self.0.press_paige_brain()?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_paige_brain(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Chooses where Paige thinks on this device; never synced.
+    #[cfg(feature = "press")]
     pub fn set_press_paige_brain(&self, brain: String) -> Result<(), Failure> {
         Ok(self.0.set_press_paige_brain(&brain)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_press_paige_brain(&self, brain: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The member's own model for Paige, if set.
+    #[cfg(feature = "press")]
     pub fn press_paige_own_model(&self) -> Result<Option<PressOwnModel>, Failure> {
         Ok(self.0.press_paige_own_model()?.map(press_own_model_out))
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_paige_own_model(&self) -> Result<Option<PressOwnModel>, Failure> {
+        unsupported_product()
+    }
+
     /// Keeps the member's own model (its key, if typed, stays in the vault).
+    #[cfg(feature = "press")]
     pub fn set_press_paige_own_model(
         &self,
         url: String,
@@ -5701,12 +7836,31 @@ impl DutivaCore {
         Ok(self.0.set_press_paige_own_model(&url, &model, key)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_press_paige_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Forgets the member's own model and its key.
+    #[cfg(feature = "press")]
     pub fn clear_press_paige_own_model(&self) -> Result<(), Failure> {
         Ok(self.0.clear_press_paige_own_model()?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn clear_press_paige_own_model(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The models an own address offers ("Find it for me").
+    #[cfg(feature = "press")]
     pub fn press_paige_own_probe(
         &self,
         url: String,
@@ -5715,7 +7869,18 @@ impl DutivaCore {
         Ok(self.0.press_paige_own_probe(&url, key)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_paige_own_probe(
+        &self,
+        url: String,
+        key: Option<String>,
+    ) -> Result<Vec<String>, Failure> {
+        unsupported_product()
+    }
+
     /// The member's conversations with Paige, newest first (offline).
+    #[cfg(feature = "press")]
     pub fn press_paige_threads(&self) -> Result<Vec<PressPaigeThread>, Failure> {
         Ok(self
             .0
@@ -5725,7 +7890,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_paige_threads(&self) -> Result<Vec<PressPaigeThread>, Failure> {
+        unsupported_product()
+    }
+
     /// A conversation's messages (offline).
+    #[cfg(feature = "press")]
     pub fn press_paige_messages(
         &self,
         thread_id: String,
@@ -5738,7 +7910,17 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_paige_messages(
+        &self,
+        thread_id: String,
+    ) -> Result<Vec<PressPaigeMessage>, Failure> {
+        unsupported_product()
+    }
+
     /// Sends the member's words to Paige where she thinks (`dutiva` or `own`).
+    #[cfg(feature = "press")]
     pub fn press_paige_send(
         &self,
         thread_id: Option<String>,
@@ -5754,7 +7936,20 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_paige_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        files: Vec<PressAttachment>,
+    ) -> Result<PressPaigeReply, Failure> {
+        unsupported_product()
+    }
+
     /// The turn for a model on this device (or the fixed reply for a crisis turn).
+    #[cfg(feature = "press")]
     pub fn press_paige_local_turn(
         &self,
         thread_id: Option<String>,
@@ -5770,7 +7965,20 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_paige_local_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        files: Vec<PressAttachment>,
+    ) -> Result<PressPaigeTurn, Failure> {
+        unsupported_product()
+    }
+
     /// Files a reply from this device's model in the conversation kept here.
+    #[cfg(feature = "press")]
     pub fn press_paige_local_answer(
         &self,
         thread_id: Option<String>,
@@ -5786,18 +7994,45 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_paige_local_answer(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        reply: String,
+        file_names: Vec<String>,
+    ) -> Result<PressPaigeReply, Failure> {
+        unsupported_product()
+    }
+
     /// Forgets a conversation kept on this device only.
+    #[cfg(feature = "press")]
     pub fn forget_press_paige_thread(&self, thread_id: String) -> Result<(), Failure> {
         Ok(self.0.forget_press_paige_thread(&thread_id)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn forget_press_paige_thread(&self, thread_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Undoes what Paige did in an assistant turn, while the server can (online).
+    #[cfg(feature = "press")]
     pub fn press_paige_undo(&self, thread_id: String, message_id: String) -> Result<(), Failure> {
         Ok(self.0.press_paige_undo(&thread_id, &message_id)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_paige_undo(&self, thread_id: String, message_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Accepts or dismisses a review-queue proposal (online); a release for the
     /// newsroom comes back by id, for the person's own publish.
+    #[cfg(feature = "press")]
     pub fn press_resolve_suggestion(
         &self,
         id: String,
@@ -5806,12 +8041,30 @@ impl DutivaCore {
         Ok(self.0.press_resolve_suggestion(&id, accept)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_resolve_suggestion(
+        &self,
+        id: String,
+        accept: bool,
+    ) -> Result<Option<String>, Failure> {
+        unsupported_product()
+    }
+
     /// Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
+    #[cfg(feature = "press")]
     pub fn press_run_sweep(&self, what: String) -> Result<(), Failure> {
         Ok(self.0.press_run_sweep(&what)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_run_sweep(&self, what: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// What a pasted link says about itself (online; no model).
+    #[cfg(feature = "press")]
     pub fn press_fetch_meta(&self, url: String) -> Result<PressLinkMeta, Failure> {
         let x = self.0.press_fetch_meta(&url)?;
         Ok(PressLinkMeta {
@@ -5822,7 +8075,14 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_fetch_meta(&self, url: String) -> Result<PressLinkMeta, Failure> {
+        unsupported_product()
+    }
+
     /// A content draft in both languages (online); it fills the form only.
+    #[cfg(feature = "press")]
     pub fn press_draft_content(
         &self,
         kind: String,
@@ -5836,12 +8096,32 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_draft_content(
+        &self,
+        kind: String,
+        channel: String,
+        title: String,
+        notes: String,
+    ) -> Result<PressDraft, Failure> {
+        unsupported_product()
+    }
+
     /// A release draft in both languages (online); it fills the form only.
+    #[cfg(feature = "press")]
     pub fn press_write_release(&self, angle: String, facts: String) -> Result<PressDraft, Failure> {
         Ok(press_draft_out(self.0.press_write_release(&angle, &facts)?))
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_write_release(&self, angle: String, facts: String) -> Result<PressDraft, Failure> {
+        unsupported_product()
+    }
+
     /// The machine's tone for a headline: a suggestion, never the person's mark.
+    #[cfg(feature = "press")]
     pub fn press_suggest_tone(
         &self,
         title: String,
@@ -5853,7 +8133,19 @@ impl DutivaCore {
             .press_suggest_tone(&title, &source, mention_id.as_deref())?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_suggest_tone(
+        &self,
+        title: String,
+        source: String,
+        mention_id: Option<String>,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The month's opening paragraph over the core's own numbers (online).
+    #[cfg(feature = "press")]
     pub fn press_month_summary(
         &self,
         month: String,
@@ -5863,7 +8155,19 @@ impl DutivaCore {
         Ok(self.0.press_month_summary(&month, &today, &lang)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_month_summary(
+        &self,
+        month: String,
+        today: String,
+        lang: String,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Asks Paige for a pitch to a contact, for the review queue (online).
+    #[cfg(feature = "press")]
     pub fn press_propose_pitch(
         &self,
         contact_id: String,
@@ -5873,7 +8177,19 @@ impl DutivaCore {
         Ok(self.0.press_propose_pitch(&contact_id, &angle, &lang)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_propose_pitch(
+        &self,
+        contact_id: String,
+        angle: String,
+        lang: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Asks Paige which contacts suit a story, for the review queue (online).
+    #[cfg(feature = "press")]
     pub fn press_propose_media_list(
         &self,
         story: String,
@@ -5886,7 +8202,20 @@ impl DutivaCore {
             .press_propose_media_list(&story, list_id.as_deref(), &list_name, &lang)?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_propose_media_list(
+        &self,
+        story: String,
+        list_id: Option<String>,
+        list_name: String,
+        lang: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Asks Paige for a brief (`interview_prep` or `crisis`), for the review queue (online).
+    #[cfg(feature = "press")]
     pub fn press_propose_brief(
         &self,
         kind: String,
@@ -5898,14 +8227,33 @@ impl DutivaCore {
             .press_propose_brief(&kind, &subject, contact_id.as_deref())?)
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_propose_brief(
+        &self,
+        kind: String,
+        subject: String,
+        contact_id: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Asks Paige for prompts worth tracking, for the review queue (online).
+    #[cfg(feature = "press")]
     pub fn press_propose_prompts(&self, lang: String) -> Result<(), Failure> {
         Ok(self.0.press_propose_prompts(&lang)?)
+    }
+
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_propose_prompts(&self, lang: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Dutiva Careers' core (ADR-0026): a candidate's own profile, résumé
     /// and applications and the public board, on HR's project. A database
     /// file and key of its own, never the HR app's.
+    #[cfg(feature = "careers")]
     pub fn open_careers(
         db_path: String,
         key: Vec<u8>,
@@ -5920,17 +8268,43 @@ impl DutivaCore {
             .map_err(Into::into)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn open_careers(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<DutivaCore, Failure> {
+        unsupported_product()
+    }
+
     /// The candidate's profile (offline); none before they make one.
+    #[cfg(feature = "careers")]
     pub fn careers_profile(&self) -> Result<Option<CareersProfile>, Failure> {
         Ok(self.0.careers_profile()?.map(careers_profile_out))
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_profile(&self) -> Result<Option<CareersProfile>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves the candidate's profile, queued; its id.
+    #[cfg(feature = "careers")]
     pub fn careers_save_profile(&self, profile: CareersProfile) -> Result<String, Failure> {
         Ok(self.0.careers_save_profile(careers_profile_in(profile))?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_save_profile(&self, profile: CareersProfile) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
+    #[cfg(feature = "careers")]
     pub fn careers_board(
         &self,
         filter: CareersBoardFilter,
@@ -5944,17 +8318,42 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_board(
+        &self,
+        filter: CareersBoardFilter,
+        today: String,
+    ) -> Result<Vec<CareersPosting>, Failure> {
+        unsupported_product()
+    }
+
     /// The board's filter choices, from the postings open on `today`.
+    #[cfg(feature = "careers")]
     pub fn careers_board_facets(&self, today: String) -> Result<CareersFacets, Failure> {
         Ok(careers_facets_out(self.0.careers_board_facets(&today)?))
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_board_facets(&self, today: String) -> Result<CareersFacets, Failure> {
+        unsupported_product()
+    }
+
     /// One posting as last read; none once it has left the board.
+    #[cfg(feature = "careers")]
     pub fn careers_posting(&self, id: String) -> Result<Option<CareersPosting>, Failure> {
         Ok(self.0.careers_posting(&id)?.map(careers_posting_out))
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_posting(&self, id: String) -> Result<Option<CareersPosting>, Failure> {
+        unsupported_product()
+    }
+
     /// The candidate's applications, newest first (offline).
+    #[cfg(feature = "careers")]
     pub fn careers_applications(&self) -> Result<Vec<CareersApplication>, Failure> {
         Ok(self
             .0
@@ -5964,8 +8363,15 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_applications(&self) -> Result<Vec<CareersApplication>, Failure> {
+        unsupported_product()
+    }
+
     /// Applies to a posting open on `today`, queued; an empty `resume`
     /// sends the profile's. The application's id.
+    #[cfg(feature = "careers")]
     pub fn careers_apply(
         &self,
         posting_id: String,
@@ -5978,22 +8384,56 @@ impl DutivaCore {
             .careers_apply(&posting_id, cover_letter, &resume, &today)?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_apply(
+        &self,
+        posting_id: String,
+        cover_letter: Option<String>,
+        resume: String,
+        today: String,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Everything the candidate has here, as one JSON file (offline).
+    #[cfg(feature = "careers")]
     pub fn careers_export(&self) -> Result<String, Failure> {
         Ok(self.0.careers_export()?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_export(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Deletes the candidate's profile and its applications (online).
+    #[cfg(feature = "careers")]
     pub fn careers_delete_profile(&self) -> Result<(), Failure> {
         Ok(self.0.careers_delete_profile()?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_delete_profile(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The job-search agent's settings, as last read.
+    #[cfg(feature = "careers")]
     pub fn careers_agent_settings(&self) -> Result<CareersAgentSettings, Failure> {
         Ok(careers_agent_out(self.0.careers_agent_settings()?))
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_agent_settings(&self) -> Result<CareersAgentSettings, Failure> {
+        unsupported_product()
+    }
+
     /// Saves the agent's settings, queued.
+    #[cfg(feature = "careers")]
     pub fn careers_save_agent_settings(
         &self,
         settings: CareersAgentSettings,
@@ -6003,8 +8443,18 @@ impl DutivaCore {
             .careers_save_agent_settings(&careers_agent_in(settings))?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_save_agent_settings(
+        &self,
+        settings: CareersAgentSettings,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The candidate agrees, in the consent wording of `version`, to
     /// applications sent on their behalf, up to `daily_cap` a day.
+    #[cfg(feature = "careers")]
     pub fn careers_consent_auto_submit(
         &self,
         version: String,
@@ -6013,12 +8463,30 @@ impl DutivaCore {
         Ok(self.0.careers_consent_auto_submit(&version, daily_cap)?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_consent_auto_submit(
+        &self,
+        version: String,
+        daily_cap: u32,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Withdraws that consent: back to review.
+    #[cfg(feature = "careers")]
     pub fn careers_withdraw_auto_submit(&self) -> Result<(), Failure> {
         Ok(self.0.careers_withdraw_auto_submit()?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_withdraw_auto_submit(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The packages the agent prepared, newest first.
+    #[cfg(feature = "careers")]
     pub fn careers_agent_applications(&self) -> Result<Vec<CareersAgentApplication>, Failure> {
         Ok(self
             .0
@@ -6028,22 +8496,50 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_agent_applications(&self) -> Result<Vec<CareersAgentApplication>, Failure> {
+        unsupported_product()
+    }
+
     /// Skips a package still waiting, queued.
+    #[cfg(feature = "careers")]
     pub fn careers_agent_skip(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.careers_agent_skip(&id)?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_agent_skip(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Asks the agent to search now (online).
+    #[cfg(feature = "careers")]
     pub fn careers_agent_scan(&self) -> Result<CareersAgentScan, Failure> {
         Ok(careers_scan_out(self.0.careers_agent_scan()?))
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_agent_scan(&self) -> Result<CareersAgentScan, Failure> {
+        unsupported_product()
+    }
+
     /// Approves a package waiting for review (online); its new status.
+    #[cfg(feature = "careers")]
     pub fn careers_agent_submit(&self, id: String) -> Result<String, Failure> {
         Ok(self.0.careers_agent_submit(&id)?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_agent_submit(&self, id: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// One of the four tools on Dutiva's server (online).
+    #[cfg(feature = "careers")]
     pub fn careers_tool(
         &self,
         tool: String,
@@ -6061,32 +8557,81 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_tool(
+        &self,
+        tool: String,
+        job_title: String,
+        job_description: String,
+        requirements: Vec<String>,
+        resume: String,
+    ) -> Result<CareersToolResult, Failure> {
+        unsupported_product()
+    }
+
     /// Where Claire thinks: `dutiva`, `device` or `own`.
+    #[cfg(feature = "careers")]
     pub fn careers_claire_brain(&self) -> Result<String, Failure> {
         Ok(self.0.careers_claire_brain()?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_claire_brain(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Chooses where Claire thinks.
+    #[cfg(feature = "careers")]
     pub fn set_careers_claire_brain(&self, brain: String) -> Result<(), Failure> {
         Ok(self.0.set_careers_claire_brain(&brain)?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_careers_claire_brain(&self, brain: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Whether a local model may read the candidate's profile.
+    #[cfg(feature = "careers")]
     pub fn careers_claire_shares_profile(&self) -> Result<bool, Failure> {
         Ok(self.0.careers_claire_shares_profile()?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_claire_shares_profile(&self) -> Result<bool, Failure> {
+        unsupported_product()
+    }
+
     /// Turns sharing the profile with a local model on or off.
+    #[cfg(feature = "careers")]
     pub fn set_careers_claire_shares_profile(&self, on: bool) -> Result<(), Failure> {
         Ok(self.0.set_careers_claire_shares_profile(on)?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_careers_claire_shares_profile(&self, on: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The candidate's own model, if one is kept.
+    #[cfg(feature = "careers")]
     pub fn careers_claire_own_model(&self) -> Result<Option<CareersOwnModel>, Failure> {
         Ok(self.0.careers_claire_own_model()?.map(careers_own_out))
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_claire_own_model(&self) -> Result<Option<CareersOwnModel>, Failure> {
+        unsupported_product()
+    }
+
     /// Keeps the candidate's own model and, if given, their key.
+    #[cfg(feature = "careers")]
     pub fn set_careers_claire_own_model(
         &self,
         url: String,
@@ -6096,12 +8641,31 @@ impl DutivaCore {
         Ok(self.0.set_careers_claire_own_model(&url, &model, key)?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_careers_claire_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Forgets the candidate's own model and its key.
+    #[cfg(feature = "careers")]
     pub fn clear_careers_claire_own_model(&self) -> Result<(), Failure> {
         Ok(self.0.clear_careers_claire_own_model()?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn clear_careers_claire_own_model(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The models an address serves.
+    #[cfg(feature = "careers")]
     pub fn careers_claire_own_probe(
         &self,
         url: String,
@@ -6110,7 +8674,18 @@ impl DutivaCore {
         Ok(self.0.careers_claire_own_probe(&url, key)?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_claire_own_probe(
+        &self,
+        url: String,
+        key: Option<String>,
+    ) -> Result<Vec<String>, Failure> {
+        unsupported_product()
+    }
+
     /// Claire's conversations, newest first.
+    #[cfg(feature = "careers")]
     pub fn careers_claire_threads(&self) -> Result<Vec<CareersClaireThread>, Failure> {
         Ok(self
             .0
@@ -6120,7 +8695,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_claire_threads(&self) -> Result<Vec<CareersClaireThread>, Failure> {
+        unsupported_product()
+    }
+
     /// One conversation's messages, oldest first.
+    #[cfg(feature = "careers")]
     pub fn careers_claire_messages(
         &self,
         thread_id: String,
@@ -6133,12 +8715,29 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_claire_messages(
+        &self,
+        thread_id: String,
+    ) -> Result<Vec<CareersClaireMessage>, Failure> {
+        unsupported_product()
+    }
+
     /// Reads Claire's conversations on Dutiva's server again (online).
+    #[cfg(feature = "careers")]
     pub fn careers_claire_refresh(&self) -> Result<(), Failure> {
         Ok(self.0.careers_claire_refresh()?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_claire_refresh(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Sends the candidate's words to Claire; a crisis turn goes nowhere.
+    #[cfg(feature = "careers")]
     pub fn careers_claire_send(
         &self,
         thread_id: Option<String>,
@@ -6152,7 +8751,19 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_claire_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<CareersClaireReply, Failure> {
+        unsupported_product()
+    }
+
     /// A turn for a model on this device; a crisis turn has no lines.
+    #[cfg(feature = "careers")]
     pub fn careers_claire_local_turn(
         &self,
         thread_id: Option<String>,
@@ -6166,7 +8777,19 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_claire_local_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<CareersClaireTurn, Failure> {
+        unsupported_product()
+    }
+
     /// Files a device model's reply, kept on this device only.
+    #[cfg(feature = "careers")]
     pub fn careers_claire_local_answer(
         &self,
         thread_id: Option<String>,
@@ -6180,25 +8803,58 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_claire_local_answer(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        reply: String,
+    ) -> Result<CareersClaireReply, Failure> {
+        unsupported_product()
+    }
+
     /// Forgets one conversation kept on this device.
+    #[cfg(feature = "careers")]
     pub fn forget_careers_claire_thread(&self, thread_id: String) -> Result<(), Failure> {
         Ok(self.0.forget_careers_claire_thread(&thread_id)?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn forget_careers_claire_thread(&self, thread_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Withdraws one of the candidate's applications, queued.
+    #[cfg(feature = "careers")]
     pub fn careers_withdraw(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.careers_withdraw(&id)?)
     }
 
+    #[cfg(not(feature = "careers"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn careers_withdraw(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// HR's door (online): claims any waiting invitation, then reads the
     /// member's organizations. Run after sign-in.
+    #[cfg(feature = "hr")]
     pub fn hr_door(&self) -> Result<HrDoor, Failure> {
         Ok(hr_door(self.0.hr_door()?))
+    }
+
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_door(&self) -> Result<HrDoor, Failure> {
+        unsupported_product()
     }
 
     /// Creates the member's organization (self-serve) and lets them in.
     /// `Rejected("waitlist")` or `Rejected("capacity_reached")` when the
     /// platform is full.
+    #[cfg(feature = "hr")]
     pub fn hr_create_organization(
         &self,
         name: String,
@@ -6207,14 +8863,32 @@ impl DutivaCore {
         Ok(hr_door(self.0.hr_create_organization(&name, legal_name)?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_create_organization(
+        &self,
+        name: String,
+        legal_name: Option<String>,
+    ) -> Result<HrDoor, Failure> {
+        unsupported_product()
+    }
+
     /// Asks to delete the active organization (online; its owner only),
     /// typing its name. It closes to every member at once and is purged in
     /// 30 days unless an owner keeps it; the door as it now stands.
+    #[cfg(feature = "hr")]
     pub fn hr_close_organization(&self, confirm_name: String) -> Result<HrDoor, Failure> {
         Ok(hr_door(self.0.hr_close_organization(&confirm_name)?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_close_organization(&self, confirm_name: String) -> Result<HrDoor, Failure> {
+        unsupported_product()
+    }
+
     /// The organizations the signed-in person owns and asked to delete.
+    #[cfg(feature = "hr")]
     pub fn hr_closing_organizations(&self) -> Result<Vec<HrClosingOrganization>, Failure> {
         Ok(self
             .0
@@ -6224,18 +8898,39 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_closing_organizations(&self) -> Result<Vec<HrClosingOrganization>, Failure> {
+        unsupported_product()
+    }
+
     /// Keeps an organization its owner asked to delete, before its purge.
+    #[cfg(feature = "hr")]
     pub fn hr_keep_organization(&self, organization_id: String) -> Result<HrDoor, Failure> {
         Ok(hr_door(self.0.hr_keep_organization(&organization_id)?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_keep_organization(&self, organization_id: String) -> Result<HrDoor, Failure> {
+        unsupported_product()
+    }
+
     /// Leaves the active organization (online); the door as it now stands.
     /// `InvalidHr("last_owner")` for its only owner.
+    #[cfg(feature = "hr")]
     pub fn hr_leave_organization(&self) -> Result<HrDoor, Failure> {
         Ok(hr_door(self.0.hr_leave_organization()?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_leave_organization(&self) -> Result<HrDoor, Failure> {
+        unsupported_product()
+    }
+
     /// The open cases' and tasks' due dates, soonest first (offline).
+    #[cfg(feature = "hr")]
     pub fn hr_deadlines(&self) -> Result<Vec<HrDeadline>, Failure> {
         Ok(self
             .0
@@ -6245,7 +8940,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_deadlines(&self) -> Result<Vec<HrDeadline>, Failure> {
+        unsupported_product()
+    }
+
     /// The member's organizations, as last read.
+    #[cfg(feature = "hr")]
     pub fn hr_memberships(&self) -> Result<Vec<HrMembership>, Failure> {
         Ok(self
             .0
@@ -6255,22 +8957,50 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_memberships(&self) -> Result<Vec<HrMembership>, Failure> {
+        unsupported_product()
+    }
+
     /// The organization the member is working in.
+    #[cfg(feature = "hr")]
     pub fn hr_active_membership(&self) -> Result<Option<HrMembership>, Failure> {
         Ok(self.0.hr_active_membership()?.map(hr_membership))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_active_membership(&self) -> Result<Option<HrMembership>, Failure> {
+        unsupported_product()
+    }
+
     /// Works in another of the member's organizations.
+    #[cfg(feature = "hr")]
     pub fn set_hr_active_organization(&self, organization_id: String) -> Result<(), Failure> {
         Ok(self.0.set_hr_active_organization(&organization_id)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_hr_active_organization(&self, organization_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The team, by name.
+    #[cfg(feature = "hr")]
     pub fn hr_people(&self) -> Result<Vec<HrPerson>, Failure> {
         Ok(self.0.hr_people()?.into_iter().map(hr_person_out).collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_people(&self) -> Result<Vec<HrPerson>, Failure> {
+        unsupported_product()
+    }
+
     /// Who may manage a person (empty id for someone new), by name.
+    #[cfg(feature = "hr")]
     pub fn hr_manager_choices(&self, person_id: String) -> Result<Vec<HrPerson>, Failure> {
         Ok(self
             .0
@@ -6280,22 +9010,50 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_manager_choices(&self, person_id: String) -> Result<Vec<HrPerson>, Failure> {
+        unsupported_product()
+    }
+
     /// Adds (empty id) or changes a person; returns the id.
+    #[cfg(feature = "hr")]
     pub fn hr_save_person(&self, person: HrPerson) -> Result<String, Failure> {
         Ok(self.0.hr_save_person(hr_person_in(person))?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_save_person(&self, person: HrPerson) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The cases: open ones first, resolved at the end.
+    #[cfg(feature = "hr")]
     pub fn hr_cases(&self) -> Result<Vec<HrCase>, Failure> {
         Ok(self.0.hr_cases()?.into_iter().map(hr_case_out).collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_cases(&self) -> Result<Vec<HrCase>, Failure> {
+        unsupported_product()
+    }
+
     /// Opens (empty id) or changes a case; returns the id.
+    #[cfg(feature = "hr")]
     pub fn hr_save_case(&self, case: HrCase) -> Result<String, Failure> {
         Ok(self.0.hr_save_case(hr_case_in(case))?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_save_case(&self, case: HrCase) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// A case's notes, oldest first.
+    #[cfg(feature = "hr")]
     pub fn hr_case_notes(&self, case_id: String) -> Result<Vec<HrCaseNote>, Failure> {
         Ok(self
             .0
@@ -6305,22 +9063,50 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_case_notes(&self, case_id: String) -> Result<Vec<HrCaseNote>, Failure> {
+        unsupported_product()
+    }
+
     /// Adds a note to a case; returns its id.
+    #[cfg(feature = "hr")]
     pub fn hr_add_case_note(&self, case_id: String, body: String) -> Result<String, Failure> {
         Ok(self.0.hr_add_case_note(&case_id, &body)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_add_case_note(&self, case_id: String, body: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The tasks: unfinished first by due date, then the rest.
+    #[cfg(feature = "hr")]
     pub fn hr_tasks(&self) -> Result<Vec<HrTask>, Failure> {
         Ok(self.0.hr_tasks()?.into_iter().map(hr_task_out).collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_tasks(&self) -> Result<Vec<HrTask>, Failure> {
+        unsupported_product()
+    }
+
     /// Adds (empty id) or changes a task; returns its id.
+    #[cfg(feature = "hr")]
     pub fn hr_save_task(&self, task: HrTask) -> Result<String, Failure> {
         Ok(self.0.hr_save_task(hr_task_in(task))?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_save_task(&self, task: HrTask) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The policies, by name.
+    #[cfg(feature = "hr")]
     pub fn hr_policies(&self) -> Result<Vec<HrPolicy>, Failure> {
         Ok(self
             .0
@@ -6330,12 +9116,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_policies(&self) -> Result<Vec<HrPolicy>, Failure> {
+        unsupported_product()
+    }
+
     /// Adds or changes a policy; returns its id.
+    #[cfg(feature = "hr")]
     pub fn hr_save_policy(&self, policy: HrPolicy) -> Result<String, Failure> {
         Ok(self.0.hr_save_policy(hr_policy_in(policy))?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_save_policy(&self, policy: HrPolicy) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The findings: open first, most severe first.
+    #[cfg(feature = "hr")]
     pub fn hr_findings(&self) -> Result<Vec<HrFinding>, Failure> {
         Ok(self
             .0
@@ -6345,12 +9145,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_findings(&self) -> Result<Vec<HrFinding>, Failure> {
+        unsupported_product()
+    }
+
     /// Adds or changes a finding; returns its id.
+    #[cfg(feature = "hr")]
     pub fn hr_save_finding(&self, finding: HrFinding) -> Result<String, Failure> {
         Ok(self.0.hr_save_finding(hr_finding_in(finding))?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_save_finding(&self, finding: HrFinding) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The obligations, by when they are next due.
+    #[cfg(feature = "hr")]
     pub fn hr_obligations(&self) -> Result<Vec<HrObligation>, Failure> {
         Ok(self
             .0
@@ -6360,17 +9174,38 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_obligations(&self) -> Result<Vec<HrObligation>, Failure> {
+        unsupported_product()
+    }
+
     /// Adds or changes an obligation; returns its id.
+    #[cfg(feature = "hr")]
     pub fn hr_save_obligation(&self, obligation: HrObligation) -> Result<String, Failure> {
         Ok(self.0.hr_save_obligation(hr_obligation_in(obligation))?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_save_obligation(&self, obligation: HrObligation) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// HR's compliance score now, from the device's copy.
+    #[cfg(feature = "hr")]
     pub fn hr_compliance_score(&self) -> Result<HrScore, Failure> {
         Ok(hr_score_out(self.0.hr_compliance_score()?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_compliance_score(&self) -> Result<HrScore, Failure> {
+        unsupported_product()
+    }
+
     /// The score by month as the server recorded it, newest first.
+    #[cfg(feature = "hr")]
     pub fn hr_score_history(&self) -> Result<Vec<HrScoreSnapshot>, Failure> {
         Ok(self
             .0
@@ -6380,7 +9215,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_score_history(&self) -> Result<Vec<HrScoreSnapshot>, Failure> {
+        unsupported_product()
+    }
+
     /// The member's notifications, newest first.
+    #[cfg(feature = "hr")]
     pub fn hr_notifications(&self) -> Result<Vec<HrNotification>, Failure> {
         Ok(self
             .0
@@ -6390,27 +9232,62 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_notifications(&self) -> Result<Vec<HrNotification>, Failure> {
+        unsupported_product()
+    }
+
     /// Marks one notification read (online), or every one with none.
+    #[cfg(feature = "hr")]
     pub fn hr_mark_notifications_read(&self, id: Option<String>) -> Result<(), Failure> {
         Ok(self.0.hr_mark_notifications_read(id.as_deref())?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_mark_notifications_read(&self, id: Option<String>) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Where the Advisor thinks on this device: `dutiva`, `device` or `own`.
+    #[cfg(feature = "hr")]
     pub fn hr_advisor_brain(&self) -> Result<String, Failure> {
         Ok(self.0.hr_advisor_brain()?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_advisor_brain(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Chooses where the Advisor thinks.
+    #[cfg(feature = "hr")]
     pub fn set_hr_advisor_brain(&self, brain: String) -> Result<(), Failure> {
         Ok(self.0.set_hr_advisor_brain(&brain)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_hr_advisor_brain(&self, brain: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The member's own model, if one is kept.
+    #[cfg(feature = "hr")]
     pub fn hr_advisor_own_model(&self) -> Result<Option<HrOwnModel>, Failure> {
         Ok(self.0.hr_advisor_own_model()?.map(hr_own_model_out))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_advisor_own_model(&self) -> Result<Option<HrOwnModel>, Failure> {
+        unsupported_product()
+    }
+
     /// Keeps the member's own model (`key`: `Some("")` forgets it).
+    #[cfg(feature = "hr")]
     pub fn set_hr_advisor_own_model(
         &self,
         url: String,
@@ -6420,12 +9297,31 @@ impl DutivaCore {
         Ok(self.0.set_hr_advisor_own_model(&url, &model, key)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_hr_advisor_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Forgets the member's own model and its key.
+    #[cfg(feature = "hr")]
     pub fn clear_hr_advisor_own_model(&self) -> Result<(), Failure> {
         Ok(self.0.clear_hr_advisor_own_model()?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn clear_hr_advisor_own_model(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The models an address serves.
+    #[cfg(feature = "hr")]
     pub fn hr_advisor_own_probe(
         &self,
         url: String,
@@ -6434,7 +9330,18 @@ impl DutivaCore {
         Ok(self.0.hr_advisor_own_probe(&url, key)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_advisor_own_probe(
+        &self,
+        url: String,
+        key: Option<String>,
+    ) -> Result<Vec<String>, Failure> {
+        unsupported_product()
+    }
+
     /// The member's conversations, newest first.
+    #[cfg(feature = "hr")]
     pub fn hr_advisor_threads(&self) -> Result<Vec<HrAdvisorThread>, Failure> {
         Ok(self
             .0
@@ -6444,8 +9351,15 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_advisor_threads(&self) -> Result<Vec<HrAdvisorThread>, Failure> {
+        unsupported_product()
+    }
+
     /// One conversation's messages, oldest first, each reply with what it
     /// showed when it came.
+    #[cfg(feature = "hr")]
     pub fn hr_advisor_messages(
         &self,
         thread_id: String,
@@ -6459,8 +9373,19 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_advisor_messages(
+        &self,
+        thread_id: String,
+        lang: String,
+    ) -> Result<Vec<HrAdvisorMessage>, Failure> {
+        unsupported_product()
+    }
+
     /// Sends the member's words where the Advisor thinks (`dutiva` or
     /// `own`); a crisis turn is answered with the fixed reply.
+    #[cfg(feature = "hr")]
     pub fn hr_advisor_send(
         &self,
         thread_id: Option<String>,
@@ -6474,7 +9399,19 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_advisor_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<HrAdvisorReply, Failure> {
+        unsupported_product()
+    }
+
     /// Builds a turn for a model on this device.
+    #[cfg(feature = "hr")]
     pub fn hr_advisor_local_turn(
         &self,
         thread_id: Option<String>,
@@ -6488,7 +9425,19 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_advisor_local_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<HrAdvisorTurn, Failure> {
+        unsupported_product()
+    }
+
     /// Files a device model's reply, kept on this device only.
+    #[cfg(feature = "hr")]
     pub fn hr_advisor_local_answer(
         &self,
         thread_id: Option<String>,
@@ -6502,13 +9451,32 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_advisor_local_answer(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        reply: String,
+    ) -> Result<HrAdvisorReply, Failure> {
+        unsupported_product()
+    }
+
     /// Deletes one conversation: here, or on the server first (online).
+    #[cfg(feature = "hr")]
     pub fn forget_hr_advisor_thread(&self, thread_id: String) -> Result<(), Failure> {
         Ok(self.0.forget_hr_advisor_thread(&thread_id)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn forget_hr_advisor_thread(&self, thread_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Names a conversation on this device; an empty name goes back to
     /// its first words.
+    #[cfg(feature = "hr")]
     pub fn rename_hr_advisor_thread(
         &self,
         thread_id: String,
@@ -6517,7 +9485,18 @@ impl DutivaCore {
         Ok(self.0.rename_hr_advisor_thread(&thread_id, &title)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn rename_hr_advisor_thread(
+        &self,
+        thread_id: String,
+        title: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The organization's documents.
+    #[cfg(feature = "hr")]
     pub fn hr_documents(&self, lang: String) -> Result<Vec<HrDocument>, Failure> {
         Ok(self
             .0
@@ -6527,27 +9506,62 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_documents(&self, lang: String) -> Result<Vec<HrDocument>, Failure> {
+        unsupported_product()
+    }
+
     /// One document, its current version drawn, its trail and signers.
+    #[cfg(feature = "hr")]
     pub fn hr_document(&self, id: String, lang: String) -> Result<HrDocumentDetail, Failure> {
         Ok(hr_document_detail_out(self.0.hr_document(&id, &lang)?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_document(&self, id: String, lang: String) -> Result<HrDocumentDetail, Failure> {
+        unsupported_product()
+    }
+
     /// Makes a document from a template; returns its id.
+    #[cfg(feature = "hr")]
     pub fn hr_create_document(&self, new: HrNewDocument) -> Result<String, Failure> {
         Ok(self.0.hr_create_document(&hr_new_document_in(new))?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_create_document(&self, new: HrNewDocument) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Approves a draft.
+    #[cfg(feature = "hr")]
     pub fn hr_approve_document(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.hr_approve_document(&id)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_approve_document(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Archives a document.
+    #[cfg(feature = "hr")]
     pub fn hr_archive_document(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.hr_archive_document(&id)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_archive_document(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Sends an approved document for signature (online).
+    #[cfg(feature = "hr")]
     pub fn hr_send_for_signature(
         &self,
         id: String,
@@ -6558,22 +9572,55 @@ impl DutivaCore {
         Ok(self.0.hr_send_for_signature(&id, &signers, &lang)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_send_for_signature(
+        &self,
+        id: String,
+        signers: Vec<HrSigner>,
+        lang: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Takes a document back from its signers (online).
+    #[cfg(feature = "hr")]
     pub fn hr_void_signature(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.hr_void_signature(&id)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_void_signature(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Starts a workflow run, kept on this device.
+    #[cfg(feature = "hr")]
     pub fn hr_flow_start(&self, slug: String, lang: String) -> Result<HrFlowRun, Failure> {
         Ok(hr_flow_run_out(self.0.hr_flow_start(&slug, &lang)?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_flow_start(&self, slug: String, lang: String) -> Result<HrFlowRun, Failure> {
+        unsupported_product()
+    }
+
     /// A run, where it stands.
+    #[cfg(feature = "hr")]
     pub fn hr_flow_run(&self, id: String, lang: String) -> Result<HrFlowRun, Failure> {
         Ok(hr_flow_run_out(self.0.hr_flow_run(&id, &lang)?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_flow_run(&self, id: String, lang: String) -> Result<HrFlowRun, Failure> {
+        unsupported_product()
+    }
+
     /// The runs on this device, newest first.
+    #[cfg(feature = "hr")]
     pub fn hr_flow_runs(&self, lang: String) -> Result<Vec<HrFlowRun>, Failure> {
         Ok(self
             .0
@@ -6583,7 +9630,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_flow_runs(&self, lang: String) -> Result<Vec<HrFlowRun>, Failure> {
+        unsupported_product()
+    }
+
     /// Answers the step a run is at.
+    #[cfg(feature = "hr")]
     pub fn hr_flow_answer(
         &self,
         id: String,
@@ -6593,17 +9647,43 @@ impl DutivaCore {
         Ok(hr_flow_run_out(self.0.hr_flow_answer(&id, answer, &lang)?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_flow_answer(
+        &self,
+        id: String,
+        answer: Option<String>,
+        lang: String,
+    ) -> Result<HrFlowRun, Failure> {
+        unsupported_product()
+    }
+
     /// Goes back one step.
+    #[cfg(feature = "hr")]
     pub fn hr_flow_back(&self, id: String, lang: String) -> Result<HrFlowRun, Failure> {
         Ok(hr_flow_run_out(self.0.hr_flow_back(&id, &lang)?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_flow_back(&self, id: String, lang: String) -> Result<HrFlowRun, Failure> {
+        unsupported_product()
+    }
+
     /// Forgets a run.
+    #[cfg(feature = "hr")]
     pub fn forget_hr_flow_run(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.forget_hr_flow_run(&id)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn forget_hr_flow_run(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The law changes Dutiva noticed, newest first.
+    #[cfg(feature = "hr")]
     pub fn hr_law_updates(&self, lang: String) -> Result<Vec<HrLawUpdate>, Failure> {
         Ok(self
             .0
@@ -6613,7 +9693,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_law_updates(&self, lang: String) -> Result<Vec<HrLawUpdate>, Failure> {
+        unsupported_product()
+    }
+
     /// The records of `kind`, for one person when given.
+    #[cfg(feature = "hr")]
     pub fn hr_records(
         &self,
         kind: String,
@@ -6627,7 +9714,18 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_records(
+        &self,
+        kind: String,
+        person_id: Option<String>,
+    ) -> Result<Vec<HrGenericRecord>, Failure> {
+        unsupported_product()
+    }
+
     /// Adds (empty id) or changes a record of `kind`; returns its id.
+    #[cfg(feature = "hr")]
     pub fn hr_save_record(
         &self,
         kind: String,
@@ -6641,19 +9739,46 @@ impl DutivaCore {
             .hr_save_record(&kind, &id, person_id.as_deref(), &values)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_save_record(
+        &self,
+        kind: String,
+        id: String,
+        person_id: Option<String>,
+        values: Vec<HrFieldValue>,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The organization's settings, as last synced.
+    #[cfg(feature = "hr")]
     pub fn hr_organization(&self) -> Result<HrOrganization, Failure> {
         Ok(hr_organization_out(self.0.hr_organization()?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_organization(&self) -> Result<HrOrganization, Failure> {
+        unsupported_product()
+    }
+
     /// Changes the organization's settings (queued); billing stays the server's.
+    #[cfg(feature = "hr")]
     pub fn hr_save_organization(&self, organization: HrOrganization) -> Result<(), Failure> {
         Ok(self
             .0
             .hr_save_organization(hr_organization_in(organization))?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_save_organization(&self, organization: HrOrganization) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The team (online).
+    #[cfg(feature = "hr")]
     pub fn hr_team(&self) -> Result<Vec<HrTeamMember>, Failure> {
         Ok(self
             .0
@@ -6663,7 +9788,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_team(&self) -> Result<Vec<HrTeamMember>, Failure> {
+        unsupported_product()
+    }
+
     /// Invitations not yet accepted (online).
+    #[cfg(feature = "hr")]
     pub fn hr_invitations(&self) -> Result<Vec<HrInvitation>, Failure> {
         Ok(self
             .0
@@ -6673,7 +9805,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_invitations(&self) -> Result<Vec<HrInvitation>, Failure> {
+        unsupported_product()
+    }
+
     /// Invites someone (online); whether the email went.
+    #[cfg(feature = "hr")]
     pub fn hr_invite(
         &self,
         email: String,
@@ -6689,17 +9828,44 @@ impl DutivaCore {
         )?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_invite(
+        &self,
+        email: String,
+        role: String,
+        granted_modules: Vec<String>,
+        access_expires_at: Option<String>,
+    ) -> Result<bool, Failure> {
+        unsupported_product()
+    }
+
     /// Withdraws an invitation (online).
+    #[cfg(feature = "hr")]
     pub fn hr_revoke_invitation(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.hr_revoke_invitation(&id)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_revoke_invitation(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Changes a member's role (online).
+    #[cfg(feature = "hr")]
     pub fn hr_set_member_role(&self, member_id: String, role: String) -> Result<(), Failure> {
         Ok(self.0.hr_set_member_role(&member_id, &role)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_set_member_role(&self, member_id: String, role: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Changes a scoped member's modules and end date (online).
+    #[cfg(feature = "hr")]
     pub fn hr_set_member_scope(
         &self,
         member_id: String,
@@ -6713,27 +9879,67 @@ impl DutivaCore {
         )?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_set_member_scope(
+        &self,
+        member_id: String,
+        granted_modules: Vec<String>,
+        access_expires_at: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Removes a member (online).
+    #[cfg(feature = "hr")]
     pub fn hr_remove_member(&self, member_id: String) -> Result<(), Failure> {
         Ok(self.0.hr_remove_member(&member_id)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_remove_member(&self, member_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Stripe's checkout for a plan (online), to open in the browser.
+    #[cfg(feature = "hr")]
     pub fn hr_billing_checkout(&self, plan: String, period: String) -> Result<String, Failure> {
         Ok(self.0.hr_billing_checkout(&plan, &period)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_billing_checkout(&self, plan: String, period: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Stripe's billing portal (online), to open in the browser.
+    #[cfg(feature = "hr")]
     pub fn hr_billing_portal(&self) -> Result<String, Failure> {
         Ok(self.0.hr_billing_portal()?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_billing_portal(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Everything the member may read in the organization, as JSON.
+    #[cfg(feature = "hr")]
     pub fn hr_export(&self) -> Result<String, Failure> {
         Ok(self.0.hr_export()?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_export(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Asks Dutiva for help (online); the request's reference.
+    #[cfg(feature = "hr")]
     pub fn hr_support_request(
         &self,
         category: String,
@@ -6749,7 +9955,20 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_support_request(
+        &self,
+        category: String,
+        subject: String,
+        description: String,
+        lang: String,
+    ) -> Result<HrTicket, Failure> {
+        unsupported_product()
+    }
+
     /// The Advisor's facts, for one person, case or conversation when given.
+    #[cfg(feature = "hr")]
     pub fn hr_memory_facts(
         &self,
         scope: Option<String>,
@@ -6764,28 +9983,68 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_memory_facts(
+        &self,
+        scope: Option<String>,
+        entity_id: Option<String>,
+        lang: String,
+    ) -> Result<Vec<HrMemoryFact>, Failure> {
+        unsupported_product()
+    }
+
     /// Confirms a fact the Advisor inferred.
+    #[cfg(feature = "hr")]
     pub fn hr_confirm_memory(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.hr_confirm_memory(&id)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_confirm_memory(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Corrects a fact's words.
+    #[cfg(feature = "hr")]
     pub fn hr_correct_memory(&self, id: String, statement: String) -> Result<(), Failure> {
         Ok(self.0.hr_correct_memory(&id, &statement)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_correct_memory(&self, id: String, statement: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Forgets a fact.
+    #[cfg(feature = "hr")]
     pub fn hr_forget_memory(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.hr_forget_memory(&id)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_forget_memory(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Every analytics figure as of `today` (`YYYY-MM-DD`, offline).
+    #[cfg(feature = "hr")]
     pub fn hr_analytics(&self, today: String) -> Result<HrAnalytics, Failure> {
         Ok(hr_analytics_out(self.0.hr_analytics(&today)?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_analytics(&self, today: String) -> Result<HrAnalytics, Failure> {
+        unsupported_product()
+    }
+
     /// The applications to the organization's postings, newest first
     /// (offline; empty without Hiring).
+    #[cfg(feature = "hr")]
     pub fn hr_applications(&self) -> Result<Vec<HrApplication>, Failure> {
         Ok(self
             .0
@@ -6795,19 +10054,40 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_applications(&self) -> Result<Vec<HrApplication>, Failure> {
+        unsupported_product()
+    }
+
     /// Moves an application to `status`, sent at the next sync.
+    #[cfg(feature = "hr")]
     pub fn hr_set_application_status(&self, id: String, status: String) -> Result<(), Failure> {
         Ok(self.0.hr_set_application_status(&id, &status)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_set_application_status(&self, id: String, status: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Everything assessed about a candidate (offline; owners and admins).
+    #[cfg(feature = "hr")]
     pub fn hr_candidate_assessment(&self, candidate_id: String) -> Result<HrAssessment, Failure> {
         Ok(hr_assessment_out(
             self.0.hr_candidate_assessment(&candidate_id)?,
         ))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_candidate_assessment(&self, candidate_id: String) -> Result<HrAssessment, Failure> {
+        unsupported_product()
+    }
+
     /// A signed document as a watermarked PDF (online; owners and admins).
+    #[cfg(feature = "hr")]
     pub fn hr_export_document_pdf(
         &self,
         id: String,
@@ -6818,8 +10098,19 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_export_document_pdf(
+        &self,
+        id: String,
+        lang: String,
+    ) -> Result<HrExportFile, Failure> {
+        unsupported_product()
+    }
+
     /// Any document's current version as a watermarked PDF or Word file
     /// (`pdf` or `docx`); not stored.
+    #[cfg(feature = "hr")]
     pub fn hr_export_document(
         &self,
         id: String,
@@ -6831,7 +10122,19 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_export_document(
+        &self,
+        id: String,
+        lang: String,
+        format: String,
+    ) -> Result<HrExportFile, Failure> {
+        unsupported_product()
+    }
+
     /// A document's stored copies, newest first (offline).
+    #[cfg(feature = "hr")]
     pub fn hr_document_exports(&self, id: String) -> Result<Vec<HrStoredExport>, Failure> {
         Ok(self
             .0
@@ -6841,7 +10144,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_document_exports(&self, id: String) -> Result<Vec<HrStoredExport>, Failure> {
+        unsupported_product()
+    }
+
     /// A signed link to a stored copy, good for an hour (online).
+    #[cfg(feature = "hr")]
     pub fn hr_stored_export_link(
         &self,
         export_id: String,
@@ -6850,23 +10160,55 @@ impl DutivaCore {
         Ok(self.0.hr_stored_export_link(&export_id, &lang)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_stored_export_link(
+        &self,
+        export_id: String,
+        lang: String,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// A signed document's completion record as text.
+    #[cfg(feature = "hr")]
     pub fn hr_completion_record(&self, id: String, lang: String) -> Result<HrExportFile, Failure> {
         Ok(hr_export_file_out(self.0.hr_completion_record(&id, &lang)?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_completion_record(&self, id: String, lang: String) -> Result<HrExportFile, Failure> {
+        unsupported_product()
+    }
+
     /// What a signing link opens; no session is used (online).
+    #[cfg(feature = "hr")]
     pub fn hr_signing_package(&self, token: String) -> Result<HrSigningPackage, Failure> {
         Ok(hr_signing_package_out(self.0.hr_signing_package(&token)?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_signing_package(&self, token: String) -> Result<HrSigningPackage, Failure> {
+        unsupported_product()
+    }
+
     /// Notes that the signer opened the document (best effort).
+    #[cfg(feature = "hr")]
     pub fn hr_signing_viewed(&self, token: String) -> Result<(), Failure> {
         Ok(self.0.hr_signing_viewed(&token)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_signing_viewed(&self, token: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Signs with the typed name and the signature's PNG; whether the
     /// document is now signed by everyone.
+    #[cfg(feature = "hr")]
     pub fn hr_sign_by_token(
         &self,
         token: String,
@@ -6876,14 +10218,33 @@ impl DutivaCore {
         Ok(self.0.hr_sign_by_token(&token, &signed_name, &png)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_sign_by_token(
+        &self,
+        token: String,
+        signed_name: String,
+        png: Vec<u8>,
+    ) -> Result<bool, Failure> {
+        unsupported_product()
+    }
+
     /// Declines to sign.
+    #[cfg(feature = "hr")]
     pub fn hr_decline_by_token(&self, token: String) -> Result<(), Failure> {
         Ok(self.0.hr_decline_by_token(&token)?)
+    }
+
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_decline_by_token(&self, token: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Runs an action the member confirmed, checked again whole (the
     /// tool, its params, the member's role, the record it names).
     /// `today` is the member's day (`YYYY-MM-DD`).
+    #[cfg(feature = "hr")]
     pub fn hr_run_action(
         &self,
         tool: String,
@@ -6896,12 +10257,32 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_run_action(
+        &self,
+        tool: String,
+        params: String,
+        lang: String,
+        today: String,
+    ) -> Result<HrActionOutcome, Failure> {
+        unsupported_product()
+    }
+
     /// Attaches a file to the next Advisor message, read on this device.
+    #[cfg(feature = "hr")]
     pub fn hr_advisor_attach(&self, name: String, bytes: Vec<u8>) -> Result<HrAttachment, Failure> {
         Ok(hr_attachment_out(self.0.hr_advisor_attach(&name, &bytes)?))
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_advisor_attach(&self, name: String, bytes: Vec<u8>) -> Result<HrAttachment, Failure> {
+        unsupported_product()
+    }
+
     /// What is attached to the next message, in order.
+    #[cfg(feature = "hr")]
     pub fn hr_advisor_attachments(&self) -> Vec<HrAttachment> {
         self.0
             .hr_advisor_attachments()
@@ -6910,22 +10291,46 @@ impl DutivaCore {
             .collect()
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_advisor_attachments(&self) -> Vec<HrAttachment> {
+        Vec::new()
+    }
+
     /// Removes one attachment.
+    #[cfg(feature = "hr")]
     pub fn hr_advisor_detach(&self, id: String) {
         self.0.hr_advisor_detach(&id);
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_advisor_detach(&self, id: String) {}
+
     /// Removes every attachment (leaving the conversation).
+    #[cfg(feature = "hr")]
     pub fn hr_advisor_clear_attachments(&self) {
         self.0.hr_advisor_clear_attachments();
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_advisor_clear_attachments(&self) {}
+
     /// Whether the signed-in person is Dutiva staff (online).
+    #[cfg(feature = "hr")]
     pub fn hr_is_staff(&self) -> Result<bool, Failure> {
         Ok(self.0.hr_is_staff()?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_is_staff(&self) -> Result<bool, Failure> {
+        unsupported_product()
+    }
+
     /// The model providers, by name (online; staff only).
+    #[cfg(feature = "hr")]
     pub fn hr_model_providers(&self) -> Result<Vec<HrModelProvider>, Failure> {
         Ok(self
             .0
@@ -6935,7 +10340,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_model_providers(&self) -> Result<Vec<HrModelProvider>, Failure> {
+        unsupported_product()
+    }
+
     /// The model routes, by key (online; staff only).
+    #[cfg(feature = "hr")]
     pub fn hr_model_routes(&self) -> Result<Vec<HrModelRoute>, Failure> {
         Ok(self
             .0
@@ -6945,7 +10357,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_model_routes(&self) -> Result<Vec<HrModelRoute>, Failure> {
+        unsupported_product()
+    }
+
     /// Registers a provider; its id (online; staff only).
+    #[cfg(feature = "hr")]
     pub fn hr_register_model_provider(
         &self,
         name: String,
@@ -6958,7 +10377,20 @@ impl DutivaCore {
             .hr_register_model_provider(&name, &base_url, secret.as_deref(), &accepts)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_register_model_provider(
+        &self,
+        name: String,
+        base_url: String,
+        secret: Option<String>,
+        accepts: Vec<String>,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Points a route at a provider and model (online; staff only).
+    #[cfg(feature = "hr")]
     pub fn hr_assign_model_route(
         &self,
         route_id: String,
@@ -6971,13 +10403,36 @@ impl DutivaCore {
             .hr_assign_model_route(&route_id, &provider_id, &model, &accepts)?)
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_assign_model_route(
+        &self,
+        route_id: String,
+        provider_id: String,
+        model: String,
+        accepts: Vec<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Turns a provider on or off (online; staff only).
+    #[cfg(feature = "hr")]
     pub fn hr_set_model_provider_active(
         &self,
         provider_id: String,
         active: bool,
     ) -> Result<(), Failure> {
         Ok(self.0.hr_set_model_provider_active(&provider_id, active)?)
+    }
+
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_set_model_provider_active(
+        &self,
+        provider_id: String,
+        active: bool,
+    ) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Puts a vault's saved bytes back at `db_path` before it is opened
@@ -7004,10 +10459,17 @@ impl DutivaCore {
 
     /// Wellness's seeded, always-offline preview vault: sample memories in
     /// every state, no ledger, nobody signed in.
+    #[cfg(all(feature = "wellness", feature = "preview"))]
     pub fn wellness_preview() -> Result<DutivaCore, Failure> {
         dutiva_core::Core::open_wellness_preview()
             .map(DutivaCore)
             .map_err(Into::into)
+    }
+
+    #[cfg(not(all(feature = "wellness", feature = "preview")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn wellness_preview() -> Result<DutivaCore, Failure> {
+        unsupported_product()
     }
 
     pub fn request_code(&self, email: String) -> Result<(), Failure> {
@@ -7033,6 +10495,7 @@ impl DutivaCore {
         Ok(self.0.sign_out()?)
     }
 
+    #[cfg(feature = "invest")]
     pub fn accounts(&self) -> Result<Vec<Account>, Failure> {
         Ok(self
             .0
@@ -7050,6 +10513,13 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn accounts(&self) -> Result<Vec<Account>, Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(feature = "invest")]
     pub fn entries(&self, account_id: String) -> Result<Vec<Entry>, Failure> {
         Ok(self
             .0
@@ -7070,6 +10540,13 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn entries(&self, account_id: String) -> Result<Vec<Entry>, Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(feature = "invest")]
     pub fn record_cash(
         &self,
         account_id: String,
@@ -7086,6 +10563,19 @@ impl DutivaCore {
             .record_cash(&account_id, kind, &amount, note.as_deref())?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn record_cash(
+        &self,
+        account_id: String,
+        kind: CashMove,
+        amount: String,
+        note: Option<String>,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(feature = "invest")]
     pub fn cash_totals(&self) -> Result<Vec<CashTotal>, Failure> {
         Ok(self
             .0
@@ -7101,13 +10591,33 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn cash_totals(&self) -> Result<Vec<CashTotal>, Failure> {
+        unsupported_product()
+    }
+
     /// Takes back an entry that has never left the device.
+    #[cfg(feature = "invest")]
     pub fn cancel_pending(&self, op_id: String) -> Result<(), Failure> {
         Ok(self.0.cancel_pending(&op_id)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn cancel_pending(&self, op_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(feature = "invest")]
     pub fn dismiss_rejected(&self, op_id: String) -> Result<(), Failure> {
         Ok(self.0.dismiss_rejected(&op_id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn dismiss_rejected(&self, op_id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     pub fn last_sync_at(&self) -> Result<Option<String>, Failure> {
@@ -7116,14 +10626,29 @@ impl DutivaCore {
 
     // ── memories ──────────────────────────────────────────────────────
 
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn memories(&self) -> Result<Vec<Memory>, Failure> {
         Ok(self.0.memories()?.into_iter().map(memory).collect())
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn memories(&self) -> Result<Vec<Memory>, Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn memory(&self, id: String) -> Result<Memory, Failure> {
         Ok(memory(self.0.memory(&id)?))
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn memory(&self, id: String) -> Result<Memory, Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn remember(&self, new: NewMemory) -> Result<String, Failure> {
         Ok(self.0.remember(&dutiva_core::NewMemory {
             text: new.text,
@@ -7138,17 +10663,38 @@ impl DutivaCore {
         })?)
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn remember(&self, new: NewMemory) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn edit_memory(&self, id: String, text: String, kind: String) -> Result<(), Failure> {
         Ok(self.0.edit_memory(&id, &text, &kind)?)
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn edit_memory(&self, id: String, text: String, kind: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The words to carry to another Dutiva app (a confirmed memory, not
     /// one kept on this device only).
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn carry_text(&self, id: String) -> Result<String, Failure> {
         Ok(self.0.carry_text(&id)?)
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn carry_text(&self, id: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Keeps what the member carried in: `imported`, no assistant consent.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn keep_carried(
         &self,
         text: String,
@@ -7158,31 +10704,85 @@ impl DutivaCore {
         Ok(self.0.keep_carried(&text, &kind, device_only)?)
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn keep_carried(
+        &self,
+        text: String,
+        kind: String,
+        device_only: bool,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn confirm_memory(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.confirm_memory(&id)?)
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn confirm_memory(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn decline_memory(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.decline_memory(&id)?)
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn decline_memory(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn set_memory_consent(&self, id: String, allow: bool) -> Result<(), Failure> {
         Ok(self.0.set_memory_consent(&id, allow)?)
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_memory_consent(&self, id: String, allow: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn revoke_all_memory_consent(&self) -> Result<(), Failure> {
         Ok(self.0.revoke_all_memory_consent()?)
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn revoke_all_memory_consent(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Returns the memory's id afterwards: moving it to the device gives it a new one.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn set_memory_device_only(&self, id: String, device_only: bool) -> Result<String, Failure> {
         Ok(self.0.set_memory_device_only(&id, device_only)?)
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_memory_device_only(&self, id: String, device_only: bool) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn forget_memory(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.forget_memory(&id)?)
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn forget_memory(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn memories_due_for_review(&self) -> Result<Vec<Memory>, Failure> {
         Ok(self
             .0
@@ -7192,10 +10792,24 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn memories_due_for_review(&self) -> Result<Vec<Memory>, Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn answer_memory_review(&self, id: String, still_true: bool) -> Result<(), Failure> {
         Ok(self.0.answer_memory_review(&id, still_true)?)
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn answer_memory_review(&self, id: String, still_true: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn assistant_context(&self, limit: u32) -> Result<Vec<Memory>, Failure> {
         Ok(self
             .0
@@ -7205,19 +10819,40 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn assistant_context(&self, limit: u32) -> Result<Vec<Memory>, Failure> {
+        unsupported_product()
+    }
+
     // ── check-ins (Wellness) ─────────────────────────────────────────
 
     /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
+    #[cfg(feature = "wellness")]
     pub fn checkin(&self, day: String) -> Result<Option<Checkin>, Failure> {
         Ok(self.0.checkin(&day)?.map(checkin))
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn checkin(&self, day: String) -> Result<Option<Checkin>, Failure> {
+        unsupported_product()
+    }
+
     /// The device's recent check-ins, newest day first.
+    #[cfg(feature = "wellness")]
     pub fn recent_checkins(&self) -> Result<Vec<Checkin>, Failure> {
         Ok(self.0.recent_checkins()?.into_iter().map(checkin).collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn recent_checkins(&self) -> Result<Vec<Checkin>, Failure> {
+        unsupported_product()
+    }
+
     /// Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
+    #[cfg(feature = "wellness")]
     pub fn save_checkin(
         &self,
         day: String,
@@ -7237,64 +10872,149 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_checkin(
+        &self,
+        day: String,
+        mood: Option<u8>,
+        energy: Option<u8>,
+        note: Option<String>,
+        sensory_load: Option<u8>,
+        mira_reads: bool,
+    ) -> Result<Checkin, Failure> {
+        unsupported_product()
+    }
+
     // ── steadying (Invest, ADR-0013) ──────────────────────────────────
 
     /// Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
+    #[cfg(feature = "invest")]
     pub fn steady(&self, day: String) -> Result<Steady, Failure> {
         Ok(steady(self.0.steady(&day)?))
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn steady(&self, day: String) -> Result<Steady, Failure> {
+        unsupported_product()
+    }
+
     /// How the holder feels about money today: `settled`, `uneasy`, `anxious`,
     /// or `skipped`. Stays on this device.
+    #[cfg(feature = "invest")]
     pub fn set_money_feeling(&self, day: String, feeling: String) -> Result<Steady, Failure> {
         Ok(steady(self.0.set_money_feeling(&day, &feeling)?))
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_money_feeling(&self, day: String, feeling: String) -> Result<Steady, Failure> {
+        unsupported_product()
+    }
+
     /// "Show amounts anyway", for this day only.
+    #[cfg(feature = "invest")]
     pub fn show_amounts_today(&self, day: String) -> Result<Steady, Failure> {
         Ok(steady(self.0.show_amounts_today(&day)?))
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn show_amounts_today(&self, day: String) -> Result<Steady, Failure> {
+        unsupported_product()
+    }
+
     /// The daily check-in on or off, and "Hide dollar amounts".
+    #[cfg(feature = "invest")]
     pub fn set_steady_settings(&self, checkin_on: bool, hide_amounts: bool) -> Result<(), Failure> {
         Ok(self.0.set_steady_settings(checkin_on, hide_amounts)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_steady_settings(&self, checkin_on: bool, hide_amounts: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Deletes every money check-in on this device; the settings stay.
+    #[cfg(feature = "invest")]
     pub fn forget_money_feelings(&self) -> Result<(), Failure> {
         Ok(self.0.forget_money_feelings()?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn forget_money_feelings(&self) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     // ── the portfolio (Invest) ────────────────────────────────────────
 
     /// The book marked at the last prices the device read.
+    #[cfg(feature = "invest")]
     pub fn portfolio(&self) -> Result<Portfolio, Failure> {
         Ok(portfolio(self.0.portfolio()?))
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn portfolio(&self) -> Result<Portfolio, Failure> {
+        unsupported_product()
+    }
+
     /// Invest's server-computed calls and their measured track record
     /// (ADR-0036); empty where the server refuses the tier.
+    #[cfg(feature = "invest")]
     pub fn invest_calls(&self) -> Result<InvestCalls, Failure> {
         Ok(invest_calls(self.0.invest_calls()?))
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn invest_calls(&self) -> Result<InvestCalls, Failure> {
+        unsupported_product()
+    }
+
     /// Asks Tally to research ideas now (internal tier only).
+    #[cfg(feature = "invest")]
     pub fn request_invest_ideas(&self) -> Result<(), Failure> {
         Ok(self.0.request_invest_ideas()?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn request_invest_ideas(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Replaces the themes Tally researches (internal tier only).
+    #[cfg(feature = "invest")]
     pub fn save_invest_idea_themes(&self, themes: Vec<String>) -> Result<(), Failure> {
         Ok(self.0.save_invest_idea_themes(&themes)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_invest_idea_themes(&self, themes: Vec<String>) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The whole book's value over the last `days` daily checks (2 to
     /// 400), with the market index over the same days.
+    #[cfg(feature = "invest")]
     pub fn value_trend(&self, days: u32) -> Result<ValueTrend, Failure> {
         Ok(value_trend(self.0.value_trend(days)?))
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn value_trend(&self, days: u32) -> Result<ValueTrend, Failure> {
+        unsupported_product()
+    }
+
     /// What changed overnight, in `lang` (`en` or `fr`), at most five.
+    #[cfg(feature = "invest")]
     pub fn overnight(&self, lang: String) -> Result<Vec<OvernightItem>, Failure> {
         Ok(self
             .0
@@ -7307,6 +11027,12 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn overnight(&self, lang: String) -> Result<Vec<OvernightItem>, Failure> {
+        unsupported_product()
+    }
+
     // ── check-ups (Invest) ────────────────────────────────────────────
 
     /// Everything Check-ups shows, in `lang`, as of `now` (RFC 3339;
@@ -7314,8 +11040,15 @@ impl DutivaCore {
     ///
     /// # Errors
     /// Another product, a bad language or time; a store failure.
+    #[cfg(feature = "invest")]
     pub fn checkups(&self, lang: String, now: String) -> Result<Checkups, Failure> {
         Ok(checkups_of(self.0.checkups(&lang, &now)?))
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn checkups(&self, lang: String, now: String) -> Result<Checkups, Failure> {
+        unsupported_product()
     }
 
     /// Answers one business check (`yes`, `no` or `unsure`) through the
@@ -7323,6 +11056,7 @@ impl DutivaCore {
     ///
     /// # Errors
     /// `Rejected` (`invalid_answer`, `check_not_found`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn answer_check(
         &self,
         thesis_id: String,
@@ -7332,11 +11066,23 @@ impl DutivaCore {
         Ok(self.0.answer_check(&thesis_id, &check_id, &answer)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn answer_check(
+        &self,
+        thesis_id: String,
+        check_id: String,
+        answer: String,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Adds a question (`break` or `drift`) to a check-up.
     ///
     /// # Errors
     /// `Rejected` (`check_question`, `check_bucket`, `check_max`), the
     /// online errors.
+    #[cfg(feature = "invest")]
     pub fn add_check(
         &self,
         thesis_id: String,
@@ -7346,11 +11092,23 @@ impl DutivaCore {
         Ok(self.0.add_check(&thesis_id, &question, &bucket)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn add_check(
+        &self,
+        thesis_id: String,
+        question: String,
+        bucket: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Removes a question; one that was reached needs a reason.
     ///
     /// # Errors
     /// `Rejected` (`rewrite_reason_required`, `check_not_found`), the
     /// online errors.
+    #[cfg(feature = "invest")]
     pub fn remove_check(
         &self,
         thesis_id: String,
@@ -7362,6 +11120,17 @@ impl DutivaCore {
             .remove_check(&thesis_id, &check_id, reason.as_deref())?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn remove_check(
+        &self,
+        thesis_id: String,
+        check_id: String,
+        reason: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Writes a check-up: a new one for a holding, or a change to its
     /// reason or role; its id. One that is off track needs a reason.
     ///
@@ -7369,6 +11138,7 @@ impl DutivaCore {
     /// `Rejected` (`checkup_text`, `invalid_intent`, `invalid_symbol`,
     /// `invalid_asset_class`, `checkup_exists`, `thesis_not_found`,
     /// `rewrite_reason_required`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn save_checkup(&self, checkup: CheckupInput) -> Result<String, Failure> {
         Ok(self.0.save_checkup(&dutiva_core::CheckupInput {
             id: checkup.id,
@@ -7387,6 +11157,12 @@ impl DutivaCore {
         })?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_checkup(&self, checkup: CheckupInput) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Writes a business check with how it is measured: a new one, or a
     /// change (a reached one loosened needs a reason).
     ///
@@ -7394,6 +11170,7 @@ impl DutivaCore {
     /// `Rejected` (`check_question`, `check_bucket`, `check_driver`,
     /// `check_operator`, `check_source`, `check_max`, `check_not_found`,
     /// `rewrite_reason_required`, …), the online errors.
+    #[cfg(feature = "invest")]
     pub fn save_check(
         &self,
         thesis_id: String,
@@ -7419,11 +11196,23 @@ impl DutivaCore {
         )?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_check(
+        &self,
+        thesis_id: String,
+        check: CheckInput,
+        reason: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// A check-up's history in `lang`, newest first, days in `now`'s
     /// offset.
     ///
     /// # Errors
     /// `InvalidMessage`, `Rejected("thesis_not_found")`, a store failure.
+    #[cfg(feature = "invest")]
     pub fn checkup_history(
         &self,
         thesis_id: String,
@@ -7461,7 +11250,19 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn checkup_history(
+        &self,
+        thesis_id: String,
+        lang: String,
+        now: String,
+    ) -> Result<Vec<CheckupHistoryEntry>, Failure> {
+        unsupported_product()
+    }
+
     /// Every kind of bet with its starting points.
+    #[cfg(feature = "invest")]
     pub fn thesis_archetypes(&self) -> Vec<ThesisArchetype> {
         self.0
             .thesis_archetypes()
@@ -7475,11 +11276,18 @@ impl DutivaCore {
             .collect()
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn thesis_archetypes(&self) -> Vec<ThesisArchetype> {
+        Vec::new()
+    }
+
     /// Writes a goal; its id.
     ///
     /// # Errors
     /// `Rejected` (`goal_title`, `goal_metric`, `goal_op`, `goal_target`,
     /// `invalid_date`, `goal_not_found`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn save_goal(&self, goal: GoalInput) -> Result<String, Failure> {
         Ok(self.0.save_goal(&dutiva_core::GoalInput {
             id: goal.id,
@@ -7491,12 +11299,25 @@ impl DutivaCore {
         })?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_goal(&self, goal: GoalInput) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Deletes a goal.
     ///
     /// # Errors
     /// `Rejected("goal_not_found")`, the online errors.
+    #[cfg(feature = "invest")]
     pub fn delete_goal(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.delete_goal(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn delete_goal(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Writes a topic; its id.
@@ -7505,6 +11326,7 @@ impl DutivaCore {
     /// `Rejected` (`topic_theme`, `topic_direction`, `invalid_symbol`,
     /// `topic_symbols`, `topic_note`, `topic_not_found`), the online
     /// errors.
+    #[cfg(feature = "invest")]
     pub fn save_topic(&self, topic: TopicInput) -> Result<String, Failure> {
         Ok(self.0.save_topic(&dutiva_core::TopicInput {
             id: topic.id,
@@ -7515,28 +11337,55 @@ impl DutivaCore {
         })?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_topic(&self, topic: TopicInput) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Marks a topic as looked at today.
     ///
     /// # Errors
     /// `Rejected("topic_not_found")`, the online errors.
+    #[cfg(feature = "invest")]
     pub fn review_topic(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.review_topic(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn review_topic(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Deletes a topic.
     ///
     /// # Errors
     /// `Rejected("topic_not_found")`, the online errors.
+    #[cfg(feature = "invest")]
     pub fn delete_topic(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.delete_topic(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn delete_topic(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Deletes a check-up and its questions.
     ///
     /// # Errors
     /// `Rejected("thesis_not_found")`, the online errors.
+    #[cfg(feature = "invest")]
     pub fn delete_checkup(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.delete_checkup(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn delete_checkup(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Writes an alert rule: a new one, or a change to an editable one.
@@ -7546,6 +11395,7 @@ impl DutivaCore {
     /// `rule_metric`, `rule_op`, `rule_value`, `rule_title`,
     /// `invalid_symbol`, `rule_scope`, `rule_not_found`,
     /// `rule_not_editable`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn save_rule(&self, rule: RuleInput) -> Result<(), Failure> {
         Ok(self.0.save_rule(&dutiva_core::RuleInput {
             id: rule.id,
@@ -7569,20 +11419,40 @@ impl DutivaCore {
         })?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_rule(&self, rule: RuleInput) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Turns an alert rule on or off.
     ///
     /// # Errors
     /// `Rejected("rule_not_found")`, the online errors.
+    #[cfg(feature = "invest")]
     pub fn set_rule_enabled(&self, id: String, enabled: bool) -> Result<(), Failure> {
         Ok(self.0.set_rule_enabled(&id, enabled)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_rule_enabled(&self, id: String, enabled: bool) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Deletes an alert rule.
     ///
     /// # Errors
     /// `Rejected("rule_not_found")`, the online errors.
+    #[cfg(feature = "invest")]
     pub fn delete_rule(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.delete_rule(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn delete_rule(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Adds an account (`external` or `paper`, in `CAD` or `USD`); its id.
@@ -7590,6 +11460,7 @@ impl DutivaCore {
     /// # Errors
     /// `Rejected` (`account_name`, `invalid_kind`, `invalid_currency`),
     /// the online errors.
+    #[cfg(feature = "invest")]
     pub fn add_account(
         &self,
         name: String,
@@ -7599,20 +11470,45 @@ impl DutivaCore {
         Ok(self.0.add_account(&name, &kind, &currency)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn add_account(
+        &self,
+        name: String,
+        kind: String,
+        currency: String,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Renames an account.
     ///
     /// # Errors
     /// `Rejected("account_name")`, `AccountNotFound`, the online errors.
+    #[cfg(feature = "invest")]
     pub fn rename_account(&self, id: String, name: String) -> Result<(), Failure> {
         Ok(self.0.rename_account(&id, &name)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn rename_account(&self, id: String, name: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// An alert's triage: `new`, `acknowledged` or `dismissed`.
     ///
     /// # Errors
     /// `Rejected("invalid_status")`, the online errors.
+    #[cfg(feature = "invest")]
     pub fn set_alert_status(&self, id: String, status: String) -> Result<(), Failure> {
         Ok(self.0.set_alert_status(&id, &status)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_alert_status(&self, id: String, status: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     // ── trades (Invest) ───────────────────────────────────────────────
@@ -7622,8 +11518,15 @@ impl DutivaCore {
     ///
     /// # Errors
     /// Another product or a bad time; a store failure.
+    #[cfg(feature = "invest")]
     pub fn trades(&self, now: String) -> Result<Trades, Failure> {
         Ok(trades_of(self.0.trades(&now)?))
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn trades(&self, now: String) -> Result<Trades, Failure> {
+        unsupported_product()
     }
 
     /// Drafts a trade for the holder to review; its id.
@@ -7632,6 +11535,7 @@ impl DutivaCore {
     /// `Rejected` (`invalid_side`, `invalid_quantity`, `invalid_price`,
     /// `invalid_symbol`, `limit_price_required`, `account_not_found`, …),
     /// the online errors.
+    #[cfg(feature = "invest")]
     pub fn draft_trade(&self, trade: NewTrade) -> Result<String, Failure> {
         Ok(self.0.draft_trade(&dutiva_core::NewTrade {
             account_id: trade.account_id,
@@ -7647,20 +11551,40 @@ impl DutivaCore {
         })?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn draft_trade(&self, trade: NewTrade) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Approves a draft for later.
     ///
     /// # Errors
     /// `Rejected` (`order_not_found`, `order_not_open`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn approve_trade(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.approve_trade(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn approve_trade(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Cancels an open trade.
     ///
     /// # Errors
     /// `Rejected` (`order_not_found`, `order_not_open`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn cancel_trade(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.cancel_trade(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn cancel_trade(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// "I made this trade", through the server and its Charter.
@@ -7668,6 +11592,7 @@ impl DutivaCore {
     /// # Errors
     /// `Rejected` (`order_not_open`, `invalid_price`, the server's own),
     /// the online errors.
+    #[cfg(feature = "invest")]
     pub fn record_trade(&self, id: String, record: RecordTrade) -> Result<TradeOutcome, Failure> {
         Ok(outcome_of(self.0.record_trade(
             &id,
@@ -7681,11 +11606,18 @@ impl DutivaCore {
         )?))
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn record_trade(&self, id: String, record: RecordTrade) -> Result<TradeOutcome, Failure> {
+        unsupported_product()
+    }
+
     /// Records a trade already made elsewhere.
     ///
     /// # Errors
     /// `Rejected` (as a draft, `invalid_date`, the server's own), the
     /// online errors.
+    #[cfg(feature = "invest")]
     pub fn record_past_trade(&self, trade: NewPastTrade) -> Result<(), Failure> {
         Ok(self.0.record_past_trade(&dutiva_core::NewPastTrade {
             account_id: trade.account_id,
@@ -7698,11 +11630,18 @@ impl DutivaCore {
         })?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn record_past_trade(&self, trade: NewPastTrade) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// A dividend paid on a holding.
     ///
     /// # Errors
     /// `InvalidAmount`; `Rejected` (`position_not_found`), the online
     /// errors.
+    #[cfg(feature = "invest")]
     pub fn record_dividend(
         &self,
         account_id: String,
@@ -7712,11 +11651,23 @@ impl DutivaCore {
         Ok(self.0.record_dividend(&account_id, &symbol, &amount)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn record_dividend(
+        &self,
+        account_id: String,
+        symbol: String,
+        amount: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// A split on a holding: `ratio` new units for each one held.
     ///
     /// # Errors
     /// `Rejected` (`invalid_ratio`, `position_not_found`), the online
     /// errors.
+    #[cfg(feature = "invest")]
     pub fn record_split(
         &self,
         account_id: String,
@@ -7726,20 +11677,45 @@ impl DutivaCore {
         Ok(self.0.record_split(&account_id, &symbol, &ratio)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn record_split(
+        &self,
+        account_id: String,
+        symbol: String,
+        ratio: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Adds an instrument to the watchlist.
     ///
     /// # Errors
     /// `Rejected` (`invalid_symbol`, `already_watched`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn watch(&self, symbol: String, asset_class: String) -> Result<(), Failure> {
         Ok(self.0.watch(&symbol, &asset_class)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn watch(&self, symbol: String, asset_class: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Takes an instrument off the watchlist.
     ///
     /// # Errors
     /// The online errors.
+    #[cfg(feature = "invest")]
     pub fn unwatch(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.unwatch(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn unwatch(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Adds or changes a recurring contribution.
@@ -7747,6 +11723,7 @@ impl DutivaCore {
     /// # Errors
     /// `InvalidAmount`; `Rejected` (`invalid_cadence`, `invalid_date`,
     /// `account_not_found`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn save_recurring(&self, recurring: RecurringInput) -> Result<(), Failure> {
         Ok(self.0.save_recurring(&dutiva_core::RecurringInput {
             id: recurring.id,
@@ -7758,36 +11735,70 @@ impl DutivaCore {
         })?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_recurring(&self, recurring: RecurringInput) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Stops a recurring contribution.
     ///
     /// # Errors
     /// The online errors.
+    #[cfg(feature = "invest")]
     pub fn delete_recurring(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.delete_recurring(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn delete_recurring(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// The book under `shocks`, beside the book as it is.
     ///
     /// # Errors
     /// `Rejected("invalid_shock")`; a store failure.
+    #[cfg(feature = "invest")]
     pub fn stress(&self, shocks: Vec<StressShock>) -> Result<Stress, Failure> {
         Ok(stress_of(self.0.stress(&shocks_in(shocks))?))
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn stress(&self, shocks: Vec<StressShock>) -> Result<Stress, Failure> {
+        unsupported_product()
     }
 
     /// Keeps a "what if" by name.
     ///
     /// # Errors
     /// `Rejected` (`scenario_name`, `invalid_shock`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn save_scenario(&self, name: String, shocks: Vec<StressShock>) -> Result<(), Failure> {
         Ok(self.0.save_scenario(&name, &shocks_in(shocks))?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_scenario(&self, name: String, shocks: Vec<StressShock>) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Forgets a saved "what if".
     ///
     /// # Errors
     /// The online errors.
+    #[cfg(feature = "invest")]
     pub fn delete_scenario(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.delete_scenario(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn delete_scenario(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// This year's realized gains on sales, as CSV text, in `now`'s
@@ -7795,8 +11806,15 @@ impl DutivaCore {
     ///
     /// # Errors
     /// A bad time; a store failure.
+    #[cfg(feature = "invest")]
     pub fn realized_csv(&self, now: String) -> Result<String, Failure> {
         Ok(self.0.realized_csv(&now)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn realized_csv(&self, now: String) -> Result<String, Failure> {
+        unsupported_product()
     }
 
     // ── the Charter (Invest) ──────────────────────────────────────────
@@ -7805,6 +11823,7 @@ impl DutivaCore {
     ///
     /// # Errors
     /// Another product or a bad time; a store failure.
+    #[cfg(feature = "invest")]
     pub fn charter(&self, now: String) -> Result<Charter, Failure> {
         let v = self.0.charter(&now)?;
         Ok(Charter {
@@ -7873,11 +11892,18 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn charter(&self, now: String) -> Result<Charter, Failure> {
+        unsupported_product()
+    }
+
     /// Signs the draft with the holder's name (a reason from version 2).
     ///
     /// # Errors
     /// `Rejected` (`draft_not_found`, `name_required`, `reason_required`,
     /// the server's own), the online errors.
+    #[cfg(feature = "invest")]
     pub fn sign_charter(
         &self,
         draft_id: String,
@@ -7887,11 +11913,23 @@ impl DutivaCore {
         Ok(self.0.sign_charter(&draft_id, &name, reason.as_deref())?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sign_charter(
+        &self,
+        draft_id: String,
+        name: String,
+        reason: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Signs the draft as the annual review: every test answered.
     ///
     /// # Errors
     /// `Rejected` (`review_incomplete`, `name_required`,
     /// `reason_required`, the server's own), the online errors.
+    #[cfg(feature = "invest")]
     pub fn sign_charter_review(
         &self,
         draft_id: String,
@@ -7906,20 +11944,46 @@ impl DutivaCore {
             .sign_charter_review(&draft_id, &name, reason.as_deref(), &answers)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sign_charter_review(
+        &self,
+        draft_id: String,
+        name: String,
+        reason: Option<String>,
+        answers: Vec<ReviewAnswer>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Confirms a risk edit once its wait is over.
     ///
     /// # Errors
     /// `Rejected` (`nothing_waiting`, `still_waiting`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn confirm_charter(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.confirm_charter(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn confirm_charter(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Drops a risk edit still waiting.
     ///
     /// # Errors
     /// `Rejected` (`nothing_waiting`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn withdraw_charter(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.withdraw_charter(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn withdraw_charter(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// How a logged decision went.
@@ -7927,6 +11991,7 @@ impl DutivaCore {
     /// # Errors
     /// `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`),
     /// the online errors.
+    #[cfg(feature = "invest")]
     pub fn answer_decision(
         &self,
         id: String,
@@ -7936,6 +12001,17 @@ impl DutivaCore {
         Ok(self.0.answer_decision(&id, &outcome, note.as_deref())?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn answer_decision(
+        &self,
+        id: String,
+        outcome: String,
+        note: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     // ── writing the Charter (Invest) ──────────────────────────────────
 
     /// The draft as of `now` (RFC 3339 with the holder's offset; empty for
@@ -7943,16 +12019,30 @@ impl DutivaCore {
     ///
     /// # Errors
     /// Another product or a bad time; a store failure.
+    #[cfg(feature = "invest")]
     pub fn charter_draft(&self, now: String) -> Result<Option<CharterDraft>, Failure> {
         Ok(self.0.charter_draft(&now)?.map(draft_charter_draft))
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn charter_draft(&self, now: String) -> Result<Option<CharterDraft>, Failure> {
+        unsupported_product()
     }
 
     /// Starts a draft on the server, from the Charter in force or blank.
     ///
     /// # Errors
     /// The online errors.
+    #[cfg(feature = "invest")]
     pub fn start_charter_draft(&self, now: String) -> Result<CharterDraft, Failure> {
         Ok(draft_charter_draft(self.0.start_charter_draft(&now)?))
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn start_charter_draft(&self, now: String) -> Result<CharterDraft, Failure> {
+        unsupported_product()
     }
 
     /// One edit to the draft, on this device at once: `set`, `add`,
@@ -7960,6 +12050,7 @@ impl DutivaCore {
     ///
     /// # Errors
     /// `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
+    #[cfg(feature = "invest")]
     pub fn edit_charter_draft(
         &self,
         op: String,
@@ -7972,20 +12063,46 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn edit_charter_draft(
+        &self,
+        op: String,
+        path: String,
+        value: String,
+        now: String,
+    ) -> Result<CharterDraft, Failure> {
+        unsupported_product()
+    }
+
     /// Sends the draft's unsent changes.
     ///
     /// # Errors
     /// The online errors; the changes stay for the next try.
+    #[cfg(feature = "invest")]
     pub fn save_charter_draft(&self) -> Result<(), Failure> {
         Ok(self.0.save_charter_draft()?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_charter_draft(&self) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Deletes the draft; the Charter in force stays.
     ///
     /// # Errors
     /// `Rejected` (`no_draft`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn discard_charter_draft(&self) -> Result<(), Failure> {
         Ok(self.0.discard_charter_draft()?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn discard_charter_draft(&self) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Tally interviews the holder on one article of the draft.
@@ -7993,6 +12110,7 @@ impl DutivaCore {
     /// # Errors
     /// `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`)
     /// and `tally_send`'s.
+    #[cfg(feature = "invest")]
     pub fn tally_interview(
         &self,
         thread_id: Option<String>,
@@ -8010,6 +12128,18 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn tally_interview(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        article: String,
+    ) -> Result<TallySent, Failure> {
+        unsupported_product()
+    }
+
     // ── headlines (Invest) ────────────────────────────────────────────
 
     /// Headlines for Today (`symbol` empty) or one holding, as of `now`
@@ -8018,6 +12148,7 @@ impl DutivaCore {
     ///
     /// # Errors
     /// Another product or a bad time; a store failure.
+    #[cfg(feature = "invest")]
     pub fn news(&self, symbol: String, now: String, expanded: bool) -> Result<News, Failure> {
         let v = self.0.news(&symbol, &now, expanded)?;
         Ok(News {
@@ -8045,28 +12176,55 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn news(&self, symbol: String, now: String, expanded: bool) -> Result<News, Failure> {
+        unsupported_product()
+    }
+
     /// Hides a publisher's headlines (through the server).
     ///
     /// # Errors
     /// `Rejected` (`source_required`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn mute_news_source(&self, source: String) -> Result<(), Failure> {
         Ok(self.0.mute_news_source(&source)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mute_news_source(&self, source: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Shows a muted publisher's headlines again (through the server).
     ///
     /// # Errors
     /// The online errors.
+    #[cfg(feature = "invest")]
     pub fn unmute_news_source(&self, source: String) -> Result<(), Failure> {
         Ok(self.0.unmute_news_source(&source)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn unmute_news_source(&self, source: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Shows or hides hard-paywalled sources, on this device only.
     ///
     /// # Errors
     /// Another product; a store failure.
+    #[cfg(feature = "invest")]
     pub fn set_show_paywalled(&self, show: bool) -> Result<(), Failure> {
         Ok(self.0.set_show_paywalled(show)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_show_paywalled(&self, show: bool) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     // ── Tally (Invest) ────────────────────────────────────────────────
@@ -8075,6 +12233,7 @@ impl DutivaCore {
     ///
     /// # Errors
     /// Another product or language; a store failure.
+    #[cfg(feature = "invest")]
     pub fn tally(&self, lang: String) -> Result<Tally, Failure> {
         let v = self.0.tally(&lang)?;
         Ok(Tally {
@@ -8104,10 +12263,17 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn tally(&self, lang: String) -> Result<Tally, Failure> {
+        unsupported_product()
+    }
+
     /// One conversation's messages, oldest first, in `lang`.
     ///
     /// # Errors
     /// Another product or language; a store failure.
+    #[cfg(feature = "invest")]
     pub fn tally_messages(
         &self,
         thread_id: String,
@@ -8132,6 +12298,16 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn tally_messages(
+        &self,
+        thread_id: String,
+        lang: String,
+    ) -> Result<Vec<TallyMessage>, Failure> {
+        unsupported_product()
+    }
+
     /// Sends a message to Tally, asked in `lang`; a crisis turn is never
     /// sent. It goes where Tally thinks (`assistant_brain`).
     ///
@@ -8139,6 +12315,7 @@ impl DutivaCore {
     /// `Rejected` (`empty_message`, `message_too_long`, `device_brain`,
     /// `thread_on_device`, `no_own_model`, `needs_key`, the server's own),
     /// the online errors.
+    #[cfg(feature = "invest")]
     pub fn tally_send(
         &self,
         thread_id: Option<String>,
@@ -8153,6 +12330,17 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn tally_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<TallySent, Failure> {
+        unsupported_product()
+    }
+
     // ── Where the assistant thinks (ADR-0018) ─────────────────────────
 
     /// Where the assistant thinks on this device: `dutiva`, `device` or
@@ -8160,24 +12348,45 @@ impl DutivaCore {
     ///
     /// # Errors
     /// A product without an assistant; a vault read.
+    #[cfg(feature = "invest")]
     pub fn assistant_brain(&self) -> Result<String, Failure> {
         Ok(self.0.assistant_brain()?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn assistant_brain(&self) -> Result<String, Failure> {
+        unsupported_product()
     }
 
     /// Chooses where the assistant thinks.
     ///
     /// # Errors
     /// `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+    #[cfg(feature = "invest")]
     pub fn set_assistant_brain(&self, brain: String) -> Result<(), Failure> {
         Ok(self.0.set_assistant_brain(&brain)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_assistant_brain(&self, brain: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// The person's own model, if one is kept.
     ///
     /// # Errors
     /// A product without an assistant; a vault read.
+    #[cfg(feature = "invest")]
     pub fn own_model(&self) -> Result<Option<OwnModel>, Failure> {
         Ok(self.0.own_model()?.map(OwnModel::from))
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn own_model(&self) -> Result<Option<OwnModel>, Failure> {
+        unsupported_product()
     }
 
     /// Keeps the person's own model and key or token (`Some("")` forgets
@@ -8186,6 +12395,7 @@ impl DutivaCore {
     /// # Errors
     /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
     /// empty model name; a vault write.
+    #[cfg(feature = "invest")]
     pub fn set_own_model(
         &self,
         url: String,
@@ -8195,25 +12405,54 @@ impl DutivaCore {
         Ok(self.0.set_own_model(&url, &model, key)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Forgets the person's own model and its key; the conversations kept
     /// here go too when `forget_talks`.
     ///
     /// # Errors
     /// A vault write.
+    #[cfg(feature = "invest")]
     pub fn clear_own_model(&self, forget_talks: bool) -> Result<(), Failure> {
         Ok(self.0.clear_own_model(forget_talks)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn clear_own_model(&self, forget_talks: bool) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// The models an address serves.
     ///
     /// # Errors
     /// `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+    #[cfg(feature = "invest")]
     pub fn own_model_probe(
         &self,
         url: String,
         key: Option<String>,
     ) -> Result<Vec<String>, Failure> {
         Ok(self.0.own_model_probe(&url, key)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn own_model_probe(
+        &self,
+        url: String,
+        key: Option<String>,
+    ) -> Result<Vec<String>, Failure> {
+        unsupported_product()
     }
 
     /// Builds a turn for a model on this device, after the crisis check;
@@ -8223,6 +12462,7 @@ impl DutivaCore {
     /// # Errors
     /// `Rejected` (`empty_message`, `message_too_long`,
     /// `thread_not_found`, `dutiva_brain`); another product or language.
+    #[cfg(feature = "invest")]
     pub fn assistant_turn(
         &self,
         thread_id: Option<String>,
@@ -8235,11 +12475,23 @@ impl DutivaCore {
             .into())
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn assistant_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<AssistantTurn, Failure> {
+        unsupported_product()
+    }
+
     /// Files a device model's whole reply, kept on this device only.
     ///
     /// # Errors
     /// `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
     /// write.
+    #[cfg(feature = "invest")]
     pub fn assistant_answer(
         &self,
         thread_id: String,
@@ -8252,6 +12504,17 @@ impl DutivaCore {
             .into())
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn assistant_answer(
+        &self,
+        thread_id: String,
+        message_id: String,
+        reply: String,
+    ) -> Result<AssistantReply, Failure> {
+        unsupported_product()
+    }
+
     /// A turn with the person's own model, streamed: `turn`, the reply's
     /// pieces as the model writes them, then `done` with the reply as
     /// filed. A crisis turn ends after `turn` and reaches no model.
@@ -8260,6 +12523,7 @@ impl DutivaCore {
     /// # Errors
     /// `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
     /// `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
+    #[cfg(feature = "invest")]
     pub fn assistant_own_send(
         &self,
         thread_id: Option<String>,
@@ -8274,11 +12538,24 @@ impl DutivaCore {
         Ok(())
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn assistant_own_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        sink: StreamSink<AssistantEvent>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Takes back the person's words (the model could not answer); returns
     /// them.
     ///
     /// # Errors
     /// `InvalidMessage` for words not in that thread; a vault write.
+    #[cfg(feature = "invest")]
     pub fn assistant_take_back(
         &self,
         thread_id: String,
@@ -8287,10 +12564,21 @@ impl DutivaCore {
         Ok(self.0.assistant_take_back(&thread_id, &message_id)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn assistant_take_back(
+        &self,
+        thread_id: String,
+        message_id: String,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// What a local model proposed in one conversation, oldest first.
     ///
     /// # Errors
     /// A vault read.
+    #[cfg(feature = "invest")]
     pub fn assistant_proposals(&self, thread_id: String) -> Result<Vec<LocalProposal>, Failure> {
         Ok(self
             .0
@@ -8300,12 +12588,19 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn assistant_proposals(&self, thread_id: String) -> Result<Vec<LocalProposal>, Failure> {
+        unsupported_product()
+    }
+
     /// The person's say on one proposal: keeping a fact writes the memory;
     /// keeping a symbol only marks it (the app watches it).
     ///
     /// # Errors
     /// `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
     /// refusals.
+    #[cfg(feature = "invest")]
     pub fn settle_assistant_proposal(
         &self,
         message_id: String,
@@ -8315,12 +12610,30 @@ impl DutivaCore {
         Ok(self.0.settle_assistant_proposal(&message_id, index, keep)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn settle_assistant_proposal(
+        &self,
+        message_id: String,
+        index: u32,
+        keep: bool,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Forgets one conversation kept on this device.
     ///
     /// # Errors
     /// `Rejected` (`thread_not_found`); a vault write.
+    #[cfg(feature = "invest")]
     pub fn forget_assistant_thread(&self, thread_id: String) -> Result<(), Failure> {
         Ok(self.0.forget_assistant_thread(&thread_id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn forget_assistant_thread(&self, thread_id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// A one-off ask for a model on this device (`greeting`, `letter` on
@@ -8328,6 +12641,7 @@ impl DutivaCore {
     ///
     /// # Errors
     /// `InvalidMessage` for an unknown ask, language or day.
+    #[cfg(feature = "invest")]
     pub fn assistant_ask(
         &self,
         kind: String,
@@ -8345,11 +12659,23 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn assistant_ask(
+        &self,
+        kind: String,
+        lang: String,
+        today: String,
+    ) -> Result<Vec<ChatLine>, Failure> {
+        unsupported_product()
+    }
+
     /// Files a device model's answer to a one-off ask: the greeting's line,
     /// or the letter, kept.
     ///
     /// # Errors
     /// As `assistant_ask`; a vault write.
+    #[cfg(feature = "invest")]
     pub fn assistant_asked(
         &self,
         kind: String,
@@ -8360,11 +12686,24 @@ impl DutivaCore {
         Ok(self.0.assistant_asked(&kind, &lang, &today, &reply)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn assistant_asked(
+        &self,
+        kind: String,
+        lang: String,
+        today: String,
+        reply: String,
+    ) -> Result<Option<String>, Failure> {
+        unsupported_product()
+    }
+
     /// `helpful`, `incorrect`, `unclear` or `risky` on one answer.
     ///
     /// # Errors
     /// `Rejected` (`unknown_reaction`, `message_not_found`), the online
     /// errors.
+    #[cfg(feature = "invest")]
     pub fn tally_react(
         &self,
         thread_id: String,
@@ -8374,12 +12713,30 @@ impl DutivaCore {
         Ok(self.0.tally_react(&thread_id, &message_id, &event)?)
     }
 
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn tally_react(
+        &self,
+        thread_id: String,
+        message_id: String,
+        event: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Takes back the proposals one answer filed.
     ///
     /// # Errors
     /// `Rejected` (`already_undone`), the online errors.
+    #[cfg(feature = "invest")]
     pub fn tally_undo(&self, thread_id: String, message_id: String) -> Result<(), Failure> {
         Ok(self.0.tally_undo(&thread_id, &message_id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn tally_undo(&self, thread_id: String, message_id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Accepts a proposal from the review inbox.
@@ -8387,41 +12744,77 @@ impl DutivaCore {
     /// # Errors
     /// `Rejected` (`suggestion_not_found`, the server's own), the online
     /// errors.
+    #[cfg(feature = "invest")]
     pub fn accept_suggestion(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.accept_suggestion(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn accept_suggestion(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Dismisses a proposal.
     ///
     /// # Errors
     /// The online errors.
+    #[cfg(feature = "invest")]
     pub fn dismiss_suggestion(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.dismiss_suggestion(&id)?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn dismiss_suggestion(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Whether Tally can answer now.
     ///
     /// # Errors
     /// The online errors.
+    #[cfg(feature = "invest")]
     pub fn tally_available(&self) -> Result<bool, Failure> {
         Ok(self.0.tally_available()?)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn tally_available(&self) -> Result<bool, Failure> {
+        unsupported_product()
     }
 
     /// Words in a reason, as the server counts them.
     #[frb(sync)]
     #[must_use]
+    #[cfg(feature = "invest")]
     pub fn reason_words(&self, text: String) -> u32 {
         dutiva_core::trades::reason_words(&text)
+    }
+
+    #[cfg(not(feature = "invest"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn reason_words(&self, text: String) -> u32 {
+        0
     }
 
     // ── exercises and paths (Wellness) ────────────────────────────────
 
     /// The guided-exercise catalogue.
+    #[cfg(feature = "wellness")]
     pub fn exercises(&self) -> Result<Vec<Exercise>, Failure> {
         Ok(self.0.exercises()?.into_iter().map(exercise).collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn exercises(&self) -> Result<Vec<Exercise>, Failure> {
+        unsupported_product()
+    }
+
     /// Starts a run of an exercise; returns its id.
+    #[cfg(feature = "wellness")]
     pub fn start_exercise(
         &self,
         exercise_id: String,
@@ -8430,7 +12823,18 @@ impl DutivaCore {
         Ok(self.0.start_exercise(&exercise_id, proposed_by_mira)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn start_exercise(
+        &self,
+        exercise_id: String,
+        proposed_by_mira: bool,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Finishes a run, keeping what the member wrote.
+    #[cfg(feature = "wellness")]
     pub fn finish_exercise(
         &self,
         run_id: String,
@@ -8449,17 +12853,43 @@ impl DutivaCore {
             .finish_exercise(&run_id, &answers, closing.as_deref())?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn finish_exercise(
+        &self,
+        run_id: String,
+        answers: Vec<ExerciseAnswer>,
+        closing: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The paths and the member's place on them.
+    #[cfg(feature = "wellness")]
     pub fn paths(&self) -> Result<Paths, Failure> {
         Ok(paths_view(self.0.paths()?))
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn paths(&self) -> Result<Paths, Failure> {
+        unsupported_product()
+    }
+
     /// Starts a path (one active at a time); returns the enrolment's id.
+    #[cfg(feature = "wellness")]
     pub fn start_path(&self, path_id: String) -> Result<String, Failure> {
         Ok(self.0.start_path(&path_id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn start_path(&self, path_id: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Checks or unchecks a step of the active path.
+    #[cfg(feature = "wellness")]
     pub fn set_path_step(
         &self,
         enrollment_id: String,
@@ -8469,12 +12899,31 @@ impl DutivaCore {
         Ok(self.0.set_path_step(&enrollment_id, position, done)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_path_step(
+        &self,
+        enrollment_id: String,
+        position: u32,
+        done: bool,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Leaves the active path.
+    #[cfg(feature = "wellness")]
     pub fn leave_path(&self, enrollment_id: String) -> Result<(), Failure> {
         Ok(self.0.leave_path(&enrollment_id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn leave_path(&self, enrollment_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Starts an exercise Mira suggested, on the member's yes.
+    #[cfg(feature = "wellness")]
     pub fn keep_mira_exercise(
         &self,
         message_id: String,
@@ -8487,14 +12936,32 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn keep_mira_exercise(
+        &self,
+        message_id: String,
+        index: u32,
+    ) -> Result<ExerciseRun, Failure> {
+        unsupported_product()
+    }
+
     /// Starts a path Mira suggested, on the member's yes.
+    #[cfg(feature = "wellness")]
     pub fn keep_mira_path(&self, message_id: String, index: u32) -> Result<String, Failure> {
         Ok(self.0.keep_mira_path(&message_id, index)?)
+    }
+
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn keep_mira_path(&self, message_id: String, index: u32) -> Result<String, Failure> {
+        unsupported_product()
     }
 
     // ── the community (Wellness) ──────────────────────────────────────
 
     /// The member's handle, standing and rooms.
+    #[cfg(feature = "wellness")]
     pub fn community_me(&self) -> Result<CommunityMe, Failure> {
         let m = self.0.community_me()?;
         Ok(CommunityMe {
@@ -8507,18 +12974,39 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn community_me(&self) -> Result<CommunityMe, Failure> {
+        unsupported_product()
+    }
+
     /// The rooms, in order.
+    #[cfg(feature = "wellness")]
     pub fn spaces(&self) -> Result<Vec<CommunitySpace>, Failure> {
         Ok(self.0.spaces()?.into_iter().map(community_space).collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn spaces(&self) -> Result<Vec<CommunitySpace>, Failure> {
+        unsupported_product()
+    }
+
     /// Joins or leaves a room.
+    #[cfg(feature = "wellness")]
     pub fn set_space_joined(&self, space_id: String, joined: bool) -> Result<(), Failure> {
         Ok(self.0.set_space_joined(&space_id, joined)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_space_joined(&self, space_id: String, joined: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// A room's threads, 30 at a time.
     /// The server's fixed topic list, in order.
+    #[cfg(feature = "wellness")]
     pub fn topic_list(&self) -> Result<Vec<CommunityTopic>, Failure> {
         Ok(self
             .0
@@ -8533,7 +13021,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn topic_list(&self) -> Result<Vec<CommunityTopic>, Failure> {
+        unsupported_product()
+    }
+
     /// The member's topics, oldest first — never sent anywhere.
+    #[cfg(feature = "wellness")]
     pub fn topics(&self) -> Result<Vec<TopicView>, Failure> {
         Ok(self
             .0
@@ -8547,32 +13042,74 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn topics(&self) -> Result<Vec<TopicView>, Failure> {
+        unsupported_product()
+    }
+
     /// The "not interested" keys.
+    #[cfg(feature = "wellness")]
     pub fn topic_blocks(&self) -> Result<Vec<String>, Failure> {
         Ok(self.0.topic_blocks()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn topic_blocks(&self) -> Result<Vec<String>, Failure> {
+        unsupported_product()
+    }
+
     /// Pick a topic (`source` `member` or `mira`).
+    #[cfg(feature = "wellness")]
     pub fn add_topic(&self, key: String, source: String) -> Result<(), Failure> {
         Ok(self.0.add_topic(&key, &source)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn add_topic(&self, key: String, source: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Take a topic off.
+    #[cfg(feature = "wellness")]
     pub fn remove_topic(&self, key: String) -> Result<(), Failure> {
         Ok(self.0.remove_topic(&key)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn remove_topic(&self, key: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// "Not interested in this topic".
+    #[cfg(feature = "wellness")]
     pub fn block_topic(&self, key: String) -> Result<(), Failure> {
         Ok(self.0.block_topic(&key)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn block_topic(&self, key: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Undo a "not interested".
+    #[cfg(feature = "wellness")]
     pub fn unblock_topic(&self, key: String) -> Result<(), Failure> {
         Ok(self.0.unblock_topic(&key)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn unblock_topic(&self, key: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// For you, ranked on the device.
+    #[cfg(feature = "wellness")]
     pub fn for_you(&self) -> Result<Vec<RankedPost>, Failure> {
         Ok(self
             .0
@@ -8585,7 +13122,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn for_you(&self) -> Result<Vec<RankedPost>, Failure> {
+        unsupported_product()
+    }
+
     /// Today's private moments, in priority order.
+    #[cfg(feature = "wellness")]
     pub fn moments(&self, today: String) -> Result<Vec<PrivateMomentView>, Failure> {
         Ok(self
             .0
@@ -8595,7 +13139,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn moments(&self, today: String) -> Result<Vec<PrivateMomentView>, Failure> {
+        unsupported_product()
+    }
+
     /// For you, whole: ranked posts with private moments woven in.
+    #[cfg(feature = "wellness")]
     pub fn for_you_feed(&self, today: String) -> Result<Vec<FeedItemView>, Failure> {
         Ok(self
             .0
@@ -8605,6 +13156,13 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn for_you_feed(&self, today: String) -> Result<Vec<FeedItemView>, Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(feature = "wellness")]
     pub fn following_feed(&self, today: String) -> Result<Vec<FeedItemView>, Failure> {
         Ok(self
             .0
@@ -8614,7 +13172,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn following_feed(&self, today: String) -> Result<Vec<FeedItemView>, Failure> {
+        unsupported_product()
+    }
+
     /// Following's next older page, thirty posts per tap.
+    #[cfg(feature = "wellness")]
     pub fn following_feed_page(
         &self,
         today: String,
@@ -8628,7 +13193,18 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn following_feed_page(
+        &self,
+        today: String,
+        before: Option<String>,
+    ) -> Result<Vec<FeedItemView>, Failure> {
+        unsupported_product()
+    }
+
     /// Today's shared check-in row: the member's own circle first.
+    #[cfg(feature = "wellness")]
     pub fn shared_checkins(&self) -> Result<Vec<SharedCheckin>, Failure> {
         Ok(self
             .0
@@ -8638,12 +13214,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn shared_checkins(&self) -> Result<Vec<SharedCheckin>, Failure> {
+        unsupported_product()
+    }
+
     /// Marks a circle opened; kept on this device only.
+    #[cfg(feature = "wellness")]
     pub fn mark_checkin_opened(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.mark_checkin_opened(&id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mark_checkin_opened(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Shares today's check-in to the row; the server decides its status.
+    #[cfg(feature = "wellness")]
     pub fn share_checkin(
         &self,
         mood: String,
@@ -8659,32 +13249,79 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn share_checkin(
+        &self,
+        mood: String,
+        line: Option<String>,
+        lang: String,
+    ) -> Result<PostOutcome, Failure> {
+        unsupported_product()
+    }
+
     /// Holds a shared check-in, or unholds it.
+    #[cfg(feature = "wellness")]
     pub fn set_checkin_held(&self, checkin_id: String, held: bool) -> Result<(), Failure> {
         Ok(self.0.set_checkin_held(&checkin_id, held)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_checkin_held(&self, checkin_id: String, held: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Takes the member's own shared check-in down.
+    #[cfg(feature = "wellness")]
     pub fn take_down_checkin(&self, checkin_id: String) -> Result<(), Failure> {
         Ok(self.0.take_down_checkin(&checkin_id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn take_down_checkin(&self, checkin_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// A handle's profile, with shared milestones and posts.
+    #[cfg(feature = "wellness")]
     pub fn profile(&self, handle: String) -> Result<CommunityProfile, Failure> {
         Ok(community_profile(self.0.profile(&handle)?))
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn profile(&self, handle: String) -> Result<CommunityProfile, Failure> {
+        unsupported_product()
+    }
+
     /// Follows a handle, or unfollows it. Quiet — they are never told.
+    #[cfg(feature = "wellness")]
     pub fn set_handle_following(&self, handle: String, following: bool) -> Result<(), Failure> {
         Ok(self.0.set_handle_following(&handle, following)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_handle_following(&self, handle: String, following: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Blocks a handle, or unblocks it. Quiet — they are never told.
+    #[cfg(feature = "wellness")]
     pub fn set_handle_blocked(&self, handle: String, blocked: bool) -> Result<(), Failure> {
         Ok(self.0.set_handle_blocked(&handle, blocked)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_handle_blocked(&self, handle: String, blocked: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Shares a vault milestone as its own kind of post.
+    #[cfg(feature = "wellness")]
     pub fn share_milestone(
         &self,
         space_id: String,
@@ -8702,7 +13339,19 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn share_milestone(
+        &self,
+        space_id: String,
+        milestone_id: String,
+        audience: String,
+    ) -> Result<PostOutcome, Failure> {
+        unsupported_product()
+    }
+
     /// Saves the profile's one about line; the server moderates it.
+    #[cfg(feature = "wellness")]
     pub fn set_about(&self, about: String) -> Result<PostOutcome, Failure> {
         let out = self.0.set_about(&about)?;
         Ok(PostOutcome {
@@ -8713,17 +13362,38 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_about(&self, about: String) -> Result<PostOutcome, Failure> {
+        unsupported_product()
+    }
+
     /// Whether "Private moments in my feed" is on.
+    #[cfg(feature = "wellness")]
     pub fn private_moments_on(&self) -> Result<bool, Failure> {
         Ok(self.0.private_moments_on()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn private_moments_on(&self) -> Result<bool, Failure> {
+        unsupported_product()
+    }
+
     /// Turns private moments in the feed on or off.
+    #[cfg(feature = "wellness")]
     pub fn set_private_moments_on(&self, on: bool) -> Result<(), Failure> {
         Ok(self.0.set_private_moments_on(on)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_private_moments_on(&self, on: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The milestones the member marked in Story, newest first.
+    #[cfg(feature = "wellness")]
     pub fn milestones(&self) -> Result<Vec<MilestoneView>, Failure> {
         Ok(self
             .0
@@ -8739,32 +13409,74 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn milestones(&self) -> Result<Vec<MilestoneView>, Failure> {
+        unsupported_product()
+    }
+
     /// Marks a milestone: the member's words and the day they chose.
+    #[cfg(feature = "wellness")]
     pub fn mark_milestone(&self, text: String, day: String) -> Result<String, Failure> {
         Ok(self.0.mark_milestone(&text, &day)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mark_milestone(&self, text: String, day: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Takes a milestone mark off.
+    #[cfg(feature = "wellness")]
     pub fn unmark_milestone(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.unmark_milestone(&id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn unmark_milestone(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Notes the milestone became a post.
+    #[cfg(feature = "wellness")]
     pub fn milestone_shared(&self, id: String, post_id: String) -> Result<(), Failure> {
         Ok(self.0.milestone_shared(&id, &post_id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn milestone_shared(&self, id: String, post_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Holds a post, or unholds it — the feed's one gesture.
+    #[cfg(feature = "wellness")]
     pub fn set_post_held(&self, post_id: String, held: bool) -> Result<(), Failure> {
         Ok(self.0.set_post_held(&post_id, held)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_post_held(&self, post_id: String, held: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Saves a post to the private shelf, or takes it off.
+    #[cfg(feature = "wellness")]
     pub fn set_post_saved(&self, post_id: String, saved: bool) -> Result<(), Failure> {
         Ok(self.0.set_post_saved(&post_id, saved)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_post_saved(&self, post_id: String, saved: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The shelf: saved posts, newest save first.
+    #[cfg(feature = "wellness")]
     pub fn saved_posts(&self) -> Result<Vec<CommunityPost>, Failure> {
         Ok(self
             .0
@@ -8774,16 +13486,37 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn saved_posts(&self) -> Result<Vec<CommunityPost>, Failure> {
+        unsupported_product()
+    }
+
     /// Muted handles, on the device.
+    #[cfg(feature = "wellness")]
     pub fn muted_handles(&self) -> Result<Vec<String>, Failure> {
         Ok(self.0.muted_handles()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn muted_handles(&self) -> Result<Vec<String>, Failure> {
+        unsupported_product()
+    }
+
     /// Mutes a handle, or unmutes it. Quiet — they are never told.
+    #[cfg(feature = "wellness")]
     pub fn set_handle_muted(&self, handle: String, muted: bool) -> Result<(), Failure> {
         Ok(self.0.set_handle_muted(&handle, muted)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_handle_muted(&self, handle: String, muted: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
+    #[cfg(feature = "wellness")]
     pub fn threads(
         &self,
         space_id: String,
@@ -8797,7 +13530,18 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn threads(
+        &self,
+        space_id: String,
+        before: Option<String>,
+    ) -> Result<Vec<CommunityPost>, Failure> {
+        unsupported_product()
+    }
+
     /// A thread with its replies.
+    #[cfg(feature = "wellness")]
     pub fn thread(&self, post_id: String) -> Result<CommunityThread, Failure> {
         let (first, replies) = self.0.thread(&post_id)?;
         Ok(CommunityThread {
@@ -8806,12 +13550,26 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn thread(&self, post_id: String) -> Result<CommunityThread, Failure> {
+        unsupported_product()
+    }
+
     /// Chooses the member's handle.
+    #[cfg(feature = "wellness")]
     pub fn create_handle(&self, handle: String) -> Result<(), Failure> {
         Ok(self.0.create_handle(&handle)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn create_handle(&self, handle: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Posts or replies; the server decides what happens to it.
+    #[cfg(feature = "wellness")]
     pub fn post(
         &self,
         space_id: String,
@@ -8835,7 +13593,21 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn post(
+        &self,
+        space_id: String,
+        parent_id: Option<String>,
+        body: String,
+        media_path: Option<String>,
+        audience: String,
+    ) -> Result<PostOutcome, Failure> {
+        unsupported_product()
+    }
+
     /// Published posts in a room containing the words (two characters or more).
+    #[cfg(feature = "wellness")]
     pub fn search_room(
         &self,
         space_id: String,
@@ -8849,7 +13621,18 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn search_room(
+        &self,
+        space_id: String,
+        query: String,
+    ) -> Result<Vec<CommunityPost>, Failure> {
+        unsupported_product()
+    }
+
     /// Shares a check-in's note to the public square; the server decides it.
+    #[cfg(feature = "wellness")]
     pub fn share_to_square(&self, note: String) -> Result<PostOutcome, Failure> {
         let o = self.0.share_to_square(&note)?;
         Ok(PostOutcome {
@@ -8860,7 +13643,14 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn share_to_square(&self, note: String) -> Result<PostOutcome, Failure> {
+        unsupported_product()
+    }
+
     /// Changes the words of the member's own post; the server decides again.
+    #[cfg(feature = "wellness")]
     pub fn edit_post(&self, post_id: String, body: String) -> Result<PostOutcome, Failure> {
         let o = self.0.edit_post(&post_id, &body)?;
         Ok(PostOutcome {
@@ -8871,13 +13661,27 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn edit_post(&self, post_id: String, body: String) -> Result<PostOutcome, Failure> {
+        unsupported_product()
+    }
+
     /// Asks a person to look again (`post`, `note` or `request`).
+    #[cfg(feature = "wellness")]
     pub fn appeal(&self, kind: String, id: String, note: Option<String>) -> Result<(), Failure> {
         Ok(self.0.appeal(&kind, &id, note.as_deref())?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn appeal(&self, kind: String, id: String, note: Option<String>) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The community on Today: the square's newest posts by people, this
     /// week's count, and up to two joined rooms' newest.
+    #[cfg(feature = "wellness")]
     pub fn community_pulse(&self) -> Result<CommunityPulse, Failure> {
         let p = self.0.community_pulse()?;
         Ok(CommunityPulse {
@@ -8895,22 +13699,50 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn community_pulse(&self) -> Result<CommunityPulse, Failure> {
+        unsupported_product()
+    }
+
     /// Whether the house bot's posts are hidden ("Bot replies" off).
+    #[cfg(feature = "wellness")]
     pub fn hide_bots(&self) -> Result<bool, Failure> {
         Ok(self.0.hide_bots()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hide_bots(&self) -> Result<bool, Failure> {
+        unsupported_product()
+    }
+
     /// Hides or shows the house bot's posts (the device keeps it at once).
+    #[cfg(feature = "wellness")]
     pub fn set_hide_bots(&self, hidden: bool) -> Result<(), Failure> {
         Ok(self.0.set_hide_bots(hidden)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_hide_bots(&self, hidden: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Deletes one of the member's own posts.
+    #[cfg(feature = "wellness")]
     pub fn delete_post(&self, post_id: String) -> Result<(), Failure> {
         Ok(self.0.delete_post(&post_id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn delete_post(&self, post_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Reports a post.
+    #[cfg(feature = "wellness")]
     pub fn report_post(
         &self,
         post_id: String,
@@ -8920,9 +13752,21 @@ impl DutivaCore {
         Ok(self.0.report_post(&post_id, &reason, note.as_deref())?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn report_post(
+        &self,
+        post_id: String,
+        reason: String,
+        note: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     // ── private notes, photos, the library (Wellness) ─────────────────
 
     /// The notes inbox.
+    #[cfg(feature = "wellness")]
     pub fn notes(&self) -> Result<NotesInbox, Failure> {
         let n = self.0.notes()?;
         Ok(NotesInbox {
@@ -8949,7 +13793,14 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn notes(&self) -> Result<NotesInbox, Failure> {
+        unsupported_product()
+    }
+
     /// A thread's notes, oldest first; older with `before`.
+    #[cfg(feature = "wellness")]
     pub fn note_thread(
         &self,
         thread_id: String,
@@ -8977,7 +13828,18 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn note_thread(
+        &self,
+        thread_id: String,
+        before: Option<String>,
+    ) -> Result<NoteThreadView, Failure> {
+        unsupported_product()
+    }
+
     /// Asks to write to a post's author.
+    #[cfg(feature = "wellness")]
     pub fn request_note(
         &self,
         post_id: String,
@@ -8994,7 +13856,19 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn request_note(
+        &self,
+        post_id: String,
+        body: String,
+        media_path: Option<String>,
+    ) -> Result<NoteRequestOutcome, Failure> {
+        unsupported_product()
+    }
+
     /// Asks to write to a handle directly, from a profile or check-in.
+    #[cfg(feature = "wellness")]
     pub fn request_note_to_handle(
         &self,
         handle: String,
@@ -9011,7 +13885,19 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn request_note_to_handle(
+        &self,
+        handle: String,
+        body: String,
+        media_path: Option<String>,
+    ) -> Result<NoteRequestOutcome, Failure> {
+        unsupported_product()
+    }
+
     /// Accepts a request (the new thread's id) or lets it go.
+    #[cfg(feature = "wellness")]
     pub fn respond_note(
         &self,
         request_id: String,
@@ -9020,7 +13906,18 @@ impl DutivaCore {
         Ok(self.0.respond_note(&request_id, accept)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn respond_note(
+        &self,
+        request_id: String,
+        accept: bool,
+    ) -> Result<Option<String>, Failure> {
+        unsupported_product()
+    }
+
     /// Sends a note; the server decides it.
+    #[cfg(feature = "wellness")]
     pub fn send_note(
         &self,
         thread_id: String,
@@ -9036,17 +13933,43 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn send_note(
+        &self,
+        thread_id: String,
+        body: String,
+        media_path: Option<String>,
+    ) -> Result<PostOutcome, Failure> {
+        unsupported_product()
+    }
+
     /// Blocks the other member in a thread.
+    #[cfg(feature = "wellness")]
     pub fn block_in_thread(&self, thread_id: String) -> Result<(), Failure> {
         Ok(self.0.block_in_thread(&thread_id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn block_in_thread(&self, thread_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Unblocks someone, by the inbox's key.
+    #[cfg(feature = "wellness")]
     pub fn unblock(&self, key: String) -> Result<(), Failure> {
         Ok(self.0.unblock(&key)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn unblock(&self, key: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Reports a note.
+    #[cfg(feature = "wellness")]
     pub fn report_note(
         &self,
         message_id: String,
@@ -9056,17 +13979,43 @@ impl DutivaCore {
         Ok(self.0.report_note(&message_id, &reason, note.as_deref())?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn report_note(
+        &self,
+        message_id: String,
+        reason: String,
+        note: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Uploads a photo the member picked (re-encoded, no metadata); its path.
+    #[cfg(feature = "wellness")]
     pub fn upload_photo(&self, bytes: Vec<u8>) -> Result<String, Failure> {
         Ok(self.0.upload_photo(&bytes)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn upload_photo(&self, bytes: Vec<u8>) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// A link to show a photo, good for an hour.
+    #[cfg(feature = "wellness")]
     pub fn photo_url(&self, path: String) -> Result<String, Failure> {
         Ok(self.0.photo_url(&path)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn photo_url(&self, path: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// The Knowledge Centre's topics (members see published ones only).
+    #[cfg(feature = "wellness")]
     pub fn knowledge_topics(&self) -> Result<Vec<KnowledgeTopic>, Failure> {
         Ok(self
             .0
@@ -9076,17 +14025,38 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn knowledge_topics(&self) -> Result<Vec<KnowledgeTopic>, Failure> {
+        unsupported_product()
+    }
+
     /// Whether the member is staff (the way to the review desk).
+    #[cfg(feature = "wellness")]
     pub fn knowledge_staff(&self) -> Result<bool, Failure> {
         Ok(self.0.knowledge_staff()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn knowledge_staff(&self) -> Result<bool, Failure> {
+        unsupported_product()
+    }
+
     /// The review desk (staff only).
+    #[cfg(feature = "wellness")]
     pub fn knowledge_review(&self) -> Result<ReviewDesk, Failure> {
         Ok(review_desk(self.0.knowledge_review()?))
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn knowledge_review(&self) -> Result<ReviewDesk, Failure> {
+        unsupported_product()
+    }
+
     /// Decides one item: approve, publish, send back (with a note), retire.
+    #[cfg(feature = "wellness")]
     pub fn review_knowledge_item(
         &self,
         kind: String,
@@ -9099,7 +14069,20 @@ impl DutivaCore {
             .review_knowledge_item(&kind, &key, &action, note.as_deref())?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn review_knowledge_item(
+        &self,
+        kind: String,
+        key: String,
+        action: String,
+        note: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The library's reads in `lang`.
+    #[cfg(feature = "wellness")]
     pub fn library_reads(&self, lang: String) -> Result<Vec<LibraryRead>, Failure> {
         Ok(self
             .0
@@ -9118,15 +14101,29 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn library_reads(&self, lang: String) -> Result<Vec<LibraryRead>, Failure> {
+        unsupported_product()
+    }
+
     // ── the field guide (Wellness) ───────────────────────────────────
 
     /// The member's field guide.
+    #[cfg(feature = "wellness")]
     pub fn guide(&self) -> Result<Guide, Failure> {
         Ok(guide_view(self.0.guide()?))
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn guide(&self) -> Result<Guide, Failure> {
+        unsupported_product()
+    }
+
     /// Adds a line in the member's words; returns its id. `kind` defaults
     /// to the section's first, `mode` (s4 only) to steady.
+    #[cfg(feature = "wellness")]
     pub fn add_guide_line(
         &self,
         section: String,
@@ -9139,17 +14136,44 @@ impl DutivaCore {
             .add_guide_line(&section, kind.as_deref(), &body, mode.as_deref())?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn add_guide_line(
+        &self,
+        section: String,
+        kind: Option<String>,
+        body: String,
+        mode: Option<String>,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Changes a line's words and kind; new words re-affirm it.
+    #[cfg(feature = "wellness")]
     pub fn edit_guide_line(&self, id: String, body: String, kind: String) -> Result<(), Failure> {
         Ok(self.0.edit_guide_line(&id, &body, &kind)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn edit_guide_line(&self, id: String, body: String, kind: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// "Still true?" — yes.
+    #[cfg(feature = "wellness")]
     pub fn affirm_guide_line(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.affirm_guide_line(&id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn affirm_guide_line(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Points a line at one thing, or at nothing when both are `None`.
+    #[cfg(feature = "wellness")]
     pub fn set_guide_line_link(
         &self,
         id: String,
@@ -9161,12 +14185,31 @@ impl DutivaCore {
             .set_guide_line_link(&id, link_type.as_deref(), link_ref.as_deref())?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_guide_line_link(
+        &self,
+        id: String,
+        link_type: Option<String>,
+        link_ref: Option<String>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Pairs a move in s5 with the sign it answers, or unpairs it.
+    #[cfg(feature = "wellness")]
     pub fn pair_guide_line(&self, id: String, sign_id: Option<String>) -> Result<(), Failure> {
         Ok(self.0.pair_guide_line(&id, sign_id.as_deref())?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn pair_guide_line(&self, id: String, sign_id: Option<String>) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The glance for the seven days ending `today`.
+    #[cfg(feature = "wellness")]
     pub fn glance(&self, today: String) -> Result<Glance, Failure> {
         let g = self.0.glance(&today)?;
         Ok(Glance {
@@ -9193,9 +14236,16 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn glance(&self, today: String) -> Result<Glance, Failure> {
+        unsupported_product()
+    }
+
     /// "Your days": earlier days with a check-in, a habit kept or a journal
     /// entry, and today for its entries; newest first. `offset_minutes` is
     /// the member's offset east of UTC.
+    #[cfg(feature = "wellness")]
     pub fn your_days(
         &self,
         today: String,
@@ -9218,7 +14268,19 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn your_days(
+        &self,
+        today: String,
+        count: u32,
+        offset_minutes: i32,
+    ) -> Result<Vec<DayCard>, Failure> {
+        unsupported_product()
+    }
+
     /// The journal, newest first.
+    #[cfg(feature = "wellness")]
     pub fn journal_entries(&self) -> Result<Vec<JournalEntry>, Failure> {
         Ok(self
             .0
@@ -9228,27 +14290,62 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn journal_entries(&self) -> Result<Vec<JournalEntry>, Failure> {
+        unsupported_product()
+    }
+
     /// Writes a private journal entry; its id.
+    #[cfg(feature = "wellness")]
     pub fn add_journal_entry(&self, body: String) -> Result<String, Failure> {
         Ok(self.0.add_journal_entry(&body)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn add_journal_entry(&self, body: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Replaces an entry's words.
+    #[cfg(feature = "wellness")]
     pub fn edit_journal_entry(&self, id: String, body: String) -> Result<(), Failure> {
         Ok(self.0.edit_journal_entry(&id, &body)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn edit_journal_entry(&self, id: String, body: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Lets Mira read an entry, or takes that back.
+    #[cfg(feature = "wellness")]
     pub fn share_journal_entry(&self, id: String, shared: bool) -> Result<(), Failure> {
         Ok(self.0.share_journal_entry(&id, shared)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn share_journal_entry(&self, id: String, shared: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Deletes an entry.
+    #[cfg(feature = "wellness")]
     pub fn delete_journal_entry(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.delete_journal_entry(&id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn delete_journal_entry(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
+    #[cfg(feature = "wellness")]
     pub fn sunday_letter(
         &self,
         today: String,
@@ -9262,7 +14359,19 @@ impl DutivaCore {
         }))
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sunday_letter(
+        &self,
+        today: String,
+        lang: String,
+        write: bool,
+    ) -> Result<Option<Letter>, Failure> {
+        unsupported_product()
+    }
+
     /// Your record, newest first.
+    #[cfg(feature = "wellness")]
     pub fn record_items(&self) -> Result<Vec<RecordItem>, Failure> {
         Ok(self
             .0
@@ -9281,7 +14390,14 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn record_items(&self) -> Result<Vec<RecordItem>, Failure> {
+        unsupported_product()
+    }
+
     /// Adds an item to Your record; its id.
+    #[cfg(feature = "wellness")]
     pub fn add_record_item(
         &self,
         kind: String,
@@ -9294,22 +14410,56 @@ impl DutivaCore {
             .add_record_item(&kind, &title, note.as_deref(), occurred_on.as_deref())?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn add_record_item(
+        &self,
+        kind: String,
+        title: String,
+        note: Option<String>,
+        occurred_on: Option<String>,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Lets Mira read a record item, or takes that back.
+    #[cfg(feature = "wellness")]
     pub fn share_record_item(&self, id: String, shared: bool) -> Result<(), Failure> {
         Ok(self.0.share_record_item(&id, shared)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn share_record_item(&self, id: String, shared: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Removes a record item.
+    #[cfg(feature = "wellness")]
     pub fn remove_record_item(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.remove_record_item(&id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn remove_record_item(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The name on the member's account, if they gave one.
+    #[cfg(feature = "wellness")]
     pub fn member_name(&self) -> Result<Option<String>, Failure> {
         Ok(self.0.member_name()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn member_name(&self) -> Result<Option<String>, Failure> {
+        unsupported_product()
+    }
+
     /// What the product's speech service can do.
+    #[cfg(feature = "wellness")]
     pub fn voice_caps(&self) -> Result<VoiceCaps, Failure> {
         let c = self.0.voice_caps()?;
         Ok(VoiceCaps {
@@ -9318,8 +14468,15 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn voice_caps(&self) -> Result<VoiceCaps, Failure> {
+        unsupported_product()
+    }
+
     /// One phrase (16-bit mono PCM at `sample_rate`) to text, through the
     /// product's own service; nothing is kept.
+    #[cfg(feature = "wellness")]
     pub fn transcribe(
         &self,
         pcm: Vec<u8>,
@@ -9329,60 +14486,142 @@ impl DutivaCore {
         Ok(self.0.transcribe(&pcm, sample_rate, &lang)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn transcribe(
+        &self,
+        pcm: Vec<u8>,
+        sample_rate: u32,
+        lang: String,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// A text said aloud by the product's own service: the audio.
+    #[cfg(feature = "wellness")]
     pub fn synthesize(&self, text: String, lang: String) -> Result<Vec<u8>, Failure> {
         Ok(self.0.synthesize(&text, &lang)?)
+    }
+
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn synthesize(&self, text: String, lang: String) -> Result<Vec<u8>, Failure> {
+        unsupported_product()
     }
 
     /// How many pages, record items and check-ins Mira may read, on this
     /// device (S7: the count includes check-ins, and a part whose
     /// journey switch is off counts nothing).
+    #[cfg(feature = "wellness")]
     pub fn shared_with_mira_count(&self) -> Result<u32, Failure> {
         Ok(self.0.shared_with_mira_count()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn shared_with_mira_count(&self) -> Result<u32, Failure> {
+        unsupported_product()
+    }
+
     /// Stops Mira reading every page, record item and check-in; how many
     /// there were.
+    #[cfg(feature = "wellness")]
     pub fn stop_sharing_everything(&self) -> Result<u32, Failure> {
         Ok(self.0.stop_sharing_everything()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn stop_sharing_everything(&self) -> Result<u32, Failure> {
+        unsupported_product()
+    }
+
     /// Which parts of the journey Mira may read (S7).
+    #[cfg(feature = "wellness")]
     pub fn journey_privacy(&self) -> Result<JourneyPrivacy, Failure> {
         Ok(journey_privacy(self.0.journey_privacy()?))
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn journey_privacy(&self) -> Result<JourneyPrivacy, Failure> {
+        unsupported_product()
+    }
+
     /// Opens or closes one part of the journey to Mira (S7).
+    #[cfg(feature = "wellness")]
     pub fn set_journey_privacy(&self, part: String, allowed: bool) -> Result<(), Failure> {
         Ok(self.0.set_journey_privacy(&part, allowed)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_journey_privacy(&self, part: String, allowed: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Whether Mira may use services outside Canada (online).
+    #[cfg(feature = "wellness")]
     pub fn cloud_ai_consent(&self) -> Result<bool, Failure> {
         Ok(self.0.cloud_ai_consent()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn cloud_ai_consent(&self) -> Result<bool, Failure> {
+        unsupported_product()
+    }
+
     /// Gives or takes back consent to services outside Canada.
+    #[cfg(feature = "wellness")]
     pub fn set_cloud_ai_consent(&self, allow: bool) -> Result<(), Failure> {
         Ok(self.0.set_cloud_ai_consent(allow)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_cloud_ai_consent(&self, allow: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// A copy of everything the member owns, as JSON.
+    #[cfg(feature = "wellness")]
     pub fn export_data(&self) -> Result<String, Failure> {
         Ok(self.0.export_data()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn export_data(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Erases the account on the server, then forgets this device's copy.
+    #[cfg(feature = "wellness")]
     pub fn delete_account(&self) -> Result<(), Failure> {
         Ok(self.0.delete_account()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn delete_account(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Makes reviewed knowledge findable by Mira; how many are left.
+    #[cfg(feature = "wellness")]
     pub fn index_reviewed_knowledge(&self) -> Result<u32, Failure> {
         Ok(self.0.index_reviewed_knowledge()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn index_reviewed_knowledge(&self) -> Result<u32, Failure> {
+        unsupported_product()
+    }
+
     /// The member's reminder settings, or the web's defaults.
+    #[cfg(feature = "wellness")]
     pub fn reminder_prefs(&self) -> Result<ReminderPrefs, Failure> {
         let p = self.0.reminder_prefs()?;
         Ok(ReminderPrefs {
@@ -9394,7 +14633,14 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn reminder_prefs(&self) -> Result<ReminderPrefs, Failure> {
+        unsupported_product()
+    }
+
     /// Saves the member's reminder settings.
+    #[cfg(feature = "wellness")]
     pub fn save_reminder_prefs(&self, prefs: ReminderPrefs) -> Result<(), Failure> {
         Ok(self
             .0
@@ -9407,8 +14653,15 @@ impl DutivaCore {
             })?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_reminder_prefs(&self, prefs: ReminderPrefs) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Keeps where to reach this browser or device for reminders: its push
     /// endpoint and keys.
+    #[cfg(feature = "wellness")]
     pub fn save_push_endpoint(
         &self,
         endpoint: String,
@@ -9418,23 +14671,56 @@ impl DutivaCore {
         Ok(self.0.save_push_endpoint(&endpoint, &p256dh, &auth)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_push_endpoint(
+        &self,
+        endpoint: String,
+        p256dh: String,
+        auth: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Forgets a push endpoint on the server.
+    #[cfg(feature = "wellness")]
     pub fn drop_push_endpoint(&self, endpoint: String) -> Result<(), Failure> {
         Ok(self.0.drop_push_endpoint(&endpoint)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn drop_push_endpoint(&self, endpoint: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Keeps a native device's push address (`apns` or `fcm`), saved
     /// again whenever the OS rotates the token.
+    #[cfg(feature = "wellness")]
     pub fn save_device_token(&self, platform: String, token: String) -> Result<(), Failure> {
         Ok(self.0.save_device_token(&platform, &token)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_device_token(&self, platform: String, token: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Forgets a native device's push address.
+    #[cfg(feature = "wellness")]
     pub fn drop_device_token(&self, token: String) -> Result<(), Failure> {
         Ok(self.0.drop_device_token(&token)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn drop_device_token(&self, token: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The member's habits, each ticked or not on `day`.
+    #[cfg(feature = "wellness")]
     pub fn habits(&self, day: String) -> Result<Vec<Habit>, Failure> {
         Ok(self
             .0
@@ -9450,37 +14736,86 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn habits(&self, day: String) -> Result<Vec<Habit>, Failure> {
+        unsupported_product()
+    }
+
     /// Adds a habit; its id.
+    #[cfg(feature = "wellness")]
     pub fn add_habit(&self, name: String) -> Result<String, Failure> {
         Ok(self.0.add_habit(&name)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn add_habit(&self, name: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Ticks a habit on `day`, or unticks it.
+    #[cfg(feature = "wellness")]
     pub fn set_habit_done(&self, id: String, day: String, done: bool) -> Result<(), Failure> {
         Ok(self.0.set_habit_done(&id, &day, done)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_habit_done(&self, id: String, day: String, done: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Sets a habit's low-battery version; empty clears it.
+    #[cfg(feature = "wellness")]
     pub fn set_habit_small_version(&self, id: String, text: String) -> Result<(), Failure> {
         Ok(self.0.set_habit_small_version(&id, &text)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_habit_small_version(&self, id: String, text: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Removes a habit (archived).
+    #[cfg(feature = "wellness")]
     pub fn remove_habit(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.remove_habit(&id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn remove_habit(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
+    #[cfg(feature = "wellness")]
     pub fn set_guide_line_provider(&self, id: String, include: bool) -> Result<(), Failure> {
         Ok(self.0.set_guide_line_provider(&id, include)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_guide_line_provider(&self, id: String, include: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Keeps a version of the guide as it is now.
+    #[cfg(feature = "wellness")]
     pub fn save_guide_version(&self) -> Result<(), Failure> {
         Ok(self.0.save_guide_version()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn save_guide_version(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The guide's earlier versions, newest first.
+    #[cfg(feature = "wellness")]
     pub fn guide_versions(&self) -> Result<Vec<GuideVersion>, Failure> {
         Ok(self
             .0
@@ -9495,12 +14830,26 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn guide_versions(&self) -> Result<Vec<GuideVersion>, Failure> {
+        unsupported_product()
+    }
+
     /// Brings an earlier version back; the result is kept as a new one.
+    #[cfg(feature = "wellness")]
     pub fn restore_guide_version(&self, version_id: String) -> Result<(), Failure> {
         Ok(self.0.restore_guide_version(&version_id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn restore_guide_version(&self, version_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// What the provider notes hold for the `days` days ending `today`.
+    #[cfg(feature = "wellness")]
     pub fn provider_note(&self, today: String, days: u32) -> Result<ProviderNote, Failure> {
         let n = self.0.provider_note(&today, days)?;
         Ok(ProviderNote {
@@ -9532,22 +14881,50 @@ impl DutivaCore {
         })
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn provider_note(&self, today: String, days: u32) -> Result<ProviderNote, Failure> {
+        unsupported_product()
+    }
+
     /// Removes a line (archived).
+    #[cfg(feature = "wellness")]
     pub fn remove_guide_line(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.remove_guide_line(&id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn remove_guide_line(&self, id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Lets Mira read a section, or stops her (never `s6`).
+    #[cfg(feature = "wellness")]
     pub fn set_guide_section_shared(&self, section: String, shared: bool) -> Result<(), Failure> {
         Ok(self.0.set_guide_section_shared(&section, shared)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_guide_section_shared(&self, section: String, shared: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The day's mode, as the member picks it (`None` clears it).
+    #[cfg(feature = "wellness")]
     pub fn set_day_mode(&self, day: String, mode: Option<String>) -> Result<Checkin, Failure> {
         Ok(checkin(self.0.set_day_mode(&day, mode.as_deref())?))
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_day_mode(&self, day: String, mode: Option<String>) -> Result<Checkin, Failure> {
+        unsupported_product()
+    }
+
     /// Adds a line Mira proposed, in the member's final words; returns its id.
+    #[cfg(feature = "wellness")]
     pub fn keep_mira_guide_line(
         &self,
         message_id: String,
@@ -9557,14 +14934,33 @@ impl DutivaCore {
         Ok(self.0.keep_mira_guide_line(&message_id, index, &body)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn keep_mira_guide_line(
+        &self,
+        message_id: String,
+        index: u32,
+        body: String,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     // ── Mira (Wellness) ──────────────────────────────────────────────
 
     /// Mira's greeting for the member arriving, or `None`.
+    #[cfg(feature = "wellness")]
     pub fn mira_greeting(&self, lang: String) -> Result<Option<String>, Failure> {
         Ok(self.0.mira_greeting(&lang)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_greeting(&self, lang: String) -> Result<Option<String>, Failure> {
+        unsupported_product()
+    }
+
     /// Mira's reflection on the check-in just saved, or `None`.
+    #[cfg(feature = "wellness")]
     pub fn mira_checkin_reflection(
         &self,
         mood: Option<u8>,
@@ -9578,12 +14974,33 @@ impl DutivaCore {
             .mira_checkin_reflection(mood, energy, sensory_load, &note, &lang)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_checkin_reflection(
+        &self,
+        mood: Option<u8>,
+        energy: Option<u8>,
+        sensory_load: Option<u8>,
+        note: String,
+        lang: String,
+    ) -> Result<Option<String>, Failure> {
+        unsupported_product()
+    }
+
     /// The member's conversation with Mira (the newest, or a new one).
+    #[cfg(feature = "wellness")]
     pub fn mira_thread(&self) -> Result<String, Failure> {
         Ok(self.0.mira_thread()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_thread(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// A page of the conversation, oldest first.
+    #[cfg(feature = "wellness")]
     pub fn mira_messages(
         &self,
         thread_id: String,
@@ -9594,9 +15011,20 @@ impl DutivaCore {
         ))
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_messages(
+        &self,
+        thread_id: String,
+        before: Option<String>,
+    ) -> Result<MiraPage, Failure> {
+        unsupported_product()
+    }
+
     /// Sends the member's message; Mira's answer arrives on the stream.
     /// Cancelling the stream stops reading (the server still saves the
     /// reply). A failure arrives as the stream's error.
+    #[cfg(feature = "wellness")]
     pub fn mira_send(
         &self,
         thread_id: String,
@@ -9610,10 +15038,23 @@ impl DutivaCore {
         Ok(())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_send(
+        &self,
+        thread_id: String,
+        message: String,
+        lang: String,
+        sink: StreamSink<MiraEvent>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Watches `topic` (`space`/`note_thread` with an id, `member`
     /// without): `live` when joined and with each heartbeat, `changed`
     /// when the screen should fetch again, `ended` last. The watch runs on
     /// its own thread; cancelling the stream stops it within a heartbeat.
+    #[cfg(feature = "wellness")]
     pub fn live_watch(
         &self,
         topic: String,
@@ -9635,7 +15076,19 @@ impl DutivaCore {
         Ok(())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn live_watch(
+        &self,
+        topic: String,
+        id: Option<String>,
+        sink: StreamSink<LiveEvent>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The member's conversations, most recently active first.
+    #[cfg(feature = "wellness")]
     pub fn mira_threads(&self) -> Result<Vec<MiraThreadSummary>, Failure> {
         Ok(self
             .0
@@ -9652,27 +15105,62 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_threads(&self) -> Result<Vec<MiraThreadSummary>, Failure> {
+        unsupported_product()
+    }
+
     /// A new conversation (the newest is reused while empty); its id.
+    #[cfg(feature = "wellness")]
     pub fn mira_new_thread(&self) -> Result<String, Failure> {
         Ok(self.0.mira_new_thread()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_new_thread(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Deletes a conversation and its messages.
+    #[cfg(feature = "wellness")]
     pub fn delete_mira_thread(&self, thread_id: String) -> Result<(), Failure> {
         Ok(self.0.delete_mira_thread(&thread_id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn delete_mira_thread(&self, thread_id: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Takes back the member's message and what followed; its words.
+    #[cfg(feature = "wellness")]
     pub fn mira_take_back(&self, thread_id: String, message_id: String) -> Result<String, Failure> {
         Ok(self.0.mira_take_back(&thread_id, &message_id)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_take_back(&self, thread_id: String, message_id: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// `helpful` or `unhelpful` on one of Mira's replies.
+    #[cfg(feature = "wellness")]
     pub fn mira_feedback(&self, message_id: String, signal: String) -> Result<(), Failure> {
         Ok(self.0.mira_feedback(&message_id, &signal)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_feedback(&self, message_id: String, signal: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The member's answers on these replies.
+    #[cfg(feature = "wellness")]
     pub fn mira_feedback_for(
         &self,
         message_ids: Vec<String>,
@@ -9685,8 +15173,18 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_feedback_for(
+        &self,
+        message_ids: Vec<String>,
+    ) -> Result<Vec<MiraFeedback>, Failure> {
+        unsupported_product()
+    }
+
     /// As `mira_send`, with one to three photos (re-encoded on the device,
     /// sent with this turn only); the words may be empty.
+    #[cfg(feature = "wellness")]
     pub fn mira_send_with_photos(
         &self,
         thread_id: String,
@@ -9702,21 +15200,49 @@ impl DutivaCore {
         Ok(())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_send_with_photos(
+        &self,
+        thread_id: String,
+        message: String,
+        lang: String,
+        photos: Vec<Vec<u8>>,
+        sink: StreamSink<MiraEvent>,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Gives a conversation the member's own title; empty resets it.
+    #[cfg(feature = "wellness")]
     pub fn rename_mira_thread(&self, thread_id: String, title: String) -> Result<(), Failure> {
         Ok(self.0.rename_mira_thread(&thread_id, &title)?)
+    }
+
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn rename_mira_thread(&self, thread_id: String, title: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     // ── the member's own voice (ADR-0014) ─────────────────────────────
 
     /// The member's own speech provider, if one is kept.
+    #[cfg(feature = "wellness")]
     pub fn own_voice(&self) -> Result<Option<OwnVoice>, Failure> {
         Ok(self.0.own_voice()?.map(OwnVoice::from))
+    }
+
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn own_voice(&self) -> Result<Option<OwnVoice>, Failure> {
+        unsupported_product()
     }
 
     /// Keeps the member's own provider: `https` anywhere or `http` at a private
     /// address, the models and the voice's name, and their key (`None` keeps
     /// the kept one, empty forgets it). A new address turns both switches off.
+    #[cfg(feature = "wellness")]
     pub fn set_own_voice(
         &self,
         url: String,
@@ -9730,23 +15256,58 @@ impl DutivaCore {
             .set_own_voice(&url, key, &tts_model, &voice, &stt_model)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_own_voice(
+        &self,
+        url: String,
+        key: Option<String>,
+        tts_model: String,
+        voice: String,
+        stt_model: String,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Her voice (`speak`) and her ears (`listen`) on the member's provider.
+    #[cfg(feature = "wellness")]
     pub fn set_own_voice_use(&self, speak: bool, listen: bool) -> Result<(), Failure> {
         Ok(self.0.set_own_voice_use(speak, listen)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_own_voice_use(&self, speak: bool, listen: bool) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Forgets the member's provider, its key and both switches.
+    #[cfg(feature = "wellness")]
     pub fn clear_own_voice(&self) -> Result<(), Failure> {
         Ok(self.0.clear_own_voice()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn clear_own_voice(&self) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The voice the service speaks a call in: `own@1` while the member's
     /// provider speaks, else empty.
+    #[cfg(feature = "wellness")]
     pub fn voice_server_voice(&self, lang: String) -> Result<String, Failure> {
         Ok(self.0.voice_server_voice(&lang)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn voice_server_voice(&self, lang: String) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// What Mira says in the member's voice: one part per sentence, in order.
+    #[cfg(feature = "wellness")]
     pub fn own_speech(&self, text: String, lang: String) -> Result<Vec<OwnSpeechPart>, Failure> {
         Ok(self
             .0
@@ -9756,35 +15317,70 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn own_speech(&self, text: String, lang: String) -> Result<Vec<OwnSpeechPart>, Failure> {
+        unsupported_product()
+    }
+
     // ── where the words are kept (ADR-0012) ──────────────────────────
 
     /// Where the member's own records are kept: `synced` or `device`.
+    #[cfg(feature = "wellness")]
     pub fn storage_mode(&self) -> Result<String, Failure> {
         Ok(self.0.storage_mode()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn storage_mode(&self) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Sets where the member's own records are kept. `Rejected`
     /// (`unknown_storage`).
+    #[cfg(feature = "wellness")]
     pub fn set_storage_mode(&self, mode: String) -> Result<(), Failure> {
         Ok(self.0.set_storage_mode(&mode)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn set_storage_mode(&self, mode: String) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// Whether the product's server lets this member use its cloud AI
     /// (invite-only for now, ADR-0011): the server decides.
+    #[cfg(feature = "wellness")]
     pub fn cloud_ai_access(&self) -> Result<bool, Failure> {
         Ok(self.0.cloud_ai_access()?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn cloud_ai_access(&self) -> Result<bool, Failure> {
+        unsupported_product()
+    }
+
     /// Whether Dutiva's cloud AI answers on this build at all (off for now):
     /// "where it thinks" shows Dutiva's choice off while it does not.
+    #[cfg(feature = "wellness")]
     pub fn cloud_ai_on(&self) -> Result<bool, Failure> {
         Ok(self.0.cloud_ai_on())
+    }
+
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn cloud_ai_on(&self) -> Result<bool, Failure> {
+        unsupported_product()
     }
 
     /// Holds a crisis turn in the vault before its send is tried
     /// (ADR-0005, decision 3), so the words survive a restart. One per
     /// thread; a new one replaces the old. `InvalidMessage` when the
     /// signal is not a crisis.
+    #[cfg(feature = "wellness")]
     pub fn mira_hold_unsent(
         &self,
         thread_id: String,
@@ -9805,9 +15401,23 @@ impl DutivaCore {
         )?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_hold_unsent(
+        &self,
+        thread_id: String,
+        message: String,
+        lang: String,
+        photos: Vec<Vec<u8>>,
+        signal: CrisisSignal,
+    ) -> Result<(), Failure> {
+        unsupported_product()
+    }
+
     /// The unsent crisis turn the device holds: the thread's, or the
     /// newest held one when none is named. Local — reads before any
     /// network call, so the words and the route come back offline.
+    #[cfg(feature = "wellness")]
     pub fn mira_unsent(&self, thread_id: Option<String>) -> Result<Option<MiraUnsent>, Failure> {
         Ok(self
             .0
@@ -9824,9 +15434,22 @@ impl DutivaCore {
             }))
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_unsent(&self, thread_id: Option<String>) -> Result<Option<MiraUnsent>, Failure> {
+        unsupported_product()
+    }
+
     /// Forgets the held turn: the send landed, or the member removed it.
+    #[cfg(feature = "wellness")]
     pub fn mira_clear_unsent(&self, thread_id: String) -> Result<(), Failure> {
         Ok(self.0.mira_clear_unsent(&thread_id)?)
+    }
+
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_clear_unsent(&self, thread_id: String) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     /// Sends the held turn when it still needs sending — on the
@@ -9834,6 +15457,7 @@ impl DutivaCore {
     /// "Send now" (`force`). No double send: a newest page already
     /// holding the words clears the hold instead. Streams like
     /// `mira_send`.
+    #[cfg(feature = "wellness")]
     pub fn mira_retry_unsent(
         &self,
         thread_id: String,
@@ -9854,7 +15478,19 @@ impl DutivaCore {
         )
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn mira_retry_unsent(
+        &self,
+        thread_id: String,
+        force: bool,
+        sink: StreamSink<MiraEvent>,
+    ) -> Result<MiraRetry, Failure> {
+        unsupported_product()
+    }
+
     /// Keeps a memory Mira proposed; returns the memory's id.
+    #[cfg(feature = "wellness")]
     pub fn keep_mira_proposal(
         &self,
         message_id: String,
@@ -9864,9 +15500,27 @@ impl DutivaCore {
         Ok(self.0.keep_mira_proposal(&message_id, index, device_only)?)
     }
 
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn keep_mira_proposal(
+        &self,
+        message_id: String,
+        index: u32,
+        device_only: bool,
+    ) -> Result<String, Failure> {
+        unsupported_product()
+    }
+
     /// Declines a proposal.
+    #[cfg(feature = "wellness")]
     pub fn decline_mira_proposal(&self, message_id: String, index: u32) -> Result<(), Failure> {
         Ok(self.0.decline_mira_proposal(&message_id, index)?)
+    }
+
+    #[cfg(not(feature = "wellness"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn decline_mira_proposal(&self, message_id: String, index: u32) -> Result<(), Failure> {
+        unsupported_product()
     }
 
     pub fn sync(&self) -> Result<SyncResult, Failure> {
@@ -20524,6 +26178,7 @@ impl DutivaCore {
 
     /// HR: how far the organization lets its members' assistants go, kind
     /// by kind (only the kinds it lowers).
+    #[cfg(feature = "hr")]
     pub fn hr_agent_ceiling(&self) -> Result<Vec<AgentCap>, Failure> {
         Ok(self
             .0
@@ -20533,9 +26188,16 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_agent_ceiling(&self) -> Result<Vec<AgentCap>, Failure> {
+        unsupported_product()
+    }
+
     /// HR: sets the organization's ceiling (an admin's; queued with its
     /// settings). `Rejected` (`unknown_kind`, `unknown_level`); `InvalidHr`
     /// (`not_allowed`).
+    #[cfg(feature = "hr")]
     pub fn hr_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>, Failure> {
         Ok(self
             .0
@@ -20545,8 +26207,15 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "hr"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn hr_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>, Failure> {
+        unsupported_product()
+    }
+
     /// OPS: how far the organization lets Helm go, kind by kind
     /// (only the kinds it lowers).
+    #[cfg(feature = "ops")]
     pub fn ops_agent_ceiling(&self) -> Result<Vec<AgentCap>, Failure> {
         Ok(self
             .0
@@ -20556,8 +26225,15 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_agent_ceiling(&self) -> Result<Vec<AgentCap>, Failure> {
+        unsupported_product()
+    }
+
     /// OPS: sets the organization's ceiling (an admin's). `rejected`
     /// (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
+    #[cfg(feature = "ops")]
     pub fn ops_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>, Failure> {
         Ok(self
             .0
@@ -20567,8 +26243,15 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "ops"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn ops_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>, Failure> {
+        unsupported_product()
+    }
+
     /// Press: how far the organization lets Paige go, kind by kind
     /// (only the kinds it lowers).
+    #[cfg(feature = "press")]
     pub fn press_agent_ceiling(&self) -> Result<Vec<AgentCap>, Failure> {
         Ok(self
             .0
@@ -20578,8 +26261,15 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_agent_ceiling(&self) -> Result<Vec<AgentCap>, Failure> {
+        unsupported_product()
+    }
+
     /// Press: sets the organization's ceiling (an admin's). `rejected`
     /// (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
+    #[cfg(feature = "press")]
     pub fn press_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>, Failure> {
         Ok(self
             .0
@@ -20589,8 +26279,15 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "press"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn press_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>, Failure> {
+        unsupported_product()
+    }
+
     /// Sentinel: how far the organization lets Vigil go, kind by kind
     /// (only the kinds it lowers).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_agent_ceiling(&self) -> Result<Vec<AgentCap>, Failure> {
         Ok(self
             .0
@@ -20600,8 +26297,15 @@ impl DutivaCore {
             .collect())
     }
 
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_agent_ceiling(&self) -> Result<Vec<AgentCap>, Failure> {
+        unsupported_product()
+    }
+
     /// Sentinel: sets the organization's ceiling (an admin's). `rejected`
     /// (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`admin_only`).
+    #[cfg(feature = "sentinel")]
     pub fn sentinel_set_agent_ceiling(
         &self,
         caps: Vec<AgentCap>,
@@ -20612,6 +26316,15 @@ impl DutivaCore {
             .into_iter()
             .map(Into::into)
             .collect())
+    }
+
+    #[cfg(not(feature = "sentinel"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn sentinel_set_agent_ceiling(
+        &self,
+        caps: Vec<AgentCap>,
+    ) -> Result<Vec<AgentCap>, Failure> {
+        unsupported_product()
     }
 
     /// Works through what the assistant can prepare: expires what waited
@@ -20697,5 +26410,69 @@ impl DutivaCore {
     /// (`out_of_range`).
     pub fn agent_set_weekly(&self, day: Option<u32>) -> Result<AgentSettings, Failure> {
         Ok(self.0.agent_set_weekly(day)?.into())
+    }
+}
+
+#[cfg(all(test, feature = "library", not(feature = "invest")))]
+mod product_surface_tests {
+    use super::{DutivaCore, Failure, ShelfFilter};
+
+    fn unsupported<T>(r: Result<T, Failure>) -> String {
+        match r {
+            Ok(_) => panic!("unsupported product method unexpectedly succeeded"),
+            Err(e) => e.code,
+        }
+    }
+
+    #[test]
+    fn library_methods_are_real_and_other_products_are_stubbed() {
+        let path = std::env::temp_dir().join(format!(
+            "dutiva-library-surface-{}-{}.db",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .expect("time")
+                .as_nanos()
+        ));
+        let path_text = path.to_string_lossy().into_owned();
+        let core = DutivaCore::open_library(path_text.clone(), vec![7; 32], vec![9; 32])
+            .expect("open library core");
+
+        assert!(
+            core.shelf_items(ShelfFilter {
+                kind: None,
+                collection: None,
+                sort: None,
+            })
+            .expect("read empty shelf")
+            .is_empty()
+        );
+        let _ = core.agent_settings().expect("read assistant settings");
+
+        let import = core
+            .shelf_import_begin("hello.txt".to_owned(), 5, b"hello".to_vec())
+            .expect("begin import");
+        let _ = core
+            .shelf_import_chunk(import.id.clone(), 0, b"hello".to_vec())
+            .expect("import chunk");
+        let _ = core
+            .shelf_import_flush(import.id.clone())
+            .expect("flush import");
+        let item = core.shelf_import_finish(import.id).expect("finish import");
+        assert!(core.shelf_item(item.id).expect("read item").is_some());
+
+        assert_eq!(unsupported(core.memories()), "unsupported_product");
+        assert_eq!(
+            unsupported(DutivaCore::open(
+                path_text.clone(),
+                vec![7; 32],
+                String::new(),
+                String::new()
+            )),
+            "unsupported_product"
+        );
+
+        drop(core);
+        let _ = std::fs::remove_file(path);
     }
 }
