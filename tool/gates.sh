@@ -44,6 +44,7 @@ if $rust; then
   run cargo fmt --all --check
   run cargo clippy --all-targets -- -D warnings
   run cargo test
+  run tool/check_product_features.sh
   # Known vulnerabilities, banned crates and where crates come from (deny.toml).
   if command -v cargo-deny >/dev/null; then
     run cargo deny --workspace check advisories bans sources

@@ -193,7 +193,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::open`].
-    #[cfg(feature = "careers")]
+    #[cfg(feature = "careers_core")]
     pub fn open_careers(db_path: &Path, key: &[u8; 32], url: &str, anon_key: &str) -> Result<Self> {
         Self::open(
             db_path,
@@ -542,7 +542,7 @@ impl Core {
             report.pushed += self.sync_hr(&mut session)?;
         }
 
-        #[cfg(feature = "careers")]
+        #[cfg(feature = "careers_core")]
         if self.remote.domain() == "careers" {
             report.pushed += self.sync_careers(&mut session)?;
         }
@@ -6634,6 +6634,7 @@ mod tests {
 impl Core {
     /// Keeps Mira's line of the day when a reflection arrives, so the
     /// feed's moment can draw it without any further call (moments.rs).
+    #[cfg_attr(not(feature = "mira"), allow(dead_code))]
     pub(crate) fn keep_mira_line(&self, today: &str, line: &str) -> Result<()> {
         self.db().meta_set("mira_line", Some(line))?;
         self.db().meta_set("mira_line_day", Some(today))

@@ -243,6 +243,10 @@ pub(crate) fn xlsx(bytes: &[u8]) -> Option<String> {
 }
 
 /// A PDF's text, page by page; a page that cannot be read is left out.
+#[cfg_attr(
+    not(any(feature = "hr_workspace", feature = "resume")),
+    allow(dead_code)
+)]
 pub(crate) fn pdf(bytes: &[u8]) -> Option<String> {
     pdf_with_pages(bytes).map(|(text, _)| text)
 }

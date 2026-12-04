@@ -41,6 +41,17 @@ table, not this page, when a version moves.
   `clippy` leave it out; `-p dutiva-jxl` or `--features shelf_jxl` build
   it (libjxl always optimized). The browser's build never takes it: it
   reads JPEG XL items with `jxl-oxide` and keeps JPEGs as they are.
+- **Core product features (ADR-0031):** `dutiva-core`'s default is only
+  `store,sync`. Each product has one umbrella feature (`invest`,
+  `wellness`, `hr`, `careers`, `press`, `ops`, `sentinel`, `library`) that
+  composes its granular features; `all-products` names them all while the
+  two adapters' surfaces remain monolithic. `preview` is separate and carries
+  Invest and Wellness because its seeded book exercises both.
+  `tool/check_product_features.sh` proves each umbrella composes without
+  another product, natively and for the browser target when wasm32 is installed. The Flutter bridge explicitly defaults to
+  `all-products,preview`; product-named bridge features arrive only when
+  `api/core.rs` and the generated surface are split enough to compile.
+
 - **The web (ADR-0008):** `rustup target add wasm32-unknown-unknown`.
   The core's check (`cargo clippy -p dutiva-core --target
   wasm32-unknown-unknown --features preview -- -D warnings`) needs

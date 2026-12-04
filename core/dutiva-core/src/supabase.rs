@@ -191,7 +191,7 @@ impl Supabase {
         feature = "ops_workspace",
         feature = "sentinel_workspace",
         feature = "hr_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn write(
         &self,
@@ -230,7 +230,7 @@ impl Supabase {
         feature = "ops_workspace",
         feature = "sentinel_workspace",
         feature = "hr_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn delete_where(&self, access_token: &str, path: &str) -> Result<()> {
         let resp = self
@@ -387,9 +387,10 @@ impl Remote for Supabase {
         feature = "community",
         feature = "mira",
         feature = "hr_workspace",
+        feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn patch_rows(&self, access_token: &str, path: &str, fields: &Value) -> Result<()> {
         let (status, body) =
@@ -404,7 +405,7 @@ impl Remote for Supabase {
         feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn delete_rows(&self, access_token: &str, path: &str) -> Result<()> {
         self.delete_where(access_token, path)
@@ -417,7 +418,7 @@ impl Remote for Supabase {
         feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn upsert_member_row(
         &self,
@@ -1438,7 +1439,7 @@ impl Remote for Supabase {
         feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn call_function(&self, access_token: &str, name: &str, body: &Value) -> Result<Value> {
         let (status, answer) = self.write(
@@ -1879,7 +1880,7 @@ impl Remote for Supabase {
         feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn rpc(&self, access_token: &str, name: &str, args: &Value) -> Result<Value> {
         let (status, body) = self.write(
@@ -1908,7 +1909,7 @@ impl Remote for Supabase {
         feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn get_rows(&self, access_token: &str, path: &str) -> Result<Value> {
         self.get(path, access_token)
@@ -1921,7 +1922,7 @@ impl Remote for Supabase {
         feature = "hr_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn insert_member_row(&self, access_token: &str, table: &str, row: &Value) -> Result<()> {
         let (status, body) = self.write(
@@ -2377,7 +2378,7 @@ impl Remote for Supabase {
     feature = "press_workspace",
     feature = "ops_workspace",
     feature = "sentinel_workspace",
-    feature = "careers"
+    feature = "careers_core"
 ))]
 fn function_status(status: u16, answer: Value) -> Result<Value> {
     match status {
@@ -2407,7 +2408,7 @@ fn function_status(status: u16, answer: Value) -> Result<Value> {
     feature = "press_workspace",
     feature = "ops_workspace",
     feature = "sentinel_workspace",
-    feature = "careers"
+    feature = "careers_core"
 ))]
 fn function_code(value: &Value) -> Option<String> {
     let is_code = |c: &&str| {
@@ -2446,7 +2447,7 @@ fn write_status(status: u16, body: &Value) -> Result<()> {
     feature = "press_workspace",
     feature = "ops_workspace",
     feature = "sentinel_workspace",
-    feature = "careers"
+    feature = "careers_core"
 ))]
 fn write_status_any(status: u16, body: &Value) -> Result<()> {
     match status {

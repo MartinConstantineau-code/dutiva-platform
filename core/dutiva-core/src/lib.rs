@@ -17,6 +17,18 @@ pub mod agent;
 #[cfg(feature = "voice")]
 pub mod call;
 mod error;
+#[cfg(any(
+    feature = "mira",
+    feature = "tally",
+    feature = "voice",
+    feature = "hr_workspace",
+    feature = "press_workspace",
+    feature = "ops_workspace",
+    feature = "sentinel_workspace",
+    feature = "careers_core",
+    feature = "shelf_own"
+))]
+pub(crate) mod host;
 #[cfg(feature = "lipsync")]
 pub mod lipsync;
 pub mod money;
@@ -40,7 +52,7 @@ pub mod store;
 
 #[cfg(feature = "sync")]
 pub mod api;
-#[cfg(any(feature = "hr_workspace", feature = "careers"))]
+#[cfg(any(feature = "hr_workspace", feature = "careers_core"))]
 pub mod application_status;
 #[cfg(any(feature = "mira", feature = "tally"))]
 pub mod assistant;
@@ -52,16 +64,16 @@ pub mod assistant;
     feature = "press_workspace",
     feature = "ops_workspace",
     feature = "sentinel_workspace",
-    feature = "careers"
+    feature = "careers_core"
 ))]
 pub(crate) mod brain;
 #[cfg(all(feature = "portfolio", feature = "tally"))]
 pub mod calls;
-#[cfg(feature = "careers")]
+#[cfg(feature = "careers_core")]
 pub mod careers;
-#[cfg(feature = "careers")]
+#[cfg(feature = "careers_core")]
 pub mod careers_claire;
-#[cfg(feature = "careers")]
+#[cfg(feature = "careers_core")]
 pub mod careers_more;
 #[cfg(feature = "resume")]
 pub mod careers_resume;
@@ -75,9 +87,9 @@ pub mod checkups;
 pub mod community;
 #[cfg(any(feature = "hr_workspace", feature = "resume", feature = "shelf"))]
 mod doc_text;
-#[cfg(feature = "hr")]
+#[cfg(feature = "hr_rules")]
 pub mod hr;
-#[cfg(feature = "hr")]
+#[cfg(feature = "hr_rules")]
 pub mod hr_access;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_actions;
@@ -137,7 +149,7 @@ pub mod mira;
     feature = "press_workspace",
     feature = "ops_workspace",
     feature = "sentinel_workspace",
-    feature = "careers"
+    feature = "careers_core"
 ))]
 pub(crate) mod model_api;
 #[cfg(all(feature = "community", feature = "journal"))]

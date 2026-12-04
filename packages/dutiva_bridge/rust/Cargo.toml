@@ -10,6 +10,13 @@ publish.workspace = true
 crate-type = ["cdylib", "staticlib"]
 
 [features]
+# Until the adapter's generated surface is split per product, existing
+# app builds keep the whole core explicitly (ADR-0031). Product-named
+# bridge features arrive with that split; exposing them now would not
+# compile.
+default = ["all-products", "preview"]
+all-products = ["dutiva-core/all-products"]
+preview = ["dutiva-core/preview"]
 # June on the device: the Pocket TTS engine's surface, off by default so
 # a watch or laptop build never compiles the model runtime (ADR-0004).
 local-voice = ["dep:dutiva-speech", "dutiva-speech/local-voice"]
@@ -22,8 +29,8 @@ voice-tuning = ["local-voice", "dutiva-speech/voice-tuning"]
 shelf_jxl = ["dutiva-core/shelf_jxl"]
 
 [dependencies]
-# preview: the seeded offline book, for demos and previews (same as the UniFFI adapter).
-dutiva-core = { path = "../../../core/dutiva-core", features = ["preview"] }
+# Feature-selected above; existing builds default to every product plus preview.
+dutiva-core = { path = "../../../core/dutiva-core", default-features = false }
 # The on-device voice engines; only `local-voice` builds pulls it in.
 dutiva-speech = { path = "../../../core/dutiva-speech", optional = true }
 # Pinned exactly: the Dart package must match the Rust crate's version.

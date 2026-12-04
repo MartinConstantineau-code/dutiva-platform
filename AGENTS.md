@@ -155,6 +155,7 @@ this list the same.
 
 ```bash
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+tool/check_product_features.sh   # each product's umbrella core feature composes alone (ADR-0031)
 cargo clippy -p dutiva-core --target wasm32-unknown-unknown --features preview -- -D warnings   # the core in the browser (ADR-0008)
 cargo clippy -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl --all-targets -- -D warnings && cargo test -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl   # Library's JPEG XL (ADR-0029), on Linux after tool/fetch_libjxl.sh; never skip when shelf or dutiva-jxl moved
 cargo clippy -p dutiva-speech --features local-voice --all-targets -- -D warnings && cargo test -p dutiva-speech --features local-voice   # the on-device engine — never skip when local-voice code moved
