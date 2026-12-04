@@ -184,7 +184,7 @@ one leaning on a shelf, in the page's cream on the shared navy.
 `tool/check_pwa.dart` checks it.
 
 ```bash
-tool/build_web_core.sh library            # in WSL (12.2 MB after wasm-opt, ADR-0031 typed stubs)
+tool/build_web_core.sh library            # in WSL (about 6.0 MB after wasm-opt, ADR-0031 product surface)
 cd apps/library && flutter build web --wasm --no-web-resources-cdn
 dart run tool/web_shell.dart library      # from the repo root
 ```

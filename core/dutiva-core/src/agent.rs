@@ -1158,7 +1158,7 @@ impl Core {
     )]
     fn agent_product_candidates(&self, now: OffsetDateTime) -> Result<Vec<Candidate>> {
         #[cfg(feature = "shelf")]
-        if self.shelf_product().is_ok() {
+        if self.library().shelf_product().is_ok() {
             return self.shelf_candidates();
         }
         #[cfg(feature = "hr_workspace")]
@@ -1357,7 +1357,7 @@ impl Core {
 
         let mut by_hash: BTreeMap<[u8; 32], Vec<&crate::shelf::ShelfItem>> = BTreeMap::new();
         for item in items.iter().filter(|i| i.format >= 2) {
-            if let Ok(m) = self.manifest(&item.id) {
+            if let Ok(m) = self.library().manifest(&item.id) {
                 by_hash.entry(m.original_hash).or_default().push(item);
             }
         }
@@ -1445,8 +1445,8 @@ impl Core {
                     .shelf_item(&keep)?
                     .filter(|i| i.deleted_at.is_none())
                     .ok_or_else(|| rejected("gone"))?;
-                let same = self.manifest(&copy.id)?.original_hash
-                    == self.manifest(&kept.id)?.original_hash;
+                let same = self.library().manifest(&copy.id)?.original_hash
+                    == self.library().manifest(&kept.id)?.original_hash;
                 let bare = copy.tags.is_empty()
                     && copy.notes.trim().is_empty()
                     && copy.collections.is_empty()

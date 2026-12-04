@@ -2485,6 +2485,7 @@ fn query_value(v: &str) -> String {
 mod tests {
     use super::*;
 
+    #[cfg(all(feature = "portfolio", feature = "checkups"))]
     #[test]
     fn rest_select_lists_are_uri_safe() {
         for select in [
