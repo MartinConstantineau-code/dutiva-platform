@@ -37,6 +37,20 @@ export CARGOKIT_TOOL_TEMP_DIR=$TARGET_TEMP_DIR/build_tool
 # Directory inside root project. Not necessarily the top level directory of root project.
 export CARGOKIT_ROOT_PROJECT_DIR=$SRCROOT
 
+# ADR-0031: the app's cargokit.properties is the shared native source for
+# per-build cargo flags. Android's Gradle plugin reads it directly; Xcode does
+# not, so the pod build reads the same file here (`PODS_ROOT` is the app's
+# ios/Pods directory in Flutter's normal layout).
+cargokit_config=$(echo "$CONFIGURATION" | tr '[:upper:]' '[:lower:]')
+cargokit_props="$PODS_ROOT/../../cargokit.properties"
+if [ ! -f "$cargokit_props" ]; then
+  cargokit_props="$SRCROOT/../cargokit.properties"
+fi
+if [ -f "$cargokit_props" ]; then
+  cargokit_flags=$(sed -n "s/^dutivaBridgeCargoFlags\.${cargokit_config}=//p" "$cargokit_props" | head -n 1)
+  export CARGOKIT_EXTRA_CARGO_FLAGS="$cargokit_flags"
+fi
+
 FLUTTER_EXPORT_BUILD_ENVIRONMENT=(
   "$PODS_ROOT/../Flutter/ephemeral/flutter_export_environment.sh" # macOS
   "$PODS_ROOT/../Flutter/flutter_export_environment.sh" # iOS

@@ -50,8 +50,8 @@ table, not this page, when a version moves.
   `tool/check_product_features.sh` proves each umbrella composes without
   another product, natively and for the browser target when wasm32 is installed.
   The Flutter bridge explicitly defaults to `all-products,preview` for the
-  monolithic UniFFI/desktop fallback, while each app's web and Android build
-  names its own product feature.
+  monolithic UniFFI fallback, while each app's web and native build names its
+  own product feature.
 
 - **The web (ADR-0008):** `rustup target add wasm32-unknown-unknown`.
   The core's check (`cargo clippy -p dutiva-core --target
@@ -81,9 +81,9 @@ table, not this page, when a version moves.
   product, but other products' methods are typed stubs; `core-everything` is a
   transitional compile-time convenience while conversion helpers and
   ungrouped product-level free functions remain. Invest and Wellness add
-  `preview` in `--dev` builds only; release builds leave it out. iOS and
-  desktop wiring still use the
-  monolithic default until their cargokit wiring lands.
+  `preview` in `--dev` builds only; release builds leave it out. Android
+  reads them through cargokit's Gradle plugin; iOS's pod build and Linux's
+  CMake integration read the same per-app `cargokit.properties`.
   Every web surface is served from one Vercel project, `dutiva-website`
   ([ADR-0027](../adr/0027-one-project-app-subdomains.md)): the site
   (`site/`) on dutiva.ca, HR's React build for the shell routes still

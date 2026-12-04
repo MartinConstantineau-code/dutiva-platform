@@ -264,11 +264,12 @@ live SigV4 round-trip against a real server, `shelf_s3.rs`'s ignored
 `android/` (store ID `ca.dutiva.library`, permanent once published; the
 build file follows Invest's: the NDK the Rust core is built with, Android
 8.0 and up, the upload key from `android/key.properties` or
-`DUTIVA_UPLOAD_*`, nothing backed up). Android's Gradle properties pass
-`--no-default-features --features library,core-everything` to the bridge in
-every build type, the same typed-stub product build as the web
-([ADR-0031](../adr/0031-per-product-cores.md)); iOS still uses the monolithic
-default until its cargokit wiring lands. The launcher and adaptive icons are the shelf
+`DUTIVA_UPLOAD_*`, nothing backed up). The app's shared
+`cargokit.properties` passes `--no-default-features --features
+library,core-everything` to the Android bridge in every build type, the same
+typed-stub product build as the web
+([ADR-0031](../adr/0031-per-product-cores.md)); iOS's pod build reads the
+same flags, as Linux desktop's CMake integration does. The launcher and adaptive icons are the shelf
 (`tool/brand_icons.py library`), with a themed monochrome variant; the launch screen
 is the shared light or dark page with the app's mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Look while the
 app is closed" schedules the look about once an hour on Android and through BGTaskScheduler
