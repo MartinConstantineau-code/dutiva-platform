@@ -3,11 +3,12 @@
 Back to [Home](Home.md). The one library behind every Dutiva app and
 device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 
-Library's product facade records live in the small data-only
-`core/dutiva-types` crate (ADR-0031). `dutiva-core` re-exports them at the
-same paths, so callers still use `dutiva_core::shelf::ShelfItem` and
-`dutiva_core::shelf_own::OwnSite`; the crate carries no domain rules and no
-binding-generator dependency.
+Library's product facade records and the shared assistant records live in
+the small data-only `core/dutiva-types` crate (ADR-0031). `dutiva-core`
+re-exports them at the same paths, so callers still use
+`dutiva_core::shelf::ShelfItem`, `dutiva_core::shelf_own::OwnSite` and
+`dutiva_core::agent::AgentProposal`; the crate carries no domain rules and
+no binding-generator dependency.
 
 ## Modules
 

@@ -243,6 +243,18 @@ on `all-products` and remains monolithic for the other products, the
 internal borrowing seam remains inside `dutiva-core`, and the other
 products remain ahead.
 
+2026-12-04 — the shared assistant records (`AgentSettings`, `AgentCap`,
+`AgentProposal`, `AgentStep` and `AgentRun`) move into `dutiva-types` as
+well. `dutiva-core` re-exports them through `dutiva_core::agent`; the
+Flutter monolith and Library product surface use compile-checked mirrors
+of the same records and UniFFI uses remote mirrors, deleting the agent
+field-by-field conversion glue from both adapters. The monolithic Flutter
+surface remains the canonical Dart type identity during the product
+migration, so shared assistant records do not fork into a second Dart type.
+The UniFFI crate still depends on `all-products`, the internal borrowing
+seam remains inside `dutiva-core`, and the product facades beyond Library
+remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

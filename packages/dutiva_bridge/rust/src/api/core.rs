@@ -26194,25 +26194,33 @@ fn ops_helm_summary_out(x: dutiva_core::ops_helm::OpsHelmSummary) -> OpsHelmSumm
 
 // ── How much the assistant may do (ADR-0034; agent.rs) ───────────────
 
-/// The person's choices for this app's assistant.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AgentSettings {
+pub use dutiva_core::agent::{AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep};
+
+// flutter_rust_bridge's mirrors compile-check these shared assistant
+// records and let every product surface pass the facade's own types.
+
+/// The person's choices, as the settings screen shows them.
+#[frb(mirror(AgentSettings))]
+pub struct _AgentSettings {
     /// `off`, `suggest` or `prepare`.
     pub level: String,
     /// Whether the person has chosen (the first-use question is asked once).
     pub chosen: bool,
-    /// Paused: no runs, and nothing acts on its own, until turned back on.
+    /// Paused: no runs and nothing acts on its own until turned back on.
     pub paused: bool,
-    /// The kinds of action allowed to run on their own.
+    /// The kinds allowed to run on their own, in `KINDS` order.
     pub act: Vec<String>,
     /// How many actions of one kind may run on their own in a day.
     pub daily_max: u32,
-    /// The kinds the organization lowers (none outside one).
+    /// The kinds the organization lowers, for the screen to say so (none
+    /// outside an organization).
     pub org_caps: Vec<AgentCap>,
-    /// The kinds asked for fewer of ("Fewer like this"): each its action
-    /// and the words of the one it was said on.
+    /// The kinds of suggestion the person asked for fewer of ("Fewer like
+    /// this"): each its action and the words of the one they said it on,
+    /// for the screen to name it.
     pub muted: Vec<AgentStep>,
-    /// The weekly look's day, 1 (Monday) to 7, if set.
+    /// The weekly look's day, 1 (Monday) to 7, if the person set one: on
+    /// that day the assistant looks as if asked, even at `suggest`.
     pub weekly_day: Option<u32>,
     /// The last weekly look's day (`YYYY-MM-DD`).
     pub weekly_last: Option<String>,
@@ -26220,81 +26228,23 @@ pub struct AgentSettings {
     pub weekly_found: u32,
 }
 
-/// How far an organization lets one kind of action go for its members.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AgentCap {
-    /// The kind of action (`record`, `send`, ...).
+/// How far an organization lets one kind of action go for its members:
+/// `off`, `suggest`, `prepare` or `act`. Only a kind it lowers below the
+/// kind's own `ceiling` is listed.
+#[frb(mirror(AgentCap))]
+pub struct _AgentCap {
+    /// One of `KINDS`.
     pub kind: String,
-    /// The most it may do: `off`, `suggest`, `prepare` or `act`.
+    /// The most it may do.
     pub level: String,
 }
 
-impl From<dutiva_core::agent::AgentCap> for AgentCap {
-    fn from(x: dutiva_core::agent::AgentCap) -> Self {
-        Self {
-            kind: x.kind,
-            level: x.level,
-        }
-    }
-}
-
-#[cfg(any(
-    feature = "invest",
-    feature = "wellness",
-    feature = "hr",
-    feature = "careers",
-    feature = "press",
-    feature = "ops",
-    feature = "sentinel",
-    feature = "library"
-))]
-#[cfg(any(
-    feature = "invest",
-    feature = "wellness",
-    feature = "hr",
-    feature = "careers",
-    feature = "press",
-    feature = "ops",
-    feature = "sentinel",
-    feature = "library"
-))]
-fn agent_cap_in(x: AgentCap) -> dutiva_core::agent::AgentCap {
-    dutiva_core::agent::AgentCap {
-        kind: x.kind,
-        level: x.level,
-    }
-}
-
-impl From<dutiva_core::agent::AgentSettings> for AgentSettings {
-    fn from(x: dutiva_core::agent::AgentSettings) -> Self {
-        Self {
-            level: x.level,
-            chosen: x.chosen,
-            paused: x.paused,
-            act: x.act,
-            daily_max: x.daily_max,
-            org_caps: x.org_caps.into_iter().map(Into::into).collect(),
-            muted: x
-                .muted
-                .into_iter()
-                .map(|s| AgentStep {
-                    action: s.action,
-                    args: s.args,
-                })
-                .collect(),
-            weekly_day: x.weekly_day,
-            weekly_last: x.weekly_last,
-            weekly_found: x.weekly_found,
-        }
-    }
-}
-
-/// One proposal, pending or decided (the log).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AgentProposal {
+/// One proposal, pending or decided.
+#[frb(mirror(AgentProposal))]
+pub struct _AgentProposal {
     /// Its id.
     pub id: String,
-    /// The kind of action (`organize`, `send`, ...).
+    /// One of `KINDS`.
     pub kind: String,
     /// What it does, a code the app words (`shelf.trash_duplicate`).
     pub action: String,
@@ -26302,14 +26252,14 @@ pub struct AgentProposal {
     pub subject: Vec<String>,
     /// The names the app words it with, in the action's order.
     pub args: Vec<String>,
-    /// What it was made from.
+    /// What it was made from (the ids it read).
     pub sources: Vec<String>,
     /// `pending`, `done`, `declined`, `expired`, `withdrawn`, `undone` or
     /// `failed`.
     pub state: String,
     /// `person` or `rule`, once decided by one.
     pub decided_by: Option<String>,
-    /// Why applying it failed, a code.
+    /// Why applying or undoing it failed, a code.
     pub error: Option<String>,
     /// When it was made.
     pub created_at: String,
@@ -26319,56 +26269,31 @@ pub struct AgentProposal {
     pub decided_at: Option<String>,
     /// Done and can still be taken back.
     pub undoable: bool,
-    /// How it was made: `look`, `asked` ("Look now") or `chat`.
+    /// How it was made, for "Why this?": `look` (a look the person didn't
+    /// ask for), `asked` ("Look now"), `weekly` (the weekly look) or `chat`
+    /// (offered in a conversation).
     pub origin: String,
-    /// Put off ("Later") until this time.
+    /// Put off by the person ("Later") until this time; it waits out of
+    /// sight until then.
     pub later_until: Option<String>,
-    /// A grouped proposal's steps, applied together; empty for one action.
+    /// The steps of a grouped proposal, applied together; empty for one
+    /// action.
     pub steps: Vec<AgentStep>,
 }
 
-/// One step of a grouped proposal.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AgentStep {
+/// One step of a grouped proposal, worded by the app as an action of its
+/// own (`hr.task`: a task's title and due day).
+#[frb(mirror(AgentStep))]
+pub struct _AgentStep {
     /// What the step does, a code the app words.
     pub action: String,
     /// The names the app words it with.
     pub args: Vec<String>,
 }
 
-impl From<dutiva_core::agent::AgentProposal> for AgentProposal {
-    fn from(x: dutiva_core::agent::AgentProposal) -> Self {
-        Self {
-            id: x.id,
-            kind: x.kind,
-            action: x.action,
-            subject: x.subject,
-            args: x.args,
-            sources: x.sources,
-            state: x.state,
-            decided_by: x.decided_by,
-            error: x.error,
-            created_at: x.created_at,
-            expires_at: x.expires_at,
-            decided_at: x.decided_at,
-            undoable: x.undoable,
-            origin: x.origin,
-            later_until: x.later_until,
-            steps: x
-                .steps
-                .into_iter()
-                .map(|s| AgentStep {
-                    action: s.action,
-                    args: s.args,
-                })
-                .collect(),
-        }
-    }
-}
-
-/// What one run of the assistant did.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct AgentRun {
+/// What one run did.
+#[frb(mirror(AgentRun))]
+pub struct _AgentRun {
     /// Proposals made and left for the person.
     pub proposed: u32,
     /// Proposals made and applied by the rule.
@@ -26380,30 +26305,30 @@ pub struct AgentRun {
 impl DutivaCore {
     /// The person's choices for this app's assistant.
     pub fn agent_settings(&self) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_settings()?.into())
+        Ok(self.0.agent_settings()?)
     }
 
     /// Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
     /// withdraws what is pending. `Rejected` (`unknown_level`).
     pub fn agent_set_level(&self, level: String) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_set_level(&level)?.into())
+        Ok(self.0.agent_set_level(&level)?)
     }
 
     /// Pauses the assistant, or picks up again.
     pub fn agent_set_paused(&self, paused: bool) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_set_paused(paused)?.into())
+        Ok(self.0.agent_set_paused(paused)?)
     }
 
     /// Lets a kind of action run on its own, or stops it.
     /// `Rejected` (`unknown_kind`, `above_ceiling`).
     pub fn agent_set_act(&self, kind: String, on: bool) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_set_act(&kind, on)?.into())
+        Ok(self.0.agent_set_act(&kind, on)?)
     }
 
     /// How many actions of one kind may run on their own in a day.
     /// `Rejected` (`out_of_range`).
     pub fn agent_set_daily_max(&self, max: u32) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_set_daily_max(max)?.into())
+        Ok(self.0.agent_set_daily_max(max)?)
     }
 
     /// How far a kind of action may go now: `off`, `suggest`, `prepare`
@@ -26416,12 +26341,7 @@ impl DutivaCore {
     /// by kind (only the kinds it lowers).
     #[cfg(feature = "hr")]
     pub fn hr_agent_ceiling(&self) -> Result<Vec<AgentCap>, Failure> {
-        Ok(self
-            .0
-            .hr_agent_ceiling()?
-            .into_iter()
-            .map(Into::into)
-            .collect())
+        Ok(self.0.hr_agent_ceiling()?)
     }
 
     #[cfg(not(feature = "hr"))]
@@ -26435,12 +26355,7 @@ impl DutivaCore {
     /// (`not_allowed`).
     #[cfg(feature = "hr")]
     pub fn hr_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>, Failure> {
-        Ok(self
-            .0
-            .hr_set_agent_ceiling(&caps.into_iter().map(agent_cap_in).collect::<Vec<_>>())?
-            .into_iter()
-            .map(Into::into)
-            .collect())
+        Ok(self.0.hr_set_agent_ceiling(&caps)?)
     }
 
     #[cfg(not(feature = "hr"))]
@@ -26453,12 +26368,7 @@ impl DutivaCore {
     /// (only the kinds it lowers).
     #[cfg(feature = "ops")]
     pub fn ops_agent_ceiling(&self) -> Result<Vec<AgentCap>, Failure> {
-        Ok(self
-            .0
-            .ops_agent_ceiling()?
-            .into_iter()
-            .map(Into::into)
-            .collect())
+        Ok(self.0.ops_agent_ceiling()?)
     }
 
     #[cfg(not(feature = "ops"))]
@@ -26471,12 +26381,7 @@ impl DutivaCore {
     /// (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
     #[cfg(feature = "ops")]
     pub fn ops_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>, Failure> {
-        Ok(self
-            .0
-            .ops_set_agent_ceiling(&caps.into_iter().map(agent_cap_in).collect::<Vec<_>>())?
-            .into_iter()
-            .map(Into::into)
-            .collect())
+        Ok(self.0.ops_set_agent_ceiling(&caps)?)
     }
 
     #[cfg(not(feature = "ops"))]
@@ -26489,12 +26394,7 @@ impl DutivaCore {
     /// (only the kinds it lowers).
     #[cfg(feature = "press")]
     pub fn press_agent_ceiling(&self) -> Result<Vec<AgentCap>, Failure> {
-        Ok(self
-            .0
-            .press_agent_ceiling()?
-            .into_iter()
-            .map(Into::into)
-            .collect())
+        Ok(self.0.press_agent_ceiling()?)
     }
 
     #[cfg(not(feature = "press"))]
@@ -26507,12 +26407,7 @@ impl DutivaCore {
     /// (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
     #[cfg(feature = "press")]
     pub fn press_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>, Failure> {
-        Ok(self
-            .0
-            .press_set_agent_ceiling(&caps.into_iter().map(agent_cap_in).collect::<Vec<_>>())?
-            .into_iter()
-            .map(Into::into)
-            .collect())
+        Ok(self.0.press_set_agent_ceiling(&caps)?)
     }
 
     #[cfg(not(feature = "press"))]
@@ -26525,12 +26420,7 @@ impl DutivaCore {
     /// (only the kinds it lowers).
     #[cfg(feature = "sentinel")]
     pub fn sentinel_agent_ceiling(&self) -> Result<Vec<AgentCap>, Failure> {
-        Ok(self
-            .0
-            .sentinel_agent_ceiling()?
-            .into_iter()
-            .map(Into::into)
-            .collect())
+        Ok(self.0.sentinel_agent_ceiling()?)
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -26546,12 +26436,7 @@ impl DutivaCore {
         &self,
         caps: Vec<AgentCap>,
     ) -> Result<Vec<AgentCap>, Failure> {
-        Ok(self
-            .0
-            .sentinel_set_agent_ceiling(&caps.into_iter().map(agent_cap_in).collect::<Vec<_>>())?
-            .into_iter()
-            .map(Into::into)
-            .collect())
+        Ok(self.0.sentinel_set_agent_ceiling(&caps)?)
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -26566,85 +26451,65 @@ impl DutivaCore {
     /// Works through what the assistant can prepare: expires what waited
     /// too long, makes proposals, applies those whose kind may act.
     pub fn agent_run(&self) -> Result<AgentRun, Failure> {
-        let r = self.0.agent_run()?;
-        Ok(AgentRun {
-            proposed: r.proposed,
-            done: r.done,
-            expired: r.expired,
-        })
+        Ok(self.0.agent_run()?)
     }
 
     /// Looks now, because the person asked: proposals only, at `suggest`
     /// or above; nothing acts on its own.
     pub fn agent_ask(&self) -> Result<AgentRun, Failure> {
-        let r = self.0.agent_ask()?;
-        Ok(AgentRun {
-            proposed: r.proposed,
-            done: r.done,
-            expired: r.expired,
-        })
+        Ok(self.0.agent_ask()?)
     }
 
     /// What waits for the person, oldest first.
     pub fn agent_proposals(&self) -> Result<Vec<AgentProposal>, Failure> {
-        Ok(self
-            .0
-            .agent_proposals()?
-            .into_iter()
-            .map(Into::into)
-            .collect())
+        Ok(self.0.agent_proposals()?)
     }
 
     /// What became of every decided proposal, newest first.
     pub fn agent_log(&self, limit: u32) -> Result<Vec<AgentProposal>, Failure> {
-        Ok(self
-            .0
-            .agent_log(limit)?
-            .into_iter()
-            .map(Into::into)
-            .collect())
+        Ok(self.0.agent_log(limit)?)
     }
 
     /// Applies a pending proposal, as the person. `Rejected` (`not_found`,
     /// `not_pending`); a refusal from the product's rules comes back on
     /// the proposal (`failed`, with its code).
     pub fn agent_approve(&self, id: String) -> Result<AgentProposal, Failure> {
-        Ok(self.0.agent_approve(&id)?.into())
+        Ok(self.0.agent_approve(&id)?)
     }
 
     /// Declines a pending proposal: nothing changes, and it isn't made
     /// again. `Rejected` (`not_found`, `not_pending`).
     pub fn agent_decline(&self, id: String) -> Result<AgentProposal, Failure> {
-        Ok(self.0.agent_decline(&id)?.into())
+        Ok(self.0.agent_decline(&id)?)
     }
 
     /// Takes back what a proposal did. `Rejected` (`not_found`, `not_done`,
     /// `cannot_undo`).
     pub fn agent_undo(&self, id: String) -> Result<AgentProposal, Failure> {
-        Ok(self.0.agent_undo(&id)?.into())
+        Ok(self.0.agent_undo(&id)?)
     }
 
     /// Puts a pending proposal off ("Later"): out of sight for `days` (3
     /// when 0, at most 30), then back. `Rejected` (`not_found`, `not_pending`,
     /// `out_of_range`).
     pub fn agent_later(&self, id: String, days: u32) -> Result<AgentProposal, Failure> {
-        Ok(self.0.agent_later(&id, days)?.into())
+        Ok(self.0.agent_later(&id, days)?)
     }
 
     /// "Fewer like this": declines it and stops that kind of suggestion on
     /// this device. `Rejected` (`not_found`, `not_pending`).
     pub fn agent_mute(&self, id: String) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_mute(&id)?.into())
+        Ok(self.0.agent_mute(&id)?)
     }
 
     /// Suggests that kind (an action) again.
     pub fn agent_unmute(&self, action: String) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_unmute(&action)?.into())
+        Ok(self.0.agent_unmute(&action)?)
     }
 
     /// The weekly look's day, 1 (Monday) to 7, or none. `Rejected`
     /// (`out_of_range`).
     pub fn agent_set_weekly(&self, day: Option<u32>) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_set_weekly(day)?.into())
+        Ok(self.0.agent_set_weekly(day)?)
     }
 }

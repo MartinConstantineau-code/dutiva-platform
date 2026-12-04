@@ -2,15 +2,19 @@
 //! how much Library's help may do. It adapts the owned
 //! `dutiva_core::LibraryCore` (ADR-0031); no rule lives here.
 
-use crate::api::core::{AgentProposal, AgentRun, AgentSettings, Failure};
+use crate::api::core::Failure;
 use flutter_rust_bridge::frb;
 use std::path::Path;
 
 use dutiva_core::LibraryCore as DutivaLibraryCore;
 
 // flutter_rust_bridge's mirrors let this adapter use the facade's own
-// records without copying them. The placeholder shapes are compile-checked
-// against these re-exports; they carry no behavior.
+// records without copying them. The shelf placeholder shapes below are
+// compile-checked against these re-exports; the shared assistant mirrors
+// stay in the monolithic surface so their Dart type identity stays canonical
+// during the product migration.
+pub use dutiva_core::agent::{AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep};
+
 pub use dutiva_core::shelf::{
     ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment,
     ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan,
@@ -453,26 +457,26 @@ impl LibraryCore {
     }
     /// The person's choices for this app's assistant.
     pub fn agent_settings(&self) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_settings()?.into())
+        Ok(self.0.agent_settings()?)
     }
     /// Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
     /// withdraws what is pending. `Rejected` (`unknown_level`).
     pub fn agent_set_level(&self, level: String) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_set_level(&level)?.into())
+        Ok(self.0.agent_set_level(&level)?)
     }
     /// Pauses the assistant, or picks up again.
     pub fn agent_set_paused(&self, paused: bool) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_set_paused(paused)?.into())
+        Ok(self.0.agent_set_paused(paused)?)
     }
     /// Lets a kind of action run on its own, or stops it.
     /// `Rejected` (`unknown_kind`, `above_ceiling`).
     pub fn agent_set_act(&self, kind: String, on: bool) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_set_act(&kind, on)?.into())
+        Ok(self.0.agent_set_act(&kind, on)?)
     }
     /// How many actions of one kind may run on their own in a day.
     /// `Rejected` (`out_of_range`).
     pub fn agent_set_daily_max(&self, max: u32) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_set_daily_max(max)?.into())
+        Ok(self.0.agent_set_daily_max(max)?)
     }
     /// How far a kind of action may go now: `off`, `suggest`, `prepare`
     /// or `act`. `Rejected` (`unknown_kind`).
@@ -482,76 +486,56 @@ impl LibraryCore {
     /// Works through what the assistant can prepare: expires what waited
     /// too long, makes proposals, applies those whose kind may act.
     pub fn agent_run(&self) -> Result<AgentRun, Failure> {
-        let r = self.0.agent_run()?;
-        Ok(AgentRun {
-            proposed: r.proposed,
-            done: r.done,
-            expired: r.expired,
-        })
+        Ok(self.0.agent_run()?)
     }
     /// Looks now, because the person asked: proposals only, at `suggest`
     /// or above; nothing acts on its own.
     pub fn agent_ask(&self) -> Result<AgentRun, Failure> {
-        let r = self.0.agent_ask()?;
-        Ok(AgentRun {
-            proposed: r.proposed,
-            done: r.done,
-            expired: r.expired,
-        })
+        Ok(self.0.agent_ask()?)
     }
     /// What waits for the person, oldest first.
     pub fn agent_proposals(&self) -> Result<Vec<AgentProposal>, Failure> {
-        Ok(self
-            .0
-            .agent_proposals()?
-            .into_iter()
-            .map(Into::into)
-            .collect())
+        Ok(self.0.agent_proposals()?)
     }
     /// What became of every decided proposal, newest first.
     pub fn agent_log(&self, limit: u32) -> Result<Vec<AgentProposal>, Failure> {
-        Ok(self
-            .0
-            .agent_log(limit)?
-            .into_iter()
-            .map(Into::into)
-            .collect())
+        Ok(self.0.agent_log(limit)?)
     }
     /// Applies a pending proposal, as the person. `Rejected` (`not_found`,
     /// `not_pending`); a refusal from the product's rules comes back on
     /// the proposal (`failed`, with its code).
     pub fn agent_approve(&self, id: String) -> Result<AgentProposal, Failure> {
-        Ok(self.0.agent_approve(&id)?.into())
+        Ok(self.0.agent_approve(&id)?)
     }
     /// Declines a pending proposal: nothing changes, and it isn't made
     /// again. `Rejected` (`not_found`, `not_pending`).
     pub fn agent_decline(&self, id: String) -> Result<AgentProposal, Failure> {
-        Ok(self.0.agent_decline(&id)?.into())
+        Ok(self.0.agent_decline(&id)?)
     }
     /// Takes back what a proposal did. `Rejected` (`not_found`, `not_done`,
     /// `cannot_undo`).
     pub fn agent_undo(&self, id: String) -> Result<AgentProposal, Failure> {
-        Ok(self.0.agent_undo(&id)?.into())
+        Ok(self.0.agent_undo(&id)?)
     }
     /// Puts a pending proposal off ("Later"): out of sight for `days` (3
     /// when 0, at most 30), then back. `Rejected` (`not_found`, `not_pending`,
     /// `out_of_range`).
     pub fn agent_later(&self, id: String, days: u32) -> Result<AgentProposal, Failure> {
-        Ok(self.0.agent_later(&id, days)?.into())
+        Ok(self.0.agent_later(&id, days)?)
     }
     /// "Fewer like this": declines it and stops that kind of suggestion on
     /// this device. `Rejected` (`not_found`, `not_pending`).
     pub fn agent_mute(&self, id: String) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_mute(&id)?.into())
+        Ok(self.0.agent_mute(&id)?)
     }
     /// Suggests that kind (an action) again.
     pub fn agent_unmute(&self, action: String) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_unmute(&action)?.into())
+        Ok(self.0.agent_unmute(&action)?)
     }
     /// The weekly look's day, 1 (Monday) to 7, or none. `Rejected`
     /// (`out_of_range`).
     pub fn agent_set_weekly(&self, day: Option<u32>) -> Result<AgentSettings, Failure> {
-        Ok(self.0.agent_set_weekly(day)?.into())
+        Ok(self.0.agent_set_weekly(day)?)
     }
 }
 

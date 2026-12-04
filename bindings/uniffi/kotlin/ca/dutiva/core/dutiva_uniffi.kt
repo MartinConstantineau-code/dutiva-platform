@@ -30778,16 +30778,18 @@ public object FfiConverterTypeAccount: FfiConverterRustBuffer<Account> {
 
 
 /**
- * How far an organization lets one kind of action go for its members.
+ * How far an organization lets one kind of action go for its members:
+ * `off`, `suggest`, `prepare` or `act`. Only a kind it lowers below the
+ * kind's own `ceiling` is listed.
  */
 data class AgentCap (
     /**
-     * The kind of action (`record`, `send`, ...).
+     * One of `KINDS`.
      */
     var `kind`: kotlin.String
     , 
     /**
-     * The most it may do: `off`, `suggest`, `prepare` or `act`.
+     * The most it may do.
      */
     var `level`: kotlin.String
     
@@ -30825,7 +30827,7 @@ public object FfiConverterTypeAgentCap: FfiConverterRustBuffer<AgentCap> {
 
 
 /**
- * One proposal, pending or decided (the log).
+ * One proposal, pending or decided.
  */
 data class AgentProposal (
     /**
@@ -30834,7 +30836,7 @@ data class AgentProposal (
     var `id`: kotlin.String
     , 
     /**
-     * The kind of action (`organize`, `send`, ...).
+     * One of `KINDS`.
      */
     var `kind`: kotlin.String
     , 
@@ -30854,7 +30856,7 @@ data class AgentProposal (
     var `args`: List<kotlin.String>
     , 
     /**
-     * What it was made from.
+     * What it was made from (the ids it read).
      */
     var `sources`: List<kotlin.String>
     , 
@@ -30870,7 +30872,7 @@ data class AgentProposal (
     var `decidedBy`: kotlin.String?
     , 
     /**
-     * Why applying it failed, a code.
+     * Why applying or undoing it failed, a code.
      */
     var `error`: kotlin.String?
     , 
@@ -30895,17 +30897,21 @@ data class AgentProposal (
     var `undoable`: kotlin.Boolean
     , 
     /**
-     * How it was made: `look`, `asked` ("Look now") or `chat`.
+     * How it was made, for "Why this?": `look` (a look the person didn't
+     * ask for), `asked` ("Look now"), `weekly` (the weekly look) or `chat`
+     * (offered in a conversation).
      */
     var `origin`: kotlin.String
     , 
     /**
-     * Put off ("Later") until this time.
+     * Put off by the person ("Later") until this time; it waits out of
+     * sight until then.
      */
     var `laterUntil`: kotlin.String?
     , 
     /**
-     * A grouped proposal's steps, applied together; empty for one action.
+     * The steps of a grouped proposal, applied together; empty for one
+     * action.
      */
     var `steps`: List<AgentStep>
     
@@ -30985,7 +30991,7 @@ public object FfiConverterTypeAgentProposal: FfiConverterRustBuffer<AgentProposa
 
 
 /**
- * What one run of the assistant did.
+ * What one run did.
  */
 data class AgentRun (
     /**
@@ -31040,7 +31046,7 @@ public object FfiConverterTypeAgentRun: FfiConverterRustBuffer<AgentRun> {
 
 
 /**
- * The person's choices for this app's assistant.
+ * The person's choices, as the settings screen shows them.
  */
 data class AgentSettings (
     /**
@@ -31054,12 +31060,12 @@ data class AgentSettings (
     var `chosen`: kotlin.Boolean
     , 
     /**
-     * Paused: no runs, and nothing acts on its own, until turned back on.
+     * Paused: no runs and nothing acts on its own until turned back on.
      */
     var `paused`: kotlin.Boolean
     , 
     /**
-     * The kinds of action allowed to run on their own.
+     * The kinds allowed to run on their own, in `KINDS` order.
      */
     var `act`: List<kotlin.String>
     , 
@@ -31069,18 +31075,21 @@ data class AgentSettings (
     var `dailyMax`: kotlin.UInt
     , 
     /**
-     * The kinds the organization lowers (none outside one).
+     * The kinds the organization lowers, for the screen to say so (none
+     * outside an organization).
      */
     var `orgCaps`: List<AgentCap>
     , 
     /**
-     * The kinds asked for fewer of ("Fewer like this"): each its action
-     * and the words of the one it was said on.
+     * The kinds of suggestion the person asked for fewer of ("Fewer like
+     * this"): each its action and the words of the one they said it on,
+     * for the screen to name it.
      */
     var `muted`: List<AgentStep>
     , 
     /**
-     * The weekly look's day, 1 (Monday) to 7, if set.
+     * The weekly look's day, 1 (Monday) to 7, if the person set one: on
+     * that day the assistant looks as if asked, even at `suggest`.
      */
     var `weeklyDay`: kotlin.UInt?
     , 
@@ -31152,7 +31161,8 @@ public object FfiConverterTypeAgentSettings: FfiConverterRustBuffer<AgentSetting
 
 
 /**
- * One step of a grouped proposal.
+ * One step of a grouped proposal, worded by the app as an action of its
+ * own (`hr.task`: a task's title and due day).
  */
 data class AgentStep (
     /**
