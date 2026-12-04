@@ -10,38 +10,69 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LibraryCore>>
 abstract class LibraryCore implements RustOpaqueInterface {
+  /// Applies a pending proposal, as the person. `Rejected` (`not_found`,
+  /// `not_pending`); a refusal from the product's rules comes back on
+  /// the proposal (`failed`, with its code).
   Future<AgentProposal> agentApprove({required String id});
 
+  /// Looks now, because the person asked: proposals only, at `suggest`
+  /// or above; nothing acts on its own.
   Future<AgentRun> agentAsk();
 
+  /// Declines a pending proposal: nothing changes, and it isn't made
+  /// again. `Rejected` (`not_found`, `not_pending`).
   Future<AgentProposal> agentDecline({required String id});
 
+  /// How far a kind of action may go now: `off`, `suggest`, `prepare`
+  /// or `act`. `Rejected` (`unknown_kind`).
   Future<String> agentEffective({required String kind});
 
+  /// Puts a pending proposal off ("Later"): out of sight for `days` (3
+  /// when 0, at most 30), then back. `Rejected` (`not_found`, `not_pending`,
+  /// `out_of_range`).
   Future<AgentProposal> agentLater({required String id, required int days});
 
+  /// What became of every decided proposal, newest first.
   Future<List<AgentProposal>> agentLog({required int limit});
 
+  /// "Fewer like this": declines it and stops that kind of suggestion on
+  /// this device. `Rejected` (`not_found`, `not_pending`).
   Future<AgentSettings> agentMute({required String id});
 
+  /// What waits for the person, oldest first.
   Future<List<AgentProposal>> agentProposals();
 
+  /// Works through what the assistant can prepare: expires what waited
+  /// too long, makes proposals, applies those whose kind may act.
   Future<AgentRun> agentRun();
 
+  /// Lets a kind of action run on its own, or stops it.
+  /// `Rejected` (`unknown_kind`, `above_ceiling`).
   Future<AgentSettings> agentSetAct({required String kind, required bool on_});
 
+  /// How many actions of one kind may run on their own in a day.
+  /// `Rejected` (`out_of_range`).
   Future<AgentSettings> agentSetDailyMax({required int max});
 
+  /// Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+  /// withdraws what is pending. `Rejected` (`unknown_level`).
   Future<AgentSettings> agentSetLevel({required String level});
 
+  /// Pauses the assistant, or picks up again.
   Future<AgentSettings> agentSetPaused({required bool paused});
 
+  /// The weekly look's day, 1 (Monday) to 7, or none. `Rejected`
+  /// (`out_of_range`).
   Future<AgentSettings> agentSetWeekly({int? day});
 
+  /// The person's choices for this app's assistant.
   Future<AgentSettings> agentSettings();
 
+  /// Takes back what a proposal did. `Rejected` (`not_found`, `not_done`,
+  /// `cannot_undo`).
   Future<AgentProposal> agentUndo({required String id});
 
+  /// Suggests that kind (an action) again.
   Future<AgentSettings> agentUnmute({required String action});
 
   /// Opens Dutiva Library with its store key and item key.
@@ -62,60 +93,93 @@ abstract class LibraryCore implements RustOpaqueInterface {
         bytes: bytes,
       );
 
+  /// A book's chapters, from its whole file.
   Future<List<ShelfChapter>> shelfBookChapters({required List<int> bytes});
 
+  /// Every collection, by name.
   Future<List<ShelfCollection>> shelfCollections();
 
+  /// Moves an item to Recently deleted.
   Future<void> shelfDelete({required String id});
 
+  /// Deletes a collection; its items stay.
   Future<void> shelfDeleteCollection({required String id});
 
+  /// Deletes an item for good; the app removes the files returned.
   Future<List<String>> shelfDeleteForever({required String id});
 
+  /// What is in Recently deleted.
   Future<List<ShelfItem>> shelfDeleted();
 
+  /// Reads one piece of an `own` item: the sealed bytes fetched from
+  /// the person's server, opened to the plaintext.
+  /// `InvalidShelf` (`not_found`, `not_own`).
   Future<Uint8List> shelfFetch({required String id, required int index});
 
+  /// Every file the library keeps on this device.
   Future<List<String>> shelfFiles();
 
+  /// Begins keeping a file from its name, size and first bytes.
   Future<ShelfImport> shelfImportBegin({
     required String fileName,
     required PlatformInt64 size,
     required List<int> head,
   });
 
+  /// Drops an import under way.
   Future<void> shelfImportCancel({required String id});
 
+  /// Takes slice `index` of an import; returns the chunks new to the
+  /// library, for the app to keep.
   Future<List<ShelfFile>> shelfImportChunk({
     required String id,
     required int index,
     required List<int> plain,
   });
 
+  /// Finishes an import once it is flushed and its chunks are kept.
   Future<ShelfItem> shelfImportFinish({required String id});
 
+  /// Seals what is left once every slice is in: the last new chunks.
   Future<List<ShelfFile>> shelfImportFlush({required String id});
 
+  /// One item, deleted or not.
   Future<ShelfItem?> shelfItem({required String id});
 
+  /// The items on the shelf.
   Future<List<ShelfItem>> shelfItems({required ShelfFilter filter});
 
+  /// A top-level MP4 box's header, from the bytes at its start.
   Future<ShelfBox?> shelfMp4Box({required List<int> head});
 
+  /// Opens piece `index` of an item from its sealed bytes.
   Future<Uint8List> shelfOpenPiece({
     required String id,
     required int index,
     required List<int> sealed,
   });
 
+  /// An item's file from its pieces opened end to end: the original
+  /// JPEG of a `jpeg_jxl` item, a fresh PNG of a `png_jxl_pixels` one,
+  /// checked.
   Future<Uint8List> shelfOriginal({required String id, required List<int> stored});
 
+  /// The person's own storage, if set up.
   Future<OwnSite?> shelfOwn();
 
+  /// Forgets the person's own storage (the secret included). Items
+  /// stay where they are; nothing is removed from the server.
   Future<void> shelfOwnClear();
 
+  /// Sends one chunk file to the person's server (the bytes the app
+  /// read from its own copy). `Rejected` (`not_set`, `bad_name`).
   Future<void> shelfOwnPut({required String name, required List<int> bytes});
 
+  /// Sets up (or replaces) the person's own storage: the endpoint —
+  /// `https`, or `http` at a private address only — the bucket, a key
+  /// prefix, the signing region (`""` for `us-east-1`), the access key
+  /// pair and whether new items go there by default. `Rejected`
+  /// (`bad_address`, `not_private`, `empty_key`).
   Future<OwnSite> shelfOwnSet({
     required String url,
     required String bucket,
@@ -126,65 +190,100 @@ abstract class LibraryCore implements RustOpaqueInterface {
     required bool byDefault,
   });
 
+  /// Pushes what changed here, pulls what changed on the person's
+  /// server, and applies forgets. `Rejected` (`not_set`), `Offline`
+  /// when it can't be reached.
   Future<OwnSync> shelfOwnSync();
 
+  /// "Test the connection": lists the bucket's first key. `Rejected`
+  /// (`not_set`, `wrong_key`, `no_bucket`), `Offline` when it can't be
+  /// reached.
   Future<void> shelfOwnTest();
 
+  /// The chunk files whose sealed bytes the app should hand to
+  /// `shelf_own_put`: every chunk an `own` item's manifest names that
+  /// the server isn't known to hold yet.
   Future<List<String>> shelfOwnUploads();
 
+  /// The pieces an item is made of, in order.
   Future<List<ShelfPiece>> shelfPieces({required String id});
 
+  /// A chunk's checked replacement to write over its file, or none when
+  /// recompacting it isn't worth it.
   Future<ShelfFile?> shelfRecompactChunk({required String name, required List<int> sealed});
 
+  /// The chunks to recompact now, given the device's state: charging,
+  /// an unmetered network, and how long it has been idle.
   Future<List<String>> shelfRecompactDue({
     required bool charging,
     required bool unmetered,
     required int idleSecs,
   });
 
+  /// Records that a recompacted chunk was written over its file.
   Future<void> shelfRecompactKept({required String name});
 
+  /// Brings an item back from Recently deleted.
   Future<void> shelfRestore({required String id});
 
+  /// Makes a collection (no `id`) or renames one.
   Future<ShelfCollection> shelfSaveCollection({String? id, required String name});
 
+  /// Items matching every word of `query`, best first.
   Future<List<ShelfHit>> shelfSearch({required String query});
 
+  /// Puts an item in a collection, or takes it out.
   Future<void> shelfSetInCollection({
     required String item,
     required String collection,
     required bool member,
   });
 
+  /// Keeps where an item was left off.
   Future<void> shelfSetLeftOff({
     required String id,
     required String locator,
     required double fraction,
   });
 
+  /// Where an item is kept: `device` (this device only) or `own` (its
+  /// sealed pieces and record sync to the person's own server).
+  /// `Rejected` (`bad_place`, `not_set`); `InvalidShelf` (`not_found`).
   Future<ShelfItem> shelfSetPlace({required String id, required String place});
 
+  /// Records whether the person agrees that a PNG may be kept as its
+  /// pixels.
   Future<ShelfSettings> shelfSetPngPixels({required bool agreed});
 
+  /// Library's settings the core keeps.
   Future<ShelfSettings> shelfSettings();
 
+  /// Closes a stream.
   Future<void> shelfStreamClose({required String id});
 
+  /// Fragment `index` of an open stream.
   Future<ShelfFragment> shelfStreamFragment({required String id, required int index});
 
+  /// Opens an MP4 for streaming from its index (the whole `moov` box).
   Future<ShelfStream> shelfStreamOpen({required String id, required List<int> moov});
 
+  /// Removes what has waited out Recently deleted; the app removes their files.
   Future<List<String>> shelfSweep();
 
+  /// An item's thumbnail (a JPEG), if it has one.
   Future<Uint8List?> shelfThumbnail({required String id});
 
+  /// Changes an item's title, tags, notes and author.
   Future<ShelfItem> shelfUpdate({required String id, required ShelfEdit edit});
 
+  /// What the library holds on this device.
   Future<ShelfUsage> shelfUsage();
 
-  /// How many changes the vault has taken since it opened.
+  /// How many changes the vault has taken since it opened; a new
+  /// snapshot is worth keeping when this moves.
   Future<BigInt> vaultChanges();
 
-  /// The vault's bytes at rest, still encrypted.
+  /// The vault's bytes at rest, still encrypted, every change in them,
+  /// for the browser to keep between visits (ADR-0008).
   Future<Uint8List> vaultSnapshot();
 }

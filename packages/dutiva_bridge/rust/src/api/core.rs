@@ -106,7 +106,7 @@ pub struct Failure {
 }
 
 impl Failure {
-    fn of(kind: FailureKind) -> Self {
+    pub(crate) fn of(kind: FailureKind) -> Self {
         Self {
             kind,
             code: String::new(),
@@ -26466,7 +26466,7 @@ pub struct ShelfFragment {
 }
 
 #[cfg(feature = "library")]
-fn shelf_files_out(files: Vec<dutiva_core::shelf::ShelfFile>) -> Vec<ShelfFile> {
+pub(crate) fn shelf_files_out(files: Vec<dutiva_core::shelf::ShelfFile>) -> Vec<ShelfFile> {
     files
         .into_iter()
         .map(|f| ShelfFile {
@@ -26477,18 +26477,18 @@ fn shelf_files_out(files: Vec<dutiva_core::shelf::ShelfFile>) -> Vec<ShelfFile> 
 }
 
 #[cfg(feature = "library")]
-fn shelf_size(n: u64) -> i64 {
+pub(crate) fn shelf_size(n: u64) -> i64 {
     i64::try_from(n).unwrap_or(i64::MAX)
 }
 
 /// Milliseconds: 49 days fit, far past any film.
 #[cfg(feature = "library")]
-fn shelf_ms(n: u64) -> u32 {
+pub(crate) fn shelf_ms(n: u64) -> u32 {
     u32::try_from(n).unwrap_or(u32::MAX)
 }
 
 #[cfg(feature = "library")]
-fn shelf_item_out(x: dutiva_core::shelf::ShelfItem) -> ShelfItem {
+pub(crate) fn shelf_item_out(x: dutiva_core::shelf::ShelfItem) -> ShelfItem {
     ShelfItem {
         id: x.id,
         kind: x.kind,

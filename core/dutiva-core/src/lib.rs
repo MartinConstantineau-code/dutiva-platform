@@ -297,6 +297,8 @@ pub use portfolio::{Change, HoldingView, OvernightItem, PortfolioView, TrendPoin
 pub use safety::{
     CrisisSignal, ThinkSource, crisis_signal, crisis_window, think_source, thread_crisis,
 };
+#[cfg(feature = "shelf")]
+pub use shelf::LibraryCore;
 #[cfg(all(feature = "steady", feature = "sync"))]
 pub use steady::SteadyView;
 #[cfg(feature = "tally")]

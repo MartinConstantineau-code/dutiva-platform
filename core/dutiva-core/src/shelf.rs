@@ -47,6 +47,8 @@ use uuid::Uuid;
 use crate::api::{Core, now_rfc3339};
 use crate::error::{CoreError, Result};
 use crate::shelf_crypt::{self, CHUNK, Header, SecretKey, TAG};
+#[cfg(feature = "shelf_own")]
+use crate::shelf_own::{OwnSite, OwnSync};
 use crate::shelf_pack::{self, Keys, Manifest, Packer, Transform};
 use crate::shelf_transform;
 
@@ -1030,14 +1032,14 @@ fn pack_problem(p: shelf_pack::PackProblem) -> CoreError {
 /// Library's product facade while its methods move out of the monolithic
 /// core (ADR-0031). It borrows the shared core; a later tranche owns the
 /// core here and the adapters hold this object directly.
-pub(crate) struct LibraryCore<'a> {
+pub(crate) struct LibraryCoreRef<'a> {
     core: &'a Core,
 }
 
 // The deref is only the migration seam: shelf code keeps access to the
 // shared store/sync helpers while the owned facade is built. It never
 // leaves the crate.
-impl std::ops::Deref for LibraryCore<'_> {
+impl std::ops::Deref for LibraryCoreRef<'_> {
     type Target = Core;
 
     fn deref(&self) -> &Self::Target {
@@ -1045,9 +1047,676 @@ impl std::ops::Deref for LibraryCore<'_> {
     }
 }
 
+/// Library's owned product facade (ADR-0031): the object product adapters
+/// are meant to hold. Its rules still run over the shared core while the
+/// monolithic compatibility surface is removed one tranche at a time.
+pub struct LibraryCore {
+    core: Core,
+}
+
+impl LibraryCore {
+    /// Opens Dutiva Library with its store key and item key.
+    ///
+    /// # Errors
+    /// As [`Core::open_library`].
+    pub fn open(db_path: &std::path::Path, key: &[u8; 32], library_key: &[u8; 32]) -> Result<Self> {
+        Core::open_library(db_path, key, library_key).map(|core| Self { core })
+    }
+
+    pub(crate) fn borrow(&self) -> LibraryCoreRef<'_> {
+        LibraryCoreRef { core: &self.core }
+    }
+
+    /// The vault's bytes at rest, for the app to keep.
+    ///
+    /// # Errors
+    /// As the store's read of its file.
+    pub fn vault_snapshot(&self) -> Result<Vec<u8>> {
+        self.core.vault_snapshot()
+    }
+
+    /// How many changes the vault has taken since it opened.
+    #[must_use]
+    pub fn vault_changes(&self) -> u64 {
+        self.core.vault_changes()
+    }
+
+    /// Puts a snapshot back at `db_path` before the vault is opened there.
+    /// Never over a vault already there: the one in place wins.
+    ///
+    /// # Errors
+    /// [`CoreError::Store`] when the bytes can't be written.
+    pub fn restore_vault_snapshot(db_path: &std::path::Path, bytes: &[u8]) -> Result<()> {
+        Core::restore_vault_snapshot(db_path, bytes)
+    }
+
+    /// The person's assistant settings.
+    ///
+    /// # Errors
+    /// A store failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_settings(&self) -> Result<crate::agent::AgentSettings> {
+        self.core.agent_settings()
+    }
+
+    /// Sets how far the assistant may go.
+    ///
+    /// # Errors
+    /// `Rejected` for an unknown level; a store failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_set_level(&self, level: &str) -> Result<crate::agent::AgentSettings> {
+        self.core.agent_set_level(level)
+    }
+
+    /// Pauses or resumes the assistant.
+    ///
+    /// # Errors
+    /// A store failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_set_paused(&self, paused: bool) -> Result<crate::agent::AgentSettings> {
+        self.core.agent_set_paused(paused)
+    }
+
+    /// Turns one kind of act on or off.
+    ///
+    /// # Errors
+    /// `Rejected` for an unknown kind; a store failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_set_act(&self, kind: &str, on: bool) -> Result<crate::agent::AgentSettings> {
+        self.core.agent_set_act(kind, on)
+    }
+
+    /// Sets how many acts the assistant may take in a day.
+    ///
+    /// # Errors
+    /// A store failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_set_daily_max(&self, max: u32) -> Result<crate::agent::AgentSettings> {
+        self.core.agent_set_daily_max(max)
+    }
+
+    /// The effective level of one kind of act.
+    ///
+    /// # Errors
+    /// `Rejected` for an unknown kind.
+    #[cfg(feature = "agent")]
+    pub fn agent_effective(&self, kind: &str) -> Result<crate::agent::Level> {
+        self.core.agent_effective(kind)
+    }
+
+    /// Runs the assistant's due work.
+    ///
+    /// # Errors
+    /// A store or sync failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_run(&self) -> Result<crate::agent::AgentRun> {
+        self.core.agent_run()
+    }
+
+    /// Runs the assistant because the person asked.
+    ///
+    /// # Errors
+    /// A store or sync failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_ask(&self) -> Result<crate::agent::AgentRun> {
+        self.core.agent_ask()
+    }
+
+    /// The proposals waiting on the person.
+    ///
+    /// # Errors
+    /// A store failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_proposals(&self) -> Result<Vec<crate::agent::AgentProposal>> {
+        self.core.agent_proposals()
+    }
+
+    /// The assistant's recent acts and proposals.
+    ///
+    /// # Errors
+    /// A store failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_log(&self, limit: u32) -> Result<Vec<crate::agent::AgentProposal>> {
+        self.core.agent_log(limit)
+    }
+
+    /// Approves a proposal.
+    ///
+    /// # Errors
+    /// `Rejected` when it is gone or no longer waiting; a store or sync failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_approve(&self, id: &str) -> Result<crate::agent::AgentProposal> {
+        self.core.agent_approve(id)
+    }
+
+    /// Declines a proposal.
+    ///
+    /// # Errors
+    /// `Rejected` when it is gone or no longer waiting; a store failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_decline(&self, id: &str) -> Result<crate::agent::AgentProposal> {
+        self.core.agent_decline(id)
+    }
+
+    /// Undoes an act that can still be undone.
+    ///
+    /// # Errors
+    /// `Rejected` when it is gone or can't be undone; a store or sync failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_undo(&self, id: &str) -> Result<crate::agent::AgentProposal> {
+        self.core.agent_undo(id)
+    }
+
+    /// Puts a proposal off for a number of days.
+    ///
+    /// # Errors
+    /// `Rejected` when it is gone or no longer waiting; a store failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_later(&self, id: &str, days: u32) -> Result<crate::agent::AgentProposal> {
+        self.core.agent_later(id, days)
+    }
+
+    /// Mutes the kind of act a proposal belongs to.
+    ///
+    /// # Errors
+    /// `Rejected` when it is gone; a store failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_mute(&self, id: &str) -> Result<crate::agent::AgentSettings> {
+        self.core.agent_mute(id)
+    }
+
+    /// Unmutes one kind of act.
+    ///
+    /// # Errors
+    /// `Rejected` for an unknown kind; a store failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_unmute(&self, action: &str) -> Result<crate::agent::AgentSettings> {
+        self.core.agent_unmute(action)
+    }
+
+    /// Sets the assistant's weekly review day, or clears it.
+    ///
+    /// # Errors
+    /// `Rejected` for a day outside zero through six; a store failure.
+    #[cfg(feature = "agent")]
+    pub fn agent_set_weekly(&self, day: Option<u32>) -> Result<crate::agent::AgentSettings> {
+        self.core.agent_set_weekly(day)
+    }
+
+    // ── importing ─────────────────────────────────────────────────────
+
+    /// Begins keeping a file: its name, its size and its first bytes (at
+    /// least [`SNIFF_LEN`], or the whole file if shorter), from which its
+    /// kind is judged. The file then comes in slices of `slice_size`.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `empty_file`, `too_large`, `not_library`.
+    pub fn shelf_import_begin(
+        &self,
+        file_name: &str,
+        size: u64,
+        head: &[u8],
+    ) -> Result<ShelfImport> {
+        self.borrow().shelf_import_begin(file_name, size, head)
+    }
+
+    /// Takes slice `index` of an import (every slice, in order). Returns
+    /// the chunks new to the library: the app keeps each before finishing.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_import`, `out_of_order`, `too_large` (a slice of
+    /// the wrong length, or past the format's limit).
+    pub fn shelf_import_chunk(&self, id: &str, index: u32, plain: &[u8]) -> Result<Vec<ShelfFile>> {
+        self.borrow().shelf_import_chunk(id, index, plain)
+    }
+
+    /// Seals what is left once every slice is in: the last chunks new to
+    /// the library, for the app to keep; then [`Core::shelf_import_finish`].
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_import`, `incomplete`.
+    pub fn shelf_import_flush(&self, id: &str) -> Result<Vec<ShelfFile>> {
+        self.borrow().shelf_import_flush(id)
+    }
+
+    /// Finishes an import once it is flushed and its chunks are kept:
+    /// reads its words and makes its thumbnail where it can, seals its
+    /// manifest, and keeps it.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_import`, `incomplete`; a store failure.
+    pub fn shelf_import_finish(&self, id: &str) -> Result<ShelfItem> {
+        self.borrow().shelf_import_finish(id)
+    }
+
+    /// Drops an import under way; the app removes what it wrote (the
+    /// files no item owns, at the latest when it next opens).
+    pub fn shelf_import_cancel(&self, id: &str) {
+        self.borrow().shelf_import_cancel(id);
+    }
+
+    /// The pieces an item is made of, in order: which file the app reads,
+    /// where, and how many bytes each opens to.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `unreadable` when its manifest or a
+    /// chunk it lists is missing.
+    pub fn shelf_pieces(&self, id: &str) -> Result<Vec<ShelfPiece>> {
+        self.borrow().shelf_pieces(id)
+    }
+
+    /// Opens piece `index` of an item from the sealed bytes the app read.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `unreadable` when the bytes don't open
+    /// (changed, moved, another item's or another library's, or a chunk
+    /// whose content isn't its name).
+    pub fn shelf_open_piece(&self, id: &str, index: u32, sealed: &[u8]) -> Result<Vec<u8>> {
+        self.borrow().shelf_open_piece(id, index, sealed)
+    }
+
+    /// An item's file from its stored stream (its pieces opened, in order,
+    /// end to end), checked against what its manifest says it rebuilds
+    /// to: the stream itself, the original JPEG of a `jpeg_jxl` item, or a
+    /// fresh PNG of a `png_jxl_pixels` item's pixels. A `shelf@1` item's
+    /// pieces are its file.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `unreadable` when what was handed over
+    /// doesn't rebuild to the original.
+    pub fn shelf_original(&self, id: &str, stored: &[u8]) -> Result<Vec<u8>> {
+        self.borrow().shelf_original(id, stored)
+    }
+
+    /// Library's settings the core keeps.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_settings(&self) -> Result<ShelfSettings> {
+        self.borrow().shelf_settings()
+    }
+
+    /// Records whether the person agrees that a PNG may be kept as its
+    /// pixels. Items already kept stay as they are.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings> {
+        self.borrow().shelf_set_png_pixels(agreed)
+    }
+
+    /// A book's chapters in reading order, from its whole file: EPUB's
+    /// spine, each chapter's heading and paragraphs.
+    ///
+    /// # Errors
+    /// `InvalidShelf("unreadable")` for a file that is not an EPUB.
+    pub fn shelf_book_chapters(&self, bytes: &[u8]) -> Result<Vec<ShelfChapter>> {
+        self.borrow().shelf_book_chapters(bytes)
+    }
+
+    // ── items ─────────────────────────────────────────────────────────
+
+    /// One item, deleted or not.
+    ///
+    /// # Errors
+    /// A store failure; `not_library`.
+    pub fn shelf_item(&self, id: &str) -> Result<Option<ShelfItem>> {
+        self.borrow().shelf_item(id)
+    }
+
+    /// The items on the shelf (Recently deleted left out).
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `bad_kind`, `bad_sort`.
+    pub fn shelf_items(&self, filter: &ShelfFilter) -> Result<Vec<ShelfItem>> {
+        self.borrow().shelf_items(filter)
+    }
+
+    /// An item's thumbnail (a JPEG), if it has one.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_thumbnail(&self, id: &str) -> Result<Option<Vec<u8>>> {
+        self.borrow().shelf_thumbnail(id)
+    }
+
+    /// Changes an item's title, tags, notes and author.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `blank_title`, `too_long`,
+    /// `too_many_tags`.
+    pub fn shelf_update(&self, id: &str, edit: ShelfEdit) -> Result<ShelfItem> {
+        self.borrow().shelf_update(id, edit)
+    }
+
+    /// Keeps where an item was left off.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `too_long`.
+    pub fn shelf_set_left_off(&self, id: &str, locator: &str, fraction: f64) -> Result<()> {
+        self.borrow().shelf_set_left_off(id, locator, fraction)
+    }
+
+    /// Where an item is kept: `device` or `own` (`synced` needs Library's
+    /// server, which isn't built; ADR-0028, decisions 7 and 14). Moving
+    /// an item to `own` queues its upload; taking it back tells the
+    /// server to forget it.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `bad_place`, `not_supported` (`synced`,
+    /// or a `shelf@1` item, whose one file has no remote upload path).
+    /// `Rejected("not_set")` when `own` isn't set up.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_set_place(&self, id: &str, place: &str) -> Result<ShelfItem> {
+        self.borrow().shelf_set_place(id, place)
+    }
+
+    // ── deleting ──────────────────────────────────────────────────────
+
+    /// Moves an item to Recently deleted for [`KEEP_DELETED_DAYS`] days.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_found")`.
+    pub fn shelf_delete(&self, id: &str) -> Result<()> {
+        self.borrow().shelf_delete(id)
+    }
+
+    /// Brings an item back from Recently deleted, into its collections.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `not_deleted`.
+    pub fn shelf_restore(&self, id: &str) -> Result<()> {
+        self.borrow().shelf_restore(id)
+    }
+
+    /// What is in Recently deleted, most recently deleted first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_deleted(&self) -> Result<Vec<ShelfItem>> {
+        self.borrow().shelf_deleted()
+    }
+
+    /// Deletes an item from Recently deleted for good. Returns the files
+    /// the app removes: its own file (`shelf@1`), and the chunks no other
+    /// manifest lists.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `not_deleted`.
+    pub fn shelf_delete_forever(&self, id: &str) -> Result<Vec<String>> {
+        self.borrow().shelf_delete_forever(id)
+    }
+
+    /// Removes what has been in Recently deleted for [`KEEP_DELETED_DAYS`]
+    /// days. Returns the files the app removes, as
+    /// [`Core::shelf_delete_forever`] does. Run on open.
+    ///
+    /// # Errors
+    /// A store failure; `unreadable` when a manifest doesn't open (then
+    /// nothing is removed).
+    pub fn shelf_sweep(&self) -> Result<Vec<String>> {
+        self.borrow().shelf_sweep()
+    }
+
+    /// Every file the library keeps on this device. A file the app holds
+    /// that isn't here is left from an import that didn't finish.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_files(&self) -> Result<Vec<String>> {
+        self.borrow().shelf_files()
+    }
+
+    // ── search ────────────────────────────────────────────────────────
+
+    /// Items whose title, tags, notes, author or words match every word
+    /// of `query` (each as a prefix), best first. Recently deleted is left
+    /// out.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_search(&self, query: &str) -> Result<Vec<ShelfHit>> {
+        self.borrow().shelf_search(query)
+    }
+
+    // ── collections ───────────────────────────────────────────────────
+
+    /// Every collection, by name.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_collections(&self) -> Result<Vec<ShelfCollection>> {
+        self.borrow().shelf_collections()
+    }
+
+    /// Makes a collection (no `id`) or renames one.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `blank_name`, `too_long`, `name_taken`, `not_found`.
+    pub fn shelf_save_collection(&self, id: Option<&str>, name: &str) -> Result<ShelfCollection> {
+        self.borrow().shelf_save_collection(id, name)
+    }
+
+    /// Deletes a collection; its items stay on the shelf.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_found")`.
+    pub fn shelf_delete_collection(&self, id: &str) -> Result<()> {
+        self.borrow().shelf_delete_collection(id)
+    }
+
+    /// Puts an item in a collection, or takes it out.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_found")` for either.
+    pub fn shelf_set_in_collection(
+        &self,
+        item: &str,
+        collection: &str,
+        member: bool,
+    ) -> Result<()> {
+        self.borrow()
+            .shelf_set_in_collection(item, collection, member)
+    }
+
+    // ── streaming ─────────────────────────────────────────────────────
+
+    /// A top-level MP4 box's header, from the item's bytes at its start
+    /// (16 are enough): how the app walks to the file's index.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`.
+    pub fn shelf_mp4_box(&self, head: &[u8]) -> Result<Option<ShelfBox>> {
+        self.borrow().shelf_mp4_box(head)
+    }
+
+    /// Opens an MP4 video or song for streaming from its index (the whole
+    /// `moov` box, read from the item): the init segment, and where
+    /// each fragment starts. The file itself is never changed.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `not_streamable` for anything but
+    /// an MP4 whose tracks this names (H.264 video; AAC, Opus or FLAC
+    /// audio) and whose samples are inside the file. The app then plays
+    /// the whole decrypted copy.
+    pub fn shelf_stream_open(&self, id: &str, moov: &[u8]) -> Result<ShelfStream> {
+        self.borrow().shelf_stream_open(id, moov)
+    }
+
+    /// Fragment `index` of an open stream.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_stream` (not opened, or closed); `not_found`
+    /// past the last fragment.
+    pub fn shelf_stream_fragment(&self, id: &str, index: u32) -> Result<ShelfFragment> {
+        self.borrow().shelf_stream_fragment(id, index)
+    }
+
+    /// Closes a stream.
+    pub fn shelf_stream_close(&self, id: &str) {
+        self.borrow().shelf_stream_close(id);
+    }
+
+    // ── recompaction ──────────────────────────────────────────────────
+
+    /// The chunks to recompact now (at most [`RECOMPACT_BATCH`] file
+    /// names), given what the app reports of the device: charging, on an
+    /// unmetered network (Wi-Fi or a wire), and idle for `idle_secs`
+    /// seconds. Nothing unless all three hold and it has been idle
+    /// [`RECOMPACT_IDLE_SECS`]; nothing once every chunk has been tried.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_recompact_due(
+        &self,
+        charging: bool,
+        unmetered: bool,
+        idle_secs: u32,
+    ) -> Result<Vec<String>> {
+        self.borrow()
+            .shelf_recompact_due(charging, unmetered, idle_secs)
+    }
+
+    /// Recompacts one chunk from the sealed bytes the app read: its
+    /// replacement, rewritten at zstd's high level and checked (it opens to
+    /// the same content under the same id), for the app to write over the
+    /// file and then report with [`Core::shelf_recompact_kept`]; or `None`
+    /// when it isn't worth it (under 2%), and the chunk is not tried again.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found` for a name that isn't a chunk the
+    /// library holds; `unreadable` when the bytes don't open.
+    pub fn shelf_recompact_chunk(&self, name: &str, sealed: &[u8]) -> Result<Option<ShelfFile>> {
+        self.borrow().shelf_recompact_chunk(name, sealed)
+    }
+
+    /// Records that the app wrote a recompacted chunk over its file: its
+    /// new size counts from now on.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_found")` for a chunk not handed out by
+    /// [`Core::shelf_recompact_chunk`].
+    pub fn shelf_recompact_kept(&self, name: &str) -> Result<()> {
+        self.borrow().shelf_recompact_kept(name)
+    }
+
+    /// What the library holds on this device.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_usage(&self) -> Result<ShelfUsage> {
+        self.borrow().shelf_usage()
+    }
+    /// The person's own storage, if set up.
+    ///
+    /// # Errors
+    /// A store failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_own(&self) -> Result<Option<OwnSite>> {
+        self.borrow().shelf_own()
+    }
+
+    /// Sets up (or replaces) the person's own storage: the endpoint —
+    /// `https`, or `http` at a private address only — the bucket, a key
+    /// prefix for its folder, the signing region (`""` for the usual
+    /// `us-east-1`), the access key pair and whether new items go there
+    /// by default. The endpoint and keys are checked by the rules in
+    /// [`crate::shelf_s3`]; the secret is kept in the vault and never
+    /// read back.
+    ///
+    /// # Errors
+    /// `Rejected`: `bad_address`, `not_private`, `empty_key`.
+    /// `InvalidShelf`: `not_library`. A store failure.
+    #[allow(clippy::too_many_arguments)] // a site's fields, set as one
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_own_set(
+        &self,
+        url: &str,
+        bucket: &str,
+        prefix: &str,
+        region: &str,
+        key_id: &str,
+        secret: &str,
+        by_default: bool,
+    ) -> Result<OwnSite> {
+        self.borrow()
+            .shelf_own_set(url, bucket, prefix, region, key_id, secret, by_default)
+    }
+
+    /// "Test the connection": lists the bucket's first key. A refused
+    /// call carries the plain code the app words (`wrong_key`,
+    /// `no_bucket`, `Offline` for "can't reach it").
+    ///
+    /// # Errors
+    /// `Rejected` `not_set` when there is nothing to test; the `S3`
+    /// error contract otherwise.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_own_test(&self) -> Result<()> {
+        self.borrow().shelf_own_test()
+    }
+
+    /// Forgets the person's own storage (the secret included). Items
+    /// stay where they are; nothing is removed from the server.
+    ///
+    /// # Errors
+    /// A store failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_own_clear(&self) -> Result<()> {
+        self.borrow().shelf_own_clear()
+    }
+
+    /// The chunk files whose sealed bytes the app should hand to
+    /// [`Core::shelf_own_put`]: every chunk an `own` item's manifest
+    /// names that the server isn't known to hold yet.
+    ///
+    /// # Errors
+    /// A store failure.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_own_uploads(&self) -> Result<Vec<String>> {
+        self.borrow().shelf_own_uploads()
+    }
+
+    /// Sends one chunk file to the person's server (the bytes the app
+    /// read from its own copy) and marks it held there.
+    ///
+    /// # Errors
+    /// `Rejected` `not_set`, `bad_name`; the `S3` error contract.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_own_put(&self, name: &str, bytes: &[u8]) -> Result<()> {
+        self.borrow().shelf_own_put(name, bytes)
+    }
+
+    /// Reads one piece of an `own` item: the sealed bytes fetched from
+    /// the person's server, opened to the plaintext. For a `shelf@2`
+    /// piece it is the whole chunk object; for a `shelf@1` item, the
+    /// byte range of its `.shelf` object.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `not_own`. `Rejected` `not_found`
+    /// when the object is gone; the `S3` error contract otherwise.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_fetch(&self, id: &str, index: u32) -> Result<Vec<u8>> {
+        self.borrow().shelf_fetch(id, index)
+    }
+
+    /// The `own` half of sync: pushes queued forgets, changed records
+    /// and collection records; pulls what other devices changed; then
+    /// sweeps remote chunks no manifest of the library references —
+    /// which is only safe once every record is mirrored here, which the
+    /// pull just did.
+    ///
+    /// # Errors
+    /// The `S3` error contract; `InvalidShelf` `not_library`; a store
+    /// failure. A record that won't open is skipped, not fatal.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_own_sync(&self) -> Result<OwnSync> {
+        self.borrow().shelf_own_sync()
+    }
+}
+
 impl Core {
-    pub(crate) fn library(&self) -> LibraryCore<'_> {
-        LibraryCore { core: self }
+    pub(crate) fn library(&self) -> LibraryCoreRef<'_> {
+        LibraryCoreRef { core: self }
     }
 
     /// Opens Dutiva Library (ADR-0028) with no project yet: a testing
@@ -1455,7 +2124,7 @@ impl Core {
     }
 }
 
-impl LibraryCore<'_> {
+impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_product(&self) -> Result<()> {
         if self.remote.domain() == "library" {
             Ok(())
@@ -2942,6 +3611,27 @@ mod tests {
         let err = Core::open_library(&path, &[1; 32], &[8; 32]).err().unwrap();
         assert_eq!(code(err), "wrong_key");
         let core = Core::open_library(&path, &[1; 32], &LIB).unwrap();
+        assert_eq!(core.shelf_items(&ShelfFilter::default()).unwrap().len(), 1);
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn the_owned_facade_opens_and_keeps_a_file() {
+        let path = std::env::temp_dir().join(format!("dutiva-library-{}.db", Uuid::new_v4()));
+        let core = LibraryCore::open(&path, &[1; 32], &LIB).unwrap();
+        let bytes = b"the owned facade keeps this";
+        let im = core
+            .shelf_import_begin("owned.txt", bytes.len() as u64, bytes)
+            .unwrap();
+        for f in core.shelf_import_chunk(&im.id, 0, bytes).unwrap() {
+            drop(f);
+        }
+        for f in core.shelf_import_flush(&im.id).unwrap() {
+            drop(f);
+        }
+        let item = core.shelf_import_finish(&im.id).unwrap();
+        assert_eq!(item.title, "owned");
         assert_eq!(core.shelf_items(&ShelfFilter::default()).unwrap().len(), 1);
         drop(core);
         let _ = std::fs::remove_file(&path);
