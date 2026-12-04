@@ -14,6 +14,17 @@ Future<DutivaCore> openWebVault({
   bool takeOver = false,
 }) => throw UnsupportedError('openWebVault runs only in the browser');
 
+/// Only the web build has a browser to keep the vault in.
+Future<T> openProductWebVault<T>({
+  required String name,
+  required String dbPath,
+  required ProductVaultOpener<T> open,
+  required VaultRestore restore,
+  required VaultSnapshot<T> snapshot,
+  required VaultChanges<T> changes,
+  bool takeOver = false,
+}) => throw UnsupportedError('openProductWebVault runs only in the browser');
+
 /// Only the web build has another window to take the vault from.
 void takeOverVault(String name) {}
 

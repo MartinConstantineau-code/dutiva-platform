@@ -5,7 +5,8 @@ foundation is built the same day: one umbrella feature per product in the
 core, `default` shrunk to `store,sync`, and both adapters explicitly
 naming `all-products` while their surfaces remain monolithic. Every app's
 Flutter web and native bridge builds now use the typed-stub product build;
-the UniFFI adapter remains monolithic. The build order is at the end.
+Library has the first generated per-product Flutter surface, while the
+UniFFI adapter remains monolithic. The build order is at the end.
 **Date:** 2026-11-26
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `core/dutiva-core`, `packages/dutiva_bridge/rust`,
@@ -143,6 +144,34 @@ than add empty offline product cores. Ops, Press and Sentinel already have
 live backends, so their apps now require the backend configuration and
 their production stand-ins are removed. The widget-test doubles move under
 `test/`; they are not shipped and are not a runtime mode.
+
+2026-12-04 — Library is the first generated per-product Flutter surface.
+`api/library.rs` owns a `LibraryCore` object for the shelf, the person's own
+storage, the browser vault calls and Library's agent surface. It delegates to
+the monolithic bridge during the facade migration; no rule moved or changed.
+`tool/gen_library_bridge.sh` runs flutter_rust_bridge with only
+`crate::api::library` as input, writes `lib/src/rust_library/` and
+`rust/src/frb_generated_library.rs`, and canonicalizes the shared data types
+to the monolithic generated copy for now so `dutiva_assistant` and
+`dutiva_web` keep one Dart type identity while products move one at a time.
+`package:dutiva_bridge/library.dart` exposes only Library's methods and data
+types. In a product-only Library build the Rust crate compiles this product
+glue instead of the monolithic generated glue; every other product still uses
+the typed-stub monolith. `dutiva_web` and `dutiva_notice` now take
+product-generic vault/background-look callbacks rather than naming the
+monolithic core type.
+
+Library's release WebAssembly is now 6,044,052 bytes (2,309,635 gzip): another
+1,976,197 bytes smaller than the 8,020,249-byte typed-stub build (24.6%;
+11.0% gzip), and 66.3% smaller than the 17,937,673-byte monolithic baseline
+(61.2% gzip). Its native Linux release `libdutiva_bridge.so` is 9,638,240
+bytes, 41.5% smaller than the 16,486,624-byte typed-stub measurement and
+58.2% smaller than the 23,069,152-byte monolithic baseline. The final artifact
+booted Library to its shelf in Chrome 156 with cross-origin isolation. This is
+still step 4's first tranche, not its completion: the core's `impl Core` shelf
+methods have not yet moved into a `dutiva-core` `LibraryCore` facade, the
+UniFFI adapter remains monolithic, and the generated shared Dart data types
+are not yet canonicalized into a product-neutral shared surface.
 
 ## Consequences
 

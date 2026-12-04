@@ -4,7 +4,7 @@
 // (never a new one), lets the assistant look, and, if asked, says that
 // a suggestion waits. Android and iOS use the system scheduler; no iOS closed task or physical-hardware run has been observed.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/library.dart';
 import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_notice/background.dart';
 import 'package:path_provider/path_provider.dart';
@@ -12,8 +12,9 @@ import 'package:path_provider/path_provider.dart';
 /// The task the system runs.
 @pragma('vm:entry-point')
 void backgroundLookDispatcher() => serveBackgroundLook(
-  () => backgroundLook(
+  () => backgroundProductLook<LibraryCore>(
     app: 'library',
+    init: RustLibLibrary.init,
     syncs: false,
     title: LibraryCommon.appName,
     open: () async {
@@ -21,7 +22,9 @@ void backgroundLookDispatcher() => serveBackgroundLook(
       final items = await storedKey('dutiva.library.items_key.v1');
       if (key == null || items == null) return null;
       final dir = await getApplicationSupportDirectory();
-      return DutivaCore.openLibrary(dbPath: '${dir.path}/library.db', key: key, libraryKey: items);
+      return LibraryCore.openLibrary(dbPath: '${dir.path}/library.db', key: key, libraryKey: items);
     },
+    agentRun: (core) => core.agentRun(),
+    agentProposals: (core) => core.agentProposals(),
   ),
 );
