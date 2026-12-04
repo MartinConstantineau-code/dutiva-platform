@@ -12,7 +12,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
-import 'local_core.dart' show testingBuildCode;
 import 'workspace.dart';
 
 /// True on Apple platforms, where Cupertino controls are the native ones.
@@ -27,7 +26,6 @@ abstract final class Feel {
 
 /// The words for a failure: the core's rule by its code, else plainly.
 Msg failureWords(Failure f) => switch (f.kind) {
-  _ when f.code == testingBuildCode => SentinelCommon.testingUnavailable,
   FailureKind.invalidSentinel => SentinelRules.codes[f.code] ?? SentinelCommon.failed,
   FailureKind.rejected => SentinelRules.codes[f.code] ?? SentinelCommon.failed,
   FailureKind.offline => SentinelCommon.offline,
@@ -425,57 +423,3 @@ List<String> words(String text) => [
   for (final s in text.split(','))
     if (s.trim().isNotEmpty) s.trim(),
 ];
-
-/// The testing build's notice, above every screen while the stand-in core
-/// is open: never dismissed, so nobody takes what they try for the real
-/// thing. Its colour is a status's, its words always there.
-class TestingNotice extends StatelessWidget {
-  const TestingNotice({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = DutivaTokens.of(context);
-    final c = t.status('partial');
-    final pad = MediaQuery.paddingOf(context);
-    return Column(
-      children: [
-        Material(
-          color: t.panel,
-          child: Container(
-            key: const ValueKey('testing-notice'),
-            width: double.infinity,
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: c, width: 2)),
-            ),
-            padding: EdgeInsets.fromLTRB(
-              pad.left + Space.lg,
-              pad.top + Space.sm,
-              pad.right + Space.lg,
-              Space.sm,
-            ),
-            child: Semantics(
-              container: true,
-              child: Row(
-                children: [
-                  Icon(LucideIcons.flaskConical, size: 18, color: c),
-                  const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: Text(
-                      context.t(SentinelCommon.testingNotice),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: t.text1),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          child: MediaQuery.removePadding(context: context, removeTop: true, child: child),
-        ),
-      ],
-    );
-  }
-}

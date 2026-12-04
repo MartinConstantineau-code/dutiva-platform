@@ -27,7 +27,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'core_port.dart';
 import 'device_model.dart';
-import 'local_core.dart' show testingBuildCode;
 import 'media.dart' show openLink;
 import 'paige_settings.dart';
 import 'ui.dart';
@@ -95,7 +94,6 @@ Future<List<PressAttachment>> Function() paigeFilePicker = pickPaigeFiles;
 
 /// What went wrong with Paige, in words.
 Msg paigeTrouble(Failure f) => switch ((f.kind, f.code)) {
-  (_, testingBuildCode) => PressCommon.testingUnavailable,
   (FailureKind.offline, _) => PressPaige.errOffline,
   (_, 'no_device_model') => PressPaige.errNoDeviceModel,
   (_, 'message_too_long') => PressPaige.errTooLong,

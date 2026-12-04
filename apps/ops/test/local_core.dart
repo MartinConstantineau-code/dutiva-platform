@@ -1,5 +1,5 @@
-// The stand-in core of the testing build: what opens when the build has
-// no server set (no SUPABASE_URL), instead of the Rust core. It keeps the
+// The widget tests' in-memory core double. It is test-only: production
+// builds require the product's live backend and never open it. It keeps the
 // organization's records in memory under the core's own codes, so every
 // screen can be tried; nothing is saved past the tab or sent anywhere.
 // It starts empty (no app ships a demo, ADR-0019 decision 5), and what
@@ -12,16 +12,7 @@
 
 import 'package:dutiva_assistant/stand_in.dart';
 
-import 'core_port.dart';
-import 'workspace.dart';
-
-/// Opens the testing build's stand-in: signed in as [localTester], in no
-/// organization yet, empty.
-Future<Workspace> openStandIn() async {
-  final workspace = Workspace(LocalCore.standIn(), standIn: true);
-  await workspace.load();
-  return workspace;
-}
+import 'package:dutiva_ops/core_port.dart';
 
 const _rank = {'owner': 100, 'admin': 80, 'manager': 50, 'professional': 40, 'member': 30};
 const _modules = ['relationships', 'work', 'records', 'finance', 'governance'];

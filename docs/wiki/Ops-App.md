@@ -109,8 +109,7 @@ prepares, on Home: moving the member's own late task a week on (undoable
 from "What Helm did"), and, for a manager or above, pointing at an
 approval that has waited a week (Do it opens it; the decision stays
 theirs). Settings holds the level, what Helm looks at, pause, Look now
-and the log. The testing build's stand-in (`LocalCore`, with
-`AgentStandIn`) keeps the same rules.
+and the log.
 
 ## What it shows
 
@@ -271,10 +270,5 @@ mark. iOS carries the same mark and launch screen. Under the assistant's setting
 app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
 (`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
-Off by default. In the testing build (no server), the switch is disabled
-with the build's notice, the quiet-word switch is hidden, and opening the
-app cancels any stale schedule and clears those testing choices. On
-2026-11-27 a release testing build showed that state on an Android 17
-emulator and left no Ops WorkManager job. Ops's backend project is now
-live; a server-backed closed look still needs an end-to-end signed-in
-device run.
+Off by default. Ops's backend project is live; a server-backed closed
+look still needs an end-to-end signed-in device run.

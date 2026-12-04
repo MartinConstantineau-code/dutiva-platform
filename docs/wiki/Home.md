@@ -138,8 +138,8 @@ code in this repository. Read it alongside:
   2026-11-24): the marketing site moves here as `site/` with HR's public
   pages; one Vercel project serves every domain; each app on its own
   subdomain at `/app` (`hr.`, `careers.`, `invest.`, `wellness.`,
-  `press.`, `ops.`, `sentinel.dutiva.ca`); a build with no backend is a
-  testing build that skips sign-in on an empty stand-in.
+  `press.`, `ops.`, `sentinel.dutiva.ca`); Ops, Press and Sentinel require
+  their live backends.
 - [ADR-0028](../adr/0028-library-native-app.md) (accepted
   2026-11-24): Dutiva Library, `apps/library`, a private vault for a
   person's own documents, books, films, music and photos; its own
@@ -172,7 +172,8 @@ code in this repository. Read it alongside:
   2026-11-26): each app builds only its own product's core: one product
   feature per app, the bridge split per product, `preview` out of
   release builds, per-product facades with both adapters generated from
-  them, and the Dart stand-in cores replaced by the real core in memory.
+  them, and the production Dart stand-in cores retired now that Ops,
+  Press and Sentinel have live backends.
 - [ADR-0032](../adr/0032-web-vault-key-on-the-passkey.md) (proposed
   2026-11-26): in the browser, the vault's key opens only with the
   passkey (WebAuthn PRF). First step built: unlocking never makes a

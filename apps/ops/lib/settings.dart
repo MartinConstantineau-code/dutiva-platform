@@ -290,12 +290,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     heading: false,
                     about: OpsAgent.what,
                   ),
-                  BackgroundLookSwitches(
-                    app: 'ops',
-                    assistant: OpsHelm.name,
-                    available: !w.standIn,
-                    unavailable: OpsCommon.testingUnavailable,
-                  ),
+                  BackgroundLookSwitches(app: 'ops', assistant: OpsHelm.name),
                 ],
               ),
             DeleteAccountCard(workspace: w),

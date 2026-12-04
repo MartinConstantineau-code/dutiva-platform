@@ -95,21 +95,11 @@ class NotConfigured implements Exception {
 }
 
 class OpsApp extends StatefulWidget {
-  const OpsApp({
-    super.key,
-    required this.boot,
-    required this.prefs,
-    this.testing = false,
-    this.places,
-  });
+  const OpsApp({super.key, required this.boot, required this.prefs, this.places});
 
   /// The records, once the core is open.
   final Future<Workspace> boot;
   final Prefs prefs;
-
-  /// The testing build, on the stand-in core: its notice stays on top of
-  /// every screen.
-  final bool testing;
 
   /// Where the person is, in the browser's address bar and tab title; a
   /// test may hand in its own.
@@ -125,7 +115,6 @@ class _OpsAppState extends State<OpsApp> {
 
   Future<Workspace> get boot => widget.boot;
   Prefs get prefs => widget.prefs;
-  bool get testing => widget.testing;
 
   @override
   void dispose() {
@@ -206,7 +195,7 @@ class _OpsAppState extends State<OpsApp> {
                 settings: prefs.access,
                 child: AnnotatedRegion<SystemUiOverlayStyle>(
                   value: systemBarsFor(Theme.of(context).brightness),
-                  child: testing ? TestingNotice(child: child!) : child!,
+                  child: child!,
                 ),
               ),
             ),

@@ -71,10 +71,11 @@ for modest hardware).
    written once in the core and its two faces are generated. What can't
    be generated (`snapshot.rs`, the browser-only vault) stays hand-written
    in the bridge, as today.
-6. **The stand-in cores go.** Ops, Press and Sentinel's testing builds
-   open the real core in memory (decision 3's `preview`, empty: no app
-   ships a demo, ADR-0019 decision 5). `local_core.dart` is deleted, and
-   the widget tests' fakes extend `CorePort` directly, as Invest's do.
+6. **Serverless testing builds are retired.** Ops, Press and Sentinel have
+   live backends, so every build names its own backend; a build without it
+   is not configured. Their production `local_core.dart` stand-ins are
+   deleted rather than replaced by another client-side rule copy. Widget
+   tests may keep test-only fakes under `test/`; they never ship.
 
 ## Implementation notes
 
@@ -137,6 +138,12 @@ smaller); Sentinel 5,922,901 bytes, 12,014,772 smaller (67.0%; 1,768,866
 bytes gzip, 70.3% smaller). Every product build is compile-checked
 natively and for wasm32.
 
+2026-12-04 — the founder chose to retire the serverless testing mode rather
+than add empty offline product cores. Ops, Press and Sentinel already have
+live backends, so their apps now require the backend configuration and
+their production stand-ins are removed. The widget-test doubles move under
+`test/`; they are not shipped and are not a runtime mode.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
@@ -154,7 +161,7 @@ natively and for wasm32.
    own; `default` shrinks. Measure each app's release size and its
    WebAssembly before and after (record it here).
 2. `preview` behind its own bridge feature, off in release builds.
-3. Ops, Press and Sentinel on the real core in memory; the Dart stand-ins
-   deleted.
+3. Ops, Press and Sentinel require their live backends; the production Dart
+   stand-ins deleted.
 4. Library's surface into `LibraryCore`, both adapters generated from it.
 5. The other products, one at a time.
