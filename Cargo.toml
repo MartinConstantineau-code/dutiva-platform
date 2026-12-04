@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
+  "core/dutiva-types",
   "core/dutiva-core",
   "core/dutiva-speech",
   "core/dutiva-sqlcipher",
@@ -15,6 +16,7 @@ members = [
 # (tool/fetch_libjxl.sh): plain `cargo build`/`test`/`clippy` leave it out;
 # `-p dutiva-jxl` or the core's `shelf_jxl` feature build it.
 default-members = [
+  "core/dutiva-types",
   "core/dutiva-core",
   "core/dutiva-speech",
   "core/dutiva-sqlcipher",

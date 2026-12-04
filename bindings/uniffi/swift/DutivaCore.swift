@@ -15760,7 +15760,7 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     /**
      * Begins keeping a file from its name, size and first bytes.
      */
-    func shelfImportBegin(fileName: String, size: Int64, head: Data) throws  -> ShelfImport
+    func shelfImportBegin(fileName: String, size: UInt64, head: Data) throws  -> ShelfImport
     
     /**
      * Drops an import under way.
@@ -16371,13 +16371,13 @@ open func shelfFiles()throws  -> [String]  {
     /**
      * Begins keeping a file from its name, size and first bytes.
      */
-open func shelfImportBegin(fileName: String, size: Int64, head: Data)throws  -> ShelfImport  {
+open func shelfImportBegin(fileName: String, size: UInt64, head: Data)throws  -> ShelfImport  {
     return try  FfiConverterTypeShelfImport_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_librarycore_shelf_import_begin(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(fileName),
-        FfiConverterInt64.lower(size),
+        FfiConverterUInt64.lower(size),
         FfiConverterData.lower(head),uniffiCallStatus
     )
 })
@@ -48551,7 +48551,7 @@ public func FfiConverterTypeOwnSpeechPart_lower(_ value: OwnSpeechPart) -> RustB
 
 
 /**
- * What `shelf_own_sync` did.
+ * What an own-storage sync did.
  */
 public struct OwnSync: Equatable, Hashable {
     /**
@@ -59340,7 +59340,7 @@ public func FfiConverterTypeSharedCheckin_lower(_ value: SharedCheckin) -> RustB
 
 
 /**
- * A top-level MP4 box's header.
+ * A top-level box of an MP4 file, as its header says.
  */
 public struct ShelfBox: Equatable, Hashable {
     /**
@@ -59352,9 +59352,9 @@ public struct ShelfBox: Equatable, Hashable {
      */
     public var header: UInt32
     /**
-     * Its whole size; 0 runs to the end of the file.
+     * Its whole size, header included; 0 runs to the end of the file.
      */
-    public var size: Int64
+    public var size: UInt64
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -59366,8 +59366,8 @@ public struct ShelfBox: Equatable, Hashable {
          * Its header's length: 8, or 16 with a 64-bit size.
          */header: UInt32, 
         /**
-         * Its whole size; 0 runs to the end of the file.
-         */size: Int64) {
+         * Its whole size, header included; 0 runs to the end of the file.
+         */size: UInt64) {
         self.kind = kind
         self.header = header
         self.size = size
@@ -59391,14 +59391,14 @@ public struct FfiConverterTypeShelfBox: FfiConverterRustBuffer {
             try ShelfBox(
                 kind: FfiConverterString.read(from: &buf), 
                 header: FfiConverterUInt32.read(from: &buf), 
-                size: FfiConverterInt64.read(from: &buf)
+                size: FfiConverterUInt64.read(from: &buf)
         )
     }
 
     public static func write(_ value: ShelfBox, into buf: inout [UInt8]) {
         FfiConverterString.write(value.kind, into: &buf)
         FfiConverterUInt32.write(value.header, into: &buf)
-        FfiConverterInt64.write(value.size, into: &buf)
+        FfiConverterUInt64.write(value.size, into: &buf)
     }
 }
 
@@ -59419,7 +59419,7 @@ public func FfiConverterTypeShelfBox_lower(_ value: ShelfBox) -> RustBuffer {
 
 
 /**
- * A book's chapter.
+ * A book's chapter, as the reader shows it.
  */
 public struct ShelfChapter: Equatable, Hashable {
     /**
@@ -59488,11 +59488,11 @@ public func FfiConverterTypeShelfChapter_lower(_ value: ShelfChapter) -> RustBuf
 
 
 /**
- * A collection.
+ * A collection, with how many items (not deleted) it holds.
  */
 public struct ShelfCollection: Equatable, Hashable {
     /**
-     * Its id.
+     * Its id (a UUID).
      */
     public var id: String
     /**
@@ -59508,7 +59508,7 @@ public struct ShelfCollection: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its id.
+         * Its id (a UUID).
          */id: String, 
         /**
          * Its name.
@@ -59571,19 +59571,19 @@ public func FfiConverterTypeShelfCollection_lower(_ value: ShelfCollection) -> R
  */
 public struct ShelfEdit: Equatable, Hashable {
     /**
-     * Its title.
+     * What the person calls it.
      */
     public var title: String
     /**
-     * Its tags.
+     * Its tags, in the order given.
      */
     public var tags: [String]
     /**
-     * The person's notes.
+     * The person's notes on it.
      */
     public var notes: String
     /**
-     * Its author.
+     * A book's author, or whoever made it.
      */
     public var author: String?
 
@@ -59591,16 +59591,16 @@ public struct ShelfEdit: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its title.
+         * What the person calls it.
          */title: String, 
         /**
-         * Its tags.
+         * Its tags, in the order given.
          */tags: [String], 
         /**
-         * The person's notes.
+         * The person's notes on it.
          */notes: String, 
         /**
-         * Its author.
+         * A book's author, or whoever made it.
          */author: String?) {
         self.title = title
         self.tags = tags
@@ -59656,7 +59656,7 @@ public func FfiConverterTypeShelfEdit_lower(_ value: ShelfEdit) -> RustBuffer {
 
 
 /**
- * A file the app keeps for the library: its name and sealed bytes.
+ * A file the app keeps for the library: its name and its sealed bytes.
  */
 public struct ShelfFile: Equatable, Hashable {
     /**
@@ -59729,7 +59729,7 @@ public func FfiConverterTypeShelfFile_lower(_ value: ShelfFile) -> RustBuffer {
  */
 public struct ShelfFilter: Equatable, Hashable {
     /**
-     * A kind, or every kind.
+     * A shelf kind, or every kind.
      */
     public var kind: String?
     /**
@@ -59737,7 +59737,8 @@ public struct ShelfFilter: Equatable, Hashable {
      */
     public var collection: String?
     /**
-     * `added` (the default), `title` or `opened`.
+     * `added` (newest first, the default), `title`, or `opened` (left
+     * off most recently first, unopened last).
      */
     public var sort: String?
 
@@ -59745,13 +59746,14 @@ public struct ShelfFilter: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * A kind, or every kind.
+         * A shelf kind, or every kind.
          */kind: String?, 
         /**
          * A collection's id, or every item.
          */collection: String?, 
         /**
-         * `added` (the default), `title` or `opened`.
+         * `added` (newest first, the default), `title`, or `opened` (left
+         * off most recently first, unopened last).
          */sort: String?) {
         self.kind = kind
         self.collection = collection
@@ -59804,7 +59806,7 @@ public func FfiConverterTypeShelfFilter_lower(_ value: ShelfFilter) -> RustBuffe
 
 
 /**
- * One fragment: `head`, then the item's `ranges`, in order.
+ * One fragment: `head`, then the original file's `ranges`, in order.
  */
 public struct ShelfFragment: Equatable, Hashable {
     /**
@@ -59812,7 +59814,7 @@ public struct ShelfFragment: Equatable, Hashable {
      */
     public var head: Data
     /**
-     * Where its samples are in the item's decrypted file.
+     * Where its samples are in the item's (decrypted) file.
      */
     public var ranges: [ShelfSpan]
 
@@ -59823,7 +59825,7 @@ public struct ShelfFragment: Equatable, Hashable {
          * The fragment's `moof` and its `mdat` header.
          */head: Data, 
         /**
-         * Where its samples are in the item's decrypted file.
+         * Where its samples are in the item's (decrypted) file.
          */ranges: [ShelfSpan]) {
         self.head = head
         self.ranges = ranges
@@ -59873,7 +59875,7 @@ public func FfiConverterTypeShelfFragment_lower(_ value: ShelfFragment) -> RustB
 
 
 /**
- * A search result.
+ * A search result: the item and the words around what matched.
  */
 public struct ShelfHit: Equatable, Hashable {
     /**
@@ -59942,7 +59944,7 @@ public func FfiConverterTypeShelfHit_lower(_ value: ShelfHit) -> RustBuffer {
 
 
 /**
- * An import under way.
+ * An import under way: what to call with each chunk.
  */
 public struct ShelfImport: Equatable, Hashable {
     /**
@@ -59950,11 +59952,11 @@ public struct ShelfImport: Equatable, Hashable {
      */
     public var id: String
     /**
-     * Its kind.
+     * The shelf's kind word.
      */
     public var kind: String
     /**
-     * Its media type.
+     * Its media type, judged from its bytes.
      */
     public var mime: String
     /**
@@ -59973,10 +59975,10 @@ public struct ShelfImport: Equatable, Hashable {
          * The new item's id.
          */id: String, 
         /**
-         * Its kind.
+         * The shelf's kind word.
          */kind: String, 
         /**
-         * Its media type.
+         * Its media type, judged from its bytes.
          */mime: String, 
         /**
          * How many slices to hand over, in order.
@@ -60041,15 +60043,15 @@ public func FfiConverterTypeShelfImport_lower(_ value: ShelfImport) -> RustBuffe
 
 
 /**
- * One of Library's items.
+ * One item, as the app shows it.
  */
 public struct ShelfItem: Equatable, Hashable {
     /**
-     * Its id.
+     * Its id (a UUID).
      */
     public var id: String
     /**
-     * `document`, `book`, `video`, `audio`, `image` or `other`.
+     * The shelf's kind word.
      */
     public var kind: String
     /**
@@ -60071,22 +60073,24 @@ public struct ShelfItem: Equatable, Hashable {
     /**
      * The file's size in bytes.
      */
-    public var size: Int64
+    public var size: UInt64
     /**
-     * Where it is kept: `device`.
+     * Where it is kept: `device` (this build keeps nothing else).
      */
     public var place: String
     /**
-     * Its format: 1 (`shelf@1`) or 2 (`shelf@2`).
+     * Its format: 1 (`shelf@1`, one sealed file) or 2 (`shelf@2`,
+     * chunks the library stores once).
      */
     public var format: UInt8
     /**
-     * How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`; unless
-     * `none`, read it whole through `shelf_original`.
+     * How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`. Unless
+     * `none`, its pieces are JPEG XL and reading it whole goes through
+     * the facade's `shelf_original`.
      */
     public var transform: String
     /**
-     * Its tags.
+     * Its tags, in the order given.
      */
     public var tags: [String]
     /**
@@ -60134,10 +60138,10 @@ public struct ShelfItem: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its id.
+         * Its id (a UUID).
          */id: String, 
         /**
-         * `document`, `book`, `video`, `audio`, `image` or `other`.
+         * The shelf's kind word.
          */kind: String, 
         /**
          * Its media type, judged from its bytes.
@@ -60153,19 +60157,21 @@ public struct ShelfItem: Equatable, Hashable {
          */fileName: String, 
         /**
          * The file's size in bytes.
-         */size: Int64, 
+         */size: UInt64, 
         /**
-         * Where it is kept: `device`.
+         * Where it is kept: `device` (this build keeps nothing else).
          */place: String, 
         /**
-         * Its format: 1 (`shelf@1`) or 2 (`shelf@2`).
+         * Its format: 1 (`shelf@1`, one sealed file) or 2 (`shelf@2`,
+         * chunks the library stores once).
          */format: UInt8, 
         /**
-         * How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`; unless
-         * `none`, read it whole through `shelf_original`.
+         * How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`. Unless
+         * `none`, its pieces are JPEG XL and reading it whole goes through
+         * the facade's `shelf_original`.
          */transform: String, 
         /**
-         * Its tags.
+         * Its tags, in the order given.
          */tags: [String], 
         /**
          * The person's notes on it.
@@ -60242,7 +60248,7 @@ public struct FfiConverterTypeShelfItem: FfiConverterRustBuffer {
                 playable: FfiConverterBool.read(from: &buf), 
                 title: FfiConverterString.read(from: &buf), 
                 fileName: FfiConverterString.read(from: &buf), 
-                size: FfiConverterInt64.read(from: &buf), 
+                size: FfiConverterUInt64.read(from: &buf), 
                 place: FfiConverterString.read(from: &buf), 
                 format: FfiConverterUInt8.read(from: &buf), 
                 transform: FfiConverterString.read(from: &buf), 
@@ -60267,7 +60273,7 @@ public struct FfiConverterTypeShelfItem: FfiConverterRustBuffer {
         FfiConverterBool.write(value.playable, into: &buf)
         FfiConverterString.write(value.title, into: &buf)
         FfiConverterString.write(value.fileName, into: &buf)
-        FfiConverterInt64.write(value.size, into: &buf)
+        FfiConverterUInt64.write(value.size, into: &buf)
         FfiConverterString.write(value.place, into: &buf)
         FfiConverterUInt8.write(value.format, into: &buf)
         FfiConverterString.write(value.transform, into: &buf)
@@ -60302,7 +60308,8 @@ public func FfiConverterTypeShelfItem_lower(_ value: ShelfItem) -> RustBuffer {
 
 
 /**
- * One piece of an item, in order.
+ * One piece of an item, in order: which file to read, where, and how
+ * much it opens to.
  */
 public struct ShelfPiece: Equatable, Hashable {
     /**
@@ -60312,9 +60319,10 @@ public struct ShelfPiece: Equatable, Hashable {
     /**
      * Where it starts in that file.
      */
-    public var offset: Int64
+    public var offset: UInt64
     /**
-     * How many sealed bytes to read; 0 for the whole file.
+     * How many sealed bytes to read; 0 for the whole file (a `shelf@2`
+     * chunk, whose size recompaction may change).
      */
     public var length: UInt32
     /**
@@ -60330,9 +60338,10 @@ public struct ShelfPiece: Equatable, Hashable {
          */file: String, 
         /**
          * Where it starts in that file.
-         */offset: Int64, 
+         */offset: UInt64, 
         /**
-         * How many sealed bytes to read; 0 for the whole file.
+         * How many sealed bytes to read; 0 for the whole file (a `shelf@2`
+         * chunk, whose size recompaction may change).
          */length: UInt32, 
         /**
          * How many bytes of the item it opens to.
@@ -60360,7 +60369,7 @@ public struct FfiConverterTypeShelfPiece: FfiConverterRustBuffer {
         return
             try ShelfPiece(
                 file: FfiConverterString.read(from: &buf), 
-                offset: FfiConverterInt64.read(from: &buf), 
+                offset: FfiConverterUInt64.read(from: &buf), 
                 length: FfiConverterUInt32.read(from: &buf), 
                 plain: FfiConverterUInt32.read(from: &buf)
         )
@@ -60368,7 +60377,7 @@ public struct FfiConverterTypeShelfPiece: FfiConverterRustBuffer {
 
     public static func write(_ value: ShelfPiece, into buf: inout [UInt8]) {
         FfiConverterString.write(value.file, into: &buf)
-        FfiConverterInt64.write(value.offset, into: &buf)
+        FfiConverterUInt64.write(value.offset, into: &buf)
         FfiConverterUInt32.write(value.length, into: &buf)
         FfiConverterUInt32.write(value.plain, into: &buf)
     }
@@ -60391,7 +60400,8 @@ public func FfiConverterTypeShelfPiece_lower(_ value: ShelfPiece) -> RustBuffer 
 
 
 /**
- * Where an item was left off.
+ * Where an item was left off: a place the viewer understands (a page, a
+ * time in milliseconds, a chapter and paragraph), and how far through.
  */
 public struct ShelfPosition: Equatable, Hashable {
     /**
@@ -60399,7 +60409,7 @@ public struct ShelfPosition: Equatable, Hashable {
      */
     public var locator: String
     /**
-     * How far through, 0 to 1.
+     * 0 to 1.
      */
     public var fraction: Double
     /**
@@ -60414,7 +60424,7 @@ public struct ShelfPosition: Equatable, Hashable {
          * Where, as the viewer that left it understands it.
          */locator: String, 
         /**
-         * How far through, 0 to 1.
+         * 0 to 1.
          */fraction: Double, 
         /**
          * When it was left there.
@@ -60474,11 +60484,14 @@ public func FfiConverterTypeShelfPosition_lower(_ value: ShelfPosition) -> RustB
  */
 public struct ShelfSettings: Equatable, Hashable {
     /**
-     * Whether this build repacks JPEGs and PNGs as JPEG XL.
+     * Whether this build repacks JPEGs and PNGs as JPEG XL (it has
+     * libjxl's encoder): a browser's doesn't.
      */
     public var canTransform: Bool
     /**
-     * Whether the person agreed that a PNG may be kept as its pixels.
+     * Whether the person agreed that a PNG may be kept as its pixels
+     * (an exported PNG then shows the same image but may differ byte for
+     * byte from the one kept). Off until they agree.
      */
     public var pngPixels: Bool
 
@@ -60486,10 +60499,13 @@ public struct ShelfSettings: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Whether this build repacks JPEGs and PNGs as JPEG XL.
+         * Whether this build repacks JPEGs and PNGs as JPEG XL (it has
+         * libjxl's encoder): a browser's doesn't.
          */canTransform: Bool, 
         /**
-         * Whether the person agreed that a PNG may be kept as its pixels.
+         * Whether the person agreed that a PNG may be kept as its pixels
+         * (an exported PNG then shows the same image but may differ byte for
+         * byte from the one kept). Off until they agree.
          */pngPixels: Bool) {
         self.canTransform = canTransform
         self.pngPixels = pngPixels
@@ -60543,9 +60559,9 @@ public func FfiConverterTypeShelfSettings_lower(_ value: ShelfSettings) -> RustB
  */
 public struct ShelfSpan: Equatable, Hashable {
     /**
-     * Its first byte.
+     * Its first byte in the item's file.
      */
-    public var offset: Int64
+    public var offset: UInt64
     /**
      * Its length, sealed.
      */
@@ -60555,8 +60571,8 @@ public struct ShelfSpan: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its first byte.
-         */offset: Int64, 
+         * Its first byte in the item's file.
+         */offset: UInt64, 
         /**
          * Its length, sealed.
          */length: UInt32) {
@@ -60580,13 +60596,13 @@ public struct FfiConverterTypeShelfSpan: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ShelfSpan {
         return
             try ShelfSpan(
-                offset: FfiConverterInt64.read(from: &buf), 
+                offset: FfiConverterUInt64.read(from: &buf), 
                 length: FfiConverterUInt32.read(from: &buf)
         )
     }
 
     public static func write(_ value: ShelfSpan, into buf: inout [UInt8]) {
-        FfiConverterInt64.write(value.offset, into: &buf)
+        FfiConverterUInt64.write(value.offset, into: &buf)
         FfiConverterUInt32.write(value.length, into: &buf)
     }
 }
@@ -60608,7 +60624,7 @@ public func FfiConverterTypeShelfSpan_lower(_ value: ShelfSpan) -> RustBuffer {
 
 
 /**
- * A stream opened for playing.
+ * A stream opened for playing: what Media Source Extensions take.
  */
 public struct ShelfStream: Equatable, Hashable {
     /**
@@ -60622,11 +60638,11 @@ public struct ShelfStream: Equatable, Hashable {
     /**
      * How long it plays, in milliseconds.
      */
-    public var durationMs: UInt32
+    public var durationMs: UInt64
     /**
      * Each fragment's start, in milliseconds.
      */
-    public var startsMs: [UInt32]
+    public var startsMs: [UInt64]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -60639,10 +60655,10 @@ public struct ShelfStream: Equatable, Hashable {
          */`init`: Data, 
         /**
          * How long it plays, in milliseconds.
-         */durationMs: UInt32, 
+         */durationMs: UInt64, 
         /**
          * Each fragment's start, in milliseconds.
-         */startsMs: [UInt32]) {
+         */startsMs: [UInt64]) {
         self.mime = mime
         self.`init` = `init`
         self.durationMs = durationMs
@@ -60667,16 +60683,16 @@ public struct FfiConverterTypeShelfStream: FfiConverterRustBuffer {
             try ShelfStream(
                 mime: FfiConverterString.read(from: &buf), 
                 init: FfiConverterData.read(from: &buf), 
-                durationMs: FfiConverterUInt32.read(from: &buf), 
-                startsMs: FfiConverterSequenceUInt32.read(from: &buf)
+                durationMs: FfiConverterUInt64.read(from: &buf), 
+                startsMs: FfiConverterSequenceUInt64.read(from: &buf)
         )
     }
 
     public static func write(_ value: ShelfStream, into buf: inout [UInt8]) {
         FfiConverterString.write(value.mime, into: &buf)
         FfiConverterData.write(value.`init`, into: &buf)
-        FfiConverterUInt32.write(value.durationMs, into: &buf)
-        FfiConverterSequenceUInt32.write(value.startsMs, into: &buf)
+        FfiConverterUInt64.write(value.durationMs, into: &buf)
+        FfiConverterSequenceUInt64.write(value.startsMs, into: &buf)
     }
 }
 
@@ -60701,44 +60717,48 @@ public func FfiConverterTypeShelfStream_lower(_ value: ShelfStream) -> RustBuffe
  */
 public struct ShelfUsage: Equatable, Hashable {
     /**
-     * Items kept.
+     * How many items it holds.
      */
     public var items: UInt32
     /**
-     * Their files' sizes.
+     * The files' sizes, Recently deleted left out.
      */
-    public var bytes: Int64
+    public var bytes: UInt64
     /**
-     * Items in Recently deleted.
+     * How many items are in Recently deleted.
      */
     public var deletedItems: UInt32
     /**
      * Their files' sizes.
      */
-    public var deletedBytes: Int64
+    public var deletedBytes: UInt64
     /**
-     * What the device stores for the library after `shelf@2`, sealed.
+     * What the device stores for the whole library after `shelf@2`
+     * (compression and chunks kept once), sealed, Recently deleted
+     * included.
      */
-    public var stored: Int64
+    public var stored: UInt64
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
     public init(
         /**
-         * Items kept.
+         * How many items it holds.
          */items: UInt32, 
         /**
-         * Their files' sizes.
-         */bytes: Int64, 
+         * The files' sizes, Recently deleted left out.
+         */bytes: UInt64, 
         /**
-         * Items in Recently deleted.
+         * How many items are in Recently deleted.
          */deletedItems: UInt32, 
         /**
          * Their files' sizes.
-         */deletedBytes: Int64, 
+         */deletedBytes: UInt64, 
         /**
-         * What the device stores for the library after `shelf@2`, sealed.
-         */stored: Int64) {
+         * What the device stores for the whole library after `shelf@2`
+         * (compression and chunks kept once), sealed, Recently deleted
+         * included.
+         */stored: UInt64) {
         self.items = items
         self.bytes = bytes
         self.deletedItems = deletedItems
@@ -60763,19 +60783,19 @@ public struct FfiConverterTypeShelfUsage: FfiConverterRustBuffer {
         return
             try ShelfUsage(
                 items: FfiConverterUInt32.read(from: &buf), 
-                bytes: FfiConverterInt64.read(from: &buf), 
+                bytes: FfiConverterUInt64.read(from: &buf), 
                 deletedItems: FfiConverterUInt32.read(from: &buf), 
-                deletedBytes: FfiConverterInt64.read(from: &buf), 
-                stored: FfiConverterInt64.read(from: &buf)
+                deletedBytes: FfiConverterUInt64.read(from: &buf), 
+                stored: FfiConverterUInt64.read(from: &buf)
         )
     }
 
     public static func write(_ value: ShelfUsage, into buf: inout [UInt8]) {
         FfiConverterUInt32.write(value.items, into: &buf)
-        FfiConverterInt64.write(value.bytes, into: &buf)
+        FfiConverterUInt64.write(value.bytes, into: &buf)
         FfiConverterUInt32.write(value.deletedItems, into: &buf)
-        FfiConverterInt64.write(value.deletedBytes, into: &buf)
-        FfiConverterInt64.write(value.stored, into: &buf)
+        FfiConverterUInt64.write(value.deletedBytes, into: &buf)
+        FfiConverterUInt64.write(value.stored, into: &buf)
     }
 }
 
@@ -65180,6 +65200,31 @@ fileprivate struct FfiConverterSequenceUInt32: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterUInt32.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceUInt64: FfiConverterRustBuffer {
+    typealias SwiftType = [UInt64]
+
+    public static func write(_ value: [UInt64], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterUInt64.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [UInt64] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [UInt64]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterUInt64.read(from: &buf))
         }
         return seq
     }
@@ -74984,7 +75029,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_files() != 51634) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_import_begin() != 16765) {
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_import_begin() != 37496) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_import_cancel() != 49153) {

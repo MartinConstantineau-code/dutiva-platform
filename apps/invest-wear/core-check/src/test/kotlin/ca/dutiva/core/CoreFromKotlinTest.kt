@@ -659,7 +659,7 @@ class CoreFromKotlinTest {
         val db = File(dir, "library.db").path
         val words = "Le notaire a confirmé la succession.".toByteArray()
         LibraryCore.open(db, ByteArray(32) { 1 }, ByteArray(32) { 9 }).use { core ->
-            val im = core.shelfImportBegin("lettre.txt", words.size.toLong(), words)
+            val im = core.shelfImportBegin("lettre.txt", words.size.toULong(), words)
             assertEquals("document", im.kind)
             val kept = (core.shelfImportChunk(im.id, 0u, words) + core.shelfImportFlush(im.id))
                 .associate { it.name to it.bytes }
@@ -688,7 +688,7 @@ class CoreFromKotlinTest {
     }
 
     private fun keepLibraryText(core: LibraryCore, name: String, words: ByteArray) {
-        val im = core.shelfImportBegin(name, words.size.toLong(), words)
+        val im = core.shelfImportBegin(name, words.size.toULong(), words)
         core.shelfImportChunk(im.id, 0u, words)
         core.shelfImportFlush(im.id)
         core.shelfImportFinish(im.id)

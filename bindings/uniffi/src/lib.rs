@@ -19749,12 +19749,30 @@ fn ops_helm_summary_out(x: dutiva_core::ops_helm::OpsHelmSummary) -> OpsHelmSumm
 
 // ── Dutiva Library (ADR-0028): the shelf ─────────────────────────────
 
-/// One of Library's items.
-#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub use dutiva_core::shelf::{
+    ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment,
+    ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan,
+    ShelfStream, ShelfUsage,
+};
+pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
+
+// UniFFI's remote records mirror the shared facade types. The shapes are
+// compile-checked because deserialization constructs those types; unlike
+// the old adapter records, no field-by-field conversion is needed.
+/// A book's chapter, as the reader shows it.
+#[uniffi::remote(Record)]
+pub struct ShelfChapter {
+    /// Its heading, or empty.
+    pub title: String,
+    /// Its paragraphs, separated by blank lines.
+    pub text: String,
+}
+/// One item, as the app shows it.
+#[uniffi::remote(Record)]
 pub struct ShelfItem {
-    /// Its id.
+    /// Its id (a UUID).
     pub id: String,
-    /// `document`, `book`, `video`, `audio`, `image` or `other`.
+    /// The shelf's kind word.
     pub kind: String,
     /// Its media type, judged from its bytes.
     pub mime: String,
@@ -19765,15 +19783,17 @@ pub struct ShelfItem {
     /// The name of the file it came from.
     pub file_name: String,
     /// The file's size in bytes.
-    pub size: i64,
-    /// Where it is kept: `device`.
+    pub size: u64,
+    /// Where it is kept: `device` (this build keeps nothing else).
     pub place: String,
-    /// Its format: 1 (`shelf@1`) or 2 (`shelf@2`).
+    /// Its format: 1 (`shelf@1`, one sealed file) or 2 (`shelf@2`,
+    /// chunks the library stores once).
     pub format: u8,
-    /// How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`; unless
-    /// `none`, read it whole through `shelf_original`.
+    /// How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`. Unless
+    /// `none`, its pieces are JPEG XL and reading it whole goes through
+    /// the facade's `shelf_original`.
     pub transform: String,
-    /// Its tags.
+    /// Its tags, in the order given.
     pub tags: Vec<String>,
     /// The person's notes on it.
     pub notes: String,
@@ -19796,144 +19816,163 @@ pub struct ShelfItem {
     /// When Recently deleted removes it for good.
     pub purge_at: Option<String>,
 }
-
-/// Where an item was left off.
-#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+/// Where an item was left off: a place the viewer understands (a page, a
+/// time in milliseconds, a chapter and paragraph), and how far through.
+#[uniffi::remote(Record)]
 pub struct ShelfPosition {
     /// Where, as the viewer that left it understands it.
     pub locator: String,
-    /// How far through, 0 to 1.
+    /// 0 to 1.
     pub fraction: f64,
     /// When it was left there.
     pub at: String,
 }
-
-/// An import under way.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+/// An import under way: what to call with each chunk.
+#[uniffi::remote(Record)]
 pub struct ShelfImport {
     /// The new item's id.
     pub id: String,
-    /// Its kind.
+    /// The shelf's kind word.
     pub kind: String,
-    /// Its media type.
+    /// Its media type, judged from its bytes.
     pub mime: String,
     /// How many slices to hand over, in order.
     pub slices: u32,
     /// Every slice's size but the last's.
     pub slice_size: u32,
 }
-
-/// A file the app keeps for the library: its name and sealed bytes.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+/// A file the app keeps for the library: its name and its sealed bytes.
+#[uniffi::remote(Record)]
 pub struct ShelfFile {
     /// `<chunk id>.chunk`, or `<item>.shelf` for a `shelf@1` item.
     pub name: String,
     /// Its sealed bytes.
     pub bytes: Vec<u8>,
 }
-
-/// One piece of an item, in order.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+/// One piece of an item, in order: which file to read, where, and how
+/// much it opens to.
+#[uniffi::remote(Record)]
 pub struct ShelfPiece {
     /// The file it is in.
     pub file: String,
     /// Where it starts in that file.
-    pub offset: i64,
-    /// How many sealed bytes to read; 0 for the whole file.
+    pub offset: u64,
+    /// How many sealed bytes to read; 0 for the whole file (a `shelf@2`
+    /// chunk, whose size recompaction may change).
     pub length: u32,
     /// How many bytes of the item it opens to.
     pub plain: u32,
 }
-
 /// Where a sealed chunk sits in its item's file.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct ShelfSpan {
-    /// Its first byte.
-    pub offset: i64,
+    /// Its first byte in the item's file.
+    pub offset: u64,
     /// Its length, sealed.
     pub length: u32,
 }
-
 /// What to show and how to sort.
-#[derive(Debug, Clone, Default, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct ShelfFilter {
-    /// A kind, or every kind.
+    /// A shelf kind, or every kind.
     pub kind: Option<String>,
     /// A collection's id, or every item.
     pub collection: Option<String>,
-    /// `added` (the default), `title` or `opened`.
+    /// `added` (newest first, the default), `title`, or `opened` (left
+    /// off most recently first, unopened last).
     pub sort: Option<String>,
 }
-
 /// An edit to an item's own fields.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct ShelfEdit {
-    /// Its title.
+    /// What the person calls it.
     pub title: String,
-    /// Its tags.
+    /// Its tags, in the order given.
     pub tags: Vec<String>,
-    /// The person's notes.
+    /// The person's notes on it.
     pub notes: String,
-    /// Its author.
+    /// A book's author, or whoever made it.
     pub author: Option<String>,
 }
-
-/// A search result.
-#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+/// A search result: the item and the words around what matched.
+#[uniffi::remote(Record)]
 pub struct ShelfHit {
     /// The item.
     pub item: ShelfItem,
     /// The words around what matched.
     pub snippet: String,
 }
-
-/// A collection.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+/// A collection, with how many items (not deleted) it holds.
+#[uniffi::remote(Record)]
 pub struct ShelfCollection {
-    /// Its id.
+    /// Its id (a UUID).
     pub id: String,
     /// Its name.
     pub name: String,
     /// How many items it holds.
     pub items: u32,
 }
-
+/// A top-level box of an MP4 file, as its header says.
+#[uniffi::remote(Record)]
+pub struct ShelfBox {
+    /// Its four-letter type.
+    pub kind: String,
+    /// Its header's length: 8, or 16 with a 64-bit size.
+    pub header: u32,
+    /// Its whole size, header included; 0 runs to the end of the file.
+    pub size: u64,
+}
+/// A stream opened for playing: what Media Source Extensions take.
+#[uniffi::remote(Record)]
+pub struct ShelfStream {
+    /// `video/mp4; codecs="…"` or `audio/mp4; codecs="…"`.
+    pub mime: String,
+    /// The init segment, appended first.
+    pub init: Vec<u8>,
+    /// How long it plays, in milliseconds.
+    pub duration_ms: u64,
+    /// Each fragment's start, in milliseconds.
+    pub starts_ms: Vec<u64>,
+}
+/// One fragment: `head`, then the original file's `ranges`, in order.
+#[uniffi::remote(Record)]
+pub struct ShelfFragment {
+    /// The fragment's `moof` and its `mdat` header.
+    pub head: Vec<u8>,
+    /// Where its samples are in the item's (decrypted) file.
+    pub ranges: Vec<ShelfSpan>,
+}
 /// Library's settings that the core keeps.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct ShelfSettings {
-    /// Whether this build repacks JPEGs and PNGs as JPEG XL.
+    /// Whether this build repacks JPEGs and PNGs as JPEG XL (it has
+    /// libjxl's encoder): a browser's doesn't.
     pub can_transform: bool,
-    /// Whether the person agreed that a PNG may be kept as its pixels.
+    /// Whether the person agreed that a PNG may be kept as its pixels
+    /// (an exported PNG then shows the same image but may differ byte for
+    /// byte from the one kept). Off until they agree.
     pub png_pixels: bool,
 }
-
-impl From<dutiva_core::shelf::ShelfSettings> for ShelfSettings {
-    fn from(x: dutiva_core::shelf::ShelfSettings) -> Self {
-        Self {
-            can_transform: x.can_transform,
-            png_pixels: x.png_pixels,
-        }
-    }
-}
-
 /// What the library holds on this device.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct ShelfUsage {
-    /// Items kept.
+    /// How many items it holds.
     pub items: u32,
-    /// Their files' sizes.
-    pub bytes: i64,
-    /// Items in Recently deleted.
+    /// The files' sizes, Recently deleted left out.
+    pub bytes: u64,
+    /// How many items are in Recently deleted.
     pub deleted_items: u32,
     /// Their files' sizes.
-    pub deleted_bytes: i64,
-    /// What the device stores for the library after `shelf@2`, sealed.
-    pub stored: i64,
+    pub deleted_bytes: u64,
+    /// What the device stores for the whole library after `shelf@2`
+    /// (compression and chunks kept once), sealed, Recently deleted
+    /// included.
+    pub stored: u64,
 }
 
 /// The person's own storage, as the settings screen shows it: everything
 /// but the secret, which `has_key` reports.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct OwnSite {
     /// The endpoint as typed (`https://…`, or `http://` a private address).
     pub url: String,
@@ -19950,23 +19989,8 @@ pub struct OwnSite {
     /// New items go to `own` by default.
     pub by_default: bool,
 }
-
-impl From<dutiva_core::shelf_own::OwnSite> for OwnSite {
-    fn from(x: dutiva_core::shelf_own::OwnSite) -> Self {
-        Self {
-            url: x.url,
-            bucket: x.bucket,
-            prefix: x.prefix,
-            region: x.region,
-            key_id: x.key_id,
-            has_key: x.has_key,
-            by_default: x.by_default,
-        }
-    }
-}
-
-/// What `shelf_own_sync` did.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, uniffi::Record)]
+/// What an own-storage sync did.
+#[uniffi::remote(Record)]
 pub struct OwnSync {
     /// Item or collection records written to the server.
     pub pushed: u32,
@@ -19974,97 +19998,6 @@ pub struct OwnSync {
     pub pulled: u32,
     /// Remote objects removed (forgets and swept chunks).
     pub removed: u32,
-}
-
-/// A book's chapter.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct ShelfChapter {
-    /// Its heading, or empty.
-    pub title: String,
-    /// Its paragraphs, separated by blank lines.
-    pub text: String,
-}
-
-/// A top-level MP4 box's header.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct ShelfBox {
-    /// Its four-letter type.
-    pub kind: String,
-    /// Its header's length: 8, or 16 with a 64-bit size.
-    pub header: u32,
-    /// Its whole size; 0 runs to the end of the file.
-    pub size: i64,
-}
-
-/// A stream opened for playing.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct ShelfStream {
-    /// `video/mp4; codecs="…"` or `audio/mp4; codecs="…"`.
-    pub mime: String,
-    /// The init segment, appended first.
-    pub init: Vec<u8>,
-    /// How long it plays, in milliseconds.
-    pub duration_ms: u32,
-    /// Each fragment's start, in milliseconds.
-    pub starts_ms: Vec<u32>,
-}
-
-/// One fragment: `head`, then the item's `ranges`, in order.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct ShelfFragment {
-    /// The fragment's `moof` and its `mdat` header.
-    pub head: Vec<u8>,
-    /// Where its samples are in the item's decrypted file.
-    pub ranges: Vec<ShelfSpan>,
-}
-
-fn shelf_files_out(files: Vec<dutiva_core::shelf::ShelfFile>) -> Vec<ShelfFile> {
-    files
-        .into_iter()
-        .map(|f| ShelfFile {
-            name: f.name,
-            bytes: f.bytes,
-        })
-        .collect()
-}
-
-fn shelf_size(n: u64) -> i64 {
-    i64::try_from(n).unwrap_or(i64::MAX)
-}
-
-/// Milliseconds: 49 days fit, far past any film.
-fn shelf_ms(n: u64) -> u32 {
-    u32::try_from(n).unwrap_or(u32::MAX)
-}
-
-fn shelf_item_out(x: dutiva_core::shelf::ShelfItem) -> ShelfItem {
-    ShelfItem {
-        id: x.id,
-        kind: x.kind,
-        mime: x.mime,
-        playable: x.playable,
-        title: x.title,
-        file_name: x.file_name,
-        size: shelf_size(x.size),
-        place: x.place,
-        format: x.format,
-        transform: x.transform,
-        tags: x.tags,
-        notes: x.notes,
-        author: x.author,
-        pages: x.pages,
-        left_off: x.left_off.map(|p| ShelfPosition {
-            locator: p.locator,
-            fraction: p.fraction,
-            at: p.at,
-        }),
-        has_thumbnail: x.has_thumbnail,
-        collections: x.collections,
-        added_at: x.added_at,
-        updated_at: x.updated_at,
-        deleted_at: x.deleted_at,
-        purge_at: x.purge_at,
-    }
 }
 
 #[uniffi::export]
@@ -20472,18 +20405,10 @@ impl LibraryCore {
     pub fn shelf_import_begin(
         &self,
         file_name: String,
-        size: i64,
+        size: u64,
         head: Vec<u8>,
     ) -> Result<ShelfImport> {
-        let size = u64::try_from(size).unwrap_or(0);
-        let x = self.0.shelf_import_begin(&file_name, size, &head)?;
-        Ok(ShelfImport {
-            id: x.id,
-            kind: x.kind,
-            mime: x.mime,
-            slices: x.slices,
-            slice_size: x.slice_size,
-        })
+        Ok(self.0.shelf_import_begin(&file_name, size, &head)?)
     }
     /// Takes slice `index` of an import; returns the chunks new to the
     /// library, for the app to keep.
@@ -20493,17 +20418,15 @@ impl LibraryCore {
         index: u32,
         plain: Vec<u8>,
     ) -> Result<Vec<ShelfFile>> {
-        Ok(shelf_files_out(
-            self.0.shelf_import_chunk(&id, index, &plain)?,
-        ))
+        Ok(self.0.shelf_import_chunk(&id, index, &plain)?)
     }
     /// Seals what is left once every slice is in: the last new chunks.
     pub fn shelf_import_flush(&self, id: String) -> Result<Vec<ShelfFile>> {
-        Ok(shelf_files_out(self.0.shelf_import_flush(&id)?))
+        Ok(self.0.shelf_import_flush(&id)?)
     }
     /// Finishes an import once it is flushed and its chunks are kept.
     pub fn shelf_import_finish(&self, id: String) -> Result<ShelfItem> {
-        Ok(shelf_item_out(self.0.shelf_import_finish(&id)?))
+        Ok(self.0.shelf_import_finish(&id)?)
     }
     /// Drops an import under way.
     pub fn shelf_import_cancel(&self, id: String) {
@@ -20511,17 +20434,7 @@ impl LibraryCore {
     }
     /// The pieces an item is made of, in order.
     pub fn shelf_pieces(&self, id: String) -> Result<Vec<ShelfPiece>> {
-        Ok(self
-            .0
-            .shelf_pieces(&id)?
-            .into_iter()
-            .map(|p| ShelfPiece {
-                file: p.file,
-                offset: shelf_size(p.offset),
-                length: p.length,
-                plain: p.plain,
-            })
-            .collect())
+        Ok(self.0.shelf_pieces(&id)?)
     }
     /// Opens piece `index` of an item from its sealed bytes.
     pub fn shelf_open_piece(&self, id: String, index: u32, sealed: Vec<u8>) -> Result<Vec<u8>> {
@@ -20535,12 +20448,12 @@ impl LibraryCore {
     }
     /// Library's settings the core keeps.
     pub fn shelf_settings(&self) -> Result<ShelfSettings> {
-        Ok(self.0.shelf_settings()?.into())
+        Ok(self.0.shelf_settings()?)
     }
     /// Records whether the person agrees that a PNG may be kept as its
     /// pixels.
     pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings> {
-        Ok(self.0.shelf_set_png_pixels(agreed)?.into())
+        Ok(self.0.shelf_set_png_pixels(agreed)?)
     }
     /// Every file the library keeps on this device.
     pub fn shelf_files(&self) -> Result<Vec<String>> {
@@ -20548,33 +20461,15 @@ impl LibraryCore {
     }
     /// A book's chapters, from its whole file.
     pub fn shelf_book_chapters(&self, bytes: Vec<u8>) -> Result<Vec<ShelfChapter>> {
-        Ok(self
-            .0
-            .shelf_book_chapters(&bytes)?
-            .into_iter()
-            .map(|c| ShelfChapter {
-                title: c.title,
-                text: c.text,
-            })
-            .collect())
+        Ok(self.0.shelf_book_chapters(&bytes)?)
     }
     /// One item, deleted or not.
     pub fn shelf_item(&self, id: String) -> Result<Option<ShelfItem>> {
-        Ok(self.0.shelf_item(&id)?.map(shelf_item_out))
+        Ok(self.0.shelf_item(&id)?)
     }
     /// The items on the shelf.
     pub fn shelf_items(&self, filter: ShelfFilter) -> Result<Vec<ShelfItem>> {
-        let filter = dutiva_core::shelf::ShelfFilter {
-            kind: filter.kind,
-            collection: filter.collection,
-            sort: filter.sort,
-        };
-        Ok(self
-            .0
-            .shelf_items(&filter)?
-            .into_iter()
-            .map(shelf_item_out)
-            .collect())
+        Ok(self.0.shelf_items(&filter)?)
     }
     /// An item's thumbnail (a JPEG), if it has one.
     pub fn shelf_thumbnail(&self, id: String) -> Result<Option<Vec<u8>>> {
@@ -20582,13 +20477,7 @@ impl LibraryCore {
     }
     /// Changes an item's title, tags, notes and author.
     pub fn shelf_update(&self, id: String, edit: ShelfEdit) -> Result<ShelfItem> {
-        let edit = dutiva_core::shelf::ShelfEdit {
-            title: edit.title,
-            tags: edit.tags,
-            notes: edit.notes,
-            author: edit.author,
-        };
-        Ok(shelf_item_out(self.0.shelf_update(&id, edit)?))
+        Ok(self.0.shelf_update(&id, edit)?)
     }
     /// Keeps where an item was left off.
     pub fn shelf_set_left_off(&self, id: String, locator: String, fraction: f64) -> Result<()> {
@@ -20604,12 +20493,7 @@ impl LibraryCore {
     }
     /// What is in Recently deleted.
     pub fn shelf_deleted(&self) -> Result<Vec<ShelfItem>> {
-        Ok(self
-            .0
-            .shelf_deleted()?
-            .into_iter()
-            .map(shelf_item_out)
-            .collect())
+        Ok(self.0.shelf_deleted()?)
     }
     /// Deletes an item for good; the app removes the files returned.
     pub fn shelf_delete_forever(&self, id: String) -> Result<Vec<String>> {
@@ -20621,28 +20505,11 @@ impl LibraryCore {
     }
     /// Items matching every word of `query`, best first.
     pub fn shelf_search(&self, query: String) -> Result<Vec<ShelfHit>> {
-        Ok(self
-            .0
-            .shelf_search(&query)?
-            .into_iter()
-            .map(|h| ShelfHit {
-                item: shelf_item_out(h.item),
-                snippet: h.snippet,
-            })
-            .collect())
+        Ok(self.0.shelf_search(&query)?)
     }
     /// Every collection, by name.
     pub fn shelf_collections(&self) -> Result<Vec<ShelfCollection>> {
-        Ok(self
-            .0
-            .shelf_collections()?
-            .into_iter()
-            .map(|c| ShelfCollection {
-                id: c.id,
-                name: c.name,
-                items: c.items,
-            })
-            .collect())
+        Ok(self.0.shelf_collections()?)
     }
     /// Makes a collection (no `id`) or renames one.
     pub fn shelf_save_collection(
@@ -20650,12 +20517,7 @@ impl LibraryCore {
         id: Option<String>,
         name: String,
     ) -> Result<ShelfCollection> {
-        let c = self.0.shelf_save_collection(id.as_deref(), &name)?;
-        Ok(ShelfCollection {
-            id: c.id,
-            name: c.name,
-            items: c.items,
-        })
+        Ok(self.0.shelf_save_collection(id.as_deref(), &name)?)
     }
     /// Deletes a collection; its items stay.
     pub fn shelf_delete_collection(&self, id: String) -> Result<()> {
@@ -20672,36 +20534,15 @@ impl LibraryCore {
     }
     /// A top-level MP4 box's header, from the bytes at its start.
     pub fn shelf_mp4_box(&self, head: Vec<u8>) -> Result<Option<ShelfBox>> {
-        Ok(self.0.shelf_mp4_box(&head)?.map(|b| ShelfBox {
-            kind: b.kind,
-            header: b.header,
-            size: shelf_size(b.size),
-        }))
+        Ok(self.0.shelf_mp4_box(&head)?)
     }
     /// Opens an MP4 for streaming from its index (the whole `moov` box).
     pub fn shelf_stream_open(&self, id: String, moov: Vec<u8>) -> Result<ShelfStream> {
-        let s = self.0.shelf_stream_open(&id, &moov)?;
-        Ok(ShelfStream {
-            mime: s.mime,
-            init: s.init,
-            duration_ms: shelf_ms(s.duration_ms),
-            starts_ms: s.starts_ms.into_iter().map(shelf_ms).collect(),
-        })
+        Ok(self.0.shelf_stream_open(&id, &moov)?)
     }
     /// Fragment `index` of an open stream.
     pub fn shelf_stream_fragment(&self, id: String, index: u32) -> Result<ShelfFragment> {
-        let f = self.0.shelf_stream_fragment(&id, index)?;
-        Ok(ShelfFragment {
-            head: f.head,
-            ranges: f
-                .ranges
-                .into_iter()
-                .map(|r| ShelfSpan {
-                    offset: shelf_size(r.offset),
-                    length: r.length,
-                })
-                .collect(),
-        })
+        Ok(self.0.shelf_stream_fragment(&id, index)?)
     }
     /// Closes a stream.
     pub fn shelf_stream_close(&self, id: String) {
@@ -20724,13 +20565,7 @@ impl LibraryCore {
         name: String,
         sealed: Vec<u8>,
     ) -> Result<Option<ShelfFile>> {
-        Ok(self
-            .0
-            .shelf_recompact_chunk(&name, &sealed)?
-            .map(|f| ShelfFile {
-                name: f.name,
-                bytes: f.bytes,
-            }))
+        Ok(self.0.shelf_recompact_chunk(&name, &sealed)?)
     }
     /// Records that a recompacted chunk was written over its file.
     pub fn shelf_recompact_kept(&self, name: String) -> Result<()> {
@@ -20738,24 +20573,17 @@ impl LibraryCore {
     }
     /// What the library holds on this device.
     pub fn shelf_usage(&self) -> Result<ShelfUsage> {
-        let u = self.0.shelf_usage()?;
-        Ok(ShelfUsage {
-            items: u.items,
-            bytes: shelf_size(u.bytes),
-            deleted_items: u.deleted_items,
-            deleted_bytes: shelf_size(u.deleted_bytes),
-            stored: shelf_size(u.stored),
-        })
+        Ok(self.0.shelf_usage()?)
     }
     /// Where an item is kept: `device` (this device only) or `own` (its
     /// sealed pieces and record sync to the person's own server).
     /// `rejected` (`bad_place`, `not_set`); `invalid_shelf` (`not_found`).
     pub fn shelf_set_place(&self, id: String, place: String) -> Result<ShelfItem> {
-        Ok(shelf_item_out(self.0.shelf_set_place(&id, &place)?))
+        Ok(self.0.shelf_set_place(&id, &place)?)
     }
     /// The person's own storage, if set up.
     pub fn shelf_own(&self) -> Result<Option<OwnSite>> {
-        Ok(self.0.shelf_own()?.map(OwnSite::from))
+        Ok(self.0.shelf_own()?)
     }
     /// Sets up (or replaces) the person's own storage: the endpoint —
     /// `https`, or `http` at a private address only — the bucket, a key
@@ -20773,12 +20601,9 @@ impl LibraryCore {
         secret: String,
         by_default: bool,
     ) -> Result<OwnSite> {
-        Ok(self
-            .0
-            .shelf_own_set(
-                &url, &bucket, &prefix, &region, &key_id, &secret, by_default,
-            )?
-            .into())
+        Ok(self.0.shelf_own_set(
+            &url, &bucket, &prefix, &region, &key_id, &secret, by_default,
+        )?)
     }
     /// "Test the connection": lists the bucket's first key. `rejected`
     /// (`not_set`, `wrong_key`, `no_bucket`), `offline` when it can't be
@@ -20812,12 +20637,7 @@ impl LibraryCore {
     /// server, and applies forgets. `rejected` (`not_set`), `offline`
     /// when it can't be reached.
     pub fn shelf_own_sync(&self) -> Result<OwnSync> {
-        let s = self.0.shelf_own_sync()?;
-        Ok(OwnSync {
-            pushed: s.pushed,
-            pulled: s.pulled,
-            removed: s.removed,
-        })
+        Ok(self.0.shelf_own_sync()?)
     }
     /// The person's choices for this app's assistant.
     pub fn agent_settings(&self) -> Result<AgentSettings> {
