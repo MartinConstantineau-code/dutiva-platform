@@ -12348,12 +12348,12 @@ impl DutivaCore {
     ///
     /// # Errors
     /// A product without an assistant; a vault read.
-    #[cfg(feature = "invest")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn assistant_brain(&self) -> Result<String, Failure> {
         Ok(self.0.assistant_brain()?)
     }
 
-    #[cfg(not(feature = "invest"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn assistant_brain(&self) -> Result<String, Failure> {
         unsupported_product()
@@ -12363,12 +12363,12 @@ impl DutivaCore {
     ///
     /// # Errors
     /// `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
-    #[cfg(feature = "invest")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn set_assistant_brain(&self, brain: String) -> Result<(), Failure> {
         Ok(self.0.set_assistant_brain(&brain)?)
     }
 
-    #[cfg(not(feature = "invest"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn set_assistant_brain(&self, brain: String) -> Result<(), Failure> {
         unsupported_product()
@@ -12378,12 +12378,12 @@ impl DutivaCore {
     ///
     /// # Errors
     /// A product without an assistant; a vault read.
-    #[cfg(feature = "invest")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn own_model(&self) -> Result<Option<OwnModel>, Failure> {
         Ok(self.0.own_model()?.map(OwnModel::from))
     }
 
-    #[cfg(not(feature = "invest"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn own_model(&self) -> Result<Option<OwnModel>, Failure> {
         unsupported_product()
@@ -12395,7 +12395,7 @@ impl DutivaCore {
     /// # Errors
     /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
     /// empty model name; a vault write.
-    #[cfg(feature = "invest")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn set_own_model(
         &self,
         url: String,
@@ -12405,7 +12405,7 @@ impl DutivaCore {
         Ok(self.0.set_own_model(&url, &model, key)?)
     }
 
-    #[cfg(not(feature = "invest"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn set_own_model(
         &self,
@@ -12421,12 +12421,12 @@ impl DutivaCore {
     ///
     /// # Errors
     /// A vault write.
-    #[cfg(feature = "invest")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn clear_own_model(&self, forget_talks: bool) -> Result<(), Failure> {
         Ok(self.0.clear_own_model(forget_talks)?)
     }
 
-    #[cfg(not(feature = "invest"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn clear_own_model(&self, forget_talks: bool) -> Result<(), Failure> {
         unsupported_product()
@@ -12436,7 +12436,7 @@ impl DutivaCore {
     ///
     /// # Errors
     /// `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
-    #[cfg(feature = "invest")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn own_model_probe(
         &self,
         url: String,
@@ -12445,7 +12445,7 @@ impl DutivaCore {
         Ok(self.0.own_model_probe(&url, key)?)
     }
 
-    #[cfg(not(feature = "invest"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn own_model_probe(
         &self,
@@ -12462,7 +12462,7 @@ impl DutivaCore {
     /// # Errors
     /// `Rejected` (`empty_message`, `message_too_long`,
     /// `thread_not_found`, `dutiva_brain`); another product or language.
-    #[cfg(feature = "invest")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn assistant_turn(
         &self,
         thread_id: Option<String>,
@@ -12475,7 +12475,7 @@ impl DutivaCore {
             .into())
     }
 
-    #[cfg(not(feature = "invest"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn assistant_turn(
         &self,
@@ -12491,7 +12491,7 @@ impl DutivaCore {
     /// # Errors
     /// `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
     /// write.
-    #[cfg(feature = "invest")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn assistant_answer(
         &self,
         thread_id: String,
@@ -12504,7 +12504,7 @@ impl DutivaCore {
             .into())
     }
 
-    #[cfg(not(feature = "invest"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn assistant_answer(
         &self,
@@ -12523,7 +12523,7 @@ impl DutivaCore {
     /// # Errors
     /// `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
     /// `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
-    #[cfg(feature = "invest")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn assistant_own_send(
         &self,
         thread_id: Option<String>,
@@ -12538,7 +12538,7 @@ impl DutivaCore {
         Ok(())
     }
 
-    #[cfg(not(feature = "invest"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn assistant_own_send(
         &self,
@@ -12555,7 +12555,7 @@ impl DutivaCore {
     ///
     /// # Errors
     /// `InvalidMessage` for words not in that thread; a vault write.
-    #[cfg(feature = "invest")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn assistant_take_back(
         &self,
         thread_id: String,
@@ -12564,7 +12564,7 @@ impl DutivaCore {
         Ok(self.0.assistant_take_back(&thread_id, &message_id)?)
     }
 
-    #[cfg(not(feature = "invest"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn assistant_take_back(
         &self,
@@ -12578,7 +12578,7 @@ impl DutivaCore {
     ///
     /// # Errors
     /// A vault read.
-    #[cfg(feature = "invest")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn assistant_proposals(&self, thread_id: String) -> Result<Vec<LocalProposal>, Failure> {
         Ok(self
             .0
@@ -12588,7 +12588,7 @@ impl DutivaCore {
             .collect())
     }
 
-    #[cfg(not(feature = "invest"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn assistant_proposals(&self, thread_id: String) -> Result<Vec<LocalProposal>, Failure> {
         unsupported_product()
@@ -12641,7 +12641,7 @@ impl DutivaCore {
     ///
     /// # Errors
     /// `InvalidMessage` for an unknown ask, language or day.
-    #[cfg(feature = "invest")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn assistant_ask(
         &self,
         kind: String,
@@ -12659,7 +12659,7 @@ impl DutivaCore {
             .collect())
     }
 
-    #[cfg(not(feature = "invest"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn assistant_ask(
         &self,
@@ -12675,7 +12675,7 @@ impl DutivaCore {
     ///
     /// # Errors
     /// As `assistant_ask`; a vault write.
-    #[cfg(feature = "invest")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn assistant_asked(
         &self,
         kind: String,
@@ -12686,7 +12686,7 @@ impl DutivaCore {
         Ok(self.0.assistant_asked(&kind, &lang, &today, &reply)?)
     }
 
-    #[cfg(not(feature = "invest"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn assistant_asked(
         &self,
@@ -14585,24 +14585,24 @@ impl DutivaCore {
     }
 
     /// A copy of everything the member owns, as JSON.
-    #[cfg(feature = "wellness")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn export_data(&self) -> Result<String, Failure> {
         Ok(self.0.export_data()?)
     }
 
-    #[cfg(not(feature = "wellness"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn export_data(&self) -> Result<String, Failure> {
         unsupported_product()
     }
 
     /// Erases the account on the server, then forgets this device's copy.
-    #[cfg(feature = "wellness")]
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn delete_account(&self) -> Result<(), Failure> {
         Ok(self.0.delete_account()?)
     }
 
-    #[cfg(not(feature = "wellness"))]
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn delete_account(&self) -> Result<(), Failure> {
         unsupported_product()
@@ -15365,12 +15365,30 @@ impl DutivaCore {
 
     /// Whether Dutiva's cloud AI answers on this build at all (off for now):
     /// "where it thinks" shows Dutiva's choice off while it does not.
-    #[cfg(feature = "wellness")]
+    #[cfg(any(
+        feature = "invest",
+        feature = "wellness",
+        feature = "hr",
+        feature = "careers",
+        feature = "press",
+        feature = "ops",
+        feature = "sentinel",
+        feature = "library"
+    ))]
     pub fn cloud_ai_on(&self) -> Result<bool, Failure> {
         Ok(self.0.cloud_ai_on())
     }
 
-    #[cfg(not(feature = "wellness"))]
+    #[cfg(not(any(
+        feature = "invest",
+        feature = "wellness",
+        feature = "hr",
+        feature = "careers",
+        feature = "press",
+        feature = "ops",
+        feature = "sentinel",
+        feature = "library"
+    )))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn cloud_ai_on(&self) -> Result<bool, Failure> {
         unsupported_product()

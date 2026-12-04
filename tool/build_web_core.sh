@@ -33,12 +33,22 @@ fi
 flags=(--target wasm32-unknown-unknown -p dutiva_bridge -Z build-std=std,panic_abort)
 [[ "$profile" == release ]] && flags+=(--release)
 
-# Library is ADR-0031's first vertical split: its product methods are real,
-# the other products are typed stubs. `core-everything` is transitional while
-# the adapter's conversion helpers are still monolithic.
-if [[ "$app" == library ]]; then
-  flags+=(--no-default-features --features library,core-everything)
-fi
+# Every app is an ADR-0031 typed-stub product build: its product methods
+# are real, the other products are typed stubs. `core-everything` is
+# transitional while the adapter's conversion helpers and ungrouped
+# product-level free functions remain. `preview` stays in debug builds only
+# (ADR-0031): Invest and Wellness's `--dart-define` preview entry points use
+# it; release builds leave it out.
+case "$app" in
+  invest|wellness|hr|careers|press|ops|sentinel|library)
+    product_features="$app,core-everything"
+    if [[ "$profile" == debug && ( "$app" == invest || "$app" == wellness ) ]]; then
+      product_features="$app,preview,core-everything"
+    fi
+    ;;
+  *) echo "build_web_core: unknown app $app" >&2; exit 1 ;;
+esac
+flags+=(--no-default-features --features "$product_features")
 
 # Shared memory for frb's worker pool; the C code (SQLCipher) is built to
 # match, or the link refuses to mix shared and unshared memory.

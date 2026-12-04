@@ -48,9 +48,10 @@ table, not this page, when a version moves.
   two adapters' surfaces remain monolithic. `preview` is separate and carries
   Invest and Wellness because its seeded book exercises both.
   `tool/check_product_features.sh` proves each umbrella composes without
-  another product, natively and for the browser target when wasm32 is installed. The Flutter bridge explicitly defaults to
-  `all-products,preview`; product-named bridge features arrive only when
-  `api/core.rs` and the generated surface are split enough to compile.
+  another product, natively and for the browser target when wasm32 is installed.
+  The Flutter bridge explicitly defaults to `all-products,preview` for the
+  monolithic UniFFI/desktop fallback, while each app's web and Android build
+  names its own product feature.
 
 - **The web (ADR-0008):** `rustup target add wasm32-unknown-unknown`.
   The core's check (`cargo clippy -p dutiva-core --target
@@ -74,13 +75,15 @@ table, not this page, when a version moves.
   tool/web_shell.dart <app>`, which stamps the offline shell's version
   and precache list into `build/web/sw.js`, and the version into
   `build/web/index.html` (so each build changes the page).
-  Library is the first per-product bridge build ([ADR-0031](../adr/0031-per-product-cores.md)):
-  `tool/build_web_core.sh library` passes `--no-default-features --features
-  library,core-everything`. The generated surface still declares every
-  product, but non-Library methods are typed stubs; `core-everything` is a
-  transitional compile-time convenience while conversion helpers remain
-  monolithic. The other apps still build the default `all-products,preview`
-  bridge until their own slices land.
+  Every app is a per-product bridge build ([ADR-0031](../adr/0031-per-product-cores.md)):
+  `tool/build_web_core.sh <app>` passes `--no-default-features --features
+  <product>,core-everything`. The generated surface still declares every
+  product, but other products' methods are typed stubs; `core-everything` is a
+  transitional compile-time convenience while conversion helpers and
+  ungrouped product-level free functions remain. Invest and Wellness add
+  `preview` in `--dev` builds only; release builds leave it out. iOS and
+  desktop wiring still use the
+  monolithic default until their cargokit wiring lands.
   Every web surface is served from one Vercel project, `dutiva-website`
   ([ADR-0027](../adr/0027-one-project-app-subdomains.md)): the site
   (`site/`) on dutiva.ca, HR's React build for the shell routes still
