@@ -88,7 +88,7 @@ shelf_jxl = ["shelf", "dep:dutiva-jxl"]
 # How much the assistant may do (ADR-0034): the person's level, the kinds
 # allowed to act, proposals and their log. Each product's proposals live
 # with its own rules (Library's under `shelf`).
-agent = ["sync"]
+agent = ["sync", "dep:dutiva-types"]
 # A seeded, always-offline book for UI previews and binding checks. It
 # exercises Invest and Wellness, so it carries their rules with it.
 preview = ["invest", "wellness"]

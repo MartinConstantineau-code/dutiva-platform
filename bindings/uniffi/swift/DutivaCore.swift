@@ -18757,15 +18757,17 @@ public func FfiConverterTypeAccount_lower(_ value: Account) -> RustBuffer {
 
 
 /**
- * How far an organization lets one kind of action go for its members.
+ * How far an organization lets one kind of action go for its members:
+ * `off`, `suggest`, `prepare` or `act`. Only a kind it lowers below the
+ * kind's own `ceiling` is listed.
  */
 public struct AgentCap: Equatable, Hashable {
     /**
-     * The kind of action (`record`, `send`, ...).
+     * One of `KINDS`.
      */
     public var kind: String
     /**
-     * The most it may do: `off`, `suggest`, `prepare` or `act`.
+     * The most it may do.
      */
     public var level: String
 
@@ -18773,10 +18775,10 @@ public struct AgentCap: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The kind of action (`record`, `send`, ...).
+         * One of `KINDS`.
          */kind: String, 
         /**
-         * The most it may do: `off`, `suggest`, `prepare` or `act`.
+         * The most it may do.
          */level: String) {
         self.kind = kind
         self.level = level
@@ -18826,7 +18828,7 @@ public func FfiConverterTypeAgentCap_lower(_ value: AgentCap) -> RustBuffer {
 
 
 /**
- * One proposal, pending or decided (the log).
+ * One proposal, pending or decided.
  */
 public struct AgentProposal: Equatable, Hashable {
     /**
@@ -18834,7 +18836,7 @@ public struct AgentProposal: Equatable, Hashable {
      */
     public var id: String
     /**
-     * The kind of action (`organize`, `send`, ...).
+     * One of `KINDS`.
      */
     public var kind: String
     /**
@@ -18850,7 +18852,7 @@ public struct AgentProposal: Equatable, Hashable {
      */
     public var args: [String]
     /**
-     * What it was made from.
+     * What it was made from (the ids it read).
      */
     public var sources: [String]
     /**
@@ -18863,7 +18865,7 @@ public struct AgentProposal: Equatable, Hashable {
      */
     public var decidedBy: String?
     /**
-     * Why applying it failed, a code.
+     * Why applying or undoing it failed, a code.
      */
     public var error: String?
     /**
@@ -18883,15 +18885,19 @@ public struct AgentProposal: Equatable, Hashable {
      */
     public var undoable: Bool
     /**
-     * How it was made: `look`, `asked` ("Look now") or `chat`.
+     * How it was made, for "Why this?": `look` (a look the person didn't
+     * ask for), `asked` ("Look now"), `weekly` (the weekly look) or `chat`
+     * (offered in a conversation).
      */
     public var origin: String
     /**
-     * Put off ("Later") until this time.
+     * Put off by the person ("Later") until this time; it waits out of
+     * sight until then.
      */
     public var laterUntil: String?
     /**
-     * A grouped proposal's steps, applied together; empty for one action.
+     * The steps of a grouped proposal, applied together; empty for one
+     * action.
      */
     public var steps: [AgentStep]
 
@@ -18902,7 +18908,7 @@ public struct AgentProposal: Equatable, Hashable {
          * Its id.
          */id: String, 
         /**
-         * The kind of action (`organize`, `send`, ...).
+         * One of `KINDS`.
          */kind: String, 
         /**
          * What it does, a code the app words (`shelf.trash_duplicate`).
@@ -18914,7 +18920,7 @@ public struct AgentProposal: Equatable, Hashable {
          * The names the app words it with, in the action's order.
          */args: [String], 
         /**
-         * What it was made from.
+         * What it was made from (the ids it read).
          */sources: [String], 
         /**
          * `pending`, `done`, `declined`, `expired`, `withdrawn`, `undone` or
@@ -18924,7 +18930,7 @@ public struct AgentProposal: Equatable, Hashable {
          * `person` or `rule`, once decided by one.
          */decidedBy: String?, 
         /**
-         * Why applying it failed, a code.
+         * Why applying or undoing it failed, a code.
          */error: String?, 
         /**
          * When it was made.
@@ -18939,13 +18945,17 @@ public struct AgentProposal: Equatable, Hashable {
          * Done and can still be taken back.
          */undoable: Bool, 
         /**
-         * How it was made: `look`, `asked` ("Look now") or `chat`.
+         * How it was made, for "Why this?": `look` (a look the person didn't
+         * ask for), `asked` ("Look now"), `weekly` (the weekly look) or `chat`
+         * (offered in a conversation).
          */origin: String, 
         /**
-         * Put off ("Later") until this time.
+         * Put off by the person ("Later") until this time; it waits out of
+         * sight until then.
          */laterUntil: String?, 
         /**
-         * A grouped proposal's steps, applied together; empty for one action.
+         * The steps of a grouped proposal, applied together; empty for one
+         * action.
          */steps: [AgentStep]) {
         self.id = id
         self.kind = kind
@@ -19037,7 +19047,7 @@ public func FfiConverterTypeAgentProposal_lower(_ value: AgentProposal) -> RustB
 
 
 /**
- * What one run of the assistant did.
+ * What one run did.
  */
 public struct AgentRun: Equatable, Hashable {
     /**
@@ -19116,7 +19126,7 @@ public func FfiConverterTypeAgentRun_lower(_ value: AgentRun) -> RustBuffer {
 
 
 /**
- * The person's choices for this app's assistant.
+ * The person's choices, as the settings screen shows them.
  */
 public struct AgentSettings: Equatable, Hashable {
     /**
@@ -19128,11 +19138,11 @@ public struct AgentSettings: Equatable, Hashable {
      */
     public var chosen: Bool
     /**
-     * Paused: no runs, and nothing acts on its own, until turned back on.
+     * Paused: no runs and nothing acts on its own until turned back on.
      */
     public var paused: Bool
     /**
-     * The kinds of action allowed to run on their own.
+     * The kinds allowed to run on their own, in `KINDS` order.
      */
     public var act: [String]
     /**
@@ -19140,16 +19150,19 @@ public struct AgentSettings: Equatable, Hashable {
      */
     public var dailyMax: UInt32
     /**
-     * The kinds the organization lowers (none outside one).
+     * The kinds the organization lowers, for the screen to say so (none
+     * outside an organization).
      */
     public var orgCaps: [AgentCap]
     /**
-     * The kinds asked for fewer of ("Fewer like this"): each its action
-     * and the words of the one it was said on.
+     * The kinds of suggestion the person asked for fewer of ("Fewer like
+     * this"): each its action and the words of the one they said it on,
+     * for the screen to name it.
      */
     public var muted: [AgentStep]
     /**
-     * The weekly look's day, 1 (Monday) to 7, if set.
+     * The weekly look's day, 1 (Monday) to 7, if the person set one: on
+     * that day the assistant looks as if asked, even at `suggest`.
      */
     public var weeklyDay: UInt32?
     /**
@@ -19171,23 +19184,26 @@ public struct AgentSettings: Equatable, Hashable {
          * Whether the person has chosen (the first-use question is asked once).
          */chosen: Bool, 
         /**
-         * Paused: no runs, and nothing acts on its own, until turned back on.
+         * Paused: no runs and nothing acts on its own until turned back on.
          */paused: Bool, 
         /**
-         * The kinds of action allowed to run on their own.
+         * The kinds allowed to run on their own, in `KINDS` order.
          */act: [String], 
         /**
          * How many actions of one kind may run on their own in a day.
          */dailyMax: UInt32, 
         /**
-         * The kinds the organization lowers (none outside one).
+         * The kinds the organization lowers, for the screen to say so (none
+         * outside an organization).
          */orgCaps: [AgentCap], 
         /**
-         * The kinds asked for fewer of ("Fewer like this"): each its action
-         * and the words of the one it was said on.
+         * The kinds of suggestion the person asked for fewer of ("Fewer like
+         * this"): each its action and the words of the one they said it on,
+         * for the screen to name it.
          */muted: [AgentStep], 
         /**
-         * The weekly look's day, 1 (Monday) to 7, if set.
+         * The weekly look's day, 1 (Monday) to 7, if the person set one: on
+         * that day the assistant looks as if asked, even at `suggest`.
          */weeklyDay: UInt32?, 
         /**
          * The last weekly look's day (`YYYY-MM-DD`).
@@ -19267,7 +19283,8 @@ public func FfiConverterTypeAgentSettings_lower(_ value: AgentSettings) -> RustB
 
 
 /**
- * One step of a grouped proposal.
+ * One step of a grouped proposal, worded by the app as an action of its
+ * own (`hr.task`: a task's title and due day).
  */
 public struct AgentStep: Equatable, Hashable {
     /**

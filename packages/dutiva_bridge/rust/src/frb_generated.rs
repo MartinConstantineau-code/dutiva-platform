@@ -43725,6 +43725,60 @@ fn wire__crate__api__core__voices_match_impl(
     )
 }
 
+// Section: static_checks
+
+#[allow(clippy::unnecessary_literal_unwrap)]
+const _: fn() = || {
+    {
+        let AgentCap = None::<crate::api::core::AgentCap>.unwrap();
+        let _: String = AgentCap.kind;
+        let _: String = AgentCap.level;
+    }
+    {
+        let AgentProposal = None::<crate::api::core::AgentProposal>.unwrap();
+        let _: String = AgentProposal.id;
+        let _: String = AgentProposal.kind;
+        let _: String = AgentProposal.action;
+        let _: Vec<String> = AgentProposal.subject;
+        let _: Vec<String> = AgentProposal.args;
+        let _: Vec<String> = AgentProposal.sources;
+        let _: String = AgentProposal.state;
+        let _: Option<String> = AgentProposal.decided_by;
+        let _: Option<String> = AgentProposal.error;
+        let _: String = AgentProposal.created_at;
+        let _: String = AgentProposal.expires_at;
+        let _: Option<String> = AgentProposal.decided_at;
+        let _: bool = AgentProposal.undoable;
+        let _: String = AgentProposal.origin;
+        let _: Option<String> = AgentProposal.later_until;
+        let _: Vec<crate::api::core::AgentStep> = AgentProposal.steps;
+    }
+    {
+        let AgentRun = None::<crate::api::core::AgentRun>.unwrap();
+        let _: u32 = AgentRun.proposed;
+        let _: u32 = AgentRun.done;
+        let _: u32 = AgentRun.expired;
+    }
+    {
+        let AgentSettings = None::<crate::api::core::AgentSettings>.unwrap();
+        let _: String = AgentSettings.level;
+        let _: bool = AgentSettings.chosen;
+        let _: bool = AgentSettings.paused;
+        let _: Vec<String> = AgentSettings.act;
+        let _: u32 = AgentSettings.daily_max;
+        let _: Vec<crate::api::core::AgentCap> = AgentSettings.org_caps;
+        let _: Vec<crate::api::core::AgentStep> = AgentSettings.muted;
+        let _: Option<u32> = AgentSettings.weekly_day;
+        let _: Option<String> = AgentSettings.weekly_last;
+        let _: u32 = AgentSettings.weekly_found;
+    }
+    {
+        let AgentStep = None::<crate::api::core::AgentStep>.unwrap();
+        let _: String = AgentStep.action;
+        let _: Vec<String> = AgentStep.args;
+    }
+};
+
 // Section: related_funcs
 
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
@@ -60794,118 +60848,131 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Account> for crate::api
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::AgentCap {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::AgentCap> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.level.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::AgentCap {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::AgentCap> for crate::api::core::AgentCap {
-    fn into_into_dart(self) -> crate::api::core::AgentCap {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::AgentProposal {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.action.into_into_dart().into_dart(),
-            self.subject.into_into_dart().into_dart(),
-            self.args.into_into_dart().into_dart(),
-            self.sources.into_into_dart().into_dart(),
-            self.state.into_into_dart().into_dart(),
-            self.decided_by.into_into_dart().into_dart(),
-            self.error.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
-            self.expires_at.into_into_dart().into_dart(),
-            self.decided_at.into_into_dart().into_dart(),
-            self.undoable.into_into_dart().into_dart(),
-            self.origin.into_into_dart().into_dart(),
-            self.later_until.into_into_dart().into_dart(),
-            self.steps.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.level.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::AgentProposal
+    for FrbWrapper<crate::api::core::AgentCap>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::AgentProposal>
-    for crate::api::core::AgentProposal
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::AgentCap>>
+    for crate::api::core::AgentCap
 {
-    fn into_into_dart(self) -> crate::api::core::AgentProposal {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::AgentCap> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::AgentRun {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::AgentProposal> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.proposed.into_into_dart().into_dart(),
-            self.done.into_into_dart().into_dart(),
-            self.expired.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::AgentRun {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::AgentRun> for crate::api::core::AgentRun {
-    fn into_into_dart(self) -> crate::api::core::AgentRun {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::AgentSettings {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.level.into_into_dart().into_dart(),
-            self.chosen.into_into_dart().into_dart(),
-            self.paused.into_into_dart().into_dart(),
-            self.act.into_into_dart().into_dart(),
-            self.daily_max.into_into_dart().into_dart(),
-            self.org_caps.into_into_dart().into_dart(),
-            self.muted.into_into_dart().into_dart(),
-            self.weekly_day.into_into_dart().into_dart(),
-            self.weekly_last.into_into_dart().into_dart(),
-            self.weekly_found.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.action.into_into_dart().into_dart(),
+            self.0.subject.into_into_dart().into_dart(),
+            self.0.args.into_into_dart().into_dart(),
+            self.0.sources.into_into_dart().into_dart(),
+            self.0.state.into_into_dart().into_dart(),
+            self.0.decided_by.into_into_dart().into_dart(),
+            self.0.error.into_into_dart().into_dart(),
+            self.0.created_at.into_into_dart().into_dart(),
+            self.0.expires_at.into_into_dart().into_dart(),
+            self.0.decided_at.into_into_dart().into_dart(),
+            self.0.undoable.into_into_dart().into_dart(),
+            self.0.origin.into_into_dart().into_dart(),
+            self.0.later_until.into_into_dart().into_dart(),
+            self.0.steps.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::AgentSettings
+    for FrbWrapper<crate::api::core::AgentProposal>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::AgentSettings>
-    for crate::api::core::AgentSettings
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::AgentProposal>>
+    for crate::api::core::AgentProposal
 {
-    fn into_into_dart(self) -> crate::api::core::AgentSettings {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::AgentProposal> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::AgentStep {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::AgentRun> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.action.into_into_dart().into_dart(),
-            self.args.into_into_dart().into_dart(),
+            self.0.proposed.into_into_dart().into_dart(),
+            self.0.done.into_into_dart().into_dart(),
+            self.0.expired.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::AgentStep {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::AgentStep>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::AgentRun>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::AgentRun>>
+    for crate::api::core::AgentRun
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::AgentRun> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::AgentSettings> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.level.into_into_dart().into_dart(),
+            self.0.chosen.into_into_dart().into_dart(),
+            self.0.paused.into_into_dart().into_dart(),
+            self.0.act.into_into_dart().into_dart(),
+            self.0.daily_max.into_into_dart().into_dart(),
+            self.0.org_caps.into_into_dart().into_dart(),
+            self.0.muted.into_into_dart().into_dart(),
+            self.0.weekly_day.into_into_dart().into_dart(),
+            self.0.weekly_last.into_into_dart().into_dart(),
+            self.0.weekly_found.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::AgentSettings>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::AgentSettings>>
+    for crate::api::core::AgentSettings
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::AgentSettings> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::AgentStep> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.action.into_into_dart().into_dart(),
+            self.0.args.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::AgentStep>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::AgentStep>>
     for crate::api::core::AgentStep
 {
-    fn into_into_dart(self) -> crate::api::core::AgentStep {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::AgentStep> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
