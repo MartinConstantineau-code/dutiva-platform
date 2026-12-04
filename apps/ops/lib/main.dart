@@ -19,7 +19,6 @@ import 'package:dutiva_notice/background.dart' show initBackgroundLook;
 import 'app.dart';
 import 'background_look.dart';
 import 'core_port.dart';
-import 'local_core.dart';
 import 'web_core.dart';
 import 'workspace.dart';
 
@@ -28,11 +27,6 @@ import 'workspace.dart';
 /// Never another product's (ADR-0002).
 const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-
-/// No server set: the testing build, which opens on the stand-in core
-/// instead of the Rust one. A const, so a build with a server leaves the
-/// stand-in out entirely.
-const _testing = _supabaseUrl == '';
 
 /// Its own key, under its own name: the products share no keychain entry.
 const _keyName = 'dutiva.ops.db_key.v1';
@@ -68,23 +62,15 @@ Future<void> main() async {
     access: AccessSettings.fromStored((k) => kept[k], prefsApp),
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
-  // The look while the app is closed, scheduled where the member turned it
-  // on. The testing build has no server for it: cancel a stale schedule.
-  await initBackgroundLook(
-    backgroundLookDispatcher,
-    looks: !_testing,
-    app: 'ops',
-    task: 'ops.look',
-  );
-  runApp(OpsApp(boot: _boot(), prefs: prefs, testing: _testing));
+  // The look while the app is closed, scheduled where the member turned it on.
+  await initBackgroundLook(backgroundLookDispatcher, looks: true, app: 'ops', task: 'ops.look');
+  runApp(OpsApp(boot: _boot(), prefs: prefs));
 }
 
 /// Opens the encrypted copy of the records. The 32-byte key is made once per
 /// install and lives only in the platform's secure store; losing it means a
 /// fresh sync, never lost records.
 Future<Workspace> _boot() async {
-  // The testing build never loads the core: nothing to download or open.
-  if (_testing) return openStandIn();
   await RustLib.init();
   if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const NotConfigured();
   final DutivaCore core;

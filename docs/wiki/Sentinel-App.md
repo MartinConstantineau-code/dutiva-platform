@@ -105,8 +105,7 @@ dismisses); the queue below lists only what isn't there. Accepting a
 lapsing risk again (an owner's or admin's) and acknowledging a finding
 untouched for a week are verdicts: suggested only on Look now. Settings
 hold the level, what Vigil looks at, pause, Look now and "What Vigil did"
-with Undo (a renewal removed, a risk-accept revoked). The testing build's
-stand-in (`LocalCore`) proposes the review queue's items only.
+with Undo (a renewal removed, a risk-accept revoked).
 
 ## Native feel
 
@@ -156,10 +155,5 @@ mark. iOS carries the same mark and launch screen. Under the assistant's setting
 app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
 (`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
-Off by default. In the testing build (no server), the switch is disabled
-with the build's notice, the quiet-word switch is hidden, and opening the
-app cancels any stale schedule and clears those testing choices. On
-2026-11-27 a release testing build showed that state on an Android 17
-emulator and left no Sentinel WorkManager job. Sentinel's backend project is now
-live; a server-backed closed look still needs an end-to-end signed-in
-device run.
+Off by default. Sentinel's backend project is live; a server-backed
+closed look still needs an end-to-end signed-in device run.

@@ -1,4 +1,4 @@
-// The widget tests' core: the stand-in (`lib/local_core.dart`), with what
+// The widget tests' core: the test-only core double (`test/local_core.dart`), with what
 // a screen's test leans on that only the server or a model would answer
 // (Helm's scripted turns, invitations, workflow runs, the export, leaving
 // for good). The rules themselves are tested in Rust (`ops.rs` and its
@@ -9,9 +9,10 @@ import 'dart:convert';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' as ai;
 import 'package:dutiva_ops/core_port.dart';
 import 'package:dutiva_ops/device_model.dart';
-import 'package:dutiva_ops/local_core.dart';
 
-export 'package:dutiva_ops/local_core.dart';
+import 'local_core.dart';
+
+export 'local_core.dart';
 
 /// A device with Gemma ready (or none); records what the model was asked.
 class FakeDeviceModels implements DeviceModels {

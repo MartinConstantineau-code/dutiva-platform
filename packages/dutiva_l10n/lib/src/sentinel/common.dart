@@ -69,19 +69,6 @@ abstract final class SentinelCommon {
     'La copie de cet appareil n’a pas pu être ouverte.',
   ); // [FR self-authored]
 
-  // The testing build: no server set, so a stand-in on this device opens
-  // instead, signed in and empty (never a demo).
-  static const testingNotice = Msg(
-    // [FR self-authored]
-    'Testing build: there’s no server yet, so nothing you do here is saved or sent.',
-    'Version d’essai : il n’y a pas encore de serveur, donc rien de ce que vous faites ici n’est enregistré ni envoyé.',
-  );
-  static const testingUnavailable = Msg(
-    // [FR self-authored]
-    'Not available in this testing build: it needs the server.',
-    'Non disponible dans cette version d’essai : il faut le serveur.',
-  );
-
   // The door.
   static const doorTitle = Msg(
     'Name your organization',

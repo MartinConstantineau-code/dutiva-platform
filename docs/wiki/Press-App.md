@@ -128,8 +128,7 @@ campaign are one suggestion, each pitch listed under it. "Why this?" and
 "Later" are on each. Settings holds the level, what Paige looks at, a
 switch to let her keep the review queue's memories without asking (a
 kept memory can be taken back from the log while it is on the server),
-pause, Look now and the log. The testing build's stand-in keeps the same
-rules, including the review queue rows a test gives it.
+pause, Look now and the log.
 
 ## Web
 
@@ -162,10 +161,5 @@ mark. iOS carries the same mark and launch screen. Under the assistant's setting
 app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
 (`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
-Off by default. In the testing build (no server), the switch is disabled
-with the build's notice, the quiet-word switch is hidden, and opening the
-app cancels any stale schedule and clears those testing choices. On
-2026-11-27 a release testing build showed that state on an Android 17
-emulator and left no Press WorkManager job. Press's backend project is now
-live; a server-backed closed look still needs an end-to-end signed-in
-device run.
+Off by default. Press's backend project is live; a server-backed closed
+look still needs an end-to-end signed-in device run.

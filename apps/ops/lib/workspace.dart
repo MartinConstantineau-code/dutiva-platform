@@ -58,11 +58,7 @@ String? dayPart(String? at) => at == null || at.length < 10 ? null : at.substrin
 
 /// One person's view of the organization's records.
 class Workspace extends ChangeNotifier implements AssistantHost {
-  Workspace(this.core, {this.models = const PlatformDeviceModels(), this.standIn = false});
-
-  /// On the testing build's stand-in core: signing out opens a fresh,
-  /// empty one instead of the sign-in screen.
-  final bool standIn;
+  Workspace(this.core, {this.models = const PlatformDeviceModels()});
 
   final CorePort core;
 
@@ -467,7 +463,6 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     notice = null;
     stage = Stage.signedOut;
     notifyListeners();
-    if (standIn) await load();
   }
 
   /// A change went through the core: the lists redraw, and it goes to the

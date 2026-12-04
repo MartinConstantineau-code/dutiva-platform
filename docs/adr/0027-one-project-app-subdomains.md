@@ -71,6 +71,12 @@ its cutover), [ADR-0020](0020-hr-native-workspace.md) (HR's app address),
    saved or sent; Dutiva Library, ADR-0028: files kept on the device).
    Those products' pages still say they are not open yet.
 
+   **Amended 2026-12-04 (the founder):** Press, Ops and Sentinel have
+   live backends and their serverless testing mode is retired
+   (ADR-0031, amended). A build of one of them without its backend is not
+   configured. Library's device-only testing build remains governed by
+   ADR-0028 until its backend exists.
+
    **Amended 2026-11-26 (the founder):** contact, service status, the
    jurisdiction tool and the job board's front page leave the React
    build: the site builds them in its own design (`site/lib/pages/
@@ -90,8 +96,8 @@ its cutover), [ADR-0020](0020-hr-native-workspace.md) (HR's app address),
 - Each new subdomain needs its DNS record (Cloudflare) and its domain on
   the project; HR's Supabase project needs the new app addresses in its
   auth redirect allow-list.
-- When Press, Ops or Sentinel gets its Supabase project, its build
-  passes the project's address and the testing build ends.
+- Press, Ops and Sentinel builds pass their own project's address; their
+  testing builds ended on 2026-12-04.
 
 ## Amended 2026-11-28: Invest and Wellness move in
 

@@ -31,7 +31,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'core_port.dart';
 import 'device_model.dart';
-import 'local_core.dart' show testingBuildCode;
 import 'ui.dart';
 import 'vigil_settings.dart';
 import 'workspace.dart';
@@ -103,7 +102,6 @@ Future<List<SentinelAttachment>> Function() vigilFilePicker = pickVigilFiles;
 
 /// What went wrong with Vigil, in words.
 Msg vigilTrouble(Failure f) => switch ((f.kind, f.code)) {
-  (_, testingBuildCode) => SentinelCommon.testingUnavailable,
   (FailureKind.offline, _) => SentinelVigil.errOffline,
   (_, 'no_device_model') => SentinelVigil.errNoDeviceModel,
   (_, 'message_too_long') => SentinelVigil.errTooLong,

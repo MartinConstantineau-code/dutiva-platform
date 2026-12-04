@@ -195,12 +195,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   heading: false,
                   about: PressAgent.what,
                 ),
-                BackgroundLookSwitches(
-                  app: 'press',
-                  assistant: PressPaige.name,
-                  available: !w.standIn,
-                  unavailable: PressCommon.testingUnavailable,
-                ),
+                BackgroundLookSwitches(app: 'press', assistant: PressPaige.name),
               ],
             ),
           PressCard(

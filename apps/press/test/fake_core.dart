@@ -1,4 +1,4 @@
-// The widget tests' core: the stand-in (`lib/local_core.dart`), with what
+// The widget tests' core: the test-only core double (`test/local_core.dart`), with what
 // a screen's test leans on that only the server or a model would answer
 // (Paige's scripted turns and help, the review queue, the sweeps, the
 // newsroom). The rules themselves are tested in Rust (`press.rs`).
@@ -6,9 +6,10 @@
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' as ai;
 import 'package:dutiva_press/core_port.dart';
 import 'package:dutiva_press/device_model.dart';
-import 'package:dutiva_press/local_core.dart';
 
-export 'package:dutiva_press/local_core.dart';
+import 'local_core.dart';
+
+export 'local_core.dart';
 
 /// A device whose model answers at once, or has none.
 class FakeDeviceModels implements DeviceModels {
