@@ -574,7 +574,7 @@ impl Store {
     /// Every conversation kept on this device, for the export: threads
     /// with their messages, oldest message first (Invest's; Wellness's
     /// export reads the tables whole).
-    #[cfg(all(feature = "tally", feature = "journal"))]
+    #[cfg(feature = "tally")]
     pub(crate) fn assistant_export(&self) -> Result<Value> {
         let threads = self.assistant_threads()?;
         let mut out = Vec::with_capacity(threads.len());
@@ -1032,6 +1032,7 @@ impl Core {
     }
 
     /// The words of a one-off ask, per product.
+    #[allow(clippy::unused_self)] // a product without Mira or the journal has no self-using arm
     fn one_off_ask(&self, kind: &str, lang: &str, today: &str) -> Result<Option<String>> {
         match kind {
             #[cfg(feature = "mira")]

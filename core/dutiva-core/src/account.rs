@@ -28,6 +28,7 @@
 //! - erasing is the server's (`portal-account`: media, every row, then
 //!   the account); this device forgets everything only after it succeeded.
 
+#[cfg(feature = "journal")]
 use rusqlite::{OptionalExtension, params};
 
 use serde_json::{Map, Value, json};
@@ -150,6 +151,7 @@ impl JourneyPrivacy {
     }
 }
 
+#[cfg(feature = "journal")]
 impl Store {
     /// Whether Mira may read one part of the journey: the switch for it,
     /// or shared when the member never touched it (today's behaviour).
@@ -314,6 +316,7 @@ impl Core {
     ///
     /// # Errors
     /// Any store failure.
+    #[cfg(feature = "journal")]
     pub fn shared_with_mira_count(&self) -> Result<u32> {
         let n: i64 = self.db().conn.query_row(
             "SELECT (SELECT count(*) FROM journal_entries
@@ -340,6 +343,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a product without them; any store
     /// failure.
+    #[cfg(feature = "journal")]
     pub fn journey_privacy(&self) -> Result<JourneyPrivacy> {
         wellness(self)?;
         self.db().journey_privacy()
@@ -361,6 +365,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for an unknown part, or a product
     /// without them; any store failure.
+    #[cfg(feature = "journal")]
     pub fn set_journey_privacy(&self, part: &str, allowed: bool) -> Result<()> {
         wellness(self)?;
         if !JOURNEY_PARTS.contains(&part) {
@@ -453,6 +458,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a product without them; any store
     /// failure.
+    #[cfg(feature = "journal")]
     pub fn stop_sharing_everything(&self) -> Result<u32> {
         wellness(self)?;
         let db = self.db();
@@ -483,6 +489,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for another product; the online errors.
+    #[cfg(feature = "journal")]
     pub fn cloud_ai_consent(&self) -> Result<bool> {
         wellness(self)?;
         let v = self.account_call(|t, me| {
@@ -498,6 +505,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for another product; the online errors.
+    #[cfg(feature = "journal")]
     pub fn set_cloud_ai_consent(&self, on: bool) -> Result<()> {
         wellness(self)?;
         let at = on.then(|| {

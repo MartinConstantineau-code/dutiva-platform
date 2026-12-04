@@ -239,6 +239,7 @@ pub struct HrOvertimePay {
     pub pay: String,
 }
 
+#[cfg(feature = "hr")]
 fn hr_termination(p: dutiva_core::hr::TerminationPay) -> HrTerminationPay {
     HrTerminationPay {
         weeks: p.weeks,
@@ -247,6 +248,7 @@ fn hr_termination(p: dutiva_core::hr::TerminationPay) -> HrTerminationPay {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_overtime(p: dutiva_core::hr::OvertimePay) -> HrOvertimePay {
     HrOvertimePay {
         hours: p.hours,
@@ -405,6 +407,7 @@ pub enum MiraRetry {
     NotHeld,
 }
 
+#[cfg(feature = "wellness")]
 fn proposal(p: dutiva_core::MiraProposal) -> MiraProposal {
     MiraProposal {
         index: p.index,
@@ -419,6 +422,7 @@ fn proposal(p: dutiva_core::MiraProposal) -> MiraProposal {
     }
 }
 
+#[cfg(feature = "wellness")]
 fn mira_event(e: dutiva_core::MiraEvent) -> MiraEvent {
     use dutiva_core::MiraEvent as E;
     let mut out = MiraEvent {
@@ -461,6 +465,7 @@ fn mira_event(e: dutiva_core::MiraEvent) -> MiraEvent {
     out
 }
 
+#[cfg(feature = "wellness")]
 fn mira_page(p: dutiva_core::MiraPage) -> MiraPage {
     MiraPage {
         messages: p
@@ -524,6 +529,7 @@ pub struct Guide {
     pub shared: Vec<String>,
 }
 
+#[cfg(feature = "wellness")]
 fn guide_view(g: dutiva_core::GuideView) -> Guide {
     Guide {
         lines: g
@@ -566,6 +572,7 @@ pub struct Exercise {
     pub writing_fr: Vec<bool>,
 }
 
+#[cfg(feature = "wellness")]
 fn exercise(e: dutiva_core::practice::Exercise) -> Exercise {
     let writing = |steps: &[String]| steps.iter().map(|s| e.wants_writing(s)).collect();
     Exercise {
@@ -639,6 +646,7 @@ pub struct Paths {
     pub enrollments: Vec<PathEnrollment>,
 }
 
+#[cfg(feature = "wellness")]
 fn paths_view(v: dutiva_core::practice::PathsView) -> Paths {
     Paths {
         paths: v
@@ -747,6 +755,7 @@ pub struct CommunityPost {
     pub hold_count: Option<i64>,
 }
 
+#[cfg(feature = "wellness")]
 fn community_space(s: dutiva_core::community::Space) -> CommunitySpace {
     CommunitySpace {
         id: s.id,
@@ -762,6 +771,7 @@ fn community_space(s: dutiva_core::community::Space) -> CommunitySpace {
     }
 }
 
+#[cfg(feature = "wellness")]
 fn community_post(p: dutiva_core::community::Post) -> CommunityPost {
     CommunityPost {
         id: p.id,
@@ -820,6 +830,7 @@ pub struct CommunityProfile {
     pub posts: Vec<CommunityPost>,
 }
 
+#[cfg(feature = "wellness")]
 fn shared_checkin(c: dutiva_core::community::SharedCheckin) -> SharedCheckin {
     SharedCheckin {
         id: c.id,
@@ -835,6 +846,7 @@ fn shared_checkin(c: dutiva_core::community::SharedCheckin) -> SharedCheckin {
     }
 }
 
+#[cfg(feature = "wellness")]
 fn community_profile(p: dutiva_core::community::Profile) -> CommunityProfile {
     CommunityProfile {
         handle: p.handle,
@@ -873,6 +885,7 @@ pub struct RankedPost {
     pub reason: Option<String>,
 }
 
+#[cfg(feature = "wellness")]
 fn private_moment(m: dutiva_core::moments::PrivateMoment) -> PrivateMomentView {
     use dutiva_core::moments::PrivateMoment as M;
     let mut v = PrivateMomentView {
@@ -919,6 +932,7 @@ fn private_moment(m: dutiva_core::moments::PrivateMoment) -> PrivateMomentView {
     v
 }
 
+#[cfg(feature = "wellness")]
 fn feed_item(i: dutiva_core::moments::FeedItem) -> FeedItemView {
     use dutiva_core::moments::FeedItem as F;
     match i {
@@ -1089,6 +1103,7 @@ pub struct LibraryRead {
     pub minutes: u32,
 }
 
+#[cfg(feature = "wellness")]
 fn note_request(r: dutiva_core::notes::NoteRequest) -> NoteRequest {
     NoteRequest {
         id: r.id,
@@ -1138,6 +1153,7 @@ pub struct KnowledgeTopic {
     pub sources: Vec<KnowledgeSource>,
 }
 
+#[cfg(feature = "wellness")]
 fn knowledge_topic(t: dutiva_core::library::KnowledgeTopic) -> KnowledgeTopic {
     let split = |b: Option<dutiva_core::practice::Bilingual>| match b {
         Some(b) => (Some(b.en), Some(b.fr)),
@@ -1194,6 +1210,7 @@ pub enum LiveEvent {
     Ended,
 }
 
+#[cfg(feature = "wellness")]
 fn live_event(e: dutiva_core::live::LiveEvent) -> LiveEvent {
     match e {
         dutiva_core::live::LiveEvent::Live => LiveEvent::Live,
@@ -1236,6 +1253,7 @@ pub struct OwnVoice {
     pub listen: bool,
 }
 
+#[cfg(feature = "wellness")]
 impl From<dutiva_core::OwnVoice> for OwnVoice {
     fn from(o: dutiva_core::OwnVoice) -> Self {
         Self {
@@ -1333,6 +1351,7 @@ pub struct JournalEntry {
     pub pending_sync: bool,
 }
 
+#[cfg(feature = "wellness")]
 fn journal_entry(e: dutiva_core::days::JournalEntry) -> JournalEntry {
     JournalEntry {
         id: e.id,
@@ -1365,6 +1384,7 @@ pub struct JourneyPrivacy {
     pub patterns: bool,
 }
 
+#[cfg(feature = "wellness")]
 fn journey_privacy(p: dutiva_core::account::JourneyPrivacy) -> JourneyPrivacy {
     JourneyPrivacy {
         mood_chart: p.mood_chart,
@@ -1435,6 +1455,7 @@ pub struct BiText {
     pub fr: String,
 }
 
+#[cfg(feature = "wellness")]
 fn bi_text(b: dutiva_core::practice::Bilingual) -> BiText {
     BiText { en: b.en, fr: b.fr }
 }
@@ -1499,6 +1520,7 @@ pub struct ReviewDesk {
     pub topics: Vec<ReviewTopic>,
 }
 
+#[cfg(feature = "wellness")]
 fn review_evidence(e: Vec<dutiva_core::library::Evidence>) -> Vec<ReviewEvidence> {
     e.into_iter()
         .map(|e| ReviewEvidence {
@@ -1509,6 +1531,7 @@ fn review_evidence(e: Vec<dutiva_core::library::Evidence>) -> Vec<ReviewEvidence
         .collect()
 }
 
+#[cfg(feature = "wellness")]
 fn review_desk(d: dutiva_core::library::ReviewDesk) -> ReviewDesk {
     ReviewDesk {
         appraisals: d
@@ -1607,6 +1630,7 @@ pub struct Checkin {
     pub refused: Option<String>,
 }
 
+#[cfg(feature = "wellness")]
 fn checkin(c: dutiva_core::CheckinView) -> Checkin {
     Checkin {
         day: c.day,
@@ -1642,6 +1666,7 @@ pub struct Steady {
     pub hide_amounts: bool,
 }
 
+#[cfg(feature = "invest")]
 fn steady(v: dutiva_core::SteadyView) -> Steady {
     Steady {
         day: v.day,
@@ -1662,6 +1687,7 @@ pub struct ValueChange {
     pub pct: String,
 }
 
+#[cfg(feature = "invest")]
 fn value_change(c: dutiva_core::Change) -> ValueChange {
     ValueChange {
         direction: c.direction,
@@ -1694,6 +1720,7 @@ pub struct Holding {
     pub price_source: String,
 }
 
+#[cfg(feature = "invest")]
 fn holding(h: dutiva_core::HoldingView) -> Holding {
     Holding {
         id: h.id,
@@ -1733,6 +1760,7 @@ pub struct Portfolio {
     pub read_at: Option<String>,
 }
 
+#[cfg(feature = "invest")]
 fn portfolio(p: dutiva_core::PortfolioView) -> Portfolio {
     Portfolio {
         base_currency: p.base_currency,
@@ -1839,6 +1867,7 @@ pub struct InvestCall {
     pub issued_at: String,
 }
 
+#[cfg(feature = "invest")]
 fn invest_call(c: dutiva_core::InvestCallView) -> InvestCall {
     InvestCall {
         id: c.id,
@@ -1931,6 +1960,7 @@ pub struct InvestCallScore {
     pub measured_at: String,
 }
 
+#[cfg(feature = "invest")]
 fn invest_score(s: dutiva_core::InvestCallScoreView) -> InvestCallScore {
     InvestCallScore {
         call_id: s.call_id,
@@ -1961,6 +1991,7 @@ pub struct InvestCalls {
     pub read_at: Option<String>,
 }
 
+#[cfg(feature = "invest")]
 fn invest_calls(v: dutiva_core::InvestCallsView) -> InvestCalls {
     InvestCalls {
         current: v.current.into_iter().map(invest_call).collect(),
@@ -1994,6 +2025,7 @@ pub struct ValueTrend {
     pub index_symbol: String,
 }
 
+#[cfg(feature = "invest")]
 fn value_trend(t: dutiva_core::ValueTrend) -> ValueTrend {
     ValueTrend {
         currency: t.currency,
@@ -2062,6 +2094,7 @@ pub struct News {
     pub read_at: Option<String>,
 }
 
+#[cfg(feature = "invest")]
 fn headline(h: dutiva_core::HeadlineView) -> Headline {
     Headline {
         id: h.id,
@@ -2209,6 +2242,7 @@ pub struct CharterDraft {
     pub changed: Vec<String>,
 }
 
+#[cfg(feature = "invest")]
 fn draft_charter_finding(v: dutiva_core::CharterFinding) -> CharterFinding {
     CharterFinding {
         id: v.id,
@@ -2219,6 +2253,7 @@ fn draft_charter_finding(v: dutiva_core::CharterFinding) -> CharterFinding {
     }
 }
 
+#[cfg(feature = "invest")]
 fn draft_compiled_line(v: dutiva_core::CompiledLine) -> CompiledLine {
     CompiledLine {
         kind: v.kind,
@@ -2227,6 +2262,7 @@ fn draft_compiled_line(v: dutiva_core::CompiledLine) -> CompiledLine {
     }
 }
 
+#[cfg(feature = "invest")]
 fn draft_charter_article(v: dutiva_core::CharterArticleView) -> CharterArticle {
     CharterArticle {
         id: v.id,
@@ -2236,6 +2272,7 @@ fn draft_charter_article(v: dutiva_core::CharterArticleView) -> CharterArticle {
     }
 }
 
+#[cfg(feature = "invest")]
 fn draft_capacity_factor(v: dutiva_core::CapacityFactorView) -> CapacityFactor {
     CapacityFactor {
         id: v.id,
@@ -2244,6 +2281,7 @@ fn draft_capacity_factor(v: dutiva_core::CapacityFactorView) -> CapacityFactor {
     }
 }
 
+#[cfg(feature = "invest")]
 fn draft_risk_read(v: dutiva_core::RiskReadView) -> RiskRead {
     RiskRead {
         tolerance_pct: v.tolerance_pct,
@@ -2258,6 +2296,7 @@ fn draft_risk_read(v: dutiva_core::RiskReadView) -> RiskRead {
     }
 }
 
+#[cfg(feature = "invest")]
 fn draft_rehearsal_drop(v: dutiva_core::RehearsalDropView) -> RehearsalDrop {
     RehearsalDrop {
         level: v.level,
@@ -2268,6 +2307,7 @@ fn draft_rehearsal_drop(v: dutiva_core::RehearsalDropView) -> RehearsalDrop {
     }
 }
 
+#[cfg(feature = "invest")]
 fn draft_goal_math(v: dutiva_core::GoalMathView) -> GoalMath {
     GoalMath {
         id: v.id,
@@ -2281,6 +2321,7 @@ fn draft_goal_math(v: dutiva_core::GoalMathView) -> GoalMath {
     }
 }
 
+#[cfg(feature = "invest")]
 fn draft_own_rule(v: dutiva_core::OwnRuleView) -> OwnRule {
     OwnRule {
         id: v.id,
@@ -2288,6 +2329,7 @@ fn draft_own_rule(v: dutiva_core::OwnRuleView) -> OwnRule {
     }
 }
 
+#[cfg(feature = "invest")]
 fn draft_rules_pack(v: dutiva_core::RulesPackView) -> RulesPack {
     RulesPack {
         version: v.version,
@@ -2302,6 +2344,7 @@ fn draft_rules_pack(v: dutiva_core::RulesPackView) -> RulesPack {
     }
 }
 
+#[cfg(feature = "invest")]
 fn draft_charter_math(v: dutiva_core::CharterMathView) -> CharterMath {
     CharterMath {
         runway_months: v.runway_months,
@@ -2328,6 +2371,7 @@ fn draft_charter_math(v: dutiva_core::CharterMathView) -> CharterMath {
     }
 }
 
+#[cfg(feature = "invest")]
 fn draft_charter_draft(v: dutiva_core::CharterDraftView) -> CharterDraft {
     CharterDraft {
         id: v.id,
@@ -2432,6 +2476,7 @@ pub struct Charter {
     pub read_at: Option<String>,
 }
 
+#[cfg(feature = "invest")]
 fn drop_line(l: dutiva_core::DropLineView) -> DropLine {
     DropLine {
         drawdown_pct: l.drawdown_pct,
@@ -2461,6 +2506,7 @@ pub struct OwnModel {
     pub cloud: bool,
 }
 
+#[cfg(any(feature = "invest", feature = "wellness"))]
 impl From<dutiva_core::OwnModel> for OwnModel {
     fn from(m: dutiva_core::OwnModel) -> Self {
         Self {
@@ -2493,6 +2539,7 @@ pub struct LocalProposal {
     pub state: String,
 }
 
+#[cfg(any(feature = "invest", feature = "wellness"))]
 impl From<dutiva_core::LocalProposal> for LocalProposal {
     fn from(p: dutiva_core::LocalProposal) -> Self {
         Self {
@@ -2522,6 +2569,7 @@ pub struct AssistantTurn {
     pub safety_reply: Option<String>,
 }
 
+#[cfg(any(feature = "invest", feature = "wellness"))]
 impl From<dutiva_core::AssistantTurn> for AssistantTurn {
     fn from(t: dutiva_core::AssistantTurn) -> Self {
         Self {
@@ -2554,6 +2602,7 @@ pub struct AssistantEvent {
     pub reply: Option<AssistantReply>,
 }
 
+#[cfg(any(feature = "invest", feature = "wellness"))]
 fn assistant_event(e: dutiva_core::AssistantEvent) -> AssistantEvent {
     let (kind, text, turn, reply) = match e {
         dutiva_core::AssistantEvent::Turn(t) => ("turn", String::new(), Some(t.into()), None),
@@ -2577,6 +2626,7 @@ pub struct AssistantReply {
     pub proposals: Vec<LocalProposal>,
 }
 
+#[cfg(any(feature = "invest", feature = "wellness"))]
 impl From<dutiva_core::AssistantReply> for AssistantReply {
     fn from(r: dutiva_core::AssistantReply) -> Self {
         Self {
@@ -2839,6 +2889,7 @@ pub struct RecurringInput {
     pub enabled: bool,
 }
 
+#[cfg(feature = "invest")]
 fn trade_of(o: dutiva_core::OrderView) -> Trade {
     Trade {
         id: o.id,
@@ -2881,6 +2932,7 @@ fn trade_of(o: dutiva_core::OrderView) -> Trade {
     }
 }
 
+#[cfg(feature = "invest")]
 fn shock_of(s: dutiva_core::Shock) -> StressShock {
     StressShock {
         symbol: s.symbol,
@@ -2889,6 +2941,7 @@ fn shock_of(s: dutiva_core::Shock) -> StressShock {
     }
 }
 
+#[cfg(feature = "invest")]
 fn shocks_in(shocks: Vec<StressShock>) -> Vec<dutiva_core::Shock> {
     shocks
         .into_iter()
@@ -2900,6 +2953,7 @@ fn shocks_in(shocks: Vec<StressShock>) -> Vec<dutiva_core::Shock> {
         .collect()
 }
 
+#[cfg(feature = "invest")]
 fn trades_of(v: dutiva_core::TradesView) -> Trades {
     let list = |l: Vec<dutiva_core::OrderView>| l.into_iter().map(trade_of).collect();
     Trades {
@@ -2948,6 +3002,7 @@ fn trades_of(v: dutiva_core::TradesView) -> Trades {
     }
 }
 
+#[cfg(feature = "invest")]
 fn break_of(b: dutiva_core::trades::TradeBreak) -> TradeBreak {
     TradeBreak {
         key: b.key,
@@ -2965,6 +3020,7 @@ fn break_of(b: dutiva_core::trades::TradeBreak) -> TradeBreak {
     }
 }
 
+#[cfg(feature = "invest")]
 fn outcome_of(o: dutiva_core::TradeOutcome) -> TradeOutcome {
     TradeOutcome {
         kind: o.kind,
@@ -2977,6 +3033,7 @@ fn outcome_of(o: dutiva_core::TradeOutcome) -> TradeOutcome {
     }
 }
 
+#[cfg(feature = "invest")]
 fn stress_of(s: dutiva_core::StressView) -> Stress {
     Stress {
         base_currency: s.base_currency,
@@ -3028,6 +3085,7 @@ pub struct BusinessCheck {
     pub own_label: Option<String>,
 }
 
+#[cfg(feature = "invest")]
 fn business_check(c: dutiva_core::CheckView) -> BusinessCheck {
     BusinessCheck {
         id: c.id,
@@ -3201,6 +3259,7 @@ pub struct TopicInput {
     pub note: Option<String>,
 }
 
+#[cfg(feature = "invest")]
 fn checkup(c: dutiva_core::CheckupView) -> Checkup {
     Checkup {
         id: c.id,
@@ -3253,6 +3312,7 @@ fn checkup(c: dutiva_core::CheckupView) -> Checkup {
     }
 }
 
+#[cfg(feature = "invest")]
 fn driver_inputs(d: Vec<DriverInput>) -> Vec<dutiva_core::DriverInput> {
     d.into_iter()
         .map(|d| dutiva_core::DriverInput {
@@ -3397,6 +3457,7 @@ pub struct Checkups {
     pub read_at: Option<String>,
 }
 
+#[cfg(feature = "invest")]
 fn checkups_of(v: dutiva_core::CheckupsView) -> Checkups {
     Checkups {
         checkups: v.checkups.into_iter().map(checkup).collect(),
@@ -3522,6 +3583,7 @@ pub struct NewMemory {
     pub imported: bool,
 }
 
+#[cfg(any(feature = "invest", feature = "wellness"))]
 fn memory(m: dutiva_core::MemoryView) -> Memory {
     Memory {
         id: m.id,
@@ -15556,37 +15618,69 @@ impl DutivaCore {
 /// core's rule, so the app offers only what the core accepts.
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn guide_section_kinds(section: String) -> Vec<String> {
-    dutiva_core::guide::section_kinds(&section)
-        .iter()
-        .map(|k| (*k).to_owned())
-        .collect()
+    #[cfg(feature = "wellness")]
+    {
+        dutiva_core::guide::section_kinds(&section)
+            .iter()
+            .map(|k| (*k).to_owned())
+            .collect()
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        Vec::new()
+    }
 }
 
 /// Where a person's own model usually listens (Ollama, LM Studio, and the
 /// common local ports), for "find it for me".
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn own_model_suggestions() -> Vec<String> {
-    dutiva_core::assistant::OWN_MODEL_SUGGESTIONS
-        .iter()
-        .map(|s| (*s).to_owned())
-        .collect()
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    {
+        dutiva_core::assistant::OWN_MODEL_SUGGESTIONS
+            .iter()
+            .map(|s| (*s).to_owned())
+            .collect()
+    }
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    {
+        Vec::new()
+    }
 }
 
 /// A model's address as the core would keep it, or why not
 /// (`not_private`, `bad_address`): the app checks as the person types.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn own_model_address(url: String) -> Result<String, Failure> {
-    Ok(dutiva_core::assistant::chat_base(&url)?.0)
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    {
+        Ok(dutiva_core::assistant::chat_base(&url)?.0)
+    }
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    {
+        unsupported_product()
+    }
 }
 
 /// Whether an address is a cloud provider's (a public `https` one): what
 /// the person types goes to it. False for one the core would refuse.
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn own_model_is_cloud(url: String) -> bool {
-    dutiva_core::assistant::chat_base(&url).is_ok_and(|(_, cloud)| cloud)
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    {
+        dutiva_core::assistant::chat_base(&url).is_ok_and(|(_, cloud)| cloud)
+    }
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    {
+        false
+    }
 }
 
 /// The core's version, for the app's "about" line.
@@ -15617,13 +15711,27 @@ pub struct GentleChecks {
 /// The gentle checks for a guide line of `kind` being written.
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn guide_gentle_checks(body: String, kind: String) -> GentleChecks {
-    let g = dutiva_core::guide::gentle_checks(&body, &kind);
-    GentleChecks {
-        too_long: g.too_long,
-        kinder: g.kinder,
-        names_label: g.names_label,
-        needs_full_day: g.needs_full_day,
+    #[cfg(feature = "wellness")]
+    {
+        let g = dutiva_core::guide::gentle_checks(&body, &kind);
+        GentleChecks {
+            too_long: g.too_long,
+            kinder: g.kinder,
+            names_label: g.names_label,
+            needs_full_day: g.needs_full_day,
+        }
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        let _ = (&kind);
+        GentleChecks {
+            too_long: false,
+            kinder: None,
+            names_label: false,
+            needs_full_day: false,
+        }
     }
 }
 
@@ -15674,6 +15782,7 @@ pub struct CallView {
     pub quiet: bool,
 }
 
+#[cfg(feature = "wellness")]
 fn ear_failure(failure: &str) -> dutiva_core::call::EarFailure {
     use dutiva_core::call::EarFailure;
     match failure {
@@ -15683,6 +15792,7 @@ fn ear_failure(failure: &str) -> dutiva_core::call::EarFailure {
     }
 }
 
+#[cfg(feature = "wellness")]
 fn call_action(e: dutiva_core::call::CallEffect) -> CallAction {
     use dutiva_core::call::CallEffect as F;
     let (action, id, text, ms, on) = match e {
@@ -15719,11 +15829,15 @@ fn call_action(e: dutiva_core::call::CallEffect) -> CallAction {
 /// A voice call with Mira: the core's state machine, no audio in it. The
 /// app reports each thing that happened and does the actions it gets back.
 #[frb(opaque)]
-pub struct VoiceCall(std::sync::Mutex<dutiva_core::call::Call>);
+pub struct VoiceCall {
+    #[cfg(feature = "wellness")]
+    inner: std::sync::Mutex<dutiva_core::call::Call>,
+}
 
+#[cfg(feature = "wellness")]
 impl VoiceCall {
     fn run(&self, event: dutiva_core::call::CallEvent) -> Vec<CallAction> {
-        self.0
+        self.inner
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .handle(event)
@@ -15733,12 +15847,15 @@ impl VoiceCall {
     }
 }
 
+#[cfg(feature = "wellness")]
 impl VoiceCall {
     /// A call not yet started.
     #[frb(sync)]
     #[must_use]
     pub fn new() -> Self {
-        Self(std::sync::Mutex::new(dutiva_core::call::Call::new()))
+        Self {
+            inner: std::sync::Mutex::new(dutiva_core::call::Call::new()),
+        }
     }
 
     /// The member started the call.
@@ -15835,7 +15952,7 @@ impl VoiceCall {
     #[frb(sync)]
     pub fn view(&self) -> CallView {
         let v = self
-            .0
+            .inner
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .view();
@@ -15850,18 +15967,124 @@ impl VoiceCall {
     }
 }
 
+#[cfg(not(feature = "wellness"))]
+impl VoiceCall {
+    #[frb(sync)]
+    #[must_use]
+    pub fn new() -> Self {
+        Self {}
+    }
+
+    #[frb(sync)]
+    pub fn start(&self) -> Vec<CallAction> {
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn greet(&self, text: String) -> Vec<CallAction> {
+        let _ = text;
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn heard(&self, session: u32, text: String, is_final: bool) -> Vec<CallAction> {
+        let _ = (session, text, is_final);
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn ear_ended(&self, session: u32) -> Vec<CallAction> {
+        let _ = session;
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn ear_failed(&self, session: u32, failure: String) -> Vec<CallAction> {
+        let _ = (session, failure);
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn silence(&self, token: u32) -> Vec<CallAction> {
+        let _ = token;
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn reply_busy(&self, turn: u32, tools: Vec<String>) -> Vec<CallAction> {
+        let _ = (turn, tools);
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn reply_delta(&self, turn: u32, text: String, safety: bool) -> Vec<CallAction> {
+        let _ = (turn, text, safety);
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn reply_done(&self, turn: u32, ok: bool) -> Vec<CallAction> {
+        let _ = (turn, ok);
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn reply_deadline(&self, turn: u32) -> Vec<CallAction> {
+        let _ = turn;
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn speech_started(&self, turn: u32) -> Vec<CallAction> {
+        let _ = turn;
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn speech_ended(&self, turn: u32, finished: bool) -> Vec<CallAction> {
+        let _ = (turn, finished);
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn tap(&self) -> Vec<CallAction> {
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn toggle_mute(&self) -> Vec<CallAction> {
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn toggle_quiet(&self) -> Vec<CallAction> {
+        Vec::new()
+    }
+    #[frb(sync)]
+    pub fn end(&self) -> Vec<CallAction> {
+        Vec::new()
+    }
+
+    #[frb(sync)]
+    pub fn view(&self) -> CallView {
+        CallView {
+            state: "ended".to_owned(),
+            note: None,
+            heard: String::new(),
+            busy: Vec::new(),
+            muted: false,
+            quiet: false,
+        }
+    }
+}
+
 /// Where to listen (ADR-0003): `device`, `server`, `platform` (only with
 /// consent), or none.
 #[frb(sync)]
 #[must_use]
 #[allow(clippy::fn_params_excessive_bools)] // four independent facts
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn voice_listen_route(
     on_device: bool,
     server: bool,
     platform: bool,
     consent: bool,
 ) -> Option<String> {
-    dutiva_core::voice::listen_route(on_device, server, platform, consent).map(str::to_owned)
+    #[cfg(feature = "wellness")]
+    {
+        dutiva_core::voice::listen_route(on_device, server, platform, consent).map(str::to_owned)
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        let _ = (&server, &platform, &consent);
+        None
+    }
 }
 
 /// Where a line's sound comes from (ADR-0004), by stable names, in the
@@ -15880,6 +16103,7 @@ pub enum SpeakSource {
     Captions,
 }
 
+#[cfg(feature = "wellness")]
 impl From<dutiva_core::voice::SpeakSource> for SpeakSource {
     fn from(s: dutiva_core::voice::SpeakSource) -> Self {
         use dutiva_core::voice::SpeakSource as S;
@@ -15893,6 +16117,7 @@ impl From<dutiva_core::voice::SpeakSource> for SpeakSource {
     }
 }
 
+#[cfg(feature = "wellness")]
 impl From<SpeakSource> for dutiva_core::voice::SpeakSource {
     fn from(s: SpeakSource) -> Self {
         match s {
@@ -15946,6 +16171,7 @@ pub struct LocalFacts {
     pub cpu_dotprod_fp16: bool,
 }
 
+#[cfg(feature = "wellness")]
 impl From<LocalFacts> for dutiva_core::voice::LocalFacts {
     fn from(f: LocalFacts) -> Self {
         Self {
@@ -15963,8 +16189,16 @@ impl From<LocalFacts> for dutiva_core::voice::LocalFacts {
 /// speak on what the app reports.
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn voice_local_ok(facts: LocalFacts) -> bool {
-    dutiva_core::voice::local_voice_ok(&facts.into())
+    #[cfg(feature = "wellness")]
+    {
+        dutiva_core::voice::local_voice_ok(&facts.into())
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        false
+    }
 }
 
 /// A call's speaking plan: its one voice, and the sources for ordinary
@@ -15981,6 +16215,7 @@ pub struct SpeakPlan {
     pub safety: Vec<SpeakSource>,
 }
 
+#[cfg(feature = "wellness")]
 impl From<dutiva_core::voice::SpeakPlan> for SpeakPlan {
     fn from(p: dutiva_core::voice::SpeakPlan) -> Self {
         Self {
@@ -15992,6 +16227,7 @@ impl From<dutiva_core::voice::SpeakPlan> for SpeakPlan {
     }
 }
 
+#[cfg(feature = "wellness")]
 impl From<SpeakPlan> for dutiva_core::voice::SpeakPlan {
     fn from(p: SpeakPlan) -> Self {
         Self {
@@ -16008,16 +16244,29 @@ impl From<SpeakPlan> for dutiva_core::voice::SpeakPlan {
 #[frb(sync)]
 #[must_use]
 #[allow(clippy::needless_pass_by_value)] // the bindings hand records over by value
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn voice_speak_plan(facts: SpeakFacts) -> SpeakPlan {
-    dutiva_core::voice::speak_plan(&dutiva_core::voice::SpeakFacts {
-        lang: facts.lang,
-        pack_voice: facts.pack_voice,
-        server_voice: facts.server_voice,
-        platform_voice: facts.platform_voice,
-        local_voice: facts.local_voice,
-        local_facts: facts.local_facts.map(|f| f.into()),
-    })
-    .into()
+    #[cfg(feature = "wellness")]
+    {
+        dutiva_core::voice::speak_plan(&dutiva_core::voice::SpeakFacts {
+            lang: facts.lang,
+            pack_voice: facts.pack_voice,
+            server_voice: facts.server_voice,
+            platform_voice: facts.platform_voice,
+            local_voice: facts.local_voice,
+            local_facts: facts.local_facts.map(|f| f.into()),
+        })
+        .into()
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        SpeakPlan {
+            voice: String::new(),
+            pack_voice: String::new(),
+            sources: Vec::new(),
+            safety: Vec::new(),
+        }
+    }
 }
 
 /// Where one line of the call is spoken: `pack_keys` are the recorded
@@ -16025,21 +16274,39 @@ pub fn voice_speak_plan(facts: SpeakFacts) -> SpeakPlan {
 #[frb(sync)]
 #[must_use]
 #[allow(clippy::needless_pass_by_value)] // the bindings hand values over by value
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn voice_line_source(
     plan: SpeakPlan,
     caption: String,
     pack_keys: Vec<String>,
     is_safety: bool,
 ) -> SpeakSource {
-    dutiva_core::voice::line_source(&plan.into(), &caption, &pack_keys, is_safety).into()
+    #[cfg(feature = "wellness")]
+    {
+        dutiva_core::voice::line_source(&plan.into(), &caption, &pack_keys, is_safety).into()
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        let _ = (&caption, &pack_keys, &is_safety);
+        SpeakSource::Captions
+    }
 }
 
 /// Whether two sources speak the same voice (`june@1` and `june@1`).
 #[frb(sync)]
 #[must_use]
 #[allow(clippy::needless_pass_by_value)] // the bindings hand strings over by value
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn voices_match(a: String, b: String) -> bool {
-    dutiva_core::speech::voices_match(&a, &b)
+    #[cfg(feature = "wellness")]
+    {
+        dutiva_core::speech::voices_match(&a, &b)
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        let _ = (&b);
+        false
+    }
 }
 
 /// What stops a recorded pack's recipe (JSON, `None` when it has none)
@@ -16047,8 +16314,17 @@ pub fn voices_match(a: String, b: String) -> bool {
 #[frb(sync)]
 #[must_use]
 #[allow(clippy::needless_pass_by_value)] // the bindings hand strings over by value
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn voice_recipe_problems(recipe: Option<String>, voice: String) -> Vec<String> {
-    dutiva_core::speech::recipe_problems(recipe.as_deref(), &voice)
+    #[cfg(feature = "wellness")]
+    {
+        dutiva_core::speech::recipe_problems(recipe.as_deref(), &voice)
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        let _ = (&voice);
+        Vec::new()
+    }
 }
 
 /// The voice a recorded pack may report: `voice` when its recipe passes,
@@ -16056,8 +16332,17 @@ pub fn voice_recipe_problems(recipe: Option<String>, voice: String) -> Vec<Strin
 #[frb(sync)]
 #[must_use]
 #[allow(clippy::needless_pass_by_value)] // the bindings hand strings over by value
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn voice_pack_voice(voice: String, recipe: Option<String>) -> String {
-    dutiva_core::speech::pack_voice(&voice, recipe.as_deref())
+    #[cfg(feature = "wellness")]
+    {
+        dutiva_core::speech::pack_voice(&voice, recipe.as_deref())
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        let _ = (&recipe);
+        String::new()
+    }
 }
 
 /// The on-device engine's files, each with the hex SHA-256 its recipe
@@ -16307,22 +16592,39 @@ fn local_disabled() -> Failure {
 /// A reply as it is said aloud: the words, never the markdown.
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn voice_spoken_text(markdown: String) -> String {
-    dutiva_core::voice::spoken_text(&markdown)
+    #[cfg(feature = "wellness")]
+    {
+        dutiva_core::voice::spoken_text(&markdown)
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        String::new()
+    }
 }
 
 /// Text shared into the app, as the member will see it; `None` when
 /// nothing is left (ADR-0002).
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn carried_text(raw: String) -> Option<String> {
-    dutiva_core::memory::carried_text(&raw)
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    {
+        dutiva_core::memory::carried_text(&raw)
+    }
+    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    {
+        None
+    }
 }
 
 /// What a move names that it could link to: an exercise by its title
 /// (`exercise_slugs` and `exercise_titles` side by side), else a pause.
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn guide_suggest_link(
     body: String,
     habit_ids: Vec<String>,
@@ -16330,13 +16632,21 @@ pub fn guide_suggest_link(
     exercise_slugs: Vec<String>,
     exercise_titles: Vec<String>,
 ) -> Option<LinkCandidate> {
-    let habits: Vec<(String, String)> = habit_ids.into_iter().zip(habit_names).collect();
-    let ex: Vec<(String, String)> = exercise_slugs.into_iter().zip(exercise_titles).collect();
-    dutiva_core::guide::suggest_link(&body, &habits, &ex).map(|c| LinkCandidate {
-        link_type: c.link_type,
-        link_ref: c.link_ref,
-        label: c.label,
-    })
+    #[cfg(feature = "wellness")]
+    {
+        let habits: Vec<(String, String)> = habit_ids.into_iter().zip(habit_names).collect();
+        let ex: Vec<(String, String)> = exercise_slugs.into_iter().zip(exercise_titles).collect();
+        dutiva_core::guide::suggest_link(&body, &habits, &ex).map(|c| LinkCandidate {
+            link_type: c.link_type,
+            link_ref: c.link_ref,
+            label: c.label,
+        })
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        let _ = (&habit_ids, &habit_names, &exercise_slugs, &exercise_titles);
+        None
+    }
 }
 
 // ── Mira's lips ─────────────────────────────────────────────────────────
@@ -16377,6 +16687,7 @@ pub struct LipsyncFrame {
     pub ok: bool,
 }
 
+#[cfg(feature = "wellness")]
 impl From<dutiva_core::lipsync::LipsyncFrame> for LipsyncFrame {
     fn from(f: dutiva_core::lipsync::LipsyncFrame) -> Self {
         Self {
@@ -16399,40 +16710,70 @@ impl From<dutiva_core::lipsync::LipsyncFrame> for LipsyncFrame {
     }
 }
 
+#[cfg(not(feature = "wellness"))]
+fn empty_lipsync_frame() -> LipsyncFrame {
+    LipsyncFrame {
+        active: false,
+        loading: false,
+        exact: false,
+        open: 0.0,
+        wide: 0.0,
+        tuck: 0.0,
+        tongue: 0.0,
+        accent: 0.0,
+        level: 0.0,
+        chars: 0,
+        progress: 0.0,
+        started: false,
+        sentences: 0,
+        ended: false,
+        ok: false,
+    }
+}
+
 /// One sentence of Mira's, spoken by the device voice or shown silently
 /// (captions only). The app gives the voice `spoken_form`, forwards the
 /// voice's start, word and end with its own monotonic time in seconds,
 /// and calls `frame` once per drawn frame. Every call is synchronous.
 #[frb(opaque)]
-pub struct LipsyncLine(std::sync::Mutex<dutiva_core::lipsync::LipsyncLine>);
+pub struct LipsyncLine {
+    #[cfg(feature = "wellness")]
+    inner: std::sync::Mutex<dutiva_core::lipsync::LipsyncLine>,
+}
 
+#[cfg(feature = "wellness")]
 impl LipsyncLine {
     fn with<T>(&self, f: impl FnOnce(&mut dutiva_core::lipsync::LipsyncLine) -> T) -> T {
         f(&mut self
-            .0
+            .inner
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner))
     }
 }
 
+#[cfg(feature = "wellness")]
 impl LipsyncLine {
     /// A sentence for the device voice in `lang`, whose pace so far is
     /// `pace` (1 for a voice not heard yet).
     #[frb(sync)]
     #[must_use]
     pub fn device(caption: String, lang: String, pace: f64) -> Self {
-        Self(std::sync::Mutex::new(
-            dutiva_core::lipsync::LipsyncLine::device(&caption, &lang, pace),
-        ))
+        Self {
+            inner: std::sync::Mutex::new(dutiva_core::lipsync::LipsyncLine::device(
+                &caption, &lang, pace,
+            )),
+        }
     }
 
     /// A sentence shown silently, at reading pace from the first frame.
     #[frb(sync)]
     #[must_use]
     pub fn silent(caption: String, lang: String) -> Self {
-        Self(std::sync::Mutex::new(
-            dutiva_core::lipsync::LipsyncLine::silent(&caption, &lang),
-        ))
+        Self {
+            inner: std::sync::Mutex::new(dutiva_core::lipsync::LipsyncLine::silent(
+                &caption, &lang,
+            )),
+        }
     }
 
     /// A sentence spoken by an exact source in `lang`: its lips come from
@@ -16440,9 +16781,9 @@ impl LipsyncLine {
     #[frb(sync)]
     #[must_use]
     pub fn exact(caption: String, lang: String) -> Self {
-        Self(std::sync::Mutex::new(
-            dutiva_core::lipsync::LipsyncLine::exact(&caption, &lang),
-        ))
+        Self {
+            inner: std::sync::Mutex::new(dutiva_core::lipsync::LipsyncLine::exact(&caption, &lang)),
+        }
     }
 
     /// A speech part of an exact line (`track` as JSON, from `SpeechPart`),
@@ -16507,6 +16848,67 @@ impl LipsyncLine {
     }
 }
 
+#[cfg(not(feature = "wellness"))]
+impl LipsyncLine {
+    #[frb(sync)]
+    #[must_use]
+    pub fn device(caption: String, lang: String, pace: f64) -> Self {
+        let _ = (caption, lang, pace);
+        Self {}
+    }
+    #[frb(sync)]
+    #[must_use]
+    pub fn silent(caption: String, lang: String) -> Self {
+        let _ = (caption, lang);
+        Self {}
+    }
+    #[frb(sync)]
+    #[must_use]
+    pub fn exact(caption: String, lang: String) -> Self {
+        let _ = (caption, lang);
+        Self {}
+    }
+    #[frb(sync)]
+    pub fn add_part(&self, track: String, at: f64, index: u32) -> Result<(), Failure> {
+        let _ = (track, at, index);
+        unsupported_product()
+    }
+    #[frb(sync)]
+    pub fn set_complete(&self) {}
+    #[frb(sync)]
+    pub fn frame_heard(&self, heard: f64) -> LipsyncFrame {
+        let _ = heard;
+        empty_lipsync_frame()
+    }
+    #[frb(sync)]
+    pub fn spoken_form(&self) -> String {
+        String::new()
+    }
+    #[frb(sync)]
+    pub fn on_voice_start(&self, wall: f64) {
+        let _ = wall;
+    }
+    #[frb(sync)]
+    pub fn on_word(&self, spoken_index: u32, wall: f64) {
+        let _ = (spoken_index, wall);
+    }
+    #[frb(sync)]
+    pub fn on_voice_end(&self, wall: f64, finished: bool) {
+        let _ = (wall, finished);
+    }
+    #[frb(sync)]
+    pub fn frame(&self, wall: f64) -> LipsyncFrame {
+        let _ = wall;
+        empty_lipsync_frame()
+    }
+    #[frb(sync)]
+    pub fn learned_pace(&self) -> f64 {
+        1.0
+    }
+    #[frb(sync)]
+    pub fn stop(&self) {}
+}
+
 /// One sentence of speech from an exact source (a recorded line, June on
 /// the server, later June on the device): its track (version 1, as JSON,
 /// for `LipsyncLine.add_part`), its 16-bit little-endian mono PCM and
@@ -16528,6 +16930,7 @@ pub struct SpeechPart {
     pub skew: f64,
 }
 
+#[cfg(feature = "wellness")]
 impl From<dutiva_core::speech::SpeechPart> for SpeechPart {
     fn from(p: dutiva_core::speech::SpeechPart) -> Self {
         let skew = p.skew();
@@ -16548,26 +16951,31 @@ impl From<dutiva_core::speech::SpeechPart> for SpeechPart {
 /// voice and in order; the first problem stops it, after the parts before
 /// it.
 #[frb(opaque)]
-pub struct SpeechStream(std::sync::Mutex<dutiva_core::speech::SpeechStream>);
+pub struct SpeechStream {
+    #[cfg(feature = "wellness")]
+    inner: std::sync::Mutex<dutiva_core::speech::SpeechStream>,
+}
 
+#[cfg(feature = "wellness")]
 impl SpeechStream {
     fn with<T>(&self, f: impl FnOnce(&mut dutiva_core::speech::SpeechStream) -> T) -> T {
         f(&mut self
-            .0
+            .inner
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner))
     }
 }
 
+#[cfg(feature = "wellness")]
 impl SpeechStream {
     /// A stream of parts in `voice` (the call's voice, or the pack's for a
     /// recorded line).
     #[frb(sync)]
     #[must_use]
     pub fn new(voice: String) -> Self {
-        Self(std::sync::Mutex::new(
-            dutiva_core::speech::SpeechStream::new(&voice),
-        ))
+        Self {
+            inner: std::sync::Mutex::new(dutiva_core::speech::SpeechStream::new(&voice)),
+        }
     }
     /// The voice every part must be in.
     #[frb(sync)]
@@ -16610,21 +17018,70 @@ impl SpeechStream {
     }
 }
 
+#[cfg(not(feature = "wellness"))]
+impl SpeechStream {
+    #[frb(sync)]
+    #[must_use]
+    pub fn new(voice: String) -> Self {
+        let _ = voice;
+        Self {}
+    }
+    #[frb(sync)]
+    pub fn voice(&self) -> String {
+        String::new()
+    }
+    pub fn push_bytes(&self, chunk: Vec<u8>) {
+        let _ = chunk;
+    }
+    pub fn push_line(&self, line: String) {
+        let _ = line;
+    }
+    pub fn push_wav(&self, index: u32, voice: String, track: String, wav: Vec<u8>) {
+        let _ = (index, voice, track, wav);
+    }
+    #[frb(sync)]
+    pub fn finish(&self) {}
+    pub fn next_part(&self) -> Result<Option<SpeechPart>, Failure> {
+        unsupported_product()
+    }
+    #[frb(sync)]
+    pub fn is_over(&self) -> bool {
+        true
+    }
+}
+
 /// A line's key in a recorded pack: its words, whatever its spacing (how
 /// the core matches a caption to a pack line).
 #[frb(sync)]
 #[must_use]
 #[allow(clippy::needless_pass_by_value)] // the bindings hand strings over by value
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn lipsync_line_key(text: String) -> String {
-    dutiva_core::lipsync::line_key(&text)
+    #[cfg(feature = "wellness")]
+    {
+        dutiva_core::lipsync::line_key(&text)
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        String::new()
+    }
 }
 
 /// What a voice is given for `caption` in `lang` (written forms such as
 /// `9-8-8` said in words); the caption keeps the written form.
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn lipsync_spoken_form(caption: String, lang: String) -> String {
-    dutiva_core::lipsync::spoken(&caption, &lang)
+    #[cfg(feature = "wellness")]
+    {
+        dutiva_core::lipsync::spoken(&caption, &lang)
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        let _ = (&lang);
+        String::new()
+    }
 }
 
 /// What a text carries (feature `safety`, ADR-0005): the core's port of
@@ -16641,11 +17098,22 @@ pub struct CrisisSignal {
 /// network and never reaches a model, so the app asks before sending.
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn crisis_signal(text: String) -> CrisisSignal {
-    let s = dutiva_core::crisis_signal(&text);
-    CrisisSignal {
-        self_harm: s.self_harm,
-        others: s.others,
+    #[cfg(feature = "wellness")]
+    {
+        let s = dutiva_core::crisis_signal(&text);
+        CrisisSignal {
+            self_harm: s.self_harm,
+            others: s.others,
+        }
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        CrisisSignal {
+            self_harm: false,
+            others: false,
+        }
     }
 }
 
@@ -16653,8 +17121,16 @@ pub fn crisis_signal(text: String) -> CrisisSignal {
 /// core's data, so a client slices the same span.
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn crisis_window() -> u32 {
-    dutiva_core::crisis_window() as u32
+    #[cfg(feature = "wellness")]
+    {
+        dutiva_core::crisis_window() as u32
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        0
+    }
 }
 
 /// A crisis anywhere in the thread's last messages (the window is the
@@ -16662,9 +17138,17 @@ pub fn crisis_window() -> u32 {
 /// when the send never leaves the device.
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn thread_crisis(recent: Vec<String>) -> bool {
-    let texts: Vec<&str> = recent.iter().map(String::as_str).collect();
-    dutiva_core::thread_crisis(&texts)
+    #[cfg(feature = "wellness")]
+    {
+        let texts: Vec<&str> = recent.iter().map(String::as_str).collect();
+        dutiva_core::thread_crisis(&texts)
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        false
+    }
 }
 
 /// Where a turn of Mira's goes (ADR-0005, decision 3): the app reports
@@ -16684,20 +17168,29 @@ pub enum ThinkSource {
 
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn think_source(signal: CrisisSignal, device_ok: bool, online: bool) -> ThinkSource {
-    use dutiva_core::ThinkSource as S;
-    match dutiva_core::think_source(
-        dutiva_core::CrisisSignal {
-            self_harm: signal.self_harm,
-            others: signal.others,
-        },
-        device_ok,
-        online,
-    ) {
-        S::Crisis => ThinkSource::Crisis,
-        S::Device => ThinkSource::Device,
-        S::Server => ThinkSource::Server,
-        S::Offline => ThinkSource::Offline,
+    #[cfg(feature = "wellness")]
+    {
+        use dutiva_core::ThinkSource as S;
+        match dutiva_core::think_source(
+            dutiva_core::CrisisSignal {
+                self_harm: signal.self_harm,
+                others: signal.others,
+            },
+            device_ok,
+            online,
+        ) {
+            S::Crisis => ThinkSource::Crisis,
+            S::Device => ThinkSource::Device,
+            S::Server => ThinkSource::Server,
+            S::Offline => ThinkSource::Offline,
+        }
+    }
+    #[cfg(not(feature = "wellness"))]
+    {
+        let _ = (&device_ok, &online);
+        ThinkSource::Offline
     }
 }
 
@@ -16765,9 +17258,18 @@ mod fits_lock_tests {
 /// encoded, which the app shows as a hedge, never as zero.
 #[frb(sync)]
 #[must_use]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn hr_notice_weeks(jurisdiction: String, completed_months: u32) -> Option<u32> {
-    dutiva_core::hr::Jurisdiction::from_code(&jurisdiction)
-        .and_then(|j| dutiva_core::hr::notice_weeks(j, completed_months))
+    #[cfg(feature = "hr")]
+    {
+        dutiva_core::hr::Jurisdiction::from_code(&jurisdiction)
+            .and_then(|j| dutiva_core::hr::notice_weeks(j, completed_months))
+    }
+    #[cfg(not(feature = "hr"))]
+    {
+        let _ = (&completed_months);
+        None
+    }
 }
 
 /// Statutory termination pay in lieu of notice; `None` where the
@@ -16776,15 +17278,27 @@ pub fn hr_notice_weeks(jurisdiction: String, completed_months: u32) -> Option<u3
 /// # Errors
 /// `InvalidAmount`.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn hr_termination_pay(
     jurisdiction: String,
     completed_months: u32,
     annual_salary: String,
 ) -> Result<Option<HrTerminationPay>, Failure> {
-    let Some(j) = dutiva_core::hr::Jurisdiction::from_code(&jurisdiction) else {
-        return Ok(None);
-    };
-    Ok(dutiva_core::hr::termination_pay(j, completed_months, &annual_salary)?.map(hr_termination))
+    #[cfg(feature = "hr")]
+    {
+        let Some(j) = dutiva_core::hr::Jurisdiction::from_code(&jurisdiction) else {
+            return Ok(None);
+        };
+        Ok(
+            dutiva_core::hr::termination_pay(j, completed_months, &annual_salary)?
+                .map(hr_termination),
+        )
+    }
+    #[cfg(not(feature = "hr"))]
+    {
+        let _ = (&completed_months, &annual_salary);
+        unsupported_product()
+    }
 }
 
 /// One week's statutory overtime pay; `None` where the jurisdiction is
@@ -16793,15 +17307,24 @@ pub fn hr_termination_pay(
 /// # Errors
 /// `InvalidAmount`.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn hr_overtime_pay(
     jurisdiction: String,
     hours_worked: String,
     hourly_rate: String,
 ) -> Result<Option<HrOvertimePay>, Failure> {
-    let Some(j) = dutiva_core::hr::Jurisdiction::from_code(&jurisdiction) else {
-        return Ok(None);
-    };
-    Ok(dutiva_core::hr::overtime_pay(j, &hours_worked, &hourly_rate)?.map(hr_overtime))
+    #[cfg(feature = "hr")]
+    {
+        let Some(j) = dutiva_core::hr::Jurisdiction::from_code(&jurisdiction) else {
+            return Ok(None);
+        };
+        Ok(dutiva_core::hr::overtime_pay(j, &hours_worked, &hourly_rate)?.map(hr_overtime))
+    }
+    #[cfg(not(feature = "hr"))]
+    {
+        let _ = (&hours_worked, &hourly_rate);
+        unsupported_product()
+    }
 }
 
 // ------------------------------------------------- Dutiva HR's workspace
@@ -16919,6 +17442,7 @@ pub struct HrCaseNote {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_membership(m: dutiva_core::hr_work::HrMembership) -> HrMembership {
     HrMembership {
         writes: m.writes(),
@@ -16935,6 +17459,7 @@ fn hr_membership(m: dutiva_core::hr_work::HrMembership) -> HrMembership {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_door(d: dutiva_core::hr_work::HrDoor) -> HrDoor {
     match d {
         dutiva_core::hr_work::HrDoor::Member(m) => HrDoor {
@@ -16948,6 +17473,7 @@ fn hr_door(d: dutiva_core::hr_work::HrDoor) -> HrDoor {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_person_out(p: dutiva_core::hr_work::HrPerson) -> HrPerson {
     HrPerson {
         id: p.id,
@@ -16969,6 +17495,7 @@ fn hr_person_out(p: dutiva_core::hr_work::HrPerson) -> HrPerson {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_person_in(p: HrPerson) -> dutiva_core::hr_work::HrPerson {
     dutiva_core::hr_work::HrPerson {
         id: p.id,
@@ -16989,6 +17516,7 @@ fn hr_person_in(p: HrPerson) -> dutiva_core::hr_work::HrPerson {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_case_out(c: dutiva_core::hr_work::HrCase) -> HrCase {
     HrCase {
         id: c.id,
@@ -17004,6 +17532,7 @@ fn hr_case_out(c: dutiva_core::hr_work::HrCase) -> HrCase {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_case_in(c: HrCase) -> dutiva_core::hr_work::HrCase {
     dutiva_core::hr_work::HrCase {
         id: c.id,
@@ -17018,6 +17547,7 @@ fn hr_case_in(c: HrCase) -> dutiva_core::hr_work::HrCase {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_note_out(n: dutiva_core::hr_work::HrCaseNote) -> HrCaseNote {
     HrCaseNote {
         id: n.id,
@@ -17196,6 +17726,7 @@ pub struct HrScore {
     pub components: Vec<HrScoreComponent>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_task_out(x: dutiva_core::hr_compliance::HrTask) -> HrTask {
     HrTask {
         id: x.id,
@@ -17213,6 +17744,7 @@ fn hr_task_out(x: dutiva_core::hr_compliance::HrTask) -> HrTask {
         sync_error: x.sync.error,
     }
 }
+#[cfg(feature = "hr")]
 fn hr_task_in(x: HrTask) -> dutiva_core::hr_compliance::HrTask {
     dutiva_core::hr_compliance::HrTask {
         id: x.id,
@@ -17230,6 +17762,7 @@ fn hr_task_in(x: HrTask) -> dutiva_core::hr_compliance::HrTask {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_policy_out(x: dutiva_core::hr_compliance::HrPolicy) -> HrPolicy {
     HrPolicy {
         id: x.id,
@@ -17241,6 +17774,7 @@ fn hr_policy_out(x: dutiva_core::hr_compliance::HrPolicy) -> HrPolicy {
         sync_error: x.sync.error,
     }
 }
+#[cfg(feature = "hr")]
 fn hr_policy_in(x: HrPolicy) -> dutiva_core::hr_compliance::HrPolicy {
     dutiva_core::hr_compliance::HrPolicy {
         id: x.id,
@@ -17252,6 +17786,7 @@ fn hr_policy_in(x: HrPolicy) -> dutiva_core::hr_compliance::HrPolicy {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_finding_out(x: dutiva_core::hr_compliance::HrFinding) -> HrFinding {
     HrFinding {
         id: x.id,
@@ -17267,6 +17802,7 @@ fn hr_finding_out(x: dutiva_core::hr_compliance::HrFinding) -> HrFinding {
         sync_error: x.sync.error,
     }
 }
+#[cfg(feature = "hr")]
 fn hr_finding_in(x: HrFinding) -> dutiva_core::hr_compliance::HrFinding {
     dutiva_core::hr_compliance::HrFinding {
         id: x.id,
@@ -17282,6 +17818,7 @@ fn hr_finding_in(x: HrFinding) -> dutiva_core::hr_compliance::HrFinding {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_obligation_out(x: dutiva_core::hr_compliance::HrObligation) -> HrObligation {
     HrObligation {
         id: x.id,
@@ -17298,6 +17835,7 @@ fn hr_obligation_out(x: dutiva_core::hr_compliance::HrObligation) -> HrObligatio
         sync_error: x.sync.error,
     }
 }
+#[cfg(feature = "hr")]
 fn hr_obligation_in(x: HrObligation) -> dutiva_core::hr_compliance::HrObligation {
     dutiva_core::hr_compliance::HrObligation {
         id: x.id,
@@ -17314,6 +17852,7 @@ fn hr_obligation_in(x: HrObligation) -> dutiva_core::hr_compliance::HrObligation
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_score_snapshot_out(x: dutiva_core::hr_compliance::HrScoreSnapshot) -> HrScoreSnapshot {
     HrScoreSnapshot {
         month: x.month,
@@ -17322,6 +17861,7 @@ fn hr_score_snapshot_out(x: dutiva_core::hr_compliance::HrScoreSnapshot) -> HrSc
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_score_component_out(x: dutiva_core::hr_compliance::HrScoreComponent) -> HrScoreComponent {
     HrScoreComponent {
         key: x.key,
@@ -17331,6 +17871,7 @@ fn hr_score_component_out(x: dutiva_core::hr_compliance::HrScoreComponent) -> Hr
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_notification_out(x: dutiva_core::hr_compliance::HrNotification) -> HrNotification {
     HrNotification {
         id: x.id,
@@ -17344,6 +17885,7 @@ fn hr_notification_out(x: dutiva_core::hr_compliance::HrNotification) -> HrNotif
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_score_out(x: dutiva_core::hr_compliance::HrScore) -> HrScore {
     HrScore {
         score: x.score,
@@ -17455,6 +17997,7 @@ pub struct HrAdvisorTurn {
     pub lines: Vec<HrChatLine>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_own_model_out(x: dutiva_core::hr_advisor::HrOwnModel) -> HrOwnModel {
     HrOwnModel {
         url: x.url,
@@ -17464,6 +18007,7 @@ fn hr_own_model_out(x: dutiva_core::hr_advisor::HrOwnModel) -> HrOwnModel {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_advisor_thread_out(x: dutiva_core::hr_advisor::HrAdvisorThread) -> HrAdvisorThread {
     HrAdvisorThread {
         id: x.id,
@@ -17473,6 +18017,7 @@ fn hr_advisor_thread_out(x: dutiva_core::hr_advisor::HrAdvisorThread) -> HrAdvis
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_advisor_message_out(x: dutiva_core::hr_advisor::HrAdvisorMessage) -> HrAdvisorMessage {
     HrAdvisorMessage {
         role: x.role,
@@ -17486,6 +18031,7 @@ fn hr_advisor_message_out(x: dutiva_core::hr_advisor::HrAdvisorMessage) -> HrAdv
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_advisor_reply_out(x: dutiva_core::hr_advisor::HrAdvisorReply) -> HrAdvisorReply {
     HrAdvisorReply {
         kind: x.kind,
@@ -17502,6 +18048,7 @@ fn hr_advisor_reply_out(x: dutiva_core::hr_advisor::HrAdvisorReply) -> HrAdvisor
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_chat_line_out(x: dutiva_core::hr_advisor::HrChatLine) -> HrChatLine {
     HrChatLine {
         role: x.role,
@@ -17509,6 +18056,7 @@ fn hr_chat_line_out(x: dutiva_core::hr_advisor::HrChatLine) -> HrChatLine {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_advisor_turn_out(x: dutiva_core::hr_advisor::HrAdvisorTurn) -> HrAdvisorTurn {
     HrAdvisorTurn {
         kind: x.kind,
@@ -17760,6 +18308,7 @@ pub struct HrNewDocument {
     pub case_id: Option<String>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_template_summary_out(x: dutiva_core::hr_documents::HrTemplateSummary) -> HrTemplateSummary {
     HrTemplateSummary {
         tid: x.tid,
@@ -17778,6 +18327,7 @@ fn hr_template_summary_out(x: dutiva_core::hr_documents::HrTemplateSummary) -> H
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_template_category_out(
     x: dutiva_core::hr_documents::HrTemplateCategory,
 ) -> HrTemplateCategory {
@@ -17788,6 +18338,7 @@ fn hr_template_category_out(
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_question_option_out(x: dutiva_core::hr_documents::HrQuestionOption) -> HrQuestionOption {
     HrQuestionOption {
         value: x.value,
@@ -17795,6 +18346,7 @@ fn hr_question_option_out(x: dutiva_core::hr_documents::HrQuestionOption) -> HrQ
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_template_question_out(
     x: dutiva_core::hr_documents::HrTemplateQuestion,
 ) -> HrTemplateQuestion {
@@ -17810,6 +18362,7 @@ fn hr_template_question_out(
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_answer_in(x: HrAnswer) -> dutiva_core::hr_documents::HrAnswer {
     dutiva_core::hr_documents::HrAnswer {
         id: x.id,
@@ -17817,6 +18370,7 @@ fn hr_answer_in(x: HrAnswer) -> dutiva_core::hr_documents::HrAnswer {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_segment_out(x: dutiva_core::hr_documents::HrSegment) -> HrSegment {
     HrSegment {
         kind: x.kind,
@@ -17824,6 +18378,7 @@ fn hr_segment_out(x: dutiva_core::hr_documents::HrSegment) -> HrSegment {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_doc_block_out(x: dutiva_core::hr_documents::HrDocBlock) -> HrDocBlock {
     HrDocBlock {
         kind: x.kind,
@@ -17839,6 +18394,7 @@ fn hr_doc_block_out(x: dutiva_core::hr_documents::HrDocBlock) -> HrDocBlock {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_rendered_out(x: dutiva_core::hr_documents::HrRendered) -> HrRendered {
     HrRendered {
         blocks: x.blocks.into_iter().map(hr_doc_block_out).collect(),
@@ -17847,6 +18403,7 @@ fn hr_rendered_out(x: dutiva_core::hr_documents::HrRendered) -> HrRendered {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_doc_context_in(x: HrDocContext) -> dutiva_core::hr_documents::HrDocContext {
     dutiva_core::hr_documents::HrDocContext {
         jurisdiction: x.jurisdiction,
@@ -17858,6 +18415,7 @@ fn hr_doc_context_in(x: HrDocContext) -> dutiva_core::hr_documents::HrDocContext
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_document_out(x: dutiva_core::hr_documents::HrDocument) -> HrDocument {
     HrDocument {
         id: x.id,
@@ -17879,6 +18437,7 @@ fn hr_document_out(x: dutiva_core::hr_documents::HrDocument) -> HrDocument {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_doc_event_out(x: dutiva_core::hr_documents::HrDocEvent) -> HrDocEvent {
     HrDocEvent {
         event: x.event,
@@ -17888,6 +18447,7 @@ fn hr_doc_event_out(x: dutiva_core::hr_documents::HrDocEvent) -> HrDocEvent {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_signer_out(x: dutiva_core::hr_documents::HrSigner) -> HrSigner {
     HrSigner {
         name: x.name,
@@ -17899,6 +18459,7 @@ fn hr_signer_out(x: dutiva_core::hr_documents::HrSigner) -> HrSigner {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_signer_in(x: HrSigner) -> dutiva_core::hr_documents::HrSigner {
     dutiva_core::hr_documents::HrSigner {
         name: x.name,
@@ -17910,6 +18471,7 @@ fn hr_signer_in(x: HrSigner) -> dutiva_core::hr_documents::HrSigner {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_document_detail_out(x: dutiva_core::hr_documents::HrDocumentDetail) -> HrDocumentDetail {
     HrDocumentDetail {
         document: hr_document_out(x.document),
@@ -17919,6 +18481,7 @@ fn hr_document_detail_out(x: dutiva_core::hr_documents::HrDocumentDetail) -> HrD
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_new_document_in(x: HrNewDocument) -> dutiva_core::hr_documents::HrNewDocument {
     dutiva_core::hr_documents::HrNewDocument {
         tid: x.tid,
@@ -17933,24 +18496,41 @@ fn hr_new_document_in(x: HrNewDocument) -> dutiva_core::hr_documents::HrNewDocum
 /// The HR template library, in `lang`, with how each applies to an
 /// organization of `headcount` people.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn hr_document_templates(
     lang: String,
     headcount: u32,
     unionized: bool,
 ) -> Vec<HrTemplateSummary> {
-    dutiva_core::hr_documents::hr_document_templates(&lang, headcount, unionized)
-        .into_iter()
-        .map(hr_template_summary_out)
-        .collect()
+    #[cfg(feature = "hr")]
+    {
+        dutiva_core::hr_documents::hr_document_templates(&lang, headcount, unionized)
+            .into_iter()
+            .map(hr_template_summary_out)
+            .collect()
+    }
+    #[cfg(not(feature = "hr"))]
+    {
+        let _ = (&headcount, &unionized);
+        Vec::new()
+    }
 }
 
 /// The library's categories, in order.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn hr_document_categories(lang: String) -> Vec<HrTemplateCategory> {
-    dutiva_core::hr_documents::hr_document_categories(&lang)
-        .into_iter()
-        .map(hr_template_category_out)
-        .collect()
+    #[cfg(feature = "hr")]
+    {
+        dutiva_core::hr_documents::hr_document_categories(&lang)
+            .into_iter()
+            .map(hr_template_category_out)
+            .collect()
+    }
+    #[cfg(not(feature = "hr"))]
+    {
+        Vec::new()
+    }
 }
 
 /// A template's questions.
@@ -17958,16 +18538,25 @@ pub fn hr_document_categories(lang: String) -> Vec<HrTemplateCategory> {
 /// # Errors
 /// `InvalidHr("no_template")`.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn hr_document_questions(
     tid: String,
     lang: String,
 ) -> Result<Vec<HrTemplateQuestion>, Failure> {
-    Ok(
-        dutiva_core::hr_documents::hr_document_questions(&tid, &lang)?
-            .into_iter()
-            .map(hr_template_question_out)
-            .collect(),
-    )
+    #[cfg(feature = "hr")]
+    {
+        Ok(
+            dutiva_core::hr_documents::hr_document_questions(&tid, &lang)?
+                .into_iter()
+                .map(hr_template_question_out)
+                .collect(),
+        )
+    }
+    #[cfg(not(feature = "hr"))]
+    {
+        let _ = (&lang);
+        unsupported_product()
+    }
 }
 
 /// A template filled with `answers` for `ctx`.
@@ -17975,15 +18564,24 @@ pub fn hr_document_questions(
 /// # Errors
 /// `InvalidHr` (`no_template`, `bad_jurisdiction`, `bad_language`).
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn hr_render_document(
     tid: String,
     answers: Vec<HrAnswer>,
     ctx: HrDocContext,
 ) -> Result<HrRendered, Failure> {
-    let answers: Vec<_> = answers.into_iter().map(hr_answer_in).collect();
-    Ok(hr_rendered_out(
-        dutiva_core::hr_documents::hr_render_document(&tid, &answers, &hr_doc_context_in(ctx))?,
-    ))
+    #[cfg(feature = "hr")]
+    {
+        let answers: Vec<_> = answers.into_iter().map(hr_answer_in).collect();
+        Ok(hr_rendered_out(
+            dutiva_core::hr_documents::hr_render_document(&tid, &answers, &hr_doc_context_in(ctx))?,
+        ))
+    }
+    #[cfg(not(feature = "hr"))]
+    {
+        let _ = (&answers, &ctx);
+        unsupported_product()
+    }
 }
 
 // ---------------------------------------- HR workflows and knowledge (ADR-0020)
@@ -18193,6 +18791,7 @@ pub struct HrLawUpdate {
     pub detected_at: Option<String>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_flow_summary_out(x: dutiva_core::hr_flows::HrFlowSummary) -> HrFlowSummary {
     HrFlowSummary {
         slug: x.slug,
@@ -18204,6 +18803,7 @@ fn hr_flow_summary_out(x: dutiva_core::hr_flows::HrFlowSummary) -> HrFlowSummary
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_flow_option_out(x: dutiva_core::hr_flows::HrFlowOption) -> HrFlowOption {
     HrFlowOption {
         id: x.id,
@@ -18212,6 +18812,7 @@ fn hr_flow_option_out(x: dutiva_core::hr_flows::HrFlowOption) -> HrFlowOption {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_flow_domain_out(x: dutiva_core::hr_flows::HrFlowDomain) -> HrFlowDomain {
     HrFlowDomain {
         domain: x.domain,
@@ -18220,6 +18821,7 @@ fn hr_flow_domain_out(x: dutiva_core::hr_flows::HrFlowDomain) -> HrFlowDomain {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_formula_line_out(x: dutiva_core::hr_flows::HrFormulaLine) -> HrFormulaLine {
     HrFormulaLine {
         label: x.label,
@@ -18228,6 +18830,7 @@ fn hr_formula_line_out(x: dutiva_core::hr_flows::HrFormulaLine) -> HrFormulaLine
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_flow_step_out(x: dutiva_core::hr_flows::HrFlowStep) -> HrFlowStep {
     HrFlowStep {
         id: x.id,
@@ -18249,6 +18852,7 @@ fn hr_flow_step_out(x: dutiva_core::hr_flows::HrFlowStep) -> HrFlowStep {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_flow_answered_out(x: dutiva_core::hr_flows::HrFlowAnswered) -> HrFlowAnswered {
     HrFlowAnswered {
         step: x.step,
@@ -18256,6 +18860,7 @@ fn hr_flow_answered_out(x: dutiva_core::hr_flows::HrFlowAnswered) -> HrFlowAnswe
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_flow_run_out(x: dutiva_core::hr_flows::HrFlowRun) -> HrFlowRun {
     HrFlowRun {
         id: x.id,
@@ -18270,6 +18875,7 @@ fn hr_flow_run_out(x: dutiva_core::hr_flows::HrFlowRun) -> HrFlowRun {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_guide_summary_out(x: dutiva_core::hr_flows::HrGuideSummary) -> HrGuideSummary {
     HrGuideSummary {
         slug: x.slug,
@@ -18282,6 +18888,7 @@ fn hr_guide_summary_out(x: dutiva_core::hr_flows::HrGuideSummary) -> HrGuideSumm
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_guide_block_out(x: dutiva_core::hr_flows::HrGuideBlock) -> HrGuideBlock {
     HrGuideBlock {
         kind: x.kind,
@@ -18292,6 +18899,7 @@ fn hr_guide_block_out(x: dutiva_core::hr_flows::HrGuideBlock) -> HrGuideBlock {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_guide_section_out(x: dutiva_core::hr_flows::HrGuideSection) -> HrGuideSection {
     HrGuideSection {
         heading: x.heading,
@@ -18299,6 +18907,7 @@ fn hr_guide_section_out(x: dutiva_core::hr_flows::HrGuideSection) -> HrGuideSect
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_guide_note_out(x: dutiva_core::hr_flows::HrGuideNote) -> HrGuideNote {
     HrGuideNote {
         jurisdiction: x.jurisdiction,
@@ -18306,6 +18915,7 @@ fn hr_guide_note_out(x: dutiva_core::hr_flows::HrGuideNote) -> HrGuideNote {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_guide_out(x: dutiva_core::hr_flows::HrGuide) -> HrGuide {
     HrGuide {
         summary: hr_guide_summary_out(x.summary),
@@ -18316,6 +18926,7 @@ fn hr_guide_out(x: dutiva_core::hr_flows::HrGuide) -> HrGuide {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_law_update_out(x: dutiva_core::hr_flows::HrLawUpdate) -> HrLawUpdate {
     HrLawUpdate {
         id: x.id,
@@ -18330,20 +18941,36 @@ fn hr_law_update_out(x: dutiva_core::hr_flows::HrLawUpdate) -> HrLawUpdate {
 
 /// Every HR workflow, in `lang`.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn hr_flows(lang: String) -> Vec<HrFlowSummary> {
-    dutiva_core::hr_flows::hr_flows(&lang)
-        .into_iter()
-        .map(hr_flow_summary_out)
-        .collect()
+    #[cfg(feature = "hr")]
+    {
+        dutiva_core::hr_flows::hr_flows(&lang)
+            .into_iter()
+            .map(hr_flow_summary_out)
+            .collect()
+    }
+    #[cfg(not(feature = "hr"))]
+    {
+        Vec::new()
+    }
 }
 
 /// The HR guides, then the short articles, in `lang`.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn hr_guides(lang: String) -> Vec<HrGuideSummary> {
-    dutiva_core::hr_flows::hr_guides(&lang)
-        .into_iter()
-        .map(hr_guide_summary_out)
-        .collect()
+    #[cfg(feature = "hr")]
+    {
+        dutiva_core::hr_flows::hr_guides(&lang)
+            .into_iter()
+            .map(hr_guide_summary_out)
+            .collect()
+    }
+    #[cfg(not(feature = "hr"))]
+    {
+        Vec::new()
+    }
 }
 
 /// One HR guide.
@@ -18351,8 +18978,17 @@ pub fn hr_guides(lang: String) -> Vec<HrGuideSummary> {
 /// # Errors
 /// `InvalidHr("not_found")`.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn hr_guide(slug: String, lang: String) -> Result<HrGuide, Failure> {
-    Ok(hr_guide_out(dutiva_core::hr_flows::hr_guide(&slug, &lang)?))
+    #[cfg(feature = "hr")]
+    {
+        Ok(hr_guide_out(dutiva_core::hr_flows::hr_guide(&slug, &lang)?))
+    }
+    #[cfg(not(feature = "hr"))]
+    {
+        let _ = (&lang);
+        unsupported_product()
+    }
 }
 
 // ------------------------------------------- HR schema-driven records (ADR-0020)
@@ -18415,6 +19051,7 @@ pub struct HrGenericRecord {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_field_spec_out(x: dutiva_core::hr_more::HrFieldSpec) -> HrFieldSpec {
     HrFieldSpec {
         key: x.key,
@@ -18425,6 +19062,7 @@ fn hr_field_spec_out(x: dutiva_core::hr_more::HrFieldSpec) -> HrFieldSpec {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_record_spec_out(x: dutiva_core::hr_more::HrRecordSpec) -> HrRecordSpec {
     HrRecordSpec {
         kind: x.kind,
@@ -18436,6 +19074,7 @@ fn hr_record_spec_out(x: dutiva_core::hr_more::HrRecordSpec) -> HrRecordSpec {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_field_value_out(x: dutiva_core::hr_more::HrFieldValue) -> HrFieldValue {
     HrFieldValue {
         key: x.key,
@@ -18443,6 +19082,7 @@ fn hr_field_value_out(x: dutiva_core::hr_more::HrFieldValue) -> HrFieldValue {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_field_value_in(x: HrFieldValue) -> dutiva_core::hr_more::HrFieldValue {
     dutiva_core::hr_more::HrFieldValue {
         key: x.key,
@@ -18450,6 +19090,7 @@ fn hr_field_value_in(x: HrFieldValue) -> dutiva_core::hr_more::HrFieldValue {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_generic_record_out(x: dutiva_core::hr_more::HrGenericRecord) -> HrGenericRecord {
     HrGenericRecord {
         id: x.id,
@@ -18463,11 +19104,19 @@ fn hr_generic_record_out(x: dutiva_core::hr_more::HrGenericRecord) -> HrGenericR
 
 /// Every schema-driven HR record kind, with its fields.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn hr_record_specs() -> Vec<HrRecordSpec> {
-    dutiva_core::hr_more::hr_record_specs()
-        .into_iter()
-        .map(hr_record_spec_out)
-        .collect()
+    #[cfg(feature = "hr")]
+    {
+        dutiva_core::hr_more::hr_record_specs()
+            .into_iter()
+            .map(hr_record_spec_out)
+            .collect()
+    }
+    #[cfg(not(feature = "hr"))]
+    {
+        Vec::new()
+    }
 }
 
 // ------------------------------------------------ HR settings (ADR-0020)
@@ -18545,6 +19194,7 @@ pub struct HrInvitation {
     pub expires_at: Option<String>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_organization_out(x: dutiva_core::hr_settings::HrOrganization) -> HrOrganization {
     HrOrganization {
         id: x.id,
@@ -18566,6 +19216,7 @@ fn hr_organization_out(x: dutiva_core::hr_settings::HrOrganization) -> HrOrganiz
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_organization_in(x: HrOrganization) -> dutiva_core::hr_settings::HrOrganization {
     dutiva_core::hr_settings::HrOrganization {
         id: x.id,
@@ -18587,6 +19238,7 @@ fn hr_organization_in(x: HrOrganization) -> dutiva_core::hr_settings::HrOrganiza
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_team_member_out(x: dutiva_core::hr_settings::HrTeamMember) -> HrTeamMember {
     HrTeamMember {
         member_id: x.member_id,
@@ -18601,6 +19253,7 @@ fn hr_team_member_out(x: dutiva_core::hr_settings::HrTeamMember) -> HrTeamMember
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_invitation_out(x: dutiva_core::hr_settings::HrInvitation) -> HrInvitation {
     HrInvitation {
         id: x.id,
@@ -18652,6 +19305,7 @@ pub struct HrTicket {
     pub status: String,
 }
 
+#[cfg(feature = "hr")]
 fn hr_memory_fact_out(x: dutiva_core::hr_care::HrMemoryFact) -> HrMemoryFact {
     HrMemoryFact {
         id: x.id,
@@ -18670,6 +19324,7 @@ fn hr_memory_fact_out(x: dutiva_core::hr_care::HrMemoryFact) -> HrMemoryFact {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_ticket_out(x: dutiva_core::hr_care::HrTicket) -> HrTicket {
     HrTicket {
         reference: x.reference,
@@ -18846,6 +19501,7 @@ pub struct HrAnalytics {
     pub turnover_delta_tenths: Option<i32>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_month_point_out(x: dutiva_core::hr_analytics::HrMonthPoint) -> HrMonthPoint {
     HrMonthPoint {
         month: x.month,
@@ -18853,6 +19509,7 @@ fn hr_month_point_out(x: dutiva_core::hr_analytics::HrMonthPoint) -> HrMonthPoin
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_attention_out(x: dutiva_core::hr_analytics::HrAttention) -> HrAttention {
     HrAttention {
         kind: x.kind,
@@ -18867,6 +19524,7 @@ fn hr_attention_out(x: dutiva_core::hr_analytics::HrAttention) -> HrAttention {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_count_out(x: dutiva_core::hr_analytics::HrCount) -> HrCount {
     HrCount {
         key: x.key,
@@ -18874,6 +19532,7 @@ fn hr_count_out(x: dutiva_core::hr_analytics::HrCount) -> HrCount {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_aged_case_out(x: dutiva_core::hr_analytics::HrAgedCase) -> HrAgedCase {
     HrAgedCase {
         id: x.id,
@@ -18882,6 +19541,7 @@ fn hr_aged_case_out(x: dutiva_core::hr_analytics::HrAgedCase) -> HrAgedCase {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_expiry_out(x: dutiva_core::hr_analytics::HrExpiry) -> HrExpiry {
     HrExpiry {
         id: x.id,
@@ -18894,6 +19554,7 @@ fn hr_expiry_out(x: dutiva_core::hr_analytics::HrExpiry) -> HrExpiry {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_expiries_out(x: dutiva_core::hr_analytics::HrExpiries) -> HrExpiries {
     HrExpiries {
         has_records: x.has_records,
@@ -18905,6 +19566,7 @@ fn hr_expiries_out(x: dutiva_core::hr_analytics::HrExpiries) -> HrExpiries {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_milestone_out(x: dutiva_core::hr_analytics::HrMilestone) -> HrMilestone {
     HrMilestone {
         person_id: x.person_id,
@@ -18917,6 +19579,7 @@ fn hr_milestone_out(x: dutiva_core::hr_analytics::HrMilestone) -> HrMilestone {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_leave_now_out(x: dutiva_core::hr_analytics::HrLeaveNow) -> HrLeaveNow {
     HrLeaveNow {
         id: x.id,
@@ -18929,6 +19592,7 @@ fn hr_leave_now_out(x: dutiva_core::hr_analytics::HrLeaveNow) -> HrLeaveNow {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_analytics_out(x: dutiva_core::hr_analytics::HrAnalytics) -> HrAnalytics {
     HrAnalytics {
         score: x.score,
@@ -19144,6 +19808,7 @@ pub struct CareersProfile {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "careers")]
 fn careers_profile_out(x: dutiva_core::careers::CareersProfile) -> CareersProfile {
     CareersProfile {
         id: x.id,
@@ -19165,6 +19830,7 @@ fn careers_profile_out(x: dutiva_core::careers::CareersProfile) -> CareersProfil
     }
 }
 
+#[cfg(feature = "careers")]
 fn careers_profile_in(x: CareersProfile) -> dutiva_core::careers::CareersProfile {
     dutiva_core::careers::CareersProfile {
         id: x.id,
@@ -19226,6 +19892,7 @@ pub struct CareersPosting {
     pub workplace: String,
 }
 
+#[cfg(feature = "careers")]
 fn careers_posting_out(x: dutiva_core::careers::CareersPosting) -> CareersPosting {
     CareersPosting {
         id: x.id,
@@ -19268,6 +19935,7 @@ pub struct CareersBoardFilter {
     pub sort: String,
 }
 
+#[cfg(feature = "careers")]
 fn careers_filter_in(x: CareersBoardFilter) -> dutiva_core::careers::CareersBoardFilter {
     dutiva_core::careers::CareersBoardFilter {
         query: x.query,
@@ -19295,6 +19963,7 @@ pub struct CareersFacets {
     pub salary_bands: Vec<u32>,
 }
 
+#[cfg(feature = "careers")]
 fn careers_facets_out(x: dutiva_core::careers::CareersFacets) -> CareersFacets {
     CareersFacets {
         locations: x.locations,
@@ -19332,6 +20001,7 @@ pub struct CareersApplication {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "careers")]
 fn careers_application_out(x: dutiva_core::careers::CareersApplication) -> CareersApplication {
     CareersApplication {
         id: x.id,
@@ -19375,6 +20045,7 @@ pub struct CareersResumeFields {
     pub years_experience: Option<u32>,
 }
 
+#[cfg(feature = "careers")]
 fn careers_resume_out(x: dutiva_core::careers_resume::CareersResumeFields) -> CareersResumeFields {
     CareersResumeFields {
         text: x.text,
@@ -19391,6 +20062,7 @@ fn careers_resume_out(x: dutiva_core::careers_resume::CareersResumeFields) -> Ca
     }
 }
 
+#[cfg(feature = "careers")]
 fn careers_resume_in(x: CareersResumeFields) -> dutiva_core::careers_resume::CareersResumeFields {
     dutiva_core::careers_resume::CareersResumeFields {
         text: x.text,
@@ -19438,6 +20110,7 @@ pub struct CareersAgentSettings {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "careers")]
 fn careers_agent_out(x: dutiva_core::careers_more::CareersAgentSettings) -> CareersAgentSettings {
     CareersAgentSettings {
         enabled: x.enabled,
@@ -19455,6 +20128,7 @@ fn careers_agent_out(x: dutiva_core::careers_more::CareersAgentSettings) -> Care
     }
 }
 
+#[cfg(feature = "careers")]
 fn careers_agent_in(x: CareersAgentSettings) -> dutiva_core::careers_more::CareersAgentSettings {
     dutiva_core::careers_more::CareersAgentSettings {
         enabled: x.enabled,
@@ -19512,6 +20186,7 @@ pub struct CareersAgentApplication {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "careers")]
 fn careers_package_out(
     x: dutiva_core::careers_more::CareersAgentApplication,
 ) -> CareersAgentApplication {
@@ -19552,6 +20227,7 @@ pub struct CareersAgentScan {
     pub errors: u32,
 }
 
+#[cfg(feature = "careers")]
 fn careers_scan_out(x: dutiva_core::careers_more::CareersAgentScan) -> CareersAgentScan {
     CareersAgentScan {
         discovered: x.discovered,
@@ -19579,6 +20255,7 @@ pub struct CareersToolResult {
     pub talking_points: Vec<String>,
 }
 
+#[cfg(feature = "careers")]
 fn careers_tool_out(x: dutiva_core::careers_more::CareersToolResult) -> CareersToolResult {
     CareersToolResult {
         tool: x.tool,
@@ -19603,6 +20280,7 @@ pub struct CareersOwnModel {
     pub cloud: bool,
 }
 
+#[cfg(feature = "careers")]
 fn careers_own_out(x: dutiva_core::careers_claire::CareersOwnModel) -> CareersOwnModel {
     CareersOwnModel {
         url: x.url,
@@ -19625,6 +20303,7 @@ pub struct CareersClaireThread {
     pub local: bool,
 }
 
+#[cfg(feature = "careers")]
 fn careers_thread_out(x: dutiva_core::careers_claire::CareersClaireThread) -> CareersClaireThread {
     CareersClaireThread {
         id: x.id,
@@ -19645,6 +20324,7 @@ pub struct CareersClaireMessage {
     pub at: Option<String>,
 }
 
+#[cfg(feature = "careers")]
 fn careers_message_out(
     x: dutiva_core::careers_claire::CareersClaireMessage,
 ) -> CareersClaireMessage {
@@ -19672,6 +20352,7 @@ pub struct CareersClaireReply {
     pub sources: Vec<String>,
 }
 
+#[cfg(feature = "careers")]
 fn careers_reply_out(x: dutiva_core::careers_claire::CareersClaireReply) -> CareersClaireReply {
     CareersClaireReply {
         kind: x.kind,
@@ -19692,6 +20373,7 @@ pub struct CareersChatLine {
     pub content: String,
 }
 
+#[cfg(feature = "careers")]
 fn careers_line_out(x: dutiva_core::careers_claire::CareersChatLine) -> CareersChatLine {
     CareersChatLine {
         role: x.role,
@@ -19712,6 +20394,7 @@ pub struct CareersClaireTurn {
     pub lines: Vec<CareersChatLine>,
 }
 
+#[cfg(feature = "careers")]
 fn careers_turn_out(x: dutiva_core::careers_claire::CareersClaireTurn) -> CareersClaireTurn {
     CareersClaireTurn {
         kind: x.kind,
@@ -19724,23 +20407,41 @@ fn careers_turn_out(x: dutiva_core::careers_claire::CareersClaireTurn) -> Career
 /// A résumé file's words, read into the profile's fields (PDF, Word or
 /// plain text, on the device).
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn careers_read_resume(name: String, bytes: Vec<u8>) -> Result<CareersResumeFields, Failure> {
-    Ok(careers_resume_out(
-        dutiva_core::careers_resume::read_resume(&name, &bytes)?,
-    ))
+    #[cfg(feature = "careers")]
+    {
+        Ok(careers_resume_out(
+            dutiva_core::careers_resume::read_resume(&name, &bytes)?,
+        ))
+    }
+    #[cfg(not(feature = "careers"))]
+    {
+        let _ = (&bytes);
+        unsupported_product()
+    }
 }
 
 /// The profile with what a résumé says: its text replaces the résumé;
 /// every other field fills only where the candidate left it empty.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn careers_prefill_profile(
     profile: CareersProfile,
     read: CareersResumeFields,
 ) -> CareersProfile {
-    careers_profile_out(dutiva_core::careers_resume::prefill_profile(
-        careers_profile_in(profile),
-        careers_resume_in(read),
-    ))
+    #[cfg(feature = "careers")]
+    {
+        careers_profile_out(dutiva_core::careers_resume::prefill_profile(
+            careers_profile_in(profile),
+            careers_resume_in(read),
+        ))
+    }
+    #[cfg(not(feature = "careers"))]
+    {
+        let _ = (&read);
+        profile
+    }
 }
 
 /// One application to the organization's postings.
@@ -19779,6 +20480,7 @@ pub struct HrApplication {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_application_out(a: dutiva_core::hr_applications::HrApplication) -> HrApplication {
     HrApplication {
         id: a.id,
@@ -19802,8 +20504,16 @@ fn hr_application_out(a: dutiva_core::hr_applications::HrApplication) -> HrAppli
 /// The statuses an employer may choose for an application now in
 /// `status` (none for one the candidate withdrew).
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn hr_application_status_choices(status: String) -> Vec<String> {
-    dutiva_core::hr_applications::application_status_choices(&status)
+    #[cfg(feature = "hr")]
+    {
+        dutiva_core::hr_applications::application_status_choices(&status)
+    }
+    #[cfg(not(feature = "hr"))]
+    {
+        Vec::new()
+    }
 }
 
 /// Everything assessed about one candidate.
@@ -19819,6 +20529,7 @@ pub struct HrAssessment {
     pub scores: Option<HrAuthenticity>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_data_line_out(x: dutiva_core::hr_hiring::HrDataLine) -> HrDataLine {
     HrDataLine {
         key: x.key,
@@ -19826,6 +20537,7 @@ fn hr_data_line_out(x: dutiva_core::hr_hiring::HrDataLine) -> HrDataLine {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_claim_out(x: dutiva_core::hr_hiring::HrClaim) -> HrClaim {
     HrClaim {
         claim: x.claim,
@@ -19837,6 +20549,7 @@ fn hr_claim_out(x: dutiva_core::hr_hiring::HrClaim) -> HrClaim {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_skill_out(x: dutiva_core::hr_hiring::HrSkill) -> HrSkill {
     HrSkill {
         skill: x.skill,
@@ -19846,6 +20559,7 @@ fn hr_skill_out(x: dutiva_core::hr_hiring::HrSkill) -> HrSkill {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_screening_out(x: dutiva_core::hr_hiring::HrScreening) -> HrScreening {
     HrScreening {
         evidence_quality: x.evidence_quality,
@@ -19869,6 +20583,7 @@ fn hr_screening_out(x: dutiva_core::hr_hiring::HrScreening) -> HrScreening {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_work_sample_out(x: dutiva_core::hr_hiring::HrWorkSample) -> HrWorkSample {
     HrWorkSample {
         assessment_type: x.assessment_type,
@@ -19885,6 +20600,7 @@ fn hr_work_sample_out(x: dutiva_core::hr_hiring::HrWorkSample) -> HrWorkSample {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_interview_out(x: dutiva_core::hr_hiring::HrInterview) -> HrInterview {
     HrInterview {
         format: x.format,
@@ -19896,6 +20612,7 @@ fn hr_interview_out(x: dutiva_core::hr_hiring::HrInterview) -> HrInterview {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_authenticity_out(x: dutiva_core::hr_hiring::HrAuthenticity) -> HrAuthenticity {
     HrAuthenticity {
         qualification: x.qualification,
@@ -19909,6 +20626,7 @@ fn hr_authenticity_out(x: dutiva_core::hr_hiring::HrAuthenticity) -> HrAuthentic
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_assessment_out(x: dutiva_core::hr_hiring::HrAssessment) -> HrAssessment {
     HrAssessment {
         screening: x.screening.map(hr_screening_out),
@@ -19946,6 +20664,7 @@ pub struct HrStoredExport {
     pub created_at: Option<String>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_export_file_out(x: dutiva_core::hr_export::HrExportFile) -> HrExportFile {
     HrExportFile {
         name: x.name,
@@ -19955,6 +20674,7 @@ fn hr_export_file_out(x: dutiva_core::hr_export::HrExportFile) -> HrExportFile {
     }
 }
 
+#[cfg(feature = "hr")]
 fn hr_stored_export_out(x: dutiva_core::hr_export::HrStoredExport) -> HrStoredExport {
     HrStoredExport {
         id: x.id,
@@ -19992,6 +20712,7 @@ pub struct HrSigningPackage {
     pub document_signed: bool,
 }
 
+#[cfg(feature = "hr")]
 fn hr_signing_package_out(x: dutiva_core::hr_sign::HrSigningPackage) -> HrSigningPackage {
     HrSigningPackage {
         reference: x.reference,
@@ -20025,6 +20746,7 @@ pub struct HrProposedAction {
     pub allowed: bool,
 }
 
+#[cfg(feature = "hr")]
 fn hr_proposed_action_out(x: dutiva_core::hr_actions::HrProposedAction) -> HrProposedAction {
     HrProposedAction {
         tool: x.tool,
@@ -20044,6 +20766,7 @@ pub struct HrActionItem {
     pub detail: Option<String>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_action_item_out(x: dutiva_core::hr_actions::HrActionItem) -> HrActionItem {
     HrActionItem {
         title: x.title,
@@ -20064,6 +20787,7 @@ pub struct HrActionOutcome {
     pub items: Vec<HrActionItem>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_action_outcome_out(x: dutiva_core::hr_actions::HrActionOutcome) -> HrActionOutcome {
     HrActionOutcome {
         status: x.status,
@@ -20089,6 +20813,7 @@ pub struct HrAttachment {
     pub truncated: bool,
 }
 
+#[cfg(feature = "hr")]
 fn hr_attachment_out(x: dutiva_core::hr_attach::HrAttachment) -> HrAttachment {
     HrAttachment {
         id: x.id,
@@ -20120,6 +20845,7 @@ pub struct HrModelProvider {
     pub modalities: Vec<String>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_model_provider_out(x: dutiva_core::hr_models::HrModelProvider) -> HrModelProvider {
     HrModelProvider {
         id: x.id,
@@ -20151,6 +20877,7 @@ pub struct HrModelRoute {
     pub modalities: Vec<String>,
 }
 
+#[cfg(feature = "hr")]
 fn hr_model_route_out(x: dutiva_core::hr_models::HrModelRoute) -> HrModelRoute {
     HrModelRoute {
         id: x.id,
@@ -20178,6 +20905,7 @@ pub struct HrClosingOrganization {
     pub purge_after: String,
 }
 
+#[cfg(feature = "hr")]
 fn hr_closing_organization_out(
     x: dutiva_core::hr_close::HrClosingOrganization,
 ) -> HrClosingOrganization {
@@ -20204,6 +20932,7 @@ pub struct HrDeadline {
     pub date: String,
 }
 
+#[cfg(feature = "hr")]
 fn hr_deadline_out(x: dutiva_core::hr_calendar::HrDeadline) -> HrDeadline {
     HrDeadline {
         kind: x.kind,
@@ -20296,6 +21025,7 @@ pub struct PressCampaign {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_campaign_out(x: dutiva_core::press::PressCampaign) -> PressCampaign {
     PressCampaign {
         pending_sync: x.sync.pending,
@@ -20312,6 +21042,7 @@ fn press_campaign_out(x: dutiva_core::press::PressCampaign) -> PressCampaign {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_campaign_in(x: PressCampaign) -> dutiva_core::press::PressCampaign {
     dutiva_core::press::PressCampaign {
         id: x.id,
@@ -20362,6 +21093,7 @@ pub struct PressContent {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_content_out(x: dutiva_core::press::PressContent) -> PressContent {
     PressContent {
         pending_sync: x.sync.pending,
@@ -20382,6 +21114,7 @@ fn press_content_out(x: dutiva_core::press::PressContent) -> PressContent {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_content_in(x: PressContent) -> dutiva_core::press::PressContent {
     dutiva_core::press::PressContent {
         id: x.id,
@@ -20434,6 +21167,7 @@ pub struct PressRelease {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_release_out(x: dutiva_core::press::PressRelease) -> PressRelease {
     PressRelease {
         pending_sync: x.sync.pending,
@@ -20453,6 +21187,7 @@ fn press_release_out(x: dutiva_core::press::PressRelease) -> PressRelease {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_release_in(x: PressRelease) -> dutiva_core::press::PressRelease {
     dutiva_core::press::PressRelease {
         id: x.id,
@@ -20494,6 +21229,7 @@ pub struct PressOutlet {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_outlet_out(x: dutiva_core::press::PressOutlet) -> PressOutlet {
     PressOutlet {
         pending_sync: x.sync.pending,
@@ -20508,6 +21244,7 @@ fn press_outlet_out(x: dutiva_core::press::PressOutlet) -> PressOutlet {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_outlet_in(x: PressOutlet) -> dutiva_core::press::PressOutlet {
     dutiva_core::press::PressOutlet {
         id: x.id,
@@ -20542,6 +21279,7 @@ pub struct PressContact {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_contact_out(x: dutiva_core::press::PressContact) -> PressContact {
     PressContact {
         pending_sync: x.sync.pending,
@@ -20555,6 +21293,7 @@ fn press_contact_out(x: dutiva_core::press::PressContact) -> PressContact {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_contact_in(x: PressContact) -> dutiva_core::press::PressContact {
     dutiva_core::press::PressContact {
         id: x.id,
@@ -20600,6 +21339,7 @@ pub struct PressPitch {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_pitch_out(x: dutiva_core::press::PressPitch) -> PressPitch {
     PressPitch {
         pending_sync: x.sync.pending,
@@ -20619,6 +21359,7 @@ fn press_pitch_out(x: dutiva_core::press::PressPitch) -> PressPitch {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_pitch_in(x: PressPitch) -> dutiva_core::press::PressPitch {
     dutiva_core::press::PressPitch {
         id: x.id,
@@ -20664,6 +21405,7 @@ pub struct PressMention {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_mention_out(x: dutiva_core::press::PressMention) -> PressMention {
     PressMention {
         pending_sync: x.sync.pending,
@@ -20680,6 +21422,7 @@ fn press_mention_out(x: dutiva_core::press::PressMention) -> PressMention {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_mention_in(x: PressMention) -> dutiva_core::press::PressMention {
     dutiva_core::press::PressMention {
         id: x.id,
@@ -20695,6 +21438,7 @@ fn press_mention_in(x: PressMention) -> dutiva_core::press::PressMention {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_membership_out(m: dutiva_core::press::PressMembership) -> PressMembership {
     PressMembership {
         manages: m.manages(),
@@ -20705,6 +21449,7 @@ fn press_membership_out(m: dutiva_core::press::PressMembership) -> PressMembersh
     }
 }
 
+#[cfg(feature = "press")]
 fn press_door_out(d: dutiva_core::press::PressDoor) -> PressDoor {
     match d {
         dutiva_core::press::PressDoor::Member(m) => PressDoor {
@@ -20718,6 +21463,7 @@ fn press_door_out(d: dutiva_core::press::PressDoor) -> PressDoor {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_calendar_item_out(x: dutiva_core::press::PressCalendarItem) -> PressCalendarItem {
     PressCalendarItem {
         kind: x.kind,
@@ -20728,6 +21474,7 @@ fn press_calendar_item_out(x: dutiva_core::press::PressCalendarItem) -> PressCal
     }
 }
 
+#[cfg(feature = "press")]
 fn press_desk_counts_out(x: dutiva_core::press::PressDeskCounts) -> PressDeskCounts {
     PressDeskCounts {
         active_campaigns: x.active_campaigns,
@@ -20759,6 +21506,7 @@ pub struct PressSuggestion {
     pub created_at: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_suggestion_out(x: dutiva_core::press_desk::PressSuggestion) -> PressSuggestion {
     PressSuggestion {
         id: x.id,
@@ -20788,6 +21536,7 @@ pub struct PressDeskRun {
     pub created_at: String,
 }
 
+#[cfg(feature = "press")]
 fn press_desk_run_out(x: dutiva_core::press_desk::PressDeskRun) -> PressDeskRun {
     PressDeskRun {
         kind: x.kind,
@@ -20808,6 +21557,7 @@ pub struct PressReportOutlet {
     pub count: u32,
 }
 
+#[cfg(feature = "press")]
 fn press_report_outlet_out(x: dutiva_core::press_desk::PressReportOutlet) -> PressReportOutlet {
     PressReportOutlet {
         name: x.name,
@@ -20864,6 +21614,7 @@ pub struct PressReport {
     pub prompts_manual: u32,
 }
 
+#[cfg(feature = "press")]
 fn press_report_out(x: dutiva_core::press_desk::PressReport) -> PressReport {
     PressReport {
         month: x.month,
@@ -20912,6 +21663,7 @@ pub struct PressList {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_list_out(x: dutiva_core::press_desk::PressList) -> PressList {
     PressList {
         pending_sync: x.sync.pending,
@@ -20923,6 +21675,7 @@ fn press_list_out(x: dutiva_core::press_desk::PressList) -> PressList {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_list_in(x: PressList) -> dutiva_core::press_desk::PressList {
     dutiva_core::press_desk::PressList {
         id: x.id,
@@ -20948,6 +21701,7 @@ pub struct PressListMember {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_list_member_out(x: dutiva_core::press_desk::PressListMember) -> PressListMember {
     PressListMember {
         pending_sync: x.sync.pending,
@@ -20979,6 +21733,7 @@ pub struct PressKeyword {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_keyword_out(x: dutiva_core::press_desk::PressKeyword) -> PressKeyword {
     PressKeyword {
         pending_sync: x.sync.pending,
@@ -20992,6 +21747,7 @@ fn press_keyword_out(x: dutiva_core::press_desk::PressKeyword) -> PressKeyword {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_keyword_in(x: PressKeyword) -> dutiva_core::press_desk::PressKeyword {
     dutiva_core::press_desk::PressKeyword {
         id: x.id,
@@ -21029,6 +21785,7 @@ pub struct PressGeoPrompt {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_geo_prompt_out(x: dutiva_core::press_desk::PressGeoPrompt) -> PressGeoPrompt {
     PressGeoPrompt {
         pending_sync: x.sync.pending,
@@ -21044,6 +21801,7 @@ fn press_geo_prompt_out(x: dutiva_core::press_desk::PressGeoPrompt) -> PressGeoP
     }
 }
 
+#[cfg(feature = "press")]
 fn press_geo_prompt_in(x: PressGeoPrompt) -> dutiva_core::press_desk::PressGeoPrompt {
     dutiva_core::press_desk::PressGeoPrompt {
         id: x.id,
@@ -21077,6 +21835,7 @@ pub struct PressFeed {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_feed_out(x: dutiva_core::press_desk::PressFeed) -> PressFeed {
     PressFeed {
         pending_sync: x.sync.pending,
@@ -21089,6 +21848,7 @@ fn press_feed_out(x: dutiva_core::press_desk::PressFeed) -> PressFeed {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_feed_in(x: PressFeed) -> dutiva_core::press_desk::PressFeed {
     dutiva_core::press_desk::PressFeed {
         id: x.id,
@@ -21123,6 +21883,7 @@ pub struct PressBrief {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_brief_out(x: dutiva_core::press_desk::PressBrief) -> PressBrief {
     PressBrief {
         pending_sync: x.sync.pending,
@@ -21137,6 +21898,7 @@ fn press_brief_out(x: dutiva_core::press_desk::PressBrief) -> PressBrief {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_brief_in(x: PressBrief) -> dutiva_core::press_desk::PressBrief {
     dutiva_core::press_desk::PressBrief {
         id: x.id,
@@ -21173,6 +21935,7 @@ pub struct PressAsset {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_asset_out(x: dutiva_core::press_desk::PressAsset) -> PressAsset {
     PressAsset {
         pending_sync: x.sync.pending,
@@ -21187,6 +21950,7 @@ fn press_asset_out(x: dutiva_core::press_desk::PressAsset) -> PressAsset {
     }
 }
 
+#[cfg(feature = "press")]
 fn press_asset_in(x: PressAsset) -> dutiva_core::press_desk::PressAsset {
     dutiva_core::press_desk::PressAsset {
         id: x.id,
@@ -21215,6 +21979,7 @@ pub struct PressOwnModel {
     pub cloud: bool,
 }
 
+#[cfg(feature = "press")]
 fn press_own_model_out(x: dutiva_core::press_paige::PressOwnModel) -> PressOwnModel {
     PressOwnModel {
         url: x.url,
@@ -21237,6 +22002,7 @@ pub struct PressPaigeThread {
     pub local: bool,
 }
 
+#[cfg(feature = "press")]
 fn press_paige_thread_out(x: dutiva_core::press_paige::PressPaigeThread) -> PressPaigeThread {
     PressPaigeThread {
         id: x.id,
@@ -21261,6 +22027,7 @@ pub struct PressPaigeAction {
     pub undone: bool,
 }
 
+#[cfg(feature = "press")]
 fn press_paige_action_out(x: dutiva_core::press_paige::PressPaigeAction) -> PressPaigeAction {
     PressPaigeAction {
         kind: x.kind,
@@ -21286,6 +22053,7 @@ pub struct PressPaigeMessage {
     pub action: Option<PressPaigeAction>,
 }
 
+#[cfg(feature = "press")]
 fn press_paige_message_out(x: dutiva_core::press_paige::PressPaigeMessage) -> PressPaigeMessage {
     PressPaigeMessage {
         role: x.role,
@@ -21315,6 +22083,7 @@ pub struct PressPaigeReply {
     pub suggests: Vec<String>,
 }
 
+#[cfg(feature = "press")]
 fn press_paige_reply_out(x: dutiva_core::press_paige::PressPaigeReply) -> PressPaigeReply {
     PressPaigeReply {
         kind: x.kind,
@@ -21336,6 +22105,7 @@ pub struct PressChatLine {
     pub content: String,
 }
 
+#[cfg(feature = "press")]
 fn press_chat_line_out(x: dutiva_core::press_paige::PressChatLine) -> PressChatLine {
     PressChatLine {
         role: x.role,
@@ -21356,6 +22126,7 @@ pub struct PressPaigeTurn {
     pub lines: Vec<PressChatLine>,
 }
 
+#[cfg(feature = "press")]
 fn press_paige_turn_out(x: dutiva_core::press_paige::PressPaigeTurn) -> PressPaigeTurn {
     PressPaigeTurn {
         kind: x.kind,
@@ -21380,6 +22151,7 @@ pub struct PressDraft {
     pub body_fr: String,
 }
 
+#[cfg(feature = "press")]
 fn press_draft_out(x: dutiva_core::press_ops::PressDraft) -> PressDraft {
     PressDraft {
         title_en: x.title_en,
@@ -21411,6 +22183,7 @@ pub struct PressAttachment {
     pub bytes: Vec<u8>,
 }
 
+#[cfg(feature = "press")]
 fn attachments_in(files: Vec<PressAttachment>) -> Vec<dutiva_core::press_ops::PressAttachment> {
     files
         .into_iter()
@@ -21432,6 +22205,7 @@ pub struct SentinelDoor {
     pub memberships: Vec<SentinelMembership>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_door_out(d: dutiva_core::sentinel::SentinelDoor) -> SentinelDoor {
     match d {
         dutiva_core::sentinel::SentinelDoor::Member(m) => SentinelDoor {
@@ -21462,6 +22236,7 @@ pub struct SentinelMembership {
     pub manages: bool,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_membership_out(x: dutiva_core::sentinel::SentinelMembership) -> SentinelMembership {
     SentinelMembership {
         manages: x.manages(),
@@ -21484,6 +22259,7 @@ pub struct SentinelStackItem {
     pub version: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_stack_item_out(x: dutiva_core::sentinel::SentinelStackItem) -> SentinelStackItem {
     SentinelStackItem {
         ecosystem: x.ecosystem,
@@ -21492,6 +22268,7 @@ fn sentinel_stack_item_out(x: dutiva_core::sentinel::SentinelStackItem) -> Senti
     }
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_stack_item_in(x: SentinelStackItem) -> dutiva_core::sentinel::SentinelStackItem {
     dutiva_core::sentinel::SentinelStackItem {
         ecosystem: x.ecosystem,
@@ -21541,6 +22318,7 @@ pub struct SentinelAsset {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_asset_out(x: dutiva_core::sentinel::SentinelAsset) -> SentinelAsset {
     SentinelAsset {
         pending_sync: x.sync.pending,
@@ -21564,6 +22342,7 @@ fn sentinel_asset_out(x: dutiva_core::sentinel::SentinelAsset) -> SentinelAsset 
     }
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_asset_in(x: SentinelAsset) -> dutiva_core::sentinel::SentinelAsset {
     dutiva_core::sentinel::SentinelAsset {
         id: x.id,
@@ -21607,6 +22386,7 @@ pub struct SentinelVerification {
     pub last_result: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_verification_out(
     x: dutiva_core::sentinel::SentinelVerification,
 ) -> SentinelVerification {
@@ -21637,6 +22417,7 @@ pub struct SentinelAddressProof {
     pub expires_at: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_address_proof_out(
     x: dutiva_core::sentinel::SentinelAddressProof,
 ) -> SentinelAddressProof {
@@ -21660,6 +22441,7 @@ pub struct SentinelScope {
     pub tags: Vec<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_scope_out(x: dutiva_core::sentinel::SentinelScope) -> SentinelScope {
     SentinelScope {
         asset_ids: x.asset_ids,
@@ -21668,6 +22450,7 @@ fn sentinel_scope_out(x: dutiva_core::sentinel::SentinelScope) -> SentinelScope 
     }
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_scope_in(x: SentinelScope) -> dutiva_core::sentinel::SentinelScope {
     dutiva_core::sentinel::SentinelScope {
         asset_ids: x.asset_ids,
@@ -21711,6 +22494,7 @@ pub struct SentinelCheckParams {
     pub warn_days: Option<u32>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_check_params_out(x: dutiva_core::sentinel::SentinelCheckParams) -> SentinelCheckParams {
     SentinelCheckParams {
         assert: x.assert,
@@ -21731,6 +22515,7 @@ fn sentinel_check_params_out(x: dutiva_core::sentinel::SentinelCheckParams) -> S
     }
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_check_params_in(x: SentinelCheckParams) -> dutiva_core::sentinel::SentinelCheckParams {
     dutiva_core::sentinel::SentinelCheckParams {
         assert: x.assert,
@@ -21782,6 +22567,7 @@ pub struct SentinelCheck {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_check_out(x: dutiva_core::sentinel::SentinelCheck) -> SentinelCheck {
     SentinelCheck {
         pending_sync: x.sync.pending,
@@ -21800,6 +22586,7 @@ fn sentinel_check_out(x: dutiva_core::sentinel::SentinelCheck) -> SentinelCheck 
     }
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_check_in(x: SentinelCheck) -> dutiva_core::sentinel::SentinelCheck {
     dutiva_core::sentinel::SentinelCheck {
         id: x.id,
@@ -21872,6 +22659,7 @@ pub struct SentinelFinding {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_finding_out(x: dutiva_core::sentinel::SentinelFinding) -> SentinelFinding {
     SentinelFinding {
         pending_sync: x.sync.pending,
@@ -21921,6 +22709,7 @@ pub struct SentinelFindingEvent {
     pub note: String,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_finding_event_out(
     x: dutiva_core::sentinel::SentinelFindingEvent,
 ) -> SentinelFindingEvent {
@@ -21956,6 +22745,7 @@ pub struct SentinelRiskAccept {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_risk_accept_out(x: dutiva_core::sentinel::SentinelRiskAccept) -> SentinelRiskAccept {
     SentinelRiskAccept {
         pending_sync: x.sync.pending,
@@ -21986,6 +22776,7 @@ pub struct SentinelWatchItem {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_watch_item_out(x: dutiva_core::sentinel::SentinelWatchItem) -> SentinelWatchItem {
     SentinelWatchItem {
         pending_sync: x.sync.pending,
@@ -21997,6 +22788,7 @@ fn sentinel_watch_item_out(x: dutiva_core::sentinel::SentinelWatchItem) -> Senti
     }
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_watch_item_in(x: SentinelWatchItem) -> dutiva_core::sentinel::SentinelWatchItem {
     dutiva_core::sentinel::SentinelWatchItem {
         id: x.id,
@@ -22038,6 +22830,7 @@ pub struct SentinelIntelItem {
     pub matched_asset_ids: Vec<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_intel_item_out(x: dutiva_core::sentinel::SentinelIntelItem) -> SentinelIntelItem {
     SentinelIntelItem {
         id: x.id,
@@ -22093,6 +22886,7 @@ pub struct SentinelControl {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_control_out(x: dutiva_core::sentinel::SentinelControl) -> SentinelControl {
     SentinelControl {
         pending_sync: x.sync.pending,
@@ -22137,6 +22931,7 @@ pub struct SentinelAttestation {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_attestation_out(x: dutiva_core::sentinel::SentinelAttestation) -> SentinelAttestation {
     SentinelAttestation {
         pending_sync: x.sync.pending,
@@ -22151,6 +22946,7 @@ fn sentinel_attestation_out(x: dutiva_core::sentinel::SentinelAttestation) -> Se
     }
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_attestation_in(x: SentinelAttestation) -> dutiva_core::sentinel::SentinelAttestation {
     dutiva_core::sentinel::SentinelAttestation {
         id: x.id,
@@ -22193,6 +22989,7 @@ pub struct SentinelPostureMark {
     pub info: u32,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_posture_mark_out(x: dutiva_core::sentinel::SentinelPostureMark) -> SentinelPostureMark {
     SentinelPostureMark {
         mark_date: x.mark_date,
@@ -22233,6 +23030,7 @@ pub struct SentinelSweepRun {
     pub status: String,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_sweep_run_out(x: dutiva_core::sentinel::SentinelSweepRun) -> SentinelSweepRun {
     SentinelSweepRun {
         id: x.id,
@@ -22276,6 +23074,7 @@ pub struct SentinelProbeRun {
     pub duration_ms: Option<u32>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_probe_run_out(x: dutiva_core::sentinel::SentinelProbeRun) -> SentinelProbeRun {
     SentinelProbeRun {
         id: x.id,
@@ -22316,6 +23115,7 @@ pub struct SentinelImport {
     pub created_at: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_import_out(x: dutiva_core::sentinel::SentinelImport) -> SentinelImport {
     SentinelImport {
         id: x.id,
@@ -22353,6 +23153,7 @@ pub struct SentinelSuggestion {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_suggestion_out(x: dutiva_core::sentinel::SentinelSuggestion) -> SentinelSuggestion {
     SentinelSuggestion {
         pending_sync: x.sync.pending,
@@ -22388,6 +23189,7 @@ pub struct SentinelMemory {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_memory_out(x: dutiva_core::sentinel::SentinelMemory) -> SentinelMemory {
     SentinelMemory {
         pending_sync: x.sync.pending,
@@ -22401,6 +23203,7 @@ fn sentinel_memory_out(x: dutiva_core::sentinel::SentinelMemory) -> SentinelMemo
     }
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_memory_in(x: SentinelMemory) -> dutiva_core::sentinel::SentinelMemory {
     dutiva_core::sentinel::SentinelMemory {
         id: x.id,
@@ -22426,6 +23229,7 @@ pub struct SentinelGate {
     pub reason: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_gate_out(x: dutiva_core::sentinel::SentinelGate) -> SentinelGate {
     SentinelGate {
         allowed: x.allowed,
@@ -22452,6 +23256,7 @@ pub struct SentinelChallenge {
     pub expires_at: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_challenge_out(x: dutiva_core::sentinel_book::SentinelChallenge) -> SentinelChallenge {
     SentinelChallenge {
         verification_id: x.verification_id,
@@ -22474,6 +23279,7 @@ pub struct SentinelVerifyOutcome {
     pub proven_addresses: Vec<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_verify_outcome_out(
     x: dutiva_core::sentinel_book::SentinelVerifyOutcome,
 ) -> SentinelVerifyOutcome {
@@ -22497,6 +23303,7 @@ pub struct SentinelTeamMember {
     pub joined_at: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_team_member_out(
     x: dutiva_core::sentinel_book::SentinelTeamMember,
 ) -> SentinelTeamMember {
@@ -22521,6 +23328,7 @@ pub struct SentinelInvite {
     pub expires_at: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_invite_out(x: dutiva_core::sentinel_book::SentinelInvite) -> SentinelInvite {
     SentinelInvite {
         id: x.id,
@@ -22559,6 +23367,7 @@ pub struct SentinelWatchSummary {
     pub heartbeat_late: bool,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_watch_summary_out(
     x: dutiva_core::sentinel_book::SentinelWatchSummary,
 ) -> SentinelWatchSummary {
@@ -22587,6 +23396,7 @@ pub struct SentinelAttachment {
     pub bytes: Vec<u8>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_attachment_in(
     x: SentinelAttachment,
 ) -> dutiva_core::sentinel_vigil::SentinelAttachment {
@@ -22609,6 +23419,7 @@ pub struct SentinelOwnModel {
     pub cloud: bool,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_own_model_out(x: dutiva_core::sentinel_vigil::SentinelOwnModel) -> SentinelOwnModel {
     SentinelOwnModel {
         url: x.url,
@@ -22631,6 +23442,7 @@ pub struct SentinelVigilThread {
     pub local: bool,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_vigil_thread_out(
     x: dutiva_core::sentinel_vigil::SentinelVigilThread,
 ) -> SentinelVigilThread {
@@ -22655,6 +23467,7 @@ pub struct SentinelVigilMessage {
     pub suggestion_id: Option<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_vigil_message_out(
     x: dutiva_core::sentinel_vigil::SentinelVigilMessage,
 ) -> SentinelVigilMessage {
@@ -22683,6 +23496,7 @@ pub struct SentinelVigilReply {
     pub sources: Vec<String>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_vigil_reply_out(
     x: dutiva_core::sentinel_vigil::SentinelVigilReply,
 ) -> SentinelVigilReply {
@@ -22705,6 +23519,7 @@ pub struct SentinelChatLine {
     pub content: String,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_chat_line_out(x: dutiva_core::sentinel_vigil::SentinelChatLine) -> SentinelChatLine {
     SentinelChatLine {
         role: x.role,
@@ -22725,6 +23540,7 @@ pub struct SentinelVigilTurn {
     pub lines: Vec<SentinelChatLine>,
 }
 
+#[cfg(feature = "sentinel")]
 fn sentinel_vigil_turn_out(x: dutiva_core::sentinel_vigil::SentinelVigilTurn) -> SentinelVigilTurn {
     SentinelVigilTurn {
         kind: x.kind,
@@ -22736,34 +23552,76 @@ fn sentinel_vigil_turn_out(x: dutiva_core::sentinel_vigil::SentinelVigilTurn) ->
 
 /// An asset's identifier in the canonical form the server keeps (ADR-0024).
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn sentinel_canonical_identifier(kind: String, input: String) -> Result<String, Failure> {
-    Ok(dutiva_core::sentinel::sentinel_canonical_identifier(
-        &kind, &input,
-    )?)
+    #[cfg(feature = "sentinel")]
+    {
+        Ok(dutiva_core::sentinel::sentinel_canonical_identifier(
+            &kind, &input,
+        )?)
+    }
+    #[cfg(not(feature = "sentinel"))]
+    {
+        let _ = (&input);
+        unsupported_product()
+    }
 }
 
 /// The band a posture score falls in: `strong`, `guarded`, `exposed`, `critical`.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn sentinel_posture_band(score: u32) -> String {
-    dutiva_core::sentinel::sentinel_posture_band(score).to_owned()
+    #[cfg(feature = "sentinel")]
+    {
+        dutiva_core::sentinel::sentinel_posture_band(score).to_owned()
+    }
+    #[cfg(not(feature = "sentinel"))]
+    {
+        String::new()
+    }
 }
 
 /// A check kind's probe tier: 0 passive, 1 fetch, 2 connect-scan.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn sentinel_check_tier(kind: String) -> u32 {
-    dutiva_core::sentinel::sentinel_check_tier(&kind)
+    #[cfg(feature = "sentinel")]
+    {
+        dutiva_core::sentinel::sentinel_check_tier(&kind)
+    }
+    #[cfg(not(feature = "sentinel"))]
+    {
+        0
+    }
 }
 
 /// Whether a person may move a finding from `from` to `to`.
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn sentinel_triage_allowed(from: String, to: String) -> bool {
-    dutiva_core::sentinel::sentinel_triage_allowed(&from, &to)
+    #[cfg(feature = "sentinel")]
+    {
+        dutiva_core::sentinel::sentinel_triage_allowed(&from, &to)
+    }
+    #[cfg(not(feature = "sentinel"))]
+    {
+        let _ = (&to);
+        false
+    }
 }
 
 /// Whether a probe may contact this address (public unicast only).
 #[frb(sync)]
+#[allow(unused_variables)] // the typed-stub half does not use every input
 pub fn sentinel_address_public(address: String) -> bool {
-    dutiva_core::sentinel::sentinel_address_public(&address)
+    #[cfg(feature = "sentinel")]
+    {
+        dutiva_core::sentinel::sentinel_address_public(&address)
+    }
+    #[cfg(not(feature = "sentinel"))]
+    {
+        false
+    }
 }
 
 // ------------------------------------------------- Dutiva Ops (ADR-0023)
@@ -22777,6 +23635,7 @@ pub struct OpsDoor {
     pub memberships: Vec<OpsMembership>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_door_out(d: dutiva_core::ops::OpsDoor) -> OpsDoor {
     match d {
         dutiva_core::ops::OpsDoor::Member(m) => OpsDoor {
@@ -22813,6 +23672,7 @@ pub struct OpsAccount {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_account_out(x: dutiva_core::ops_finance::OpsAccount) -> OpsAccount {
     OpsAccount {
         pending_sync: x.sync.pending,
@@ -22827,6 +23687,7 @@ fn ops_account_out(x: dutiva_core::ops_finance::OpsAccount) -> OpsAccount {
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_account_in(x: OpsAccount) -> dutiva_core::ops_finance::OpsAccount {
     dutiva_core::ops_finance::OpsAccount {
         id: x.id,
@@ -22851,6 +23712,7 @@ pub struct OpsAccountBalance {
     pub currency: String,
 }
 
+#[cfg(feature = "ops")]
 fn ops_account_balance_out(x: dutiva_core::ops_finance::OpsAccountBalance) -> OpsAccountBalance {
     OpsAccountBalance {
         account_id: x.account_id,
@@ -22888,6 +23750,7 @@ pub struct OpsActivity {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_activity_out(x: dutiva_core::ops_relationships::OpsActivity) -> OpsActivity {
     OpsActivity {
         pending_sync: x.sync.pending,
@@ -22905,6 +23768,7 @@ fn ops_activity_out(x: dutiva_core::ops_relationships::OpsActivity) -> OpsActivi
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_activity_in(x: OpsActivity) -> dutiva_core::ops_relationships::OpsActivity {
     dutiva_core::ops_relationships::OpsActivity {
         id: x.id,
@@ -22948,6 +23812,7 @@ pub struct OpsApproval {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_approval_out(x: dutiva_core::ops_work::OpsApproval) -> OpsApproval {
     OpsApproval {
         pending_sync: x.sync.pending,
@@ -22983,6 +23848,7 @@ pub struct OpsAuditEvent {
     pub created_at: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_audit_event_out(x: dutiva_core::ops::OpsAuditEvent) -> OpsAuditEvent {
     OpsAuditEvent {
         id: x.id,
@@ -23022,6 +23888,7 @@ pub struct OpsCapitalCall {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_capital_call_out(x: dutiva_core::ops_finance::OpsCapitalCall) -> OpsCapitalCall {
     OpsCapitalCall {
         pending_sync: x.sync.pending,
@@ -23038,6 +23905,7 @@ fn ops_capital_call_out(x: dutiva_core::ops_finance::OpsCapitalCall) -> OpsCapit
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_capital_call_in(x: OpsCapitalCall) -> dutiva_core::ops_finance::OpsCapitalCall {
     dutiva_core::ops_finance::OpsCapitalCall {
         id: x.id,
@@ -23078,6 +23946,7 @@ pub struct OpsCommitment {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_commitment_out(x: dutiva_core::ops_finance::OpsCommitment) -> OpsCommitment {
     OpsCommitment {
         pending_sync: x.sync.pending,
@@ -23093,6 +23962,7 @@ fn ops_commitment_out(x: dutiva_core::ops_finance::OpsCommitment) -> OpsCommitme
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_commitment_in(x: OpsCommitment) -> dutiva_core::ops_finance::OpsCommitment {
     dutiva_core::ops_finance::OpsCommitment {
         id: x.id,
@@ -23138,6 +24008,7 @@ pub struct OpsCommsDraft {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_comms_draft_out(x: dutiva_core::ops_relationships::OpsCommsDraft) -> OpsCommsDraft {
     OpsCommsDraft {
         pending_sync: x.sync.pending,
@@ -23156,6 +24027,7 @@ fn ops_comms_draft_out(x: dutiva_core::ops_relationships::OpsCommsDraft) -> OpsC
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_comms_draft_in(x: OpsCommsDraft) -> dutiva_core::ops_relationships::OpsCommsDraft {
     dutiva_core::ops_relationships::OpsCommsDraft {
         id: x.id,
@@ -23200,6 +24072,7 @@ pub struct OpsCommsLog {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_comms_log_out(x: dutiva_core::ops_relationships::OpsCommsLog) -> OpsCommsLog {
     OpsCommsLog {
         pending_sync: x.sync.pending,
@@ -23216,6 +24089,7 @@ fn ops_comms_log_out(x: dutiva_core::ops_relationships::OpsCommsLog) -> OpsComms
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_comms_log_in(x: OpsCommsLog) -> dutiva_core::ops_relationships::OpsCommsLog {
     dutiva_core::ops_relationships::OpsCommsLog {
         id: x.id,
@@ -23254,6 +24128,7 @@ pub struct OpsCompany {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_company_out(x: dutiva_core::ops_relationships::OpsCompany) -> OpsCompany {
     OpsCompany {
         pending_sync: x.sync.pending,
@@ -23268,6 +24143,7 @@ fn ops_company_out(x: dutiva_core::ops_relationships::OpsCompany) -> OpsCompany 
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_company_in(x: OpsCompany) -> dutiva_core::ops_relationships::OpsCompany {
     dutiva_core::ops_relationships::OpsCompany {
         id: x.id,
@@ -23308,6 +24184,7 @@ pub struct OpsContact {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_contact_out(x: dutiva_core::ops_relationships::OpsContact) -> OpsContact {
     OpsContact {
         pending_sync: x.sync.pending,
@@ -23324,6 +24201,7 @@ fn ops_contact_out(x: dutiva_core::ops_relationships::OpsContact) -> OpsContact 
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_contact_in(x: OpsContact) -> dutiva_core::ops_relationships::OpsContact {
     dutiva_core::ops_relationships::OpsContact {
         id: x.id,
@@ -23376,6 +24254,7 @@ pub struct OpsDeal {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_deal_out(x: dutiva_core::ops_finance::OpsDeal) -> OpsDeal {
     OpsDeal {
         pending_sync: x.sync.pending,
@@ -23397,6 +24276,7 @@ fn ops_deal_out(x: dutiva_core::ops_finance::OpsDeal) -> OpsDeal {
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_deal_in(x: OpsDeal) -> dutiva_core::ops_finance::OpsDeal {
     dutiva_core::ops_finance::OpsDeal {
         id: x.id,
@@ -23446,6 +24326,7 @@ pub struct OpsDocument {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_document_out(x: dutiva_core::ops_records::OpsDocument) -> OpsDocument {
     OpsDocument {
         pending_sync: x.sync.pending,
@@ -23463,6 +24344,7 @@ fn ops_document_out(x: dutiva_core::ops_records::OpsDocument) -> OpsDocument {
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_document_in(x: OpsDocument) -> dutiva_core::ops_records::OpsDocument {
     dutiva_core::ops_records::OpsDocument {
         id: x.id,
@@ -23498,6 +24380,7 @@ pub struct OpsDocumentLink {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_document_link_out(x: dutiva_core::ops_records::OpsDocumentLink) -> OpsDocumentLink {
     OpsDocumentLink {
         pending_sync: x.sync.pending,
@@ -23510,6 +24393,7 @@ fn ops_document_link_out(x: dutiva_core::ops_records::OpsDocumentLink) -> OpsDoc
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_document_link_in(x: OpsDocumentLink) -> dutiva_core::ops_records::OpsDocumentLink {
     dutiva_core::ops_records::OpsDocumentLink {
         id: x.id,
@@ -23546,6 +24430,7 @@ pub struct OpsDocumentVersion {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_document_version_out(x: dutiva_core::ops_records::OpsDocumentVersion) -> OpsDocumentVersion {
     OpsDocumentVersion {
         pending_sync: x.sync.pending,
@@ -23584,6 +24469,7 @@ pub struct OpsEntity {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_entity_out(x: dutiva_core::ops_finance::OpsEntity) -> OpsEntity {
     OpsEntity {
         pending_sync: x.sync.pending,
@@ -23598,6 +24484,7 @@ fn ops_entity_out(x: dutiva_core::ops_finance::OpsEntity) -> OpsEntity {
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_entity_in(x: OpsEntity) -> dutiva_core::ops_finance::OpsEntity {
     dutiva_core::ops_finance::OpsEntity {
         id: x.id,
@@ -23622,6 +24509,7 @@ pub struct OpsExportFile {
     pub text: String,
 }
 
+#[cfg(feature = "ops")]
 fn ops_export_file_out(x: dutiva_core::ops::OpsExportFile) -> OpsExportFile {
     OpsExportFile {
         name: x.name,
@@ -23657,6 +24545,7 @@ pub struct OpsFiling {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_filing_out(x: dutiva_core::ops_governance::OpsFiling) -> OpsFiling {
     OpsFiling {
         pending_sync: x.sync.pending,
@@ -23673,6 +24562,7 @@ fn ops_filing_out(x: dutiva_core::ops_governance::OpsFiling) -> OpsFiling {
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_filing_in(x: OpsFiling) -> dutiva_core::ops_governance::OpsFiling {
     dutiva_core::ops_governance::OpsFiling {
         id: x.id,
@@ -23715,6 +24605,7 @@ pub struct OpsFinanceDecision {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_finance_decision_out(x: dutiva_core::ops_finance::OpsFinanceDecision) -> OpsFinanceDecision {
     OpsFinanceDecision {
         pending_sync: x.sync.pending,
@@ -23731,6 +24622,7 @@ fn ops_finance_decision_out(x: dutiva_core::ops_finance::OpsFinanceDecision) -> 
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_finance_decision_in(x: OpsFinanceDecision) -> dutiva_core::ops_finance::OpsFinanceDecision {
     dutiva_core::ops_finance::OpsFinanceDecision {
         id: x.id,
@@ -23771,6 +24663,7 @@ pub struct OpsGovDecision {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_gov_decision_out(x: dutiva_core::ops_governance::OpsGovDecision) -> OpsGovDecision {
     OpsGovDecision {
         pending_sync: x.sync.pending,
@@ -23786,6 +24679,7 @@ fn ops_gov_decision_out(x: dutiva_core::ops_governance::OpsGovDecision) -> OpsGo
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_gov_decision_in(x: OpsGovDecision) -> dutiva_core::ops_governance::OpsGovDecision {
     dutiva_core::ops_governance::OpsGovDecision {
         id: x.id,
@@ -23825,6 +24719,7 @@ pub struct OpsGovRecord {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_gov_record_out(x: dutiva_core::ops_governance::OpsGovRecord) -> OpsGovRecord {
     OpsGovRecord {
         pending_sync: x.sync.pending,
@@ -23840,6 +24735,7 @@ fn ops_gov_record_out(x: dutiva_core::ops_governance::OpsGovRecord) -> OpsGovRec
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_gov_record_in(x: OpsGovRecord) -> dutiva_core::ops_governance::OpsGovRecord {
     dutiva_core::ops_governance::OpsGovRecord {
         id: x.id,
@@ -23883,6 +24779,7 @@ pub struct OpsHelmProposal {
     pub may_dismiss: bool,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_proposal_out(x: dutiva_core::ops::OpsHelmProposal) -> OpsHelmProposal {
     OpsHelmProposal {
         decided_at: x.decided_at,
@@ -23931,6 +24828,7 @@ pub struct OpsHolding {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_holding_out(x: dutiva_core::ops_finance::OpsHolding) -> OpsHolding {
     OpsHolding {
         pending_sync: x.sync.pending,
@@ -23949,6 +24847,7 @@ fn ops_holding_out(x: dutiva_core::ops_finance::OpsHolding) -> OpsHolding {
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_holding_in(x: OpsHolding) -> dutiva_core::ops_finance::OpsHolding {
     dutiva_core::ops_finance::OpsHolding {
         id: x.id,
@@ -23985,6 +24884,7 @@ pub struct OpsHome {
     pub unread_notifications: u32,
 }
 
+#[cfg(feature = "ops")]
 fn ops_home_out(x: dutiva_core::ops::OpsHome) -> OpsHome {
     OpsHome {
         tasks_due_today: x.tasks_due_today.into_iter().map(ops_task_out).collect(),
@@ -24028,6 +24928,7 @@ pub struct OpsInvitation {
     pub created_at: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_invitation_out(x: dutiva_core::ops::OpsInvitation) -> OpsInvitation {
     OpsInvitation {
         id: x.id,
@@ -24069,6 +24970,7 @@ pub struct OpsKnowledgeEntry {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_knowledge_entry_out(x: dutiva_core::ops_records::OpsKnowledgeEntry) -> OpsKnowledgeEntry {
     OpsKnowledgeEntry {
         pending_sync: x.sync.pending,
@@ -24086,6 +24988,7 @@ fn ops_knowledge_entry_out(x: dutiva_core::ops_records::OpsKnowledgeEntry) -> Op
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_knowledge_entry_in(x: OpsKnowledgeEntry) -> dutiva_core::ops_records::OpsKnowledgeEntry {
     dutiva_core::ops_records::OpsKnowledgeEntry {
         id: x.id,
@@ -24139,6 +25042,7 @@ pub struct OpsMembership {
     pub modules_deleted: Vec<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_membership_out(x: dutiva_core::ops::OpsMembership) -> OpsMembership {
     OpsMembership {
         manages: x.manages(),
@@ -24185,6 +25089,7 @@ pub struct OpsMovement {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_movement_out(x: dutiva_core::ops_finance::OpsMovement) -> OpsMovement {
     OpsMovement {
         pending_sync: x.sync.pending,
@@ -24200,6 +25105,7 @@ fn ops_movement_out(x: dutiva_core::ops_finance::OpsMovement) -> OpsMovement {
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_movement_in(x: OpsMovement) -> dutiva_core::ops_finance::OpsMovement {
     dutiva_core::ops_finance::OpsMovement {
         id: x.id,
@@ -24241,6 +25147,7 @@ pub struct OpsNotification {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_notification_out(x: dutiva_core::ops::OpsNotification) -> OpsNotification {
     OpsNotification {
         pending_sync: x.sync.pending,
@@ -24282,6 +25189,7 @@ pub struct OpsOfficer {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_officer_out(x: dutiva_core::ops_governance::OpsOfficer) -> OpsOfficer {
     OpsOfficer {
         pending_sync: x.sync.pending,
@@ -24297,6 +25205,7 @@ fn ops_officer_out(x: dutiva_core::ops_governance::OpsOfficer) -> OpsOfficer {
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_officer_in(x: OpsOfficer) -> dutiva_core::ops_governance::OpsOfficer {
     dutiva_core::ops_governance::OpsOfficer {
         id: x.id,
@@ -24342,6 +25251,7 @@ pub struct OpsOpportunity {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_opportunity_out(x: dutiva_core::ops_relationships::OpsOpportunity) -> OpsOpportunity {
     OpsOpportunity {
         pending_sync: x.sync.pending,
@@ -24360,6 +25270,7 @@ fn ops_opportunity_out(x: dutiva_core::ops_relationships::OpsOpportunity) -> Ops
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_opportunity_in(x: OpsOpportunity) -> dutiva_core::ops_relationships::OpsOpportunity {
     dutiva_core::ops_relationships::OpsOpportunity {
         id: x.id,
@@ -24402,6 +25313,7 @@ pub struct OpsParty {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_party_out(x: dutiva_core::ops_finance::OpsParty) -> OpsParty {
     OpsParty {
         pending_sync: x.sync.pending,
@@ -24417,6 +25329,7 @@ fn ops_party_out(x: dutiva_core::ops_finance::OpsParty) -> OpsParty {
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_party_in(x: OpsParty) -> dutiva_core::ops_finance::OpsParty {
     dutiva_core::ops_finance::OpsParty {
         id: x.id,
@@ -24452,6 +25365,7 @@ pub struct OpsPlan {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_plan_out(x: dutiva_core::ops_work::OpsPlan) -> OpsPlan {
     OpsPlan {
         pending_sync: x.sync.pending,
@@ -24465,6 +25379,7 @@ fn ops_plan_out(x: dutiva_core::ops_work::OpsPlan) -> OpsPlan {
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_plan_in(x: OpsPlan) -> dutiva_core::ops_work::OpsPlan {
     dutiva_core::ops_work::OpsPlan {
         id: x.id,
@@ -24500,6 +25415,7 @@ pub struct OpsPlanStep {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_plan_step_out(x: dutiva_core::ops_work::OpsPlanStep) -> OpsPlanStep {
     OpsPlanStep {
         pending_sync: x.sync.pending,
@@ -24514,6 +25430,7 @@ fn ops_plan_step_out(x: dutiva_core::ops_work::OpsPlanStep) -> OpsPlanStep {
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_plan_step_in(x: OpsPlanStep) -> dutiva_core::ops_work::OpsPlanStep {
     dutiva_core::ops_work::OpsPlanStep {
         id: x.id,
@@ -24540,6 +25457,7 @@ pub struct OpsRecentItem {
     pub at: String,
 }
 
+#[cfg(feature = "ops")]
 fn ops_recent_item_out(x: dutiva_core::ops::OpsRecentItem) -> OpsRecentItem {
     OpsRecentItem {
         kind: x.kind,
@@ -24566,6 +25484,7 @@ pub struct OpsRecordKind {
     pub reach: Vec<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_record_kind_out(x: dutiva_core::ops::OpsRecordKind) -> OpsRecordKind {
     OpsRecordKind {
         kind: x.kind,
@@ -24586,6 +25505,7 @@ pub struct OpsRecordRef {
     pub title: String,
 }
 
+#[cfg(feature = "ops")]
 fn ops_record_ref_out(x: dutiva_core::ops::OpsRecordRef) -> OpsRecordRef {
     OpsRecordRef {
         id: x.id,
@@ -24618,6 +25538,7 @@ pub struct OpsShareholder {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_shareholder_out(x: dutiva_core::ops_governance::OpsShareholder) -> OpsShareholder {
     OpsShareholder {
         pending_sync: x.sync.pending,
@@ -24633,6 +25554,7 @@ fn ops_shareholder_out(x: dutiva_core::ops_governance::OpsShareholder) -> OpsSha
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_shareholder_in(x: OpsShareholder) -> dutiva_core::ops_governance::OpsShareholder {
     dutiva_core::ops_governance::OpsShareholder {
         id: x.id,
@@ -24682,6 +25604,7 @@ pub struct OpsTask {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_task_out(x: dutiva_core::ops_work::OpsTask) -> OpsTask {
     OpsTask {
         pending_sync: x.sync.pending,
@@ -24702,6 +25625,7 @@ fn ops_task_out(x: dutiva_core::ops_work::OpsTask) -> OpsTask {
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_task_in(x: OpsTask) -> dutiva_core::ops_work::OpsTask {
     dutiva_core::ops_work::OpsTask {
         id: x.id,
@@ -24742,6 +25666,7 @@ pub struct OpsTeamMember {
     pub joined_at: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_team_member_out(x: dutiva_core::ops::OpsTeamMember) -> OpsTeamMember {
     OpsTeamMember {
         id: x.id,
@@ -24780,6 +25705,7 @@ pub struct OpsWorkflow {
     pub sync_error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_workflow_out(x: dutiva_core::ops_work::OpsWorkflow) -> OpsWorkflow {
     OpsWorkflow {
         pending_sync: x.sync.pending,
@@ -24795,6 +25721,7 @@ fn ops_workflow_out(x: dutiva_core::ops_work::OpsWorkflow) -> OpsWorkflow {
     }
 }
 
+#[cfg(feature = "ops")]
 fn ops_workflow_in(x: OpsWorkflow) -> dutiva_core::ops_work::OpsWorkflow {
     dutiva_core::ops_work::OpsWorkflow {
         id: x.id,
@@ -24830,6 +25757,7 @@ pub struct OpsWorkflowRun {
     pub created_by: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_workflow_run_out(x: dutiva_core::ops_work::OpsWorkflowRun) -> OpsWorkflowRun {
     OpsWorkflowRun {
         id: x.id,
@@ -24854,6 +25782,7 @@ pub struct OpsAttachment {
     pub bytes: Vec<u8>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_attachments_in(files: Vec<OpsAttachment>) -> Vec<dutiva_core::ops_helm::OpsAttachment> {
     files
         .into_iter()
@@ -24877,6 +25806,7 @@ pub struct OpsOwnModel {
     pub cloud: bool,
 }
 
+#[cfg(feature = "ops")]
 fn ops_own_model_out(x: dutiva_core::ops_helm::OpsOwnModel) -> OpsOwnModel {
     OpsOwnModel {
         url: x.url,
@@ -24899,6 +25829,7 @@ pub struct OpsHelmThread {
     pub local: bool,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_thread_out(x: dutiva_core::ops_helm::OpsHelmThread) -> OpsHelmThread {
     OpsHelmThread {
         id: x.id,
@@ -24935,6 +25866,7 @@ pub struct OpsHelmOutcome {
     pub undone: bool,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_outcome_out(x: dutiva_core::ops_helm::OpsHelmOutcome) -> OpsHelmOutcome {
     OpsHelmOutcome {
         kind: x.kind,
@@ -24968,6 +25900,7 @@ pub struct OpsHelmSource {
     pub label: String,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_source_out(x: dutiva_core::ops_helm::OpsHelmSource) -> OpsHelmSource {
     OpsHelmSource {
         kind: x.kind,
@@ -24998,6 +25931,7 @@ pub struct OpsHelmMessage {
     pub feedback: Option<i32>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_message_out(x: dutiva_core::ops_helm::OpsHelmMessage) -> OpsHelmMessage {
     OpsHelmMessage {
         role: x.role,
@@ -25031,6 +25965,7 @@ pub struct OpsHelmReply {
     pub suggests: Vec<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_reply_out(x: dutiva_core::ops_helm::OpsHelmReply) -> OpsHelmReply {
     OpsHelmReply {
         kind: x.kind,
@@ -25053,6 +25988,7 @@ pub struct OpsChatLine {
     pub content: String,
 }
 
+#[cfg(feature = "ops")]
 fn ops_chat_line_out(x: dutiva_core::ops_helm::OpsChatLine) -> OpsChatLine {
     OpsChatLine {
         role: x.role,
@@ -25073,6 +26009,7 @@ pub struct OpsHelmTurn {
     pub lines: Vec<OpsChatLine>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_turn_out(x: dutiva_core::ops_helm::OpsHelmTurn) -> OpsHelmTurn {
     OpsHelmTurn {
         kind: x.kind,
@@ -25093,6 +26030,7 @@ pub struct OpsHelmTool {
     pub module: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_tool_out(x: dutiva_core::ops_helm::OpsHelmTool) -> OpsHelmTool {
     OpsHelmTool {
         id: x.id,
@@ -25112,6 +26050,7 @@ pub struct OpsHelmTools {
     pub tools: Vec<OpsHelmTool>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_tools_out(x: dutiva_core::ops_helm::OpsHelmTools) -> OpsHelmTools {
     OpsHelmTools {
         role: x.role,
@@ -25131,6 +26070,7 @@ pub struct OpsHelmSettled {
     pub error: Option<String>,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_settled_out(x: dutiva_core::ops_helm::OpsHelmSettled) -> OpsHelmSettled {
     OpsHelmSettled {
         proposal_id: x.proposal_id,
@@ -25148,6 +26088,7 @@ pub struct OpsHelmPlanStep {
     pub offset_days: i32,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_plan_step_out(x: dutiva_core::ops_helm::OpsHelmPlanStep) -> OpsHelmPlanStep {
     OpsHelmPlanStep {
         title: x.title,
@@ -25184,6 +26125,7 @@ pub struct OpsHelmDraft {
     pub others: bool,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_draft_out(x: dutiva_core::ops_helm::OpsHelmDraft) -> OpsHelmDraft {
     OpsHelmDraft {
         kind: x.kind,
@@ -25216,6 +26158,7 @@ pub struct OpsHelmMemory {
     pub scope: String,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_memory_out(x: dutiva_core::ops_helm::OpsHelmMemory) -> OpsHelmMemory {
     OpsHelmMemory {
         id: x.id,
@@ -25239,6 +26182,7 @@ pub struct OpsHelmSummary {
     pub source: String,
 }
 
+#[cfg(feature = "ops")]
 fn ops_helm_summary_out(x: dutiva_core::ops_helm::OpsHelmSummary) -> OpsHelmSummary {
     OpsHelmSummary {
         scope: x.scope,
@@ -25408,6 +26352,7 @@ pub struct ShelfSettings {
     pub png_pixels: bool,
 }
 
+#[cfg(feature = "library")]
 impl From<dutiva_core::shelf::ShelfSettings> for ShelfSettings {
     fn from(x: dutiva_core::shelf::ShelfSettings) -> Self {
         Self {
@@ -25452,6 +26397,7 @@ pub struct OwnSite {
     pub by_default: bool,
 }
 
+#[cfg(feature = "library")]
 impl From<dutiva_core::shelf_own::OwnSite> for OwnSite {
     fn from(x: dutiva_core::shelf_own::OwnSite) -> Self {
         Self {
@@ -25519,6 +26465,7 @@ pub struct ShelfFragment {
     pub ranges: Vec<ShelfSpan>,
 }
 
+#[cfg(feature = "library")]
 fn shelf_files_out(files: Vec<dutiva_core::shelf::ShelfFile>) -> Vec<ShelfFile> {
     files
         .into_iter()
@@ -25529,15 +26476,18 @@ fn shelf_files_out(files: Vec<dutiva_core::shelf::ShelfFile>) -> Vec<ShelfFile> 
         .collect()
 }
 
+#[cfg(feature = "library")]
 fn shelf_size(n: u64) -> i64 {
     i64::try_from(n).unwrap_or(i64::MAX)
 }
 
 /// Milliseconds: 49 days fit, far past any film.
+#[cfg(feature = "library")]
 fn shelf_ms(n: u64) -> u32 {
     u32::try_from(n).unwrap_or(u32::MAX)
 }
 
+#[cfg(feature = "library")]
 fn shelf_item_out(x: dutiva_core::shelf::ShelfItem) -> ShelfItem {
     ShelfItem {
         id: x.id,
@@ -25572,356 +26522,656 @@ impl DutivaCore {
     /// Dutiva Library's core (ADR-0028) with no project yet: a testing
     /// build, every item kept on this device. `key` opens the store;
     /// `library_key` opens the items and is never written.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn open_library(
         db_path: String,
         key: Vec<u8>,
         library_key: Vec<u8>,
     ) -> Result<DutivaCore, Failure> {
-        let key: [u8; 32] = key
-            .try_into()
-            .map_err(|_| Failure::of(FailureKind::StoreLocked))?;
-        let library_key: [u8; 32] = library_key
-            .try_into()
-            .map_err(|_| Failure::of(FailureKind::StoreLocked))?;
-        dutiva_core::Core::open_library(Path::new(&db_path), &key, &library_key)
-            .map(DutivaCore)
-            .map_err(Into::into)
+        #[cfg(feature = "library")]
+        {
+            let key: [u8; 32] = key
+                .try_into()
+                .map_err(|_| Failure::of(FailureKind::StoreLocked))?;
+            let library_key: [u8; 32] = library_key
+                .try_into()
+                .map_err(|_| Failure::of(FailureKind::StoreLocked))?;
+            dutiva_core::Core::open_library(Path::new(&db_path), &key, &library_key)
+                .map(DutivaCore)
+                .map_err(Into::into)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Begins keeping a file from its name, size and first bytes.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_import_begin(
         &self,
         file_name: String,
         size: i64,
         head: Vec<u8>,
     ) -> Result<ShelfImport, Failure> {
-        let size = u64::try_from(size).unwrap_or(0);
-        let x = self.0.shelf_import_begin(&file_name, size, &head)?;
-        Ok(ShelfImport {
-            id: x.id,
-            kind: x.kind,
-            mime: x.mime,
-            slices: x.slices,
-            slice_size: x.slice_size,
-        })
+        #[cfg(feature = "library")]
+        {
+            let size = u64::try_from(size).unwrap_or(0);
+            let x = self.0.shelf_import_begin(&file_name, size, &head)?;
+            Ok(ShelfImport {
+                id: x.id,
+                kind: x.kind,
+                mime: x.mime,
+                slices: x.slices,
+                slice_size: x.slice_size,
+            })
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Takes slice `index` of an import; returns the chunks new to the
     /// library, for the app to keep.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_import_chunk(
         &self,
         id: String,
         index: u32,
         plain: Vec<u8>,
     ) -> Result<Vec<ShelfFile>, Failure> {
-        Ok(shelf_files_out(
-            self.0.shelf_import_chunk(&id, index, &plain)?,
-        ))
+        #[cfg(feature = "library")]
+        {
+            Ok(shelf_files_out(
+                self.0.shelf_import_chunk(&id, index, &plain)?,
+            ))
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Seals what is left once every slice is in: the last new chunks.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_import_flush(&self, id: String) -> Result<Vec<ShelfFile>, Failure> {
-        Ok(shelf_files_out(self.0.shelf_import_flush(&id)?))
+        #[cfg(feature = "library")]
+        {
+            Ok(shelf_files_out(self.0.shelf_import_flush(&id)?))
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Finishes an import once it is flushed and its chunks are kept.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_import_finish(&self, id: String) -> Result<ShelfItem, Failure> {
-        Ok(shelf_item_out(self.0.shelf_import_finish(&id)?))
+        #[cfg(feature = "library")]
+        {
+            Ok(shelf_item_out(self.0.shelf_import_finish(&id)?))
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Drops an import under way.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_import_cancel(&self, id: String) {
-        self.0.shelf_import_cancel(&id);
+        #[cfg(feature = "library")]
+        {
+            self.0.shelf_import_cancel(&id);
+        }
+        #[cfg(not(feature = "library"))]
+        {}
     }
 
     /// The pieces an item is made of, in order.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_pieces(&self, id: String) -> Result<Vec<ShelfPiece>, Failure> {
-        Ok(self
-            .0
-            .shelf_pieces(&id)?
-            .into_iter()
-            .map(|p| ShelfPiece {
-                file: p.file,
-                offset: shelf_size(p.offset),
-                length: p.length,
-                plain: p.plain,
-            })
-            .collect())
+        #[cfg(feature = "library")]
+        {
+            Ok(self
+                .0
+                .shelf_pieces(&id)?
+                .into_iter()
+                .map(|p| ShelfPiece {
+                    file: p.file,
+                    offset: shelf_size(p.offset),
+                    length: p.length,
+                    plain: p.plain,
+                })
+                .collect())
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Opens piece `index` of an item from its sealed bytes.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_open_piece(
         &self,
         id: String,
         index: u32,
         sealed: Vec<u8>,
     ) -> Result<Vec<u8>, Failure> {
-        Ok(self.0.shelf_open_piece(&id, index, &sealed)?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_open_piece(&id, index, &sealed)?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// An item's file from its pieces opened end to end: the original
     /// JPEG of a `jpeg_jxl` item, a fresh PNG of a `png_jxl_pixels` one,
     /// checked.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_original(&self, id: String, stored: Vec<u8>) -> Result<Vec<u8>, Failure> {
-        Ok(self.0.shelf_original(&id, &stored)?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_original(&id, &stored)?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Library's settings the core keeps.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_settings(&self) -> Result<ShelfSettings, Failure> {
-        Ok(self.0.shelf_settings()?.into())
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_settings()?.into())
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Records whether the person agrees that a PNG may be kept as its
     /// pixels.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings, Failure> {
-        Ok(self.0.shelf_set_png_pixels(agreed)?.into())
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_set_png_pixels(agreed)?.into())
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Every file the library keeps on this device.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_files(&self) -> Result<Vec<String>, Failure> {
-        Ok(self.0.shelf_files()?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_files()?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// A book's chapters, from its whole file.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_book_chapters(&self, bytes: Vec<u8>) -> Result<Vec<ShelfChapter>, Failure> {
-        Ok(self
-            .0
-            .shelf_book_chapters(&bytes)?
-            .into_iter()
-            .map(|c| ShelfChapter {
-                title: c.title,
-                text: c.text,
-            })
-            .collect())
+        #[cfg(feature = "library")]
+        {
+            Ok(self
+                .0
+                .shelf_book_chapters(&bytes)?
+                .into_iter()
+                .map(|c| ShelfChapter {
+                    title: c.title,
+                    text: c.text,
+                })
+                .collect())
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// One item, deleted or not.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_item(&self, id: String) -> Result<Option<ShelfItem>, Failure> {
-        Ok(self.0.shelf_item(&id)?.map(shelf_item_out))
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_item(&id)?.map(shelf_item_out))
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// The items on the shelf.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_items(&self, filter: ShelfFilter) -> Result<Vec<ShelfItem>, Failure> {
-        let filter = dutiva_core::shelf::ShelfFilter {
-            kind: filter.kind,
-            collection: filter.collection,
-            sort: filter.sort,
-        };
-        Ok(self
-            .0
-            .shelf_items(&filter)?
-            .into_iter()
-            .map(shelf_item_out)
-            .collect())
+        #[cfg(feature = "library")]
+        {
+            let filter = dutiva_core::shelf::ShelfFilter {
+                kind: filter.kind,
+                collection: filter.collection,
+                sort: filter.sort,
+            };
+            Ok(self
+                .0
+                .shelf_items(&filter)?
+                .into_iter()
+                .map(shelf_item_out)
+                .collect())
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// An item's thumbnail (a JPEG), if it has one.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_thumbnail(&self, id: String) -> Result<Option<Vec<u8>>, Failure> {
-        Ok(self.0.shelf_thumbnail(&id)?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_thumbnail(&id)?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Changes an item's title, tags, notes and author.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_update(&self, id: String, edit: ShelfEdit) -> Result<ShelfItem, Failure> {
-        let edit = dutiva_core::shelf::ShelfEdit {
-            title: edit.title,
-            tags: edit.tags,
-            notes: edit.notes,
-            author: edit.author,
-        };
-        Ok(shelf_item_out(self.0.shelf_update(&id, edit)?))
+        #[cfg(feature = "library")]
+        {
+            let edit = dutiva_core::shelf::ShelfEdit {
+                title: edit.title,
+                tags: edit.tags,
+                notes: edit.notes,
+                author: edit.author,
+            };
+            Ok(shelf_item_out(self.0.shelf_update(&id, edit)?))
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Keeps where an item was left off.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_set_left_off(
         &self,
         id: String,
         locator: String,
         fraction: f64,
     ) -> Result<(), Failure> {
-        Ok(self.0.shelf_set_left_off(&id, &locator, fraction)?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_set_left_off(&id, &locator, fraction)?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Moves an item to Recently deleted.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_delete(&self, id: String) -> Result<(), Failure> {
-        Ok(self.0.shelf_delete(&id)?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_delete(&id)?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Brings an item back from Recently deleted.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_restore(&self, id: String) -> Result<(), Failure> {
-        Ok(self.0.shelf_restore(&id)?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_restore(&id)?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// What is in Recently deleted.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_deleted(&self) -> Result<Vec<ShelfItem>, Failure> {
-        Ok(self
-            .0
-            .shelf_deleted()?
-            .into_iter()
-            .map(shelf_item_out)
-            .collect())
+        #[cfg(feature = "library")]
+        {
+            Ok(self
+                .0
+                .shelf_deleted()?
+                .into_iter()
+                .map(shelf_item_out)
+                .collect())
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Deletes an item for good; the app removes the files returned.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_delete_forever(&self, id: String) -> Result<Vec<String>, Failure> {
-        Ok(self.0.shelf_delete_forever(&id)?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_delete_forever(&id)?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Removes what has waited out Recently deleted; the app removes their files.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_sweep(&self) -> Result<Vec<String>, Failure> {
-        Ok(self.0.shelf_sweep()?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_sweep()?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Items matching every word of `query`, best first.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_search(&self, query: String) -> Result<Vec<ShelfHit>, Failure> {
-        Ok(self
-            .0
-            .shelf_search(&query)?
-            .into_iter()
-            .map(|h| ShelfHit {
-                item: shelf_item_out(h.item),
-                snippet: h.snippet,
-            })
-            .collect())
+        #[cfg(feature = "library")]
+        {
+            Ok(self
+                .0
+                .shelf_search(&query)?
+                .into_iter()
+                .map(|h| ShelfHit {
+                    item: shelf_item_out(h.item),
+                    snippet: h.snippet,
+                })
+                .collect())
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Every collection, by name.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_collections(&self) -> Result<Vec<ShelfCollection>, Failure> {
-        Ok(self
-            .0
-            .shelf_collections()?
-            .into_iter()
-            .map(|c| ShelfCollection {
-                id: c.id,
-                name: c.name,
-                items: c.items,
-            })
-            .collect())
+        #[cfg(feature = "library")]
+        {
+            Ok(self
+                .0
+                .shelf_collections()?
+                .into_iter()
+                .map(|c| ShelfCollection {
+                    id: c.id,
+                    name: c.name,
+                    items: c.items,
+                })
+                .collect())
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Makes a collection (no `id`) or renames one.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_save_collection(
         &self,
         id: Option<String>,
         name: String,
     ) -> Result<ShelfCollection, Failure> {
-        let c = self.0.shelf_save_collection(id.as_deref(), &name)?;
-        Ok(ShelfCollection {
-            id: c.id,
-            name: c.name,
-            items: c.items,
-        })
+        #[cfg(feature = "library")]
+        {
+            let c = self.0.shelf_save_collection(id.as_deref(), &name)?;
+            Ok(ShelfCollection {
+                id: c.id,
+                name: c.name,
+                items: c.items,
+            })
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Deletes a collection; its items stay.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_delete_collection(&self, id: String) -> Result<(), Failure> {
-        Ok(self.0.shelf_delete_collection(&id)?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_delete_collection(&id)?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Puts an item in a collection, or takes it out.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_set_in_collection(
         &self,
         item: String,
         collection: String,
         member: bool,
     ) -> Result<(), Failure> {
-        Ok(self.0.shelf_set_in_collection(&item, &collection, member)?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_set_in_collection(&item, &collection, member)?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// A top-level MP4 box's header, from the bytes at its start.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_mp4_box(&self, head: Vec<u8>) -> Result<Option<ShelfBox>, Failure> {
-        Ok(self.0.shelf_mp4_box(&head)?.map(|b| ShelfBox {
-            kind: b.kind,
-            header: b.header,
-            size: shelf_size(b.size),
-        }))
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_mp4_box(&head)?.map(|b| ShelfBox {
+                kind: b.kind,
+                header: b.header,
+                size: shelf_size(b.size),
+            }))
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Opens an MP4 for streaming from its index (the whole `moov` box).
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_stream_open(&self, id: String, moov: Vec<u8>) -> Result<ShelfStream, Failure> {
-        let s = self.0.shelf_stream_open(&id, &moov)?;
-        Ok(ShelfStream {
-            mime: s.mime,
-            init: s.init,
-            duration_ms: shelf_ms(s.duration_ms),
-            starts_ms: s.starts_ms.into_iter().map(shelf_ms).collect(),
-        })
+        #[cfg(feature = "library")]
+        {
+            let s = self.0.shelf_stream_open(&id, &moov)?;
+            Ok(ShelfStream {
+                mime: s.mime,
+                init: s.init,
+                duration_ms: shelf_ms(s.duration_ms),
+                starts_ms: s.starts_ms.into_iter().map(shelf_ms).collect(),
+            })
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Fragment `index` of an open stream.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_stream_fragment(&self, id: String, index: u32) -> Result<ShelfFragment, Failure> {
-        let f = self.0.shelf_stream_fragment(&id, index)?;
-        Ok(ShelfFragment {
-            head: f.head,
-            ranges: f
-                .ranges
-                .into_iter()
-                .map(|r| ShelfSpan {
-                    offset: shelf_size(r.offset),
-                    length: r.length,
-                })
-                .collect(),
-        })
+        #[cfg(feature = "library")]
+        {
+            let f = self.0.shelf_stream_fragment(&id, index)?;
+            Ok(ShelfFragment {
+                head: f.head,
+                ranges: f
+                    .ranges
+                    .into_iter()
+                    .map(|r| ShelfSpan {
+                        offset: shelf_size(r.offset),
+                        length: r.length,
+                    })
+                    .collect(),
+            })
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Closes a stream.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_stream_close(&self, id: String) {
-        self.0.shelf_stream_close(&id);
+        #[cfg(feature = "library")]
+        {
+            self.0.shelf_stream_close(&id);
+        }
+        #[cfg(not(feature = "library"))]
+        {}
     }
 
     /// The chunks to recompact now, given the device's state: charging,
     /// an unmetered network, and how long it has been idle.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_recompact_due(
         &self,
         charging: bool,
         unmetered: bool,
         idle_secs: u32,
     ) -> Result<Vec<String>, Failure> {
-        Ok(self.0.shelf_recompact_due(charging, unmetered, idle_secs)?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_recompact_due(charging, unmetered, idle_secs)?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// A chunk's checked replacement to write over its file, or none when
     /// recompacting it isn't worth it.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_recompact_chunk(
         &self,
         name: String,
         sealed: Vec<u8>,
     ) -> Result<Option<ShelfFile>, Failure> {
-        Ok(self
-            .0
-            .shelf_recompact_chunk(&name, &sealed)?
-            .map(|f| ShelfFile {
-                name: f.name,
-                bytes: f.bytes,
-            }))
+        #[cfg(feature = "library")]
+        {
+            Ok(self
+                .0
+                .shelf_recompact_chunk(&name, &sealed)?
+                .map(|f| ShelfFile {
+                    name: f.name,
+                    bytes: f.bytes,
+                }))
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Records that a recompacted chunk was written over its file.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_recompact_kept(&self, name: String) -> Result<(), Failure> {
-        Ok(self.0.shelf_recompact_kept(&name)?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_recompact_kept(&name)?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// What the library holds on this device.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_usage(&self) -> Result<ShelfUsage, Failure> {
-        let u = self.0.shelf_usage()?;
-        Ok(ShelfUsage {
-            items: u.items,
-            bytes: shelf_size(u.bytes),
-            deleted_items: u.deleted_items,
-            deleted_bytes: shelf_size(u.deleted_bytes),
-            stored: shelf_size(u.stored),
-        })
+        #[cfg(feature = "library")]
+        {
+            let u = self.0.shelf_usage()?;
+            Ok(ShelfUsage {
+                items: u.items,
+                bytes: shelf_size(u.bytes),
+                deleted_items: u.deleted_items,
+                deleted_bytes: shelf_size(u.deleted_bytes),
+                stored: shelf_size(u.stored),
+            })
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Where an item is kept: `device` (this device only) or `own` (its
     /// sealed pieces and record sync to the person's own server).
     /// `Rejected` (`bad_place`, `not_set`); `InvalidShelf` (`not_found`).
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_set_place(&self, id: String, place: String) -> Result<ShelfItem, Failure> {
-        Ok(shelf_item_out(self.0.shelf_set_place(&id, &place)?))
+        #[cfg(feature = "library")]
+        {
+            Ok(shelf_item_out(self.0.shelf_set_place(&id, &place)?))
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// The person's own storage, if set up.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_own(&self) -> Result<Option<OwnSite>, Failure> {
-        Ok(self.0.shelf_own()?.map(OwnSite::from))
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_own()?.map(OwnSite::from))
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Sets up (or replaces) the person's own storage: the endpoint —
@@ -25930,6 +27180,7 @@ impl DutivaCore {
     /// pair and whether new items go there by default. `Rejected`
     /// (`bad_address`, `not_private`, `empty_key`).
     #[allow(clippy::too_many_arguments)] // a site's fields, set as one
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_own_set(
         &self,
         url: String,
@@ -25940,57 +27191,112 @@ impl DutivaCore {
         secret: String,
         by_default: bool,
     ) -> Result<OwnSite, Failure> {
-        Ok(self
-            .0
-            .shelf_own_set(
-                &url, &bucket, &prefix, &region, &key_id, &secret, by_default,
-            )?
-            .into())
+        #[cfg(feature = "library")]
+        {
+            Ok(self
+                .0
+                .shelf_own_set(
+                    &url, &bucket, &prefix, &region, &key_id, &secret, by_default,
+                )?
+                .into())
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// "Test the connection": lists the bucket's first key. `Rejected`
     /// (`not_set`, `wrong_key`, `no_bucket`), `Offline` when it can't be
     /// reached.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_own_test(&self) -> Result<(), Failure> {
-        Ok(self.0.shelf_own_test()?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_own_test()?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Forgets the person's own storage (the secret included). Items
     /// stay where they are; nothing is removed from the server.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_own_clear(&self) -> Result<(), Failure> {
-        Ok(self.0.shelf_own_clear()?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_own_clear()?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// The chunk files whose sealed bytes the app should hand to
     /// `shelf_own_put`: every chunk an `own` item's manifest names that
     /// the server isn't known to hold yet.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_own_uploads(&self) -> Result<Vec<String>, Failure> {
-        Ok(self.0.shelf_own_uploads()?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_own_uploads()?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Sends one chunk file to the person's server (the bytes the app
     /// read from its own copy). `Rejected` (`not_set`, `bad_name`).
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_own_put(&self, name: String, bytes: Vec<u8>) -> Result<(), Failure> {
-        Ok(self.0.shelf_own_put(&name, &bytes)?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_own_put(&name, &bytes)?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Reads one piece of an `own` item: the sealed bytes fetched from
     /// the person's server, opened to the plaintext.
     /// `InvalidShelf` (`not_found`, `not_own`).
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_fetch(&self, id: String, index: u32) -> Result<Vec<u8>, Failure> {
-        Ok(self.0.shelf_fetch(&id, index)?)
+        #[cfg(feature = "library")]
+        {
+            Ok(self.0.shelf_fetch(&id, index)?)
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 
     /// Pushes what changed here, pulls what changed on the person's
     /// server, and applies forgets. `Rejected` (`not_set`), `Offline`
     /// when it can't be reached.
+    #[allow(unused_variables)] // the typed-stub half does not use every input
     pub fn shelf_own_sync(&self) -> Result<OwnSync, Failure> {
-        let s = self.0.shelf_own_sync()?;
-        Ok(OwnSync {
-            pushed: s.pushed,
-            pulled: s.pulled,
-            removed: s.removed,
-        })
+        #[cfg(feature = "library")]
+        {
+            let s = self.0.shelf_own_sync()?;
+            Ok(OwnSync {
+                pushed: s.pushed,
+                pulled: s.pulled,
+                removed: s.removed,
+            })
+        }
+        #[cfg(not(feature = "library"))]
+        {
+            unsupported_product()
+        }
     }
 }
 
@@ -26040,6 +27346,26 @@ impl From<dutiva_core::agent::AgentCap> for AgentCap {
     }
 }
 
+#[cfg(any(
+    feature = "invest",
+    feature = "wellness",
+    feature = "hr",
+    feature = "careers",
+    feature = "press",
+    feature = "ops",
+    feature = "sentinel",
+    feature = "library"
+))]
+#[cfg(any(
+    feature = "invest",
+    feature = "wellness",
+    feature = "hr",
+    feature = "careers",
+    feature = "press",
+    feature = "ops",
+    feature = "sentinel",
+    feature = "library"
+))]
 fn agent_cap_in(x: AgentCap) -> dutiva_core::agent::AgentCap {
     dutiva_core::agent::AgentCap {
         kind: x.kind,

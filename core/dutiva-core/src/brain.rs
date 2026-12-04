@@ -11,13 +11,6 @@ use crate::model_api::chat_base;
 /// Where an assistant may think.
 pub const BRAINS: &[&str] = &["dutiva", "device", "own"];
 
-/// Whether Dutiva's cloud AI answers. Off since 2026-11-28 (the founder):
-/// every assistant thinks on the device, or with the person's own model,
-/// until it comes back on; turning it on again is this one line. The
-/// core's own tests run with it on so the server paths stay covered;
-/// [`pick_brain`] is tested both ways.
-pub(crate) const CLOUD_AI: bool = cfg!(test);
-
 /// Where an assistant thinks, from what this device kept: `device` or
 /// `own` as chosen; `dutiva` only while the cloud answers; otherwise
 /// `dutiva` with the cloud on and `device` with it off.
@@ -48,19 +41,10 @@ pub(crate) struct KeptModel {
 }
 
 impl Core {
-    /// Whether Dutiva's cloud AI answers on this build ([`CLOUD_AI`]):
-    /// while it does not, every "where it thinks" page shows Dutiva's own
-    /// choice off (the Advisor audit, 2026-11-30). No network; unlike
-    /// `cloud_ai_access`, which asks one product's server about a member.
-    #[must_use]
-    pub fn cloud_ai_on(&self) -> bool {
-        CLOUD_AI
-    }
-
     /// The slot's choice, through [`pick_brain`].
     pub(crate) fn brain_of(&self, s: &BrainSlot) -> Result<String> {
         let kept = self.db().meta_get(s.brain)?;
-        Ok(pick_brain(kept.as_deref(), CLOUD_AI))
+        Ok(pick_brain(kept.as_deref(), crate::CLOUD_AI))
     }
 
     /// Chooses where the slot's assistant thinks: one of [`BRAINS`]; `own`

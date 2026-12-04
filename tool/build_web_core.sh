@@ -34,16 +34,15 @@ flags=(--target wasm32-unknown-unknown -p dutiva_bridge -Z build-std=std,panic_a
 [[ "$profile" == release ]] && flags+=(--release)
 
 # Every app is an ADR-0031 typed-stub product build: its product methods
-# are real, the other products are typed stubs. `core-everything` is
-# transitional while the adapter's conversion helpers and ungrouped
-# product-level free functions remain. `preview` stays in debug builds only
-# (ADR-0031): Invest and Wellness's `--dart-define` preview entry points use
-# it; release builds leave it out.
+# are real, the other products are typed stubs and their conversion helpers
+# compile out. `preview` stays in debug builds only (ADR-0031): Invest and
+# Wellness's `--dart-define` preview entry points use it; release builds leave
+# it out.
 case "$app" in
   invest|wellness|hr|careers|press|ops|sentinel|library)
-    product_features="$app,core-everything"
+    product_features="$app"
     if [[ "$profile" == debug && ( "$app" == invest || "$app" == wellness ) ]]; then
-      product_features="$app,preview,core-everything"
+      product_features="$app,preview"
     fi
     ;;
   *) echo "build_web_core: unknown app $app" >&2; exit 1 ;;

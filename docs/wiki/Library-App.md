@@ -266,7 +266,7 @@ build file follows Invest's: the NDK the Rust core is built with, Android
 8.0 and up, the upload key from `android/key.properties` or
 `DUTIVA_UPLOAD_*`, nothing backed up). The app's shared
 `cargokit.properties` passes `--no-default-features --features
-library,core-everything` to the Android bridge in every build type, the same
+library` to the Android bridge in every build type, the same
 typed-stub product build as the web
 ([ADR-0031](../adr/0031-per-product-cores.md)); iOS's pod build reads the
 same flags, as Linux desktop's CMake integration does. The launcher and adaptive icons are the shelf

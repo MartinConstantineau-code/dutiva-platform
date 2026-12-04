@@ -77,11 +77,10 @@ table, not this page, when a version moves.
   `build/web/index.html` (so each build changes the page).
   Every app is a per-product bridge build ([ADR-0031](../adr/0031-per-product-cores.md)):
   `tool/build_web_core.sh <app>` passes `--no-default-features --features
-  <product>,core-everything`. The generated surface still declares every
-  product, but other products' methods are typed stubs; `core-everything` is a
-  transitional compile-time convenience while conversion helpers and
-  ungrouped product-level free functions remain. Invest and Wellness add
-  `preview` in `--dev` builds only; release builds leave it out. Android
+  <product>`. The generated surface still declares every product, but other
+  products' methods are typed stubs and their conversion helpers compile out.
+  Invest and Wellness add `preview` in `--dev` builds only; release builds
+  leave it out. Android
   reads them through cargokit's Gradle plugin; iOS's pod build and Linux's
   CMake integration read the same per-app `cargokit.properties`.
   Every web surface is served from one Vercel project, `dutiva-website`

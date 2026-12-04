@@ -10,7 +10,7 @@
 //! Nothing here depends on a UI toolkit, a platform SDK or a binding
 //! generator; that is what keeps every device class reachable.
 
-#[cfg(feature = "journal")]
+#[cfg(any(feature = "journal", feature = "invest"))]
 pub mod account;
 #[cfg(feature = "agent")]
 pub mod agent;
@@ -32,6 +32,10 @@ pub(crate) mod host;
 #[cfg(feature = "lipsync")]
 pub mod lipsync;
 pub mod money;
+
+/// Whether Dutiva's cloud AI answers. Off since 2026-11-28 (the founder);
+/// the core's own tests run with it on so server paths stay covered.
+pub(crate) const CLOUD_AI: bool = cfg!(test);
 
 #[cfg(all(feature = "checkin", feature = "sync"))]
 pub mod checkin;
