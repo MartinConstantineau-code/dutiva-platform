@@ -148,13 +148,13 @@ pub(crate) fn attr<'a>(attrs: &'a str, key: &str) -> Option<&'a str> {
 }
 
 /// A Word file's words, for a test of a file the core wrote.
-#[cfg(test)]
+#[cfg(all(test, feature = "hr_workspace"))]
 pub(crate) fn docx_text(bytes: &[u8]) -> Option<String> {
     docx(bytes)
 }
 
 /// One entry of a zip, for a test of a file the core wrote.
-#[cfg(test)]
+#[cfg(all(test, feature = "hr_workspace"))]
 pub(crate) fn unzip_entry(zip: &[u8], want: &str) -> Option<Vec<u8>> {
     unzip(zip, want)
 }

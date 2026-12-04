@@ -167,11 +167,23 @@ Library's release WebAssembly is now 6,044,052 bytes (2,309,635 gzip): another
 (61.2% gzip). Its native Linux release `libdutiva_bridge.so` is 9,638,240
 bytes, 41.5% smaller than the 16,486,624-byte typed-stub measurement and
 58.2% smaller than the 23,069,152-byte monolithic baseline. The final artifact
-booted Library to its shelf in Chrome 156 with cross-origin isolation. This is
-still step 4's first tranche, not its completion: the core's `impl Core` shelf
-methods have not yet moved into a `dutiva-core` `LibraryCore` facade, the
-UniFFI adapter remains monolithic, and the generated shared Dart data types
-are not yet canonicalized into a product-neutral shared surface.
+booted Library to its shelf in Chrome 156 with cross-origin isolation. At
+that point this was still step 4's first tranche, not its completion: the
+core's `impl Core` shelf methods had not yet moved into a `dutiva-core`
+`LibraryCore` facade, the UniFFI adapter remained monolithic, and the
+generated shared Dart data types were not yet canonicalized into a
+product-neutral shared surface.
+
+2026-12-04 — Library's shelf and own-storage rules begin moving behind
+the core facade. Their implementations now live on a crate-private
+borrowing `LibraryCore`; the monolithic `Core` keeps the same public
+signatures as compatibility delegations while every caller moves. This
+covers the shelf, its media/recompression and collection methods, and the
+person's own storage/sync methods. The shared agent implementation stays
+on `Core` because it is not Library-only. No public core API or binding
+surface changed in this tranche, so neither adapter needed regeneration;
+the owned public `LibraryCore`, direct adapter generation and removal of
+the compatibility delegations remain ahead.
 
 ## Consequences
 

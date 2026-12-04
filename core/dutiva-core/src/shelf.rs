@@ -1027,7 +1027,29 @@ fn pack_problem(p: shelf_pack::PackProblem) -> CoreError {
 
 // ---------------------------------------------------------------- the core
 
+/// Library's product facade while its methods move out of the monolithic
+/// core (ADR-0031). It borrows the shared core; a later tranche owns the
+/// core here and the adapters hold this object directly.
+pub(crate) struct LibraryCore<'a> {
+    core: &'a Core,
+}
+
+// The deref is only the migration seam: shelf code keeps access to the
+// shared store/sync helpers while the owned facade is built. It never
+// leaves the crate.
+impl std::ops::Deref for LibraryCore<'_> {
+    type Target = Core;
+
+    fn deref(&self) -> &Self::Target {
+        self.core
+    }
+}
+
 impl Core {
+    pub(crate) fn library(&self) -> LibraryCore<'_> {
+        LibraryCore { core: self }
+    }
+
     /// Opens Dutiva Library (ADR-0028) with no project yet: a testing
     /// build, every item kept on this device. `key` opens the store as
     /// every app's does; `library_key` opens the items and is never
@@ -1067,6 +1089,373 @@ impl Core {
         Ok(core)
     }
 
+    // ── importing ─────────────────────────────────────────────────────
+
+    /// Begins keeping a file: its name, its size and its first bytes (at
+    /// least [`SNIFF_LEN`], or the whole file if shorter), from which its
+    /// kind is judged. The file then comes in slices of `slice_size`.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `empty_file`, `too_large`, `not_library`.
+    pub fn shelf_import_begin(
+        &self,
+        file_name: &str,
+        size: u64,
+        head: &[u8],
+    ) -> Result<ShelfImport> {
+        self.library().shelf_import_begin(file_name, size, head)
+    }
+
+    /// Takes slice `index` of an import (every slice, in order). Returns
+    /// the chunks new to the library: the app keeps each before finishing.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_import`, `out_of_order`, `too_large` (a slice of
+    /// the wrong length, or past the format's limit).
+    pub fn shelf_import_chunk(&self, id: &str, index: u32, plain: &[u8]) -> Result<Vec<ShelfFile>> {
+        self.library().shelf_import_chunk(id, index, plain)
+    }
+
+    /// Seals what is left once every slice is in: the last chunks new to
+    /// the library, for the app to keep; then [`Core::shelf_import_finish`].
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_import`, `incomplete`.
+    pub fn shelf_import_flush(&self, id: &str) -> Result<Vec<ShelfFile>> {
+        self.library().shelf_import_flush(id)
+    }
+
+    /// Finishes an import once it is flushed and its chunks are kept:
+    /// reads its words and makes its thumbnail where it can, seals its
+    /// manifest, and keeps it.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_import`, `incomplete`; a store failure.
+    pub fn shelf_import_finish(&self, id: &str) -> Result<ShelfItem> {
+        self.library().shelf_import_finish(id)
+    }
+
+    /// Drops an import under way; the app removes what it wrote (the
+    /// files no item owns, at the latest when it next opens).
+    pub fn shelf_import_cancel(&self, id: &str) {
+        self.library().shelf_import_cancel(id);
+    }
+
+    /// The pieces an item is made of, in order: which file the app reads,
+    /// where, and how many bytes each opens to.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `unreadable` when its manifest or a
+    /// chunk it lists is missing.
+    pub fn shelf_pieces(&self, id: &str) -> Result<Vec<ShelfPiece>> {
+        self.library().shelf_pieces(id)
+    }
+
+    /// Opens piece `index` of an item from the sealed bytes the app read.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `unreadable` when the bytes don't open
+    /// (changed, moved, another item's or another library's, or a chunk
+    /// whose content isn't its name).
+    pub fn shelf_open_piece(&self, id: &str, index: u32, sealed: &[u8]) -> Result<Vec<u8>> {
+        self.library().shelf_open_piece(id, index, sealed)
+    }
+
+    /// An item's file from its stored stream (its pieces opened, in order,
+    /// end to end), checked against what its manifest says it rebuilds
+    /// to: the stream itself, the original JPEG of a `jpeg_jxl` item, or a
+    /// fresh PNG of a `png_jxl_pixels` item's pixels. A `shelf@1` item's
+    /// pieces are its file.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `unreadable` when what was handed over
+    /// doesn't rebuild to the original.
+    pub fn shelf_original(&self, id: &str, stored: &[u8]) -> Result<Vec<u8>> {
+        self.library().shelf_original(id, stored)
+    }
+
+    /// Library's settings the core keeps.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_settings(&self) -> Result<ShelfSettings> {
+        self.library().shelf_settings()
+    }
+
+    /// Records whether the person agrees that a PNG may be kept as its
+    /// pixels. Items already kept stay as they are.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings> {
+        self.library().shelf_set_png_pixels(agreed)
+    }
+
+    /// A book's chapters in reading order, from its whole file: EPUB's
+    /// spine, each chapter's heading and paragraphs.
+    ///
+    /// # Errors
+    /// `InvalidShelf("unreadable")` for a file that is not an EPUB.
+    pub fn shelf_book_chapters(&self, bytes: &[u8]) -> Result<Vec<ShelfChapter>> {
+        self.library().shelf_book_chapters(bytes)
+    }
+
+    // ── items ─────────────────────────────────────────────────────────
+
+    /// One item, deleted or not.
+    ///
+    /// # Errors
+    /// A store failure; `not_library`.
+    pub fn shelf_item(&self, id: &str) -> Result<Option<ShelfItem>> {
+        self.library().shelf_item(id)
+    }
+
+    /// The items on the shelf (Recently deleted left out).
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `bad_kind`, `bad_sort`.
+    pub fn shelf_items(&self, filter: &ShelfFilter) -> Result<Vec<ShelfItem>> {
+        self.library().shelf_items(filter)
+    }
+
+    /// An item's thumbnail (a JPEG), if it has one.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_thumbnail(&self, id: &str) -> Result<Option<Vec<u8>>> {
+        self.library().shelf_thumbnail(id)
+    }
+
+    /// Changes an item's title, tags, notes and author.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `blank_title`, `too_long`,
+    /// `too_many_tags`.
+    pub fn shelf_update(&self, id: &str, edit: ShelfEdit) -> Result<ShelfItem> {
+        self.library().shelf_update(id, edit)
+    }
+
+    /// Keeps where an item was left off.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `too_long`.
+    pub fn shelf_set_left_off(&self, id: &str, locator: &str, fraction: f64) -> Result<()> {
+        self.library().shelf_set_left_off(id, locator, fraction)
+    }
+
+    /// Where an item is kept: `device` or `own` (`synced` needs Library's
+    /// server, which isn't built; ADR-0028, decisions 7 and 14). Moving
+    /// an item to `own` queues its upload; taking it back tells the
+    /// server to forget it.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `bad_place`, `not_supported` (`synced`,
+    /// or a `shelf@1` item, whose one file has no remote upload path).
+    /// `Rejected("not_set")` when `own` isn't set up.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_set_place(&self, id: &str, place: &str) -> Result<ShelfItem> {
+        self.library().shelf_set_place(id, place)
+    }
+
+    // ── deleting ──────────────────────────────────────────────────────
+
+    /// Moves an item to Recently deleted for [`KEEP_DELETED_DAYS`] days.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_found")`.
+    pub fn shelf_delete(&self, id: &str) -> Result<()> {
+        self.library().shelf_delete(id)
+    }
+
+    /// Brings an item back from Recently deleted, into its collections.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `not_deleted`.
+    pub fn shelf_restore(&self, id: &str) -> Result<()> {
+        self.library().shelf_restore(id)
+    }
+
+    /// What is in Recently deleted, most recently deleted first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_deleted(&self) -> Result<Vec<ShelfItem>> {
+        self.library().shelf_deleted()
+    }
+
+    /// Deletes an item from Recently deleted for good. Returns the files
+    /// the app removes: its own file (`shelf@1`), and the chunks no other
+    /// manifest lists.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `not_deleted`.
+    pub fn shelf_delete_forever(&self, id: &str) -> Result<Vec<String>> {
+        self.library().shelf_delete_forever(id)
+    }
+
+    /// Removes what has been in Recently deleted for [`KEEP_DELETED_DAYS`]
+    /// days. Returns the files the app removes, as
+    /// [`Core::shelf_delete_forever`] does. Run on open.
+    ///
+    /// # Errors
+    /// A store failure; `unreadable` when a manifest doesn't open (then
+    /// nothing is removed).
+    pub fn shelf_sweep(&self) -> Result<Vec<String>> {
+        self.library().shelf_sweep()
+    }
+
+    /// Every file the library keeps on this device. A file the app holds
+    /// that isn't here is left from an import that didn't finish.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_files(&self) -> Result<Vec<String>> {
+        self.library().shelf_files()
+    }
+
+    // ── search ────────────────────────────────────────────────────────
+
+    /// Items whose title, tags, notes, author or words match every word
+    /// of `query` (each as a prefix), best first. Recently deleted is left
+    /// out.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_search(&self, query: &str) -> Result<Vec<ShelfHit>> {
+        self.library().shelf_search(query)
+    }
+
+    // ── collections ───────────────────────────────────────────────────
+
+    /// Every collection, by name.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_collections(&self) -> Result<Vec<ShelfCollection>> {
+        self.library().shelf_collections()
+    }
+
+    /// Makes a collection (no `id`) or renames one.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `blank_name`, `too_long`, `name_taken`, `not_found`.
+    pub fn shelf_save_collection(&self, id: Option<&str>, name: &str) -> Result<ShelfCollection> {
+        self.library().shelf_save_collection(id, name)
+    }
+
+    /// Deletes a collection; its items stay on the shelf.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_found")`.
+    pub fn shelf_delete_collection(&self, id: &str) -> Result<()> {
+        self.library().shelf_delete_collection(id)
+    }
+
+    /// Puts an item in a collection, or takes it out.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_found")` for either.
+    pub fn shelf_set_in_collection(
+        &self,
+        item: &str,
+        collection: &str,
+        member: bool,
+    ) -> Result<()> {
+        self.library()
+            .shelf_set_in_collection(item, collection, member)
+    }
+
+    // ── streaming ─────────────────────────────────────────────────────
+
+    /// A top-level MP4 box's header, from the item's bytes at its start
+    /// (16 are enough): how the app walks to the file's index.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`.
+    pub fn shelf_mp4_box(&self, head: &[u8]) -> Result<Option<ShelfBox>> {
+        self.library().shelf_mp4_box(head)
+    }
+
+    /// Opens an MP4 video or song for streaming from its index (the whole
+    /// `moov` box, read from the item): the init segment, and where
+    /// each fragment starts. The file itself is never changed.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `not_streamable` for anything but
+    /// an MP4 whose tracks this names (H.264 video; AAC, Opus or FLAC
+    /// audio) and whose samples are inside the file. The app then plays
+    /// the whole decrypted copy.
+    pub fn shelf_stream_open(&self, id: &str, moov: &[u8]) -> Result<ShelfStream> {
+        self.library().shelf_stream_open(id, moov)
+    }
+
+    /// Fragment `index` of an open stream.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_stream` (not opened, or closed); `not_found`
+    /// past the last fragment.
+    pub fn shelf_stream_fragment(&self, id: &str, index: u32) -> Result<ShelfFragment> {
+        self.library().shelf_stream_fragment(id, index)
+    }
+
+    /// Closes a stream.
+    pub fn shelf_stream_close(&self, id: &str) {
+        self.library().shelf_stream_close(id);
+    }
+
+    // ── recompaction ──────────────────────────────────────────────────
+
+    /// The chunks to recompact now (at most [`RECOMPACT_BATCH`] file
+    /// names), given what the app reports of the device: charging, on an
+    /// unmetered network (Wi-Fi or a wire), and idle for `idle_secs`
+    /// seconds. Nothing unless all three hold and it has been idle
+    /// [`RECOMPACT_IDLE_SECS`]; nothing once every chunk has been tried.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_recompact_due(
+        &self,
+        charging: bool,
+        unmetered: bool,
+        idle_secs: u32,
+    ) -> Result<Vec<String>> {
+        self.library()
+            .shelf_recompact_due(charging, unmetered, idle_secs)
+    }
+
+    /// Recompacts one chunk from the sealed bytes the app read: its
+    /// replacement, rewritten at zstd's high level and checked (it opens to
+    /// the same content under the same id), for the app to write over the
+    /// file and then report with [`Core::shelf_recompact_kept`]; or `None`
+    /// when it isn't worth it (under 2%), and the chunk is not tried again.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found` for a name that isn't a chunk the
+    /// library holds; `unreadable` when the bytes don't open.
+    pub fn shelf_recompact_chunk(&self, name: &str, sealed: &[u8]) -> Result<Option<ShelfFile>> {
+        self.library().shelf_recompact_chunk(name, sealed)
+    }
+
+    /// Records that the app wrote a recompacted chunk over its file: its
+    /// new size counts from now on.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_found")` for a chunk not handed out by
+    /// [`Core::shelf_recompact_chunk`].
+    pub fn shelf_recompact_kept(&self, name: &str) -> Result<()> {
+        self.library().shelf_recompact_kept(name)
+    }
+
+    /// What the library holds on this device.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_usage(&self) -> Result<ShelfUsage> {
+        self.library().shelf_usage()
+    }
+}
+
+impl LibraryCore<'_> {
     pub(crate) fn shelf_product(&self) -> Result<()> {
         if self.remote.domain() == "library" {
             Ok(())
@@ -1089,13 +1478,7 @@ impl Core {
             .ok_or_else(|| invalid("not_library"))
     }
 
-    /// Begins keeping a file: its name, its size and its first bytes (at
-    /// least [`SNIFF_LEN`], or the whole file if shorter), from which its
-    /// kind is judged. The file then comes in slices of `slice_size`.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `empty_file`, `too_large`, `not_library`.
-    pub fn shelf_import_begin(
+    pub(crate) fn shelf_import_begin(
         &self,
         file_name: &str,
         size: u64,
@@ -1151,7 +1534,6 @@ impl Core {
         Ok(import)
     }
 
-    /// Whether the library already holds a chunk.
     fn chunk_held(&self, id: &ChunkId) -> bool {
         self.db()
             .conn
@@ -1163,13 +1545,12 @@ impl Core {
             .unwrap_or(false)
     }
 
-    /// Takes slice `index` of an import (every slice, in order). Returns
-    /// the chunks new to the library: the app keeps each before finishing.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `no_import`, `out_of_order`, `too_large` (a slice of
-    /// the wrong length, or past the format's limit).
-    pub fn shelf_import_chunk(&self, id: &str, index: u32, plain: &[u8]) -> Result<Vec<ShelfFile>> {
+    pub(crate) fn shelf_import_chunk(
+        &self,
+        id: &str,
+        index: u32,
+        plain: &[u8],
+    ) -> Result<Vec<ShelfFile>> {
         let mut imports = lock(&self.shelf.imports);
         let im = imports.get_mut(id).ok_or_else(|| invalid("no_import"))?;
         if u64::from(index) != im.next || im.next >= im.slices {
@@ -1193,12 +1574,7 @@ impl Core {
         Ok(files_of(&mut im.sealed, out))
     }
 
-    /// Seals what is left once every slice is in: the last chunks new to
-    /// the library, for the app to keep; then [`Core::shelf_import_finish`].
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `no_import`, `incomplete`.
-    pub fn shelf_import_flush(&self, id: &str) -> Result<Vec<ShelfFile>> {
+    pub(crate) fn shelf_import_flush(&self, id: &str) -> Result<Vec<ShelfFile>> {
         let mut imports = lock(&self.shelf.imports);
         let im = imports.get_mut(id).ok_or_else(|| invalid("no_import"))?;
         if im.next != im.slices {
@@ -1228,13 +1604,7 @@ impl Core {
         Ok(files_of(&mut im.sealed, out))
     }
 
-    /// Finishes an import once it is flushed and its chunks are kept:
-    /// reads its words and makes its thumbnail where it can, seals its
-    /// manifest, and keeps it.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `no_import`, `incomplete`; a store failure.
-    pub fn shelf_import_finish(&self, id: &str) -> Result<ShelfItem> {
+    pub(crate) fn shelf_import_finish(&self, id: &str) -> Result<ShelfItem> {
         let im = {
             let mut imports = lock(&self.shelf.imports);
             let im = imports.get(id).ok_or_else(|| invalid("no_import"))?;
@@ -1317,16 +1687,12 @@ impl Core {
         self.shelf_item(id)?.ok_or_else(|| invalid("not_found"))
     }
 
-    /// Drops an import under way; the app removes what it wrote (the
-    /// files no item owns, at the latest when it next opens).
-    pub fn shelf_import_cancel(&self, id: &str) {
+    pub(crate) fn shelf_import_cancel(&self, id: &str) {
         lock(&self.shelf.imports).remove(id);
     }
 
     // ── reading ───────────────────────────────────────────────────────
 
-    /// An item's format, `shelf@1` header, wrapped file key and sealed
-    /// manifest.
     fn shelf_row(&self, id: &str) -> Result<Row> {
         self.shelf_product()?;
         let row = self
@@ -1353,7 +1719,6 @@ impl Core {
             .map_err(|_| invalid("unreadable"))
     }
 
-    /// A `shelf@2` item's manifest, opened once and kept while the core is.
     pub(crate) fn manifest(&self, id: &str) -> Result<std::sync::Arc<Manifest>> {
         if let Some(m) = lock(&self.shelf.manifests).get(id) {
             return Ok(m.clone());
@@ -1367,13 +1732,7 @@ impl Core {
         Ok(m)
     }
 
-    /// The pieces an item is made of, in order: which file the app reads,
-    /// where, and how many bytes each opens to.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `not_found`; `unreadable` when its manifest or a
-    /// chunk it lists is missing.
-    pub fn shelf_pieces(&self, id: &str) -> Result<Vec<ShelfPiece>> {
+    pub(crate) fn shelf_pieces(&self, id: &str) -> Result<Vec<ShelfPiece>> {
         let (format, header, wrapped, _) = self.shelf_row(id)?;
         if format == 1 {
             let header = Header::from_bytes(&header).map_err(|_| invalid("unreadable"))?;
@@ -1414,13 +1773,7 @@ impl Core {
             .collect()
     }
 
-    /// Opens piece `index` of an item from the sealed bytes the app read.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `not_found`; `unreadable` when the bytes don't open
-    /// (changed, moved, another item's or another library's, or a chunk
-    /// whose content isn't its name).
-    pub fn shelf_open_piece(&self, id: &str, index: u32, sealed: &[u8]) -> Result<Vec<u8>> {
+    pub(crate) fn shelf_open_piece(&self, id: &str, index: u32, sealed: &[u8]) -> Result<Vec<u8>> {
         let (format, header, wrapped, _) = self.shelf_row(id)?;
         if format == 1 {
             let header = Header::from_bytes(&header).map_err(|_| invalid("unreadable"))?;
@@ -1442,16 +1795,7 @@ impl Core {
         shelf_pack::open_chunk(&self.pack_keys()?, chunk, sealed).map_err(|_| invalid("unreadable"))
     }
 
-    /// An item's file from its stored stream (its pieces opened, in order,
-    /// end to end), checked against what its manifest says it rebuilds
-    /// to: the stream itself, the original JPEG of a `jpeg_jxl` item, or a
-    /// fresh PNG of a `png_jxl_pixels` item's pixels. A `shelf@1` item's
-    /// pieces are its file.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `not_found`; `unreadable` when what was handed over
-    /// doesn't rebuild to the original.
-    pub fn shelf_original(&self, id: &str, stored: &[u8]) -> Result<Vec<u8>> {
+    pub(crate) fn shelf_original(&self, id: &str, stored: &[u8]) -> Result<Vec<u8>> {
         let (format, _, _, _) = self.shelf_row(id)?;
         if format == 1 {
             return Ok(stored.to_vec());
@@ -1460,11 +1804,7 @@ impl Core {
         shelf_transform::original(&m, stored).ok_or_else(|| invalid("unreadable"))
     }
 
-    /// Library's settings the core keeps.
-    ///
-    /// # Errors
-    /// `InvalidShelf("not_library")`; a store failure.
-    pub fn shelf_settings(&self) -> Result<ShelfSettings> {
+    pub(crate) fn shelf_settings(&self) -> Result<ShelfSettings> {
         self.shelf_product()?;
         Ok(ShelfSettings {
             can_transform: shelf_transform::CAN_ENCODE,
@@ -1472,23 +1812,13 @@ impl Core {
         })
     }
 
-    /// Records whether the person agrees that a PNG may be kept as its
-    /// pixels. Items already kept stay as they are.
-    ///
-    /// # Errors
-    /// `InvalidShelf("not_library")`; a store failure.
-    pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings> {
+    pub(crate) fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings> {
         self.shelf_product()?;
         self.db().meta_set(PNG_PIXELS, agreed.then_some("1"))?;
         self.shelf_settings()
     }
 
-    /// A book's chapters in reading order, from its whole file: EPUB's
-    /// spine, each chapter's heading and paragraphs.
-    ///
-    /// # Errors
-    /// `InvalidShelf("unreadable")` for a file that is not an EPUB.
-    pub fn shelf_book_chapters(&self, bytes: &[u8]) -> Result<Vec<ShelfChapter>> {
+    pub(crate) fn shelf_book_chapters(&self, bytes: &[u8]) -> Result<Vec<ShelfChapter>> {
         self.shelf_product()?;
         epub(bytes)
             .map(|b| b.chapters)
@@ -1498,11 +1828,7 @@ impl Core {
 
     // ── items ─────────────────────────────────────────────────────────
 
-    /// One item, deleted or not.
-    ///
-    /// # Errors
-    /// A store failure; `not_library`.
-    pub fn shelf_item(&self, id: &str) -> Result<Option<ShelfItem>> {
+    pub(crate) fn shelf_item(&self, id: &str) -> Result<Option<ShelfItem>> {
         self.shelf_product()?;
         let db = self.db();
         let item = db
@@ -1525,11 +1851,7 @@ impl Core {
         Ok(Some(item))
     }
 
-    /// The items on the shelf (Recently deleted left out).
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `bad_kind`, `bad_sort`.
-    pub fn shelf_items(&self, filter: &ShelfFilter) -> Result<Vec<ShelfItem>> {
+    pub(crate) fn shelf_items(&self, filter: &ShelfFilter) -> Result<Vec<ShelfItem>> {
         self.shelf_product()?;
         if let Some(kind) = &filter.kind
             && !KINDS.contains(&kind.as_str())
@@ -1558,11 +1880,7 @@ impl Core {
             .collect()
     }
 
-    /// An item's thumbnail (a JPEG), if it has one.
-    ///
-    /// # Errors
-    /// A store failure.
-    pub fn shelf_thumbnail(&self, id: &str) -> Result<Option<Vec<u8>>> {
+    pub(crate) fn shelf_thumbnail(&self, id: &str) -> Result<Option<Vec<u8>>> {
         self.shelf_product()?;
         Ok(self
             .db()
@@ -1576,12 +1894,7 @@ impl Core {
             .flatten())
     }
 
-    /// Changes an item's title, tags, notes and author.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `not_found`, `blank_title`, `too_long`,
-    /// `too_many_tags`.
-    pub fn shelf_update(&self, id: &str, edit: ShelfEdit) -> Result<ShelfItem> {
+    pub(crate) fn shelf_update(&self, id: &str, edit: ShelfEdit) -> Result<ShelfItem> {
         self.shelf_product()?;
         let title = edit.title.split_whitespace().collect::<Vec<_>>().join(" ");
         if title.is_empty() {
@@ -1627,11 +1940,7 @@ impl Core {
         self.shelf_item(id)?.ok_or_else(|| invalid("not_found"))
     }
 
-    /// Keeps where an item was left off.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `not_found`, `too_long`.
-    pub fn shelf_set_left_off(&self, id: &str, locator: &str, fraction: f64) -> Result<()> {
+    pub(crate) fn shelf_set_left_off(&self, id: &str, locator: &str, fraction: f64) -> Result<()> {
         self.shelf_product()?;
         if chars(locator) > MAX_LOCATOR {
             return Err(invalid("too_long"));
@@ -1653,17 +1962,8 @@ impl Core {
         Ok(())
     }
 
-    /// Where an item is kept: `device` or `own` (`synced` needs Library's
-    /// server, which isn't built; ADR-0028, decisions 7 and 14). Moving
-    /// an item to `own` queues its upload; taking it back tells the
-    /// server to forget it.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `not_found`, `bad_place`, `not_supported` (`synced`,
-    /// or a `shelf@1` item, whose one file has no remote upload path).
-    /// `Rejected("not_set")` when `own` isn't set up.
     #[cfg(feature = "shelf_own")]
-    pub fn shelf_set_place(&self, id: &str, place: &str) -> Result<ShelfItem> {
+    pub(crate) fn shelf_set_place(&self, id: &str, place: &str) -> Result<ShelfItem> {
         self.shelf_product()?;
         match place {
             "device" | "own" => {}
@@ -1704,11 +2004,7 @@ impl Core {
 
     // ── deleting ──────────────────────────────────────────────────────
 
-    /// Moves an item to Recently deleted for [`KEEP_DELETED_DAYS`] days.
-    ///
-    /// # Errors
-    /// `InvalidShelf("not_found")`.
-    pub fn shelf_delete(&self, id: &str) -> Result<()> {
+    pub(crate) fn shelf_delete(&self, id: &str) -> Result<()> {
         self.shelf_product()?;
         let at = next_at(&self.db().conn, "shelf_items", id);
         let n = self.db().conn.execute(
@@ -1722,11 +2018,7 @@ impl Core {
         Ok(())
     }
 
-    /// Brings an item back from Recently deleted, into its collections.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `not_found`, `not_deleted`.
-    pub fn shelf_restore(&self, id: &str) -> Result<()> {
+    pub(crate) fn shelf_restore(&self, id: &str) -> Result<()> {
         self.shelf_product()?;
         self.deleted_only(id)?;
         let at = next_at(&self.db().conn, "shelf_items", id);
@@ -1754,11 +2046,7 @@ impl Core {
         }
     }
 
-    /// What is in Recently deleted, most recently deleted first.
-    ///
-    /// # Errors
-    /// A store failure.
-    pub fn shelf_deleted(&self) -> Result<Vec<ShelfItem>> {
+    pub(crate) fn shelf_deleted(&self) -> Result<Vec<ShelfItem>> {
         self.shelf_product()?;
         let ids: Vec<String> = {
             let db = self.db();
@@ -1773,26 +2061,13 @@ impl Core {
             .collect()
     }
 
-    /// Deletes an item from Recently deleted for good. Returns the files
-    /// the app removes: its own file (`shelf@1`), and the chunks no other
-    /// manifest lists.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `not_found`, `not_deleted`.
-    pub fn shelf_delete_forever(&self, id: &str) -> Result<Vec<String>> {
+    pub(crate) fn shelf_delete_forever(&self, id: &str) -> Result<Vec<String>> {
         self.shelf_product()?;
         self.deleted_only(id)?;
         self.remove_items(&[id.to_owned()])
     }
 
-    /// Removes what has been in Recently deleted for [`KEEP_DELETED_DAYS`]
-    /// days. Returns the files the app removes, as
-    /// [`Core::shelf_delete_forever`] does. Run on open.
-    ///
-    /// # Errors
-    /// A store failure; `unreadable` when a manifest doesn't open (then
-    /// nothing is removed).
-    pub fn shelf_sweep(&self) -> Result<Vec<String>> {
+    pub(crate) fn shelf_sweep(&self) -> Result<Vec<String>> {
         self.shelf_product()?;
         let now = OffsetDateTime::now_utc();
         let gone: Vec<String> = {
@@ -1812,12 +2087,7 @@ impl Core {
         self.remove_items(&gone)
     }
 
-    /// Every file the library keeps on this device. A file the app holds
-    /// that isn't here is left from an import that didn't finish.
-    ///
-    /// # Errors
-    /// A store failure.
-    pub fn shelf_files(&self) -> Result<Vec<String>> {
+    pub(crate) fn shelf_files(&self) -> Result<Vec<String>> {
         self.shelf_product()?;
         let db = self.db();
         let mut files: Vec<String> = {
@@ -1877,9 +2147,6 @@ impl Core {
         Ok(files)
     }
 
-    /// Removes the chunks no manifest lists (every manifest is on this
-    /// device; an import under way counts too) and returns their files.
-    /// A manifest that doesn't open stops it: nothing is removed.
     fn unlisted_chunks(&self) -> Result<Vec<String>> {
         let ids: Vec<String> = {
             let db = self.db();
@@ -1929,13 +2196,7 @@ impl Core {
 
     // ── search ────────────────────────────────────────────────────────
 
-    /// Items whose title, tags, notes, author or words match every word
-    /// of `query` (each as a prefix), best first. Recently deleted is left
-    /// out.
-    ///
-    /// # Errors
-    /// A store failure.
-    pub fn shelf_search(&self, query: &str) -> Result<Vec<ShelfHit>> {
+    pub(crate) fn shelf_search(&self, query: &str) -> Result<Vec<ShelfHit>> {
         self.shelf_product()?;
         let terms: Vec<String> = query
             .split_whitespace()
@@ -1976,11 +2237,7 @@ impl Core {
 
     // ── collections ───────────────────────────────────────────────────
 
-    /// Every collection, by name.
-    ///
-    /// # Errors
-    /// A store failure.
-    pub fn shelf_collections(&self) -> Result<Vec<ShelfCollection>> {
+    pub(crate) fn shelf_collections(&self) -> Result<Vec<ShelfCollection>> {
         self.shelf_product()?;
         let db = self.db();
         let mut stmt = db.conn.prepare(
@@ -2001,11 +2258,11 @@ impl Core {
         Ok(out)
     }
 
-    /// Makes a collection (no `id`) or renames one.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `blank_name`, `too_long`, `name_taken`, `not_found`.
-    pub fn shelf_save_collection(&self, id: Option<&str>, name: &str) -> Result<ShelfCollection> {
+    pub(crate) fn shelf_save_collection(
+        &self,
+        id: Option<&str>,
+        name: &str,
+    ) -> Result<ShelfCollection> {
         self.shelf_product()?;
         let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
         if name.is_empty() {
@@ -2049,11 +2306,7 @@ impl Core {
             .ok_or_else(|| invalid("not_found"))
     }
 
-    /// Deletes a collection; its items stay on the shelf.
-    ///
-    /// # Errors
-    /// `InvalidShelf("not_found")`.
-    pub fn shelf_delete_collection(&self, id: &str) -> Result<()> {
+    pub(crate) fn shelf_delete_collection(&self, id: &str) -> Result<()> {
         self.shelf_product()?;
         #[cfg(feature = "shelf_own")]
         self.own_forget(&format!("coll:{id}"))?;
@@ -2067,11 +2320,7 @@ impl Core {
         Ok(())
     }
 
-    /// Puts an item in a collection, or takes it out.
-    ///
-    /// # Errors
-    /// `InvalidShelf("not_found")` for either.
-    pub fn shelf_set_in_collection(
+    pub(crate) fn shelf_set_in_collection(
         &self,
         item: &str,
         collection: &str,
@@ -2109,26 +2358,12 @@ impl Core {
 
     // ── streaming ─────────────────────────────────────────────────────
 
-    /// A top-level MP4 box's header, from the item's bytes at its start
-    /// (16 are enough): how the app walks to the file's index.
-    ///
-    /// # Errors
-    /// `InvalidShelf("not_library")`.
-    pub fn shelf_mp4_box(&self, head: &[u8]) -> Result<Option<ShelfBox>> {
+    pub(crate) fn shelf_mp4_box(&self, head: &[u8]) -> Result<Option<ShelfBox>> {
         self.shelf_product()?;
         Ok(crate::shelf_media::box_at(head))
     }
 
-    /// Opens an MP4 video or song for streaming from its index (the whole
-    /// `moov` box, read from the item): the init segment, and where
-    /// each fragment starts. The file itself is never changed.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `not_found`; `not_streamable` for anything but
-    /// an MP4 whose tracks this names (H.264 video; AAC, Opus or FLAC
-    /// audio) and whose samples are inside the file. The app then plays
-    /// the whole decrypted copy.
-    pub fn shelf_stream_open(&self, id: &str, moov: &[u8]) -> Result<ShelfStream> {
+    pub(crate) fn shelf_stream_open(&self, id: &str, moov: &[u8]) -> Result<ShelfStream> {
         let item = self.shelf_item(id)?.ok_or_else(|| invalid("not_found"))?;
         if item.mime != "video/mp4" && item.mime != "audio/mp4" {
             return Err(invalid("not_streamable"));
@@ -2152,12 +2387,7 @@ impl Core {
         Ok(stream)
     }
 
-    /// Fragment `index` of an open stream.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `no_stream` (not opened, or closed); `not_found`
-    /// past the last fragment.
-    pub fn shelf_stream_fragment(&self, id: &str, index: u32) -> Result<ShelfFragment> {
+    pub(crate) fn shelf_stream_fragment(&self, id: &str, index: u32) -> Result<ShelfFragment> {
         let streams = lock(&self.shelf.streams);
         let plan = streams.get(id).ok_or_else(|| invalid("no_stream"))?;
         let f = plan
@@ -2173,22 +2403,13 @@ impl Core {
         })
     }
 
-    /// Closes a stream.
-    pub fn shelf_stream_close(&self, id: &str) {
+    pub(crate) fn shelf_stream_close(&self, id: &str) {
         lock(&self.shelf.streams).remove(id);
     }
 
     // ── recompaction ──────────────────────────────────────────────────
 
-    /// The chunks to recompact now (at most [`RECOMPACT_BATCH`] file
-    /// names), given what the app reports of the device: charging, on an
-    /// unmetered network (Wi-Fi or a wire), and idle for `idle_secs`
-    /// seconds. Nothing unless all three hold and it has been idle
-    /// [`RECOMPACT_IDLE_SECS`]; nothing once every chunk has been tried.
-    ///
-    /// # Errors
-    /// `InvalidShelf("not_library")`; a store failure.
-    pub fn shelf_recompact_due(
+    pub(crate) fn shelf_recompact_due(
         &self,
         charging: bool,
         unmetered: bool,
@@ -2212,16 +2433,11 @@ impl Core {
             .collect())
     }
 
-    /// Recompacts one chunk from the sealed bytes the app read: its
-    /// replacement, rewritten at zstd's high level and checked (it opens to
-    /// the same content under the same id), for the app to write over the
-    /// file and then report with [`Core::shelf_recompact_kept`]; or `None`
-    /// when it isn't worth it (under 2%), and the chunk is not tried again.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `not_found` for a name that isn't a chunk the
-    /// library holds; `unreadable` when the bytes don't open.
-    pub fn shelf_recompact_chunk(&self, name: &str, sealed: &[u8]) -> Result<Option<ShelfFile>> {
+    pub(crate) fn shelf_recompact_chunk(
+        &self,
+        name: &str,
+        sealed: &[u8],
+    ) -> Result<Option<ShelfFile>> {
         self.shelf_product()?;
         let id = self.held_chunk(name)?;
         let better = shelf_pack::recompact(&self.pack_keys()?, &id, sealed)
@@ -2242,13 +2458,7 @@ impl Core {
         }))
     }
 
-    /// Records that the app wrote a recompacted chunk over its file: its
-    /// new size counts from now on.
-    ///
-    /// # Errors
-    /// `InvalidShelf("not_found")` for a chunk not handed out by
-    /// [`Core::shelf_recompact_chunk`].
-    pub fn shelf_recompact_kept(&self, name: &str) -> Result<()> {
+    pub(crate) fn shelf_recompact_kept(&self, name: &str) -> Result<()> {
         self.shelf_product()?;
         let id = self.held_chunk(name)?;
         let len = lock(&self.shelf.recompacted)
@@ -2261,7 +2471,6 @@ impl Core {
         Ok(())
     }
 
-    /// The id of a chunk the library holds, from its file name.
     fn held_chunk(&self, name: &str) -> Result<ChunkId> {
         let id = name
             .strip_suffix(".chunk")
@@ -2275,11 +2484,7 @@ impl Core {
         }
     }
 
-    /// What the library holds on this device.
-    ///
-    /// # Errors
-    /// A store failure.
-    pub fn shelf_usage(&self) -> Result<ShelfUsage> {
+    pub(crate) fn shelf_usage(&self) -> Result<ShelfUsage> {
         self.shelf_product()?;
         let (items, bytes, deleted_items, deleted_bytes) = self.db().conn.query_row(
             "SELECT \
@@ -2315,7 +2520,6 @@ impl Core {
         })
     }
 }
-
 #[cfg(test)]
 #[allow(clippy::cast_possible_truncation)]
 mod tests {

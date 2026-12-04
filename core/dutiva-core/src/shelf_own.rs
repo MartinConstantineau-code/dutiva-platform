@@ -143,6 +143,110 @@ impl Core {
     /// # Errors
     /// A store failure.
     pub fn shelf_own(&self) -> Result<Option<OwnSite>> {
+        self.library().shelf_own()
+    }
+
+    /// Sets up (or replaces) the person's own storage: the endpoint —
+    /// `https`, or `http` at a private address only — the bucket, a key
+    /// prefix for its folder, the signing region (`""` for the usual
+    /// `us-east-1`), the access key pair and whether new items go there
+    /// by default. The endpoint and keys are checked by the rules in
+    /// [`crate::shelf_s3`]; the secret is kept in the vault and never
+    /// read back.
+    ///
+    /// # Errors
+    /// `Rejected`: `bad_address`, `not_private`, `empty_key`.
+    /// `InvalidShelf`: `not_library`. A store failure.
+    #[allow(clippy::too_many_arguments)] // a site's fields, set as one
+    pub fn shelf_own_set(
+        &self,
+        url: &str,
+        bucket: &str,
+        prefix: &str,
+        region: &str,
+        key_id: &str,
+        secret: &str,
+        by_default: bool,
+    ) -> Result<OwnSite> {
+        self.library()
+            .shelf_own_set(url, bucket, prefix, region, key_id, secret, by_default)
+    }
+
+    /// "Test the connection": lists the bucket's first key. A refused
+    /// call carries the plain code the app words (`wrong_key`,
+    /// `no_bucket`, `Offline` for "can't reach it").
+    ///
+    /// # Errors
+    /// `Rejected` `not_set` when there is nothing to test; the `S3`
+    /// error contract otherwise.
+    pub fn shelf_own_test(&self) -> Result<()> {
+        self.library().shelf_own_test()
+    }
+
+    /// Forgets the person's own storage (the secret included). Items
+    /// stay where they are; nothing is removed from the server.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_own_clear(&self) -> Result<()> {
+        self.library().shelf_own_clear()
+    }
+
+    /// The chunk files whose sealed bytes the app should hand to
+    /// [`Core::shelf_own_put`]: every chunk an `own` item's manifest
+    /// names that the server isn't known to hold yet.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_own_uploads(&self) -> Result<Vec<String>> {
+        self.library().shelf_own_uploads()
+    }
+
+    /// Sends one chunk file to the person's server (the bytes the app
+    /// read from its own copy) and marks it held there.
+    ///
+    /// # Errors
+    /// `Rejected` `not_set`, `bad_name`; the `S3` error contract.
+    pub fn shelf_own_put(&self, name: &str, bytes: &[u8]) -> Result<()> {
+        self.library().shelf_own_put(name, bytes)
+    }
+
+    /// Reads one piece of an `own` item: the sealed bytes fetched from
+    /// the person's server, opened to the plaintext. For a `shelf@2`
+    /// piece it is the whole chunk object; for a `shelf@1` item, the
+    /// byte range of its `.shelf` object.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `not_own`. `Rejected` `not_found`
+    /// when the object is gone; the `S3` error contract otherwise.
+    pub fn shelf_fetch(&self, id: &str, index: u32) -> Result<Vec<u8>> {
+        self.library().shelf_fetch(id, index)
+    }
+
+    /// The `own` half of sync: pushes queued forgets, changed records
+    /// and collection records; pulls what other devices changed; then
+    /// sweeps remote chunks no manifest of the library references —
+    /// which is only safe once every record is mirrored here, which the
+    /// pull just did.
+    ///
+    /// # Errors
+    /// The `S3` error contract; `InvalidShelf` `not_library`; a store
+    /// failure. A record that won't open is skipped, not fatal.
+    pub fn shelf_own_sync(&self) -> Result<OwnSync> {
+        self.library().shelf_own_sync()
+    }
+
+    // ── internals ───────────────────────────────────────────────────
+
+    /// Installs the test's object-store fake.
+    #[cfg(test)]
+    pub(crate) fn set_own_s3(&self, s3: Arc<dyn S3>) {
+        self.library().set_own_s3(s3);
+    }
+}
+
+impl crate::shelf::LibraryCore<'_> {
+    pub(crate) fn shelf_own(&self) -> Result<Option<OwnSite>> {
         self.shelf_product()?;
         let db = self.db();
         let get = |k: &str| db.meta_get(k);
@@ -160,19 +264,8 @@ impl Core {
         }))
     }
 
-    /// Sets up (or replaces) the person's own storage: the endpoint —
-    /// `https`, or `http` at a private address only — the bucket, a key
-    /// prefix for its folder, the signing region (`""` for the usual
-    /// `us-east-1`), the access key pair and whether new items go there
-    /// by default. The endpoint and keys are checked by the rules in
-    /// [`crate::shelf_s3`]; the secret is kept in the vault and never
-    /// read back.
-    ///
-    /// # Errors
-    /// `Rejected`: `bad_address`, `not_private`, `empty_key`.
-    /// `InvalidShelf`: `not_library`. A store failure.
     #[allow(clippy::too_many_arguments)] // a site's fields, set as one
-    pub fn shelf_own_set(
+    pub(crate) fn shelf_own_set(
         &self,
         url: &str,
         bucket: &str,
@@ -209,24 +302,12 @@ impl Core {
         self.shelf_own()?.ok_or_else(|| invalid("not_library"))
     }
 
-    /// "Test the connection": lists the bucket's first key. A refused
-    /// call carries the plain code the app words (`wrong_key`,
-    /// `no_bucket`, `Offline` for "can't reach it").
-    ///
-    /// # Errors
-    /// `Rejected` `not_set` when there is nothing to test; the `S3`
-    /// error contract otherwise.
-    pub fn shelf_own_test(&self) -> Result<()> {
+    pub(crate) fn shelf_own_test(&self) -> Result<()> {
         self.shelf_product()?;
         self.own_s3()?.check()
     }
 
-    /// Forgets the person's own storage (the secret included). Items
-    /// stay where they are; nothing is removed from the server.
-    ///
-    /// # Errors
-    /// A store failure.
-    pub fn shelf_own_clear(&self) -> Result<()> {
+    pub(crate) fn shelf_own_clear(&self) -> Result<()> {
         self.shelf_product()?;
         let db = self.db();
         for k in [
@@ -248,18 +329,11 @@ impl Core {
         Ok(())
     }
 
-    /// Whether new items go to `own` by default.
     pub(crate) fn own_default_place(&self) -> bool {
         self.db().meta_get(META_PLACE).ok().flatten().as_deref() == Some("1")
     }
 
-    /// The chunk files whose sealed bytes the app should hand to
-    /// [`Core::shelf_own_put`]: every chunk an `own` item's manifest
-    /// names that the server isn't known to hold yet.
-    ///
-    /// # Errors
-    /// A store failure.
-    pub fn shelf_own_uploads(&self) -> Result<Vec<String>> {
+    pub(crate) fn shelf_own_uploads(&self) -> Result<Vec<String>> {
         self.shelf_product()?;
         // The chunks `own` items reference, minus the ones already held
         // remotely (`remote = 1`). A chunk a `device` item alone uses is
@@ -293,12 +367,7 @@ impl Core {
         Ok(out)
     }
 
-    /// Sends one chunk file to the person's server (the bytes the app
-    /// read from its own copy) and marks it held there.
-    ///
-    /// # Errors
-    /// `Rejected` `not_set`, `bad_name`; the `S3` error contract.
-    pub fn shelf_own_put(&self, name: &str, bytes: &[u8]) -> Result<()> {
+    pub(crate) fn shelf_own_put(&self, name: &str, bytes: &[u8]) -> Result<()> {
         self.shelf_product()?;
         let id = name
             .strip_suffix(".chunk")
@@ -313,15 +382,7 @@ impl Core {
         Ok(())
     }
 
-    /// Reads one piece of an `own` item: the sealed bytes fetched from
-    /// the person's server, opened to the plaintext. For a `shelf@2`
-    /// piece it is the whole chunk object; for a `shelf@1` item, the
-    /// byte range of its `.shelf` object.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `not_found`, `not_own`. `Rejected` `not_found`
-    /// when the object is gone; the `S3` error contract otherwise.
-    pub fn shelf_fetch(&self, id: &str, index: u32) -> Result<Vec<u8>> {
+    pub(crate) fn shelf_fetch(&self, id: &str, index: u32) -> Result<Vec<u8>> {
         self.shelf_product()?;
         let place: String = self
             .db()
@@ -352,16 +413,7 @@ impl Core {
         self.shelf_open_piece(id, index, &sealed)
     }
 
-    /// The `own` half of sync: pushes queued forgets, changed records
-    /// and collection records; pulls what other devices changed; then
-    /// sweeps remote chunks no manifest of the library references —
-    /// which is only safe once every record is mirrored here, which the
-    /// pull just did.
-    ///
-    /// # Errors
-    /// The `S3` error contract; `InvalidShelf` `not_library`; a store
-    /// failure. A record that won't open is skipped, not fatal.
-    pub fn shelf_own_sync(&self) -> Result<OwnSync> {
+    pub(crate) fn shelf_own_sync(&self) -> Result<OwnSync> {
         self.shelf_product()?;
         let s3 = self.own_s3()?;
         let mut sync = OwnSync::default();
@@ -374,7 +426,6 @@ impl Core {
 
     // ── internals ───────────────────────────────────────────────────
 
-    /// The `S3` for the site in meta, built once (or the test's fake).
     pub(crate) fn own_s3(&self) -> Result<Arc<dyn S3>> {
         if let Some(s3) = lock(&self.shelf.own_s3).clone() {
             return Ok(s3);
@@ -396,7 +447,6 @@ impl Core {
         Ok(s3)
     }
 
-    /// The key prefix for this library: the person's, then `libraries/<lib>/`.
     fn own_root(&self) -> Result<String> {
         let lib = crate::shelf::hex(&blake3::hash(self.library_key()?.expose()).as_bytes()[..16]);
         let prefix = self.db().meta_get(META_PREFIX)?.unwrap_or_default();
@@ -412,8 +462,6 @@ impl Core {
         format!("{}{}/{}", self.own_root().unwrap_or_default(), dir, name)
     }
 
-    /// Pushes a tomb for each queued forget, then removes the item's
-    /// remote keys.
     fn own_push_tombs(&self, s3: &dyn S3) -> Result<u32> {
         let tombs: Vec<(String, String)> = {
             let db = self.db();
@@ -444,8 +492,6 @@ impl Core {
         Ok(removed)
     }
 
-    /// Pushes each `own` item whose `updated_at` is newer than the
-    /// mirror's, and each changed collection.
     fn own_push_items(&self, s3: &dyn S3) -> Result<u32> {
         let due: Vec<(String, String)> = {
             let db = self.db();
@@ -478,7 +524,6 @@ impl Core {
         Ok(pushed)
     }
 
-    /// The item's whole record, ready to seal.
     fn own_item_record(&self, id: &str) -> Result<ItemRecord> {
         // Manifest first: `db` is a mutex and `manifest` locks it too.
         let chunks: Vec<(String, u32)> = self.manifest(id).ok().map_or_default(|m| {
@@ -571,7 +616,6 @@ impl Core {
         })
     }
 
-    /// Changed collections, the same `rec-<stamp>` rule as items.
     fn own_push_colls(&self, s3: &dyn S3) -> Result<u32> {
         let due: Vec<(String, String)> = {
             let db = self.db();
@@ -619,8 +663,6 @@ impl Core {
         Ok(pushed)
     }
 
-    /// Applies what other devices wrote: records newer than the local
-    /// row or the mirror, and tombs newer than either.
     fn own_pull(&self, s3: &dyn S3, sync: &mut OwnSync) -> Result<()> {
         let root = self.own_root()?;
         // Newest key per object id (`<id>/rec-<stamp>` / `tomb-<stamp>`).
@@ -656,7 +698,6 @@ impl Core {
         Ok(())
     }
 
-    /// One item's newest key, applied if it is news.
     fn own_pull_item(
         &self,
         s3: &dyn S3,
@@ -721,8 +762,6 @@ impl Core {
         Ok(())
     }
 
-    /// Writes a pulled record into `shelf_items`, `shelf_text`,
-    /// `shelf_members` and `shelf_chunks` (remote = 1), replacing the row.
     fn own_apply_item(&self, rec: &ItemRecord) -> Result<()> {
         if rec.v != 1 {
             return Err(invalid("unreadable"));
@@ -772,7 +811,6 @@ impl Core {
         Ok(())
     }
 
-    /// One collection's newest key, applied if it is news.
     fn own_pull_coll(
         &self,
         s3: &dyn S3,
@@ -838,8 +876,6 @@ impl Core {
         Ok(())
     }
 
-    /// Removes an item forgotten elsewhere: its rows, its remote-held
-    /// chunk references, without writing a tomb of our own.
     fn remove_own_item(&self, id: &str) -> Result<()> {
         let db = self.db();
         let tx = db.conn.unchecked_transaction()?;
@@ -851,9 +887,6 @@ impl Core {
         Ok(())
     }
 
-    /// Queues a forget when a local `own` row is removed: the tomb's
-    /// stamp must pass the record's `updated_at` (`next_at`), not just
-    /// now — a pulled or just-bumped row can sit ahead of the clock.
     pub(crate) fn own_forget(&self, id: &str) -> Result<()> {
         if self.shelf_own()?.is_none() {
             return Ok(());
@@ -869,9 +902,6 @@ impl Core {
         Ok(())
     }
 
-    /// Deletes remote chunks no manifest of the library references
-    /// (safe only after the pull mirrored every record) and tombs past
-    /// 30 days.
     fn own_sweep(&self, s3: &dyn S3) -> Result<u32> {
         let root = self.own_root()?;
         let ids: Vec<String> = {
@@ -938,7 +968,6 @@ impl Core {
         *lock(&self.shelf.own_s3) = Some(s3);
     }
 }
-
 /// Seals `plain` under the library key: `nonce (24) ‖ ciphertext`,
 /// XChaCha20-Poly1305 with `ad` bound — the same construction `shelf@2`
 /// uses, for the records `own` keeps.
