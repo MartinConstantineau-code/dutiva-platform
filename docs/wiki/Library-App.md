@@ -16,7 +16,7 @@ Library has no Supabase project yet, so every build is a testing build
 (`TestingNotice`), and every item kept on this device only. Unlike Press,
 Ops and Sentinel's testing builds (ADR-0027, decision 5), it runs the
 real core and keeps what is added: a vault that forgot its files on
-reload would test nothing. `Core::open_library` opens it with an
+reload would test nothing. `LibraryCore::open` opens it with an
 always-offline backend ([Core](Core.md#library)).
 
 It starts empty; no app ships a demo in any build.

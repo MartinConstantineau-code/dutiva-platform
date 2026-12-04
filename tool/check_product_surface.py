@@ -13,6 +13,7 @@ import sys
 
 PRODUCTS = "invest wellness hr careers press ops sentinel library".split()
 CORE = "packages/dutiva_bridge/rust/src/api/core.rs"
+LIBRARY = "packages/dutiva_bridge/rust/src/api/library.rs"
 
 
 def camel(snake):
@@ -35,6 +36,13 @@ def bridge_availability():
         else:
             products = set(PRODUCTS)
         available.setdefault(name, set()).update(products)
+    # Library's generated product surface is separate from the monolith
+    # (ADR-0031). Every method in its module is real for Library.
+    if os.path.exists(LIBRARY):
+        text = open(LIBRARY).read()
+        for match in method.finditer(text):
+            name = match.group(2)
+            available.setdefault(name, set()).add("library")
     return {camel(name): products for name, products in available.items()}
 
 

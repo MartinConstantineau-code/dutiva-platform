@@ -626,7 +626,7 @@ import Testing
         let db = dir.appendingPathComponent("library.db").path
         let words = Data("Le notaire a confirmé la succession.".utf8)
         do {
-            let core = try DutivaCore.openLibrary(dbPath: db, key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 9, count: 32))
+            let core = try LibraryCore.open(dbPath: db, key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 9, count: 32))
             let im = try core.shelfImportBegin(fileName: "lettre.txt", size: Int64(words.count), head: words)
             #expect(im.kind == "document")
             var kept: [String: Data] = [:]
@@ -651,22 +651,22 @@ import Testing
             }
         }
         #expect(throws: DutivaError.InvalidShelf(code: "wrong_key")) {
-            try DutivaCore.openLibrary(dbPath: db, key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 8, count: 32))
+            try LibraryCore.open(dbPath: db, key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 8, count: 32))
         }
     }
 
-    private func keepLibraryText(core: DutivaCore, name: String, words: Data) throws {
+    private func keepLibraryText(core: LibraryCore, name: String, words: Data) throws {
         let im = try core.shelfImportBegin(fileName: name, size: Int64(words.count), head: words)
         _ = try core.shelfImportChunk(id: im.id, index: 0, plain: words)
         _ = try core.shelfImportFlush(id: im.id)
         _ = try core.shelfImportFinish(id: im.id)
     }
 
-    private func withCopyProposal(_ body: (DutivaCore, AgentProposal) throws -> Void) throws {
+    private func withCopyProposal(_ body: (LibraryCore, AgentProposal) throws -> Void) throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("dutiva-agent-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
-        let core = try DutivaCore.openLibrary(
+        let core = try LibraryCore.open(
             dbPath: dir.appendingPathComponent("library.db").path,
             key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 9, count: 32))
         _ = try core.agentSetLevel(level: "prepare")
