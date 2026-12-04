@@ -1473,7 +1473,7 @@ fn wire__crate__api__library__LibraryCore_shelf_import_begin_impl(
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LibraryCore>,
             >>::sse_decode(&mut deserializer);
             let api_file_name = <String>::sse_decode(&mut deserializer);
-            let api_size = <i64>::sse_decode(&mut deserializer);
+            let api_size = <u64>::sse_decode(&mut deserializer);
             let api_head = <Vec<u8>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
@@ -1798,7 +1798,7 @@ fn wire__crate__api__library__LibraryCore_shelf_items_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LibraryCore>,
             >>::sse_decode(&mut deserializer);
-            let api_filter = <crate::api::core::ShelfFilter>::sse_decode(&mut deserializer);
+            let api_filter = <crate::api::library::ShelfFilter>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -3301,7 +3301,7 @@ fn wire__crate__api__library__LibraryCore_shelf_update_impl(
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LibraryCore>,
             >>::sse_decode(&mut deserializer);
             let api_id = <String>::sse_decode(&mut deserializer);
-            let api_edit = <crate::api::core::ShelfEdit>::sse_decode(&mut deserializer);
+            let api_edit = <crate::api::library::ShelfEdit>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -3481,6 +3481,143 @@ fn wire__crate__api__library__LibraryCore_vault_snapshot_impl(
         },
     )
 }
+
+// Section: static_checks
+
+#[allow(clippy::unnecessary_literal_unwrap)]
+const _: fn() = || {
+    {
+        let OwnSite = None::<crate::api::library::OwnSite>.unwrap();
+        let _: String = OwnSite.url;
+        let _: String = OwnSite.bucket;
+        let _: String = OwnSite.prefix;
+        let _: String = OwnSite.region;
+        let _: String = OwnSite.key_id;
+        let _: bool = OwnSite.has_key;
+        let _: bool = OwnSite.by_default;
+    }
+    {
+        let OwnSync = None::<crate::api::library::OwnSync>.unwrap();
+        let _: u32 = OwnSync.pushed;
+        let _: u32 = OwnSync.pulled;
+        let _: u32 = OwnSync.removed;
+    }
+    {
+        let ShelfBox = None::<crate::api::library::ShelfBox>.unwrap();
+        let _: String = ShelfBox.kind;
+        let _: u32 = ShelfBox.header;
+        let _: u64 = ShelfBox.size;
+    }
+    {
+        let ShelfChapter = None::<crate::api::library::ShelfChapter>.unwrap();
+        let _: String = ShelfChapter.title;
+        let _: String = ShelfChapter.text;
+    }
+    {
+        let ShelfCollection = None::<crate::api::library::ShelfCollection>.unwrap();
+        let _: String = ShelfCollection.id;
+        let _: String = ShelfCollection.name;
+        let _: u32 = ShelfCollection.items;
+    }
+    {
+        let ShelfEdit = None::<crate::api::library::ShelfEdit>.unwrap();
+        let _: String = ShelfEdit.title;
+        let _: Vec<String> = ShelfEdit.tags;
+        let _: String = ShelfEdit.notes;
+        let _: Option<String> = ShelfEdit.author;
+    }
+    {
+        let ShelfFile = None::<crate::api::library::ShelfFile>.unwrap();
+        let _: String = ShelfFile.name;
+        let _: Vec<u8> = ShelfFile.bytes;
+    }
+    {
+        let ShelfFilter = None::<crate::api::library::ShelfFilter>.unwrap();
+        let _: Option<String> = ShelfFilter.kind;
+        let _: Option<String> = ShelfFilter.collection;
+        let _: Option<String> = ShelfFilter.sort;
+    }
+    {
+        let ShelfFragment = None::<crate::api::library::ShelfFragment>.unwrap();
+        let _: Vec<u8> = ShelfFragment.head;
+        let _: Vec<crate::api::library::ShelfSpan> = ShelfFragment.ranges;
+    }
+    {
+        let ShelfHit = None::<crate::api::library::ShelfHit>.unwrap();
+        let _: crate::api::library::ShelfItem = ShelfHit.item;
+        let _: String = ShelfHit.snippet;
+    }
+    {
+        let ShelfImport = None::<crate::api::library::ShelfImport>.unwrap();
+        let _: String = ShelfImport.id;
+        let _: String = ShelfImport.kind;
+        let _: String = ShelfImport.mime;
+        let _: u32 = ShelfImport.slices;
+        let _: u32 = ShelfImport.slice_size;
+    }
+    {
+        let ShelfItem = None::<crate::api::library::ShelfItem>.unwrap();
+        let _: String = ShelfItem.id;
+        let _: String = ShelfItem.kind;
+        let _: String = ShelfItem.mime;
+        let _: bool = ShelfItem.playable;
+        let _: String = ShelfItem.title;
+        let _: String = ShelfItem.file_name;
+        let _: u64 = ShelfItem.size;
+        let _: String = ShelfItem.place;
+        let _: u8 = ShelfItem.format;
+        let _: String = ShelfItem.transform;
+        let _: Vec<String> = ShelfItem.tags;
+        let _: String = ShelfItem.notes;
+        let _: Option<String> = ShelfItem.author;
+        let _: Option<u32> = ShelfItem.pages;
+        let _: Option<crate::api::library::ShelfPosition> = ShelfItem.left_off;
+        let _: bool = ShelfItem.has_thumbnail;
+        let _: Vec<String> = ShelfItem.collections;
+        let _: String = ShelfItem.added_at;
+        let _: String = ShelfItem.updated_at;
+        let _: Option<String> = ShelfItem.deleted_at;
+        let _: Option<String> = ShelfItem.purge_at;
+    }
+    {
+        let ShelfPiece = None::<crate::api::library::ShelfPiece>.unwrap();
+        let _: String = ShelfPiece.file;
+        let _: u64 = ShelfPiece.offset;
+        let _: u32 = ShelfPiece.length;
+        let _: u32 = ShelfPiece.plain;
+    }
+    {
+        let ShelfPosition = None::<crate::api::library::ShelfPosition>.unwrap();
+        let _: String = ShelfPosition.locator;
+        let _: f64 = ShelfPosition.fraction;
+        let _: String = ShelfPosition.at;
+    }
+    {
+        let ShelfSettings = None::<crate::api::library::ShelfSettings>.unwrap();
+        let _: bool = ShelfSettings.can_transform;
+        let _: bool = ShelfSettings.png_pixels;
+    }
+    {
+        let ShelfSpan = None::<crate::api::library::ShelfSpan>.unwrap();
+        let _: u64 = ShelfSpan.offset;
+        let _: u32 = ShelfSpan.length;
+    }
+    {
+        let ShelfStream = None::<crate::api::library::ShelfStream>.unwrap();
+        let _: String = ShelfStream.mime;
+        let _: Vec<u8> = ShelfStream.init;
+        let _: u64 = ShelfStream.duration_ms;
+        let _: Vec<u64> = ShelfStream.starts_ms;
+    }
+    {
+        let ShelfUsage = None::<crate::api::library::ShelfUsage>.unwrap();
+        let _: u32 = ShelfUsage.items;
+        let _: u64 = ShelfUsage.bytes;
+        let _: u32 = ShelfUsage.deleted_items;
+        let _: u64 = ShelfUsage.deleted_bytes;
+        let _: u64 = ShelfUsage.stored;
+    }
+};
 
 // Section: related_funcs
 
@@ -3694,10 +3831,15 @@ impl SseDecode for i32 {
     }
 }
 
-impl SseDecode for i64 {
+impl SseDecode for Vec<u64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_i64::<NativeEndian>().unwrap()
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<u64>::sse_decode(deserializer));
+        }
+        return ans_;
     }
 }
 
@@ -3749,18 +3891,6 @@ impl SseDecode for Vec<crate::api::core::AgentStep> {
     }
 }
 
-impl SseDecode for Vec<u32> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<u32>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
 impl SseDecode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3773,25 +3903,13 @@ impl SseDecode for Vec<u8> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::ShelfChapter> {
+impl SseDecode for Vec<crate::api::library::ShelfChapter> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::ShelfChapter>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::ShelfCollection> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::ShelfCollection>::sse_decode(
+            ans_.push(<crate::api::library::ShelfChapter>::sse_decode(
                 deserializer,
             ));
         }
@@ -3799,61 +3917,75 @@ impl SseDecode for Vec<crate::api::core::ShelfCollection> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::ShelfFile> {
+impl SseDecode for Vec<crate::api::library::ShelfCollection> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::ShelfFile>::sse_decode(deserializer));
+            ans_.push(<crate::api::library::ShelfCollection>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::ShelfHit> {
+impl SseDecode for Vec<crate::api::library::ShelfFile> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::ShelfHit>::sse_decode(deserializer));
+            ans_.push(<crate::api::library::ShelfFile>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::ShelfItem> {
+impl SseDecode for Vec<crate::api::library::ShelfHit> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::ShelfItem>::sse_decode(deserializer));
+            ans_.push(<crate::api::library::ShelfHit>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::ShelfPiece> {
+impl SseDecode for Vec<crate::api::library::ShelfItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::ShelfPiece>::sse_decode(deserializer));
+            ans_.push(<crate::api::library::ShelfItem>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::ShelfSpan> {
+impl SseDecode for Vec<crate::api::library::ShelfPiece> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::ShelfSpan>::sse_decode(deserializer));
+            ans_.push(<crate::api::library::ShelfPiece>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::library::ShelfSpan> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::library::ShelfSpan>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -3870,55 +4002,57 @@ impl SseDecode for Option<String> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::OwnSite> {
+impl SseDecode for Option<crate::api::library::OwnSite> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::OwnSite>::sse_decode(deserializer));
+            return Some(<crate::api::library::OwnSite>::sse_decode(deserializer));
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::core::ShelfBox> {
+impl SseDecode for Option<crate::api::library::ShelfBox> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::ShelfBox>::sse_decode(deserializer));
+            return Some(<crate::api::library::ShelfBox>::sse_decode(deserializer));
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::core::ShelfFile> {
+impl SseDecode for Option<crate::api::library::ShelfFile> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::ShelfFile>::sse_decode(deserializer));
+            return Some(<crate::api::library::ShelfFile>::sse_decode(deserializer));
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::core::ShelfItem> {
+impl SseDecode for Option<crate::api::library::ShelfItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::ShelfItem>::sse_decode(deserializer));
+            return Some(<crate::api::library::ShelfItem>::sse_decode(deserializer));
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::core::ShelfPosition> {
+impl SseDecode for Option<crate::api::library::ShelfPosition> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::ShelfPosition>::sse_decode(deserializer));
+            return Some(<crate::api::library::ShelfPosition>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -3947,7 +4081,7 @@ impl SseDecode for Option<Vec<u8>> {
     }
 }
 
-impl SseDecode for crate::api::core::OwnSite {
+impl SseDecode for crate::api::library::OwnSite {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_url = <String>::sse_decode(deserializer);
@@ -3957,7 +4091,7 @@ impl SseDecode for crate::api::core::OwnSite {
         let mut var_keyId = <String>::sse_decode(deserializer);
         let mut var_hasKey = <bool>::sse_decode(deserializer);
         let mut var_byDefault = <bool>::sse_decode(deserializer);
-        return crate::api::core::OwnSite {
+        return crate::api::library::OwnSite {
             url: var_url,
             bucket: var_bucket,
             prefix: var_prefix,
@@ -3969,13 +4103,13 @@ impl SseDecode for crate::api::core::OwnSite {
     }
 }
 
-impl SseDecode for crate::api::core::OwnSync {
+impl SseDecode for crate::api::library::OwnSync {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_pushed = <u32>::sse_decode(deserializer);
         let mut var_pulled = <u32>::sse_decode(deserializer);
         let mut var_removed = <u32>::sse_decode(deserializer);
-        return crate::api::core::OwnSync {
+        return crate::api::library::OwnSync {
             pushed: var_pushed,
             pulled: var_pulled,
             removed: var_removed,
@@ -3983,13 +4117,13 @@ impl SseDecode for crate::api::core::OwnSync {
     }
 }
 
-impl SseDecode for crate::api::core::ShelfBox {
+impl SseDecode for crate::api::library::ShelfBox {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
         let mut var_header = <u32>::sse_decode(deserializer);
-        let mut var_size = <i64>::sse_decode(deserializer);
-        return crate::api::core::ShelfBox {
+        let mut var_size = <u64>::sse_decode(deserializer);
+        return crate::api::library::ShelfBox {
             kind: var_kind,
             header: var_header,
             size: var_size,
@@ -3997,25 +4131,25 @@ impl SseDecode for crate::api::core::ShelfBox {
     }
 }
 
-impl SseDecode for crate::api::core::ShelfChapter {
+impl SseDecode for crate::api::library::ShelfChapter {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_text = <String>::sse_decode(deserializer);
-        return crate::api::core::ShelfChapter {
+        return crate::api::library::ShelfChapter {
             title: var_title,
             text: var_text,
         };
     }
 }
 
-impl SseDecode for crate::api::core::ShelfCollection {
+impl SseDecode for crate::api::library::ShelfCollection {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_items = <u32>::sse_decode(deserializer);
-        return crate::api::core::ShelfCollection {
+        return crate::api::library::ShelfCollection {
             id: var_id,
             name: var_name,
             items: var_items,
@@ -4023,14 +4157,14 @@ impl SseDecode for crate::api::core::ShelfCollection {
     }
 }
 
-impl SseDecode for crate::api::core::ShelfEdit {
+impl SseDecode for crate::api::library::ShelfEdit {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_tags = <Vec<String>>::sse_decode(deserializer);
         let mut var_notes = <String>::sse_decode(deserializer);
         let mut var_author = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::ShelfEdit {
+        return crate::api::library::ShelfEdit {
             title: var_title,
             tags: var_tags,
             notes: var_notes,
@@ -4039,25 +4173,25 @@ impl SseDecode for crate::api::core::ShelfEdit {
     }
 }
 
-impl SseDecode for crate::api::core::ShelfFile {
+impl SseDecode for crate::api::library::ShelfFile {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_bytes = <Vec<u8>>::sse_decode(deserializer);
-        return crate::api::core::ShelfFile {
+        return crate::api::library::ShelfFile {
             name: var_name,
             bytes: var_bytes,
         };
     }
 }
 
-impl SseDecode for crate::api::core::ShelfFilter {
+impl SseDecode for crate::api::library::ShelfFilter {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <Option<String>>::sse_decode(deserializer);
         let mut var_collection = <Option<String>>::sse_decode(deserializer);
         let mut var_sort = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::ShelfFilter {
+        return crate::api::library::ShelfFilter {
             kind: var_kind,
             collection: var_collection,
             sort: var_sort,
@@ -4065,31 +4199,31 @@ impl SseDecode for crate::api::core::ShelfFilter {
     }
 }
 
-impl SseDecode for crate::api::core::ShelfFragment {
+impl SseDecode for crate::api::library::ShelfFragment {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_head = <Vec<u8>>::sse_decode(deserializer);
-        let mut var_ranges = <Vec<crate::api::core::ShelfSpan>>::sse_decode(deserializer);
-        return crate::api::core::ShelfFragment {
+        let mut var_ranges = <Vec<crate::api::library::ShelfSpan>>::sse_decode(deserializer);
+        return crate::api::library::ShelfFragment {
             head: var_head,
             ranges: var_ranges,
         };
     }
 }
 
-impl SseDecode for crate::api::core::ShelfHit {
+impl SseDecode for crate::api::library::ShelfHit {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_item = <crate::api::core::ShelfItem>::sse_decode(deserializer);
+        let mut var_item = <crate::api::library::ShelfItem>::sse_decode(deserializer);
         let mut var_snippet = <String>::sse_decode(deserializer);
-        return crate::api::core::ShelfHit {
+        return crate::api::library::ShelfHit {
             item: var_item,
             snippet: var_snippet,
         };
     }
 }
 
-impl SseDecode for crate::api::core::ShelfImport {
+impl SseDecode for crate::api::library::ShelfImport {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -4097,7 +4231,7 @@ impl SseDecode for crate::api::core::ShelfImport {
         let mut var_mime = <String>::sse_decode(deserializer);
         let mut var_slices = <u32>::sse_decode(deserializer);
         let mut var_sliceSize = <u32>::sse_decode(deserializer);
-        return crate::api::core::ShelfImport {
+        return crate::api::library::ShelfImport {
             id: var_id,
             kind: var_kind,
             mime: var_mime,
@@ -4107,7 +4241,7 @@ impl SseDecode for crate::api::core::ShelfImport {
     }
 }
 
-impl SseDecode for crate::api::core::ShelfItem {
+impl SseDecode for crate::api::library::ShelfItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -4116,7 +4250,7 @@ impl SseDecode for crate::api::core::ShelfItem {
         let mut var_playable = <bool>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_fileName = <String>::sse_decode(deserializer);
-        let mut var_size = <i64>::sse_decode(deserializer);
+        let mut var_size = <u64>::sse_decode(deserializer);
         let mut var_place = <String>::sse_decode(deserializer);
         let mut var_format = <u8>::sse_decode(deserializer);
         let mut var_transform = <String>::sse_decode(deserializer);
@@ -4124,14 +4258,15 @@ impl SseDecode for crate::api::core::ShelfItem {
         let mut var_notes = <String>::sse_decode(deserializer);
         let mut var_author = <Option<String>>::sse_decode(deserializer);
         let mut var_pages = <Option<u32>>::sse_decode(deserializer);
-        let mut var_leftOff = <Option<crate::api::core::ShelfPosition>>::sse_decode(deserializer);
+        let mut var_leftOff =
+            <Option<crate::api::library::ShelfPosition>>::sse_decode(deserializer);
         let mut var_hasThumbnail = <bool>::sse_decode(deserializer);
         let mut var_collections = <Vec<String>>::sse_decode(deserializer);
         let mut var_addedAt = <String>::sse_decode(deserializer);
         let mut var_updatedAt = <String>::sse_decode(deserializer);
         let mut var_deletedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_purgeAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::ShelfItem {
+        return crate::api::library::ShelfItem {
             id: var_id,
             kind: var_kind,
             mime: var_mime,
@@ -4157,14 +4292,14 @@ impl SseDecode for crate::api::core::ShelfItem {
     }
 }
 
-impl SseDecode for crate::api::core::ShelfPiece {
+impl SseDecode for crate::api::library::ShelfPiece {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_file = <String>::sse_decode(deserializer);
-        let mut var_offset = <i64>::sse_decode(deserializer);
+        let mut var_offset = <u64>::sse_decode(deserializer);
         let mut var_length = <u32>::sse_decode(deserializer);
         let mut var_plain = <u32>::sse_decode(deserializer);
-        return crate::api::core::ShelfPiece {
+        return crate::api::library::ShelfPiece {
             file: var_file,
             offset: var_offset,
             length: var_length,
@@ -4173,13 +4308,13 @@ impl SseDecode for crate::api::core::ShelfPiece {
     }
 }
 
-impl SseDecode for crate::api::core::ShelfPosition {
+impl SseDecode for crate::api::library::ShelfPosition {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_locator = <String>::sse_decode(deserializer);
         let mut var_fraction = <f64>::sse_decode(deserializer);
         let mut var_at = <String>::sse_decode(deserializer);
-        return crate::api::core::ShelfPosition {
+        return crate::api::library::ShelfPosition {
             locator: var_locator,
             fraction: var_fraction,
             at: var_at,
@@ -4187,38 +4322,38 @@ impl SseDecode for crate::api::core::ShelfPosition {
     }
 }
 
-impl SseDecode for crate::api::core::ShelfSettings {
+impl SseDecode for crate::api::library::ShelfSettings {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_canTransform = <bool>::sse_decode(deserializer);
         let mut var_pngPixels = <bool>::sse_decode(deserializer);
-        return crate::api::core::ShelfSettings {
+        return crate::api::library::ShelfSettings {
             can_transform: var_canTransform,
             png_pixels: var_pngPixels,
         };
     }
 }
 
-impl SseDecode for crate::api::core::ShelfSpan {
+impl SseDecode for crate::api::library::ShelfSpan {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_offset = <i64>::sse_decode(deserializer);
+        let mut var_offset = <u64>::sse_decode(deserializer);
         let mut var_length = <u32>::sse_decode(deserializer);
-        return crate::api::core::ShelfSpan {
+        return crate::api::library::ShelfSpan {
             offset: var_offset,
             length: var_length,
         };
     }
 }
 
-impl SseDecode for crate::api::core::ShelfStream {
+impl SseDecode for crate::api::library::ShelfStream {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_mime = <String>::sse_decode(deserializer);
         let mut var_init = <Vec<u8>>::sse_decode(deserializer);
-        let mut var_durationMs = <u32>::sse_decode(deserializer);
-        let mut var_startsMs = <Vec<u32>>::sse_decode(deserializer);
-        return crate::api::core::ShelfStream {
+        let mut var_durationMs = <u64>::sse_decode(deserializer);
+        let mut var_startsMs = <Vec<u64>>::sse_decode(deserializer);
+        return crate::api::library::ShelfStream {
             mime: var_mime,
             init: var_init,
             duration_ms: var_durationMs,
@@ -4227,15 +4362,15 @@ impl SseDecode for crate::api::core::ShelfStream {
     }
 }
 
-impl SseDecode for crate::api::core::ShelfUsage {
+impl SseDecode for crate::api::library::ShelfUsage {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_items = <u32>::sse_decode(deserializer);
-        let mut var_bytes = <i64>::sse_decode(deserializer);
+        let mut var_bytes = <u64>::sse_decode(deserializer);
         let mut var_deletedItems = <u32>::sse_decode(deserializer);
-        let mut var_deletedBytes = <i64>::sse_decode(deserializer);
-        let mut var_stored = <i64>::sse_decode(deserializer);
-        return crate::api::core::ShelfUsage {
+        let mut var_deletedBytes = <u64>::sse_decode(deserializer);
+        let mut var_stored = <u64>::sse_decode(deserializer);
+        return crate::api::library::ShelfUsage {
             items: var_items,
             bytes: var_bytes,
             deleted_items: var_deletedItems,
@@ -4873,375 +5008,422 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::FailureKind>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OwnSite {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::OwnSite> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.url.into_into_dart().into_dart(),
-            self.bucket.into_into_dart().into_dart(),
-            self.prefix.into_into_dart().into_dart(),
-            self.region.into_into_dart().into_dart(),
-            self.key_id.into_into_dart().into_dart(),
-            self.has_key.into_into_dart().into_dart(),
-            self.by_default.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OwnSite {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OwnSite> for crate::api::core::OwnSite {
-    fn into_into_dart(self) -> crate::api::core::OwnSite {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OwnSync {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.pushed.into_into_dart().into_dart(),
-            self.pulled.into_into_dart().into_dart(),
-            self.removed.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OwnSync {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OwnSync> for crate::api::core::OwnSync {
-    fn into_into_dart(self) -> crate::api::core::OwnSync {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfBox {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.kind.into_into_dart().into_dart(),
-            self.header.into_into_dart().into_dart(),
-            self.size.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ShelfBox {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfBox> for crate::api::core::ShelfBox {
-    fn into_into_dart(self) -> crate::api::core::ShelfBox {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfChapter {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.title.into_into_dart().into_dart(),
-            self.text.into_into_dart().into_dart(),
+            self.0.url.into_into_dart().into_dart(),
+            self.0.bucket.into_into_dart().into_dart(),
+            self.0.prefix.into_into_dart().into_dart(),
+            self.0.region.into_into_dart().into_dart(),
+            self.0.key_id.into_into_dart().into_dart(),
+            self.0.has_key.into_into_dart().into_dart(),
+            self.0.by_default.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::ShelfChapter
+    for FrbWrapper<crate::api::library::OwnSite>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfChapter>
-    for crate::api::core::ShelfChapter
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::OwnSite>>
+    for crate::api::library::OwnSite
 {
-    fn into_into_dart(self) -> crate::api::core::ShelfChapter {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::OwnSite> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfCollection {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::OwnSync> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.name.into_into_dart().into_dart(),
-            self.items.into_into_dart().into_dart(),
+            self.0.pushed.into_into_dart().into_dart(),
+            self.0.pulled.into_into_dart().into_dart(),
+            self.0.removed.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::ShelfCollection
+    for FrbWrapper<crate::api::library::OwnSync>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfCollection>
-    for crate::api::core::ShelfCollection
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::OwnSync>>
+    for crate::api::library::OwnSync
 {
-    fn into_into_dart(self) -> crate::api::core::ShelfCollection {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::OwnSync> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfEdit {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfBox> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.title.into_into_dart().into_dart(),
-            self.tags.into_into_dart().into_dart(),
-            self.notes.into_into_dart().into_dart(),
-            self.author.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ShelfEdit {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfEdit>
-    for crate::api::core::ShelfEdit
-{
-    fn into_into_dart(self) -> crate::api::core::ShelfEdit {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfFile {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.name.into_into_dart().into_dart(),
-            self.bytes.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ShelfFile {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfFile>
-    for crate::api::core::ShelfFile
-{
-    fn into_into_dart(self) -> crate::api::core::ShelfFile {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfFilter {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.kind.into_into_dart().into_dart(),
-            self.collection.into_into_dart().into_dart(),
-            self.sort.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ShelfFilter {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfFilter>
-    for crate::api::core::ShelfFilter
-{
-    fn into_into_dart(self) -> crate::api::core::ShelfFilter {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfFragment {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.head.into_into_dart().into_dart(),
-            self.ranges.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.header.into_into_dart().into_dart(),
+            self.0.size.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::ShelfFragment
+    for FrbWrapper<crate::api::library::ShelfBox>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfFragment>
-    for crate::api::core::ShelfFragment
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfBox>>
+    for crate::api::library::ShelfBox
 {
-    fn into_into_dart(self) -> crate::api::core::ShelfFragment {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfBox> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfHit {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfChapter> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.item.into_into_dart().into_dart(),
-            self.snippet.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ShelfHit {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfHit> for crate::api::core::ShelfHit {
-    fn into_into_dart(self) -> crate::api::core::ShelfHit {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfImport {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.mime.into_into_dart().into_dart(),
-            self.slices.into_into_dart().into_dart(),
-            self.slice_size.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ShelfImport {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfImport>
-    for crate::api::core::ShelfImport
-{
-    fn into_into_dart(self) -> crate::api::core::ShelfImport {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfItem {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.mime.into_into_dart().into_dart(),
-            self.playable.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.file_name.into_into_dart().into_dart(),
-            self.size.into_into_dart().into_dart(),
-            self.place.into_into_dart().into_dart(),
-            self.format.into_into_dart().into_dart(),
-            self.transform.into_into_dart().into_dart(),
-            self.tags.into_into_dart().into_dart(),
-            self.notes.into_into_dart().into_dart(),
-            self.author.into_into_dart().into_dart(),
-            self.pages.into_into_dart().into_dart(),
-            self.left_off.into_into_dart().into_dart(),
-            self.has_thumbnail.into_into_dart().into_dart(),
-            self.collections.into_into_dart().into_dart(),
-            self.added_at.into_into_dart().into_dart(),
-            self.updated_at.into_into_dart().into_dart(),
-            self.deleted_at.into_into_dart().into_dart(),
-            self.purge_at.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ShelfItem {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfItem>
-    for crate::api::core::ShelfItem
-{
-    fn into_into_dart(self) -> crate::api::core::ShelfItem {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfPiece {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.file.into_into_dart().into_dart(),
-            self.offset.into_into_dart().into_dart(),
-            self.length.into_into_dart().into_dart(),
-            self.plain.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ShelfPiece {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfPiece>
-    for crate::api::core::ShelfPiece
-{
-    fn into_into_dart(self) -> crate::api::core::ShelfPiece {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfPosition {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.locator.into_into_dart().into_dart(),
-            self.fraction.into_into_dart().into_dart(),
-            self.at.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.text.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::ShelfPosition
+    for FrbWrapper<crate::api::library::ShelfChapter>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfPosition>
-    for crate::api::core::ShelfPosition
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfChapter>>
+    for crate::api::library::ShelfChapter
 {
-    fn into_into_dart(self) -> crate::api::core::ShelfPosition {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfChapter> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfSettings {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfCollection> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.can_transform.into_into_dart().into_dart(),
-            self.png_pixels.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.items.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::ShelfSettings
+    for FrbWrapper<crate::api::library::ShelfCollection>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfSettings>
-    for crate::api::core::ShelfSettings
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfCollection>>
+    for crate::api::library::ShelfCollection
 {
-    fn into_into_dart(self) -> crate::api::core::ShelfSettings {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfCollection> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfSpan {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfEdit> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.offset.into_into_dart().into_dart(),
-            self.length.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.tags.into_into_dart().into_dart(),
+            self.0.notes.into_into_dart().into_dart(),
+            self.0.author.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ShelfSpan {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfSpan>
-    for crate::api::core::ShelfSpan
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::ShelfEdit>
 {
-    fn into_into_dart(self) -> crate::api::core::ShelfSpan {
-        self
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfEdit>>
+    for crate::api::library::ShelfEdit
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfEdit> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfStream {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfFile> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.mime.into_into_dart().into_dart(),
-            self.init.into_into_dart().into_dart(),
-            self.duration_ms.into_into_dart().into_dart(),
-            self.starts_ms.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.bytes.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ShelfStream {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfStream>
-    for crate::api::core::ShelfStream
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::ShelfFile>
 {
-    fn into_into_dart(self) -> crate::api::core::ShelfStream {
-        self
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfFile>>
+    for crate::api::library::ShelfFile
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfFile> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ShelfUsage {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfFilter> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.items.into_into_dart().into_dart(),
-            self.bytes.into_into_dart().into_dart(),
-            self.deleted_items.into_into_dart().into_dart(),
-            self.deleted_bytes.into_into_dart().into_dart(),
-            self.stored.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.collection.into_into_dart().into_dart(),
+            self.0.sort.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ShelfUsage {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ShelfUsage>
-    for crate::api::core::ShelfUsage
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::ShelfFilter>
 {
-    fn into_into_dart(self) -> crate::api::core::ShelfUsage {
-        self
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfFilter>>
+    for crate::api::library::ShelfFilter
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfFilter> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfFragment> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.head.into_into_dart().into_dart(),
+            self.0.ranges.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::ShelfFragment>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfFragment>>
+    for crate::api::library::ShelfFragment
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfFragment> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfHit> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.item.into_into_dart().into_dart(),
+            self.0.snippet.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::ShelfHit>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfHit>>
+    for crate::api::library::ShelfHit
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfHit> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfImport> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.id.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.mime.into_into_dart().into_dart(),
+            self.0.slices.into_into_dart().into_dart(),
+            self.0.slice_size.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::ShelfImport>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfImport>>
+    for crate::api::library::ShelfImport
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfImport> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfItem> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.id.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.mime.into_into_dart().into_dart(),
+            self.0.playable.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.file_name.into_into_dart().into_dart(),
+            self.0.size.into_into_dart().into_dart(),
+            self.0.place.into_into_dart().into_dart(),
+            self.0.format.into_into_dart().into_dart(),
+            self.0.transform.into_into_dart().into_dart(),
+            self.0.tags.into_into_dart().into_dart(),
+            self.0.notes.into_into_dart().into_dart(),
+            self.0.author.into_into_dart().into_dart(),
+            self.0.pages.into_into_dart().into_dart(),
+            self.0.left_off.into_into_dart().into_dart(),
+            self.0.has_thumbnail.into_into_dart().into_dart(),
+            self.0.collections.into_into_dart().into_dart(),
+            self.0.added_at.into_into_dart().into_dart(),
+            self.0.updated_at.into_into_dart().into_dart(),
+            self.0.deleted_at.into_into_dart().into_dart(),
+            self.0.purge_at.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::ShelfItem>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfItem>>
+    for crate::api::library::ShelfItem
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfItem> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfPiece> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.file.into_into_dart().into_dart(),
+            self.0.offset.into_into_dart().into_dart(),
+            self.0.length.into_into_dart().into_dart(),
+            self.0.plain.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::ShelfPiece>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfPiece>>
+    for crate::api::library::ShelfPiece
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfPiece> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfPosition> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.locator.into_into_dart().into_dart(),
+            self.0.fraction.into_into_dart().into_dart(),
+            self.0.at.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::ShelfPosition>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfPosition>>
+    for crate::api::library::ShelfPosition
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfPosition> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfSettings> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.can_transform.into_into_dart().into_dart(),
+            self.0.png_pixels.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::ShelfSettings>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfSettings>>
+    for crate::api::library::ShelfSettings
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfSettings> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfSpan> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.offset.into_into_dart().into_dart(),
+            self.0.length.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::ShelfSpan>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfSpan>>
+    for crate::api::library::ShelfSpan
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfSpan> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfStream> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.mime.into_into_dart().into_dart(),
+            self.0.init.into_into_dart().into_dart(),
+            self.0.duration_ms.into_into_dart().into_dart(),
+            self.0.starts_ms.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::ShelfStream>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfStream>>
+    for crate::api::library::ShelfStream
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfStream> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::ShelfUsage> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.items.into_into_dart().into_dart(),
+            self.0.bytes.into_into_dart().into_dart(),
+            self.0.deleted_items.into_into_dart().into_dart(),
+            self.0.deleted_bytes.into_into_dart().into_dart(),
+            self.0.stored.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::ShelfUsage>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::ShelfUsage>>
+    for crate::api::library::ShelfUsage
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::ShelfUsage> {
+        self.into()
     }
 }
 
@@ -5403,10 +5585,13 @@ impl SseEncode for i32 {
     }
 }
 
-impl SseEncode for i64 {
+impl SseEncode for Vec<u64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_i64::<NativeEndian>(self).unwrap();
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <u64>::sse_encode(item, serializer);
+        }
     }
 }
 
@@ -5450,16 +5635,6 @@ impl SseEncode for Vec<crate::api::core::AgentStep> {
     }
 }
 
-impl SseEncode for Vec<u32> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <u32>::sse_encode(item, serializer);
-        }
-    }
-}
-
 impl SseEncode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5470,72 +5645,72 @@ impl SseEncode for Vec<u8> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::ShelfChapter> {
+impl SseEncode for Vec<crate::api::library::ShelfChapter> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::ShelfChapter>::sse_encode(item, serializer);
+            <crate::api::library::ShelfChapter>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::ShelfCollection> {
+impl SseEncode for Vec<crate::api::library::ShelfCollection> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::ShelfCollection>::sse_encode(item, serializer);
+            <crate::api::library::ShelfCollection>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::ShelfFile> {
+impl SseEncode for Vec<crate::api::library::ShelfFile> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::ShelfFile>::sse_encode(item, serializer);
+            <crate::api::library::ShelfFile>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::ShelfHit> {
+impl SseEncode for Vec<crate::api::library::ShelfHit> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::ShelfHit>::sse_encode(item, serializer);
+            <crate::api::library::ShelfHit>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::ShelfItem> {
+impl SseEncode for Vec<crate::api::library::ShelfItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::ShelfItem>::sse_encode(item, serializer);
+            <crate::api::library::ShelfItem>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::ShelfPiece> {
+impl SseEncode for Vec<crate::api::library::ShelfPiece> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::ShelfPiece>::sse_encode(item, serializer);
+            <crate::api::library::ShelfPiece>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::ShelfSpan> {
+impl SseEncode for Vec<crate::api::library::ShelfSpan> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::ShelfSpan>::sse_encode(item, serializer);
+            <crate::api::library::ShelfSpan>::sse_encode(item, serializer);
         }
     }
 }
@@ -5550,52 +5725,52 @@ impl SseEncode for Option<String> {
     }
 }
 
-impl SseEncode for Option<crate::api::core::OwnSite> {
+impl SseEncode for Option<crate::api::library::OwnSite> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::OwnSite>::sse_encode(value, serializer);
+            <crate::api::library::OwnSite>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::core::ShelfBox> {
+impl SseEncode for Option<crate::api::library::ShelfBox> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::ShelfBox>::sse_encode(value, serializer);
+            <crate::api::library::ShelfBox>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::core::ShelfFile> {
+impl SseEncode for Option<crate::api::library::ShelfFile> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::ShelfFile>::sse_encode(value, serializer);
+            <crate::api::library::ShelfFile>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::core::ShelfItem> {
+impl SseEncode for Option<crate::api::library::ShelfItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::ShelfItem>::sse_encode(value, serializer);
+            <crate::api::library::ShelfItem>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::core::ShelfPosition> {
+impl SseEncode for Option<crate::api::library::ShelfPosition> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::ShelfPosition>::sse_encode(value, serializer);
+            <crate::api::library::ShelfPosition>::sse_encode(value, serializer);
         }
     }
 }
@@ -5620,7 +5795,7 @@ impl SseEncode for Option<Vec<u8>> {
     }
 }
 
-impl SseEncode for crate::api::core::OwnSite {
+impl SseEncode for crate::api::library::OwnSite {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.url, serializer);
@@ -5633,7 +5808,7 @@ impl SseEncode for crate::api::core::OwnSite {
     }
 }
 
-impl SseEncode for crate::api::core::OwnSync {
+impl SseEncode for crate::api::library::OwnSync {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u32>::sse_encode(self.pushed, serializer);
@@ -5642,16 +5817,16 @@ impl SseEncode for crate::api::core::OwnSync {
     }
 }
 
-impl SseEncode for crate::api::core::ShelfBox {
+impl SseEncode for crate::api::library::ShelfBox {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
         <u32>::sse_encode(self.header, serializer);
-        <i64>::sse_encode(self.size, serializer);
+        <u64>::sse_encode(self.size, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::ShelfChapter {
+impl SseEncode for crate::api::library::ShelfChapter {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.title, serializer);
@@ -5659,7 +5834,7 @@ impl SseEncode for crate::api::core::ShelfChapter {
     }
 }
 
-impl SseEncode for crate::api::core::ShelfCollection {
+impl SseEncode for crate::api::library::ShelfCollection {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -5668,7 +5843,7 @@ impl SseEncode for crate::api::core::ShelfCollection {
     }
 }
 
-impl SseEncode for crate::api::core::ShelfEdit {
+impl SseEncode for crate::api::library::ShelfEdit {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.title, serializer);
@@ -5678,7 +5853,7 @@ impl SseEncode for crate::api::core::ShelfEdit {
     }
 }
 
-impl SseEncode for crate::api::core::ShelfFile {
+impl SseEncode for crate::api::library::ShelfFile {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.name, serializer);
@@ -5686,7 +5861,7 @@ impl SseEncode for crate::api::core::ShelfFile {
     }
 }
 
-impl SseEncode for crate::api::core::ShelfFilter {
+impl SseEncode for crate::api::library::ShelfFilter {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.kind, serializer);
@@ -5695,23 +5870,23 @@ impl SseEncode for crate::api::core::ShelfFilter {
     }
 }
 
-impl SseEncode for crate::api::core::ShelfFragment {
+impl SseEncode for crate::api::library::ShelfFragment {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<u8>>::sse_encode(self.head, serializer);
-        <Vec<crate::api::core::ShelfSpan>>::sse_encode(self.ranges, serializer);
+        <Vec<crate::api::library::ShelfSpan>>::sse_encode(self.ranges, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::ShelfHit {
+impl SseEncode for crate::api::library::ShelfHit {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <crate::api::core::ShelfItem>::sse_encode(self.item, serializer);
+        <crate::api::library::ShelfItem>::sse_encode(self.item, serializer);
         <String>::sse_encode(self.snippet, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::ShelfImport {
+impl SseEncode for crate::api::library::ShelfImport {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -5722,7 +5897,7 @@ impl SseEncode for crate::api::core::ShelfImport {
     }
 }
 
-impl SseEncode for crate::api::core::ShelfItem {
+impl SseEncode for crate::api::library::ShelfItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -5731,7 +5906,7 @@ impl SseEncode for crate::api::core::ShelfItem {
         <bool>::sse_encode(self.playable, serializer);
         <String>::sse_encode(self.title, serializer);
         <String>::sse_encode(self.file_name, serializer);
-        <i64>::sse_encode(self.size, serializer);
+        <u64>::sse_encode(self.size, serializer);
         <String>::sse_encode(self.place, serializer);
         <u8>::sse_encode(self.format, serializer);
         <String>::sse_encode(self.transform, serializer);
@@ -5739,7 +5914,7 @@ impl SseEncode for crate::api::core::ShelfItem {
         <String>::sse_encode(self.notes, serializer);
         <Option<String>>::sse_encode(self.author, serializer);
         <Option<u32>>::sse_encode(self.pages, serializer);
-        <Option<crate::api::core::ShelfPosition>>::sse_encode(self.left_off, serializer);
+        <Option<crate::api::library::ShelfPosition>>::sse_encode(self.left_off, serializer);
         <bool>::sse_encode(self.has_thumbnail, serializer);
         <Vec<String>>::sse_encode(self.collections, serializer);
         <String>::sse_encode(self.added_at, serializer);
@@ -5749,17 +5924,17 @@ impl SseEncode for crate::api::core::ShelfItem {
     }
 }
 
-impl SseEncode for crate::api::core::ShelfPiece {
+impl SseEncode for crate::api::library::ShelfPiece {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.file, serializer);
-        <i64>::sse_encode(self.offset, serializer);
+        <u64>::sse_encode(self.offset, serializer);
         <u32>::sse_encode(self.length, serializer);
         <u32>::sse_encode(self.plain, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::ShelfPosition {
+impl SseEncode for crate::api::library::ShelfPosition {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.locator, serializer);
@@ -5768,7 +5943,7 @@ impl SseEncode for crate::api::core::ShelfPosition {
     }
 }
 
-impl SseEncode for crate::api::core::ShelfSettings {
+impl SseEncode for crate::api::library::ShelfSettings {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.can_transform, serializer);
@@ -5776,32 +5951,32 @@ impl SseEncode for crate::api::core::ShelfSettings {
     }
 }
 
-impl SseEncode for crate::api::core::ShelfSpan {
+impl SseEncode for crate::api::library::ShelfSpan {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i64>::sse_encode(self.offset, serializer);
+        <u64>::sse_encode(self.offset, serializer);
         <u32>::sse_encode(self.length, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::ShelfStream {
+impl SseEncode for crate::api::library::ShelfStream {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.mime, serializer);
         <Vec<u8>>::sse_encode(self.init, serializer);
-        <u32>::sse_encode(self.duration_ms, serializer);
-        <Vec<u32>>::sse_encode(self.starts_ms, serializer);
+        <u64>::sse_encode(self.duration_ms, serializer);
+        <Vec<u64>>::sse_encode(self.starts_ms, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::ShelfUsage {
+impl SseEncode for crate::api::library::ShelfUsage {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u32>::sse_encode(self.items, serializer);
-        <i64>::sse_encode(self.bytes, serializer);
+        <u64>::sse_encode(self.bytes, serializer);
         <u32>::sse_encode(self.deleted_items, serializer);
-        <i64>::sse_encode(self.deleted_bytes, serializer);
-        <i64>::sse_encode(self.stored, serializer);
+        <u64>::sse_encode(self.deleted_bytes, serializer);
+        <u64>::sse_encode(self.stored, serializer);
     }
 }
 

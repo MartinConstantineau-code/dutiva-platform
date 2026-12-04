@@ -40,6 +40,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   );
 
   @protected
+  int dco_decode_CastedPrimitive_u_64(dynamic raw);
+
+  @protected
   LibraryCore dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLibraryCore(
     dynamic raw,
   );
@@ -102,7 +105,7 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   int dco_decode_i_32(dynamic raw);
 
   @protected
-  PlatformInt64 dco_decode_i_64(dynamic raw);
+  List<int> dco_decode_list_CastedPrimitive_u_64(dynamic raw);
 
   @protected
   List<String> dco_decode_list_String(dynamic raw);
@@ -115,9 +118,6 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   List<AgentStep> dco_decode_list_agent_step(dynamic raw);
-
-  @protected
-  Uint32List dco_decode_list_prim_u_32_strict(dynamic raw);
 
   @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
@@ -252,6 +252,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   );
 
   @protected
+  int sse_decode_CastedPrimitive_u_64(SseDeserializer deserializer);
+
+  @protected
   LibraryCore sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLibraryCore(
     SseDeserializer deserializer,
   );
@@ -314,7 +317,7 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
-  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+  List<int> sse_decode_list_CastedPrimitive_u_64(SseDeserializer deserializer);
 
   @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
@@ -327,9 +330,6 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   List<AgentStep> sse_decode_list_agent_step(SseDeserializer deserializer);
-
-  @protected
-  Uint32List sse_decode_list_prim_u_32_strict(SseDeserializer deserializer);
 
   @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
@@ -466,6 +466,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   );
 
   @protected
+  void sse_encode_CastedPrimitive_u_64(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLibraryCore(
     LibraryCore self,
     SseSerializer serializer,
@@ -529,7 +532,7 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
-  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+  void sse_encode_list_CastedPrimitive_u_64(List<int> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
@@ -542,9 +545,6 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   void sse_encode_list_agent_step(List<AgentStep> self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_list_prim_u_32_strict(Uint32List self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);

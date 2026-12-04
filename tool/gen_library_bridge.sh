@@ -14,6 +14,7 @@ cd "$(dirname "$0")/.."
     --dart-output lib/src/rust_library \
     --rust-output rust/src/frb_generated_library.rs \
     --dart-entrypoint-class-name RustLibLibrary \
+    --type-64bit-int \
     --no-add-mod-to-lib
 )
 dart run tool/frb_pool.dart

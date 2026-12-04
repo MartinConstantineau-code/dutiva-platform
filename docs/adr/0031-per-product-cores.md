@@ -212,6 +212,24 @@ shelf records are Library product types. The UniFFI crate still depends on
 generated straight from the facade, the borrowing implementation seam
 remains inside `dutiva-core`, and the other products remain ahead.
 
+2026-12-04 — Library's Flutter adapter now uses flutter_rust_bridge's
+mirrors for the facade's records. `api/library.rs` re-exports the core's
+shelf/own types and its placeholder mirrors compile-check their shape, so
+the product methods pass and return the facade's own records instead of
+copying them field by field. The duplicate shelf/own adapter records and
+conversion helpers are removed from the monolith. Product codegen uses
+`--type-64bit-int`: Library's file sizes and offsets are bounded well below
+the web integer range (files are capped at 16 GiB), so Dart sees plain `int`
+rather than `PlatformInt64`/`BigInt`; the shared browser vault keeper now
+compares either representation. Shared assistant records still convert
+through the monolith so their Dart type identity stays canonical, while
+shelf records are generated directly in Library's `library.dart` and the
+temporary `library_types.dart` split is gone. UniFFI's conversion glue and
+`all-products` dependency, the borrowing implementation seam and the other
+products remain ahead. Library's rebuilt release WebAssembly is
+6,033,496 bytes (2,313,844 after gzip), 9,958 bytes below the compatibility
+removal measurement.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

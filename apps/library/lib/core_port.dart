@@ -147,7 +147,7 @@ class BridgeCore implements CorePort {
 
   @override
   Future<ShelfImport> importBegin(String fileName, int size, Uint8List head) =>
-      _core.shelfImportBegin(fileName: fileName, size: PlatformInt64Util.from(size), head: head);
+      _core.shelfImportBegin(fileName: fileName, size: size, head: head);
 
   @override
   Future<List<ShelfFile>> importChunk(String id, int index, Uint8List plain) =>
