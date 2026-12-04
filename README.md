@@ -161,7 +161,8 @@ dart run tool/gen_pronunciation.dart                   # after editing core/duti
 dart run tool/fr_review.dart                           # after changing a string: the French review list (--check verifies)
 dart run tool/check_pwa.dart                           # each app's web/ is still an installable, offline web app (ADR-0008); every staged PNG is a real PNG
 cd apps/invest && flutter run --dart-define=DUTIVA_PREVIEW=true   # the app on the preview book, no server
-cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cd ../.. && dart run tool/frb_pool.dart && cargo fmt --all && (cd packages/dutiva_bridge && dart format lib)   # after changing rust/src/api
+cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cd ../.. && dart run tool/frb_pool.dart && cargo fmt --all && (cd packages/dutiva_bridge && dart format lib)   # after changing rust/src/api/core.rs
+./tool/gen_library_bridge.sh   # after changing rust/src/api/library.rs: Library's product surface (ADR-0031)
 
 # Native clients (UniFFI). After changing bindings/uniffi/src, regenerate both languages:
 cargo build -p dutiva-uniffi

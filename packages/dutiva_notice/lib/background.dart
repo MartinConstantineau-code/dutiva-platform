@@ -46,19 +46,44 @@ Future<bool> backgroundLook({
   required bool syncs,
   required Msg title,
   String Function(String lang, int fresh)? body,
+}) => backgroundProductLook<DutivaCore>(
+  app: app,
+  init: RustLib.init,
+  open: open,
+  sync: (core) => core.sync_(),
+  agentRun: (core) => core.agentRun(),
+  agentProposals: (core) => core.agentProposals(),
+  syncs: syncs,
+  title: title,
+  body: body,
+);
+
+/// One look over a product's own generated core surface (ADR-0031). The
+/// product passes its initializer and the calls its surface owns; the
+/// notification wording and quiet-telling rules stay shared here.
+Future<bool> backgroundProductLook<T>({
+  required String app,
+  required Future<void> Function() init,
+  required Future<T?> Function() open,
+  required Future<void> Function(T core) agentRun,
+  required Future<List<AgentProposal>> Function(T core) agentProposals,
+  required bool syncs,
+  required Msg title,
+  Future<void> Function(T core)? sync,
+  String Function(String lang, int fresh)? body,
 }) async {
   try {
-    await RustLib.init();
+    await init();
     final core = await open();
     if (core == null) return true;
     if (syncs) {
       try {
-        await core.sync_();
+        await sync!(core);
       } on Failure catch (f) {
         if (f.kind != FailureKind.offline && f.kind != FailureKind.signedOut) rethrow;
       }
     }
-    await core.agentRun();
+    await agentRun(core);
     final store = SharedPreferencesAsync();
     final lang =
         await store.getString('$app.language') ?? PlatformDispatcher.instance.locale.languageCode;
@@ -66,7 +91,7 @@ Future<bool> backgroundLook({
     await tellWhatWaits(
       on: await store.getString('$app.agent_tell') == 'on',
       app: app,
-      waiting: await core.agentProposals(),
+      waiting: await agentProposals(core),
       title: title.forLanguage(lang),
       body: (n) => body != null
           ? body(lang, n)

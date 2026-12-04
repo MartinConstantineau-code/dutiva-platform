@@ -70,15 +70,37 @@ Future<DutivaCore> openWebVault({
   required String dbPath,
   required VaultOpener open,
   bool takeOver = false,
+}) => openProductWebVault<DutivaCore>(
+  name: name,
+  dbPath: dbPath,
+  open: open,
+  restore: (path, bytes) => DutivaCore.restoreVaultSnapshot(dbPath: path, bytes: bytes),
+  snapshot: (core) => core.vaultSnapshot(),
+  changes: (core) => core.vaultChanges(),
+  takeOver: takeOver,
+);
+
+/// Opens a product core in the browser, with its vault as the member left
+/// it. This is the product-surface form of [openWebVault] (ADR-0031): the
+/// product passes its own restore/snapshot calls rather than exposing the
+/// monolithic core type.
+Future<T> openProductWebVault<T>({
+  required String name,
+  required String dbPath,
+  required ProductVaultOpener<T> open,
+  required VaultRestore restore,
+  required VaultSnapshot<T> snapshot,
+  required VaultChanges<T> changes,
+  bool takeOver = false,
 }) async {
   final store = _vault(name);
   if (!(await store.claim(takeOver).toDart).toDart) throw const VaultOpenElsewhere();
   final key = (await store.key().toDart).toDart;
   final saved = (await store.load().toDart)?.toDart;
   if (saved != null && saved.isNotEmpty) {
-    await DutivaCore.restoreVaultSnapshot(dbPath: dbPath, bytes: saved);
+    await restore(dbPath, saved);
   }
-  final DutivaCore core;
+  final T core;
   try {
     core = await open(dbPath, key);
   } on Failure catch (f) {
@@ -89,7 +111,7 @@ Future<DutivaCore> openWebVault({
     rethrow;
   }
   unawaited(store.persist().toDart);
-  _Keeper(core, store).start();
+  _Keeper(core, store, snapshot, changes).start();
   return core;
 }
 
@@ -112,10 +134,12 @@ Future<void> resetWebVault(String name) async {
 Future<Uint8List> webVaultKey(String name) async => (await _vault(name).key().toDart).toDart;
 
 /// Saves the vault's bytes whenever they change.
-class _Keeper {
-  _Keeper(this.core, this.store);
-  final DutivaCore core;
+class _Keeper<T> {
+  _Keeper(this.core, this.store, this.snapshot, this.changes);
+  final T core;
   final _Store store;
+  final VaultSnapshot<T> snapshot;
+  final VaultChanges<T> changes;
   BigInt? _saved;
   bool _busy = false;
 
@@ -134,9 +158,9 @@ class _Keeper {
     if (_busy) return;
     _busy = true;
     try {
-      final changes = await core.vaultChanges();
+      final changes = await this.changes(core);
       if (changes == _saved) return;
-      final bytes = await core.vaultSnapshot();
+      final bytes = await snapshot(core);
       // Handed over as it came, without another copy on the page's thread.
       await store.save(bytes.toJS).toDart;
       _saved = changes;

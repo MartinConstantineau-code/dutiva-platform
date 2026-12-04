@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Proves an app's generated-bridge calls are real in its product build.
 
-flutter_rust_bridge still generates one monolithic Dart surface (ADR-0031),
-so the compiler cannot catch a call into another product's typed stub. This
-is the static release-build check behind tool/check_product_features.sh.
+Most apps still use flutter_rust_bridge's monolithic Dart surface, so the
+compiler cannot catch a call into another product's typed stub. Library has
+its own generated product surface (ADR-0031); this check also proves its app
+no longer imports the monolithic bridge. This is the static release-build
+check behind tool/check_product_features.sh.
 """
 import os
 import re
@@ -46,7 +48,7 @@ def app_bridge_calls(app):
         for filename in files:
             if filename.endswith(".dart"):
                 text = open(os.path.join(root, filename)).read()
-                calls.update(re.findall(r"DutivaCore\.([a-z][A-Za-z0-9]*)\s*\(", text))
+                calls.update(re.findall(r"(?:DutivaCore|LibraryCore)\.([a-z][A-Za-z0-9]*)\s*\(", text))
     return calls
 
 
@@ -55,6 +57,17 @@ def main():
     availability = bridge_availability()
     failures = []
     for app in PRODUCTS:
+        if app == "library":
+            sources = []
+            for root, _, files in os.walk("apps/library/lib"):
+                for filename in files:
+                    if filename.endswith(".dart"):
+                        sources.append(open(os.path.join(root, filename)).read())
+            joined = "\n".join(sources)
+            if "package:dutiva_bridge/dutiva_bridge.dart" in joined:
+                failures.append("library: still imports the monolithic bridge")
+            if "package:dutiva_bridge/library.dart" not in joined:
+                failures.append("library: does not import its product bridge")
         for call in sorted(app_bridge_calls(app)):
             products = availability.get(call)
             if products is None:

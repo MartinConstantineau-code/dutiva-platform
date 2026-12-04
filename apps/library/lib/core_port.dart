@@ -7,20 +7,20 @@
 
 import 'dart:typed_data';
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/library.dart';
 
-export 'package:dutiva_bridge/dutiva_bridge.dart'
+export 'package:dutiva_bridge/library.dart'
     show
         AgentProposal,
         AgentRun,
         AgentSettings,
         AgentStep,
-        DutivaCore,
+        LibraryCore,
         Failure,
         FailureKind,
         OwnSite,
         OwnSync,
-        RustLib,
+        RustLibLibrary,
         ShelfBox,
         ShelfChapter,
         ShelfCollection,
@@ -143,7 +143,7 @@ abstract interface class CorePort {
 /// The real core.
 class BridgeCore implements CorePort {
   BridgeCore(this._core);
-  final DutivaCore _core;
+  final LibraryCore _core;
 
   @override
   Future<ShelfImport> importBegin(String fileName, int size, Uint8List head) =>

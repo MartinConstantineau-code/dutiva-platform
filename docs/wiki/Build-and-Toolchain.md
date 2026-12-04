@@ -45,13 +45,13 @@ table, not this page, when a version moves.
   `store,sync`. Each product has one umbrella feature (`invest`,
   `wellness`, `hr`, `careers`, `press`, `ops`, `sentinel`, `library`) that
   composes its granular features; `all-products` names them all while the
-  two adapters' surfaces remain monolithic. `preview` is separate and carries
-  Invest and Wellness because its seeded book exercises both.
-  `tool/check_product_features.sh` proves each umbrella composes without
-  another product, natively and for the browser target when wasm32 is installed.
-  The Flutter bridge explicitly defaults to `all-products,preview` for the
-  monolithic UniFFI fallback, while each app's web and native build names its
-  own product feature.
+  UniFFI adapter and every Flutter product except Library keep monolithic
+  generated surfaces. `preview` is separate and carries Invest and Wellness
+  because its seeded book exercises both. `tool/check_product_features.sh`
+  proves each umbrella composes without another product, natively and for
+  the browser target when wasm32 is installed. The Flutter bridge explicitly
+  defaults to `all-products,preview` for the monolithic fallback, while each
+  app's web and native build names its own product feature.
 
 - **The web (ADR-0008):** `rustup target add wasm32-unknown-unknown`.
   The core's check (`cargo clippy -p dutiva-core --target
@@ -77,10 +77,11 @@ table, not this page, when a version moves.
   `build/web/index.html` (so each build changes the page).
   Every app is a per-product bridge build ([ADR-0031](../adr/0031-per-product-cores.md)):
   `tool/build_web_core.sh <app>` passes `--no-default-features --features
-  <product>`. The generated surface still declares every product, but other
-  products' methods are typed stubs and their conversion helpers compile out.
-  Invest and Wellness add `preview` in `--dev` builds only; release builds
-  leave it out. Android
+  <product>`. Library uses its own generated product surface
+  (`package:dutiva_bridge/library.dart`); the other products still use the
+  monolithic generated surface, where other products' methods are typed stubs
+  and their conversion helpers compile out. Invest and Wellness add
+  `preview` in `--dev` builds only; release builds leave it out. Android
   reads them through cargokit's Gradle plugin; iOS's pod build and Linux's
   CMake integration read the same per-app `cargokit.properties`.
   Every web surface is served from one Vercel project, `dutiva-website`
@@ -314,7 +315,8 @@ as the change that needs it:
 
 | Generated | From | Command |
 |---|---|---|
-| `packages/dutiva_bridge/lib/src/rust/`, `rust/src/frb_generated.rs` | `packages/dutiva_bridge/rust/src/api` | `flutter_rust_bridge_codegen generate`, then `cargo fmt --all` and `dart format lib` in `packages/dutiva_bridge` (the generator writes Dart at width 80; the repo's is 100) |
+| `packages/dutiva_bridge/lib/src/rust/`, `rust/src/frb_generated.rs` | `packages/dutiva_bridge/rust/src/api/core.rs` | `flutter_rust_bridge_codegen generate`, then `cargo fmt --all` and `dart format lib` in `packages/dutiva_bridge` (the generator writes Dart at width 80; the repo's is 100) |
+| `packages/dutiva_bridge/lib/src/rust_library/`, `rust/src/frb_generated_library.rs` | `packages/dutiva_bridge/rust/src/api/library.rs` | `tool/gen_library_bridge.sh` |
 | `bindings/uniffi/kotlin/`, `bindings/uniffi/swift/` | `bindings/uniffi/src` | the `dutiva-uniffi-bindgen` commands in [Bindings](Bindings.md) |
 | `packages/dutiva_design/lib/src/tokens.g.dart`, `lib/src/wellness_tokens.g.dart`, `lib/src/mira_tokens.g.dart`, `packages/dutiva_design/native/kotlin/`, `native/wellness/kotlin/`, `native/swift/`, `native/wellness/swift/` | `packages/dutiva_design/tokens/invest.json`, `wellness.json`, `mira.json` | `dart run tool/gen_tokens.dart` ([Design system](Design-System.md)) |
 | `packages/dutiva_mira/lib/src/art.g.dart`, `packages/dutiva_mira/art/room.svg`, `art/figure.svg` | `tool/mira/*.dart` (the port of the prototype's generators) and `packages/dutiva_design/tokens/mira.json` | `dart run tool/gen_mira.dart` (`--check` verifies) |

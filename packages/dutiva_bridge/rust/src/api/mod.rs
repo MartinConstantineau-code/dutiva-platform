@@ -2,3 +2,5 @@
 //! translate well, no logic of its own.
 
 pub mod core;
+
+pub mod library;

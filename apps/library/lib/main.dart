@@ -68,14 +68,14 @@ Future<void> main() async {
 /// Opens the shelf. No project yet (ADR-0028, decision 1): the core opens
 /// with no backend, every item on this device.
 Future<Workspace> _boot() async {
-  await RustLib.init();
-  final DutivaCore core;
+  await RustLibLibrary.init();
+  final LibraryCore core;
   if (kIsWeb) {
     // The browser keeps the store and both keys its own way (ADR-0008).
     core = await openWebCore();
   } else {
     final dir = await getApplicationSupportDirectory();
-    core = await DutivaCore.openLibrary(
+    core = await LibraryCore.openLibrary(
       dbPath: '${dir.path}/library.db',
       key: await _deviceKey(_storeKeyName),
       libraryKey: await _deviceKey(_libraryKeyName),

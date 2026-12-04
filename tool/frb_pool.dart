@@ -14,7 +14,10 @@
 
 import 'dart:io';
 
-const _path = 'packages/dutiva_bridge/rust/src/frb_generated.rs';
+const _paths = [
+  'packages/dutiva_bridge/rust/src/frb_generated.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_library.rs',
+];
 const _stock = 'flutter_rust_bridge::frb_generated_default_handler!();\n';
 const _mark = '// frb_pool: the web worker pool starts small';
 
@@ -54,20 +57,28 @@ flutter_rust_bridge::for_generated::lazy_static! {
 
 void main(List<String> args) {
   final check = args.contains('--check');
-  final file = File(_path);
-  final source = file.readAsStringSync();
-  if (source.contains(_mark)) {
-    stdout.writeln('frb_pool: in place');
-    return;
+  var missing = false;
+  var wrote = false;
+  for (final path in _paths) {
+    final file = File(path);
+    if (!file.existsSync()) continue;
+    final source = file.readAsStringSync();
+    if (source.contains(_mark)) continue;
+    if (!source.contains(_stock)) {
+      stderr.writeln('frb_pool: frb\'s handler line was not found in $path');
+      missing = true;
+      continue;
+    }
+    if (check) {
+      stderr.writeln('frb_pool: $path has frb\'s stock handler; run dart run tool/frb_pool.dart');
+      missing = true;
+      continue;
+    }
+    file.writeAsStringSync(source.replaceFirst(_stock, _handler));
+    wrote = true;
   }
-  if (check) {
-    stderr.writeln('frb_pool: $_path has frb\'s stock handler; run dart run tool/frb_pool.dart');
-    exit(1);
-  }
-  if (!source.contains(_stock)) {
-    stderr.writeln('frb_pool: frb\'s handler line was not found in $_path');
-    exit(1);
-  }
-  file.writeAsStringSync(source.replaceFirst(_stock, _handler));
-  stdout.writeln('frb_pool: the web pool starts with $_start workers');
+  if (missing) exit(1);
+  stdout.writeln(
+    wrote ? 'frb_pool: the web pool starts with $_start workers' : 'frb_pool: in place',
+  );
 }
