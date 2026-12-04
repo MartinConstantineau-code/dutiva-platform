@@ -10,9 +10,10 @@ It reads and writes the organization's records through the core's
 reach included, and the app shows its refusal codes in words
 (`OpsRules.codes`, in `package:dutiva_l10n/ops.dart`).
 
-Its backend (its own Supabase project) lives in Ops's repo. Until that
-project exists, the app is built and tested over the in-memory fake
-(`apps/ops/test/fake_core.dart`); a build with no server set says so.
+Its backend (its own Supabase project) lives in Ops's repo. Without
+the project's build settings, the app is built and tested over the
+in-memory fake (`apps/ops/test/fake_core.dart`); a build with no server
+set says so.
 Helm, the assistant, opens from a button at the top of every page.
 
 ## The pattern
@@ -274,5 +275,6 @@ Off by default. In the testing build (no server), the switch is disabled
 with the build's notice, the quiet-word switch is hidden, and opening the
 app cancels any stale schedule and clears those testing choices. On
 2026-11-27 a release testing build showed that state on an Android 17
-emulator and left no Ops WorkManager job; no server-backed look can run end
-to end until Ops has a backend project.
+emulator and left no Ops WorkManager job. Ops's backend project is now
+live; a server-backed closed look still needs an end-to-end signed-in
+device run.

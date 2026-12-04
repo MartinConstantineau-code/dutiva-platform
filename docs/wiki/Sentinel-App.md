@@ -12,9 +12,10 @@ server's, and the app shows the core's refusal codes in words
 (`SentinelRules.codes`).
 
 Its backend (its own Supabase project) lives in the
-`dutiva-canada/cyber-security` repo. Until that project exists, the app
-is built and tested over the in-memory fake
-(`apps/sentinel/test/fake_core.dart`); a build with no server set says so.
+`dutiva-canada/cyber-security` repo. Without the project's build
+settings, the app is built and tested over the in-memory fake
+(`apps/sentinel/test/fake_core.dart`); a build with no server set says
+so.
 
 Sentinel is informational tooling: it detects and reports. A clean board
 says "nothing detected" within the checks that ran, never that anything
@@ -159,5 +160,6 @@ Off by default. In the testing build (no server), the switch is disabled
 with the build's notice, the quiet-word switch is hidden, and opening the
 app cancels any stale schedule and clears those testing choices. On
 2026-11-27 a release testing build showed that state on an Android 17
-emulator and left no Sentinel WorkManager job; no server-backed look can run
-end to end until Sentinel has a backend project.
+emulator and left no Sentinel WorkManager job. Sentinel's backend project is now
+live; a server-backed closed look still needs an end-to-end signed-in
+device run.
