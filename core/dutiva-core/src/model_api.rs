@@ -9,6 +9,7 @@
 use serde_json::Value;
 
 use crate::error::{CoreError, Result};
+use crate::host::private_host;
 use crate::safety::{CrisisSignal, crisis_signal, crisis_window};
 
 /// The base address of a model server, if it is private: `http` or
@@ -64,24 +65,6 @@ pub fn private_endpoint(url: &str) -> Result<String> {
         base = stripped.to_owned();
     }
     Ok(base)
-}
-
-pub(crate) fn private_host(host: &str) -> bool {
-    if host == "localhost"
-        || host.ends_with(".localhost")
-        // An mDNS name (`my-pc.local`); `host` is already lowercase.
-        || host.rsplit_once('.').is_some_and(|(_, tld)| tld == "local")
-    {
-        return true;
-    }
-    if let Ok(ip) = host.parse::<std::net::Ipv4Addr>() {
-        return ip.is_loopback() || ip.is_private() || ip.is_link_local();
-    }
-    if let Ok(ip) = host.parse::<std::net::Ipv6Addr>() {
-        let first = ip.segments()[0];
-        return ip.is_loopback() || (first & 0xfe00) == 0xfc00 || (first & 0xffc0) == 0xfe80;
-    }
-    false
 }
 
 /// What a member's message and the thread's recent turns signal, as the
@@ -220,7 +203,7 @@ pub(crate) fn strip_thinking(text: &str) -> String {
     feature = "press_workspace",
     feature = "ops_workspace",
     feature = "sentinel_workspace",
-    feature = "careers"
+    feature = "careers_core"
 ))]
 pub fn chat_base(url: &str) -> Result<(String, bool)> {
     let u = url.trim().trim_end_matches('/');

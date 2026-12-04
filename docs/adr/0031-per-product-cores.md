@@ -1,7 +1,10 @@
 # ADR-0031: Each app builds only its own product's core
 
-**Status:** Proposed (2026-11-26), from the platform audit of the same
-day. Nothing is built yet; the build order is at the end.
+**Status:** Accepted (2026-12-03, the founder's go-ahead). The feature
+foundation is built the same day: one umbrella feature per product in the
+core, `default` shrunk to `store,sync`, and both adapters explicitly
+naming `all-products` while their surfaces remain monolithic.
+The build order is at the end.
 **Date:** 2026-11-26
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `core/dutiva-core`, `packages/dutiva_bridge/rust`,
@@ -71,6 +74,25 @@ for modest hardware).
    open the real core in memory (decision 3's `preview`, empty: no app
    ships a demo, ADR-0019 decision 5). `local_core.dart` is deleted, and
    the widget tests' fakes extend `CorePort` directly, as Invest's do.
+
+## Implementation notes
+
+2026-12-03 — the first independent-feature checks found couplings the old
+all-products build hid: Library's own-server address rule now shares the
+small private-host helper rather than the model client; memory's Wellness
+journey consent check is compiled only with the journal; and Press is
+included in the remote patch surface its ceiling write already used.
+`tool/check_product_features.sh` now checks `store,sync`, every product
+umbrella, `preview` and `all-products` in isolation, natively and for
+wasm32 when that target is installed. The bridge does not
+expose product-named features yet: its generated surface still references
+every product, so they would not compile.
+
+Baseline for the first vertical split: a release build of Library's current
+monolithic bridge WebAssembly from this foundation is 17,937,673 bytes
+(17.1 MiB). Wellness's existing build artifact has the same byte count,
+as expected while every app compiles the same `all-products,preview`
+bridge. No reduction is expected from this foundation alone.
 
 ## Consequences
 

@@ -695,8 +695,11 @@ impl Store {
             .review_at
             .clone()
             .or_else(|| default_review(row.kind.as_deref(), confirmed));
+        #[cfg(feature = "journal")]
         let pattern_closed =
             row.kind.as_deref() == Some("pattern") && !self.journey_allowed("patterns")?;
+        #[cfg(not(feature = "journal"))]
+        let pattern_closed = false;
         let consent: Option<String> = (!pattern_closed).then(|| stamp(confirmed));
         self.conn.execute(
             "UPDATE memories SET confirmed_at = ?2, assistant_consent_at = ?3, review_at = ?4 \
@@ -730,6 +733,7 @@ impl Store {
         if row.assistant_consent_at.is_some() == allow {
             return Ok(());
         }
+        #[cfg(feature = "journal")]
         if allow && row.kind.as_deref() == Some("pattern") && !self.journey_allowed("patterns")? {
             return Err(CoreError::InvalidMemory);
         }
@@ -745,6 +749,7 @@ impl Store {
 
     /// The pattern memories Mira may read now: confirmed, live, with her
     /// consent. What closing the patterns switch withdraws.
+    #[cfg(feature = "journal")]
     pub(crate) fn patterns_mira_may_read(&self) -> Result<Vec<String>> {
         Ok(self
             .rows(

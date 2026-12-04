@@ -25,10 +25,9 @@ voice-tuning = ["local-voice", "dutiva-speech/voice-tuning"]
 shelf_jxl = ["dutiva-core/shelf_jxl"]
 
 [dependencies]
-# The watch slice: store, sync and the memory record, without on-device AI.
-# memory: both binding surfaces expose the same API (AGENTS.md).
-# preview: the seeded offline book for SwiftUI / Compose previews.
-dutiva-core = { path = "../../core/dutiva-core", default-features = false, features = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "steady", "portfolio", "checkups", "trades", "tally", "charter", "news", "hr", "hr_workspace", "press_workspace", "ops_workspace", "sentinel_workspace", "preview", "careers", "resume", "shelf", "shelf_own", "agent"] }
+# Every product plus the seeded offline book while this adapter's surface
+# is monolithic (ADR-0031); product slices arrive with the facade split.
+dutiva-core = { path = "../../core/dutiva-core", default-features = false, features = ["all-products", "preview"] }
 # The on-device voice engines; only `local-voice` builds pulls it in.
 dutiva-speech = { path = "../../core/dutiva-speech", optional = true }
 uniffi = "0.32.2"

@@ -13,6 +13,7 @@ use std::time::Duration;
 
 /// The verbs the core uses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[allow(dead_code)] // verbs are used by the product features that need them
 pub(crate) enum Method {
     Get,
     Post,

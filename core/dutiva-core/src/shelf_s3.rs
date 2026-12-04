@@ -23,8 +23,8 @@ use std::io::Read;
 use sha2::{Digest, Sha256};
 
 use crate::error::{CoreError, Result};
+use crate::host::private_host;
 use crate::http::{Client, Method, Request};
-use crate::model_api::private_host;
 
 /// The operations `own` needs of an S3-compatible store. A fake keeps the
 /// domain's tests offline; [`HttpS3`] is the real one.

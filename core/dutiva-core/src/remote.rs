@@ -593,7 +593,7 @@ pub trait Remote: Send + Sync {
         feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn call_function(
         &self,
@@ -844,7 +844,7 @@ pub trait Remote: Send + Sync {
         feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn rpc(
         &self,
@@ -876,9 +876,10 @@ pub trait Remote: Send + Sync {
         feature = "community",
         feature = "mira",
         feature = "hr_workspace",
+        feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn patch_rows(&self, access_token: &str, path: &str, fields: &serde_json::Value) -> Result<()> {
         let _ = (access_token, path, fields);
@@ -896,7 +897,7 @@ pub trait Remote: Send + Sync {
         feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn delete_rows(&self, access_token: &str, path: &str) -> Result<()> {
         let _ = (access_token, path);
@@ -914,7 +915,7 @@ pub trait Remote: Send + Sync {
         feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn upsert_member_row(
         &self,
@@ -947,7 +948,7 @@ pub trait Remote: Send + Sync {
         feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn get_rows(&self, access_token: &str, path: &str) -> Result<serde_json::Value> {
         let _ = (access_token, path);
@@ -965,7 +966,7 @@ pub trait Remote: Send + Sync {
         feature = "hr_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "careers"
+        feature = "careers_core"
     ))]
     fn insert_member_row(
         &self,

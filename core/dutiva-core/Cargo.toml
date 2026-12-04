@@ -14,19 +14,34 @@ crate-type = ["rlib"]
 # Every device class picks only what fits it. A watch build is
 # `--no-default-features --features store,sync`. Each feature pulls in
 # only the libraries it needs.
-default = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "steady", "portfolio", "checkups", "trades", "tally", "charter", "news", "hr", "hr_workspace", "press_workspace", "ops_workspace", "sentinel_workspace", "careers", "resume", "shelf", "shelf_own", "agent"]
+default = ["store", "sync"]
+# Every product the platform carries today. The bridge and UniFFI adapter
+# name this explicitly while their surfaces are split per product
+# (ADR-0031); new clients should name their product instead.
+all-products = ["invest", "wellness", "hr", "careers", "press", "ops", "sentinel", "library"]
+# One umbrella feature per app (ADR-0031). These are composition only:
+# the rules stay in the granular features below so a watch or helper can
+# still take exactly what it needs.
+invest = ["memory", "steady", "portfolio", "checkups", "trades", "tally", "charter", "news", "agent"]
+wellness = ["memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "agent"]
+hr = ["hr_rules", "hr_workspace", "agent"]
+careers = ["careers_core", "resume", "agent"]
+press = ["press_workspace", "agent"]
+ops = ["ops_workspace", "agent"]
+sentinel = ["sentinel_workspace", "agent"]
+library = ["shelf", "shelf_own", "agent"]
 # Encrypted on-device database (SQLCipher).
 store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher", "dep:sqlite-wasm-rs"]
 # Supabase auth + offline-first sync over HTTPS.
 sync = ["store", "dep:ureq", "dep:wasm-bindgen", "dep:web-sys", "dep:js-sys"]
 # Dutiva HR's statutory estimates (ADR-0019): Ontario's notice and
 # overtime minimums, in decimal. Pure rules, no store.
-hr = []
+hr_rules = []
 # Dutiva HR's workspace (ADR-0020): the member's organizations, the door
 # that gets them one, and the organization's records cached on the device
 # and synced through the per-row revision outbox; its Advisor (ADR-0021)
 # runs the crisis rule before any model.
-hr_workspace = ["hr", "sync", "safety", "dep:sha2", "dep:png", "dep:miniz_oxide", "dep:lopdf"]
+hr_workspace = ["hr_rules", "sync", "safety", "dep:sha2", "dep:png", "dep:miniz_oxide", "dep:lopdf"]
 # Dutiva Press's desk (ADR-0022): the member's organizations, the door
 # that gets them one (self-serve), the desk's records cached on the device
 # and synced through the per-row revision outbox, and the desk's rules.
@@ -46,11 +61,11 @@ sentinel_workspace = ["sync", "safety"]
 # Dutiva Careers (ADR-0026): a candidate's own profile, résumé and
 # applications, and the public job board, on HR's project, cached on the
 # device and synced through the same per-row revision outbox.
-careers = ["sync", "safety"]
+careers_core = ["sync", "safety"]
 # Reading a résumé on the device (ADR-0026, decision 4): a PDF's or Word
 # file's words, and the web's rules that prefill the profile from them.
 # Behind a feature so a watch leaves it out.
-resume = ["careers", "dep:lopdf", "dep:miniz_oxide", "dep:regex"]
+resume = ["careers_core", "dep:lopdf", "dep:miniz_oxide", "dep:regex"]
 # Dutiva Library (ADR-0028): its file encryption, `shelf@1` (each item
 # sealed in 1 MiB XChaCha20-Poly1305 chunks under its own key), and the
 # shelf domain: items, collections, search, Recently deleted. `image`
@@ -74,8 +89,9 @@ shelf_jxl = ["shelf", "dep:dutiva-jxl"]
 # allowed to act, proposals and their log. Each product's proposals live
 # with its own rules (Library's under `shelf`).
 agent = ["sync"]
-# A seeded, always-offline book for UI previews and binding checks.
-preview = ["sync"]
+# A seeded, always-offline book for UI previews and binding checks. It
+# exercises Invest and Wellness, so it carries their rules with it.
+preview = ["invest", "wellness"]
 # The memory record: what the member keeps and lets the assistant read
 # (docs/specs/memory-record.md). Syncs through `sync`.
 memory = ["store"]

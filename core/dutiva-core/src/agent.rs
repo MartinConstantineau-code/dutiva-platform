@@ -156,7 +156,12 @@ pub struct AgentCap {
 /// The kinds an organization's stored ceiling lowers, in [`KINDS`] order:
 /// unknown kinds and levels are dropped, and so is a level at or above
 /// the kind's own ceiling (it changes nothing).
-#[cfg_attr(not(feature = "hr_workspace"), allow(dead_code))]
+#[cfg(any(
+    feature = "hr_workspace",
+    feature = "ops_workspace",
+    feature = "press_workspace",
+    feature = "sentinel_workspace"
+))]
 pub(crate) fn caps_from(v: &Value) -> Vec<AgentCap> {
     KINDS
         .iter()
@@ -174,6 +179,12 @@ pub(crate) fn caps_from(v: &Value) -> Vec<AgentCap> {
 ///
 /// # Errors
 /// `Rejected`: `unknown_kind`, `unknown_level`.
+#[cfg(any(
+    feature = "hr_workspace",
+    feature = "ops_workspace",
+    feature = "press_workspace",
+    feature = "sentinel_workspace"
+))]
 pub(crate) fn caps_value(caps: &[AgentCap]) -> Result<Value> {
     let mut out = serde_json::Map::new();
     for c in caps {
@@ -456,11 +467,21 @@ impl Core {
         self.agent_settings()
     }
 
+    #[cfg(any(
+        feature = "ops_workspace",
+        feature = "press_workspace",
+        feature = "sentinel_workspace"
+    ))]
     pub(crate) fn agent_store_org_ceiling(&self, org: &str, value: &Value) -> Result<()> {
         self.db()
             .meta_set(&format!("agent_ceiling:{org}"), Some(&value.to_string()))
     }
 
+    #[cfg(any(
+        feature = "ops_workspace",
+        feature = "press_workspace",
+        feature = "sentinel_workspace"
+    ))]
     pub(crate) fn agent_stored_org_ceiling(&self, org: &str) -> Result<Vec<AgentCap>> {
         let value: Value = self
             .db()
@@ -472,6 +493,15 @@ impl Core {
 
     /// The organization's ceiling, from the product that has one.
     #[allow(clippy::unnecessary_wraps)]
+    #[cfg_attr(
+        not(any(
+            feature = "hr_workspace",
+            feature = "ops_workspace",
+            feature = "press_workspace",
+            feature = "sentinel_workspace"
+        )),
+        allow(clippy::unused_self)
+    )]
     fn agent_org_caps(&self) -> Result<Vec<AgentCap>> {
         #[cfg(feature = "hr_workspace")]
         if self.hr_product().is_ok() {
@@ -837,7 +867,7 @@ impl Core {
     /// Notes in the log something the person did outside a proposal (a
     /// consent given or withdrawn): done, by them, nothing to undo. Once
     /// per `dedupe`.
-    #[cfg_attr(not(feature = "careers"), allow(dead_code))]
+    #[cfg_attr(not(feature = "careers_core"), allow(dead_code))]
     pub(crate) fn agent_note(
         &self,
         kind: &str,
@@ -1119,7 +1149,7 @@ impl Core {
             feature = "hr_workspace",
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
-            feature = "careers",
+            feature = "careers_core",
             feature = "reminders",
             feature = "ops_workspace",
             feature = "press_workspace"
@@ -1139,7 +1169,7 @@ impl Core {
         if self.sentinel_product().is_ok() {
             return self.sentinel_agent_candidates(now);
         }
-        #[cfg(feature = "careers")]
+        #[cfg(feature = "careers_core")]
         if self.careers_product().is_ok() {
             return self.careers_agent_candidates();
         }
@@ -1170,7 +1200,7 @@ impl Core {
             feature = "hr_workspace",
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
-            feature = "careers",
+            feature = "careers_core",
             feature = "reminders",
             feature = "ops_workspace",
             feature = "press_workspace"
@@ -1185,7 +1215,7 @@ impl Core {
             a if a.starts_with("hr.") => self.hr_agent_do(a, payload),
             #[cfg(feature = "sentinel_workspace")]
             a if a.starts_with("sentinel.") => self.sentinel_agent_do(a, payload),
-            #[cfg(feature = "careers")]
+            #[cfg(feature = "careers_core")]
             a if a.starts_with("careers.") => self.careers_agent_do(a, payload),
             #[cfg(feature = "reminders")]
             a if a.starts_with("wellness.") => self.wellness_agent_do(a, payload),
@@ -1242,7 +1272,7 @@ impl Core {
     #[cfg_attr(
         not(any(
             feature = "sentinel_workspace",
-            feature = "careers",
+            feature = "careers_core",
             feature = "press_workspace"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
@@ -1251,7 +1281,7 @@ impl Core {
         match action {
             #[cfg(feature = "sentinel_workspace")]
             a if a.starts_with("sentinel.") => self.sentinel_agent_declined(a, payload),
-            #[cfg(feature = "careers")]
+            #[cfg(feature = "careers_core")]
             a if a.starts_with("careers.") => self.careers_agent_declined(a, payload),
             #[cfg(feature = "press_workspace")]
             a if a.starts_with("press.") => self.press_agent_declined(a, payload),
