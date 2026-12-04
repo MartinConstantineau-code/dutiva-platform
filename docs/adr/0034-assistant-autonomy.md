@@ -436,9 +436,9 @@ signing has been verified.
 The platform feature work above is built. The remaining gaps are external
 rollout or proof, not more core rules:
 
-- Ops, Press and Sentinel still need live backend projects; their
-  `agent_ceiling` migrations are committed in their backend repositories
-  but cannot be applied or end-to-end tested until those projects exist.
+- Ops, Press and Sentinel have live backend projects with their
+  `agent_ceiling` migrations applied; their server-backed closed looks
+  still need an end-to-end signed-in device run.
 - Careers' candidate portal is the native web app; its consent surface,
   the server-side refusal and the shared consent wording are built. There
   is no separate React portal surface left to wire.
@@ -450,8 +450,9 @@ rollout or proof, not more core rules:
   simulator build, but no closed BGTaskScheduler run, notification
   permission flow, physical device, TestFlight build or App Store signing
   has been verified.
-- Press's backend implements `forget-memory`; it still needs a live
-  project before Paige's undo can be proved end to end.
+- Press's live `forget-memory` path was proved with a seeded memory on
+  2026-11-28; a production member flow still waits for a signed-in device
+  run.
 
 Until those are closed, the product rule stays narrower than the direction:
 assistants act on their own only for the kinds and limits the person and,

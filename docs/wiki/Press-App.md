@@ -9,9 +9,10 @@ It reads and writes the desk through the core's `press_workspace`
 feature (`press.rs` and `press_desk.rs`); every rule is the core's, and the app shows its
 refusal codes in words (`PressRules.codes`).
 
-Its backend (its own Supabase project) lives in the PR repo. Until that
-project exists, the app is built and tested over the in-memory fake
-(`apps/press/test/fake_core.dart`); a build with no server set says so.
+Its backend (its own Supabase project) lives in the PR repo. Without
+the project's build settings, the app is built and tested over the
+in-memory fake (`apps/press/test/fake_core.dart`); a build with no server
+set says so.
 
 ## What it shows
 
@@ -165,5 +166,6 @@ Off by default. In the testing build (no server), the switch is disabled
 with the build's notice, the quiet-word switch is hidden, and opening the
 app cancels any stale schedule and clears those testing choices. On
 2026-11-27 a release testing build showed that state on an Android 17
-emulator and left no Press WorkManager job; no server-backed look can run
-end to end until Press has a backend project.
+emulator and left no Press WorkManager job. Press's backend project is now
+live; a server-backed closed look still needs an end-to-end signed-in
+device run.
