@@ -34,12 +34,6 @@ ops = ["dutiva-core/ops"]
 sentinel = ["dutiva-core/sentinel"]
 library = ["dutiva-core/library"]
 preview = ["dutiva-core/preview"]
-# Transitional: compile every core module while the adapter's conversion
-# helpers are still monolithic. Product methods stay stubbed unless their
-# product feature above is on, so dead-code elimination can still drop the
-# unused product rules from the binary. Library's first vertical build uses
-# `library,core-everything`; the follow-up is removing this extra feature.
-core-everything = ["dutiva-core/all-products"]
 # June on the device: the Pocket TTS engine's surface, off by default so
 # a watch or laptop build never compiles the model runtime (ADR-0004).
 local-voice = ["dep:dutiva-speech", "dutiva-speech/local-voice"]

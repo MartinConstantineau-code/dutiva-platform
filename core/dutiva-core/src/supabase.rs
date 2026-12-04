@@ -1435,6 +1435,7 @@ impl Remote for Supabase {
     #[cfg(any(
         feature = "practice",
         feature = "journal",
+        feature = "invest",
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",
@@ -2374,6 +2375,7 @@ impl Remote for Supabase {
 #[cfg(any(
     feature = "practice",
     feature = "journal",
+    feature = "invest",
     feature = "hr_workspace",
     feature = "press_workspace",
     feature = "ops_workspace",
@@ -2404,6 +2406,7 @@ fn function_status(status: u16, answer: Value) -> Result<Value> {
 #[cfg(any(
     feature = "practice",
     feature = "journal",
+    feature = "invest",
     feature = "hr_workspace",
     feature = "press_workspace",
     feature = "ops_workspace",
@@ -2536,6 +2539,7 @@ mod tests {
     #[cfg(any(
         feature = "practice",
         feature = "journal",
+        feature = "invest",
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",

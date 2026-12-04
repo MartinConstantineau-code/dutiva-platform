@@ -14,13 +14,12 @@ check_target() {
 
 check_target native
 
-# Every app is a typed-stub product build (ADR-0031). `core-everything`
-# is transitional while the adapter's conversion helpers and ungrouped
-# product-level free functions remain; these checks prove the product feature
-# graph and the stubbed surface keep compiling. `preview` stays in debug builds only; Invest and
-# Wellness's debug entry points are checked separately below.
+# Every app is a typed-stub product build (ADR-0031): these checks prove
+# the product feature graph and the stubbed surface keep compiling without
+# another product's conversion helpers. `preview` stays in debug builds only;
+# Invest and Wellness's debug entry points are checked separately below.
 bridge_features() {
-  echo "$1,core-everything"
+  echo "$1"
 }
 
 python3 tool/check_product_surface.py
@@ -40,12 +39,12 @@ for product in invest wellness hr careers press ops sentinel library; do
   echo "== dutiva_bridge/native: $product typed stubs"
   cargo check -q -p dutiva_bridge --no-default-features --features "$features"
 done
-cargo test -q -p dutiva_bridge --no-default-features --features library,core-everything \
+cargo test -q -p dutiva_bridge --no-default-features --features library \
   --lib product_surface
 
 echo "== dutiva_bridge/native: invest and wellness debug previews"
-cargo check -q -p dutiva_bridge --no-default-features --features invest,preview,core-everything
-cargo check -q -p dutiva_bridge --no-default-features --features wellness,preview,core-everything
+cargo check -q -p dutiva_bridge --no-default-features --features invest,preview
+cargo check -q -p dutiva_bridge --no-default-features --features wellness,preview
 
 if rustup target list --installed 2>/dev/null | grep -q wasm32-unknown-unknown; then
   check_target wasm --target wasm32-unknown-unknown

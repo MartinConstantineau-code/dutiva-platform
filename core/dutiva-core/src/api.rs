@@ -63,6 +63,14 @@ impl Drop for Sending<'_> {
 }
 
 impl Core {
+    /// Whether Dutiva's cloud AI answers on this build. While it does not,
+    /// every "where it thinks" page shows Dutiva's own choice off. No
+    /// network; unlike product-specific access checks, this is a build fact.
+    #[must_use]
+    pub fn cloud_ai_on(&self) -> bool {
+        crate::CLOUD_AI
+    }
+
     /// Opens the encrypted database and binds a backend.
     ///
     /// # Errors

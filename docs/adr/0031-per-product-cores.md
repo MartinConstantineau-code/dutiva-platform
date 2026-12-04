@@ -94,39 +94,41 @@ surface is unchanged, but methods outside that product compile as typed
 stubs: they keep their signatures, return an internal `unsupported_product`
 failure (or an empty value for the few infallible methods), and never reach
 another product's core. Library was the first slice; the same wiring now
-covers every app's web and Android bridge. `tool/build_web_core.sh <app>`
-builds `--no-default-features --features <product>,core-everything`;
-`core-everything` is deliberately transitional because the adapter's
-conversion helpers and product-level free functions are still
-ungrouped. Invest and Wellness add `preview` in debug builds only, preserving their preview entry points while keeping
-it out of release builds. `tool/check_product_surface.py` statically proves
-that every release bridge call an app makes is real in that app's product
-build; Invest's and Wellness's shared device-assistant and account-export
-methods are deliberately available to both personal products. iOS reads the
-same per-build cargo flags from each app's shared `cargokit.properties`
-during its pod build; Linux desktop reads it in cargokit's CMake
-integration.
-Removing `core-everything` is the next bridge tranche, not a change to the
-product contract.
+covers every app's web and native bridge. `tool/build_web_core.sh <app>`
+builds `--no-default-features --features <product>`; Invest and Wellness
+add `preview` in debug builds only, preserving their preview entry points
+while keeping it out of release builds. The adapter's conversion helpers
+and product-level free functions are grouped behind the same product
+features, so a product build compiles only the helpers its real methods
+use. The shared device-assistant, own-model, carry and account-export
+surface used by Invest and Wellness compiles for both personal products.
+`tool/check_product_surface.py` statically proves that every release bridge
+call an app makes is real in that app's product build. Android reads the
+same per-build cargo flags through cargokit's Gradle plugin; iOS reads them
+from each app's shared `cargokit.properties` during its pod build, and
+Linux desktop reads them in cargokit's CMake integration. The transitional
+`core-everything` feature is removed.
 
 Baseline for the first vertical split: a release build of Library's
 monolithic bridge WebAssembly from the feature foundation was 17,937,673
-bytes (17.1 MiB). The typed-stub Library build is 12,166,636 bytes
-(11.6 MiB), 5,771,037 bytes smaller (32.2%). The smaller artifact was
-copied into a release Flutter web build and Library booted to its shelf in
-Chrome with cross-origin isolation. The same feature pair's native Linux
-release `libdutiva_bridge.so` is 16,486,624 bytes against a 23,069,152-byte
-monolithic baseline, 6,582,528 bytes smaller (28.5%). Compile-time use of
-the other products' core modules remains until `core-everything` is
-removed; the binary reduction comes from the stubbed call graph and
-dead-code elimination.
+bytes (17.1 MiB), or 5,950,040 bytes gzip. With typed stubs and no
+`core-everything`, Library's release WebAssembly is 8,020,249 bytes
+(7.6 MiB), 9,917,424 bytes smaller (55.3%; 2,595,013 bytes gzip, 56.4%
+smaller). The first typed-stub artifact was copied into a release Flutter
+web build and Library booted to its shelf in Chrome with cross-origin
+isolation. The final no-`core-everything` artifact is compile-checked for
+native and wasm32 and measured here. Library's native Linux release
+`libdutiva_bridge.so` was 16,486,624 bytes against a 23,069,152-byte
+monolithic baseline in the first typed-stub slice, 6,582,528 bytes smaller
+(28.5%) before the helper-removal tranche.
 
 The same monolithic baseline's remaining largest personal apps measure:
-Invest's typed-stub release WebAssembly is 13,828,780 bytes, 4,108,893
-smaller (22.9%); Wellness's is 13,729,817 bytes, 4,207,856 smaller
-(23.5%). Their release builds also leave `preview` out, as decision 3
-requires; debug builds keep it. The other five product builds use the same
-feature wiring and are compile-checked natively and for wasm32, with size
+Invest's release WebAssembly is 7,304,015 bytes, 10,633,658 smaller
+(59.3%; 2,289,646 bytes gzip, 61.5% smaller); Wellness's is 7,278,770
+bytes, 10,658,903 smaller (59.4%; 2,295,350 bytes gzip, 61.4% smaller).
+Their release builds also leave `preview` out, as decision 3 requires;
+debug builds keep it. The other five product builds use the same feature
+wiring and are compile-checked natively and for wasm32, with size
 measurement left to their own release passes.
 
 ## Consequences
