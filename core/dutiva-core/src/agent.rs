@@ -1237,7 +1237,7 @@ pub const SHELF_COLLECT_AUTHOR: &str = "shelf.collect_author";
 pub const AUTHOR_MIN: usize = 3;
 
 #[cfg(feature = "shelf")]
-impl Core {
+impl crate::shelf::LibraryCoreRef<'_> {
     /// Library's proposals, both `organize`:
     ///
     /// - **Exact copies.** Two live items whose original files have the
@@ -1251,14 +1251,12 @@ impl Core {
     ///   that name: a collection named for the author, holding them.
     fn shelf_candidates(&self) -> Result<Vec<Candidate>> {
         use std::collections::BTreeMap;
-        let items = self
-            .library()
-            .shelf_items(&crate::shelf::ShelfFilter::default())?;
+        let items = self.shelf_items(&crate::shelf::ShelfFilter::default())?;
         let mut out = Vec::new();
 
         let mut by_hash: BTreeMap<[u8; 32], Vec<&crate::shelf::ShelfItem>> = BTreeMap::new();
         for item in items.iter().filter(|i| i.format >= 2) {
-            if let Ok(m) = self.library().manifest(&item.id) {
+            if let Ok(m) = self.manifest(&item.id) {
                 by_hash.entry(m.original_hash).or_default().push(item);
             }
         }
@@ -1296,7 +1294,6 @@ impl Core {
         }
 
         let names: Vec<String> = self
-            .library()
             .shelf_collections()?
             .into_iter()
             .map(|c| c.name.to_lowercase())
@@ -1340,17 +1337,15 @@ impl Core {
                 // Checked again: both still here, still the same file, and
                 // the copy still holds nothing of its own.
                 let copy = self
-                    .library()
                     .shelf_item(&trash)?
                     .filter(|i| i.deleted_at.is_none())
                     .ok_or_else(|| rejected("gone"))?;
                 let kept = self
-                    .library()
                     .shelf_item(&keep)?
                     .filter(|i| i.deleted_at.is_none())
                     .ok_or_else(|| rejected("gone"))?;
-                let same = self.library().manifest(&copy.id)?.original_hash
-                    == self.library().manifest(&kept.id)?.original_hash;
+                let same = self.manifest(&copy.id)?.original_hash
+                    == self.manifest(&kept.id)?.original_hash;
                 let bare = copy.tags.is_empty()
                     && copy.notes.trim().is_empty()
                     && copy.collections.is_empty()
@@ -1358,7 +1353,7 @@ impl Core {
                 if !same || !bare {
                     return Err(rejected("changed"));
                 }
-                self.library().shelf_delete(&trash)?;
+                self.shelf_delete(&trash)?;
                 Ok(json!({ "restore": trash }))
             }
             SHELF_COLLECT_AUTHOR => {
@@ -1371,8 +1366,7 @@ impl Core {
                 let live: Vec<String> = ids
                     .into_iter()
                     .filter(|id| {
-                        self.library()
-                            .shelf_item(id)
+                        self.shelf_item(id)
                             .ok()
                             .flatten()
                             .is_some_and(|i| i.deleted_at.is_none())
@@ -1381,9 +1375,9 @@ impl Core {
                 if live.len() < AUTHOR_MIN {
                     return Err(rejected("changed"));
                 }
-                let c = self.library().shelf_save_collection(None, &name)?;
+                let c = self.shelf_save_collection(None, &name)?;
                 for id in &live {
-                    self.library().shelf_set_in_collection(id, &c.id, true)?;
+                    self.shelf_set_in_collection(id, &c.id, true)?;
                 }
                 Ok(json!({ "collection": c.id }))
             }
@@ -1395,15 +1389,11 @@ impl Core {
         let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
         Ok(match action {
             SHELF_TRASH_DUPLICATE => self
-                .library()
                 .shelf_item(&s("restore"))?
                 .is_some_and(|i| i.deleted_at.is_some()),
             SHELF_COLLECT_AUTHOR => {
                 let id = s("collection");
-                self.library()
-                    .shelf_collections()?
-                    .iter()
-                    .any(|c| c.id == id)
+                self.shelf_collections()?.iter().any(|c| c.id == id)
             }
             _ => false,
         })
@@ -1412,8 +1402,8 @@ impl Core {
     fn shelf_agent_undo(&self, action: &str, undo: &Value) -> Result<()> {
         let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
         match action {
-            SHELF_TRASH_DUPLICATE => self.library().shelf_restore(&s("restore")),
-            SHELF_COLLECT_AUTHOR => self.library().shelf_delete_collection(&s("collection")),
+            SHELF_TRASH_DUPLICATE => self.shelf_restore(&s("restore")),
+            SHELF_COLLECT_AUTHOR => self.shelf_delete_collection(&s("collection")),
             _ => Err(rejected("cannot_undo")),
         }
     }
@@ -2206,9 +2196,9 @@ mod tests {
         keep(&core, "g.txt", &text(8));
         keep(&core, "h.txt", &text(8));
         let now = OffsetDateTime::now_utc();
-        core.borrow().agent_run_at(now).unwrap();
+        core.agent_run_at(now).unwrap();
         let later = now + time::Duration::days(PROPOSAL_DAYS) + time::Duration::minutes(1);
-        let run = core.borrow().agent_run_at(later).unwrap();
+        let run = core.agent_run_at(later).unwrap();
         // The waiting one expired; the copy is still there, so it is made again.
         assert_eq!((run.expired, run.proposed), (1, 1));
         assert_eq!(core.agent_log(10).unwrap()[0].state, "expired");

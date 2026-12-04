@@ -1683,6 +1683,12 @@ and every rule; the app keeps the files it is handed by name
 their bytes back to be opened. A file key never leaves the core, and
 neither does the library key.
 
+Internally, Library's crate-private implementation context borrows the
+shared core without dereferencing to all of it: the shelf rules name the
+shared store access, the Library-backend check and the shelf state they
+use. The shelf assistant proposal, action and undo rules sit on that
+context rather than the monolithic `Core`.
+
 Every method in this table is on `dutiva_core::LibraryCore`. The Flutter
 adapter exposes it as `LibraryCore`; so does the UniFFI adapter for Kotlin
 and Swift.

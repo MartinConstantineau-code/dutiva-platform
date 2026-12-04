@@ -820,27 +820,31 @@ fn pack_problem(p: shelf_pack::PackProblem) -> CoreError {
 
 // ---------------------------------------------------------------- the core
 
-/// Library's product facade while its methods move out of the monolithic
-/// core (ADR-0031). It borrows the shared core; a later tranche owns the
-/// core here and the adapters hold this object directly.
+/// Library's product implementation context (ADR-0031). It borrows the
+/// shared core but exposes only the shared store, whether the backend is
+/// Library's, and Library's own state; it never dereferences to the whole
+/// monolithic core.
 pub(crate) struct LibraryCoreRef<'a> {
     core: &'a Core,
 }
 
-// The deref is only the migration seam: shelf code keeps access to the
-// shared store/sync helpers while the owned facade is built. It never
-// leaves the crate.
-impl std::ops::Deref for LibraryCoreRef<'_> {
-    type Target = Core;
+impl LibraryCoreRef<'_> {
+    pub(crate) fn db(&self) -> std::sync::MutexGuard<'_, crate::store::Store> {
+        self.core.db()
+    }
 
-    fn deref(&self) -> &Self::Target {
-        self.core
+    pub(crate) fn shelf_state(&self) -> &Shelf {
+        &self.core.shelf
+    }
+
+    fn backend_is_library(&self) -> bool {
+        self.core.remote.domain() == "library"
     }
 }
 
 /// Library's owned product facade (ADR-0031): the object product adapters
-/// are meant to hold. Its rules still run over the shared core while the
-/// monolithic compatibility surface is removed one tranche at a time.
+/// hold. Its rules run over the shared store and sync services through the
+/// narrow crate-private implementation context above.
 pub struct LibraryCore {
     core: Core,
 }
@@ -882,6 +886,11 @@ impl LibraryCore {
 
     pub(crate) fn borrow(&self) -> LibraryCoreRef<'_> {
         LibraryCoreRef { core: &self.core }
+    }
+
+    #[cfg(all(test, feature = "agent"))]
+    pub(crate) fn agent_run_at(&self, now: time::OffsetDateTime) -> Result<crate::agent::AgentRun> {
+        self.core.agent_run_at(now)
     }
 
     /// The vault's bytes at rest, for the app to keep.
@@ -1540,7 +1549,7 @@ impl Core {
 
 impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_product(&self) -> Result<()> {
-        if self.remote.domain() == "library" {
+        if self.backend_is_library() {
             Ok(())
         } else {
             Err(invalid("not_library"))
@@ -1548,7 +1557,7 @@ impl LibraryCoreRef<'_> {
     }
 
     pub(crate) fn library_key(&self) -> Result<SecretKey> {
-        lock(&self.shelf.key)
+        lock(&self.shelf_state().key)
             .clone()
             .ok_or_else(|| invalid("not_library"))
     }
@@ -1556,7 +1565,7 @@ impl LibraryCoreRef<'_> {
     // ── importing ─────────────────────────────────────────────────────
 
     pub(crate) fn pack_keys(&self) -> Result<Keys> {
-        lock(&self.shelf.pack)
+        lock(&self.shelf_state().pack)
             .clone()
             .ok_or_else(|| invalid("not_library"))
     }
@@ -1595,7 +1604,7 @@ impl LibraryCoreRef<'_> {
             slices: u32::try_from(slices).map_err(|_| invalid("too_large"))?,
             slice_size: CHUNK,
         };
-        lock(&self.shelf.imports).insert(
+        lock(&self.shelf_state().imports).insert(
             import.id.clone(),
             Import {
                 item,
@@ -1634,7 +1643,7 @@ impl LibraryCoreRef<'_> {
         index: u32,
         plain: &[u8],
     ) -> Result<Vec<ShelfFile>> {
-        let mut imports = lock(&self.shelf.imports);
+        let mut imports = lock(&self.shelf_state().imports);
         let im = imports.get_mut(id).ok_or_else(|| invalid("no_import"))?;
         if u64::from(index) != im.next || im.next >= im.slices {
             return Err(invalid("out_of_order"));
@@ -1658,7 +1667,7 @@ impl LibraryCoreRef<'_> {
     }
 
     pub(crate) fn shelf_import_flush(&self, id: &str) -> Result<Vec<ShelfFile>> {
-        let mut imports = lock(&self.shelf.imports);
+        let mut imports = lock(&self.shelf_state().imports);
         let im = imports.get_mut(id).ok_or_else(|| invalid("no_import"))?;
         if im.next != im.slices {
             return Err(invalid("incomplete"));
@@ -1689,7 +1698,7 @@ impl LibraryCoreRef<'_> {
 
     pub(crate) fn shelf_import_finish(&self, id: &str) -> Result<ShelfItem> {
         let im = {
-            let mut imports = lock(&self.shelf.imports);
+            let mut imports = lock(&self.shelf_state().imports);
             let im = imports.get(id).ok_or_else(|| invalid("no_import"))?;
             if im.manifest.is_none() {
                 return Err(invalid("incomplete"));
@@ -1771,7 +1780,7 @@ impl LibraryCoreRef<'_> {
     }
 
     pub(crate) fn shelf_import_cancel(&self, id: &str) {
-        lock(&self.shelf.imports).remove(id);
+        lock(&self.shelf_state().imports).remove(id);
     }
 
     // ── reading ───────────────────────────────────────────────────────
@@ -1803,7 +1812,7 @@ impl LibraryCoreRef<'_> {
     }
 
     pub(crate) fn manifest(&self, id: &str) -> Result<std::sync::Arc<Manifest>> {
-        if let Some(m) = lock(&self.shelf.manifests).get(id) {
+        if let Some(m) = lock(&self.shelf_state().manifests).get(id) {
             return Ok(m.clone());
         }
         let (_, _, wrapped, sealed) = self.shelf_row(id)?;
@@ -1811,7 +1820,7 @@ impl LibraryCoreRef<'_> {
         let m = Manifest::open(&sealed, &self.file_key(id, &wrapped)?, &parse_id(id)?)
             .map_err(|_| invalid("unreadable"))?;
         let m = std::sync::Arc::new(m);
-        lock(&self.shelf.manifests).insert(id.to_owned(), m.clone());
+        lock(&self.shelf_state().manifests).insert(id.to_owned(), m.clone());
         Ok(m)
     }
 
@@ -2221,7 +2230,7 @@ impl LibraryCoreRef<'_> {
             tx.commit()?;
         }
         {
-            let mut manifests = lock(&self.shelf.manifests);
+            let mut manifests = lock(&self.shelf_state().manifests);
             for id in ids {
                 manifests.remove(id);
             }
@@ -2243,7 +2252,7 @@ impl LibraryCoreRef<'_> {
         for id in ids {
             listed.extend(self.manifest(&id)?.chunks.iter().map(|c| c.0));
         }
-        for im in lock(&self.shelf.imports).values() {
+        for im in lock(&self.shelf_state().imports).values() {
             listed.extend(im.sealed.iter().map(|c| c.0));
             if let Some(p) = &im.packer {
                 listed.extend(p.listed().iter().map(|c| c.0));
@@ -2461,7 +2470,7 @@ impl LibraryCoreRef<'_> {
             duration_ms: plan.duration_ms,
             starts_ms: plan.segments.iter().map(|s| s.0).collect(),
         };
-        let mut streams = lock(&self.shelf.streams);
+        let mut streams = lock(&self.shelf_state().streams);
         // One film plays at a time; a few kept is plenty.
         if streams.len() >= 4 {
             streams.clear();
@@ -2471,7 +2480,7 @@ impl LibraryCoreRef<'_> {
     }
 
     pub(crate) fn shelf_stream_fragment(&self, id: &str, index: u32) -> Result<ShelfFragment> {
-        let streams = lock(&self.shelf.streams);
+        let streams = lock(&self.shelf_state().streams);
         let plan = streams.get(id).ok_or_else(|| invalid("no_stream"))?;
         let f = plan
             .fragment(index as usize)
@@ -2487,7 +2496,7 @@ impl LibraryCoreRef<'_> {
     }
 
     pub(crate) fn shelf_stream_close(&self, id: &str) {
-        lock(&self.shelf.streams).remove(id);
+        lock(&self.shelf_state().streams).remove(id);
     }
 
     // ── recompaction ──────────────────────────────────────────────────
@@ -2534,7 +2543,8 @@ impl LibraryCoreRef<'_> {
             )?;
             return Ok(None);
         };
-        lock(&self.shelf.recompacted).insert(id, u32::try_from(bytes.len()).unwrap_or(u32::MAX));
+        lock(&self.shelf_state().recompacted)
+            .insert(id, u32::try_from(bytes.len()).unwrap_or(u32::MAX));
         Ok(Some(ShelfFile {
             name: name.to_owned(),
             bytes,
@@ -2544,7 +2554,7 @@ impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_recompact_kept(&self, name: &str) -> Result<()> {
         self.shelf_product()?;
         let id = self.held_chunk(name)?;
-        let len = lock(&self.shelf.recompacted)
+        let len = lock(&self.shelf_state().recompacted)
             .remove(&id)
             .ok_or_else(|| invalid("not_found"))?;
         self.db().conn.execute(
@@ -3627,7 +3637,7 @@ mod tests {
         // The app wrote it and closed before reporting it.
         files.insert(f.name, f.bytes);
         let core2 = core;
-        lock(&core2.borrow().shelf.recompacted).clear();
+        lock(&core2.borrow().shelf_state().recompacted).clear();
         // The file reads, whatever size it now has.
         assert_eq!(read_back(&core2, &item, &files), text);
         recompact_all(&core2, &mut files);
