@@ -6764,7 +6764,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_files() and 0xFFFF) != 51634) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_import_begin() and 0xFFFF) != 16765) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_import_begin() and 0xFFFF) != 37496) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_import_cancel() and 0xFFFF) != 49153) {
@@ -26519,7 +26519,7 @@ public interface LibraryCoreInterface {
     /**
      * Begins keeping a file from its name, size and first bytes.
      */
-    fun `shelfImportBegin`(`fileName`: kotlin.String, `size`: kotlin.Long, `head`: kotlin.ByteArray): ShelfImport
+    fun `shelfImportBegin`(`fileName`: kotlin.String, `size`: kotlin.ULong, `head`: kotlin.ByteArray): ShelfImport
     
     /**
      * Drops an import under way.
@@ -27289,7 +27289,7 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     /**
      * Begins keeping a file from its name, size and first bytes.
      */
-    @Throws(DutivaException::class)override fun `shelfImportBegin`(`fileName`: kotlin.String, `size`: kotlin.Long, `head`: kotlin.ByteArray): ShelfImport {
+    @Throws(DutivaException::class)override fun `shelfImportBegin`(`fileName`: kotlin.String, `size`: kotlin.ULong, `head`: kotlin.ByteArray): ShelfImport {
             return FfiConverterTypeShelfImport.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
@@ -27297,7 +27297,7 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
         it,
         
         FfiConverterString.lower(`fileName`),
-        FfiConverterLong.lower(`size`),
+        FfiConverterULong.lower(`size`),
         FfiConverterByteArray.lower(`head`),_status)
 }
     }
@@ -53399,7 +53399,7 @@ public object FfiConverterTypeOwnSpeechPart: FfiConverterRustBuffer<OwnSpeechPar
 
 
 /**
- * What `shelf_own_sync` did.
+ * What an own-storage sync did.
  */
 data class OwnSync (
     /**
@@ -61525,7 +61525,7 @@ public object FfiConverterTypeSharedCheckin: FfiConverterRustBuffer<SharedChecki
 
 
 /**
- * A top-level MP4 box's header.
+ * A top-level box of an MP4 file, as its header says.
  */
 data class ShelfBox (
     /**
@@ -61539,9 +61539,9 @@ data class ShelfBox (
     var `header`: kotlin.UInt
     , 
     /**
-     * Its whole size; 0 runs to the end of the file.
+     * Its whole size, header included; 0 runs to the end of the file.
      */
-    var `size`: kotlin.Long
+    var `size`: kotlin.ULong
     
 ){
     
@@ -61560,27 +61560,27 @@ public object FfiConverterTypeShelfBox: FfiConverterRustBuffer<ShelfBox> {
         return ShelfBox(
             FfiConverterString.read(buf),
             FfiConverterUInt.read(buf),
-            FfiConverterLong.read(buf),
+            FfiConverterULong.read(buf),
         )
     }
 
     override fun allocationSize(value: ShelfBox) = (
             FfiConverterString.allocationSize(value.`kind`) +
             FfiConverterUInt.allocationSize(value.`header`) +
-            FfiConverterLong.allocationSize(value.`size`)
+            FfiConverterULong.allocationSize(value.`size`)
     )
 
     override fun write(value: ShelfBox, buf: ByteBuffer) {
             FfiConverterString.write(value.`kind`, buf)
             FfiConverterUInt.write(value.`header`, buf)
-            FfiConverterLong.write(value.`size`, buf)
+            FfiConverterULong.write(value.`size`, buf)
     }
 }
 
 
 
 /**
- * A book's chapter.
+ * A book's chapter, as the reader shows it.
  */
 data class ShelfChapter (
     /**
@@ -61627,11 +61627,11 @@ public object FfiConverterTypeShelfChapter: FfiConverterRustBuffer<ShelfChapter>
 
 
 /**
- * A collection.
+ * A collection, with how many items (not deleted) it holds.
  */
 data class ShelfCollection (
     /**
-     * Its id.
+     * Its id (a UUID).
      */
     var `id`: kotlin.String
     , 
@@ -61686,22 +61686,22 @@ public object FfiConverterTypeShelfCollection: FfiConverterRustBuffer<ShelfColle
  */
 data class ShelfEdit (
     /**
-     * Its title.
+     * What the person calls it.
      */
     var `title`: kotlin.String
     , 
     /**
-     * Its tags.
+     * Its tags, in the order given.
      */
     var `tags`: List<kotlin.String>
     , 
     /**
-     * The person's notes.
+     * The person's notes on it.
      */
     var `notes`: kotlin.String
     , 
     /**
-     * Its author.
+     * A book's author, or whoever made it.
      */
     var `author`: kotlin.String?
     
@@ -61745,7 +61745,7 @@ public object FfiConverterTypeShelfEdit: FfiConverterRustBuffer<ShelfEdit> {
 
 
 /**
- * A file the app keeps for the library: its name and sealed bytes.
+ * A file the app keeps for the library: its name and its sealed bytes.
  */
 data class ShelfFile (
     /**
@@ -61796,7 +61796,7 @@ public object FfiConverterTypeShelfFile: FfiConverterRustBuffer<ShelfFile> {
  */
 data class ShelfFilter (
     /**
-     * A kind, or every kind.
+     * A shelf kind, or every kind.
      */
     var `kind`: kotlin.String?
     , 
@@ -61806,7 +61806,8 @@ data class ShelfFilter (
     var `collection`: kotlin.String?
     , 
     /**
-     * `added` (the default), `title` or `opened`.
+     * `added` (newest first, the default), `title`, or `opened` (left
+     * off most recently first, unopened last).
      */
     var `sort`: kotlin.String?
     
@@ -61847,7 +61848,7 @@ public object FfiConverterTypeShelfFilter: FfiConverterRustBuffer<ShelfFilter> {
 
 
 /**
- * One fragment: `head`, then the item's `ranges`, in order.
+ * One fragment: `head`, then the original file's `ranges`, in order.
  */
 data class ShelfFragment (
     /**
@@ -61856,7 +61857,7 @@ data class ShelfFragment (
     var `head`: kotlin.ByteArray
     , 
     /**
-     * Where its samples are in the item's decrypted file.
+     * Where its samples are in the item's (decrypted) file.
      */
     var `ranges`: List<ShelfSpan>
     
@@ -61894,7 +61895,7 @@ public object FfiConverterTypeShelfFragment: FfiConverterRustBuffer<ShelfFragmen
 
 
 /**
- * A search result.
+ * A search result: the item and the words around what matched.
  */
 data class ShelfHit (
     /**
@@ -61941,7 +61942,7 @@ public object FfiConverterTypeShelfHit: FfiConverterRustBuffer<ShelfHit> {
 
 
 /**
- * An import under way.
+ * An import under way: what to call with each chunk.
  */
 data class ShelfImport (
     /**
@@ -61950,12 +61951,12 @@ data class ShelfImport (
     var `id`: kotlin.String
     , 
     /**
-     * Its kind.
+     * The shelf's kind word.
      */
     var `kind`: kotlin.String
     , 
     /**
-     * Its media type.
+     * Its media type, judged from its bytes.
      */
     var `mime`: kotlin.String
     , 
@@ -62012,16 +62013,16 @@ public object FfiConverterTypeShelfImport: FfiConverterRustBuffer<ShelfImport> {
 
 
 /**
- * One of Library's items.
+ * One item, as the app shows it.
  */
 data class ShelfItem (
     /**
-     * Its id.
+     * Its id (a UUID).
      */
     var `id`: kotlin.String
     , 
     /**
-     * `document`, `book`, `video`, `audio`, `image` or `other`.
+     * The shelf's kind word.
      */
     var `kind`: kotlin.String
     , 
@@ -62048,26 +62049,28 @@ data class ShelfItem (
     /**
      * The file's size in bytes.
      */
-    var `size`: kotlin.Long
+    var `size`: kotlin.ULong
     , 
     /**
-     * Where it is kept: `device`.
+     * Where it is kept: `device` (this build keeps nothing else).
      */
     var `place`: kotlin.String
     , 
     /**
-     * Its format: 1 (`shelf@1`) or 2 (`shelf@2`).
+     * Its format: 1 (`shelf@1`, one sealed file) or 2 (`shelf@2`,
+     * chunks the library stores once).
      */
     var `format`: kotlin.UByte
     , 
     /**
-     * How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`; unless
-     * `none`, read it whole through `shelf_original`.
+     * How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`. Unless
+     * `none`, its pieces are JPEG XL and reading it whole goes through
+     * the facade's `shelf_original`.
      */
     var `transform`: kotlin.String
     , 
     /**
-     * Its tags.
+     * Its tags, in the order given.
      */
     var `tags`: List<kotlin.String>
     , 
@@ -62142,7 +62145,7 @@ public object FfiConverterTypeShelfItem: FfiConverterRustBuffer<ShelfItem> {
             FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
-            FfiConverterLong.read(buf),
+            FfiConverterULong.read(buf),
             FfiConverterString.read(buf),
             FfiConverterUByte.read(buf),
             FfiConverterString.read(buf),
@@ -62167,7 +62170,7 @@ public object FfiConverterTypeShelfItem: FfiConverterRustBuffer<ShelfItem> {
             FfiConverterBoolean.allocationSize(value.`playable`) +
             FfiConverterString.allocationSize(value.`title`) +
             FfiConverterString.allocationSize(value.`fileName`) +
-            FfiConverterLong.allocationSize(value.`size`) +
+            FfiConverterULong.allocationSize(value.`size`) +
             FfiConverterString.allocationSize(value.`place`) +
             FfiConverterUByte.allocationSize(value.`format`) +
             FfiConverterString.allocationSize(value.`transform`) +
@@ -62191,7 +62194,7 @@ public object FfiConverterTypeShelfItem: FfiConverterRustBuffer<ShelfItem> {
             FfiConverterBoolean.write(value.`playable`, buf)
             FfiConverterString.write(value.`title`, buf)
             FfiConverterString.write(value.`fileName`, buf)
-            FfiConverterLong.write(value.`size`, buf)
+            FfiConverterULong.write(value.`size`, buf)
             FfiConverterString.write(value.`place`, buf)
             FfiConverterUByte.write(value.`format`, buf)
             FfiConverterString.write(value.`transform`, buf)
@@ -62212,7 +62215,8 @@ public object FfiConverterTypeShelfItem: FfiConverterRustBuffer<ShelfItem> {
 
 
 /**
- * One piece of an item, in order.
+ * One piece of an item, in order: which file to read, where, and how
+ * much it opens to.
  */
 data class ShelfPiece (
     /**
@@ -62223,10 +62227,11 @@ data class ShelfPiece (
     /**
      * Where it starts in that file.
      */
-    var `offset`: kotlin.Long
+    var `offset`: kotlin.ULong
     , 
     /**
-     * How many sealed bytes to read; 0 for the whole file.
+     * How many sealed bytes to read; 0 for the whole file (a `shelf@2`
+     * chunk, whose size recompaction may change).
      */
     var `length`: kotlin.UInt
     , 
@@ -62251,7 +62256,7 @@ public object FfiConverterTypeShelfPiece: FfiConverterRustBuffer<ShelfPiece> {
     override fun read(buf: ByteBuffer): ShelfPiece {
         return ShelfPiece(
             FfiConverterString.read(buf),
-            FfiConverterLong.read(buf),
+            FfiConverterULong.read(buf),
             FfiConverterUInt.read(buf),
             FfiConverterUInt.read(buf),
         )
@@ -62259,14 +62264,14 @@ public object FfiConverterTypeShelfPiece: FfiConverterRustBuffer<ShelfPiece> {
 
     override fun allocationSize(value: ShelfPiece) = (
             FfiConverterString.allocationSize(value.`file`) +
-            FfiConverterLong.allocationSize(value.`offset`) +
+            FfiConverterULong.allocationSize(value.`offset`) +
             FfiConverterUInt.allocationSize(value.`length`) +
             FfiConverterUInt.allocationSize(value.`plain`)
     )
 
     override fun write(value: ShelfPiece, buf: ByteBuffer) {
             FfiConverterString.write(value.`file`, buf)
-            FfiConverterLong.write(value.`offset`, buf)
+            FfiConverterULong.write(value.`offset`, buf)
             FfiConverterUInt.write(value.`length`, buf)
             FfiConverterUInt.write(value.`plain`, buf)
     }
@@ -62275,7 +62280,8 @@ public object FfiConverterTypeShelfPiece: FfiConverterRustBuffer<ShelfPiece> {
 
 
 /**
- * Where an item was left off.
+ * Where an item was left off: a place the viewer understands (a page, a
+ * time in milliseconds, a chapter and paragraph), and how far through.
  */
 data class ShelfPosition (
     /**
@@ -62284,7 +62290,7 @@ data class ShelfPosition (
     var `locator`: kotlin.String
     , 
     /**
-     * How far through, 0 to 1.
+     * 0 to 1.
      */
     var `fraction`: kotlin.Double
     , 
@@ -62334,12 +62340,15 @@ public object FfiConverterTypeShelfPosition: FfiConverterRustBuffer<ShelfPositio
  */
 data class ShelfSettings (
     /**
-     * Whether this build repacks JPEGs and PNGs as JPEG XL.
+     * Whether this build repacks JPEGs and PNGs as JPEG XL (it has
+     * libjxl's encoder): a browser's doesn't.
      */
     var `canTransform`: kotlin.Boolean
     , 
     /**
-     * Whether the person agreed that a PNG may be kept as its pixels.
+     * Whether the person agreed that a PNG may be kept as its pixels
+     * (an exported PNG then shows the same image but may differ byte for
+     * byte from the one kept). Off until they agree.
      */
     var `pngPixels`: kotlin.Boolean
     
@@ -62381,9 +62390,9 @@ public object FfiConverterTypeShelfSettings: FfiConverterRustBuffer<ShelfSetting
  */
 data class ShelfSpan (
     /**
-     * Its first byte.
+     * Its first byte in the item's file.
      */
-    var `offset`: kotlin.Long
+    var `offset`: kotlin.ULong
     , 
     /**
      * Its length, sealed.
@@ -62405,18 +62414,18 @@ data class ShelfSpan (
 public object FfiConverterTypeShelfSpan: FfiConverterRustBuffer<ShelfSpan> {
     override fun read(buf: ByteBuffer): ShelfSpan {
         return ShelfSpan(
-            FfiConverterLong.read(buf),
+            FfiConverterULong.read(buf),
             FfiConverterUInt.read(buf),
         )
     }
 
     override fun allocationSize(value: ShelfSpan) = (
-            FfiConverterLong.allocationSize(value.`offset`) +
+            FfiConverterULong.allocationSize(value.`offset`) +
             FfiConverterUInt.allocationSize(value.`length`)
     )
 
     override fun write(value: ShelfSpan, buf: ByteBuffer) {
-            FfiConverterLong.write(value.`offset`, buf)
+            FfiConverterULong.write(value.`offset`, buf)
             FfiConverterUInt.write(value.`length`, buf)
     }
 }
@@ -62424,7 +62433,7 @@ public object FfiConverterTypeShelfSpan: FfiConverterRustBuffer<ShelfSpan> {
 
 
 /**
- * A stream opened for playing.
+ * A stream opened for playing: what Media Source Extensions take.
  */
 data class ShelfStream (
     /**
@@ -62440,12 +62449,12 @@ data class ShelfStream (
     /**
      * How long it plays, in milliseconds.
      */
-    var `durationMs`: kotlin.UInt
+    var `durationMs`: kotlin.ULong
     , 
     /**
      * Each fragment's start, in milliseconds.
      */
-    var `startsMs`: List<kotlin.UInt>
+    var `startsMs`: List<kotlin.ULong>
     
 ){
     
@@ -62464,23 +62473,23 @@ public object FfiConverterTypeShelfStream: FfiConverterRustBuffer<ShelfStream> {
         return ShelfStream(
             FfiConverterString.read(buf),
             FfiConverterByteArray.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterSequenceUInt.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterSequenceULong.read(buf),
         )
     }
 
     override fun allocationSize(value: ShelfStream) = (
             FfiConverterString.allocationSize(value.`mime`) +
             FfiConverterByteArray.allocationSize(value.`init`) +
-            FfiConverterUInt.allocationSize(value.`durationMs`) +
-            FfiConverterSequenceUInt.allocationSize(value.`startsMs`)
+            FfiConverterULong.allocationSize(value.`durationMs`) +
+            FfiConverterSequenceULong.allocationSize(value.`startsMs`)
     )
 
     override fun write(value: ShelfStream, buf: ByteBuffer) {
             FfiConverterString.write(value.`mime`, buf)
             FfiConverterByteArray.write(value.`init`, buf)
-            FfiConverterUInt.write(value.`durationMs`, buf)
-            FfiConverterSequenceUInt.write(value.`startsMs`, buf)
+            FfiConverterULong.write(value.`durationMs`, buf)
+            FfiConverterSequenceULong.write(value.`startsMs`, buf)
     }
 }
 
@@ -62491,29 +62500,31 @@ public object FfiConverterTypeShelfStream: FfiConverterRustBuffer<ShelfStream> {
  */
 data class ShelfUsage (
     /**
-     * Items kept.
+     * How many items it holds.
      */
     var `items`: kotlin.UInt
     , 
     /**
-     * Their files' sizes.
+     * The files' sizes, Recently deleted left out.
      */
-    var `bytes`: kotlin.Long
+    var `bytes`: kotlin.ULong
     , 
     /**
-     * Items in Recently deleted.
+     * How many items are in Recently deleted.
      */
     var `deletedItems`: kotlin.UInt
     , 
     /**
      * Their files' sizes.
      */
-    var `deletedBytes`: kotlin.Long
+    var `deletedBytes`: kotlin.ULong
     , 
     /**
-     * What the device stores for the library after `shelf@2`, sealed.
+     * What the device stores for the whole library after `shelf@2`
+     * (compression and chunks kept once), sealed, Recently deleted
+     * included.
      */
-    var `stored`: kotlin.Long
+    var `stored`: kotlin.ULong
     
 ){
     
@@ -62531,27 +62542,27 @@ public object FfiConverterTypeShelfUsage: FfiConverterRustBuffer<ShelfUsage> {
     override fun read(buf: ByteBuffer): ShelfUsage {
         return ShelfUsage(
             FfiConverterUInt.read(buf),
-            FfiConverterLong.read(buf),
+            FfiConverterULong.read(buf),
             FfiConverterUInt.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterLong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
         )
     }
 
     override fun allocationSize(value: ShelfUsage) = (
             FfiConverterUInt.allocationSize(value.`items`) +
-            FfiConverterLong.allocationSize(value.`bytes`) +
+            FfiConverterULong.allocationSize(value.`bytes`) +
             FfiConverterUInt.allocationSize(value.`deletedItems`) +
-            FfiConverterLong.allocationSize(value.`deletedBytes`) +
-            FfiConverterLong.allocationSize(value.`stored`)
+            FfiConverterULong.allocationSize(value.`deletedBytes`) +
+            FfiConverterULong.allocationSize(value.`stored`)
     )
 
     override fun write(value: ShelfUsage, buf: ByteBuffer) {
             FfiConverterUInt.write(value.`items`, buf)
-            FfiConverterLong.write(value.`bytes`, buf)
+            FfiConverterULong.write(value.`bytes`, buf)
             FfiConverterUInt.write(value.`deletedItems`, buf)
-            FfiConverterLong.write(value.`deletedBytes`, buf)
-            FfiConverterLong.write(value.`stored`, buf)
+            FfiConverterULong.write(value.`deletedBytes`, buf)
+            FfiConverterULong.write(value.`stored`, buf)
     }
 }
 
@@ -66874,6 +66885,34 @@ public object FfiConverterSequenceUInt: FfiConverterRustBuffer<List<kotlin.UInt>
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterUInt.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceULong: FfiConverterRustBuffer<List<kotlin.ULong>> {
+    override fun read(buf: ByteBuffer): List<kotlin.ULong> {
+        val len = buf.getInt()
+        return List<kotlin.ULong>(len) {
+            FfiConverterULong.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.ULong>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterULong.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.ULong>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterULong.write(it, buf)
         }
     }
 }

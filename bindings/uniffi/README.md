@@ -4,7 +4,9 @@ The UniFFI adapter that exposes `dutiva-core` to native Swift and Kotlin
 clients (watchOS, Wear OS, visionOS, Android XR).
 
 - `src/`: the adapter crate `dutiva-uniffi` (UniFFI 0.32 proc-macros).
-  It is the watch slice of the core: `store`, `sync`, `preview`.
+  It is still the monolithic native surface while ADR-0031 moves product
+  by product; Library's shelf/own records come from the shared
+  `dutiva-types` crate through UniFFI remote mirrors.
 - `kotlin/`, `swift/`: the generated bindings, committed. Do not edit by
   hand.
 - `swift-check/`: the Swift bindings run under Swift Testing (Linux or

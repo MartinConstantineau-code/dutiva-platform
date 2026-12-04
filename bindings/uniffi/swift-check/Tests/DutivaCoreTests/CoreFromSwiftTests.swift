@@ -627,7 +627,7 @@ import Testing
         let words = Data("Le notaire a confirmé la succession.".utf8)
         do {
             let core = try LibraryCore.open(dbPath: db, key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 9, count: 32))
-            let im = try core.shelfImportBegin(fileName: "lettre.txt", size: Int64(words.count), head: words)
+            let im = try core.shelfImportBegin(fileName: "lettre.txt", size: UInt64(words.count), head: words)
             #expect(im.kind == "document")
             var kept: [String: Data] = [:]
             for f in try core.shelfImportChunk(id: im.id, index: 0, plain: words) + core.shelfImportFlush(id: im.id) {
@@ -656,7 +656,7 @@ import Testing
     }
 
     private func keepLibraryText(core: LibraryCore, name: String, words: Data) throws {
-        let im = try core.shelfImportBegin(fileName: name, size: Int64(words.count), head: words)
+        let im = try core.shelfImportBegin(fileName: name, size: UInt64(words.count), head: words)
         _ = try core.shelfImportChunk(id: im.id, index: 0, plain: words)
         _ = try core.shelfImportFlush(id: im.id)
         _ = try core.shelfImportFinish(id: im.id)

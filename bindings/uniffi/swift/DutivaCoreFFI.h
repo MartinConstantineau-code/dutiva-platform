@@ -4080,7 +4080,7 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_librarycore_shelf_files(uint64_t ptr, 
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIBRARYCORE_SHELF_IMPORT_BEGIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIBRARYCORE_SHELF_IMPORT_BEGIN
-RustBuffer uniffi_dutiva_uniffi_fn_method_librarycore_shelf_import_begin(uint64_t ptr, RustBuffer file_name, int64_t size, RustBuffer head, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_dutiva_uniffi_fn_method_librarycore_shelf_import_begin(uint64_t ptr, RustBuffer file_name, uint64_t size, RustBuffer head, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIBRARYCORE_SHELF_IMPORT_CANCEL

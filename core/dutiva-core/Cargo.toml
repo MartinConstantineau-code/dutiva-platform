@@ -75,7 +75,7 @@ resume = ["careers_core", "dep:lopdf", "dep:miniz_oxide", "dep:regex"]
 # and derives the library's dedup and chunk keys, `zstd` compresses them
 # (the C library: it builds for phones and the browser alike, and only it
 # has the high levels recompaction uses; ruzstd 0.9 has one level).
-shelf = ["sync", "dep:chacha20poly1305", "dep:getrandom", "dep:image", "dep:lopdf", "dep:miniz_oxide", "dep:fastcdc", "dep:blake3", "dep:zstd", "dep:jxl-oxide"]
+shelf = ["sync", "dep:dutiva-types", "dep:chacha20poly1305", "dep:getrandom", "dep:image", "dep:lopdf", "dep:miniz_oxide", "dep:fastcdc", "dep:blake3", "dep:zstd", "dep:jxl-oxide"]
 # The `own` place (ADR-0028, decision 14): an S3-compatible client in pure
 # Rust over the core's HTTP layer (SigV4 in `sha2`, HMAC hand-rolled rather
 # than an `hmac` crate for four calls a request), sealed item records and
@@ -178,6 +178,8 @@ news = ["charter", "steady", "dep:regex"]
 ai = ["memory"]
 
 [dependencies]
+# Product facade records shared with binding adapters (ADR-0031).
+dutiva-types = { path = "../dutiva-types", optional = true }
 rust_decimal = { version = "1.43.0", default-features = false, features = ["std"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"

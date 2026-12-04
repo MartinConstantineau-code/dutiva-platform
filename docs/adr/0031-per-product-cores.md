@@ -230,6 +230,19 @@ products remain ahead. Library's rebuilt release WebAssembly is
 6,033,496 bytes (2,313,844 after gzip), 9,958 bytes below the compatibility
 removal measurement.
 
+2026-12-04 — Library's facade records move into `core/dutiva-types`, a
+small data-only crate shared by the core and adapters. `dutiva-core` still
+re-exports the same public types, so its API shape is unchanged; the Flutter
+mirrors now compile-check the shared records through that re-export. UniFFI
+uses its remote-record mirrors against the same types, deleting Library's
+adapter-local shelf/own records and conversion helpers rather than copying
+every field. Because the facade's true integer widths now cross UniFFI,
+Kotlin/Swift shelf sizes, offsets and stream times are unsigned (`ULong` /
+`UInt64`); the binding checks are updated. The UniFFI crate still depends
+on `all-products` and remains monolithic for the other products, the
+internal borrowing seam remains inside `dutiva-core`, and the other
+products remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

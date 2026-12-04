@@ -22,17 +22,7 @@
 /// About how long each fragment plays.
 pub const TARGET_MS: u64 = 2000;
 
-/// A top-level box: its type, where it starts, the length of its header,
-/// and its whole size (0: to the end of the file).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Mp4Box {
-    /// Its four-letter type.
-    pub kind: String,
-    /// Its header's length: 8, or 16 with a 64-bit size.
-    pub header: u32,
-    /// Its whole size, header included; 0 runs to the end of the file.
-    pub size: u64,
-}
+pub use dutiva_types::shelf::ShelfBox as Mp4Box;
 
 /// A box's header, from the bytes at its start (16 are always enough).
 #[must_use]
