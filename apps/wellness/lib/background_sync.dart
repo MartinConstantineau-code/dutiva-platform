@@ -4,7 +4,7 @@
 // made (never a new one), on the member's own server when they chose one
 // (ADR-0012), syncs it, lets Mira look, and, if asked, says gently that
 // something waits: no count, never what. Its system name stays
-// `wellness.sync`, as before. Not yet run on a device.
+// `wellness.sync`, as before. Checked on an Android 17 emulator.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_notice/background.dart';
