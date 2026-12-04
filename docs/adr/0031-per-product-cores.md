@@ -4,9 +4,8 @@
 foundation is built the same day: one umbrella feature per product in the
 core, `default` shrunk to `store,sync`, and both adapters explicitly
 naming `all-products` while their surfaces remain monolithic. Every app's
-Flutter web and Android bridge now uses the typed-stub product build; the
-UniFFI adapter, iOS and desktop wiring remain monolithic. The build order
-is at the end.
+Flutter web and native bridge builds now use the typed-stub product build;
+the UniFFI adapter remains monolithic. The build order is at the end.
 **Date:** 2026-11-26
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `core/dutiva-core`, `packages/dutiva_bridge/rust`,
@@ -103,9 +102,12 @@ ungrouped. Invest and Wellness add `preview` in debug builds only, preserving th
 it out of release builds. `tool/check_product_surface.py` statically proves
 that every release bridge call an app makes is real in that app's product
 build; Invest's and Wellness's shared device-assistant and account-export
-methods are deliberately available to both personal products. Removing
-`core-everything` is the next bridge tranche, not a change to the product
-contract.
+methods are deliberately available to both personal products. iOS reads the
+same per-build cargo flags from each app's shared `cargokit.properties`
+during its pod build; Linux desktop reads it in cargokit's CMake
+integration.
+Removing `core-everything` is the next bridge tranche, not a change to the
+product contract.
 
 Baseline for the first vertical split: a release build of Library's
 monolithic bridge WebAssembly from the feature foundation was 17,937,673

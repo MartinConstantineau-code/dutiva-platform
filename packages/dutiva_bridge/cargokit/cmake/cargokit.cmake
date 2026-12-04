@@ -34,6 +34,26 @@ function(apply_cargokit target manifest_dir lib_name any_symbol_name)
     endif()
     set(CARGOKIT_OHOS_SDK_HOME $ENV{OHOS_SDK_HOME})
 
+    # ADR-0031: the app's cargokit.properties is the shared native source
+    # for per-build cargo flags. Linux desktop builds are single-config, so
+    # CMAKE_BUILD_TYPE matches the configuration cargokit receives. A future
+    # multi-config desktop generator falls back to the monolithic default
+    # rather than applying debug flags to a release build.
+    set(CARGOKIT_EXTRA_CARGO_FLAGS "")
+    set(CARGOKIT_FLAGS_FILE "${CMAKE_SOURCE_DIR}/../cargokit.properties")
+    if(EXISTS "${CARGOKIT_FLAGS_FILE}" AND NOT CMAKE_CONFIGURATION_TYPES)
+        string(TOLOWER "${CMAKE_BUILD_TYPE}" CARGOKIT_FLAGS_CONFIGURATION)
+        if(CARGOKIT_FLAGS_CONFIGURATION STREQUAL "")
+            set(CARGOKIT_FLAGS_CONFIGURATION "debug")
+        endif()
+        file(STRINGS "${CARGOKIT_FLAGS_FILE}" CARGOKIT_FLAG_LINES
+             REGEX "^dutivaBridgeCargoFlags[.]${CARGOKIT_FLAGS_CONFIGURATION}=")
+        if(CARGOKIT_FLAG_LINES)
+            list(GET CARGOKIT_FLAG_LINES 0 CARGOKIT_FLAG_LINE)
+            string(REGEX REPLACE "^[^=]*=" "" CARGOKIT_EXTRA_CARGO_FLAGS "${CARGOKIT_FLAG_LINE}")
+        endif()
+    endif()
+
     set(CARGOKIT_ENV
         "CARGOKIT_CMAKE=${CMAKE_COMMAND}"
         "CARGOKIT_CONFIGURATION=$<CONFIG>"
@@ -44,6 +64,7 @@ function(apply_cargokit target manifest_dir lib_name any_symbol_name)
         "CARGOKIT_TOOL_TEMP_DIR=${CARGOKIT_TEMP_DIR}/tool"
         "CARGOKIT_ROOT_PROJECT_DIR=${CMAKE_SOURCE_DIR}"
         "CARGOKIT_OHOS_SDK_HOME=${CARGOKIT_OHOS_SDK_HOME}"
+        "CARGOKIT_EXTRA_CARGO_FLAGS=${CARGOKIT_EXTRA_CARGO_FLAGS}"
     )
 
     if (WIN32)
