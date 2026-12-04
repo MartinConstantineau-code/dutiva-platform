@@ -245,7 +245,7 @@ impl Core {
     }
 }
 
-impl crate::shelf::LibraryCore<'_> {
+impl crate::shelf::LibraryCoreRef<'_> {
     pub(crate) fn shelf_own(&self) -> Result<Option<OwnSite>> {
         self.shelf_product()?;
         let db = self.db();

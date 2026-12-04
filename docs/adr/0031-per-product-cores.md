@@ -147,8 +147,8 @@ their production stand-ins are removed. The widget-test doubles move under
 
 2026-12-04 — Library is the first generated per-product Flutter surface.
 `api/library.rs` owns a `LibraryCore` object for the shelf, the person's own
-storage, the browser vault calls and Library's agent surface. It delegates to
-the monolithic bridge during the facade migration; no rule moved or changed.
+storage, the browser vault calls and Library's agent surface. At first it
+delegated to the monolithic bridge; no rule moved or changed.
 `tool/gen_library_bridge.sh` runs flutter_rust_bridge with only
 `crate::api::library` as input, writes `lib/src/rust_library/` and
 `rust/src/frb_generated_library.rs`, and canonicalizes the shared data types
@@ -184,6 +184,21 @@ on `Core` because it is not Library-only. No public core API or binding
 surface changed in this tranche, so neither adapter needed regeneration;
 the owned public `LibraryCore`, direct adapter generation and removal of
 the compatibility delegations remain ahead.
+
+2026-12-04 — `dutiva_core::LibraryCore` is now an owned public facade. It
+holds the shared core and exposes Library's shelf, media, collection,
+own-storage/sync, browser-vault and agent methods; internally the shelf
+implementation still shares one borrowing migration seam with the
+compatibility surface. The Flutter product object now converts this facade
+directly rather than the monolithic bridge object, and its generated Dart is
+regenerated. UniFFI also has a `LibraryCore` object over the same facade,
+except for the browser-only snapshot calls. This is still not the end state:
+`Core::open_library` and the shelf/own compatibility delegations remain, the
+UniFFI crate still depends on `all-products`, adapter conversion glue is
+copied rather than generated straight from the facade, and product-neutral
+shared Dart types remain ahead. Library's rebuilt release WebAssembly is
+6,043,655 bytes, essentially unchanged from the previous product-surface
+measurement.
 
 ## Consequences
 

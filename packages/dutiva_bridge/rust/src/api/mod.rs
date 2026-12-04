@@ -3,4 +3,5 @@
 
 pub mod core;
 
+#[cfg(feature = "library")]
 pub mod library;

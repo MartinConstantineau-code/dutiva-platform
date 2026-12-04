@@ -4242,89 +4242,131 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
         RustLibLibrary.instance.api.rust_arc_decrement_strong_count_LibraryCorePtr,
   );
 
+  /// Applies a pending proposal, as the person. `Rejected` (`not_found`,
+  /// `not_pending`); a refusal from the product's rules comes back on
+  /// the proposal (`failed`, with its code).
   Future<AgentProposal> agentApprove({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentApprove(that: this, id: id);
 
+  /// Looks now, because the person asked: proposals only, at `suggest`
+  /// or above; nothing acts on its own.
   Future<AgentRun> agentAsk() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentAsk(that: this);
 
+  /// Declines a pending proposal: nothing changes, and it isn't made
+  /// again. `Rejected` (`not_found`, `not_pending`).
   Future<AgentProposal> agentDecline({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentDecline(that: this, id: id);
 
+  /// How far a kind of action may go now: `off`, `suggest`, `prepare`
+  /// or `act`. `Rejected` (`unknown_kind`).
   Future<String> agentEffective({required String kind}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentEffective(that: this, kind: kind);
 
+  /// Puts a pending proposal off ("Later"): out of sight for `days` (3
+  /// when 0, at most 30), then back. `Rejected` (`not_found`, `not_pending`,
+  /// `out_of_range`).
   Future<AgentProposal> agentLater({required String id, required int days}) => RustLibLibrary
       .instance
       .api
       .crateApiLibraryLibraryCoreAgentLater(that: this, id: id, days: days);
 
+  /// What became of every decided proposal, newest first.
   Future<List<AgentProposal>> agentLog({required int limit}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentLog(that: this, limit: limit);
 
+  /// "Fewer like this": declines it and stops that kind of suggestion on
+  /// this device. `Rejected` (`not_found`, `not_pending`).
   Future<AgentSettings> agentMute({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentMute(that: this, id: id);
 
+  /// What waits for the person, oldest first.
   Future<List<AgentProposal>> agentProposals() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentProposals(that: this);
 
+  /// Works through what the assistant can prepare: expires what waited
+  /// too long, makes proposals, applies those whose kind may act.
   Future<AgentRun> agentRun() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentRun(that: this);
 
+  /// Lets a kind of action run on its own, or stops it.
+  /// `Rejected` (`unknown_kind`, `above_ceiling`).
   Future<AgentSettings> agentSetAct({required String kind, required bool on_}) => RustLibLibrary
       .instance
       .api
       .crateApiLibraryLibraryCoreAgentSetAct(that: this, kind: kind, on_: on_);
 
+  /// How many actions of one kind may run on their own in a day.
+  /// `Rejected` (`out_of_range`).
   Future<AgentSettings> agentSetDailyMax({required int max}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentSetDailyMax(that: this, max: max);
 
+  /// Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+  /// withdraws what is pending. `Rejected` (`unknown_level`).
   Future<AgentSettings> agentSetLevel({required String level}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentSetLevel(that: this, level: level);
 
+  /// Pauses the assistant, or picks up again.
   Future<AgentSettings> agentSetPaused({required bool paused}) => RustLibLibrary.instance.api
       .crateApiLibraryLibraryCoreAgentSetPaused(that: this, paused: paused);
 
+  /// The weekly look's day, 1 (Monday) to 7, or none. `Rejected`
+  /// (`out_of_range`).
   Future<AgentSettings> agentSetWeekly({int? day}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentSetWeekly(that: this, day: day);
 
+  /// The person's choices for this app's assistant.
   Future<AgentSettings> agentSettings() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentSettings(that: this);
 
+  /// Takes back what a proposal did. `Rejected` (`not_found`, `not_done`,
+  /// `cannot_undo`).
   Future<AgentProposal> agentUndo({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentUndo(that: this, id: id);
 
+  /// Suggests that kind (an action) again.
   Future<AgentSettings> agentUnmute({required String action}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreAgentUnmute(that: this, action: action);
 
+  /// A book's chapters, from its whole file.
   Future<List<ShelfChapter>> shelfBookChapters({required List<int> bytes}) => RustLibLibrary
       .instance
       .api
       .crateApiLibraryLibraryCoreShelfBookChapters(that: this, bytes: bytes);
 
+  /// Every collection, by name.
   Future<List<ShelfCollection>> shelfCollections() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfCollections(that: this);
 
+  /// Moves an item to Recently deleted.
   Future<void> shelfDelete({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfDelete(that: this, id: id);
 
+  /// Deletes a collection; its items stay.
   Future<void> shelfDeleteCollection({required String id}) => RustLibLibrary.instance.api
       .crateApiLibraryLibraryCoreShelfDeleteCollection(that: this, id: id);
 
+  /// Deletes an item for good; the app removes the files returned.
   Future<List<String>> shelfDeleteForever({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfDeleteForever(that: this, id: id);
 
+  /// What is in Recently deleted.
   Future<List<ShelfItem>> shelfDeleted() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfDeleted(that: this);
 
+  /// Reads one piece of an `own` item: the sealed bytes fetched from
+  /// the person's server, opened to the plaintext.
+  /// `InvalidShelf` (`not_found`, `not_own`).
   Future<Uint8List> shelfFetch({required String id, required int index}) => RustLibLibrary
       .instance
       .api
       .crateApiLibraryLibraryCoreShelfFetch(that: this, id: id, index: index);
 
+  /// Every file the library keeps on this device.
   Future<List<String>> shelfFiles() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfFiles(that: this);
 
+  /// Begins keeping a file from its name, size and first bytes.
   Future<ShelfImport> shelfImportBegin({
     required String fileName,
     required PlatformInt64 size,
@@ -4336,9 +4378,12 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
     head: head,
   );
 
+  /// Drops an import under way.
   Future<void> shelfImportCancel({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfImportCancel(that: this, id: id);
 
+  /// Takes slice `index` of an import; returns the chunks new to the
+  /// library, for the app to keep.
   Future<List<ShelfFile>> shelfImportChunk({
     required String id,
     required int index,
@@ -4350,21 +4395,27 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
     plain: plain,
   );
 
+  /// Finishes an import once it is flushed and its chunks are kept.
   Future<ShelfItem> shelfImportFinish({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfImportFinish(that: this, id: id);
 
+  /// Seals what is left once every slice is in: the last new chunks.
   Future<List<ShelfFile>> shelfImportFlush({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfImportFlush(that: this, id: id);
 
+  /// One item, deleted or not.
   Future<ShelfItem?> shelfItem({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfItem(that: this, id: id);
 
+  /// The items on the shelf.
   Future<List<ShelfItem>> shelfItems({required ShelfFilter filter}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfItems(that: this, filter: filter);
 
+  /// A top-level MP4 box's header, from the bytes at its start.
   Future<ShelfBox?> shelfMp4Box({required List<int> head}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfMp4Box(that: this, head: head);
 
+  /// Opens piece `index` of an item from its sealed bytes.
   Future<Uint8List> shelfOpenPiece({
     required String id,
     required int index,
@@ -4376,22 +4427,35 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
     sealed: sealed,
   );
 
+  /// An item's file from its pieces opened end to end: the original
+  /// JPEG of a `jpeg_jxl` item, a fresh PNG of a `png_jxl_pixels` one,
+  /// checked.
   Future<Uint8List> shelfOriginal({required String id, required List<int> stored}) => RustLibLibrary
       .instance
       .api
       .crateApiLibraryLibraryCoreShelfOriginal(that: this, id: id, stored: stored);
 
+  /// The person's own storage, if set up.
   Future<OwnSite?> shelfOwn() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfOwn(that: this);
 
+  /// Forgets the person's own storage (the secret included). Items
+  /// stay where they are; nothing is removed from the server.
   Future<void> shelfOwnClear() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfOwnClear(that: this);
 
+  /// Sends one chunk file to the person's server (the bytes the app
+  /// read from its own copy). `Rejected` (`not_set`, `bad_name`).
   Future<void> shelfOwnPut({required String name, required List<int> bytes}) => RustLibLibrary
       .instance
       .api
       .crateApiLibraryLibraryCoreShelfOwnPut(that: this, name: name, bytes: bytes);
 
+  /// Sets up (or replaces) the person's own storage: the endpoint —
+  /// `https`, or `http` at a private address only — the bucket, a key
+  /// prefix, the signing region (`""` for `us-east-1`), the access key
+  /// pair and whether new items go there by default. `Rejected`
+  /// (`bad_address`, `not_private`, `empty_key`).
   Future<OwnSite> shelfOwnSet({
     required String url,
     required String bucket,
@@ -4411,18 +4475,30 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
     byDefault: byDefault,
   );
 
+  /// Pushes what changed here, pulls what changed on the person's
+  /// server, and applies forgets. `Rejected` (`not_set`), `Offline`
+  /// when it can't be reached.
   Future<OwnSync> shelfOwnSync() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfOwnSync(that: this);
 
+  /// "Test the connection": lists the bucket's first key. `Rejected`
+  /// (`not_set`, `wrong_key`, `no_bucket`), `Offline` when it can't be
+  /// reached.
   Future<void> shelfOwnTest() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfOwnTest(that: this);
 
+  /// The chunk files whose sealed bytes the app should hand to
+  /// `shelf_own_put`: every chunk an `own` item's manifest names that
+  /// the server isn't known to hold yet.
   Future<List<String>> shelfOwnUploads() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfOwnUploads(that: this);
 
+  /// The pieces an item is made of, in order.
   Future<List<ShelfPiece>> shelfPieces({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfPieces(that: this, id: id);
 
+  /// A chunk's checked replacement to write over its file, or none when
+  /// recompacting it isn't worth it.
   Future<ShelfFile?> shelfRecompactChunk({required String name, required List<int> sealed}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfRecompactChunk(
         that: this,
@@ -4430,6 +4506,8 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
         sealed: sealed,
       );
 
+  /// The chunks to recompact now, given the device's state: charging,
+  /// an unmetered network, and how long it has been idle.
   Future<List<String>> shelfRecompactDue({
     required bool charging,
     required bool unmetered,
@@ -4441,20 +4519,25 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
     idleSecs: idleSecs,
   );
 
+  /// Records that a recompacted chunk was written over its file.
   Future<void> shelfRecompactKept({required String name}) => RustLibLibrary.instance.api
       .crateApiLibraryLibraryCoreShelfRecompactKept(that: this, name: name);
 
+  /// Brings an item back from Recently deleted.
   Future<void> shelfRestore({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfRestore(that: this, id: id);
 
+  /// Makes a collection (no `id`) or renames one.
   Future<ShelfCollection> shelfSaveCollection({String? id, required String name}) => RustLibLibrary
       .instance
       .api
       .crateApiLibraryLibraryCoreShelfSaveCollection(that: this, id: id, name: name);
 
+  /// Items matching every word of `query`, best first.
   Future<List<ShelfHit>> shelfSearch({required String query}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfSearch(that: this, query: query);
 
+  /// Puts an item in a collection, or takes it out.
   Future<void> shelfSetInCollection({
     required String item,
     required String collection,
@@ -4466,6 +4549,7 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
     member: member,
   );
 
+  /// Keeps where an item was left off.
   Future<void> shelfSetLeftOff({
     required String id,
     required String locator,
@@ -4477,20 +4561,28 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
     fraction: fraction,
   );
 
+  /// Where an item is kept: `device` (this device only) or `own` (its
+  /// sealed pieces and record sync to the person's own server).
+  /// `Rejected` (`bad_place`, `not_set`); `InvalidShelf` (`not_found`).
   Future<ShelfItem> shelfSetPlace({required String id, required String place}) => RustLibLibrary
       .instance
       .api
       .crateApiLibraryLibraryCoreShelfSetPlace(that: this, id: id, place: place);
 
+  /// Records whether the person agrees that a PNG may be kept as its
+  /// pixels.
   Future<ShelfSettings> shelfSetPngPixels({required bool agreed}) => RustLibLibrary.instance.api
       .crateApiLibraryLibraryCoreShelfSetPngPixels(that: this, agreed: agreed);
 
+  /// Library's settings the core keeps.
   Future<ShelfSettings> shelfSettings() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfSettings(that: this);
 
+  /// Closes a stream.
   Future<void> shelfStreamClose({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfStreamClose(that: this, id: id);
 
+  /// Fragment `index` of an open stream.
   Future<ShelfFragment> shelfStreamFragment({required String id, required int index}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfStreamFragment(
         that: this,
@@ -4498,6 +4590,7 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
         index: index,
       );
 
+  /// Opens an MP4 for streaming from its index (the whole `moov` box).
   Future<ShelfStream> shelfStreamOpen({required String id, required List<int> moov}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfStreamOpen(
         that: this,
@@ -4505,25 +4598,31 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
         moov: moov,
       );
 
+  /// Removes what has waited out Recently deleted; the app removes their files.
   Future<List<String>> shelfSweep() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfSweep(that: this);
 
+  /// An item's thumbnail (a JPEG), if it has one.
   Future<Uint8List?> shelfThumbnail({required String id}) =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfThumbnail(that: this, id: id);
 
+  /// Changes an item's title, tags, notes and author.
   Future<ShelfItem> shelfUpdate({required String id, required ShelfEdit edit}) => RustLibLibrary
       .instance
       .api
       .crateApiLibraryLibraryCoreShelfUpdate(that: this, id: id, edit: edit);
 
+  /// What the library holds on this device.
   Future<ShelfUsage> shelfUsage() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfUsage(that: this);
 
-  /// How many changes the vault has taken since it opened.
+  /// How many changes the vault has taken since it opened; a new
+  /// snapshot is worth keeping when this moves.
   Future<BigInt> vaultChanges() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreVaultChanges(that: this);
 
-  /// The vault's bytes at rest, still encrypted.
+  /// The vault's bytes at rest, still encrypted, every change in them,
+  /// for the browser to keep between visits (ADR-0008).
   Future<Uint8List> vaultSnapshot() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreVaultSnapshot(that: this);
 }

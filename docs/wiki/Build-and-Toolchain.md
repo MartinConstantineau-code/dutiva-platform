@@ -44,9 +44,10 @@ table, not this page, when a version moves.
 - **Core product features (ADR-0031):** `dutiva-core`'s default is only
   `store,sync`. Each product has one umbrella feature (`invest`,
   `wellness`, `hr`, `careers`, `press`, `ops`, `sentinel`, `library`) that
-  composes its granular features; `all-products` names them all while the
-  UniFFI adapter and every Flutter product except Library keep monolithic
-  generated surfaces. `preview` is separate and carries Invest and Wellness
+  composes its granular features; `all-products` names them all. Library
+  now has owned product objects in the core, Flutter and UniFFI; the other
+  Flutter products keep monolithic generated surfaces, and the UniFFI crate
+  still depends on every product while its split remains ahead. `preview` is separate and carries Invest and Wellness
   because its seeded book exercises both. `tool/check_product_features.sh`
   proves each umbrella composes without another product, natively and for
   the browser target when wasm32 is installed. The Flutter bridge explicitly
