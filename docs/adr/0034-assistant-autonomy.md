@@ -439,9 +439,9 @@ rollout or proof, not more core rules:
 - Ops, Press and Sentinel still need live backend projects; their
   `agent_ceiling` migrations are committed in their backend repositories
   but cannot be applied or end-to-end tested until those projects exist.
-- Careers' web portal still needs its own consent surface wired to the
-  consent API; the native app's consent flow and the server-side refusal
-  are built.
+- Careers' candidate portal is the native web app; its consent surface,
+  the server-side refusal and the shared consent wording are built. There
+  is no separate React portal surface left to wire.
 - Android closed looks were exercised on an emulator for Invest,
   Wellness, HR, Careers and Library. Invest's and Careers' quiet words
   still need seeded domain data before they can be observed; physical
