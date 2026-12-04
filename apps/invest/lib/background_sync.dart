@@ -3,7 +3,8 @@
 // it on, the system opens the same encrypted book with the key the app
 // made (never a new one), syncs it, lets Tally look, and, if asked, says
 // that a suggestion waits, never what. Its system name stays
-// `invest.sync`, as before. Not yet run on a device.
+// `invest.sync`, as before. Its closed worker was checked on an Android 17 emulator;
+// its quiet word still waits for a seeded suggestion.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_l10n/invest.dart';

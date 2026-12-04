@@ -1,11 +1,13 @@
 # ADR-0034: How much each assistant may do, chosen by the person
 
-**Status:** Proposed (2026-11-26). Build steps 1 and 2 are built
-(2026-11-26): the core's `agent.rs` (the level, the kinds and their
-ceilings, proposals, the log; both bindings) and Library at `prepare` and
-`act`, with its screens (step 3 for Library only). `suggest` gained
-"Look now" (`agent_ask`): asked, the assistant proposes at `suggest` and
-never acts. Open question 2 is answered for now: a proposal waits 7 days.
+**Status:** Accepted (2026-12-03, the founder's go-ahead). Built across
+the platform (2026-11-26 to 2026-11-28): the core's `agent.rs` (the level,
+the kinds and their ceilings, proposals, the log; both bindings), the
+shared screens in all eight apps, each product's proposals, the
+organization ceiling, one queue for conversation offers, grouped
+suggestions, background looks and the quiet word. A proposal waits 7 days.
+Remaining work is rollout or proof outside this repo, listed in the close-out
+amendment below.
 **Date:** 2026-11-26
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every Dutiva assistant (HR's Advisor, Careers' Claire,
@@ -428,3 +430,29 @@ normally signed simulator build opened its encrypted store; the unsigned
 simulator build could not use the keychain. No closed BGTaskScheduler run,
 notification-permission flow, physical device, TestFlight build or App Store
 signing has been verified.
+
+## Amended 2026-12-03: implementation close-out
+
+The platform feature work above is built. The remaining gaps are external
+rollout or proof, not more core rules:
+
+- Ops, Press and Sentinel still need live backend projects; their
+  `agent_ceiling` migrations are committed in their backend repositories
+  but cannot be applied or end-to-end tested until those projects exist.
+- Careers' web portal still needs its own consent surface wired to the
+  consent API; the native app's consent flow and the server-side refusal
+  are built.
+- Android closed looks were exercised on an emulator for Invest,
+  Wellness, HR, Careers and Library. Invest's and Careers' quiet words
+  still need seeded domain data before they can be observed; physical
+  hardware remains unchecked.
+- iOS builds compile, and Library opened its encrypted store in a signed
+  simulator build, but no closed BGTaskScheduler run, notification
+  permission flow, physical device, TestFlight build or App Store signing
+  has been verified.
+- Press's backend implements `forget-memory`; it still needs a live
+  project before Paige's undo can be proved end to end.
+
+Until those are closed, the product rule stays narrower than the direction:
+assistants act on their own only for the kinds and limits the person and,
+in an organization, its admin have allowed.
