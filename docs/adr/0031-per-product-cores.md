@@ -127,9 +127,15 @@ Invest's release WebAssembly is 7,304,015 bytes, 10,633,658 smaller
 (59.3%; 2,289,646 bytes gzip, 61.5% smaller); Wellness's is 7,278,770
 bytes, 10,658,903 smaller (59.4%; 2,295,350 bytes gzip, 61.4% smaller).
 Their release builds also leave `preview` out, as decision 3 requires;
-debug builds keep it. The other five product builds use the same feature
-wiring and are compile-checked natively and for wasm32, with size
-measurement left to their own release passes.
+debug builds keep it. The remaining product release WebAssembly builds
+measure: HR 9,054,663 bytes, 8,883,010 smaller (49.5%; 2,916,417 bytes
+gzip, 51.0% smaller); Careers 6,751,316 bytes, 11,186,357 smaller
+(62.4%; 2,150,458 bytes gzip, 63.9% smaller); Press 5,966,412 bytes,
+11,971,261 smaller (66.7%; 1,772,135 bytes gzip, 70.2% smaller); Ops
+6,596,071 bytes, 11,341,602 smaller (63.2%; 1,983,882 bytes gzip, 66.7%
+smaller); Sentinel 5,922,901 bytes, 12,014,772 smaller (67.0%; 1,768,866
+bytes gzip, 70.3% smaller). Every product build is compile-checked
+natively and for wasm32.
 
 ## Consequences
 
