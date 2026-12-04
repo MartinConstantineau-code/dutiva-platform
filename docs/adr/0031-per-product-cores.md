@@ -255,6 +255,16 @@ The UniFFI crate still depends on `all-products`, the internal borrowing
 seam remains inside `dutiva-core`, and the product facades beyond Library
 remain ahead.
 
+2026-12-04 — Library's internal borrowing seam is narrowed. Its
+crate-private implementation context no longer dereferences to the whole
+monolithic `Core`: it exposes only shared store access, whether the backend
+is Library's, and Library's own state. Library's shelf proposal, action and
+undo rules now sit on that context rather than on `Core`, so they cannot
+accidentally depend on unrelated monolithic methods. The borrowing context
+itself remains while shared agent orchestration runs through `Core`; the
+UniFFI `all-products` dependency and product facades beyond Library remain
+ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

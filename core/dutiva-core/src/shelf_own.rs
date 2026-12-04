@@ -160,7 +160,7 @@ impl crate::shelf::LibraryCoreRef<'_> {
         self.db()
             .conn
             .execute_batch("DELETE FROM shelf_own_items; DELETE FROM shelf_own_tombs;")?;
-        *lock(&self.shelf.own_s3) = None;
+        *lock(&self.shelf_state().own_s3) = None;
         self.shelf_own()?.ok_or_else(|| invalid("not_library"))
     }
 
@@ -187,7 +187,7 @@ impl crate::shelf::LibraryCoreRef<'_> {
             "DELETE FROM shelf_own_items; DELETE FROM shelf_own_tombs; \
              UPDATE shelf_chunks SET remote = 0;",
         )?;
-        *lock(&self.shelf.own_s3) = None;
+        *lock(&self.shelf_state().own_s3) = None;
         Ok(())
     }
 
@@ -289,7 +289,7 @@ impl crate::shelf::LibraryCoreRef<'_> {
     // ── internals ───────────────────────────────────────────────────
 
     pub(crate) fn own_s3(&self) -> Result<Arc<dyn S3>> {
-        if let Some(s3) = lock(&self.shelf.own_s3).clone() {
+        if let Some(s3) = lock(&self.shelf_state().own_s3).clone() {
             return Ok(s3);
         }
         let db = self.db();
@@ -305,7 +305,7 @@ impl crate::shelf::LibraryCoreRef<'_> {
             &get(META_KEY),
             &get(META_SECRET),
         )?);
-        *lock(&self.shelf.own_s3) = Some(s3.clone());
+        *lock(&self.shelf_state().own_s3) = Some(s3.clone());
         Ok(s3)
     }
 
@@ -669,7 +669,7 @@ impl crate::shelf::LibraryCoreRef<'_> {
             }
         }
         tx.commit()?;
-        lock(&self.shelf.manifests).remove(&rec.id);
+        lock(&self.shelf_state().manifests).remove(&rec.id);
         Ok(())
     }
 
@@ -744,7 +744,7 @@ impl crate::shelf::LibraryCoreRef<'_> {
         tx.execute("DELETE FROM shelf_text WHERE item_id = ?1", [id])?;
         tx.execute("DELETE FROM shelf_items WHERE id = ?1", [id])?;
         tx.commit()?;
-        lock(&self.shelf.manifests).remove(id);
+        lock(&self.shelf_state().manifests).remove(id);
         // Chunks only it referenced drop through the sweep.
         Ok(())
     }
@@ -827,7 +827,7 @@ impl crate::shelf::LibraryCoreRef<'_> {
 
     #[cfg(test)]
     pub(crate) fn set_own_s3(&self, s3: Arc<dyn S3>) {
-        *lock(&self.shelf.own_s3) = Some(s3);
+        *lock(&self.shelf_state().own_s3) = Some(s3);
     }
 }
 /// Seals `plain` under the library key: `nonce (24) ‖ ciphertext`,
