@@ -10,13 +10,36 @@ publish.workspace = true
 crate-type = ["cdylib", "staticlib"]
 
 [features]
-# Until the adapter's generated surface is split per product, existing
-# app builds keep the whole core explicitly (ADR-0031). Product-named
-# bridge features arrive with that split; exposing them now would not
-# compile.
+# The generated Dart surface still names every product (ADR-0031). The
+# product features below choose which methods are real and which are typed
+# stubs; `all-products` keeps the existing monolithic build working.
 default = ["all-products", "preview"]
-all-products = ["dutiva-core/all-products"]
+all-products = [
+  "invest",
+  "wellness",
+  "hr",
+  "careers",
+  "press",
+  "ops",
+  "sentinel",
+  "library",
+  "dutiva-core/all-products",
+]
+invest = ["dutiva-core/invest"]
+wellness = ["dutiva-core/wellness"]
+hr = ["dutiva-core/hr"]
+careers = ["dutiva-core/careers"]
+press = ["dutiva-core/press"]
+ops = ["dutiva-core/ops"]
+sentinel = ["dutiva-core/sentinel"]
+library = ["dutiva-core/library"]
 preview = ["dutiva-core/preview"]
+# Transitional: compile every core module while the adapter's conversion
+# helpers are still monolithic. Product methods stay stubbed unless their
+# product feature above is on, so dead-code elimination can still drop the
+# unused product rules from the binary. Library's first vertical build uses
+# `library,core-everything`; the follow-up is removing this extra feature.
+core-everything = ["dutiva-core/all-products"]
 # June on the device: the Pocket TTS engine's surface, off by default so
 # a watch or laptop build never compiles the model runtime (ADR-0004).
 local-voice = ["dep:dutiva-speech", "dutiva-speech/local-voice"]

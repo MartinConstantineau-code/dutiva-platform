@@ -74,6 +74,13 @@ table, not this page, when a version moves.
   tool/web_shell.dart <app>`, which stamps the offline shell's version
   and precache list into `build/web/sw.js`, and the version into
   `build/web/index.html` (so each build changes the page).
+  Library is the first per-product bridge build ([ADR-0031](../adr/0031-per-product-cores.md)):
+  `tool/build_web_core.sh library` passes `--no-default-features --features
+  library,core-everything`. The generated surface still declares every
+  product, but non-Library methods are typed stubs; `core-everything` is a
+  transitional compile-time convenience while conversion helpers remain
+  monolithic. The other apps still build the default `all-products,preview`
+  bridge until their own slices land.
   Every web surface is served from one Vercel project, `dutiva-website`
   ([ADR-0027](../adr/0027-one-project-app-subdomains.md)): the site
   (`site/`) on dutiva.ca, HR's React build for the shell routes still

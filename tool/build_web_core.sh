@@ -33,6 +33,13 @@ fi
 flags=(--target wasm32-unknown-unknown -p dutiva_bridge -Z build-std=std,panic_abort)
 [[ "$profile" == release ]] && flags+=(--release)
 
+# Library is ADR-0031's first vertical split: its product methods are real,
+# the other products are typed stubs. `core-everything` is transitional while
+# the adapter's conversion helpers are still monolithic.
+if [[ "$app" == library ]]; then
+  flags+=(--no-default-features --features library,core-everything)
+fi
+
 # Shared memory for frb's worker pool; the C code (SQLCipher) is built to
 # match, or the link refuses to mix shared and unshared memory.
 # Current Rust no longer makes the memory shared from `+atomics` alone:
