@@ -6,24 +6,4 @@
 // (ADR-0031).
 
 export '../../rust/api/core.dart'
-    show
-        AgentCap,
-        AgentProposal,
-        AgentRun,
-        AgentSettings,
-        AgentStep,
-        Failure,
-        FailureKind,
-        OwnSync,
-        ShelfFilter;
-export 'library_types.dart'
-    hide
-        AgentCap,
-        AgentProposal,
-        AgentRun,
-        AgentSettings,
-        AgentStep,
-        Failure,
-        FailureKind,
-        OwnSync,
-        ShelfFilter;
+    show AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep, Failure, FailureKind;

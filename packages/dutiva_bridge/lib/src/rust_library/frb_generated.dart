@@ -201,7 +201,7 @@ abstract class RustLibLibraryApi extends BaseApi {
   Future<ShelfImport> crateApiLibraryLibraryCoreShelfImportBegin({
     required LibraryCore that,
     required String fileName,
-    required PlatformInt64 size,
+    required int size,
     required List<int> head,
   });
 
@@ -380,7 +380,7 @@ abstract class RustLibLibraryApi extends BaseApi {
 
   Future<ShelfUsage> crateApiLibraryLibraryCoreShelfUsage({required LibraryCore that});
 
-  Future<BigInt> crateApiLibraryLibraryCoreVaultChanges({required LibraryCore that});
+  Future<int> crateApiLibraryLibraryCoreVaultChanges({required LibraryCore that});
 
   Future<Uint8List> crateApiLibraryLibraryCoreVaultSnapshot({required LibraryCore that});
 
@@ -1191,7 +1191,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   Future<ShelfImport> crateApiLibraryLibraryCoreShelfImportBegin({
     required LibraryCore that,
     required String fileName,
-    required PlatformInt64 size,
+    required int size,
     required List<int> head,
   }) {
     return handler.executeNormal(
@@ -1203,7 +1203,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(fileName, serializer);
-          sse_encode_i_64(size, serializer);
+          sse_encode_CastedPrimitive_u_64(size, serializer);
           sse_encode_list_prim_u_8_loose(head, serializer);
           pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28, port: port_);
         },
@@ -2293,7 +2293,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
       const TaskConstMeta(debugName: "LibraryCore_shelf_usage", argNames: ["that"]);
 
   @override
-  Future<BigInt> crateApiLibraryLibraryCoreVaultChanges({required LibraryCore that}) {
+  Future<int> crateApiLibraryLibraryCoreVaultChanges({required LibraryCore that}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2304,7 +2304,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
           );
           pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 64, port: port_);
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_u_64, decodeErrorData: null),
+        codec: SseCodec(decodeSuccessData: sse_decode_CastedPrimitive_u_64, decodeErrorData: null),
         constMeta: kCrateApiLibraryLibraryCoreVaultChangesConstMeta,
         argValues: [that],
         apiImpl: this,
@@ -2363,6 +2363,12 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return LibraryCoreImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  int dco_decode_CastedPrimitive_u_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError('Not implemented in this codec, please use the other one');
   }
 
   @protected
@@ -2532,9 +2538,9 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   }
 
   @protected
-  PlatformInt64 dco_decode_i_64(dynamic raw) {
+  List<int> dco_decode_list_CastedPrimitive_u_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dcoDecodeI64(raw);
+    return (raw as List<dynamic>).map(dco_decode_CastedPrimitive_u_64).toList();
   }
 
   @protected
@@ -2559,12 +2565,6 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   List<AgentStep> dco_decode_list_agent_step(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_agent_step).toList();
-  }
-
-  @protected
-  Uint32List dco_decode_list_prim_u_32_strict(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as Uint32List;
   }
 
   @protected
@@ -2705,7 +2705,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     return ShelfBox(
       kind: dco_decode_String(arr[0]),
       header: dco_decode_u_32(arr[1]),
-      size: dco_decode_i_64(arr[2]),
+      size: dco_decode_CastedPrimitive_u_64(arr[2]),
     );
   }
 
@@ -2810,7 +2810,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
       playable: dco_decode_bool(arr[3]),
       title: dco_decode_String(arr[4]),
       fileName: dco_decode_String(arr[5]),
-      size: dco_decode_i_64(arr[6]),
+      size: dco_decode_CastedPrimitive_u_64(arr[6]),
       place: dco_decode_String(arr[7]),
       format: dco_decode_u_8(arr[8]),
       transform: dco_decode_String(arr[9]),
@@ -2835,7 +2835,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return ShelfPiece(
       file: dco_decode_String(arr[0]),
-      offset: dco_decode_i_64(arr[1]),
+      offset: dco_decode_CastedPrimitive_u_64(arr[1]),
       length: dco_decode_u_32(arr[2]),
       plain: dco_decode_u_32(arr[3]),
     );
@@ -2866,7 +2866,10 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
     if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return ShelfSpan(offset: dco_decode_i_64(arr[0]), length: dco_decode_u_32(arr[1]));
+    return ShelfSpan(
+      offset: dco_decode_CastedPrimitive_u_64(arr[0]),
+      length: dco_decode_u_32(arr[1]),
+    );
   }
 
   @protected
@@ -2877,8 +2880,8 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     return ShelfStream(
       mime: dco_decode_String(arr[0]),
       init: dco_decode_list_prim_u_8_strict(arr[1]),
-      durationMs: dco_decode_u_32(arr[2]),
-      startsMs: dco_decode_list_prim_u_32_strict(arr[3]),
+      durationMs: dco_decode_CastedPrimitive_u_64(arr[2]),
+      startsMs: dco_decode_list_CastedPrimitive_u_64(arr[3]),
     );
   }
 
@@ -2889,10 +2892,10 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return ShelfUsage(
       items: dco_decode_u_32(arr[0]),
-      bytes: dco_decode_i_64(arr[1]),
+      bytes: dco_decode_CastedPrimitive_u_64(arr[1]),
       deletedItems: dco_decode_u_32(arr[2]),
-      deletedBytes: dco_decode_i_64(arr[3]),
-      stored: dco_decode_i_64(arr[4]),
+      deletedBytes: dco_decode_CastedPrimitive_u_64(arr[3]),
+      stored: dco_decode_CastedPrimitive_u_64(arr[4]),
     );
   }
 
@@ -2948,6 +2951,13 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
+  }
+
+  @protected
+  int sse_decode_CastedPrimitive_u_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_u_64(deserializer);
+    return inner.toInt();
   }
 
   @protected
@@ -3141,9 +3151,15 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   }
 
   @protected
-  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
+  List<int> sse_decode_list_CastedPrimitive_u_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getPlatformInt64();
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <int>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_CastedPrimitive_u_64(deserializer));
+    }
+    return ans_;
   }
 
   @protected
@@ -3192,13 +3208,6 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
       ans_.add(sse_decode_agent_step(deserializer));
     }
     return ans_;
-  }
-
-  @protected
-  Uint32List sse_decode_list_prim_u_32_strict(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var len_ = sse_decode_i_32(deserializer);
-    return deserializer.buffer.getUint32List(len_);
   }
 
   @protected
@@ -3422,7 +3431,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_kind = sse_decode_String(deserializer);
     var var_header = sse_decode_u_32(deserializer);
-    var var_size = sse_decode_i_64(deserializer);
+    var var_size = sse_decode_CastedPrimitive_u_64(deserializer);
     return ShelfBox(kind: var_kind, header: var_header, size: var_size);
   }
 
@@ -3512,7 +3521,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     var var_playable = sse_decode_bool(deserializer);
     var var_title = sse_decode_String(deserializer);
     var var_fileName = sse_decode_String(deserializer);
-    var var_size = sse_decode_i_64(deserializer);
+    var var_size = sse_decode_CastedPrimitive_u_64(deserializer);
     var var_place = sse_decode_String(deserializer);
     var var_format = sse_decode_u_8(deserializer);
     var var_transform = sse_decode_String(deserializer);
@@ -3556,7 +3565,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   ShelfPiece sse_decode_shelf_piece(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_file = sse_decode_String(deserializer);
-    var var_offset = sse_decode_i_64(deserializer);
+    var var_offset = sse_decode_CastedPrimitive_u_64(deserializer);
     var var_length = sse_decode_u_32(deserializer);
     var var_plain = sse_decode_u_32(deserializer);
     return ShelfPiece(file: var_file, offset: var_offset, length: var_length, plain: var_plain);
@@ -3582,7 +3591,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   @protected
   ShelfSpan sse_decode_shelf_span(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_offset = sse_decode_i_64(deserializer);
+    var var_offset = sse_decode_CastedPrimitive_u_64(deserializer);
     var var_length = sse_decode_u_32(deserializer);
     return ShelfSpan(offset: var_offset, length: var_length);
   }
@@ -3592,8 +3601,8 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_mime = sse_decode_String(deserializer);
     var var_init = sse_decode_list_prim_u_8_strict(deserializer);
-    var var_durationMs = sse_decode_u_32(deserializer);
-    var var_startsMs = sse_decode_list_prim_u_32_strict(deserializer);
+    var var_durationMs = sse_decode_CastedPrimitive_u_64(deserializer);
+    var var_startsMs = sse_decode_list_CastedPrimitive_u_64(deserializer);
     return ShelfStream(
       mime: var_mime,
       init: var_init,
@@ -3606,10 +3615,10 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   ShelfUsage sse_decode_shelf_usage(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_items = sse_decode_u_32(deserializer);
-    var var_bytes = sse_decode_i_64(deserializer);
+    var var_bytes = sse_decode_CastedPrimitive_u_64(deserializer);
     var var_deletedItems = sse_decode_u_32(deserializer);
-    var var_deletedBytes = sse_decode_i_64(deserializer);
-    var var_stored = sse_decode_i_64(deserializer);
+    var var_deletedBytes = sse_decode_CastedPrimitive_u_64(deserializer);
+    var var_stored = sse_decode_CastedPrimitive_u_64(deserializer);
     return ShelfUsage(
       items: var_items,
       bytes: var_bytes,
@@ -3666,6 +3675,12 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize((self as LibraryCoreImpl).frbInternalSseEncode(move: false), serializer);
+  }
+
+  @protected
+  void sse_encode_CastedPrimitive_u_64(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_64(sseEncodeCastedPrimitiveU64(self), serializer);
   }
 
   @protected
@@ -3821,9 +3836,12 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer) {
+  void sse_encode_list_CastedPrimitive_u_64(List<int> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putPlatformInt64(self);
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_CastedPrimitive_u_64(item, serializer);
+    }
   }
 
   @protected
@@ -3860,13 +3878,6 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     for (final item in self) {
       sse_encode_agent_step(item, serializer);
     }
-  }
-
-  @protected
-  void sse_encode_list_prim_u_32_strict(Uint32List self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    serializer.buffer.putUint32List(self);
   }
 
   @protected
@@ -4051,7 +4062,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.kind, serializer);
     sse_encode_u_32(self.header, serializer);
-    sse_encode_i_64(self.size, serializer);
+    sse_encode_CastedPrimitive_u_64(self.size, serializer);
   }
 
   @protected
@@ -4126,7 +4137,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     sse_encode_bool(self.playable, serializer);
     sse_encode_String(self.title, serializer);
     sse_encode_String(self.fileName, serializer);
-    sse_encode_i_64(self.size, serializer);
+    sse_encode_CastedPrimitive_u_64(self.size, serializer);
     sse_encode_String(self.place, serializer);
     sse_encode_u_8(self.format, serializer);
     sse_encode_String(self.transform, serializer);
@@ -4147,7 +4158,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   void sse_encode_shelf_piece(ShelfPiece self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.file, serializer);
-    sse_encode_i_64(self.offset, serializer);
+    sse_encode_CastedPrimitive_u_64(self.offset, serializer);
     sse_encode_u_32(self.length, serializer);
     sse_encode_u_32(self.plain, serializer);
   }
@@ -4170,7 +4181,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   @protected
   void sse_encode_shelf_span(ShelfSpan self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_64(self.offset, serializer);
+    sse_encode_CastedPrimitive_u_64(self.offset, serializer);
     sse_encode_u_32(self.length, serializer);
   }
 
@@ -4179,18 +4190,18 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.mime, serializer);
     sse_encode_list_prim_u_8_strict(self.init, serializer);
-    sse_encode_u_32(self.durationMs, serializer);
-    sse_encode_list_prim_u_32_strict(self.startsMs, serializer);
+    sse_encode_CastedPrimitive_u_64(self.durationMs, serializer);
+    sse_encode_list_CastedPrimitive_u_64(self.startsMs, serializer);
   }
 
   @protected
   void sse_encode_shelf_usage(ShelfUsage self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self.items, serializer);
-    sse_encode_i_64(self.bytes, serializer);
+    sse_encode_CastedPrimitive_u_64(self.bytes, serializer);
     sse_encode_u_32(self.deletedItems, serializer);
-    sse_encode_i_64(self.deletedBytes, serializer);
-    sse_encode_i_64(self.stored, serializer);
+    sse_encode_CastedPrimitive_u_64(self.deletedBytes, serializer);
+    sse_encode_CastedPrimitive_u_64(self.stored, serializer);
   }
 
   @protected
@@ -4369,7 +4380,7 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
   /// Begins keeping a file from its name, size and first bytes.
   Future<ShelfImport> shelfImportBegin({
     required String fileName,
-    required PlatformInt64 size,
+    required int size,
     required List<int> head,
   }) => RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfImportBegin(
     that: this,
@@ -4618,7 +4629,7 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
 
   /// How many changes the vault has taken since it opened; a new
   /// snapshot is worth keeping when this moves.
-  Future<BigInt> vaultChanges() =>
+  Future<int> vaultChanges() =>
       RustLibLibrary.instance.api.crateApiLibraryLibraryCoreVaultChanges(that: this);
 
   /// The vault's bytes at rest, still encrypted, every change in them,

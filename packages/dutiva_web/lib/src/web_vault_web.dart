@@ -140,7 +140,7 @@ class _Keeper<T> {
   final _Store store;
   final VaultSnapshot<T> snapshot;
   final VaultChanges<T> changes;
-  BigInt? _saved;
+  Object? _saved;
   bool _busy = false;
 
   void start() {

@@ -122,7 +122,7 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Begins keeping a file from its name, size and first bytes.
   Future<ShelfImport> shelfImportBegin({
     required String fileName,
-    required PlatformInt64 size,
+    required int size,
     required List<int> head,
   });
 
@@ -281,9 +281,501 @@ abstract class LibraryCore implements RustOpaqueInterface {
 
   /// How many changes the vault has taken since it opened; a new
   /// snapshot is worth keeping when this moves.
-  Future<BigInt> vaultChanges();
+  Future<int> vaultChanges();
 
   /// The vault's bytes at rest, still encrypted, every change in them,
   /// for the browser to keep between visits (ADR-0008).
   Future<Uint8List> vaultSnapshot();
+}
+
+class OwnSite {
+  final String url;
+  final String bucket;
+  final String prefix;
+  final String region;
+  final String keyId;
+  final bool hasKey;
+  final bool byDefault;
+
+  const OwnSite({
+    required this.url,
+    required this.bucket,
+    required this.prefix,
+    required this.region,
+    required this.keyId,
+    required this.hasKey,
+    required this.byDefault,
+  });
+
+  @override
+  int get hashCode =>
+      url.hashCode ^
+      bucket.hashCode ^
+      prefix.hashCode ^
+      region.hashCode ^
+      keyId.hashCode ^
+      hasKey.hashCode ^
+      byDefault.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OwnSite &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          bucket == other.bucket &&
+          prefix == other.prefix &&
+          region == other.region &&
+          keyId == other.keyId &&
+          hasKey == other.hasKey &&
+          byDefault == other.byDefault;
+}
+
+class OwnSync {
+  final int pushed;
+  final int pulled;
+  final int removed;
+
+  const OwnSync({required this.pushed, required this.pulled, required this.removed});
+
+  @override
+  int get hashCode => pushed.hashCode ^ pulled.hashCode ^ removed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OwnSync &&
+          runtimeType == other.runtimeType &&
+          pushed == other.pushed &&
+          pulled == other.pulled &&
+          removed == other.removed;
+}
+
+class ShelfBox {
+  final String kind;
+  final int header;
+  final int size;
+
+  const ShelfBox({required this.kind, required this.header, required this.size});
+
+  @override
+  int get hashCode => kind.hashCode ^ header.hashCode ^ size.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfBox &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          header == other.header &&
+          size == other.size;
+}
+
+class ShelfChapter {
+  final String title;
+  final String text;
+
+  const ShelfChapter({required this.title, required this.text});
+
+  @override
+  int get hashCode => title.hashCode ^ text.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfChapter &&
+          runtimeType == other.runtimeType &&
+          title == other.title &&
+          text == other.text;
+}
+
+class ShelfCollection {
+  final String id;
+  final String name;
+  final int items;
+
+  const ShelfCollection({required this.id, required this.name, required this.items});
+
+  @override
+  int get hashCode => id.hashCode ^ name.hashCode ^ items.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfCollection &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          items == other.items;
+}
+
+class ShelfEdit {
+  final String title;
+  final List<String> tags;
+  final String notes;
+  final String? author;
+
+  const ShelfEdit({required this.title, required this.tags, required this.notes, this.author});
+
+  @override
+  int get hashCode => title.hashCode ^ tags.hashCode ^ notes.hashCode ^ author.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfEdit &&
+          runtimeType == other.runtimeType &&
+          title == other.title &&
+          tags == other.tags &&
+          notes == other.notes &&
+          author == other.author;
+}
+
+class ShelfFile {
+  final String name;
+  final Uint8List bytes;
+
+  const ShelfFile({required this.name, required this.bytes});
+
+  @override
+  int get hashCode => name.hashCode ^ bytes.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfFile &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          bytes == other.bytes;
+}
+
+class ShelfFilter {
+  final String? kind;
+  final String? collection;
+  final String? sort;
+
+  const ShelfFilter({this.kind, this.collection, this.sort});
+
+  @override
+  int get hashCode => kind.hashCode ^ collection.hashCode ^ sort.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfFilter &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          collection == other.collection &&
+          sort == other.sort;
+}
+
+class ShelfFragment {
+  final Uint8List head;
+  final List<ShelfSpan> ranges;
+
+  const ShelfFragment({required this.head, required this.ranges});
+
+  @override
+  int get hashCode => head.hashCode ^ ranges.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfFragment &&
+          runtimeType == other.runtimeType &&
+          head == other.head &&
+          ranges == other.ranges;
+}
+
+class ShelfHit {
+  final ShelfItem item;
+  final String snippet;
+
+  const ShelfHit({required this.item, required this.snippet});
+
+  @override
+  int get hashCode => item.hashCode ^ snippet.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfHit &&
+          runtimeType == other.runtimeType &&
+          item == other.item &&
+          snippet == other.snippet;
+}
+
+class ShelfImport {
+  final String id;
+  final String kind;
+  final String mime;
+  final int slices;
+  final int sliceSize;
+
+  const ShelfImport({
+    required this.id,
+    required this.kind,
+    required this.mime,
+    required this.slices,
+    required this.sliceSize,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ kind.hashCode ^ mime.hashCode ^ slices.hashCode ^ sliceSize.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfImport &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          mime == other.mime &&
+          slices == other.slices &&
+          sliceSize == other.sliceSize;
+}
+
+class ShelfItem {
+  final String id;
+  final String kind;
+  final String mime;
+  final bool playable;
+  final String title;
+  final String fileName;
+  final int size;
+  final String place;
+  final int format;
+  final String transform;
+  final List<String> tags;
+  final String notes;
+  final String? author;
+  final int? pages;
+  final ShelfPosition? leftOff;
+  final bool hasThumbnail;
+  final List<String> collections;
+  final String addedAt;
+  final String updatedAt;
+  final String? deletedAt;
+  final String? purgeAt;
+
+  const ShelfItem({
+    required this.id,
+    required this.kind,
+    required this.mime,
+    required this.playable,
+    required this.title,
+    required this.fileName,
+    required this.size,
+    required this.place,
+    required this.format,
+    required this.transform,
+    required this.tags,
+    required this.notes,
+    this.author,
+    this.pages,
+    this.leftOff,
+    required this.hasThumbnail,
+    required this.collections,
+    required this.addedAt,
+    required this.updatedAt,
+    this.deletedAt,
+    this.purgeAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      mime.hashCode ^
+      playable.hashCode ^
+      title.hashCode ^
+      fileName.hashCode ^
+      size.hashCode ^
+      place.hashCode ^
+      format.hashCode ^
+      transform.hashCode ^
+      tags.hashCode ^
+      notes.hashCode ^
+      author.hashCode ^
+      pages.hashCode ^
+      leftOff.hashCode ^
+      hasThumbnail.hashCode ^
+      collections.hashCode ^
+      addedAt.hashCode ^
+      updatedAt.hashCode ^
+      deletedAt.hashCode ^
+      purgeAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          mime == other.mime &&
+          playable == other.playable &&
+          title == other.title &&
+          fileName == other.fileName &&
+          size == other.size &&
+          place == other.place &&
+          format == other.format &&
+          transform == other.transform &&
+          tags == other.tags &&
+          notes == other.notes &&
+          author == other.author &&
+          pages == other.pages &&
+          leftOff == other.leftOff &&
+          hasThumbnail == other.hasThumbnail &&
+          collections == other.collections &&
+          addedAt == other.addedAt &&
+          updatedAt == other.updatedAt &&
+          deletedAt == other.deletedAt &&
+          purgeAt == other.purgeAt;
+}
+
+class ShelfPiece {
+  final String file;
+  final int offset;
+  final int length;
+  final int plain;
+
+  const ShelfPiece({
+    required this.file,
+    required this.offset,
+    required this.length,
+    required this.plain,
+  });
+
+  @override
+  int get hashCode => file.hashCode ^ offset.hashCode ^ length.hashCode ^ plain.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfPiece &&
+          runtimeType == other.runtimeType &&
+          file == other.file &&
+          offset == other.offset &&
+          length == other.length &&
+          plain == other.plain;
+}
+
+class ShelfPosition {
+  final String locator;
+  final double fraction;
+  final String at;
+
+  const ShelfPosition({required this.locator, required this.fraction, required this.at});
+
+  @override
+  int get hashCode => locator.hashCode ^ fraction.hashCode ^ at.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfPosition &&
+          runtimeType == other.runtimeType &&
+          locator == other.locator &&
+          fraction == other.fraction &&
+          at == other.at;
+}
+
+class ShelfSettings {
+  final bool canTransform;
+  final bool pngPixels;
+
+  const ShelfSettings({required this.canTransform, required this.pngPixels});
+
+  @override
+  int get hashCode => canTransform.hashCode ^ pngPixels.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfSettings &&
+          runtimeType == other.runtimeType &&
+          canTransform == other.canTransform &&
+          pngPixels == other.pngPixels;
+}
+
+class ShelfSpan {
+  final int offset;
+  final int length;
+
+  const ShelfSpan({required this.offset, required this.length});
+
+  @override
+  int get hashCode => offset.hashCode ^ length.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfSpan &&
+          runtimeType == other.runtimeType &&
+          offset == other.offset &&
+          length == other.length;
+}
+
+class ShelfStream {
+  final String mime;
+  final Uint8List init;
+  final int durationMs;
+  final List<int> startsMs;
+
+  const ShelfStream({
+    required this.mime,
+    required this.init,
+    required this.durationMs,
+    required this.startsMs,
+  });
+
+  @override
+  int get hashCode => mime.hashCode ^ init.hashCode ^ durationMs.hashCode ^ startsMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfStream &&
+          runtimeType == other.runtimeType &&
+          mime == other.mime &&
+          init == other.init &&
+          durationMs == other.durationMs &&
+          startsMs == other.startsMs;
+}
+
+class ShelfUsage {
+  final int items;
+  final int bytes;
+  final int deletedItems;
+  final int deletedBytes;
+  final int stored;
+
+  const ShelfUsage({
+    required this.items,
+    required this.bytes,
+    required this.deletedItems,
+    required this.deletedBytes,
+    required this.stored,
+  });
+
+  @override
+  int get hashCode =>
+      items.hashCode ^
+      bytes.hashCode ^
+      deletedItems.hashCode ^
+      deletedBytes.hashCode ^
+      stored.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShelfUsage &&
+          runtimeType == other.runtimeType &&
+          items == other.items &&
+          bytes == other.bytes &&
+          deletedItems == other.deletedItems &&
+          deletedBytes == other.deletedBytes &&
+          stored == other.stored;
 }

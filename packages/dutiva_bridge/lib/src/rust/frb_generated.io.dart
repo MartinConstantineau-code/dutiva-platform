@@ -2298,9 +2298,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnSpeechPart dco_decode_own_speech_part(dynamic raw);
 
   @protected
-  OwnSync dco_decode_own_sync(dynamic raw);
-
-  @protected
   OwnVoice dco_decode_own_voice(dynamic raw);
 
   @protected
@@ -2590,9 +2587,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SharedCheckin dco_decode_shared_checkin(dynamic raw);
-
-  @protected
-  ShelfFilter dco_decode_shelf_filter(dynamic raw);
 
   @protected
   SpeakFacts dco_decode_speak_facts(dynamic raw);
@@ -4964,9 +4958,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnSpeechPart sse_decode_own_speech_part(SseDeserializer deserializer);
 
   @protected
-  OwnSync sse_decode_own_sync(SseDeserializer deserializer);
-
-  @protected
   OwnVoice sse_decode_own_voice(SseDeserializer deserializer);
 
   @protected
@@ -5256,9 +5247,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SharedCheckin sse_decode_shared_checkin(SseDeserializer deserializer);
-
-  @protected
-  ShelfFilter sse_decode_shelf_filter(SseDeserializer deserializer);
 
   @protected
   SpeakFacts sse_decode_speak_facts(SseDeserializer deserializer);
@@ -7752,9 +7740,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_own_speech_part(OwnSpeechPart self, SseSerializer serializer);
 
   @protected
-  void sse_encode_own_sync(OwnSync self, SseSerializer serializer);
-
-  @protected
   void sse_encode_own_voice(OwnVoice self, SseSerializer serializer);
 
   @protected
@@ -8044,9 +8029,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_shared_checkin(SharedCheckin self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_shelf_filter(ShelfFilter self, SseSerializer serializer);
 
   @protected
   void sse_encode_speak_facts(SpeakFacts self, SseSerializer serializer);

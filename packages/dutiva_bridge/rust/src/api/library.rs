@@ -2,16 +2,170 @@
 //! how much Library's help may do. It adapts the owned
 //! `dutiva_core::LibraryCore` (ADR-0031); no rule lives here.
 
-use crate::api::core::{
-    AgentProposal, AgentRun, AgentSettings, Failure, OwnSite, OwnSync, ShelfBox, ShelfChapter,
-    ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport,
-    ShelfItem, ShelfPiece, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage, shelf_files_out,
-    shelf_item_out, shelf_ms, shelf_size,
-};
+use crate::api::core::{AgentProposal, AgentRun, AgentSettings, Failure};
 use flutter_rust_bridge::frb;
 use std::path::Path;
 
 use dutiva_core::LibraryCore as DutivaLibraryCore;
+
+// flutter_rust_bridge's mirrors let this adapter use the facade's own
+// records without copying them. The placeholder shapes are compile-checked
+// against these re-exports; they carry no behavior.
+pub use dutiva_core::shelf::{
+    ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment,
+    ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan,
+    ShelfStream, ShelfUsage,
+};
+pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
+
+#[frb(mirror(ShelfChapter))]
+pub struct _ShelfChapter {
+    pub title: String,
+    pub text: String,
+}
+
+#[frb(mirror(ShelfPosition))]
+pub struct _ShelfPosition {
+    pub locator: String,
+    pub fraction: f64,
+    pub at: String,
+}
+
+#[frb(mirror(ShelfItem))]
+pub struct _ShelfItem {
+    pub id: String,
+    pub kind: String,
+    pub mime: String,
+    pub playable: bool,
+    pub title: String,
+    pub file_name: String,
+    pub size: u64,
+    pub place: String,
+    pub format: u8,
+    pub transform: String,
+    pub tags: Vec<String>,
+    pub notes: String,
+    pub author: Option<String>,
+    pub pages: Option<u32>,
+    pub left_off: Option<ShelfPosition>,
+    pub has_thumbnail: bool,
+    pub collections: Vec<String>,
+    pub added_at: String,
+    pub updated_at: String,
+    pub deleted_at: Option<String>,
+    pub purge_at: Option<String>,
+}
+
+#[frb(mirror(ShelfImport))]
+pub struct _ShelfImport {
+    pub id: String,
+    pub kind: String,
+    pub mime: String,
+    pub slices: u32,
+    pub slice_size: u32,
+}
+
+#[frb(mirror(ShelfFile))]
+pub struct _ShelfFile {
+    pub name: String,
+    pub bytes: Vec<u8>,
+}
+
+#[frb(mirror(ShelfPiece))]
+pub struct _ShelfPiece {
+    pub file: String,
+    pub offset: u64,
+    pub length: u32,
+    pub plain: u32,
+}
+
+#[frb(mirror(ShelfSpan))]
+pub struct _ShelfSpan {
+    pub offset: u64,
+    pub length: u32,
+}
+
+#[frb(mirror(ShelfFilter))]
+pub struct _ShelfFilter {
+    pub kind: Option<String>,
+    pub collection: Option<String>,
+    pub sort: Option<String>,
+}
+
+#[frb(mirror(ShelfEdit))]
+pub struct _ShelfEdit {
+    pub title: String,
+    pub tags: Vec<String>,
+    pub notes: String,
+    pub author: Option<String>,
+}
+
+#[frb(mirror(ShelfHit))]
+pub struct _ShelfHit {
+    pub item: ShelfItem,
+    pub snippet: String,
+}
+
+#[frb(mirror(ShelfCollection))]
+pub struct _ShelfCollection {
+    pub id: String,
+    pub name: String,
+    pub items: u32,
+}
+
+#[frb(mirror(ShelfBox))]
+pub struct _ShelfBox {
+    pub kind: String,
+    pub header: u32,
+    pub size: u64,
+}
+
+#[frb(mirror(ShelfStream))]
+pub struct _ShelfStream {
+    pub mime: String,
+    pub init: Vec<u8>,
+    pub duration_ms: u64,
+    pub starts_ms: Vec<u64>,
+}
+
+#[frb(mirror(ShelfFragment))]
+pub struct _ShelfFragment {
+    pub head: Vec<u8>,
+    pub ranges: Vec<ShelfSpan>,
+}
+
+#[frb(mirror(ShelfSettings))]
+pub struct _ShelfSettings {
+    pub can_transform: bool,
+    pub png_pixels: bool,
+}
+
+#[frb(mirror(ShelfUsage))]
+pub struct _ShelfUsage {
+    pub items: u32,
+    pub bytes: u64,
+    pub deleted_items: u32,
+    pub deleted_bytes: u64,
+    pub stored: u64,
+}
+
+#[frb(mirror(OwnSite))]
+pub struct _OwnSite {
+    pub url: String,
+    pub bucket: String,
+    pub prefix: String,
+    pub region: String,
+    pub key_id: String,
+    pub has_key: bool,
+    pub by_default: bool,
+}
+
+#[frb(mirror(OwnSync))]
+pub struct _OwnSync {
+    pub pushed: u32,
+    pub pulled: u32,
+    pub removed: u32,
+}
 
 /// The Library product core. Thread-safe; hold one for the app's lifetime.
 #[frb(opaque)]
@@ -53,18 +207,10 @@ impl LibraryCore {
     pub fn shelf_import_begin(
         &self,
         file_name: String,
-        size: i64,
+        size: u64,
         head: Vec<u8>,
     ) -> Result<ShelfImport, Failure> {
-        let size = u64::try_from(size).unwrap_or(0);
-        let x = self.0.shelf_import_begin(&file_name, size, &head)?;
-        Ok(ShelfImport {
-            id: x.id,
-            kind: x.kind,
-            mime: x.mime,
-            slices: x.slices,
-            slice_size: x.slice_size,
-        })
+        Ok(self.0.shelf_import_begin(&file_name, size, &head)?)
     }
     /// Takes slice `index` of an import; returns the chunks new to the
     /// library, for the app to keep.
@@ -74,17 +220,15 @@ impl LibraryCore {
         index: u32,
         plain: Vec<u8>,
     ) -> Result<Vec<ShelfFile>, Failure> {
-        Ok(shelf_files_out(
-            self.0.shelf_import_chunk(&id, index, &plain)?,
-        ))
+        Ok(self.0.shelf_import_chunk(&id, index, &plain)?)
     }
     /// Seals what is left once every slice is in: the last new chunks.
     pub fn shelf_import_flush(&self, id: String) -> Result<Vec<ShelfFile>, Failure> {
-        Ok(shelf_files_out(self.0.shelf_import_flush(&id)?))
+        Ok(self.0.shelf_import_flush(&id)?)
     }
     /// Finishes an import once it is flushed and its chunks are kept.
     pub fn shelf_import_finish(&self, id: String) -> Result<ShelfItem, Failure> {
-        Ok(shelf_item_out(self.0.shelf_import_finish(&id)?))
+        Ok(self.0.shelf_import_finish(&id)?)
     }
     /// Drops an import under way.
     pub fn shelf_import_cancel(&self, id: String) {
@@ -92,17 +236,7 @@ impl LibraryCore {
     }
     /// The pieces an item is made of, in order.
     pub fn shelf_pieces(&self, id: String) -> Result<Vec<ShelfPiece>, Failure> {
-        Ok(self
-            .0
-            .shelf_pieces(&id)?
-            .into_iter()
-            .map(|p| ShelfPiece {
-                file: p.file,
-                offset: shelf_size(p.offset),
-                length: p.length,
-                plain: p.plain,
-            })
-            .collect())
+        Ok(self.0.shelf_pieces(&id)?)
     }
     /// Opens piece `index` of an item from its sealed bytes.
     pub fn shelf_open_piece(
@@ -121,12 +255,12 @@ impl LibraryCore {
     }
     /// Library's settings the core keeps.
     pub fn shelf_settings(&self) -> Result<ShelfSettings, Failure> {
-        Ok(self.0.shelf_settings()?.into())
+        Ok(self.0.shelf_settings()?)
     }
     /// Records whether the person agrees that a PNG may be kept as its
     /// pixels.
     pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings, Failure> {
-        Ok(self.0.shelf_set_png_pixels(agreed)?.into())
+        Ok(self.0.shelf_set_png_pixels(agreed)?)
     }
     /// Every file the library keeps on this device.
     pub fn shelf_files(&self) -> Result<Vec<String>, Failure> {
@@ -134,33 +268,15 @@ impl LibraryCore {
     }
     /// A book's chapters, from its whole file.
     pub fn shelf_book_chapters(&self, bytes: Vec<u8>) -> Result<Vec<ShelfChapter>, Failure> {
-        Ok(self
-            .0
-            .shelf_book_chapters(&bytes)?
-            .into_iter()
-            .map(|c| ShelfChapter {
-                title: c.title,
-                text: c.text,
-            })
-            .collect())
+        Ok(self.0.shelf_book_chapters(&bytes)?)
     }
     /// One item, deleted or not.
     pub fn shelf_item(&self, id: String) -> Result<Option<ShelfItem>, Failure> {
-        Ok(self.0.shelf_item(&id)?.map(shelf_item_out))
+        Ok(self.0.shelf_item(&id)?)
     }
     /// The items on the shelf.
     pub fn shelf_items(&self, filter: ShelfFilter) -> Result<Vec<ShelfItem>, Failure> {
-        let filter = dutiva_core::shelf::ShelfFilter {
-            kind: filter.kind,
-            collection: filter.collection,
-            sort: filter.sort,
-        };
-        Ok(self
-            .0
-            .shelf_items(&filter)?
-            .into_iter()
-            .map(shelf_item_out)
-            .collect())
+        Ok(self.0.shelf_items(&filter)?)
     }
     /// An item's thumbnail (a JPEG), if it has one.
     pub fn shelf_thumbnail(&self, id: String) -> Result<Option<Vec<u8>>, Failure> {
@@ -168,13 +284,7 @@ impl LibraryCore {
     }
     /// Changes an item's title, tags, notes and author.
     pub fn shelf_update(&self, id: String, edit: ShelfEdit) -> Result<ShelfItem, Failure> {
-        let edit = dutiva_core::shelf::ShelfEdit {
-            title: edit.title,
-            tags: edit.tags,
-            notes: edit.notes,
-            author: edit.author,
-        };
-        Ok(shelf_item_out(self.0.shelf_update(&id, edit)?))
+        Ok(self.0.shelf_update(&id, edit)?)
     }
     /// Keeps where an item was left off.
     pub fn shelf_set_left_off(
@@ -195,12 +305,7 @@ impl LibraryCore {
     }
     /// What is in Recently deleted.
     pub fn shelf_deleted(&self) -> Result<Vec<ShelfItem>, Failure> {
-        Ok(self
-            .0
-            .shelf_deleted()?
-            .into_iter()
-            .map(shelf_item_out)
-            .collect())
+        Ok(self.0.shelf_deleted()?)
     }
     /// Deletes an item for good; the app removes the files returned.
     pub fn shelf_delete_forever(&self, id: String) -> Result<Vec<String>, Failure> {
@@ -212,28 +317,11 @@ impl LibraryCore {
     }
     /// Items matching every word of `query`, best first.
     pub fn shelf_search(&self, query: String) -> Result<Vec<ShelfHit>, Failure> {
-        Ok(self
-            .0
-            .shelf_search(&query)?
-            .into_iter()
-            .map(|h| ShelfHit {
-                item: shelf_item_out(h.item),
-                snippet: h.snippet,
-            })
-            .collect())
+        Ok(self.0.shelf_search(&query)?)
     }
     /// Every collection, by name.
     pub fn shelf_collections(&self) -> Result<Vec<ShelfCollection>, Failure> {
-        Ok(self
-            .0
-            .shelf_collections()?
-            .into_iter()
-            .map(|c| ShelfCollection {
-                id: c.id,
-                name: c.name,
-                items: c.items,
-            })
-            .collect())
+        Ok(self.0.shelf_collections()?)
     }
     /// Makes a collection (no `id`) or renames one.
     pub fn shelf_save_collection(
@@ -241,12 +329,7 @@ impl LibraryCore {
         id: Option<String>,
         name: String,
     ) -> Result<ShelfCollection, Failure> {
-        let c = self.0.shelf_save_collection(id.as_deref(), &name)?;
-        Ok(ShelfCollection {
-            id: c.id,
-            name: c.name,
-            items: c.items,
-        })
+        Ok(self.0.shelf_save_collection(id.as_deref(), &name)?)
     }
     /// Deletes a collection; its items stay.
     pub fn shelf_delete_collection(&self, id: String) -> Result<(), Failure> {
@@ -263,36 +346,15 @@ impl LibraryCore {
     }
     /// A top-level MP4 box's header, from the bytes at its start.
     pub fn shelf_mp4_box(&self, head: Vec<u8>) -> Result<Option<ShelfBox>, Failure> {
-        Ok(self.0.shelf_mp4_box(&head)?.map(|b| ShelfBox {
-            kind: b.kind,
-            header: b.header,
-            size: shelf_size(b.size),
-        }))
+        Ok(self.0.shelf_mp4_box(&head)?)
     }
     /// Opens an MP4 for streaming from its index (the whole `moov` box).
     pub fn shelf_stream_open(&self, id: String, moov: Vec<u8>) -> Result<ShelfStream, Failure> {
-        let s = self.0.shelf_stream_open(&id, &moov)?;
-        Ok(ShelfStream {
-            mime: s.mime,
-            init: s.init,
-            duration_ms: shelf_ms(s.duration_ms),
-            starts_ms: s.starts_ms.into_iter().map(shelf_ms).collect(),
-        })
+        Ok(self.0.shelf_stream_open(&id, &moov)?)
     }
     /// Fragment `index` of an open stream.
     pub fn shelf_stream_fragment(&self, id: String, index: u32) -> Result<ShelfFragment, Failure> {
-        let f = self.0.shelf_stream_fragment(&id, index)?;
-        Ok(ShelfFragment {
-            head: f.head,
-            ranges: f
-                .ranges
-                .into_iter()
-                .map(|r| ShelfSpan {
-                    offset: shelf_size(r.offset),
-                    length: r.length,
-                })
-                .collect(),
-        })
+        Ok(self.0.shelf_stream_fragment(&id, index)?)
     }
     /// Closes a stream.
     pub fn shelf_stream_close(&self, id: String) {
@@ -315,13 +377,7 @@ impl LibraryCore {
         name: String,
         sealed: Vec<u8>,
     ) -> Result<Option<ShelfFile>, Failure> {
-        Ok(self
-            .0
-            .shelf_recompact_chunk(&name, &sealed)?
-            .map(|f| ShelfFile {
-                name: f.name,
-                bytes: f.bytes,
-            }))
+        Ok(self.0.shelf_recompact_chunk(&name, &sealed)?)
     }
     /// Records that a recompacted chunk was written over its file.
     pub fn shelf_recompact_kept(&self, name: String) -> Result<(), Failure> {
@@ -329,24 +385,17 @@ impl LibraryCore {
     }
     /// What the library holds on this device.
     pub fn shelf_usage(&self) -> Result<ShelfUsage, Failure> {
-        let u = self.0.shelf_usage()?;
-        Ok(ShelfUsage {
-            items: u.items,
-            bytes: shelf_size(u.bytes),
-            deleted_items: u.deleted_items,
-            deleted_bytes: shelf_size(u.deleted_bytes),
-            stored: shelf_size(u.stored),
-        })
+        Ok(self.0.shelf_usage()?)
     }
     /// Where an item is kept: `device` (this device only) or `own` (its
     /// sealed pieces and record sync to the person's own server).
     /// `Rejected` (`bad_place`, `not_set`); `InvalidShelf` (`not_found`).
     pub fn shelf_set_place(&self, id: String, place: String) -> Result<ShelfItem, Failure> {
-        Ok(shelf_item_out(self.0.shelf_set_place(&id, &place)?))
+        Ok(self.0.shelf_set_place(&id, &place)?)
     }
     /// The person's own storage, if set up.
     pub fn shelf_own(&self) -> Result<Option<OwnSite>, Failure> {
-        Ok(self.0.shelf_own()?.map(OwnSite::from))
+        Ok(self.0.shelf_own()?)
     }
     /// Sets up (or replaces) the person's own storage: the endpoint —
     /// `https`, or `http` at a private address only — the bucket, a key
@@ -364,12 +413,9 @@ impl LibraryCore {
         secret: String,
         by_default: bool,
     ) -> Result<OwnSite, Failure> {
-        Ok(self
-            .0
-            .shelf_own_set(
-                &url, &bucket, &prefix, &region, &key_id, &secret, by_default,
-            )?
-            .into())
+        Ok(self.0.shelf_own_set(
+            &url, &bucket, &prefix, &region, &key_id, &secret, by_default,
+        )?)
     }
     /// "Test the connection": lists the bucket's first key. `Rejected`
     /// (`not_set`, `wrong_key`, `no_bucket`), `Offline` when it can't be
@@ -403,12 +449,7 @@ impl LibraryCore {
     /// server, and applies forgets. `Rejected` (`not_set`), `Offline`
     /// when it can't be reached.
     pub fn shelf_own_sync(&self) -> Result<OwnSync, Failure> {
-        let s = self.0.shelf_own_sync()?;
-        Ok(OwnSync {
-            pushed: s.pushed,
-            pulled: s.pulled,
-            removed: s.removed,
-        })
+        Ok(self.0.shelf_own_sync()?)
     }
     /// The person's choices for this app's assistant.
     pub fn agent_settings(&self) -> Result<AgentSettings, Failure> {
