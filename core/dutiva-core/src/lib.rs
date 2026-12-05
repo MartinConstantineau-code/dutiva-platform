@@ -212,6 +212,8 @@ pub mod safety;
 pub mod sentinel;
 #[cfg(feature = "sentinel_workspace")]
 pub mod sentinel_book;
+#[cfg(feature = "sentinel_workspace")]
+pub mod sentinel_facade;
 #[cfg(all(test, feature = "sentinel_workspace"))]
 mod sentinel_tests;
 #[cfg(feature = "sentinel_workspace")]
@@ -307,6 +309,8 @@ pub use press_facade::PressCore;
 pub use safety::{
     CrisisSignal, ThinkSource, crisis_signal, crisis_window, think_source, thread_crisis,
 };
+#[cfg(feature = "sentinel_workspace")]
+pub use sentinel_facade::SentinelCore;
 #[cfg(feature = "shelf")]
 pub use shelf::LibraryCore;
 #[cfg(all(feature = "steady", feature = "sync"))]
