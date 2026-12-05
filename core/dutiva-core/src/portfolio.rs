@@ -36,6 +36,8 @@ use crate::error::Result;
 use crate::money::{parse_server_decimal, to_wire};
 use crate::store::Store;
 
+pub use dutiva_types::invest::{OvernightItem, TrendPoint};
+
 /// The market index the trend is compared with, in words (D21).
 pub const INDEX_SYMBOL: &str = "XEQT.TO";
 
@@ -233,15 +235,6 @@ pub struct PortfolioView {
     pub read_at: Option<String>,
 }
 
-/// One day on the trend.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TrendPoint {
-    /// `YYYY-MM-DD`.
-    pub day: String,
-    /// The book's value that day, exact.
-    pub value: String,
-}
-
 /// The whole book's value over the daily checks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ValueTrend {
@@ -261,15 +254,6 @@ pub struct ValueTrend {
     pub index: Option<Change>,
     /// Which index.
     pub index_symbol: String,
-}
-
-/// One thing that changed overnight, in the holder's language.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct OvernightItem {
-    /// Server id.
-    pub id: String,
-    /// The server's words.
-    pub text: String,
 }
 
 // ── the rules ─────────────────────────────────────────────────────────

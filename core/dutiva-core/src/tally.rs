@@ -41,6 +41,8 @@ pub(crate) const THREADS_KEPT: u32 = 50;
 pub(crate) const MESSAGES_KEPT: u32 = 600;
 /// Pending proposals the device keeps, newest first.
 pub(crate) const SUGGESTIONS_KEPT: u32 = 100;
+pub use dutiva_types::invest::TallySent;
+
 /// The longest message the server reads.
 pub const MESSAGE_MAX: usize = 8000;
 /// What a holder may say about one of Tally's answers.
@@ -182,20 +184,6 @@ pub struct TallyView {
     pub suggestions: Vec<SuggestionView>,
     /// When this device last read them; none before the first sync.
     pub read_at: Option<String>,
-}
-
-/// How sending a message went.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TallySent {
-    /// `reply` (Tally answered; the thread is read again) or `crisis`
-    /// (the message carried a crisis signal: it was not sent, or the
-    /// server answered with its fixed words).
-    pub kind: String,
-    /// The thread it landed in; none for a crisis turn kept on the
-    /// device.
-    pub thread_id: Option<String>,
-    /// A crisis turn about someone else being hurt: 911 first.
-    pub others: bool,
 }
 
 fn lang_ok(lang: &str) -> Result<bool> {

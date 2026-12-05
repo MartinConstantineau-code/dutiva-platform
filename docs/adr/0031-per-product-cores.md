@@ -367,6 +367,22 @@ WebAssembly is 6,471,167 bytes (1,948,904 after gzip), 124,904 below the
 typed-stub measurement. UniFFI's `all-products` dependency, the remaining borrowing seam and product facades beyond
 Library remain ahead.
 
+2026-12-05 — Invest's exact-shape facade records move into `dutiva-types`:
+trend and overnight records; stress legs; trade draft, past-trade,
+recording, break, outcome and recurring records; check-up reasons and held
+states; goal, topic, rule and rule-condition inputs; thesis driver/check
+inputs; and Tally's send result. `dutiva-core` re-exports them at the same
+module paths, Flutter uses compile-checked mirrors and UniFFI remote
+records, deleting the matching field-by-field conversion glue from both
+adapters. Records that reshape server views or carry richer adapter-only
+structure intentionally remain adapter conversions. Generated Kotlin/Swift
+shapes are unchanged apart from documentation and ordering; generated Dart
+fields and constructors are unchanged, with richer documentation carried
+from the shared records. Invest's rebuilt release WebAssembly is
+7,180,559 bytes (2,269,792 after gzip), 123,456 below the typed-stub
+measurement. UniFFI's `all-products` dependency, the remaining borrowing
+seam and product facades beyond Library remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

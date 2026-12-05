@@ -7,6 +7,7 @@
 pub mod agent;
 pub mod assistant;
 pub mod careers;
+pub mod invest;
 pub mod ops;
 pub mod press;
 pub mod sentinel;

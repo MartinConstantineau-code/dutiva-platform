@@ -148,7 +148,7 @@ steady = ["store"]
 # The portfolio (Invest): holdings marked at the last prices, the daily
 # value of the book and its trend, and what changed overnight, read on
 # every sync and kept for offline reading.
-portfolio = ["sync"]
+portfolio = ["sync", "dep:dutiva-types"]
 # Check-ups (Invest): each holding's reason and business checks, goals,
 # topics, alert rules and alerts, read on every sync; answers and
 # questions written through the server, which keeps every verdict.

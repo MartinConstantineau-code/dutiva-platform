@@ -51,6 +51,10 @@ use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::store::Store;
 
+pub use dutiva_types::invest::{
+    CheckupReason, GoalInput, HeldState, RuleCondition, RuleConditionInput, RuleInput, TopicInput,
+};
+
 /// A quarter: results come out about every three months.
 const CHECK_CADENCE_DAYS: i64 = 91;
 /// "Not sure yet" asks again sooner.
@@ -460,26 +464,6 @@ pub struct HistoryDiff {
     pub changed: Vec<String>,
 }
 
-/// Why a check-up shows what it shows, as parts the app puts in words.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CheckupReason {
-    /// `none` (nothing to add), `waiting` (questions waiting, nothing
-    /// checked yet), `ok_waiting` (nothing reached, but questions are
-    /// waiting), `reached` (a check was reached) or `healing` (nothing
-    /// reached now; it heals after more clean checks).
-    pub kind: String,
-    /// Questions waiting for an answer.
-    pub waiting: u32,
-    /// For `reached`: `break` or `drift`.
-    pub bucket: Option<String>,
-    /// For `reached`: `no`, or `unsure` (twice).
-    pub answer: Option<String>,
-    /// For `reached`: the question.
-    pub question: Option<String>,
-    /// For `healing`: clean checks still to come.
-    pub heal_left: u32,
-}
-
 /// One check-up as its screen shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CheckupView {
@@ -530,40 +514,6 @@ pub struct CheckupView {
     /// What is left to finish (errors) and worth fixing (warnings), in
     /// the lint's order ([`crate::thesis_spec::lint`]).
     pub findings: Vec<crate::thesis_spec::LintFinding>,
-}
-
-/// A goal as the holder writes it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GoalInput {
-    /// The goal being changed; `None` for a new one.
-    pub id: Option<String>,
-    /// The holder's name for it.
-    pub title: String,
-    /// What it measures: `book_value`, `cash_pct`, `max_weight_pct`,
-    /// `unrealized_gain_pct`, `thesis_coverage` or `position_count`.
-    pub metric: String,
-    /// `gte` (at least) or `lte` (at most).
-    pub op: String,
-    /// The target, as typed.
-    pub target: String,
-    /// By when (`YYYY-MM-DD`), when there is a day.
-    pub deadline: Option<String>,
-}
-
-/// A topic as the holder writes it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TopicInput {
-    /// The topic being changed; `None` for a new one.
-    pub id: Option<String>,
-    /// `economy`, `policy`, `sector`, `currency`, `geopolitical` or
-    /// `company`.
-    pub theme: String,
-    /// `tailwind`, `headwind` or `monitor`.
-    pub direction: String,
-    /// The holdings it touches; none for the whole portfolio.
-    pub symbols: Vec<String>,
-    /// What to keep an eye on, in the holder's words.
-    pub note: Option<String>,
 }
 
 /// One goal as its screen shows it.
@@ -648,24 +598,6 @@ pub struct RuleView {
     pub editable: bool,
 }
 
-/// One condition of an alert rule.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RuleCondition {
-    /// Its id within the rule (alerts follow it, so a renamed condition
-    /// doesn't fire again).
-    pub id: String,
-    /// One of [`RULE_METRICS`].
-    pub metric: String,
-    /// `lt` (below), `gt` (above) or `between`.
-    pub op: String,
-    /// The threshold, as a plain number (`5.5`, `-3`).
-    pub value: String,
-    /// The other end, for `between`.
-    pub value2: Option<String>,
-    /// What the alert says when it fires.
-    pub title: String,
-}
-
 /// A check-up as the holder writes it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CheckupInput {
@@ -695,55 +627,6 @@ pub struct CheckupInput {
     pub review_date: Option<String>,
     /// What the holder is not betting on (600 characters at most).
     pub not_betting_on: Option<String>,
-}
-
-/// One condition as the holder writes it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RuleConditionInput {
-    /// The condition being changed; `None` for a new one.
-    pub id: Option<String>,
-    /// One of [`RULE_METRICS`].
-    pub metric: String,
-    /// `lt`, `gt` or `between`.
-    pub op: String,
-    /// The threshold, as typed (`5,5` reads as 5.5).
-    pub value: String,
-    /// The other end, for `between`.
-    pub value2: Option<String>,
-    /// What the alert says when it fires.
-    pub title: String,
-}
-
-/// An alert rule as the holder writes it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RuleInput {
-    /// The rule being changed; `None` for a new one.
-    pub id: Option<String>,
-    /// The holder's name for it.
-    pub name: String,
-    /// `manual`, `daily`, `weekly` or `monthly`.
-    pub cadence: String,
-    /// Whether it runs.
-    pub enabled: bool,
-    /// Everything held and watched.
-    pub watchlist: bool,
-    /// Tickers it watches by name.
-    pub symbols: Vec<String>,
-    /// Its conditions, one to six.
-    pub conditions: Vec<RuleConditionInput>,
-}
-
-/// A holding and the state of its check-up, for Today.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HeldState {
-    /// Ticker.
-    pub symbol: String,
-    /// As on the server.
-    pub asset_class: String,
-    /// Its check-up's shown status; `unscanned` without one.
-    pub state: String,
-    /// Its check-up, when there is one.
-    pub checkup_id: Option<String>,
 }
 
 /// Everything Check-ups shows.

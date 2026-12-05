@@ -34635,30 +34635,63 @@ public object FfiConverterTypeChatLine: FfiConverterRustBuffer<ChatLine> {
 
 
 /**
- * A business check with how it is measured, to write (no `id`) or
- * change.
+ * A business check (a deal-breaker or an early warning) as the holder
+ * writes it: the question asked, and how its condition is measured.
  */
 data class CheckInput (
+    /**
+     * The check being changed; `None` for a new one.
+     */
     var `id`: kotlin.String?
     , 
+    /**
+     * `break` (a deal-breaker) or `drift` (an early warning).
+     */
     var `bucket`: kotlin.String
     , 
+    /**
+     * The question (yes means the reason still holds).
+     */
     var `question`: kotlin.String
     , 
+    /**
+     * The condition in the holder's own words, when they give some.
+     */
     var `label`: kotlin.String?
     , 
+    /**
+     * The driver it tests.
+     */
     var `driverId`: kotlin.String?
     , 
+    /**
+     * What it measures ("Gross margin").
+     */
     var `metric`: kotlin.String?
     , 
+    /**
+     * One of `TRIGGER_OPERATORS`.
+     */
     var `operator`: kotlin.String?
     , 
+    /**
+     * The level, as typed (a number, or a few words).
+     */
     var `threshold`: kotlin.String?
     , 
+    /**
+     * Its unit ("%").
+     */
     var `unit`: kotlin.String?
     , 
+    /**
+     * One of `TRIGGER_PERSISTENCE`.
+     */
     var `persistence`: kotlin.String?
     , 
+    /**
+     * One of `TRIGGER_SOURCES`.
+     */
     var `source`: kotlin.String?
     
 ){
@@ -35300,18 +35333,36 @@ public object FfiConverterTypeCheckupInput: FfiConverterRustBuffer<CheckupInput>
  */
 data class CheckupReason (
     /**
-     * `none`, `waiting`, `ok_waiting`, `reached` or `healing`.
+     * `none` (nothing to add), `waiting` (questions waiting, nothing
+     * checked yet), `ok_waiting` (nothing reached, but questions are
+     * waiting), `reached` (a check was reached) or `healing` (nothing
+     * reached now; it heals after more clean checks).
      */
     var `kind`: kotlin.String
     , 
+    /**
+     * Questions waiting for an answer.
+     */
     var `waiting`: kotlin.UInt
     , 
+    /**
+     * For `reached`: `break` or `drift`.
+     */
     var `bucket`: kotlin.String?
     , 
+    /**
+     * For `reached`: `no`, or `unsure` (twice).
+     */
     var `answer`: kotlin.String?
     , 
+    /**
+     * For `reached`: the question.
+     */
     var `question`: kotlin.String?
     , 
+    /**
+     * For `healing`: clean checks still to come.
+     */
     var `healLeft`: kotlin.UInt
     
 ){
@@ -36157,15 +36208,27 @@ public object FfiConverterTypeDayCard: FfiConverterRustBuffer<DayCard> {
 
 
 /**
- * One thing that must go right, to write (no `id`) or keep.
+ * One thing that must go right, as the holder writes it.
  */
 data class DriverInput (
+    /**
+     * The driver being kept; `None` for a new one.
+     */
     var `id`: kotlin.String?
     , 
+    /**
+     * In the holder's words (240 characters at most).
+     */
     var `text`: kotlin.String
     , 
+    /**
+     * One of `DRIVER_CATEGORIES`.
+     */
     var `category`: kotlin.String
     , 
+    /**
+     * A milestone's date to check it by (`YYYY-MM-DD`).
+     */
     var `checkpointDate`: kotlin.String?
     
 ){
@@ -36751,19 +36814,38 @@ public object FfiConverterTypeGlanceDay: FfiConverterRustBuffer<GlanceDay> {
 
 
 /**
- * A goal to write (no `id`) or change (Invest).
+ * A goal as the holder writes it.
  */
 data class GoalInput (
+    /**
+     * The goal being changed; `None` for a new one.
+     */
     var `id`: kotlin.String?
     , 
+    /**
+     * The holder's name for it.
+     */
     var `title`: kotlin.String
     , 
+    /**
+     * What it measures: `book_value`, `cash_pct`, `max_weight_pct`,
+     * `unrealized_gain_pct`, `thesis_coverage` or `position_count`.
+     */
     var `metric`: kotlin.String
     , 
+    /**
+     * `gte` (at least) or `lte` (at most).
+     */
     var `op`: kotlin.String
     , 
+    /**
+     * The target, as typed.
+     */
     var `target`: kotlin.String
     , 
+    /**
+     * By when (`YYYY-MM-DD`), when there is a day.
+     */
     var `deadline`: kotlin.String?
     
 ){
@@ -37398,15 +37480,27 @@ public object FfiConverterTypeHeadline: FfiConverterRustBuffer<Headline> {
 
 
 /**
- * A holding and its check-up's state, for Today (Invest).
+ * A holding and the state of its check-up, for Today.
  */
 data class HeldState (
+    /**
+     * Ticker.
+     */
     var `symbol`: kotlin.String
     , 
+    /**
+     * As on the server.
+     */
     var `assetClass`: kotlin.String
     , 
+    /**
+     * Its check-up's shown status; `unscanned` without one.
+     */
     var `state`: kotlin.String
     , 
+    /**
+     * Its check-up, when there is one.
+     */
     var `checkupId`: kotlin.String?
     
 ){
@@ -46726,23 +46820,41 @@ public object FfiConverterTypeNewMemory: FfiConverterRustBuffer<NewMemory> {
 
 
 /**
- * A trade already made elsewhere (Invest).
+ * A trade already made elsewhere, recorded after the fact.
  */
 data class NewPastTrade (
+    /**
+     * An active account.
+     */
     var `accountId`: kotlin.String
     , 
+    /**
+     * Ticker.
+     */
     var `symbol`: kotlin.String
     , 
+    /**
+     * As on the server.
+     */
     var `assetClass`: kotlin.String
     , 
+    /**
+     * `buy` or `sell`.
+     */
     var `side`: kotlin.String
     , 
+    /**
+     * Units.
+     */
     var `quantity`: kotlin.String
     , 
+    /**
+     * The price per unit it went through at.
+     */
     var `price`: kotlin.String
     , 
     /**
-     * `YYYY-MM-DD`; today when none.
+     * The day, `YYYY-MM-DD`, never in the future; today when none.
      */
     var `filledOn`: kotlin.String?
     
@@ -46795,27 +46907,57 @@ public object FfiConverterTypeNewPastTrade: FfiConverterRustBuffer<NewPastTrade>
 
 
 /**
- * A trade the holder drafts (Invest).
+ * A trade the holder drafts.
  */
 data class NewTrade (
+    /**
+     * An active account.
+     */
     var `accountId`: kotlin.String
     , 
+    /**
+     * Ticker.
+     */
     var `symbol`: kotlin.String
     , 
+    /**
+     * As on the server.
+     */
     var `assetClass`: kotlin.String
     , 
+    /**
+     * `buy` or `sell`.
+     */
     var `side`: kotlin.String
     , 
+    /**
+     * Units.
+     */
     var `quantity`: kotlin.String
     , 
+    /**
+     * `paper` (practice) or `live` (real).
+     */
     var `mode`: kotlin.String
     , 
+    /**
+     * `market` or `limit`.
+     */
     var `orderType`: kotlin.String
     , 
+    /**
+     * Needed for a limit order.
+     */
     var `limitPrice`: kotlin.String?
     , 
+    /**
+     * The price the holder expects.
+     */
     var `requestedPrice`: kotlin.String?
     , 
+    /**
+     * The holder's own words.
+     */
     var `note`: kotlin.String?
     
 ){
@@ -50305,7 +50447,7 @@ public object FfiConverterTypeOpsHelmPlanStep: FfiConverterRustBuffer<OpsHelmPla
 
 /**
  * A proposal Helm filed (read here, synced read only; settled through Helm:
- * [`Core::ops_helm_confirm`], [`Core::ops_helm_dismiss`]).
+ * `Core::ops_helm_confirm`, `Core::ops_helm_dismiss`).
  */
 data class OpsHelmProposal (
     /**
@@ -53166,11 +53308,17 @@ public object FfiConverterTypeOpsWorkflowRun: FfiConverterRustBuffer<OpsWorkflow
 
 
 /**
- * One thing the daily check found overnight, in the holder's language.
+ * One thing that changed overnight, in the holder's language.
  */
 data class OvernightItem (
+    /**
+     * Server id.
+     */
     var `id`: kotlin.String
     , 
+    /**
+     * The server's words.
+     */
     var `text`: kotlin.String
     
 ){
@@ -57056,17 +57204,32 @@ public object FfiConverterTypeRecordLine: FfiConverterRustBuffer<RecordLine> {
 
 
 /**
- * What "I made this trade" sends (Invest).
+ * What the holder sends with "I made this trade".
  */
 data class RecordTrade (
+    /**
+     * The price they got; the price asked when none.
+     */
     var `price`: kotlin.String?
     , 
+    /**
+     * Their reason, for a trade outside the plan.
+     */
     var `reason`: kotlin.String?
     , 
+    /**
+     * What they expect to happen (optional).
+     */
     var `expected`: kotlin.String?
     , 
+    /**
+     * Their reason for going past a rule they set.
+     */
     var `glassReason`: kotlin.String?
     , 
+    /**
+     * The rules that reason is for (the outcome's `needs`).
+     */
     var `glass`: List<kotlin.String>
     
 ){
@@ -57186,19 +57349,38 @@ public object FfiConverterTypeRecurring: FfiConverterRustBuffer<Recurring> {
 
 
 /**
- * A recurring contribution to add (no `id`) or change (Invest).
+ * A recurring contribution to add (no `id`) or change.
  */
 data class RecurringInput (
+    /**
+     * The one to change; none to add one.
+     */
     var `id`: kotlin.String?
     , 
+    /**
+     * An active account.
+     */
     var `accountId`: kotlin.String
     , 
+    /**
+     * In the account's currency.
+     */
     var `amount`: kotlin.String
     , 
+    /**
+     * `weekly` or `monthly`.
+     */
     var `cadence`: kotlin.String
     , 
+    /**
+     * The first (or next) day, `YYYY-MM-DD`; unchanged when none, today
+     * for a new one. Its day of the month anchors the schedule.
+     */
     var `nextRunOn`: kotlin.String?
     , 
+    /**
+     * Paused when false.
+     */
     var `enabled`: kotlin.Boolean
     
 ){
@@ -57811,23 +57993,38 @@ public object FfiConverterTypeRiskRead: FfiConverterRustBuffer<RiskRead> {
 
 
 /**
- * One condition of an alert rule (Invest): a measure below, above or
- * between its thresholds.
+ * One condition of an alert rule.
  */
 data class RuleCondition (
+    /**
+     * Its id within the rule (alerts follow it, so a renamed condition
+     * doesn't fire again).
+     */
     var `id`: kotlin.String
     , 
+    /**
+     * One of `RULE_METRICS`.
+     */
     var `metric`: kotlin.String
     , 
     /**
-     * `lt`, `gt` or `between`.
+     * `lt` (below), `gt` (above) or `between`.
      */
     var `op`: kotlin.String
     , 
+    /**
+     * The threshold, as a plain number (`5.5`, `-3`).
+     */
     var `value`: kotlin.String
     , 
+    /**
+     * The other end, for `between`.
+     */
     var `value2`: kotlin.String?
     , 
+    /**
+     * What the alert says when it fires.
+     */
     var `title`: kotlin.String
     
 ){
@@ -57876,19 +58073,37 @@ public object FfiConverterTypeRuleCondition: FfiConverterRustBuffer<RuleConditio
 
 
 /**
- * One condition to write (no `id`) or change (Invest).
+ * One condition as the holder writes it.
  */
 data class RuleConditionInput (
+    /**
+     * The condition being changed; `None` for a new one.
+     */
     var `id`: kotlin.String?
     , 
+    /**
+     * One of `RULE_METRICS`.
+     */
     var `metric`: kotlin.String
     , 
+    /**
+     * `lt`, `gt` or `between`.
+     */
     var `op`: kotlin.String
     , 
+    /**
+     * The threshold, as typed (`5,5` reads as 5.5).
+     */
     var `value`: kotlin.String
     , 
+    /**
+     * The other end, for `between`.
+     */
     var `value2`: kotlin.String?
     , 
+    /**
+     * What the alert says when it fires.
+     */
     var `title`: kotlin.String
     
 ){
@@ -57937,21 +58152,42 @@ public object FfiConverterTypeRuleConditionInput: FfiConverterRustBuffer<RuleCon
 
 
 /**
- * An alert rule to write (no `id`) or change (Invest).
+ * An alert rule as the holder writes it.
  */
 data class RuleInput (
+    /**
+     * The rule being changed; `None` for a new one.
+     */
     var `id`: kotlin.String?
     , 
+    /**
+     * The holder's name for it.
+     */
     var `name`: kotlin.String
     , 
+    /**
+     * `manual`, `daily`, `weekly` or `monthly`.
+     */
     var `cadence`: kotlin.String
     , 
+    /**
+     * Whether it runs.
+     */
     var `enabled`: kotlin.Boolean
     , 
+    /**
+     * Everything held and watched.
+     */
     var `watchlist`: kotlin.Boolean
     , 
+    /**
+     * Tickers it watches by name.
+     */
     var `symbols`: List<kotlin.String>
     , 
+    /**
+     * Its conditions, one to six.
+     */
     var `conditions`: List<RuleConditionInput>
     
 ){
@@ -62994,17 +63230,32 @@ public object FfiConverterTypeStress: FfiConverterRustBuffer<Stress> {
 
 
 /**
- * One holding under a "what if" (Invest).
+ * One holding under a "what if".
  */
 data class StressLeg (
+    /**
+     * Ticker.
+     */
     var `symbol`: kotlin.String
     , 
+    /**
+     * The company or fund's name.
+     */
     var `name`: kotlin.String
     , 
+    /**
+     * Its value now, in the base currency.
+     */
     var `before`: kotlin.String?
     , 
+    /**
+     * Its value under the shocks.
+     */
     var `after`: kotlin.String?
     , 
+    /**
+     * After less before, signed.
+     */
     var `change`: kotlin.String?
     
 ){
@@ -63281,15 +63532,24 @@ public object FfiConverterTypeTallyMessage: FfiConverterRustBuffer<TallyMessage>
 
 
 /**
- * How sending a message went (Invest): `reply` or `crisis`.
+ * How sending a message went.
  */
 data class TallySent (
+    /**
+     * `reply` (Tally answered; the thread is read again) or `crisis`
+     * (the message carried a crisis signal: it was not sent, or the
+     * server answered with its fixed words).
+     */
     var `kind`: kotlin.String
     , 
+    /**
+     * The thread it landed in; none for a crisis turn kept on the
+     * device.
+     */
     var `threadId`: kotlin.String?
     , 
     /**
-     * A crisis about someone else being hurt: 911 first.
+     * A crisis turn about someone else being hurt: 911 first.
      */
     var `others`: kotlin.Boolean
     
@@ -63546,17 +63806,33 @@ public object FfiConverterTypeThesisFinding: FfiConverterRustBuffer<ThesisFindin
 
 
 /**
- * A topic to write (no `id`) or change (Invest).
+ * A topic as the holder writes it.
  */
 data class TopicInput (
+    /**
+     * The topic being changed; `None` for a new one.
+     */
     var `id`: kotlin.String?
     , 
+    /**
+     * `economy`, `policy`, `sector`, `currency`, `geopolitical` or
+     * `company`.
+     */
     var `theme`: kotlin.String
     , 
+    /**
+     * `tailwind`, `headwind` or `monitor`.
+     */
     var `direction`: kotlin.String
     , 
+    /**
+     * The holdings it touches; none for the whole portfolio.
+     */
     var `symbols`: List<kotlin.String>
     , 
+    /**
+     * What to keep an eye on, in the holder's words.
+     */
     var `note`: kotlin.String?
     
 ){
@@ -63849,31 +64125,72 @@ public object FfiConverterTypeTrade: FfiConverterRustBuffer<Trade> {
 
 
 /**
- * One part of the Charter's answer (Invest).
+ * One part of the Charter's answer: a way the trade is outside the plan,
+ * or a rule it goes past (`PlanBreak`, the Invest repo's
+ * `src/data/charterTypes.ts`). Each field is set only for the keys that
+ * carry it.
  */
 data class TradeBreak (
+    /**
+     * `tier_cap`, `unchecked`, `drawdown_sell`, `monthly_limit`,
+     * `momentum`, `momentum_unknown`, `headline` or `quiet_hours`.
+     */
     var `key`: kotlin.String
     , 
+    /**
+     * The instrument.
+     */
     var `symbol`: kotlin.String?
     , 
+    /**
+     * Its share of the portfolio after the trade (`tier_cap`).
+     */
     var `afterPct`: kotlin.String?
     , 
+    /**
+     * The share the Charter allows new money to take it to (`tier_cap`).
+     */
     var `limitPct`: kotlin.String?
     , 
+    /**
+     * How far the portfolio is below its high (`drawdown_sell`).
+     */
     var `drawdownPct`: kotlin.String?
     , 
+    /**
+     * Out-of-plan trades passed this month, and the cap
+     * (`monthly_limit`).
+     */
     var `used`: kotlin.UInt?
     , 
+    /**
+     * The cap.
+     */
     var `limit`: kotlin.UInt?
     , 
+    /**
+     * The run's length in days (`momentum`, `momentum_unknown`).
+     */
     var `days`: kotlin.UInt?
     , 
+    /**
+     * How much it rose (`momentum`).
+     */
     var `rosePct`: kotlin.String?
     , 
+    /**
+     * How fresh the headline is (`headline`).
+     */
     var `hours`: kotlin.UInt?
     , 
+    /**
+     * Quiet hours, `HH:MM` (`quiet_hours`).
+     */
     var `from`: kotlin.String?
     , 
+    /**
+     * Quiet hours' end.
+     */
     var `to`: kotlin.String?
     
 ){
@@ -63986,22 +64303,46 @@ public object FfiConverterTypeTradeFill: FfiConverterRustBuffer<TradeFill> {
 
 
 /**
- * How "I made this trade" went (Invest): `done`, `cooling`,
- * `needs_reason`, `reason_short`, `waiting` or `guardrail`.
+ * How "I made this trade" went: the server's answer, in parts.
  */
 data class TradeOutcome (
+    /**
+     * `done` (recorded; the book is read again), `cooling` (the wait has
+     * started, until `cooling_until`), `needs_reason` (outside the plan:
+     * say why), `reason_short` (fewer than `min_words`), `waiting` (the
+     * wait isn't over), `guardrail` (it goes past a rule the holder set:
+     * say why, for each of `needs`).
+     */
     var `kind`: kotlin.String
     , 
+    /**
+     * The end of the cooling-off.
+     */
     var `coolingUntil`: kotlin.String?
     , 
+    /**
+     * The fewest words a reason takes.
+     */
     var `minWords`: kotlin.UInt
     , 
+    /**
+     * What the holder wrote in their Charter about these, to read again.
+     */
     var `words`: List<kotlin.String>
     , 
+    /**
+     * How it is outside the plan.
+     */
     var `breaks`: List<TradeBreak>
     , 
+    /**
+     * The rules it goes past.
+     */
     var `glass`: List<TradeBreak>
     , 
+    /**
+     * The rules still needing a reason.
+     */
     var `needs`: List<kotlin.String>
     
 ){
@@ -64129,11 +64470,17 @@ public object FfiConverterTypeTrades: FfiConverterRustBuffer<Trades> {
 
 
 /**
- * One day on the trend: the server's value of the whole book.
+ * One day on the trend.
  */
 data class TrendPoint (
+    /**
+     * `YYYY-MM-DD`.
+     */
     var `day`: kotlin.String
     , 
+    /**
+     * The book's value that day, exact.
+     */
     var `value`: kotlin.String
     
 ){
