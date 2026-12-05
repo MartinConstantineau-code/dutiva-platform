@@ -16,7 +16,6 @@
 //!   post themselves — Mira never makes or posts one.
 
 use rusqlite::params;
-use serde::Serialize;
 use time::format_description::well_known::Rfc3339;
 use time::{Date, OffsetDateTime};
 
@@ -24,6 +23,8 @@ use crate::api::Core;
 use crate::error::Result;
 use crate::store::Store;
 use crate::topics::RankedPost;
+
+pub use dutiva_types::wellness::MilestoneView;
 
 /// "Private moments in my feed" — on unless the member turned it off.
 const MOMENTS_OFF_KEY: &str = "private_moments_off";
@@ -102,22 +103,6 @@ pub enum FeedItem {
     /// Today's check-in as a one-line link to Story (the switch off, or
     /// the done summary).
     CheckinLink,
-}
-
-/// A milestone the member marked in Story.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct MilestoneView {
-    /// The device's id.
-    pub id: String,
-    /// The member's words ("Back at work, three days a week").
-    pub text: String,
-    /// The day they chose, `YYYY-MM-DD`.
-    pub day: String,
-    /// RFC 3339.
-    pub created_at: String,
-    /// The post it became, once shared — set by the core when the
-    /// member shares it themselves.
-    pub shared_post_id: Option<String>,
 }
 
 impl Store {

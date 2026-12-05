@@ -36180,20 +36180,39 @@ public object FfiConverterTypeCrisisSignal: FfiConverterRustBuffer<CrisisSignal>
  * One past day, for "Your days".
  */
 data class DayCard (
+    /**
+     * `YYYY-MM-DD`.
+     */
     var `day`: kotlin.String
     , 
+    /**
+     * Its mood, if given.
+     */
     var `mood`: kotlin.UByte?
     , 
+    /**
+     * Its energy, if given.
+     */
     var `energy`: kotlin.UByte?
     , 
+    /**
+     * Its note, if written.
+     */
     var `note`: kotlin.String?
     , 
+    /**
+     * Its day mode, if picked.
+     */
     var `dayMode`: kotlin.String?
     , 
+    /**
+     * The habits kept that day, by name.
+     */
     var `kept`: List<kotlin.String>
     , 
     /**
-     * The journal entries written that day, newest first.
+     * The journal entries written that day (the member's own day), newest
+     * first.
      */
     var `entries`: List<JournalEntry>
     
@@ -36675,26 +36694,29 @@ public object FfiConverterTypeFeedItemView: FfiConverterRustBuffer<FeedItemView>
 
 
 /**
- * Gentle checks on a guide line being written: offers only.
+ * Gentle checks on a line being written (the web's FG1, FG4 and FG7):
+ * offers only, each dismissible, none blocking a save.
  */
 data class GentleChecks (
     /**
-     * More than 20 words in a line that is not a note or a letter.
+     * FG1: more than 20 words in a line that is not a note or a letter.
      */
     var `tooLong`: kotlin.Boolean
     , 
     /**
-     * The line put more kindly, if it has grading words.
+     * FG4: the line with its grading words put more kindly, if it has any.
      */
     var `kinder`: kotlin.String?
     , 
     /**
-     * It names a diagnosis or a medicine.
+     * FG7: it names a diagnosis or a medicine, which belongs in the
+     * member's record with its own sharing switch.
      */
     var `namesLabel`: kotlin.Boolean
     , 
     /**
-     * A move that needs a good day to start.
+     * FG3: a move that needs a good day to start (an hour, a workout, the
+     * whole house); a low-battery version could help.
      */
     var `needsFullDay`: kotlin.Boolean
     
@@ -36817,11 +36839,17 @@ public object FfiConverterTypeGlance: FfiConverterRustBuffer<Glance> {
 
 
 /**
- * One day of the glance's week.
+ * One day of the week strip.
  */
 data class GlanceDay (
+    /**
+     * `YYYY-MM-DD`.
+     */
     var `day`: kotlin.String
     , 
+    /**
+     * The day's mood, if a check-in gave one.
+     */
     var `mood`: kotlin.UByte?
     
 ){
@@ -45217,17 +45245,32 @@ public object FfiConverterTypeInvestGoal: FfiConverterRustBuffer<InvestGoal> {
 
 
 /**
- * One journal entry.
+ * One journal entry (the journal module writes them).
  */
 data class JournalEntry (
+    /**
+     * The device's id, kept by the server.
+     */
     var `id`: kotlin.String
     , 
+    /**
+     * The member's words.
+     */
     var `body`: kotlin.String
     , 
+    /**
+     * Mira may read it.
+     */
     var `sharedWithMira`: kotlin.Boolean
     , 
+    /**
+     * RFC 3339.
+     */
     var `createdAt`: kotlin.String
     , 
+    /**
+     * Saved here; the server does not have this version yet.
+     */
     var `pendingSync`: kotlin.Boolean
     
 ){
@@ -45667,16 +45710,22 @@ public object FfiConverterTypeLibraryRead: FfiConverterRustBuffer<LibraryRead> {
 
 
 /**
- * FG5's suggestion for a guide line being written.
+ * FG5's suggestion: a move that names something it could link to.
  */
 data class LinkCandidate (
     /**
-     * `exercise` or `practice`.
+     * `habit`, `exercise` or `practice`.
      */
     var `linkType`: kotlin.String
     , 
+    /**
+     * The habit's id, the exercise's slug or the pause's id.
+     */
     var `linkRef`: kotlin.String
     , 
+    /**
+     * What it is called (a habit's name, an exercise's title; a pause's id).
+     */
     var `label`: kotlin.String
     
 ){
@@ -46199,14 +46248,30 @@ public object FfiConverterTypeMemory: FfiConverterRustBuffer<Memory> {
  * A milestone the member marked in Story.
  */
 data class MilestoneView (
+    /**
+     * The device's id.
+     */
     var `id`: kotlin.String
     , 
+    /**
+     * The member's words ("Back at work, three days a week").
+     */
     var `text`: kotlin.String
     , 
+    /**
+     * The day they chose, `YYYY-MM-DD`.
+     */
     var `day`: kotlin.String
     , 
+    /**
+     * RFC 3339.
+     */
     var `createdAt`: kotlin.String
     , 
+    /**
+     * The post it became, once shared — set by the core when the
+     * member shares it themselves.
+     */
     var `sharedPostId`: kotlin.String?
     
 ){
@@ -57305,26 +57370,47 @@ public object FfiConverterTypeRankedPost: FfiConverterRustBuffer<RankedPost> {
 
 
 /**
- * One item on Your record.
+ * One item on the record.
  */
 data class RecordItem (
+    /**
+     * The device's id, kept by the server.
+     */
     var `id`: kotlin.String
     , 
     /**
-     * `condition`, `medication`, `provider`, `treatment` or `event`.
+     * One of [`KINDS`].
      */
     var `kind`: kotlin.String
     , 
+    /**
+     * Its name.
+     */
     var `title`: kotlin.String
     , 
+    /**
+     * The member's note, if any.
+     */
     var `note`: kotlin.String?
     , 
+    /**
+     * `YYYY-MM-DD`, if given.
+     */
     var `occurredOn`: kotlin.String?
     , 
+    /**
+     * Mira may read it.
+     */
     var `miraShared`: kotlin.Boolean
     , 
+    /**
+     * RFC 3339.
+     */
     var `createdAt`: kotlin.String
     , 
+    /**
+     * Saved here; the server does not have this version yet.
+     */
     var `pendingSync`: kotlin.Boolean
     
 ){
@@ -57382,12 +57468,24 @@ public object FfiConverterTypeRecordItem: FfiConverterRustBuffer<RecordItem> {
  * One item of Your record, as the provider notes list it.
  */
 data class RecordLine (
+    /**
+     * `condition`, `medication`, `provider`, `treatment` or `event`.
+     */
     var `kind`: kotlin.String
     , 
+    /**
+     * Its name.
+     */
     var `title`: kotlin.String
     , 
+    /**
+     * `YYYY-MM-DD`, if given.
+     */
     var `occurredOn`: kotlin.String?
     , 
+    /**
+     * The member's note, if any.
+     */
     var `note`: kotlin.String?
     
 ){
@@ -64104,10 +64202,12 @@ public object FfiConverterTypeTopicInput: FfiConverterRustBuffer<TopicInput> {
 
 
 /**
- * One topic the member is working on — in the vault on this device,
- * never sent.
+ * One topic the member is working on.
  */
 data class TopicView (
+    /**
+     * A key from the server's fixed list (`sleep`, `grief`…).
+     */
     var `key`: kotlin.String
     , 
     /**
@@ -64115,6 +64215,9 @@ data class TopicView (
      */
     var `source`: kotlin.String
     , 
+    /**
+     * RFC 3339.
+     */
     var `createdAt`: kotlin.String
     
 ){

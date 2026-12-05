@@ -14,7 +14,6 @@
 //!   count. A post the server marked as a hard topic is never chosen.
 
 use rusqlite::params;
-use serde::Serialize;
 use time::OffsetDateTime;
 
 use crate::api::Core;
@@ -22,19 +21,10 @@ use crate::community::Post;
 use crate::error::Result;
 use crate::store::Store;
 
+pub use dutiva_types::wellness::TopicView;
+
 /// The most posts For you ever shows (spec section 7).
 pub const FOR_YOU_CAP: usize = 30;
-
-/// One topic the member is working on.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct TopicView {
-    /// A key from the server's fixed list (`sleep`, `grief`…).
-    pub key: String,
-    /// `member` or `mira` (a suggestion they confirmed).
-    pub source: String,
-    /// RFC 3339.
-    pub created_at: String,
-}
 
 fn now() -> String {
     let f = time::format_description::well_known::Rfc3339;

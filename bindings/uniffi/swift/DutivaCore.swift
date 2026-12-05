@@ -25611,22 +25611,60 @@ public func FfiConverterTypeCrisisSignal_lower(_ value: CrisisSignal) -> RustBuf
  * One past day, for "Your days".
  */
 public struct DayCard: Equatable, Hashable {
+    /**
+     * `YYYY-MM-DD`.
+     */
     public var day: String
+    /**
+     * Its mood, if given.
+     */
     public var mood: UInt8?
+    /**
+     * Its energy, if given.
+     */
     public var energy: UInt8?
+    /**
+     * Its note, if written.
+     */
     public var note: String?
+    /**
+     * Its day mode, if picked.
+     */
     public var dayMode: String?
+    /**
+     * The habits kept that day, by name.
+     */
     public var kept: [String]
     /**
-     * The journal entries written that day, newest first.
+     * The journal entries written that day (the member's own day), newest
+     * first.
      */
     public var entries: [JournalEntry]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(day: String, mood: UInt8?, energy: UInt8?, note: String?, dayMode: String?, kept: [String], 
+    public init(
         /**
-         * The journal entries written that day, newest first.
+         * `YYYY-MM-DD`.
+         */day: String,
+        /**
+         * Its mood, if given.
+         */mood: UInt8?,
+        /**
+         * Its energy, if given.
+         */energy: UInt8?,
+        /**
+         * Its note, if written.
+         */note: String?,
+        /**
+         * Its day mode, if picked.
+         */dayMode: String?,
+        /**
+         * The habits kept that day, by name.
+         */kept: [String],
+        /**
+         * The journal entries written that day (the member's own day), newest
+         * first.
          */entries: [JournalEntry]) {
         self.day = day
         self.mood = mood
@@ -26247,23 +26285,26 @@ public func FfiConverterTypeFeedItemView_lower(_ value: FeedItemView) -> RustBuf
 
 
 /**
- * Gentle checks on a guide line being written: offers only.
+ * Gentle checks on a line being written (the web's FG1, FG4 and FG7):
+ * offers only, each dismissible, none blocking a save.
  */
 public struct GentleChecks: Equatable, Hashable {
     /**
-     * More than 20 words in a line that is not a note or a letter.
+     * FG1: more than 20 words in a line that is not a note or a letter.
      */
     public var tooLong: Bool
     /**
-     * The line put more kindly, if it has grading words.
+     * FG4: the line with its grading words put more kindly, if it has any.
      */
     public var kinder: String?
     /**
-     * It names a diagnosis or a medicine.
+     * FG7: it names a diagnosis or a medicine, which belongs in the
+     * member's record with its own sharing switch.
      */
     public var namesLabel: Bool
     /**
-     * A move that needs a good day to start.
+     * FG3: a move that needs a good day to start (an hour, a workout, the
+     * whole house); a low-battery version could help.
      */
     public var needsFullDay: Bool
 
@@ -26271,16 +26312,18 @@ public struct GentleChecks: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * More than 20 words in a line that is not a note or a letter.
+         * FG1: more than 20 words in a line that is not a note or a letter.
          */tooLong: Bool, 
         /**
-         * The line put more kindly, if it has grading words.
+         * FG4: the line with its grading words put more kindly, if it has any.
          */kinder: String?, 
         /**
-         * It names a diagnosis or a medicine.
+         * FG7: it names a diagnosis or a medicine, which belongs in the
+         * member's record with its own sharing switch.
          */namesLabel: Bool, 
         /**
-         * A move that needs a good day to start.
+         * FG3: a move that needs a good day to start (an hour, a workout, the
+         * whole house); a low-battery version could help.
          */needsFullDay: Bool) {
         self.tooLong = tooLong
         self.kinder = kinder
@@ -26427,15 +26470,27 @@ public func FfiConverterTypeGlance_lower(_ value: Glance) -> RustBuffer {
 
 
 /**
- * One day of the glance's week.
+ * One day of the week strip.
  */
 public struct GlanceDay: Equatable, Hashable {
+    /**
+     * `YYYY-MM-DD`.
+     */
     public var day: String
+    /**
+     * The day's mood, if a check-in gave one.
+     */
     public var mood: UInt8?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(day: String, mood: UInt8?) {
+    public init(
+        /**
+         * `YYYY-MM-DD`.
+         */day: String,
+        /**
+         * The day's mood, if a check-in gave one.
+         */mood: UInt8?) {
         self.day = day
         self.mood = mood
     }
@@ -37797,18 +37852,48 @@ public func FfiConverterTypeInvestGoal_lower(_ value: InvestGoal) -> RustBuffer 
 
 
 /**
- * One journal entry.
+ * One journal entry (the journal module writes them).
  */
 public struct JournalEntry: Equatable, Hashable {
+    /**
+     * The device's id, kept by the server.
+     */
     public var id: String
+    /**
+     * The member's words.
+     */
     public var body: String
+    /**
+     * Mira may read it.
+     */
     public var sharedWithMira: Bool
+    /**
+     * RFC 3339.
+     */
     public var createdAt: String
+    /**
+     * Saved here; the server does not have this version yet.
+     */
     public var pendingSync: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, body: String, sharedWithMira: Bool, createdAt: String, pendingSync: Bool) {
+    public init(
+        /**
+         * The device's id, kept by the server.
+         */id: String,
+        /**
+         * The member's words.
+         */body: String,
+        /**
+         * Mira may read it.
+         */sharedWithMira: Bool,
+        /**
+         * RFC 3339.
+         */createdAt: String,
+        /**
+         * Saved here; the server does not have this version yet.
+         */pendingSync: Bool) {
         self.id = id
         self.body = body
         self.sharedWithMira = sharedWithMira
@@ -38331,22 +38416,34 @@ public func FfiConverterTypeLibraryRead_lower(_ value: LibraryRead) -> RustBuffe
 
 
 /**
- * FG5's suggestion for a guide line being written.
+ * FG5's suggestion: a move that names something it could link to.
  */
 public struct LinkCandidate: Equatable, Hashable {
     /**
-     * `exercise` or `practice`.
+     * `habit`, `exercise` or `practice`.
      */
     public var linkType: String
+    /**
+     * The habit's id, the exercise's slug or the pause's id.
+     */
     public var linkRef: String
+    /**
+     * What it is called (a habit's name, an exercise's title; a pause's id).
+     */
     public var label: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
     public init(
         /**
-         * `exercise` or `practice`.
-         */linkType: String, linkRef: String, label: String) {
+         * `habit`, `exercise` or `practice`.
+         */linkType: String,
+        /**
+         * The habit's id, the exercise's slug or the pause's id.
+         */linkRef: String,
+        /**
+         * What it is called (a habit's name, an exercise's title; a pause's id).
+         */label: String) {
         self.linkType = linkType
         self.linkRef = linkRef
         self.label = label
@@ -39026,15 +39123,47 @@ public func FfiConverterTypeMemory_lower(_ value: Memory) -> RustBuffer {
  * A milestone the member marked in Story.
  */
 public struct MilestoneView: Equatable, Hashable {
+    /**
+     * The device's id.
+     */
     public var id: String
+    /**
+     * The member's words ("Back at work, three days a week").
+     */
     public var text: String
+    /**
+     * The day they chose, `YYYY-MM-DD`.
+     */
     public var day: String
+    /**
+     * RFC 3339.
+     */
     public var createdAt: String
+    /**
+     * The post it became, once shared — set by the core when the
+     * member shares it themselves.
+     */
     public var sharedPostId: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, text: String, day: String, createdAt: String, sharedPostId: String?) {
+    public init(
+        /**
+         * The device's id.
+         */id: String,
+        /**
+         * The member's words ("Back at work, three days a week").
+         */text: String,
+        /**
+         * The day they chose, `YYYY-MM-DD`.
+         */day: String,
+        /**
+         * RFC 3339.
+         */createdAt: String,
+        /**
+         * The post it became, once shared — set by the core when the
+         * member shares it themselves.
+         */sharedPostId: String?) {
         self.id = id
         self.text = text
         self.day = day
@@ -54071,27 +54200,69 @@ public func FfiConverterTypeRankedPost_lower(_ value: RankedPost) -> RustBuffer 
 
 
 /**
- * One item on Your record.
+ * One item on the record.
  */
 public struct RecordItem: Equatable, Hashable {
+    /**
+     * The device's id, kept by the server.
+     */
     public var id: String
     /**
-     * `condition`, `medication`, `provider`, `treatment` or `event`.
+     * One of [`KINDS`].
      */
     public var kind: String
+    /**
+     * Its name.
+     */
     public var title: String
+    /**
+     * The member's note, if any.
+     */
     public var note: String?
+    /**
+     * `YYYY-MM-DD`, if given.
+     */
     public var occurredOn: String?
+    /**
+     * Mira may read it.
+     */
     public var miraShared: Bool
+    /**
+     * RFC 3339.
+     */
     public var createdAt: String
+    /**
+     * Saved here; the server does not have this version yet.
+     */
     public var pendingSync: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, 
+    public init(
         /**
-         * `condition`, `medication`, `provider`, `treatment` or `event`.
-         */kind: String, title: String, note: String?, occurredOn: String?, miraShared: Bool, createdAt: String, pendingSync: Bool) {
+         * The device's id, kept by the server.
+         */id: String,
+        /**
+         * One of [`KINDS`].
+         */kind: String,
+        /**
+         * Its name.
+         */title: String,
+        /**
+         * The member's note, if any.
+         */note: String?,
+        /**
+         * `YYYY-MM-DD`, if given.
+         */occurredOn: String?,
+        /**
+         * Mira may read it.
+         */miraShared: Bool,
+        /**
+         * RFC 3339.
+         */createdAt: String,
+        /**
+         * Saved here; the server does not have this version yet.
+         */pendingSync: Bool) {
         self.id = id
         self.kind = kind
         self.title = title
@@ -54161,14 +54332,38 @@ public func FfiConverterTypeRecordItem_lower(_ value: RecordItem) -> RustBuffer 
  * One item of Your record, as the provider notes list it.
  */
 public struct RecordLine: Equatable, Hashable {
+    /**
+     * `condition`, `medication`, `provider`, `treatment` or `event`.
+     */
     public var kind: String
+    /**
+     * Its name.
+     */
     public var title: String
+    /**
+     * `YYYY-MM-DD`, if given.
+     */
     public var occurredOn: String?
+    /**
+     * The member's note, if any.
+     */
     public var note: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(kind: String, title: String, occurredOn: String?, note: String?) {
+    public init(
+        /**
+         * `condition`, `medication`, `provider`, `treatment` or `event`.
+         */kind: String,
+        /**
+         * Its name.
+         */title: String,
+        /**
+         * `YYYY-MM-DD`, if given.
+         */occurredOn: String?,
+        /**
+         * The member's note, if any.
+         */note: String?) {
         self.kind = kind
         self.title = title
         self.occurredOn = occurredOn
@@ -63181,23 +63376,34 @@ public func FfiConverterTypeTopicInput_lower(_ value: TopicInput) -> RustBuffer 
 
 
 /**
- * One topic the member is working on — in the vault on this device,
- * never sent.
+ * One topic the member is working on.
  */
 public struct TopicView: Equatable, Hashable {
+    /**
+     * A key from the server's fixed list (`sleep`, `grief`…).
+     */
     public var key: String
     /**
      * `member` or `mira` (a suggestion they confirmed).
      */
     public var source: String
+    /**
+     * RFC 3339.
+     */
     public var createdAt: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(key: String, 
+    public init(
+        /**
+         * A key from the server's fixed list (`sleep`, `grief`…).
+         */key: String,
         /**
          * `member` or `mira` (a suggestion they confirmed).
-         */source: String, createdAt: String) {
+         */source: String,
+        /**
+         * RFC 3339.
+         */createdAt: String) {
         self.key = key
         self.source = source
         self.createdAt = createdAt
