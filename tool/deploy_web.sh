@@ -13,7 +13,7 @@
 #                      [--sites wellness,invest|all] [--wellness-site <repo>]
 #                      [--invest-site <repo>]
 #                      [--site <dir>] [--test-hosts] [--no-deploy] [--prod]
-#                      [--allow-incomplete-web]
+#                      [--allow-incomplete-web] [--vault-passkey-preview]
 #
 # --build       the Flutter apps to build first (base /app/). Every app with
 #               a build in apps/<app>/build/web is deployed either way:
@@ -35,6 +35,9 @@
 # --allow-incomplete-web
 #               let a preview carry a build without its device-model
 #               runtime files, with a warning. Never with --prod.
+# --vault-passkey-preview
+#               build Invest with ADR-0032's passkey-sealed vault preview.
+#               Invest must be rebuilt in the same run. Never with --prod.
 #
 # For each app built, the script first prepares the browser assets itself:
 # the core bridge is rebuilt, and Wellness/Invest have their pinned model
@@ -68,6 +71,7 @@ test_hosts=
 deploy=1
 prod=
 allow_incomplete=
+vault_passkey_preview=
 
 while (($#)); do
   case "$1" in
@@ -87,12 +91,19 @@ while (($#)); do
     --no-deploy) deploy=; shift ;;
     --prod) prod=1; shift ;;
     --allow-incomplete-web) allow_incomplete=1; shift ;;
+    --vault-passkey-preview) vault_passkey_preview=1; shift ;;
     *) echo "deploy_web: unknown option $1" >&2; exit 64 ;;
   esac
 done
 [[ -n "$prod" && -n "$test_hosts" ]] && { echo "deploy_web: --test-hosts is for a preview only" >&2; exit 64; }
 [[ -n "$prod" && -n "$allow_incomplete" ]] && {
   echo "deploy_web: --allow-incomplete-web is for a preview only" >&2; exit 64; }
+[[ -n "$prod" && -n "$vault_passkey_preview" ]] && {
+  echo "deploy_web: --vault-passkey-preview is for a preview only" >&2; exit 64; }
+if [[ -n "$vault_passkey_preview" && " ${build[*]} " != *" invest "* ]]; then
+  echo "deploy_web: --vault-passkey-preview needs Invest rebuilt in the same run (--build invest or all)" >&2
+  exit 64
+fi
 [[ -f "$site/public/index.html" && -f "$site/vercel.json" ]] || {
   echo "deploy_web: $site has no public/index.html and vercel.json" >&2; exit 1; }
 
@@ -233,7 +244,7 @@ web_assets_sha256() {
 marker_path() { echo "$root/apps/$1/build/web-deploy.env"; }
 
 write_web_deploy_marker() {
-  local app="$1" marker complete asset_sha clean
+  local app="$1" marker complete asset_sha clean passkey_preview
   marker="$(marker_path "$app")"
   if web_assets_complete "$app" "$root/apps/$app/build/web"; then
     complete=1
@@ -244,11 +255,14 @@ write_web_deploy_marker() {
   fi
   clean=1
   [[ -z "$(git -C "$root" status --porcelain)" ]] || clean=0
+  passkey_preview=0
+  [[ "$app" == invest && -n "$vault_passkey_preview" ]] && passkey_preview=1
   {
     printf 'head=%s\n' "$(git -C "$root" rev-parse HEAD)"
     printf 'worktree_clean=%s\n' "$clean"
     printf 'asset_sha256=%s\n' "$asset_sha"
     printf 'complete=%s\n' "$complete"
+    printf 'vault_passkey_preview=%s\n' "$passkey_preview"
     printf 'built_utc=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   } >"$marker"
 }
@@ -256,7 +270,7 @@ write_web_deploy_marker() {
 marker_value() { sed -n "s/^$2=//p" "$1" | head -1; }
 
 validate_web_deploy_marker() {
-  local app="$1" marker recorded_head recorded_complete recorded_clean recorded_sha actual_sha
+  local app="$1" marker recorded_head recorded_complete recorded_clean recorded_sha actual_sha recorded_passkey_preview
   marker="$(marker_path "$app")"
   [[ -f "$marker" ]] || {
     echo "deploy_web: $app has no hardened build marker; build it with tool/deploy_web.sh --build $app" >&2
@@ -284,6 +298,16 @@ validate_web_deploy_marker() {
       echo "deploy_web: $app's browser files changed after the hardened build; rebuild it" >&2
       exit 1
     }
+  fi
+  recorded_passkey_preview="$(marker_value "$marker" vault_passkey_preview)"
+  recorded_passkey_preview="${recorded_passkey_preview:-0}"
+  if [[ "$recorded_passkey_preview" == 1 && -z "$vault_passkey_preview" ]]; then
+    echo "deploy_web: $app's browser build has the passkey-vault preview flag; rebuild it or pass --vault-passkey-preview" >&2
+    exit 1
+  fi
+  if [[ -n "$vault_passkey_preview" && "$app" == invest && "$recorded_passkey_preview" != 1 ]]; then
+    echo "deploy_web: Invest's browser build lacks the passkey-vault preview flag; rebuild it with --vault-passkey-preview" >&2
+    exit 1
   fi
 }
 
@@ -314,7 +338,10 @@ for app in "${build[@]}"; do
     ops) app_defines OPS ;;
     sentinel) app_defines SENTINEL ;;
     wellness) app_defines WELLNESS ;;
-    invest) app_defines INVEST ;;
+    invest)
+      app_defines INVEST
+      [[ -z "$vault_passkey_preview" ]] || defines+=(--dart-define=DUTIVA_VAULT_PASSKEY_PREVIEW=true)
+      ;;
   esac
   prepare_web_assets "$app"
   # The base path is /app/; Git Bash would rewrite it into a Windows path.

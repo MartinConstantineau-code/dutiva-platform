@@ -116,7 +116,11 @@ table, not this page, when a version moves.
   or files no longer match, or whose required runtime files are missing.
   Production also refuses a build made from a dirty worktree.
   `--allow-incomplete-web` is a preview-only escape hatch and can never
-  be used with `--prod`. `deploy/vercel.dart` writes the
+  be used with `--prod`. `--vault-passkey-preview` is preview-only too:
+  it builds Invest with ADR-0032's passkey-wrapped vault flag, requires
+  Invest to be rebuilt in the same run, records that in the marker, and
+  assembly refuses to reuse the build without the same flag.
+  `deploy/vercel.dart` writes the
   routing and headers: the site's strict policy, the React CSP read from
   the HR repo's `vercel.json`, and for each app cross-origin isolation, a
   security policy that allows the Wasm build's code evaluation and the
