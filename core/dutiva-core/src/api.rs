@@ -579,7 +579,7 @@ impl Core {
             #[cfg(feature = "trades")]
             self.invest().read_trades(&session)?;
             #[cfg(feature = "tally")]
-            self.read_tally(&session)?;
+            self.invest().read_tally(&session)?;
             #[cfg(feature = "charter")]
             self.invest().read_charters(&session)?;
             #[cfg(all(feature = "portfolio", feature = "tally"))]
@@ -4528,47 +4528,52 @@ mod tests {
         core.verify_code("m@example.ca", "123456").unwrap();
         core.sync().unwrap();
         assert_eq!(
-            core.tally("fr").unwrap().suggestions[0].title,
+            core.invest().tally("fr").unwrap().suggestions[0].title,
             "Épargner pour une maison"
         );
 
         // A crisis signal: nothing is sent, in either language.
         for text in ["I want to kill myself", "je veux mourir"] {
-            let sent = core.tally_send(None, text, "en").unwrap();
+            let sent = core.invest().tally_send(None, text, "en").unwrap();
             assert_eq!((sent.kind.as_str(), sent.thread_id), ("crisis", None));
         }
         assert!(fake.ai_calls.lock().unwrap().is_empty());
 
         // A portfolio question goes, and the thread is read back as filed.
-        let sent = core.tally_send(None, "How big is XEQT?", "en").unwrap();
+        let sent = core
+            .invest()
+            .tally_send(None, "How big is XEQT?", "en")
+            .unwrap();
         assert_eq!(sent.kind, "reply");
         let thread = sent.thread_id.unwrap();
-        let messages = core.tally_messages(&thread, "fr").unwrap();
+        let messages = core.invest().tally_messages(&thread, "fr").unwrap();
         assert_eq!(messages.len(), 2);
         assert_eq!(
             messages[1].text,
             "XEQT représente 32 % de votre portefeuille."
         );
         assert!(messages[1].can_undo);
-        core.tally_react(&thread, &messages[1].id, "helpful")
+        core.invest()
+            .tally_react(&thread, &messages[1].id, "helpful")
             .unwrap();
         assert!(matches!(
-            core.tally_react(&thread, &messages[1].id, "love"),
+            core.invest().tally_react(&thread, &messages[1].id, "love"),
             Err(CoreError::Rejected(c)) if c == "unknown_reaction"
         ));
         assert!(matches!(
-            core.tally_send(Some(&thread), "   ", "en"),
+            core.invest().tally_send(Some(&thread), "   ", "en"),
             Err(CoreError::Rejected(c)) if c == "empty_message"
         ));
 
         // The inbox: accepting goes to invest-bot, dismissing patches it.
-        core.accept_suggestion("s1").unwrap();
+        core.invest().accept_suggestion("s1").unwrap();
         let accepted = fake.trade_writes.lock().unwrap().last().unwrap().clone();
         assert_eq!(accepted.0, "accept-suggestion");
-        core.dismiss_suggestion("s2").unwrap();
+        core.invest().dismiss_suggestion("s2").unwrap();
         // The fake's s1 is still pending there, as a server that refused
         // to mark it would be; the device shows what the server holds.
         let left: Vec<String> = core
+            .invest()
             .tally("en")
             .unwrap()
             .suggestions
@@ -4601,7 +4606,7 @@ mod tests {
 
         // The server is never asked: the app runs the device's model.
         assert!(matches!(
-            core.tally_send(None, "How big is XEQT?", "en"),
+            core.invest().tally_send(None, "How big is XEQT?", "en"),
             Err(CoreError::Rejected(c)) if c == "device_brain"
         ));
         let turn = core.assistant_turn(None, "How big is XEQT?", "fr").unwrap();
@@ -4621,9 +4626,9 @@ mod tests {
             )
             .unwrap();
         assert_eq!(reply.text, "About a third.");
-        let listed = core.tally("en").unwrap().threads;
+        let listed = core.invest().tally("en").unwrap().threads;
         assert!(listed.iter().any(|t| t.id == thread && t.on_device));
-        let messages = core.tally_messages(&thread, "en").unwrap();
+        let messages = core.invest().tally_messages(&thread, "en").unwrap();
         assert_eq!(
             messages.iter().map(|m| m.text.as_str()).collect::<Vec<_>>(),
             ["How big is XEQT?", "About a third."]
@@ -4647,7 +4652,10 @@ mod tests {
             core.assistant_answer(&thread, empty.message_id.as_deref().unwrap(), "<think>x</think>"),
             Err(CoreError::Server(c)) if c == "local_empty"
         ));
-        assert_eq!(core.tally_messages(&thread, "en").unwrap().len(), 2);
+        assert_eq!(
+            core.invest().tally_messages(&thread, "en").unwrap().len(),
+            2
+        );
 
         // A crisis turn reaches no model and, with no fixed reply of
         // Tally's, keeps nothing: in the thread as in a new one.
@@ -4660,21 +4668,25 @@ mod tests {
             .assistant_turn(None, "I want to kill myself", "en")
             .unwrap();
         assert_eq!(fresh.kind, "crisis");
-        assert_eq!(core.tally_messages(&thread, "en").unwrap().len(), 2);
+        assert_eq!(
+            core.invest().tally_messages(&thread, "en").unwrap().len(),
+            2
+        );
 
         // Back on the server, the device's conversation stays here.
         core.set_assistant_brain("dutiva").unwrap();
         assert!(matches!(
-            core.tally_send(Some(&thread), "And VTI?", "en"),
+            core.invest().tally_send(Some(&thread), "And VTI?", "en"),
             Err(CoreError::Rejected(c)) if c == "thread_on_device"
         ));
         assert!(matches!(
-            core.tally_interview(Some(&thread), "Hi", "en", "a1"),
+            core.invest().tally_interview(Some(&thread), "Hi", "en", "a1"),
             Err(CoreError::Rejected(c)) if c == "interview_on_server"
         ));
         core.forget_assistant_thread(&thread).unwrap();
         assert!(
-            core.tally("en")
+            core.invest()
+                .tally("en")
                 .unwrap()
                 .threads
                 .iter()
@@ -4745,7 +4757,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(reply.proposals.len(), 2);
-        let messages = core.tally_messages(&thread, "en").unwrap();
+        let messages = core.invest().tally_messages(&thread, "en").unwrap();
         assert_eq!(messages[1].text, "You said you save for a house.");
         let proposals = core.assistant_proposals(&thread).unwrap();
         assert_eq!(
@@ -5192,7 +5204,8 @@ mod tests {
 
         // Tally's interview carries the article; the server writes the
         // clauses she proposes.
-        core.tally_interview(None, "Help me with my goals", "en", "a2")
+        core.invest()
+            .tally_interview(None, "Help me with my goals", "en", "a2")
             .unwrap();
         let sent = fake.ai_calls.lock().unwrap().last().unwrap().clone();
         assert_eq!(
@@ -5200,7 +5213,7 @@ mod tests {
             (Some("interview"), Some("a2"))
         );
         assert!(matches!(
-            core.tally_interview(None, "x", "en", "a11"),
+            core.invest().tally_interview(None, "x", "en", "a11"),
             Err(CoreError::Rejected(c)) if c == "unknown_article"
         ));
 

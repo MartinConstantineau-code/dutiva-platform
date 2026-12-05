@@ -594,8 +594,21 @@ impl<'a> InvestCoreRef<'a> {
     }
 
     #[cfg(feature = "tally")]
-    pub(crate) fn ai_ok(&self, body: &serde_json::Value) -> Result<serde_json::Value> {
-        self.core.ai_ok(body)
+    pub(crate) fn assistant_brain(&self) -> Result<String> {
+        self.core.assistant_brain()
+    }
+
+    #[cfg(feature = "tally")]
+    pub(crate) fn own_turn(
+        &self,
+        thread_id: Option<&str>,
+        text: &str,
+        lang: &str,
+    ) -> Result<(
+        crate::assistant::AssistantTurn,
+        Option<crate::assistant::AssistantReply>,
+    )> {
+        self.core.own_turn(thread_id, text, lang)
     }
 }
 

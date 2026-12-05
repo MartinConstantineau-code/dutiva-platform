@@ -32,6 +32,7 @@ use std::fmt::Write as _;
 use crate::api::{Core, now_rfc3339};
 use crate::assistant::{Persona, is_local_thread, lift_proposals};
 use crate::error::{CoreError, Result};
+use crate::ledger::InvestCoreRef;
 use crate::safety::CrisisSignal;
 use crate::store::Store;
 
@@ -453,8 +454,8 @@ fn refusal(body: &Value) -> CoreError {
     )
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent product implementations
+impl InvestCoreRef<'_> {
     fn tally_only(&self) -> Result<()> {
         if self.remote.domain() == "invest" {
             Ok(())
@@ -615,11 +616,11 @@ impl Core {
         if self.assistant_brain()? != "dutiva" || thread_id.is_some_and(is_local_thread) {
             return Err(CoreError::Rejected("interview_on_server".into()));
         }
-        if self.invest().charter_draft("")?.is_none() {
+        if self.charter_draft("")?.is_none() {
             return Err(CoreError::Rejected("no_draft".into()));
         }
         // Tally reads the draft as the server has it.
-        self.invest().save_charter_draft()?;
+        self.save_charter_draft()?;
         self.server_turn(thread_id, text, Some(article))
     }
 
@@ -841,8 +842,8 @@ fn no_safety_reply(_: &str, _: CrisisSignal) -> Option<String> {
 /// Tally's rules, then what she may know: the portfolio as last
 /// synced (shares, not amounts), the Charter's read, the memories the
 /// holder lets the assistant read.
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent product implementations
+impl InvestCoreRef<'_> {
     /// One turn with the holder's own model (`own`), from `tally_send`:
     /// not streamed, filed here (or a crisis turn, which reaches none).
     fn own_tally_turn(&self, thread_id: Option<&str>, text: &str, lang: &str) -> Result<TallySent> {

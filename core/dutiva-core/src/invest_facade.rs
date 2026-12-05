@@ -833,7 +833,7 @@ delegate_product! {
     pub fn discard_charter_draft(&self) -> Result<()>;
 }
 
-delegate! {
+delegate_product! {
     /// Tally interviews the holder on one article of their Charter draft
     /// (`a1` to `a10`; `invest-ai` `chat` with `mode: "interview"`). Each
     /// clause she proposes waits in the review inbox; accepting it writes
@@ -881,7 +881,7 @@ delegate_product! {
     pub fn set_show_paywalled(&self, show: bool) -> Result<()>;
 }
 
-delegate! {
+delegate_product! {
     /// Tally's tab in `lang` (`en` or `fr`): conversations and the review
     /// inbox.
     ///
@@ -913,27 +913,6 @@ delegate! {
     /// holder's own; the online errors. A failed turn is never sent again
     /// on its own.
     pub fn tally_send(&self, thread_id: Option<&str>, text: &str, lang: &str) -> Result<TallySent>;
-    /// The person's say on one proposal. Keeping a fact writes it as a
-    /// memory they keep now (confirmed, synced, readable by the assistant,
-    /// its provenance the conversation). Keeping a symbol only marks it:
-    /// the app adds it through the watchlist, whose server checks it.
-    /// Dismissing applies nothing.
-    ///
-    /// # Errors
-    /// `Rejected`: `proposal_not_found`, `proposal_settled`; a memory's
-    /// own refusals; a vault write.
-    pub fn settle_assistant_proposal(
-        &self,
-        message_id: &str,
-        index: u32,
-        keep: bool,
-    ) -> Result<()>;
-    /// Forgets one conversation kept on this device.
-    ///
-    /// # Errors
-    /// `Rejected` `thread_not_found` for a thread not kept here; a vault
-    /// write.
-    pub fn forget_assistant_thread(&self, thread_id: &str) -> Result<()>;
     /// What the holder thinks of one of Tally's answers: `helpful`,
     /// `incorrect`, `unclear` or `risky`.
     ///
@@ -967,6 +946,30 @@ delegate! {
     /// The online errors.
     pub fn tally_available(&self) -> Result<bool>;
 
+}
+
+delegate! {
+    /// The person's say on one proposal. Keeping a fact writes it as a
+    /// memory they keep now (confirmed, synced, readable by the assistant,
+    /// its provenance the conversation). Keeping a symbol only marks it:
+    /// the app adds it through the watchlist, whose server checks it.
+    /// Dismissing applies nothing.
+    ///
+    /// # Errors
+    /// `Rejected`: `proposal_not_found`, `proposal_settled`; a memory's
+    /// own refusals; a vault write.
+    pub fn settle_assistant_proposal(
+        &self,
+        message_id: &str,
+        index: u32,
+        keep: bool,
+    ) -> Result<()>;
+    /// Forgets one conversation kept on this device.
+    ///
+    /// # Errors
+    /// `Rejected` `thread_not_found` for a thread not kept here; a vault
+    /// write.
+    pub fn forget_assistant_thread(&self, thread_id: &str) -> Result<()>;
 }
 
 impl InvestCore {
