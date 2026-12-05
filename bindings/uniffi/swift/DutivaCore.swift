@@ -18597,6 +18597,1902 @@ public func FfiConverterTypePressCore_lower(_ value: PressCore) -> UInt64 {
 
 
 /**
+ * Sentinel's product core (ADR-0031). Thread-safe; hold one for the app's
+ * lifetime. This is Sentinel's owned facade; the monolithic [`DutivaCore`]
+ * remains while the other products and compatibility surface move.
+ */
+public protocol SentinelCoreProtocol: AnyObject, Sendable {
+
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+    func acceptLink(url: String) throws
+
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+    func agentApprove(id: String) throws  -> AgentProposal
+
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+    func agentAsk() throws  -> AgentRun
+
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+    func agentDecline(id: String) throws  -> AgentProposal
+
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+    func agentLater(id: String, days: UInt32) throws  -> AgentProposal
+
+    /**
+     * What became of every decided proposal, newest first.
+     */
+    func agentLog(limit: UInt32) throws  -> [AgentProposal]
+
+    /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+    func agentMute(id: String) throws  -> AgentSettings
+
+    /**
+     * What waits for the person, oldest first.
+     */
+    func agentProposals() throws  -> [AgentProposal]
+
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+    func agentRun() throws  -> AgentRun
+
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+    func agentSetAct(kind: String, on: Bool) throws  -> AgentSettings
+
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+    func agentSetLevel(level: String) throws  -> AgentSettings
+
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+    func agentSetPaused(paused: Bool) throws  -> AgentSettings
+
+    /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+    func agentSetWeekly(day: UInt32?) throws  -> AgentSettings
+
+    /**
+     * The person's choices for this app's assistant.
+     */
+    func agentSettings() throws  -> AgentSettings
+
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+    func agentUndo(id: String) throws  -> AgentProposal
+
+    /**
+     * Suggests that kind (an action) again.
+     */
+    func agentUnmute(action: String) throws  -> AgentSettings
+
+    /**
+     * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
+     */
+    func clearSentinelVigilOwnModel() throws
+
+    /**
+     * Forgets a conversation kept on this device only.
+     */
+    func forgetSentinelVigilThread(threadId: String) throws
+
+    /**
+     * Emails a sign-in code.
+     *
+     * # Errors
+     * `Offline`, `Rejected`.
+     */
+    func requestCode(email: String) throws
+
+    /**
+     * Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
+     */
+    func sentinelAcceptRisk(findingId: String, reason: String, expiresAt: String) throws  -> String
+
+    /**
+     * Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
+     */
+    func sentinelAcceptSuggestion(id: String) throws  -> String?
+
+    /**
+     * The organization the member works in: the one chosen, else the first.
+     */
+    func sentinelActiveMembership() throws  -> SentinelMembership?
+
+    /**
+     * An asset's address proofs (offline).
+     */
+    func sentinelAddressProofs(assetId: String) throws  -> [SentinelAddressProof]
+
+    /**
+     * Sentinel: how far the organization lets Vigil go, kind by kind
+     * (only the kinds it lowers).
+     */
+    func sentinelAgentCeiling() throws  -> [AgentCap]
+
+    /**
+     * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
+     */
+    func sentinelArchiveAsset(id: String, archived: Bool) throws
+
+    /**
+     * Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
+     */
+    func sentinelAssessControl(controlId: String, status: String, note: String) throws
+
+    /**
+     * One asset (offline).
+     */
+    func sentinelAsset(id: String) throws  -> SentinelAsset
+
+    /**
+     * The register (offline): by kind, then identifier; archived assets only when asked for.
+     */
+    func sentinelAssets(includeArchived: Bool) throws  -> [SentinelAsset]
+
+    /**
+     * The attestations (offline): soonest to lapse first.
+     */
+    func sentinelAttestations() throws  -> [SentinelAttestation]
+
+    /**
+     * Takes back a deletion request (online).
+     */
+    func sentinelCancelDeletion() throws
+
+    /**
+     * The assets a check reaches now (offline).
+     */
+    func sentinelCheckTargets(checkId: String) throws  -> [SentinelAsset]
+
+    /**
+     * Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
+     */
+    func sentinelCheckVerification(assetId: String) throws  -> SentinelVerifyOutcome
+
+    /**
+     * The checks (offline): by kind, then title.
+     */
+    func sentinelChecks() throws  -> [SentinelCheck]
+
+    /**
+     * A framework's controls with the organization's state (offline), in the catalogue's order.
+     */
+    func sentinelControls(framework: String) throws  -> [SentinelControl]
+
+    /**
+     * Creates the member's organization (self-serve); they are its owner and work in it.
+     */
+    func sentinelCreateOrganization(name: String) throws  -> SentinelDoor
+
+    /**
+     * Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
+     */
+    func sentinelDeleteAccount() throws
+
+    /**
+     * Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
+     */
+    func sentinelDeleteAsset(id: String) throws
+
+    /**
+     * Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
+     */
+    func sentinelDeleteAttestation(id: String) throws
+
+    /**
+     * Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
+     */
+    func sentinelDeleteCheck(id: String) throws
+
+    /**
+     * Forgets a memory (offline, queued).
+     */
+    func sentinelDeleteMemory(id: String) throws
+
+    /**
+     * Removes a watch item (offline, queued).
+     */
+    func sentinelDeleteWatchItem(id: String) throws
+
+    /**
+     * Dismisses a suggestion (offline, queued).
+     */
+    func sentinelDismissSuggestion(id: String) throws
+
+    /**
+     * The door (online): claims any invitation waiting for this email, then reads the member's organizations.
+     */
+    func sentinelDoor() throws  -> SentinelDoor
+
+    /**
+     * The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
+     */
+    func sentinelExportJson() throws  -> String
+
+    /**
+     * One finding (offline).
+     */
+    func sentinelFinding(id: String) throws  -> SentinelFinding
+
+    /**
+     * A finding's history, oldest first (offline).
+     */
+    func sentinelFindingEvents(findingId: String) throws  -> [SentinelFindingEvent]
+
+    /**
+     * The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
+     */
+    func sentinelFindings() throws  -> [SentinelFinding]
+
+    /**
+     * Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
+     */
+    func sentinelGate(assetId: String, checkKind: String) throws  -> SentinelGate
+
+    /**
+     * Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
+     */
+    func sentinelImportReport(fileName: String, content: String) throws  -> SentinelImport
+
+    /**
+     * The imported reports, newest first (offline).
+     */
+    func sentinelImports() throws  -> [SentinelImport]
+
+    /**
+     * The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
+     */
+    func sentinelIntel() throws  -> [SentinelIntelItem]
+
+    /**
+     * Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
+     */
+    func sentinelInvite(email: String, role: String) throws
+
+    /**
+     * The invitations waiting to be claimed (online): an owner's or admin's view.
+     */
+    func sentinelInvites() throws  -> [SentinelInvite]
+
+    /**
+     * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
+     */
+    func sentinelLeaveOrganization() throws  -> SentinelDoor
+
+    /**
+     * The organizations this member belongs to, as last read (offline).
+     */
+    func sentinelMemberships() throws  -> [SentinelMembership]
+
+    /**
+     * What the member asked Vigil to remember in this organization, newest first (offline). Only their own: no one else's is on this device.
+     */
+    func sentinelMemories() throws  -> [SentinelMemory]
+
+    /**
+     * The posture marks, newest first (offline): the Standing curve.
+     */
+    func sentinelPostureMarks() throws  -> [SentinelPostureMark]
+
+    /**
+     * The probe log, newest first (offline): an asset's, or all.
+     */
+    func sentinelProbeRuns(assetId: String?) throws  -> [SentinelProbeRun]
+
+    /**
+     * Removes a member (online).
+     */
+    func sentinelRemoveMember(userId: String) throws
+
+    /**
+     * Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
+     */
+    func sentinelRequestDeletion(typedName: String) throws
+
+    /**
+     * Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
+     */
+    func sentinelRevokeRiskAccept(id: String) throws
+
+    /**
+     * The organization's risk-accepts, newest first (offline).
+     */
+    func sentinelRiskAccepts() throws  -> [SentinelRiskAccept]
+
+    /**
+     * Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
+     */
+    func sentinelRunChecks() throws  -> String?
+
+    /**
+     * Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
+     */
+    func sentinelSaveAsset(a: SentinelAsset) throws  -> String
+
+    /**
+     * Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
+     */
+    func sentinelSaveAttestation(a: SentinelAttestation) throws  -> String
+
+    /**
+     * Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
+     */
+    func sentinelSaveCheck(c: SentinelCheck) throws  -> String
+
+    /**
+     * Keeps something for Vigil to remember (offline, queued): a preference, context, decision or exception, about an asset or the whole estate. It shapes Vigil's words; it never suppresses a finding (that is a dismissal or a risk-accept).
+     */
+    func sentinelSaveMemory(m: SentinelMemory) throws  -> String
+
+    /**
+     * Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
+     */
+    func sentinelSaveWatchItem(w: SentinelWatchItem) throws  -> String
+
+    /**
+     * Sentinel: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`admin_only`).
+     */
+    func sentinelSetAgentCeiling(caps: [AgentCap]) throws  -> [AgentCap]
+
+    /**
+     * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
+     */
+    func sentinelSetRole(userId: String, role: String) throws
+
+    /**
+     * Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
+     */
+    func sentinelSetScanCeiling(tier: UInt32) throws
+
+    /**
+     * Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
+     */
+    func sentinelStartVerification(assetId: String, method: String) throws  -> SentinelChallenge
+
+    /**
+     * The review queue, newest first (offline): pending items only.
+     */
+    func sentinelSuggestions() throws  -> [SentinelSuggestion]
+
+    /**
+     * The sweep's runs, newest first (offline).
+     */
+    func sentinelSweepRuns() throws  -> [SentinelSweepRun]
+
+    /**
+     * The team (online): every member with their email and role.
+     */
+    func sentinelTeam() throws  -> [SentinelTeamMember]
+
+    /**
+     * Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
+     */
+    func sentinelTriage(id: String, status: String, note: String) throws
+
+    /**
+     * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
+     */
+    func sentinelTriageQueue() throws  -> [SentinelFinding]
+
+    /**
+     * An asset's verification challenges, newest first (offline).
+     */
+    func sentinelVerifications(assetId: String) throws  -> [SentinelVerification]
+
+    /**
+     * Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
+     */
+    func sentinelVigilBrain() throws  -> String
+
+    /**
+     * Files a reply from this device's model (or the member's own) in the conversation kept here.
+     */
+    func sentinelVigilLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String]) throws  -> SentinelVigilReply
+
+    /**
+     * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
+     */
+    func sentinelVigilLocalTurn(threadId: String?, text: String, lang: String, files: [SentinelAttachment]) throws  -> SentinelVigilTurn
+
+    /**
+     * A conversation's messages (offline).
+     */
+    func sentinelVigilMessages(threadId: String) throws  -> [SentinelVigilMessage]
+
+    /**
+     * The member's own model, if set.
+     */
+    func sentinelVigilOwnModel() throws  -> SentinelOwnModel?
+
+    /**
+     * The models an own address offers (for "Find it for me").
+     */
+    func sentinelVigilOwnProbe(url: String, key: String?) throws  -> [String]
+
+    /**
+     * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
+     */
+    func sentinelVigilSend(threadId: String?, text: String, lang: String, files: [SentinelAttachment]) throws  -> SentinelVigilReply
+
+    /**
+     * The member's conversations with Vigil in the active organization, newest first (offline).
+     */
+    func sentinelVigilThreads() throws  -> [SentinelVigilThread]
+
+    /**
+     * The watch list (offline): by kind, then value.
+     */
+    func sentinelWatchItems() throws  -> [SentinelWatchItem]
+
+    /**
+     * What Watch shows at `now` (RFC 3339), from the stored rows only.
+     */
+    func sentinelWatchSummary(now: String) throws  -> SentinelWatchSummary
+
+    /**
+     * Withdraws an invitation (online).
+     */
+    func sentinelWithdrawInvite(id: String) throws
+
+    /**
+     * Works in another of the member's organizations.
+     */
+    func setSentinelActiveOrganization(organizationId: String) throws
+
+    /**
+     * Chooses where Vigil thinks on this device; never synced. `own` needs the member's model first.
+     */
+    func setSentinelVigilBrain(brain: String) throws
+
+    /**
+     * Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
+     */
+    func setSentinelVigilOwnModel(url: String, model: String, key: String?) throws
+
+    /**
+     * Signs out and erases this device's copy, unsynced entries included.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func signOut() throws
+
+    /**
+     * The signed-in email, if any. Works offline.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func signedInEmail() throws  -> String?
+
+    /**
+     * Sends queued entries in order, then refreshes the device's copy.
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`.
+     */
+    func sync() throws  -> SyncResult
+
+    /**
+     * Signs in with the emailed code.
+     *
+     * # Errors
+     * `Rejected` for a wrong or expired code.
+     */
+    func verifyCode(email: String, code: String) throws
+
+}
+/**
+ * Sentinel's product core (ADR-0031). Thread-safe; hold one for the app's
+ * lifetime. This is Sentinel's owned facade; the monolithic [`DutivaCore`]
+ * remains while the other products and compatibility surface move.
+ */
+open class SentinelCore: SentinelCoreProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_dutiva_uniffi_fn_clone_sentinelcore(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_dutiva_uniffi_fn_free_sentinelcore(handle, $0) }
+    }
+
+
+    /**
+     * Opens Dutiva Sentinel: the member's organizations and their estate.
+     *
+     * # Errors
+     * `StoreLocked` for a wrong or malformed key.
+     */
+public static func `open`(dbPath: String, key: Data, supabaseUrl: String, anonKey: String)throws  -> SentinelCore  {
+    return try  FfiConverterTypeSentinelCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_sentinelcore_open(
+        FfiConverterString.lower(dbPath),
+        FfiConverterData.lower(key),
+        FfiConverterString.lower(supabaseUrl),
+        FfiConverterString.lower(anonKey),uniffiCallStatus
+    )
+})
+}
+
+
+
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+open func acceptLink(url: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_accept_link(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+open func agentApprove(id: String)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_approve(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+open func agentAsk()throws  -> AgentRun  {
+    return try  FfiConverterTypeAgentRun_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_ask(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+open func agentDecline(id: String)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_decline(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+open func agentLater(id: String, days: UInt32)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_later(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterUInt32.lower(days),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * What became of every decided proposal, newest first.
+     */
+open func agentLog(limit: UInt32)throws  -> [AgentProposal]  {
+    return try  FfiConverterSequenceTypeAgentProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_log(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(limit),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+open func agentMute(id: String)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_mute(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * What waits for the person, oldest first.
+     */
+open func agentProposals()throws  -> [AgentProposal]  {
+    return try  FfiConverterSequenceTypeAgentProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_proposals(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+open func agentRun()throws  -> AgentRun  {
+    return try  FfiConverterTypeAgentRun_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_run(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+open func agentSetAct(kind: String, on: Bool)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_set_act(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterBool.lower(on),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+open func agentSetLevel(level: String)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_set_level(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(level),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+open func agentSetPaused(paused: Bool)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_set_paused(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(paused),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+open func agentSetWeekly(day: UInt32?)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_set_weekly(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionUInt32.lower(day),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The person's choices for this app's assistant.
+     */
+open func agentSettings()throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_settings(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+open func agentUndo(id: String)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_undo(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Suggests that kind (an action) again.
+     */
+open func agentUnmute(action: String)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_unmute(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(action),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
+     */
+open func clearSentinelVigilOwnModel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_clear_sentinel_vigil_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Forgets a conversation kept on this device only.
+     */
+open func forgetSentinelVigilThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_forget_sentinel_vigil_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Emails a sign-in code.
+     *
+     * # Errors
+     * `Offline`, `Rejected`.
+     */
+open func requestCode(email: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_request_code(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
+     */
+open func sentinelAcceptRisk(findingId: String, reason: String, expiresAt: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_accept_risk(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(findingId),
+        FfiConverterString.lower(reason),
+        FfiConverterString.lower(expiresAt),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
+     */
+open func sentinelAcceptSuggestion(id: String)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_accept_suggestion(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The organization the member works in: the one chosen, else the first.
+     */
+open func sentinelActiveMembership()throws  -> SentinelMembership?  {
+    return try  FfiConverterOptionTypeSentinelMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_active_membership(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * An asset's address proofs (offline).
+     */
+open func sentinelAddressProofs(assetId: String)throws  -> [SentinelAddressProof]  {
+    return try  FfiConverterSequenceTypeSentinelAddressProof.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_address_proofs(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Sentinel: how far the organization lets Vigil go, kind by kind
+     * (only the kinds it lowers).
+     */
+open func sentinelAgentCeiling()throws  -> [AgentCap]  {
+    return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_agent_ceiling(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
+     */
+open func sentinelArchiveAsset(id: String, archived: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_archive_asset(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(archived),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
+     */
+open func sentinelAssessControl(controlId: String, status: String, note: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_assess_control(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(controlId),
+        FfiConverterString.lower(status),
+        FfiConverterString.lower(note),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * One asset (offline).
+     */
+open func sentinelAsset(id: String)throws  -> SentinelAsset  {
+    return try  FfiConverterTypeSentinelAsset_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_asset(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The register (offline): by kind, then identifier; archived assets only when asked for.
+     */
+open func sentinelAssets(includeArchived: Bool)throws  -> [SentinelAsset]  {
+    return try  FfiConverterSequenceTypeSentinelAsset.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_assets(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(includeArchived),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The attestations (offline): soonest to lapse first.
+     */
+open func sentinelAttestations()throws  -> [SentinelAttestation]  {
+    return try  FfiConverterSequenceTypeSentinelAttestation.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_attestations(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Takes back a deletion request (online).
+     */
+open func sentinelCancelDeletion()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_cancel_deletion(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * The assets a check reaches now (offline).
+     */
+open func sentinelCheckTargets(checkId: String)throws  -> [SentinelAsset]  {
+    return try  FfiConverterSequenceTypeSentinelAsset.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_check_targets(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(checkId),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
+     */
+open func sentinelCheckVerification(assetId: String)throws  -> SentinelVerifyOutcome  {
+    return try  FfiConverterTypeSentinelVerifyOutcome_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_check_verification(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The checks (offline): by kind, then title.
+     */
+open func sentinelChecks()throws  -> [SentinelCheck]  {
+    return try  FfiConverterSequenceTypeSentinelCheck.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_checks(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * A framework's controls with the organization's state (offline), in the catalogue's order.
+     */
+open func sentinelControls(framework: String)throws  -> [SentinelControl]  {
+    return try  FfiConverterSequenceTypeSentinelControl.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_controls(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(framework),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Creates the member's organization (self-serve); they are its owner and work in it.
+     */
+open func sentinelCreateOrganization(name: String)throws  -> SentinelDoor  {
+    return try  FfiConverterTypeSentinelDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_create_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
+     */
+open func sentinelDeleteAccount()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_account(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
+     */
+open func sentinelDeleteAsset(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_asset(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
+     */
+open func sentinelDeleteAttestation(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_attestation(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
+     */
+open func sentinelDeleteCheck(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_check(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Forgets a memory (offline, queued).
+     */
+open func sentinelDeleteMemory(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Removes a watch item (offline, queued).
+     */
+open func sentinelDeleteWatchItem(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_watch_item(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Dismisses a suggestion (offline, queued).
+     */
+open func sentinelDismissSuggestion(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_dismiss_suggestion(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * The door (online): claims any invitation waiting for this email, then reads the member's organizations.
+     */
+open func sentinelDoor()throws  -> SentinelDoor  {
+    return try  FfiConverterTypeSentinelDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_door(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
+     */
+open func sentinelExportJson()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_export_json(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * One finding (offline).
+     */
+open func sentinelFinding(id: String)throws  -> SentinelFinding  {
+    return try  FfiConverterTypeSentinelFinding_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_finding(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * A finding's history, oldest first (offline).
+     */
+open func sentinelFindingEvents(findingId: String)throws  -> [SentinelFindingEvent]  {
+    return try  FfiConverterSequenceTypeSentinelFindingEvent.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_finding_events(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(findingId),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
+     */
+open func sentinelFindings()throws  -> [SentinelFinding]  {
+    return try  FfiConverterSequenceTypeSentinelFinding.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_findings(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
+     */
+open func sentinelGate(assetId: String, checkKind: String)throws  -> SentinelGate  {
+    return try  FfiConverterTypeSentinelGate_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_gate(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),
+        FfiConverterString.lower(checkKind),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
+     */
+open func sentinelImportReport(fileName: String, content: String)throws  -> SentinelImport  {
+    return try  FfiConverterTypeSentinelImport_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_import_report(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(fileName),
+        FfiConverterString.lower(content),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The imported reports, newest first (offline).
+     */
+open func sentinelImports()throws  -> [SentinelImport]  {
+    return try  FfiConverterSequenceTypeSentinelImport.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_imports(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
+     */
+open func sentinelIntel()throws  -> [SentinelIntelItem]  {
+    return try  FfiConverterSequenceTypeSentinelIntelItem.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_intel(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
+     */
+open func sentinelInvite(email: String, role: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_invite(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),
+        FfiConverterString.lower(role),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * The invitations waiting to be claimed (online): an owner's or admin's view.
+     */
+open func sentinelInvites()throws  -> [SentinelInvite]  {
+    return try  FfiConverterSequenceTypeSentinelInvite.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_invites(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
+     */
+open func sentinelLeaveOrganization()throws  -> SentinelDoor  {
+    return try  FfiConverterTypeSentinelDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_leave_organization(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The organizations this member belongs to, as last read (offline).
+     */
+open func sentinelMemberships()throws  -> [SentinelMembership]  {
+    return try  FfiConverterSequenceTypeSentinelMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_memberships(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * What the member asked Vigil to remember in this organization, newest first (offline). Only their own: no one else's is on this device.
+     */
+open func sentinelMemories()throws  -> [SentinelMemory]  {
+    return try  FfiConverterSequenceTypeSentinelMemory.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_memories(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The posture marks, newest first (offline): the Standing curve.
+     */
+open func sentinelPostureMarks()throws  -> [SentinelPostureMark]  {
+    return try  FfiConverterSequenceTypeSentinelPostureMark.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_posture_marks(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The probe log, newest first (offline): an asset's, or all.
+     */
+open func sentinelProbeRuns(assetId: String?)throws  -> [SentinelProbeRun]  {
+    return try  FfiConverterSequenceTypeSentinelProbeRun.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_probe_runs(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(assetId),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Removes a member (online).
+     */
+open func sentinelRemoveMember(userId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_remove_member(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(userId),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
+     */
+open func sentinelRequestDeletion(typedName: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_request_deletion(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(typedName),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
+     */
+open func sentinelRevokeRiskAccept(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_revoke_risk_accept(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * The organization's risk-accepts, newest first (offline).
+     */
+open func sentinelRiskAccepts()throws  -> [SentinelRiskAccept]  {
+    return try  FfiConverterSequenceTypeSentinelRiskAccept.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_risk_accepts(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
+     */
+open func sentinelRunChecks()throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_run_checks(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
+     */
+open func sentinelSaveAsset(a: SentinelAsset)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_asset(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeSentinelAsset_lower(a),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
+     */
+open func sentinelSaveAttestation(a: SentinelAttestation)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_attestation(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeSentinelAttestation_lower(a),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
+     */
+open func sentinelSaveCheck(c: SentinelCheck)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_check(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeSentinelCheck_lower(c),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Keeps something for Vigil to remember (offline, queued): a preference, context, decision or exception, about an asset or the whole estate. It shapes Vigil's words; it never suppresses a finding (that is a dismissal or a risk-accept).
+     */
+open func sentinelSaveMemory(m: SentinelMemory)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeSentinelMemory_lower(m),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
+     */
+open func sentinelSaveWatchItem(w: SentinelWatchItem)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_watch_item(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeSentinelWatchItem_lower(w),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Sentinel: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`admin_only`).
+     */
+open func sentinelSetAgentCeiling(caps: [AgentCap])throws  -> [AgentCap]  {
+    return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_set_agent_ceiling(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceTypeAgentCap.lower(caps),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
+     */
+open func sentinelSetRole(userId: String, role: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_set_role(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(userId),
+        FfiConverterString.lower(role),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
+     */
+open func sentinelSetScanCeiling(tier: UInt32)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_set_scan_ceiling(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(tier),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
+     */
+open func sentinelStartVerification(assetId: String, method: String)throws  -> SentinelChallenge  {
+    return try  FfiConverterTypeSentinelChallenge_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_start_verification(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),
+        FfiConverterString.lower(method),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The review queue, newest first (offline): pending items only.
+     */
+open func sentinelSuggestions()throws  -> [SentinelSuggestion]  {
+    return try  FfiConverterSequenceTypeSentinelSuggestion.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_suggestions(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The sweep's runs, newest first (offline).
+     */
+open func sentinelSweepRuns()throws  -> [SentinelSweepRun]  {
+    return try  FfiConverterSequenceTypeSentinelSweepRun.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_sweep_runs(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The team (online): every member with their email and role.
+     */
+open func sentinelTeam()throws  -> [SentinelTeamMember]  {
+    return try  FfiConverterSequenceTypeSentinelTeamMember.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_team(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
+     */
+open func sentinelTriage(id: String, status: String, note: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_triage(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(status),
+        FfiConverterString.lower(note),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
+     */
+open func sentinelTriageQueue()throws  -> [SentinelFinding]  {
+    return try  FfiConverterSequenceTypeSentinelFinding.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_triage_queue(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * An asset's verification challenges, newest first (offline).
+     */
+open func sentinelVerifications(assetId: String)throws  -> [SentinelVerification]  {
+    return try  FfiConverterSequenceTypeSentinelVerification.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_verifications(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
+     */
+open func sentinelVigilBrain()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_brain(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Files a reply from this device's model (or the member's own) in the conversation kept here.
+     */
+open func sentinelVigilLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String])throws  -> SentinelVigilReply  {
+    return try  FfiConverterTypeSentinelVigilReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_local_answer(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(reply),
+        FfiConverterSequenceString.lower(fileNames),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
+     */
+open func sentinelVigilLocalTurn(threadId: String?, text: String, lang: String, files: [SentinelAttachment])throws  -> SentinelVigilTurn  {
+    return try  FfiConverterTypeSentinelVigilTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_local_turn(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),
+        FfiConverterSequenceTypeSentinelAttachment.lower(files),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * A conversation's messages (offline).
+     */
+open func sentinelVigilMessages(threadId: String)throws  -> [SentinelVigilMessage]  {
+    return try  FfiConverterSequenceTypeSentinelVigilMessage.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_messages(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The member's own model, if set.
+     */
+open func sentinelVigilOwnModel()throws  -> SentinelOwnModel?  {
+    return try  FfiConverterOptionTypeSentinelOwnModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The models an own address offers (for "Find it for me").
+     */
+open func sentinelVigilOwnProbe(url: String, key: String?)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_own_probe(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
+     */
+open func sentinelVigilSend(threadId: String?, text: String, lang: String, files: [SentinelAttachment])throws  -> SentinelVigilReply  {
+    return try  FfiConverterTypeSentinelVigilReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_send(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),
+        FfiConverterSequenceTypeSentinelAttachment.lower(files),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The member's conversations with Vigil in the active organization, newest first (offline).
+     */
+open func sentinelVigilThreads()throws  -> [SentinelVigilThread]  {
+    return try  FfiConverterSequenceTypeSentinelVigilThread.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_threads(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The watch list (offline): by kind, then value.
+     */
+open func sentinelWatchItems()throws  -> [SentinelWatchItem]  {
+    return try  FfiConverterSequenceTypeSentinelWatchItem.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_watch_items(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * What Watch shows at `now` (RFC 3339), from the stored rows only.
+     */
+open func sentinelWatchSummary(now: String)throws  -> SentinelWatchSummary  {
+    return try  FfiConverterTypeSentinelWatchSummary_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_watch_summary(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(now),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Withdraws an invitation (online).
+     */
+open func sentinelWithdrawInvite(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_withdraw_invite(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Works in another of the member's organizations.
+     */
+open func setSentinelActiveOrganization(organizationId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_set_sentinel_active_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(organizationId),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Chooses where Vigil thinks on this device; never synced. `own` needs the member's model first.
+     */
+open func setSentinelVigilBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_set_sentinel_vigil_brain(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(brain),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
+     */
+open func setSentinelVigilOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_set_sentinel_vigil_own_model(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterString.lower(model),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Signs out and erases this device's copy, unsynced entries included.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func signOut()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sign_out(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * The signed-in email, if any. Works offline.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func signedInEmail()throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_signed_in_email(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Sends queued entries in order, then refreshes the device's copy.
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`.
+     */
+open func sync()throws  -> SyncResult  {
+    return try  FfiConverterTypeSyncResult_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sync(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Signs in with the emailed code.
+     *
+     * # Errors
+     * `Rejected` for a wrong or expired code.
+     */
+open func verifyCode(email: String, code: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_verify_code(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),
+        FfiConverterString.lower(code),uniffiCallStatus
+    )
+}
+}
+
+
+
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelCore: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = SentinelCore
+
+    public static func lift(_ handle: UInt64) throws -> SentinelCore {
+        return SentinelCore(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: SentinelCore) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelCore {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: SentinelCore, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelCore_lift(_ handle: UInt64) throws -> SentinelCore {
+    return try FfiConverterTypeSentinelCore.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelCore_lower(_ value: SentinelCore) -> UInt64 {
+    return FfiConverterTypeSentinelCore.lower(value)
+}
+
+
+
+
+
+
+/**
  * The speech parts of one text, read as they come: fed the server's
  * answer (bytes or lines) or parts made on the device (a WAV and its
  * track), and pulled with `next_part`. Every part must be in the stream's
@@ -77484,6 +79380,294 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_presscore_verify_code() != 51666) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_accept_link() != 43353) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_approve() != 10024) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_ask() != 54541) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_decline() != 36526) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_later() != 21736) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_log() != 11201) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_mute() != 19993) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_proposals() != 338) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_run() != 64202) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_set_act() != 15759) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_set_level() != 62041) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_set_paused() != 24856) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_set_weekly() != 58523) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_settings() != 47955) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_undo() != 21685) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_unmute() != 58490) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_clear_sentinel_vigil_own_model() != 47827) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_forget_sentinel_vigil_thread() != 59771) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_request_code() != 56667) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_accept_risk() != 62379) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_accept_suggestion() != 63672) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_active_membership() != 4623) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_address_proofs() != 43848) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_agent_ceiling() != 16963) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_archive_asset() != 39336) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_assess_control() != 2109) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_asset() != 17644) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_assets() != 26194) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_attestations() != 53352) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_cancel_deletion() != 9707) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_check_targets() != 43550) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_check_verification() != 40555) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_checks() != 61718) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_controls() != 27903) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_create_organization() != 32400) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_account() != 42238) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_asset() != 38767) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_attestation() != 6745) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_check() != 40905) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_memory() != 54567) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_watch_item() != 42718) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_dismiss_suggestion() != 53563) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_door() != 59929) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_export_json() != 48920) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_finding() != 33802) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_finding_events() != 52676) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_findings() != 35874) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_gate() != 64384) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_import_report() != 61174) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_imports() != 27321) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_intel() != 4632) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_invite() != 20273) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_invites() != 32865) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization() != 18813) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_memberships() != 56010) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_memories() != 20410) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_posture_marks() != 33140) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_probe_runs() != 37290) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_remove_member() != 58536) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_request_deletion() != 23144) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_revoke_risk_accept() != 16976) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_risk_accepts() != 13289) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_run_checks() != 21029) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_asset() != 6890) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_attestation() != 22989) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_check() != 32425) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_memory() != 43945) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_watch_item() != 49982) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_set_agent_ceiling() != 7656) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_set_role() != 52748) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_set_scan_ceiling() != 3989) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_start_verification() != 65223) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_suggestions() != 19654) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_sweep_runs() != 44527) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_team() != 52786) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_triage() != 35078) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_triage_queue() != 31871) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_verifications() != 15800) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_brain() != 43072) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_local_answer() != 49578) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_local_turn() != 20477) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_messages() != 47556) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_own_model() != 49583) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_own_probe() != 46821) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_send() != 36352) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_threads() != 9460) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_watch_items() != 1670) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_watch_summary() != 3042) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_withdraw_invite() != 45097) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_set_sentinel_active_organization() != 47427) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_set_sentinel_vigil_brain() != 44209) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_set_sentinel_vigil_own_model() != 16251) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sign_out() != 30937) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_signed_in_email() != 17458) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sync() != 15324) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_verify_code() != 62538) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_speechstream_finish() != 4145) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -77596,6 +79780,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_presscore_open() != 60001) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_sentinelcore_open() != 52112) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_speechstream_new() != 23186) {
