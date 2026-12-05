@@ -7,7 +7,6 @@
 
 export '../../rust/api/core.dart'
     show
-        Account,
         AgentCap,
         AgentProposal,
         AgentRun,
@@ -25,8 +24,6 @@ export '../../rust/api/core.dart'
         CallTaxEstimate,
         CallTranche,
         CapacityFactor,
-        CashMove,
-        CashTotal,
         Charter,
         CharterArticle,
         CharterDecision,
@@ -48,7 +45,6 @@ export '../../rust/api/core.dart'
         CompiledLine,
         DriverInput,
         DropLine,
-        Entry,
         Failure,
         FailureKind,
         GoalInput,

@@ -3,16 +3,15 @@
 //! services. It adapts the owned `dutiva_core::InvestCore`; no rule lives here.
 
 use crate::api::core::{
-    Account, AgentProposal, AgentRun, AgentSettings, AssistantEvent, AssistantReply, AssistantTurn,
-    CashMove, CashTotal, Charter, CharterDecision, CharterDraft, CharterGoalRead, CharterRule,
-    CharterWaiting, ChatLine, CheckInput, CheckupHistoryDiff, CheckupHistoryEntry, CheckupInput,
-    Checkups, Entry, Failure, FailureKind, GoalInput, InvestCalls, LocalProposal, Memory,
-    NewMemory, NewPastTrade, NewTrade, News, NewsDay, OvernightItem, OwnModel, Portfolio,
-    RecordTrade, RecurringInput, ReviewAnswer, RuleInput, Steady, Stress, StressShock, SyncResult,
-    Tally, TallyMessage, TallySent, TallySuggestion, TallyThread, ThesisArchetype, TopicInput,
-    TradeOutcome, Trades, ValueTrend, assistant_event, checkups_of, draft_charter_draft, drop_line,
-    headline, invest_calls, memory, portfolio, shocks_in, steady, stress_of, trades_of,
-    value_trend,
+    AgentProposal, AgentRun, AgentSettings, AssistantEvent, AssistantReply, AssistantTurn, Charter,
+    CharterDecision, CharterDraft, CharterGoalRead, CharterRule, CharterWaiting, ChatLine,
+    CheckInput, CheckupHistoryDiff, CheckupHistoryEntry, CheckupInput, Checkups, Failure,
+    FailureKind, GoalInput, InvestCalls, LocalProposal, Memory, NewMemory, NewPastTrade, NewTrade,
+    News, NewsDay, OvernightItem, OwnModel, Portfolio, RecordTrade, RecurringInput, ReviewAnswer,
+    RuleInput, Steady, Stress, StressShock, SyncResult, Tally, TallyMessage, TallySent,
+    TallySuggestion, TallyThread, ThesisArchetype, TopicInput, TradeOutcome, Trades, ValueTrend,
+    assistant_event, checkups_of, draft_charter_draft, drop_line, headline, invest_calls, memory,
+    portfolio, shocks_in, steady, stress_of, trades_of, value_trend,
 };
 use crate::frb_generated::StreamSink;
 use dutiva_core::CashKind;
@@ -59,6 +58,56 @@ pub fn core_version() -> String {
 }
 
 // ------------------------------------------------- Dutiva Invest
+
+/// Deposit or withdrawal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CashMove {
+    /// Money in.
+    Deposit,
+    /// Money out.
+    Withdrawal,
+}
+
+/// One account on the ledger screen.
+#[derive(Debug, Clone)]
+pub struct Account {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    pub currency: String,
+    /// What the server last confirmed.
+    pub synced_balance: String,
+    /// Synced plus pending entries; shown as "after pending entries".
+    pub projected_balance: String,
+    pub pending_count: u32,
+}
+
+/// Cash in one currency across every account. Currencies never mix.
+#[derive(Debug, Clone)]
+pub struct CashTotal {
+    pub currency: String,
+    pub synced: String,
+    pub projected: String,
+    pub pending_count: u32,
+    pub accounts: u32,
+}
+
+/// One ledger line.
+#[derive(Debug, Clone)]
+pub struct Entry {
+    pub id: String,
+    pub kind: String,
+    pub amount: String,
+    pub currency: String,
+    pub balance_after: Option<String>,
+    pub note: Option<String>,
+    pub created_at: String,
+    /// `synced`, `pending` or `rejected`.
+    pub state: String,
+    pub error: Option<String>,
+    /// Pending and never sent: the app may offer to cancel it.
+    pub cancellable: bool,
+}
 
 /// The Invest product core. Thread-safe; hold one for the app's lifetime.
 #[frb(opaque)]

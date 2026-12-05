@@ -777,6 +777,13 @@ assistant/bridge records still canonicalize to the monolithic Dart identity.
 This is the product-specific type-ownership pattern the other product
 surfaces follow next.
 
+2026-12-05 — Invest's ledger adapter records begin the personal-product
+type split. `Account`, `CashMove`, `CashTotal` and `Entry` move into
+`api/invest.rs`, so their generated Dart records live in Invest's product
+surface instead of the transitional monolith. The hidden codec seam keeps
+only the personal records still shared through the monolithic Dart identity;
+each product-owned extraction removes its own fields from that seam.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

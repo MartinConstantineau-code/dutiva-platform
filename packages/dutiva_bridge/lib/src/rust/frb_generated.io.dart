@@ -25,9 +25,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
-  Account dco_decode_account(dynamic raw);
-
-  @protected
   AgentCap dco_decode_agent_cap(dynamic raw);
 
   @protected
@@ -62,9 +59,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   bool dco_decode_bool(dynamic raw);
-
-  @protected
-  Account dco_decode_box_autoadd_account(dynamic raw);
 
   @protected
   AgentCap dco_decode_box_autoadd_agent_cap(dynamic raw);
@@ -122,12 +116,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CapacityFactor dco_decode_box_autoadd_capacity_factor(dynamic raw);
-
-  @protected
-  CashMove dco_decode_box_autoadd_cash_move(dynamic raw);
-
-  @protected
-  CashTotal dco_decode_box_autoadd_cash_total(dynamic raw);
 
   @protected
   Charter dco_decode_box_autoadd_charter(dynamic raw);
@@ -221,9 +209,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DropLine dco_decode_box_autoadd_drop_line(dynamic raw);
-
-  @protected
-  Entry dco_decode_box_autoadd_entry(dynamic raw);
 
   @protected
   Exercise dco_decode_box_autoadd_exercise(dynamic raw);
@@ -612,12 +597,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CapacityFactor dco_decode_capacity_factor(dynamic raw);
 
   @protected
-  CashMove dco_decode_cash_move(dynamic raw);
-
-  @protected
-  CashTotal dco_decode_cash_total(dynamic raw);
-
-  @protected
   Charter dco_decode_charter(dynamic raw);
 
   @protected
@@ -709,9 +688,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DropLine dco_decode_drop_line(dynamic raw);
-
-  @protected
-  Entry dco_decode_entry(dynamic raw);
 
   @protected
   Exercise dco_decode_exercise(dynamic raw);
@@ -1125,9 +1101,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
-  Account? dco_decode_opt_box_autoadd_account(dynamic raw);
-
-  @protected
   AgentCap? dco_decode_opt_box_autoadd_agent_cap(dynamic raw);
 
   @protected
@@ -1183,12 +1156,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CapacityFactor? dco_decode_opt_box_autoadd_capacity_factor(dynamic raw);
-
-  @protected
-  CashMove? dco_decode_opt_box_autoadd_cash_move(dynamic raw);
-
-  @protected
-  CashTotal? dco_decode_opt_box_autoadd_cash_total(dynamic raw);
 
   @protected
   Charter? dco_decode_opt_box_autoadd_charter(dynamic raw);
@@ -1288,9 +1255,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DropLine? dco_decode_opt_box_autoadd_drop_line(dynamic raw);
-
-  @protected
-  Entry? dco_decode_opt_box_autoadd_entry(dynamic raw);
 
   @protected
   Exercise? dco_decode_opt_box_autoadd_exercise(dynamic raw);
@@ -1849,9 +1813,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
-  Account sse_decode_account(SseDeserializer deserializer);
-
-  @protected
   AgentCap sse_decode_agent_cap(SseDeserializer deserializer);
 
   @protected
@@ -1886,9 +1847,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
-
-  @protected
-  Account sse_decode_box_autoadd_account(SseDeserializer deserializer);
 
   @protected
   AgentCap sse_decode_box_autoadd_agent_cap(SseDeserializer deserializer);
@@ -1966,12 +1924,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CapacityFactor sse_decode_box_autoadd_capacity_factor(
     SseDeserializer deserializer,
   );
-
-  @protected
-  CashMove sse_decode_box_autoadd_cash_move(SseDeserializer deserializer);
-
-  @protected
-  CashTotal sse_decode_box_autoadd_cash_total(SseDeserializer deserializer);
 
   @protected
   Charter sse_decode_box_autoadd_charter(SseDeserializer deserializer);
@@ -2103,9 +2055,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DropLine sse_decode_box_autoadd_drop_line(SseDeserializer deserializer);
-
-  @protected
-  Entry sse_decode_box_autoadd_entry(SseDeserializer deserializer);
 
   @protected
   Exercise sse_decode_box_autoadd_exercise(SseDeserializer deserializer);
@@ -2572,12 +2521,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CapacityFactor sse_decode_capacity_factor(SseDeserializer deserializer);
 
   @protected
-  CashMove sse_decode_cash_move(SseDeserializer deserializer);
-
-  @protected
-  CashTotal sse_decode_cash_total(SseDeserializer deserializer);
-
-  @protected
   Charter sse_decode_charter(SseDeserializer deserializer);
 
   @protected
@@ -2675,9 +2618,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DropLine sse_decode_drop_line(SseDeserializer deserializer);
-
-  @protected
-  Entry sse_decode_entry(SseDeserializer deserializer);
 
   @protected
   Exercise sse_decode_exercise(SseDeserializer deserializer);
@@ -3149,9 +3089,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
-  Account? sse_decode_opt_box_autoadd_account(SseDeserializer deserializer);
-
-  @protected
   AgentCap? sse_decode_opt_box_autoadd_agent_cap(SseDeserializer deserializer);
 
   @protected
@@ -3233,14 +3170,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CapacityFactor? sse_decode_opt_box_autoadd_capacity_factor(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CashMove? sse_decode_opt_box_autoadd_cash_move(SseDeserializer deserializer);
-
-  @protected
-  CashTotal? sse_decode_opt_box_autoadd_cash_total(
     SseDeserializer deserializer,
   );
 
@@ -3384,9 +3313,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DropLine? sse_decode_opt_box_autoadd_drop_line(SseDeserializer deserializer);
-
-  @protected
-  Entry? sse_decode_opt_box_autoadd_entry(SseDeserializer deserializer);
 
   @protected
   Exercise? sse_decode_opt_box_autoadd_exercise(SseDeserializer deserializer);
@@ -4117,9 +4043,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
-  void sse_encode_account(Account self, SseSerializer serializer);
-
-  @protected
   void sse_encode_agent_cap(AgentCap self, SseSerializer serializer);
 
   @protected
@@ -4160,9 +4083,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_account(Account self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_agent_cap(
@@ -4272,18 +4192,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_capacity_factor(
     CapacityFactor self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_cash_move(
-    CashMove self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_cash_total(
-    CashTotal self,
     SseSerializer serializer,
   );
 
@@ -4457,9 +4365,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     DropLine self,
     SseSerializer serializer,
   );
-
-  @protected
-  void sse_encode_box_autoadd_entry(Entry self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_exercise(Exercise self, SseSerializer serializer);
@@ -5149,12 +5054,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_cash_move(CashMove self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_cash_total(CashTotal self, SseSerializer serializer);
-
-  @protected
   void sse_encode_charter(Charter self, SseSerializer serializer);
 
   @protected
@@ -5285,9 +5184,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_drop_line(DropLine self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_entry(Entry self, SseSerializer serializer);
 
   @protected
   void sse_encode_exercise(Exercise self, SseSerializer serializer);
@@ -5905,12 +5801,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_account(
-    Account? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_agent_cap(
     AgentCap? self,
     SseSerializer serializer,
@@ -6021,18 +5911,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_capacity_factor(
     CapacityFactor? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_cash_move(
-    CashMove? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_cash_total(
-    CashTotal? self,
     SseSerializer serializer,
   );
 
@@ -6221,9 +6099,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     DropLine? self,
     SseSerializer serializer,
   );
-
-  @protected
-  void sse_encode_opt_box_autoadd_entry(Entry? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_exercise(
