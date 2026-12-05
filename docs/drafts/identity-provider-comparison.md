@@ -278,18 +278,37 @@ managed, and pairwise-correct today.
    cross-border-approved path and inferior to Keycloak for a strict-Canada
    path.
 
-## Required rehearsal checklist
+## Keycloak local rehearsal completed (2026-12-05)
+
+`tool/rehearse_keycloak_pairwise.py` now performs the disposable local
+Keycloak negative control with synthetic people and product-like clients.
+Its sixteen checks passed on 2026-12-05: pairwise subjects differed by
+product, remained stable within one product, hid the central user UUID,
+matched across ID/access/UserInfo tokens, and omitted email/name/username
+claims after the default identifying client scopes were removed. OIDC
+discovery and JWKS validation passed. Changing the pairwise salt changed
+the subject; restoring it restored the subject. Rotating the signing key
+changed new token key ids, kept the prior token verifiable during JWKS
+overlap, and did not change the pairwise subject.
+
+That evidence is protocol-only and specific to local Keycloak. It does
+not prove Supabase acceptance, product linking, residency, operations,
+contracts or cost.
+
+## Remaining rehearsal checklist
 
 Before any production migration or member-facing copy:
 
-- create two synthetic people only; no real member data;
-- register two fake product clients and prove pairwise subjects differ;
+- use synthetic people only; no real member data;
+- for any candidate other than the rehearsed local Keycloak
+  configuration, register two fake product clients and prove pairwise
+  subjects differ and signing-key rotation does not change them;
 - inspect ID/access/userinfo tokens and Supabase auth identity metadata
   for every possible correlation claim;
 - prove Supabase custom-provider sign-in on Flutter web and Android;
 - prove local email-code sign-in still works and linking is optional;
 - prove unlinking, relinking, product erasure and whole-identity erasure;
-- prove key rotation and token expiry behaviour;
+- prove token expiry and incident-response behaviour;
 - document region of identity records, backups, logs, support access and
   subprocessors;
 - obtain the exact DPA/contract terms and current monthly cost;

@@ -253,15 +253,55 @@ leaves three visible candidates:
 |---|---|---|---|
 | Supabase OAuth/OIDC server | Still not documented; the current OIDC discovery/UserInfo flow exposes the Auth user id as `sub` | Operationally easiest and already in Supabase; standard scopes are limited and custom scopes are not yet available | Fails decision 4 unless pairwise support or a standards-correct mechanism is proven |
 | Ory OAuth2/OpenID Connect | Documents public and pairwise subject identifier algorithms | Managed Production is listed at US$770/year; data-residency and multi-region guarantees appear in Enterprise/custom terms rather than the base plan | Leading protocol candidate, but Canada residency, Quebec/Law 25 terms and total cost remain unproven |
-| Keycloak | Documents a salted SHA-256 pairwise subject mapper | Open source and controllable; managed Canada hosting exists, while production still needs high availability, patching, backups, monitoring and operational time | Leading strict-residency candidate, but managed cost/contracts and self-hosted operating cost remain unproven |
+| Keycloak | Documents a salted SHA-256 pairwise subject mapper; a local synthetic rehearsal passed the pairwise, minimal-claim, discovery/JWKS and signing-key rotation checks below | Open source and controllable; managed Canada hosting exists, while production still needs high availability, patching, backups, monitoring and operational time | Leading strict-residency candidate on protocol fit, but managed cost/contracts and self-hosted operating cost remain unproven |
 
-No provider is chosen here. The rehearsal must prove: pairwise subject
-per product, OIDC discovery/JWKS compatibility with Supabase third-party
-auth, Canadian data residency or an approved alternative, local sign-in
+No provider is chosen here. The remaining rehearsal must prove:
+OIDC discovery/JWKS compatibility with Supabase third-party auth,
+Canadian data residency or an approved alternative, local sign-in
 coexistence, an existing-email linking proof flow that never merges
-accounts silently, unlinking, erasure, signing-key rotation independently
-from pairwise-salt continuity, incident response, and the true monthly
-cost at Dutiva's expected launch volume.
+accounts silently, unlinking, erasure, incident response, and the true
+monthly cost at Dutiva's expected launch volume. Signing-key rotation
+independently from pairwise-salt continuity is now proven only for local
+Keycloak; any other candidate must prove the equivalent.
+
+### Local Keycloak rehearsal evidence (2026-12-05)
+
+`tool/rehearse_keycloak_pairwise.py` ran against a local `start-dev`
+Keycloak container with a random synthetic realm and synthetic users
+only. It created Invest/Wellness-like clients whose pairwise sectors
+were derived from separate redirect hosts, removed the default profile,
+email, roles and web-origin client scopes, and used direct grants only
+to automate token issuance. No production project or member data was
+used. All sixteen checks passed:
+
+- the pairwise subject differed between the two product clients, stayed
+  stable for repeated sign-ins to the same product, differed between two
+  synthetic users, and was not the central Keycloak user UUID;
+- the access token, ID token and UserInfo response carried the same
+  pairwise subject;
+- an `openid`-only token omitted email, display-name and username
+  claims after the default identifying scopes were removed, and the
+  granted scope was minimized to `openid`;
+- OIDC discovery exposed issuer, token, UserInfo and JWKS endpoints,
+  and RS256 ID/access-token signatures verified against the published
+  keys;
+- changing the pairwise salt changed the subject, while restoring the
+  salt restored it; and
+- rotating the RS256 signing key changed new tokens' key id, the old
+  token still verified during the JWKS overlap, and the pairwise subject
+  did not change.
+
+One operational lesson: Keycloak validates an explicit
+`sectorIdentifierUri` as a document containing redirect URIs. The
+rehearsal therefore derived each sector from the client's redirect host,
+matching the products' separate public hostnames. A production design
+must preserve distinct product sectors; putting products under one
+sector would defeat the pairwise boundary.
+
+This evidence strengthens Keycloak's protocol fit only. It does not
+prove Supabase third-party-auth acceptance, linking/unlinking, erasure,
+incident response, Canadian residency, high availability, backups,
+monitoring, contractual terms, or operating cost.
 
 ## Open questions for the founder/legal review
 
