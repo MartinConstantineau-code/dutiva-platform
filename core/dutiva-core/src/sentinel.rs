@@ -35,6 +35,12 @@ use crate::error::{CoreError, Result};
 use crate::remote::Session;
 use crate::store::Store;
 
+pub use dutiva_types::sentinel::{
+    SentinelAddressProof, SentinelCheckParams, SentinelFindingEvent, SentinelGate, SentinelImport,
+    SentinelIntelItem, SentinelPostureMark, SentinelProbeRun, SentinelScope, SentinelStackItem,
+    SentinelSweepRun, SentinelVerification,
+};
+
 const ACTIVE_ORG: &str = "sentinel_active_organization";
 
 /// A verification challenge's life (`VERIFY_TOKEN_TTL_HOURS`).
@@ -108,19 +114,6 @@ pub struct SentinelSyncState {
     pub error: Option<String>,
 }
 
-/// One item of an asset's declared stack, for vulnerability matching.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct SentinelStackItem {
-    /// `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`,
-    /// `packagist`, `deb`, `rpm` or `product`.
-    pub ecosystem: String,
-    /// The package or product name.
-    pub name: String,
-    /// Its version, if declared.
-    pub version: Option<String>,
-}
-
 /// An asset in the register (`sentinel_assets`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -162,97 +155,6 @@ pub struct SentinelAsset {
     /// Its sync state.
     #[serde(skip)]
     pub sync: SentinelSyncState,
-}
-
-/// A verification challenge (`sentinel_verifications`), read only.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct SentinelVerification {
-    /// Its id.
-    pub id: String,
-    /// The asset it proves.
-    pub asset_id: String,
-    /// `dns_txt` or `file_challenge`.
-    pub method: String,
-    /// The token to publish.
-    pub token: String,
-    /// When it was minted.
-    pub issued_at: Option<String>,
-    /// When it lapses.
-    pub expires_at: Option<String>,
-    /// When the server found it, if it did.
-    pub verified_at: Option<String>,
-    /// The last check's outcome: `not_found`, `mismatch`, `unreachable`…
-    pub last_result: Option<String>,
-}
-
-/// An address proof (`sentinel_address_proofs`), read only.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct SentinelAddressProof {
-    /// Its id.
-    pub id: String,
-    /// The asset whose challenge answered.
-    pub asset_id: String,
-    /// The address that answered (`203.0.113.7`).
-    pub address: String,
-    /// When.
-    pub proven_at: Option<String>,
-    /// When it lapses (30 days on).
-    pub expires_at: Option<String>,
-}
-
-/// What a check looks at: assets by id, by kind or by tag. Empty: idle.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default, rename_all = "camelCase")]
-pub struct SentinelScope {
-    /// These assets.
-    pub asset_ids: Vec<String>,
-    /// Every asset of these kinds.
-    pub kinds: Vec<String>,
-    /// Every asset with one of these tags.
-    pub tags: Vec<String>,
-}
-
-/// A check's thresholds; each kind reads its own (`ENGINE.md`, the check
-/// model). Stored camelCase.
-#[allow(clippy::struct_excessive_bools)] // each kind's own independent switches
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default, rename_all = "camelCase")]
-pub struct SentinelCheckParams {
-    /// `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`,
-    /// `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`.
-    /// `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`,
-    /// `firewall`.
-    pub assert: String,
-    /// `dns_record` with `expected_mx` or `expected_ns`: the expected hosts.
-    pub expected: Vec<String>,
-    /// `tls_cert`: warn this many days before expiry (default 30).
-    pub days_to_expiry: Option<u32>,
-    /// `tls_cert`: a change of issuer is a finding.
-    pub issuer_changed: bool,
-    /// `http_surface`: the headers that must be sent.
-    pub require_headers: Vec<String>,
-    /// `http_surface`: plain HTTP must redirect to HTTPS.
-    pub https_redirect: bool,
-    /// `http_surface`: the server must not name its software.
-    pub no_server_leak: bool,
-    /// `http_surface`: paths that must not answer (`/.env`, `/.git/HEAD`).
-    pub forbidden_paths: Vec<String>,
-    /// `port_surface`: the ports meant to answer.
-    pub allowed_ports: Vec<u32>,
-    /// `vuln_match`: the least severity that files (default `medium`).
-    pub min_severity: String,
-    /// `vuln_match`: only actively exploited vulnerabilities (KEV).
-    pub kev_only: bool,
-    /// `vuln_match`: these ecosystems only (empty: all).
-    pub ecosystems: Vec<String>,
-    /// `hygiene` with `patch_window`: the longest a device goes unpatched.
-    pub max_patch_age_days: Option<u32>,
-    /// `attestation_due`: the claims to keep current.
-    pub claims: Vec<String>,
-    /// `attestation_due`: warn this many days before a claim lapses.
-    pub warn_days: Option<u32>,
 }
 
 /// A scheduled check (`sentinel_checks`).
@@ -340,26 +242,6 @@ pub struct SentinelFinding {
     pub sync: SentinelSyncState,
 }
 
-/// A line of a finding's history (`sentinel_finding_events`).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct SentinelFindingEvent {
-    /// Its id.
-    pub id: String,
-    /// The finding.
-    pub finding_id: String,
-    /// When.
-    pub at: Option<String>,
-    /// From this status (none when it was filed).
-    pub from_status: Option<String>,
-    /// To this one.
-    pub to_status: String,
-    /// `sweep` or `user`.
-    pub actor: String,
-    /// The note, or `risk_accepted`.
-    pub note: String,
-}
-
 /// A risk-accept (`sentinel_risk_accepts`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -397,37 +279,6 @@ pub struct SentinelWatchItem {
     /// Its sync state.
     #[serde(skip)]
     pub sync: SentinelSyncState,
-}
-
-/// An item of the shared intel feed (`sentinel_intel`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SentinelIntelItem {
-    /// Its id.
-    pub id: String,
-    /// `nvd`, `kev`, `ghsa`, `advisory`.
-    pub source: String,
-    /// Its identifier there (`CVE-2026-0001`).
-    pub external_id: String,
-    /// `cve`, `kev`, `advisory`.
-    pub kind: String,
-    /// Its severity.
-    pub severity: String,
-    /// Its CVSS score as published (`9.8`), if any.
-    pub cvss: Option<String>,
-    /// Known to be exploited.
-    pub exploited: bool,
-    /// When it was published.
-    pub published_at: Option<String>,
-    /// Where it is described.
-    pub url: String,
-    /// Its title in English.
-    pub title_en: String,
-    /// Its title in French (empty when the feed has none).
-    pub title_fr: String,
-    /// Its summary, as the feed wrote it.
-    pub summary: String,
-    /// The assets whose open findings cite it: the estate's relevance.
-    pub matched_asset_ids: Vec<String>,
 }
 
 /// A control of the shared catalogue, with the organization's state.
@@ -490,110 +341,6 @@ pub struct SentinelAttestation {
     pub sync: SentinelSyncState,
 }
 
-/// A day's posture mark (`sentinel_posture_marks`), the server's.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SentinelPostureMark {
-    /// The day (`YYYY-MM-DD`).
-    pub mark_date: String,
-    /// The score, 0–100.
-    pub score: u32,
-    /// `strong`, `guarded`, `exposed`, `critical`.
-    pub band: String,
-    /// The exposure component, 0–100.
-    pub exposure: u32,
-    /// The vulnerabilities component.
-    pub vulnerabilities: u32,
-    /// The hygiene component.
-    pub hygiene: u32,
-    /// The compliance component.
-    pub compliance: u32,
-    /// Open critical findings it was computed from.
-    pub critical: u32,
-    /// Open high ones.
-    pub high: u32,
-    /// Open medium ones.
-    pub medium: u32,
-    /// Open low ones.
-    pub low: u32,
-    /// Open info ones.
-    pub info: u32,
-}
-
-/// A sweep run (`sentinel_sweep_runs`), the server's.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SentinelSweepRun {
-    /// Its id.
-    pub id: String,
-    /// `schedule` or `manual`.
-    pub trigger: String,
-    /// When it started.
-    pub started_at: Option<String>,
-    /// How many checks it evaluated.
-    pub checks_evaluated: u32,
-    /// Findings it filed new.
-    pub findings_new: u32,
-    /// Findings a passing check resolved.
-    pub findings_resolved: u32,
-    /// Its warnings' codes (`feed_stalled`, `probe_refused`, `no_targets`…).
-    pub warnings: Vec<String>,
-    /// How long it took.
-    pub duration_ms: Option<u32>,
-    /// `ok`, `partial`, `failed`.
-    pub status: String,
-}
-
-/// A line of the probe log (`sentinel_probe_runs`), the server's.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SentinelProbeRun {
-    /// Its id.
-    pub id: String,
-    /// The check it served, if any.
-    pub check_id: Option<String>,
-    /// The asset.
-    pub asset_id: String,
-    /// Its tier.
-    pub tier: u32,
-    /// The asset's identifier as stored.
-    pub target: String,
-    /// What was contacted (none on a refusal).
-    pub addresses: Vec<String>,
-    /// The ports tried.
-    pub ports: Vec<u32>,
-    /// `sweep` or `user`.
-    pub actor: String,
-    /// `ok`, `partial`, `failed`, `refused`.
-    pub status: String,
-    /// On a refusal, why (`not_verified`, `no_proof`, `private_address`…).
-    pub reason: Option<String>,
-    /// When.
-    pub ran_at: Option<String>,
-    /// How long it took.
-    pub duration_ms: Option<u32>,
-}
-
-/// An imported scan report (`sentinel_imports`), the server's.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SentinelImport {
-    /// Its id.
-    pub id: String,
-    /// `nmap_xml`.
-    pub format: String,
-    /// The file's name.
-    pub file_name: String,
-    /// `ok` or `failed`.
-    pub status: String,
-    /// Hosts it held.
-    pub hosts: u32,
-    /// Open ports it held.
-    pub ports: u32,
-    /// Findings it filed or touched.
-    pub findings: u32,
-    /// Its parse errors, if it failed.
-    pub errors: Vec<String>,
-    /// When.
-    pub created_at: Option<String>,
-}
-
 /// An item of the review queue (`sentinel_suggestions`).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SentinelSuggestion {
@@ -638,20 +385,6 @@ pub struct SentinelMemory {
     /// Its sync state.
     #[serde(skip)]
     pub sync: SentinelSyncState,
-}
-
-/// The probe gate's answer for one check on one asset.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelGate {
-    /// Whether the probe may run.
-    pub allowed: bool,
-    /// The tier the check needs.
-    pub tier: u32,
-    /// The tier the asset and the organization allow.
-    pub allowed_tier: u32,
-    /// Why not: `internal`, `not_verified`, `over_policy`, `no_ports`,
-    /// `no_proof`.
-    pub reason: Option<String>,
 }
 
 // ------------------------------------------------------------------ kinds

@@ -58587,7 +58587,8 @@ data class SentinelChallenge (
     var `recordValue`: kotlin.String?
     , 
     /**
-     * For `file_challenge`: where to serve the token (`/.well-known/sentinel-verify.txt`).
+     * For `file_challenge`: where to serve the token
+     * (`/.well-known/sentinel-verify.txt`).
      */
     var `filePath`: kotlin.String?
     , 
@@ -58824,11 +58825,15 @@ public object FfiConverterTypeSentinelCheck: FfiConverterRustBuffer<SentinelChec
 
 
 /**
- * A check's thresholds; each kind reads its own (`ENGINE.md`, the check model). Stored camelCase.
+ * A check's thresholds; each kind reads its own (`ENGINE.md`, the check
+ * model). Stored camelCase.
  */
 data class SentinelCheckParams (
     /**
-     * `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`, `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`. `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`, `firewall`.
+     * `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`,
+     * `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`.
+     * `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`,
+     * `firewall`.
      */
     var `assert`: kotlin.String
     , 
@@ -59518,7 +59523,8 @@ data class SentinelGate (
     var `allowedTier`: kotlin.UInt
     , 
     /**
-     * Why not: `internal`, `not_verified`, `over_policy`, `no_ports`, `no_proof`.
+     * Why not: `internal`, `not_verified`, `over_policy`, `no_ports`,
+     * `no_proof`.
      */
     var `reason`: kotlin.String?
     
@@ -60037,7 +60043,8 @@ public object FfiConverterTypeSentinelMemory: FfiConverterRustBuffer<SentinelMem
 
 
 /**
- * The member's own model, as kept (the key never leaves the vault through this view).
+ * The member's own model, as kept (the key never leaves the vault through
+ * this view).
  */
 data class SentinelOwnModel (
     /**
@@ -60508,7 +60515,8 @@ public object FfiConverterTypeSentinelScope: FfiConverterRustBuffer<SentinelScop
  */
 data class SentinelStackItem (
     /**
-     * `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`, `packagist`, `deb`, `rpm` or `product`.
+     * `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`,
+     * `packagist`, `deb`, `rpm` or `product`.
      */
     var `ecosystem`: kotlin.String
     , 
@@ -61045,7 +61053,8 @@ public object FfiConverterTypeSentinelVigilMessage: FfiConverterRustBuffer<Senti
  */
 data class SentinelVigilReply (
     /**
-     * `reply`, or `crisis` (show the fixed reply and the 988 card; nothing was sent or kept).
+     * `reply`, or `crisis` (show the fixed reply and the 988 card; nothing
+     * was sent or kept).
      */
     var `kind`: kotlin.String
     , 
@@ -61187,7 +61196,8 @@ public object FfiConverterTypeSentinelVigilThread: FfiConverterRustBuffer<Sentin
  */
 data class SentinelVigilTurn (
     /**
-     * `turn` (run `lines` on the device's model) or `crisis` (show the fixed reply; run nothing).
+     * `turn` (run `lines` on the device's model) or `crisis` (show the
+     * fixed reply; run nothing).
      */
     var `kind`: kotlin.String
     , 

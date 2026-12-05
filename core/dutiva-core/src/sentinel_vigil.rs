@@ -40,6 +40,11 @@ use crate::http::{Client, Method, Request};
 use crate::model_api::{chat_base, model_names, strip_thinking, turn_signal};
 use crate::sentinel::{Kind, invalid};
 
+pub use dutiva_types::sentinel::{
+    SentinelAttachment, SentinelChatLine, SentinelOwnModel, SentinelVigilMessage,
+    SentinelVigilReply, SentinelVigilThread, SentinelVigilTurn,
+};
+
 const BRAIN_KEY: &str = "sentinel_vigil_brain";
 const URL_KEY: &str = "sentinel_vigil_own_url";
 const MODEL_KEY: &str = "sentinel_vigil_own_model";
@@ -63,15 +68,6 @@ const HISTORY: usize = 16;
 const REPLY_MAX: usize = 12_000;
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(180);
 const PROBE_TIMEOUT: Duration = Duration::from_secs(8);
-
-/// A file the member attaches to a message for Vigil.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SentinelAttachment {
-    /// Its file name (its extension says what it is).
-    pub name: String,
-    /// Its bytes.
-    pub bytes: Vec<u8>,
-}
 
 /// The most files with one message.
 pub const SENTINEL_ATTACH_MAX: usize = 4;
@@ -218,87 +214,6 @@ pub const SENTINEL_CRISIS_REPLY_FR: &str = "On dirait que ce moment est très di
 pub const SENTINEL_CRISIS_OTHERS_EN: &str = "If someone is in danger right now, call 911. For support, in Canada you can call or text 9‑8‑8 any time.";
 /// The same, in French.
 pub const SENTINEL_CRISIS_OTHERS_FR: &str = "Si quelqu’un est en danger en ce moment, appelez le 911. Pour du soutien, au Canada, vous pouvez appeler ou texter le 9‑8‑8 en tout temps.";
-
-/// The member's own model, as kept (the key never leaves the vault through
-/// this view).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelOwnModel {
-    /// The `OpenAI`-style base address.
-    pub url: String,
-    /// The model's name there.
-    pub model: String,
-    /// Whether a key is kept for it.
-    pub has_key: bool,
-    /// A cloud provider: what the member types goes to it, under its terms.
-    pub cloud: bool,
-}
-
-/// One conversation with Vigil.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelVigilThread {
-    /// Its id (`local-…` for one kept on this device only).
-    pub id: String,
-    /// Its first words, as a title.
-    pub title: String,
-    /// When it last changed (RFC 3339).
-    pub updated_at: Option<String>,
-    /// Kept on this device only (a `device` or `own` conversation).
-    pub local: bool,
-}
-
-/// One message in a conversation.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelVigilMessage {
-    /// `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-    /// When (RFC 3339), if known.
-    pub at: Option<String>,
-    /// The review-queue item an assistant turn proposed, if any.
-    pub suggestion_id: Option<String>,
-}
-
-/// What a send gave back.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct SentinelVigilReply {
-    /// `reply`, or `crisis` (show the fixed reply and the 988 card; nothing
-    /// was sent or kept).
-    pub kind: String,
-    /// The conversation it went into (none for a crisis turn).
-    pub thread_id: Option<String>,
-    /// Vigil's words (the fixed reply for a crisis turn).
-    pub reply: String,
-    /// The crisis is about someone else (911 first).
-    pub others: bool,
-    /// The action Vigil proposed, waiting in the review queue, if any.
-    pub suggestion_id: Option<String>,
-    /// What its answer stood on, as the server named it.
-    pub sources: Vec<String>,
-}
-
-/// One line of a turn for a model on this device or the member's own.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelChatLine {
-    /// `system`, `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-}
-
-/// A turn to run on this device's model.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelVigilTurn {
-    /// `turn` (run `lines` on the device's model) or `crisis` (show the
-    /// fixed reply; run nothing).
-    pub kind: String,
-    /// The crisis is about someone else.
-    pub others: bool,
-    /// The fixed reply for a crisis turn.
-    pub crisis_reply: Option<String>,
-    /// What the model reads.
-    pub lines: Vec<SentinelChatLine>,
-}
 
 #[derive(Deserialize)]
 struct StoredMessage {

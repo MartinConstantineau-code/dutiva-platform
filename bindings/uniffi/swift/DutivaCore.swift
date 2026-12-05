@@ -55351,7 +55351,8 @@ public struct SentinelChallenge: Equatable, Hashable {
      */
     public var recordValue: String?
     /**
-     * For `file_challenge`: where to serve the token (`/.well-known/sentinel-verify.txt`).
+     * For `file_challenge`: where to serve the token
+     * (`/.well-known/sentinel-verify.txt`).
      */
     public var filePath: String?
     /**
@@ -55375,7 +55376,8 @@ public struct SentinelChallenge: Equatable, Hashable {
          * For `dns_txt`: its value (`sentinel-verification=<token>`).
          */recordValue: String?, 
         /**
-         * For `file_challenge`: where to serve the token (`/.well-known/sentinel-verify.txt`).
+         * For `file_challenge`: where to serve the token
+         * (`/.well-known/sentinel-verify.txt`).
          */filePath: String?, 
         /**
          * When it lapses (48 hours on).
@@ -55688,11 +55690,15 @@ public func FfiConverterTypeSentinelCheck_lower(_ value: SentinelCheck) -> RustB
 
 
 /**
- * A check's thresholds; each kind reads its own (`ENGINE.md`, the check model). Stored camelCase.
+ * A check's thresholds; each kind reads its own (`ENGINE.md`, the check
+ * model). Stored camelCase.
  */
 public struct SentinelCheckParams: Equatable, Hashable {
     /**
-     * `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`, `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`. `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`, `firewall`.
+     * `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`,
+     * `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`.
+     * `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`,
+     * `firewall`.
      */
     public var assert: String
     /**
@@ -55756,7 +55762,10 @@ public struct SentinelCheckParams: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`, `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`. `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`, `firewall`.
+         * `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`,
+         * `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`.
+         * `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`,
+         * `firewall`.
          */assert: String, 
         /**
          * `dns_record` with `expected_mx` or `expected_ns`: the expected hosts.
@@ -56599,7 +56608,8 @@ public struct SentinelGate: Equatable, Hashable {
      */
     public var allowedTier: UInt32
     /**
-     * Why not: `internal`, `not_verified`, `over_policy`, `no_ports`, `no_proof`.
+     * Why not: `internal`, `not_verified`, `over_policy`, `no_ports`,
+     * `no_proof`.
      */
     public var reason: String?
 
@@ -56616,7 +56626,8 @@ public struct SentinelGate: Equatable, Hashable {
          * The tier the asset and the organization allow.
          */allowedTier: UInt32, 
         /**
-         * Why not: `internal`, `not_verified`, `over_policy`, `no_ports`, `no_proof`.
+         * Why not: `internal`, `not_verified`, `over_policy`, `no_ports`,
+         * `no_proof`.
          */reason: String?) {
         self.allowed = allowed
         self.tier = tier
@@ -57317,7 +57328,8 @@ public func FfiConverterTypeSentinelMemory_lower(_ value: SentinelMemory) -> Rus
 
 
 /**
- * The member's own model, as kept (the key never leaves the vault through this view).
+ * The member's own model, as kept (the key never leaves the vault through
+ * this view).
  */
 public struct SentinelOwnModel: Equatable, Hashable {
     /**
@@ -57956,7 +57968,8 @@ public func FfiConverterTypeSentinelScope_lower(_ value: SentinelScope) -> RustB
  */
 public struct SentinelStackItem: Equatable, Hashable {
     /**
-     * `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`, `packagist`, `deb`, `rpm` or `product`.
+     * `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`,
+     * `packagist`, `deb`, `rpm` or `product`.
      */
     public var ecosystem: String
     /**
@@ -57972,7 +57985,8 @@ public struct SentinelStackItem: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`, `packagist`, `deb`, `rpm` or `product`.
+         * `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`,
+         * `packagist`, `deb`, `rpm` or `product`.
          */ecosystem: String, 
         /**
          * The package or product name.
@@ -58699,7 +58713,8 @@ public func FfiConverterTypeSentinelVigilMessage_lower(_ value: SentinelVigilMes
  */
 public struct SentinelVigilReply: Equatable, Hashable {
     /**
-     * `reply`, or `crisis` (show the fixed reply and the 988 card; nothing was sent or kept).
+     * `reply`, or `crisis` (show the fixed reply and the 988 card; nothing
+     * was sent or kept).
      */
     public var kind: String
     /**
@@ -58727,7 +58742,8 @@ public struct SentinelVigilReply: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `reply`, or `crisis` (show the fixed reply and the 988 card; nothing was sent or kept).
+         * `reply`, or `crisis` (show the fixed reply and the 988 card; nothing
+         * was sent or kept).
          */kind: String, 
         /**
          * The conversation it went into (none for a crisis turn).
@@ -58897,7 +58913,8 @@ public func FfiConverterTypeSentinelVigilThread_lower(_ value: SentinelVigilThre
  */
 public struct SentinelVigilTurn: Equatable, Hashable {
     /**
-     * `turn` (run `lines` on the device's model) or `crisis` (show the fixed reply; run nothing).
+     * `turn` (run `lines` on the device's model) or `crisis` (show the
+     * fixed reply; run nothing).
      */
     public var kind: String
     /**
@@ -58917,7 +58934,8 @@ public struct SentinelVigilTurn: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `turn` (run `lines` on the device's model) or `crisis` (show the fixed reply; run nothing).
+         * `turn` (run `lines` on the device's model) or `crisis` (show the
+         * fixed reply; run nothing).
          */kind: String, 
         /**
          * The crisis is about someone else.
