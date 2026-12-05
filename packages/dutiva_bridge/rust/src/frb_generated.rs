@@ -43793,6 +43793,26 @@ const _: fn() = || {
         let _: bool = HrLeaveNow.imminent;
     }
     {
+        let HrModelProvider = None::<crate::api::core::HrModelProvider>.unwrap();
+        let _: String = HrModelProvider.id;
+        let _: String = HrModelProvider.name;
+        let _: String = HrModelProvider.kind;
+        let _: Option<String> = HrModelProvider.base_url;
+        let _: Option<String> = HrModelProvider.secret_name;
+        let _: bool = HrModelProvider.active;
+        let _: Vec<String> = HrModelProvider.modalities;
+    }
+    {
+        let HrModelRoute = None::<crate::api::core::HrModelRoute>.unwrap();
+        let _: String = HrModelRoute.id;
+        let _: String = HrModelRoute.route_key;
+        let _: String = HrModelRoute.operation;
+        let _: Option<String> = HrModelRoute.provider_id;
+        let _: String = HrModelRoute.model_name;
+        let _: bool = HrModelRoute.active;
+        let _: Vec<String> = HrModelRoute.modalities;
+    }
+    {
         let HrMonthPoint = None::<crate::api::core::HrMonthPoint>.unwrap();
         let _: String = HrMonthPoint.month;
         let _: u32 = HrMonthPoint.value;
@@ -65350,55 +65370,55 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrMilestone>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrModelProvider {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrModelProvider> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.name.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.base_url.into_into_dart().into_dart(),
-            self.secret_name.into_into_dart().into_dart(),
-            self.active.into_into_dart().into_dart(),
-            self.modalities.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.base_url.into_into_dart().into_dart(),
+            self.0.secret_name.into_into_dart().into_dart(),
+            self.0.active.into_into_dart().into_dart(),
+            self.0.modalities.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrModelProvider
+    for FrbWrapper<crate::api::core::HrModelProvider>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrModelProvider>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrModelProvider>>
     for crate::api::core::HrModelProvider
 {
-    fn into_into_dart(self) -> crate::api::core::HrModelProvider {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrModelProvider> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrModelRoute {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrModelRoute> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.route_key.into_into_dart().into_dart(),
-            self.operation.into_into_dart().into_dart(),
-            self.provider_id.into_into_dart().into_dart(),
-            self.model_name.into_into_dart().into_dart(),
-            self.active.into_into_dart().into_dart(),
-            self.modalities.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.route_key.into_into_dart().into_dart(),
+            self.0.operation.into_into_dart().into_dart(),
+            self.0.provider_id.into_into_dart().into_dart(),
+            self.0.model_name.into_into_dart().into_dart(),
+            self.0.active.into_into_dart().into_dart(),
+            self.0.modalities.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrModelRoute
+    for FrbWrapper<crate::api::core::HrModelRoute>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrModelRoute>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrModelRoute>>
     for crate::api::core::HrModelRoute
 {
-    fn into_into_dart(self) -> crate::api::core::HrModelRoute {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrModelRoute> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs

@@ -6646,22 +6646,12 @@ impl DutivaCore {
 
     /// The model providers, by name (online; staff only).
     pub fn hr_model_providers(&self) -> Result<Vec<HrModelProvider>> {
-        Ok(self
-            .0
-            .hr_model_providers()?
-            .into_iter()
-            .map(hr_model_provider_out)
-            .collect())
+        Ok(self.0.hr_model_providers()?)
     }
 
     /// The model routes, by key (online; staff only).
     pub fn hr_model_routes(&self) -> Result<Vec<HrModelRoute>> {
-        Ok(self
-            .0
-            .hr_model_routes()?
-            .into_iter()
-            .map(hr_model_route_out)
-            .collect())
+        Ok(self.0.hr_model_routes()?)
     }
 
     /// Registers a provider; its id (online; staff only).
@@ -12713,8 +12703,9 @@ fn hr_analytics_out(x: dutiva_core::hr_analytics::HrAnalytics) -> HrAnalytics {
 }
 
 pub use dutiva_types::hr::{
-    HrActionItem, HrActionOutcome, HrCount, HrExpiries, HrExpiry, HrLeaveNow, HrMonthPoint,
-    HrNotification, HrProposedAction, HrScore, HrScoreComponent, HrScoreSnapshot,
+    HrActionItem, HrActionOutcome, HrCount, HrExpiries, HrExpiry, HrLeaveNow, HrModelProvider,
+    HrModelRoute, HrMonthPoint, HrNotification, HrProposedAction, HrScore, HrScoreComponent,
+    HrScoreSnapshot,
 };
 
 /// One month's value.
@@ -12888,6 +12879,44 @@ pub struct HrActionOutcome {
     pub count: u32,
     /// What it touched, or the first records a read found.
     pub items: Vec<HrActionItem>,
+}
+
+/// A model provider the Advisor's routes may use.
+#[uniffi::remote(Record)]
+pub struct HrModelProvider {
+    /// Its id.
+    pub id: String,
+    /// Its name as shown.
+    pub name: String,
+    /// `local`, `openai`… as the server records it.
+    pub kind: String,
+    /// Its OpenAI-compatible address, if any.
+    pub base_url: Option<String>,
+    /// Its key is an edge-function secret (its name; never the key).
+    pub secret_name: Option<String>,
+    /// In use.
+    pub active: bool,
+    /// What it accepts: `text`, `image`, `document`.
+    pub modalities: Vec<String>,
+}
+
+/// One of the server's model routes (`advisor_chat`…).
+#[uniffi::remote(Record)]
+pub struct HrModelRoute {
+    /// Its id.
+    pub id: String,
+    /// Which call resolves it (`advisor_chat`).
+    pub route_key: String,
+    /// What it does (`chat`…).
+    pub operation: String,
+    /// The provider it points at.
+    pub provider_id: Option<String>,
+    /// The model it asks for.
+    pub model_name: String,
+    /// In use.
+    pub active: bool,
+    /// What it accepts.
+    pub modalities: Vec<String>,
 }
 
 // ------------------------------------------------- HR candidate assessments (ADR-0020)
@@ -13825,68 +13854,6 @@ fn hr_attachment_out(x: dutiva_core::hr_attach::HrAttachment) -> HrAttachment {
 }
 
 // ------------------------------------------------- HR: where Dutiva's Advisor runs (staff, ADR-0020)
-
-/// A model provider the Advisor's routes may use.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrModelProvider {
-    /// Its id.
-    pub id: String,
-    /// Its name as shown.
-    pub name: String,
-    /// `local`, `openai`… as the server records it.
-    pub kind: String,
-    /// Its OpenAI-compatible address, if any.
-    pub base_url: Option<String>,
-    /// The secret holding its key (its name; never the key).
-    pub secret_name: Option<String>,
-    /// In use.
-    pub active: bool,
-    /// What it accepts: `text`, `image`, `document`.
-    pub modalities: Vec<String>,
-}
-
-fn hr_model_provider_out(x: dutiva_core::hr_models::HrModelProvider) -> HrModelProvider {
-    HrModelProvider {
-        id: x.id,
-        name: x.name,
-        kind: x.kind,
-        base_url: x.base_url,
-        secret_name: x.secret_name,
-        active: x.active,
-        modalities: x.modalities,
-    }
-}
-
-/// One of the server's model routes (`advisor_chat`…).
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrModelRoute {
-    /// Its id.
-    pub id: String,
-    /// Which call resolves it.
-    pub route_key: String,
-    /// What it does.
-    pub operation: String,
-    /// The provider it points at.
-    pub provider_id: Option<String>,
-    /// The model it asks for.
-    pub model_name: String,
-    /// In use.
-    pub active: bool,
-    /// What it accepts.
-    pub modalities: Vec<String>,
-}
-
-fn hr_model_route_out(x: dutiva_core::hr_models::HrModelRoute) -> HrModelRoute {
-    HrModelRoute {
-        id: x.id,
-        route_key: x.route_key,
-        operation: x.operation,
-        provider_id: x.provider_id,
-        model_name: x.model_name,
-        active: x.active,
-        modalities: x.modalities,
-    }
-}
 
 // ------------------------------------------------- HR: an organization's own deletion (ADR-0020)
 

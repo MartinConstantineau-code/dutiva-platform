@@ -16,50 +16,14 @@
 use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
+pub use dutiva_types::hr::{HrModelProvider, HrModelRoute};
+
 use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::hr_work::invalid;
 
 /// What a model may be given besides text.
 pub const HR_MODALITIES: &[&str] = &["text", "image", "document"];
-
-/// A model provider the Advisor's routes may use.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrModelProvider {
-    /// Its id.
-    pub id: String,
-    /// Its name as shown.
-    pub name: String,
-    /// `local`, `openai`… as the server records it.
-    pub kind: String,
-    /// Its OpenAI-compatible address, if any.
-    pub base_url: Option<String>,
-    /// Its key is an edge-function secret (its name; never the key).
-    pub secret_name: Option<String>,
-    /// In use.
-    pub active: bool,
-    /// What it accepts: `text`, `image`, `document`.
-    pub modalities: Vec<String>,
-}
-
-/// One of the server's model routes (`advisor_chat`…).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrModelRoute {
-    /// Its id.
-    pub id: String,
-    /// Which call resolves it (`advisor_chat`).
-    pub route_key: String,
-    /// What it does (`chat`…).
-    pub operation: String,
-    /// The provider it points at.
-    pub provider_id: Option<String>,
-    /// The model it asks for.
-    pub model_name: String,
-    /// In use.
-    pub active: bool,
-    /// What it accepts.
-    pub modalities: Vec<String>,
-}
 
 fn s(v: &Value, k: &str) -> Option<String> {
     v.get(k).and_then(Value::as_str).map(str::to_owned)

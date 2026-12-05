@@ -458,6 +458,11 @@ through, including Advisor replies' nested action cards. HR's rebuilt release
 WebAssembly is 8,941,128 bytes (2,901,466 after gzip), 113,535 below the
 typed-stub measurement.
 
+2026-12-05 — HR's model-provider and route records move into `dutiva-types`.
+Both adapters pass them straight through. HR's rebuilt release WebAssembly is
+8,940,620 bytes (2,901,684 after gzip), 114,043 below the typed-stub
+measurement.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

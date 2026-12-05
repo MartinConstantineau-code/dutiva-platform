@@ -5,7 +5,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 
 Library's product facade records, Wellness's exact-shape assistant,
 guidance, journey, community, notes, journal, habit, record and guide-check
-records, HR's exact-shape analytics, compliance-score and action records, Careers', Press',
+records, HR's exact-shape analytics, compliance-score, action and model-route records, Careers', Press',
 Sentinel's, Ops' and Invest's exact-shape facade records,
 the shared assistant-autonomy records and the local/own-assistant records
 live in the small data-only `core/dutiva-types`
