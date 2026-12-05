@@ -43667,6 +43667,12 @@ const _: fn() = || {
         let _: i64 = CommunityTopic.position;
     }
     {
+        let CompiledLine = None::<crate::api::core::CompiledLine>.unwrap();
+        let _: String = CompiledLine.kind;
+        let _: String = CompiledLine.key;
+        let _: Vec<String> = CompiledLine.args;
+    }
+    {
         let DayCard = None::<crate::api::core::DayCard>.unwrap();
         let _: String = DayCard.day;
         let _: Option<u8> = DayCard.mood;
@@ -44449,6 +44455,18 @@ const _: fn() = || {
         let _: bool = MiraUnsent.others;
         let _: String = MiraUnsent.held_at;
         let _: bool = MiraUnsent.stale;
+    }
+    {
+        let NewMemory = None::<crate::api::core::NewMemory>.unwrap();
+        let _: String = NewMemory.text;
+        let _: String = NewMemory.kind;
+        let _: Option<String> = NewMemory.subject_kind;
+        let _: Option<String> = NewMemory.subject_ref;
+        let _: bool = NewMemory.device_only;
+        let _: bool = NewMemory.assistant_may_read;
+        let _: Option<String> = NewMemory.review_at;
+        let _: Option<String> = NewMemory.expires_at;
+        let _: bool = NewMemory.imported;
     }
     {
         let NewPastTrade = None::<crate::api::core::NewPastTrade>.unwrap();
@@ -63976,25 +63994,25 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CommunityTop
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CompiledLine {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CompiledLine> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.key.into_into_dart().into_dart(),
-            self.args.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.key.into_into_dart().into_dart(),
+            self.0.args.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CompiledLine
+    for FrbWrapper<crate::api::core::CompiledLine>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CompiledLine>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CompiledLine>>
     for crate::api::core::CompiledLine
 {
-    fn into_into_dart(self) -> crate::api::core::CompiledLine {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CompiledLine> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -67468,28 +67486,31 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::MiraUnsent>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::NewMemory {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::NewMemory> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.text.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.subject_kind.into_into_dart().into_dart(),
-            self.subject_ref.into_into_dart().into_dart(),
-            self.device_only.into_into_dart().into_dart(),
-            self.assistant_may_read.into_into_dart().into_dart(),
-            self.review_at.into_into_dart().into_dart(),
-            self.expires_at.into_into_dart().into_dart(),
-            self.imported.into_into_dart().into_dart(),
+            self.0.text.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.subject_kind.into_into_dart().into_dart(),
+            self.0.subject_ref.into_into_dart().into_dart(),
+            self.0.device_only.into_into_dart().into_dart(),
+            self.0.assistant_may_read.into_into_dart().into_dart(),
+            self.0.review_at.into_into_dart().into_dart(),
+            self.0.expires_at.into_into_dart().into_dart(),
+            self.0.imported.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::NewMemory {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::NewMemory>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::NewMemory>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::NewMemory>>
     for crate::api::core::NewMemory
 {
-    fn into_into_dart(self) -> crate::api::core::NewMemory {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::NewMemory> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs

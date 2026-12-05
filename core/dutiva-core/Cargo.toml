@@ -94,7 +94,7 @@ agent = ["sync", "dep:dutiva-types"]
 preview = ["invest", "wellness"]
 # The memory record: what the member keeps and lets the assistant read
 # (docs/specs/memory-record.md). Syncs through `sync`.
-memory = ["store"]
+memory = ["store", "dep:dutiva-types"]
 # The daily check-in (Wellness): mood, energy and a note, one per day.
 # Syncs through `sync`.
 checkin = ["store"]
@@ -167,7 +167,7 @@ tally = ["trades", "safety", "charter", "dep:dutiva-types"]
 # what each answer becomes and the web's lint (`regex` compiles the
 # holder's own clauses; `iana-time-zone` names the device's zone, which
 # quiet hours keep, A8.3).
-charter = ["trades", "dep:regex", "dep:iana-time-zone"]
+charter = ["trades", "dep:regex", "dep:iana-time-zone", "dep:dutiva-types"]
 # Headlines (Invest): the shared feed for what the holder holds and
 # watches, deduped, clustered and sorted as the web does, read on every
 # sync; muting a source goes through the server. Today hides them on an

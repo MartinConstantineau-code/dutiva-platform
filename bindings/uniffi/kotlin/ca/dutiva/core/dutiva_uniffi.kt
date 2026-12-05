@@ -36083,13 +36083,24 @@ public object FfiConverterTypeCommunityTopic: FfiConverterRustBuffer<CommunityTo
 
 
 /**
- * What one answer became: a number, a rule or a reason (Invest).
+ * One line of what an article's answers became: a number the app
+ * measures, a rule it checks, or a reason it shows back. The app words
+ * `key` and fills it with `args` (decimal numbers, days, names).
  */
 data class CompiledLine (
+    /**
+     * `number`, `rule` or `reason`.
+     */
     var `kind`: kotlin.String
     , 
+    /**
+     * What it says, e.g. `runway`, `sleeve_band`, `reason`.
+     */
     var `key`: kotlin.String
     , 
+    /**
+     * What fills it, in order.
+     */
     var `args`: List<kotlin.String>
     
 ){
@@ -46947,24 +46958,49 @@ public object FfiConverterTypeMiraUnsent: FfiConverterRustBuffer<MiraUnsent> {
  * A memory the member writes, or carries in from another Dutiva app.
  */
 data class NewMemory (
+    /**
+     * The memory, 1 to 4,000 characters.
+     */
     var `text`: kotlin.String
     , 
+    /**
+     * One of `KINDS` in `dutiva-core`.
+     */
     var `kind`: kotlin.String
     , 
+    /**
+     * What it is about; set both or neither.
+     */
     var `subjectKind`: kotlin.String?
     , 
+    /**
+     * The thing itself.
+     */
     var `subjectRef`: kotlin.String?
     , 
+    /**
+     * Keep it on this device only.
+     */
     var `deviceOnly`: kotlin.Boolean
     , 
+    /**
+     * Let the assistant read it. Ignored for a carried copy.
+     */
     var `assistantMayRead`: kotlin.Boolean
     , 
+    /**
+     * When to ask again (RFC 3339).
+     */
     var `reviewAt`: kotlin.String?
     , 
+    /**
+     * When it lapses (RFC 3339).
+     */
     var `expiresAt`: kotlin.String?
     , 
     /**
-     * Carried in (ADR-0002): stored as `imported`, with no assistant consent.
+     * Carried from another Dutiva app or an export (ADR-0002): stored as
+     * `imported`, with no provenance and no assistant consent.
      */
     var `imported`: kotlin.Boolean
     
