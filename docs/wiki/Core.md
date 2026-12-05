@@ -8,7 +8,8 @@ guidance, journey, community, notes, journal, habit, record and guide-check
 records, HR's exact-shape analytics, compliance-score, action, model-route,
 settings, Advisor, support, attachment, organization-close, calendar, candidate-assessment, document, signing, workflow, knowledge, schema-driven record and memory-fact records, Careers', Press', Sentinel's, Ops' and Invest's
 exact-shape facade records,
-the shared assistant-autonomy records and the local/own-assistant records
+the shared assistant-autonomy records, the local/own-assistant records,
+the shared memory input and Invest's compiled Charter lines
 live in the small data-only `core/dutiva-types`
 crate (ADR-0031). `dutiva-core` re-exports them at the same paths, so
 callers still use `dutiva_core::shelf::ShelfItem`,
@@ -19,6 +20,7 @@ callers still use `dutiva_core::shelf::ShelfItem`,
 `dutiva_core::trades::NewTrade`, `dutiva_core::mira::MiraProposal`,
 `dutiva_core::notes::NotesInbox`, `dutiva_core::days::DayCard` and
 `dutiva_core::guide::GentleChecks`,
+`dutiva_core::memory::NewMemory`, `dutiva_core::charter_draft::CompiledLine`,
 `dutiva_core::hr_analytics::HrExpiries` and
 `dutiva_core::hr_advisor::HrAdvisorThread`;
 the crate carries no domain rules and no binding-generator dependency.

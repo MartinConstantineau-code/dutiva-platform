@@ -501,6 +501,21 @@ HR records still copied in the adapters are the deliberate exceptions:
 sync-state reshapes, narrowed integer fields, analytics' narrowed parent and
 adapter-shaped door/pay results.
 
+2026-12-05 — The final exact-shape shared-input/output records move into
+`dutiva-types`: Invest's Charter compiled line and the shared `NewMemory`
+input used by Invest and Wellness. `dutiva-core` re-exports both at their
+existing paths, Flutter uses compile-checked mirrors and UniFFI remote
+records, and both adapters pass them straight through in both directions.
+`CashTotal` intentionally stays in `dutiva-core` and the adapters because
+`ledger.rs` is part of the portable store/sync base while `dutiva-types` is
+product-feature-gated; reshaped memory views and review-source evidence stay
+adapter conversions. Generated Kotlin/Swift and Dart shapes are unchanged
+apart from documentation. Invest's rebuilt release WebAssembly is 7,179,606
+bytes (2,269,620 after gzip), 124,409 below the typed-stub measurement;
+Wellness's is 7,158,524 bytes (2,274,419 after gzip), 120,246 below. UniFFI's
+`all-products` dependency, the remaining borrowing seam and product facades
+beyond Library remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

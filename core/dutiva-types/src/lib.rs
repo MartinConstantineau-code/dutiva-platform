@@ -9,6 +9,7 @@ pub mod assistant;
 pub mod careers;
 pub mod hr;
 pub mod invest;
+pub mod memory;
 pub mod ops;
 pub mod press;
 pub mod sentinel;

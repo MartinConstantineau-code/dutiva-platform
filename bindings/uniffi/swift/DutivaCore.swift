@@ -25477,16 +25477,36 @@ public func FfiConverterTypeCommunityTopic_lower(_ value: CommunityTopic) -> Rus
 
 
 /**
- * What one answer became: a number, a rule or a reason (Invest).
+ * One line of what an article's answers became: a number the app
+ * measures, a rule it checks, or a reason it shows back. The app words
+ * `key` and fills it with `args` (decimal numbers, days, names).
  */
 public struct CompiledLine: Equatable, Hashable {
+    /**
+     * `number`, `rule` or `reason`.
+     */
     public var kind: String
+    /**
+     * What it says, e.g. `runway`, `sleeve_band`, `reason`.
+     */
     public var key: String
+    /**
+     * What fills it, in order.
+     */
     public var args: [String]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(kind: String, key: String, args: [String]) {
+    public init(
+        /**
+         * `number`, `rule` or `reason`.
+         */kind: String,
+        /**
+         * What it says, e.g. `runway`, `sleeve_band`, `reason`.
+         */key: String,
+        /**
+         * What fills it, in order.
+         */args: [String]) {
         self.kind = kind
         self.key = key
         self.args = args
@@ -40092,24 +40112,74 @@ public func FfiConverterTypeMiraUnsent_lower(_ value: MiraUnsent) -> RustBuffer 
  * A memory the member writes, or carries in from another Dutiva app.
  */
 public struct NewMemory: Equatable, Hashable {
+    /**
+     * The memory, 1 to 4,000 characters.
+     */
     public var text: String
+    /**
+     * One of `KINDS` in `dutiva-core`.
+     */
     public var kind: String
+    /**
+     * What it is about; set both or neither.
+     */
     public var subjectKind: String?
+    /**
+     * The thing itself.
+     */
     public var subjectRef: String?
+    /**
+     * Keep it on this device only.
+     */
     public var deviceOnly: Bool
+    /**
+     * Let the assistant read it. Ignored for a carried copy.
+     */
     public var assistantMayRead: Bool
+    /**
+     * When to ask again (RFC 3339).
+     */
     public var reviewAt: String?
+    /**
+     * When it lapses (RFC 3339).
+     */
     public var expiresAt: String?
     /**
-     * Carried in (ADR-0002): stored as `imported`, with no assistant consent.
+     * Carried from another Dutiva app or an export (ADR-0002): stored as
+     * `imported`, with no provenance and no assistant consent.
      */
     public var imported: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(text: String, kind: String, subjectKind: String?, subjectRef: String?, deviceOnly: Bool, assistantMayRead: Bool, reviewAt: String?, expiresAt: String?, 
+    public init(
         /**
-         * Carried in (ADR-0002): stored as `imported`, with no assistant consent.
+         * The memory, 1 to 4,000 characters.
+         */text: String,
+        /**
+         * One of `KINDS` in `dutiva-core`.
+         */kind: String,
+        /**
+         * What it is about; set both or neither.
+         */subjectKind: String?,
+        /**
+         * The thing itself.
+         */subjectRef: String?,
+        /**
+         * Keep it on this device only.
+         */deviceOnly: Bool,
+        /**
+         * Let the assistant read it. Ignored for a carried copy.
+         */assistantMayRead: Bool,
+        /**
+         * When to ask again (RFC 3339).
+         */reviewAt: String?,
+        /**
+         * When it lapses (RFC 3339).
+         */expiresAt: String?,
+        /**
+         * Carried from another Dutiva app or an export (ADR-0002): stored as
+         * `imported`, with no provenance and no assistant consent.
          */imported: Bool) {
         self.text = text
         self.kind = kind

@@ -1644,18 +1644,7 @@ pub(crate) fn lint(b: &Body, ctx: &LintContext) -> Vec<CharterFinding> {
 
 // ── what each answer became (compiled.ts), as keys and values ─────────
 
-/// One line of what an article's answers became: a number the app
-/// measures, a rule it checks, or a reason it shows back. The app words
-/// `key` and fills it with `args` (decimal numbers, days, names).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CompiledLine {
-    /// `number`, `rule` or `reason`.
-    pub kind: String,
-    /// What it says, e.g. `runway`, `sleeve_band`, `reason`.
-    pub key: String,
-    /// What fills it, in order.
-    pub args: Vec<String>,
-}
+pub use dutiva_types::invest::CompiledLine;
 
 /// A number as decimal text with at most `places` decimals, no trailing
 /// zeros (`6.6`, `65`).

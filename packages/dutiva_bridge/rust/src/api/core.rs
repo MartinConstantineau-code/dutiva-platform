@@ -2045,9 +2045,9 @@ fn invest_calls(v: dutiva_core::InvestCallsView) -> InvestCalls {
 }
 
 pub use dutiva_types::invest::{
-    CheckInput, CheckupReason, DriverInput, GoalInput, HeldState, NewPastTrade, NewTrade,
-    OvernightItem, RecordTrade, RecurringInput, RuleCondition, RuleConditionInput, RuleInput,
-    StressLeg, TallySent, TopicInput, TradeBreak, TradeOutcome, TrendPoint,
+    CheckInput, CheckupReason, CompiledLine, DriverInput, GoalInput, HeldState, NewPastTrade,
+    NewTrade, OvernightItem, RecordTrade, RecurringInput, RuleCondition, RuleConditionInput,
+    RuleInput, StressLeg, TallySent, TopicInput, TradeBreak, TradeOutcome, TrendPoint,
 };
 
 // flutter_rust_bridge's mirrors compile-check these shared Invest records
@@ -2498,11 +2498,16 @@ pub struct CharterFinding {
     pub count: Option<u32>,
 }
 
-/// What one answer became: a number, a rule or a reason (Invest).
-#[derive(Debug, Clone)]
-pub struct CompiledLine {
+/// One line of what an article's answers became: a number the app
+/// measures, a rule it checks, or a reason it shows back. The app words
+/// `key` and fills it with `args` (decimal numbers, days, names).
+#[frb(mirror(CompiledLine))]
+pub struct _CompiledLine {
+    /// `number`, `rule` or `reason`.
     pub kind: String,
+    /// What it says, e.g. `runway`, `sleeve_band`, `reason`.
     pub key: String,
+    /// What fills it, in order.
     pub args: Vec<String>,
 }
 
@@ -2634,21 +2639,12 @@ fn draft_charter_finding(v: dutiva_core::CharterFinding) -> CharterFinding {
 }
 
 #[cfg(feature = "invest")]
-fn draft_compiled_line(v: dutiva_core::CompiledLine) -> CompiledLine {
-    CompiledLine {
-        kind: v.kind,
-        key: v.key,
-        args: v.args,
-    }
-}
-
-#[cfg(feature = "invest")]
 fn draft_charter_article(v: dutiva_core::CharterArticleView) -> CharterArticle {
     CharterArticle {
         id: v.id,
         errors: v.errors,
         warns: v.warns,
-        compiled: v.compiled.into_iter().map(draft_compiled_line).collect(),
+        compiled: v.compiled,
     }
 }
 
@@ -2875,6 +2871,8 @@ pub struct TallyThread {
     /// (ADR-0015).
     pub on_device: bool,
 }
+
+pub use dutiva_types::memory::NewMemory;
 
 pub use dutiva_types::assistant::{
     AssistantReply, AssistantTurn, ChatLine, LocalProposal, OwnModel,
@@ -3608,17 +3606,26 @@ pub struct Memory {
 }
 
 /// A memory the member writes, or carries in from another Dutiva app.
-#[derive(Debug, Clone)]
-pub struct NewMemory {
+#[frb(mirror(NewMemory))]
+pub struct _NewMemory {
+    /// The memory, 1 to 4,000 characters.
     pub text: String,
+    /// One of `KINDS` in `dutiva-core`.
     pub kind: String,
+    /// What it is about; set both or neither.
     pub subject_kind: Option<String>,
+    /// The thing itself.
     pub subject_ref: Option<String>,
+    /// Keep it on this device only.
     pub device_only: bool,
+    /// Let the assistant read it. Ignored for a carried copy.
     pub assistant_may_read: bool,
+    /// When to ask again (RFC 3339).
     pub review_at: Option<String>,
+    /// When it lapses (RFC 3339).
     pub expires_at: Option<String>,
-    /// Carried in (ADR-0002): stored as `imported`, with no assistant consent.
+    /// Carried from another Dutiva app or an export (ADR-0002): stored as
+    /// `imported`, with no provenance and no assistant consent.
     pub imported: bool,
 }
 
@@ -10433,17 +10440,7 @@ impl DutivaCore {
 
     #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn remember(&self, new: NewMemory) -> Result<String, Failure> {
-        Ok(self.0.remember(&dutiva_core::NewMemory {
-            text: new.text,
-            kind: new.kind,
-            subject_kind: new.subject_kind,
-            subject_ref: new.subject_ref,
-            device_only: new.device_only,
-            assistant_may_read: new.assistant_may_read,
-            review_at: new.review_at,
-            expires_at: new.expires_at,
-            imported: new.imported,
-        })?)
+        Ok(self.0.remember(&new)?)
     }
 
     #[cfg(not(any(feature = "invest", feature = "wellness")))]
