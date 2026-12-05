@@ -1049,8 +1049,6 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_press_paige_own_model(
-    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_sentinel_vigil_own_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access(
@@ -1140,8 +1138,6 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_press_paige_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_sentinel_vigil_thread(
     ): Int
@@ -1719,150 +1715,6 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_post(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_active_membership(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_add_to_list(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_agent_ceiling(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_assets(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_briefs(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_calendar(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_campaigns(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_check_geo_prompt(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_check_keyword(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_contacts(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_content(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_create_organization(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_delete_record(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_desk_counts(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_desk_runs(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_door(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_draft_content(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_feeds(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_fetch_meta(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_geo_prompts(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_keywords(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_leave_organization(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_list_members(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_lists(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mark_pitch_sent(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_memberships(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mentions(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_month_summary(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_email(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_url(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_outlets(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_brain(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_answer(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_turn(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_messages(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_model(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_probe(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_send(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_threads(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_undo(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_mailto(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_outcome(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitches(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_brief(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_media_list(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_pitch(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_prompts(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_publish_release(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_releases(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_report(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_resolve_suggestion(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_run_sweep(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_asset(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_brief(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_campaign(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_contact(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_content(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_feed(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_geo_prompt(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_keyword(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_list(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_mention(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_outlet(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_pitch(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_release(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_agent_ceiling(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_asset_visible(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_newsroom_email(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_suggest_tone(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_suggestions(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_unpublish_release(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_write_release(
-    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_private_moments_on(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_profile(
@@ -2164,12 +2016,6 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_held(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_saved(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_active_organization(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_brain(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_private_moments_on(
     ): Int
@@ -2703,8 +2549,6 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_ops(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press(
-    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_sentinel(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness(
@@ -2886,8 +2730,6 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_ops(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
-    external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_press(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_sentinel(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_wellness(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3010,8 +2852,6 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_voice(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_press_paige_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_sentinel_vigil_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_access(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -3101,8 +2941,6 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_press_paige_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_sentinel_vigil_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -3680,150 +3518,6 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_post(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`parentId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,`audience`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_active_membership(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_add_to_list(`ptr`: Long,`listId`: RustBuffer.ByValue,`contactId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_agent_ceiling(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_assets(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_briefs(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_calendar(`ptr`: Long,`from`: RustBuffer.ByValue,`to`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_campaigns(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_check_geo_prompt(`ptr`: Long,`id`: RustBuffer.ByValue,`result`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_check_keyword(`ptr`: Long,`id`: RustBuffer.ByValue,`position`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_contacts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_content(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_create_organization(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_delete_record(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_desk_counts(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_desk_runs(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_door(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_draft_content(`ptr`: Long,`kind`: RustBuffer.ByValue,`channel`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,`notes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_feeds(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_fetch_meta(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_geo_prompts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_keywords(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_list_members(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_lists(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_mark_pitch_sent(`ptr`: Long,`id`: RustBuffer.ByValue,`at`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_memberships(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_mentions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_month_summary(`ptr`: Long,`month`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_newsroom_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_newsroom_url(`ptr`: Long,`lang`: RustBuffer.ByValue,`releaseId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_outlets(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,`fileNames`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`files`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_own_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`files`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_undo(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_mailto(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_outcome(`ptr`: Long,`id`: RustBuffer.ByValue,`outcome`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitches(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_brief(`ptr`: Long,`kind`: RustBuffer.ByValue,`subject`: RustBuffer.ByValue,`contactId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_media_list(`ptr`: Long,`story`: RustBuffer.ByValue,`listId`: RustBuffer.ByValue,`listName`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_pitch(`ptr`: Long,`contactId`: RustBuffer.ByValue,`angle`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_prompts(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_publish_release(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_releases(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_report(`ptr`: Long,`month`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_resolve_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,`accept`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_run_sweep(`ptr`: Long,`what`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_asset(`ptr`: Long,`asset`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_brief(`ptr`: Long,`brief`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_campaign(`ptr`: Long,`campaign`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_contact(`ptr`: Long,`contact`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_content(`ptr`: Long,`content`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_feed(`ptr`: Long,`feed`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_geo_prompt(`ptr`: Long,`geoPrompt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_keyword(`ptr`: Long,`keyword`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_list(`ptr`: Long,`list`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_mention(`ptr`: Long,`mention`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_outlet(`ptr`: Long,`outlet`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_pitch(`ptr`: Long,`pitch`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_release(`ptr`: Long,`release`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_agent_ceiling(`ptr`: Long,`caps`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_asset_visible(`ptr`: Long,`id`: RustBuffer.ByValue,`visible`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_newsroom_email(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_suggest_tone(`ptr`: Long,`title`: RustBuffer.ByValue,`source`: RustBuffer.ByValue,`mentionId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_suggestions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_unpublish_release(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_write_release(`ptr`: Long,`angle`: RustBuffer.ByValue,`facts`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_private_moments_on(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_profile(`ptr`: Long,`handle`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -4125,12 +3819,6 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_post_held(`ptr`: Long,`postId`: RustBuffer.ByValue,`held`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_post_saved(`ptr`: Long,`postId`: RustBuffer.ByValue,`saved`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_private_moments_on(`ptr`: Long,`on`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -5371,9 +5059,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice() and 0xFFFF) != 5541) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_press_paige_own_model() and 0xFFFF) != 39963) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_sentinel_vigil_own_model() and 0xFFFF) != 34395) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5507,9 +5192,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings() and 0xFFFF) != 50792) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_press_paige_thread() and 0xFFFF) != 23478) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_sentinel_vigil_thread() and 0xFFFF) != 36779) {
@@ -6376,222 +6058,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_post() and 0xFFFF) != 61048) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_active_membership() and 0xFFFF) != 44056) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_add_to_list() and 0xFFFF) != 33852) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_agent_ceiling() and 0xFFFF) != 60506) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_assets() and 0xFFFF) != 7399) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_briefs() and 0xFFFF) != 49420) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_calendar() and 0xFFFF) != 53391) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_campaigns() and 0xFFFF) != 26306) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_check_geo_prompt() and 0xFFFF) != 30787) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_check_keyword() and 0xFFFF) != 1708) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_contacts() and 0xFFFF) != 54506) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_content() and 0xFFFF) != 30780) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_create_organization() and 0xFFFF) != 2124) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_delete_record() and 0xFFFF) != 57222) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_desk_counts() and 0xFFFF) != 50877) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_desk_runs() and 0xFFFF) != 9951) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_door() and 0xFFFF) != 48293) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_draft_content() and 0xFFFF) != 28823) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_feeds() and 0xFFFF) != 57711) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_fetch_meta() and 0xFFFF) != 33127) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_geo_prompts() and 0xFFFF) != 27939) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_keywords() and 0xFFFF) != 28248) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_leave_organization() and 0xFFFF) != 24576) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_list_members() and 0xFFFF) != 52728) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_lists() and 0xFFFF) != 38628) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mark_pitch_sent() and 0xFFFF) != 48838) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_memberships() and 0xFFFF) != 57740) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mentions() and 0xFFFF) != 29715) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_month_summary() and 0xFFFF) != 58371) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_email() and 0xFFFF) != 57306) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_url() and 0xFFFF) != 60704) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_outlets() and 0xFFFF) != 49522) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_brain() and 0xFFFF) != 20364) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_answer() and 0xFFFF) != 31771) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_turn() and 0xFFFF) != 3881) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_messages() and 0xFFFF) != 43846) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_model() and 0xFFFF) != 39073) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_probe() and 0xFFFF) != 65051) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_send() and 0xFFFF) != 4435) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_threads() and 0xFFFF) != 7259) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_undo() and 0xFFFF) != 47649) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_mailto() and 0xFFFF) != 3171) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_outcome() and 0xFFFF) != 39228) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitches() and 0xFFFF) != 33274) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_brief() and 0xFFFF) != 28160) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_media_list() and 0xFFFF) != 23841) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_pitch() and 0xFFFF) != 4625) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_prompts() and 0xFFFF) != 35813) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_publish_release() and 0xFFFF) != 63043) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_releases() and 0xFFFF) != 56421) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_report() and 0xFFFF) != 33921) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_resolve_suggestion() and 0xFFFF) != 38259) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_run_sweep() and 0xFFFF) != 17676) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_asset() and 0xFFFF) != 22242) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_brief() and 0xFFFF) != 28252) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_campaign() and 0xFFFF) != 9914) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_contact() and 0xFFFF) != 38048) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_content() and 0xFFFF) != 8636) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_feed() and 0xFFFF) != 42276) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_geo_prompt() and 0xFFFF) != 32075) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_keyword() and 0xFFFF) != 45519) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_list() and 0xFFFF) != 21323) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_mention() and 0xFFFF) != 56872) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_outlet() and 0xFFFF) != 26809) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_pitch() and 0xFFFF) != 19139) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_release() and 0xFFFF) != 19918) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_agent_ceiling() and 0xFFFF) != 29445) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_asset_visible() and 0xFFFF) != 60417) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_newsroom_email() and 0xFFFF) != 25319) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_suggest_tone() and 0xFFFF) != 42524) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_suggestions() and 0xFFFF) != 23565) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_unpublish_release() and 0xFFFF) != 56164) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_write_release() and 0xFFFF) != 47966) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_private_moments_on() and 0xFFFF) != 49864) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -7043,15 +6509,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_saved() and 0xFFFF) != 60899) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_active_organization() and 0xFFFF) != 41516) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_brain() and 0xFFFF) != 22140) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model() and 0xFFFF) != 50118) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_private_moments_on() and 0xFFFF) != 50449) {
@@ -7850,9 +7307,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_ops() and 0xFFFF) != 24954) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press() and 0xFFFF) != 49207) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_sentinel() and 0xFFFF) != 64879) {
@@ -10767,11 +10221,6 @@ public interface DutivaCoreInterface {
     fun `clearOwnVoice`()
     
     /**
-     * Forgets the member's own model and its key.
-     */
-    fun `clearPressPaigeOwnModel`()
-    
-    /**
      * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
      */
     fun `clearSentinelVigilOwnModel`()
@@ -11106,11 +10555,6 @@ public interface DutivaCoreInterface {
      * A store failure.
      */
     fun `forgetMoneyFeelings`()
-    
-    /**
-     * Forgets a conversation kept on this device only.
-     */
-    fun `forgetPressPaigeThread`(`threadId`: kotlin.String)
     
     /**
      * Forgets a conversation kept on this device only.
@@ -12750,371 +12194,6 @@ public interface DutivaCoreInterface {
     fun `post`(`spaceId`: kotlin.String, `parentId`: kotlin.String?, `body`: kotlin.String, `mediaPath`: kotlin.String?, `audience`: kotlin.String): PostOutcome
     
     /**
-     * The organization the member works in.
-     */
-    fun `pressActiveMembership`(): PressMembership?
-    
-    /**
-     * Puts a contact on a list, once (offline, queued).
-     */
-    fun `pressAddToList`(`listId`: kotlin.String, `contactId`: kotlin.String): kotlin.String
-    
-    /**
-     * Press: how far the organization lets Paige go, kind by kind
-     * (only the kinds it lowers).
-     */
-    fun `pressAgentCeiling`(): List<AgentCap>
-    
-    /**
-     * The desk's assets (offline).
-     */
-    fun `pressAssets`(): List<PressAsset>
-    
-    /**
-     * The desk's briefs (offline).
-     */
-    fun `pressBriefs`(): List<PressBrief>
-    
-    /**
-     * The editorial calendar between two days (offline).
-     */
-    fun `pressCalendar`(`from`: kotlin.String, `to`: kotlin.String, `lang`: kotlin.String): List<PressCalendarItem>
-    
-    /**
-     * The desk's campaigns (offline).
-     */
-    fun `pressCampaigns`(): List<PressCampaign>
-    
-    /**
-     * Records a person's spot-check of an AI-answer prompt.
-     */
-    fun `pressCheckGeoPrompt`(`id`: kotlin.String, `result`: kotlin.String, `note`: kotlin.String)
-    
-    /**
-     * Records a human's check of a keyword's rank (none: not in the first hundred).
-     */
-    fun `pressCheckKeyword`(`id`: kotlin.String, `position`: kotlin.UByte?)
-    
-    /**
-     * The desk's contacts (offline).
-     */
-    fun `pressContacts`(): List<PressContact>
-    
-    /**
-     * The desk's content (offline).
-     */
-    fun `pressContent`(): List<PressContent>
-    
-    /**
-     * Creates the member's organization's desk (self-serve); they own it.
-     */
-    fun `pressCreateOrganization`(`name`: kotlin.String): PressDoor
-    
-    /**
-     * Deletes a record (offline, queued); what went out is kept.
-     */
-    fun `pressDeleteRecord`(`kind`: kotlin.String, `id`: kotlin.String)
-    
-    /**
-     * The Desk's counts as of `today` (offline).
-     */
-    fun `pressDeskCounts`(`today`: kotlin.String): PressDeskCounts
-    
-    /**
-     * The sweep's latest runs, as last synced (offline).
-     */
-    fun `pressDeskRuns`(): List<PressDeskRun>
-    
-    /**
-     * Press's door (online): claims any waiting invitation, then reads the
-     * member's organizations. Run after sign-in.
-     */
-    fun `pressDoor`(): PressDoor
-    
-    /**
-     * A content draft in both languages (online); it fills the form only.
-     */
-    fun `pressDraftContent`(`kind`: kotlin.String, `channel`: kotlin.String, `title`: kotlin.String, `notes`: kotlin.String): PressDraft
-    
-    /**
-     * The desk's feeds (offline).
-     */
-    fun `pressFeeds`(): List<PressFeed>
-    
-    /**
-     * What a pasted link says about itself (online; no model).
-     */
-    fun `pressFetchMeta`(`url`: kotlin.String): PressLinkMeta
-    
-    /**
-     * The desk's geo prompts (offline).
-     */
-    fun `pressGeoPrompts`(): List<PressGeoPrompt>
-    
-    /**
-     * The desk's keywords (offline).
-     */
-    fun `pressKeywords`(): List<PressKeyword>
-    
-    /**
-     * Leaves the active organization (online); `last_owner` for its only owner.
-     */
-    fun `pressLeaveOrganization`(): PressDoor
-    
-    /**
-     * Who is on a list (offline).
-     */
-    fun `pressListMembers`(`listId`: kotlin.String): List<PressListMember>
-    
-    /**
-     * The desk's lists (offline).
-     */
-    fun `pressLists`(): List<PressList>
-    
-    /**
-     * Marks a pitch sent, as the human says it was.
-     */
-    fun `pressMarkPitchSent`(`id`: kotlin.String, `at`: kotlin.String?)
-    
-    /**
-     * The member's organizations, as last read.
-     */
-    fun `pressMemberships`(): List<PressMembership>
-    
-    /**
-     * The desk's mentions (offline).
-     */
-    fun `pressMentions`(): List<PressMention>
-    
-    /**
-     * The month's opening paragraph over the core's own numbers (online).
-     */
-    fun `pressMonthSummary`(`month`: kotlin.String, `today`: kotlin.String, `lang`: kotlin.String): kotlin.String
-    
-    /**
-     * The newsroom's contact email, as last read; empty when none.
-     */
-    fun `pressNewsroomEmail`(): kotlin.String
-    
-    /**
-     * The public newsroom's address in `lang`, or a release's there (none
-     * for a release not in the newsroom).
-     */
-    fun `pressNewsroomUrl`(`lang`: kotlin.String, `releaseId`: kotlin.String?): kotlin.String?
-    
-    /**
-     * The desk's outlets (offline).
-     */
-    fun `pressOutlets`(): List<PressOutlet>
-    
-    /**
-     * Where Paige thinks on this device: `dutiva`, `device` or `own`.
-     */
-    fun `pressPaigeBrain`(): kotlin.String
-    
-    /**
-     * Files a reply from this device's model in the conversation kept here.
-     */
-    fun `pressPaigeLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String, `fileNames`: List<kotlin.String>): PressPaigeReply
-    
-    /**
-     * The turn for a model on this device (or the fixed reply for a crisis turn).
-     */
-    fun `pressPaigeLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<PressAttachment>): PressPaigeTurn
-    
-    /**
-     * A conversation's messages (offline).
-     */
-    fun `pressPaigeMessages`(`threadId`: kotlin.String): List<PressPaigeMessage>
-    
-    /**
-     * The member's own model for Paige, if set.
-     */
-    fun `pressPaigeOwnModel`(): PressOwnModel?
-    
-    /**
-     * The models an own address offers ("Find it for me").
-     */
-    fun `pressPaigeOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String>
-    
-    /**
-     * Sends the member's words to Paige where she thinks (`dutiva` or `own`).
-     */
-    fun `pressPaigeSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<PressAttachment>): PressPaigeReply
-    
-    /**
-     * The member's conversations with Paige, newest first (offline).
-     */
-    fun `pressPaigeThreads`(): List<PressPaigeThread>
-    
-    /**
-     * Undoes what Paige did in an assistant turn, while the server can (online).
-     */
-    fun `pressPaigeUndo`(`threadId`: kotlin.String, `messageId`: kotlin.String)
-    
-    /**
-     * The `mailto:` that hands a pitch to the member's own mail.
-     */
-    fun `pressPitchMailto`(`id`: kotlin.String, `lang`: kotlin.String): kotlin.String
-    
-    /**
-     * Records what came of a sent pitch.
-     */
-    fun `pressPitchOutcome`(`id`: kotlin.String, `outcome`: kotlin.String, `note`: kotlin.String)
-    
-    /**
-     * The desk's pitches (offline).
-     */
-    fun `pressPitches`(): List<PressPitch>
-    
-    /**
-     * Asks Paige for a brief (`interview_prep` or `crisis`), for the review queue (online).
-     */
-    fun `pressProposeBrief`(`kind`: kotlin.String, `subject`: kotlin.String, `contactId`: kotlin.String?)
-    
-    /**
-     * Asks Paige which contacts suit a story, for the review queue (online).
-     */
-    fun `pressProposeMediaList`(`story`: kotlin.String, `listId`: kotlin.String?, `listName`: kotlin.String, `lang`: kotlin.String)
-    
-    /**
-     * Asks Paige for a pitch to a contact, for the review queue (online).
-     */
-    fun `pressProposePitch`(`contactId`: kotlin.String, `angle`: kotlin.String, `lang`: kotlin.String)
-    
-    /**
-     * Asks Paige for prompts worth tracking, for the review queue (online).
-     */
-    fun `pressProposePrompts`(`lang`: kotlin.String)
-    
-    /**
-     * Publishes a release to the newsroom: the human act.
-     */
-    fun `pressPublishRelease`(`id`: kotlin.String)
-    
-    /**
-     * The desk's releases (offline).
-     */
-    fun `pressReleases`(): List<PressRelease>
-    
-    /**
-     * The month's report (`YYYY-MM`), from stored rows, as of the reader's `today`.
-     */
-    fun `pressReport`(`month`: kotlin.String, `today`: kotlin.String): PressReport
-    
-    /**
-     * Accepts or dismisses a review-queue proposal (online); a release for the
-     * newsroom comes back by id, for the person's own publish.
-     */
-    fun `pressResolveSuggestion`(`id`: kotlin.String, `accept`: kotlin.Boolean): kotlin.String?
-    
-    /**
-     * Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
-     */
-    fun `pressRunSweep`(`what`: kotlin.String)
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    fun `pressSaveAsset`(`asset`: PressAsset): kotlin.String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    fun `pressSaveBrief`(`brief`: PressBrief): kotlin.String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    fun `pressSaveCampaign`(`campaign`: PressCampaign): kotlin.String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    fun `pressSaveContact`(`contact`: PressContact): kotlin.String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    fun `pressSaveContent`(`content`: PressContent): kotlin.String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    fun `pressSaveFeed`(`feed`: PressFeed): kotlin.String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    fun `pressSaveGeoPrompt`(`geoPrompt`: PressGeoPrompt): kotlin.String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    fun `pressSaveKeyword`(`keyword`: PressKeyword): kotlin.String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    fun `pressSaveList`(`list`: PressList): kotlin.String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    fun `pressSaveMention`(`mention`: PressMention): kotlin.String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    fun `pressSaveOutlet`(`outlet`: PressOutlet): kotlin.String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    fun `pressSavePitch`(`pitch`: PressPitch): kotlin.String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    fun `pressSaveRelease`(`release`: PressRelease): kotlin.String
-    
-    /**
-     * Press: sets the organization's ceiling (an admin's). `rejected`
-     * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
-     */
-    fun `pressSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap>
-    
-    /**
-     * Shows a press-kit asset in the public newsroom, or takes it out: the human act.
-     */
-    fun `pressSetAssetVisible`(`id`: kotlin.String, `visible`: kotlin.Boolean)
-    
-    /**
-     * Sets the newsroom's contact email (online; owners and admins).
-     */
-    fun `pressSetNewsroomEmail`(`email`: kotlin.String)
-    
-    /**
-     * The machine's tone for a headline: a suggestion, never the person's mark.
-     */
-    fun `pressSuggestTone`(`title`: kotlin.String, `source`: kotlin.String, `mentionId`: kotlin.String?): kotlin.String
-    
-    /**
-     * The review queue's pending proposals, as last synced (offline).
-     */
-    fun `pressSuggestions`(): List<PressSuggestion>
-    
-    /**
-     * Takes a release back out of the newsroom.
-     */
-    fun `pressUnpublishRelease`(`id`: kotlin.String)
-    
-    /**
-     * A release draft in both languages (online); it fills the form only.
-     */
-    fun `pressWriteRelease`(`angle`: kotlin.String, `facts`: kotlin.String): PressDraft
-    
-    /**
      * Whether "Private moments in my feed" is on.
      */
     fun `privateMomentsOn`(): kotlin.Boolean
@@ -14093,21 +13172,6 @@ public interface DutivaCoreInterface {
     fun `setPostSaved`(`postId`: kotlin.String, `saved`: kotlin.Boolean)
     
     /**
-     * Works in another of the member's organizations.
-     */
-    fun `setPressActiveOrganization`(`organizationId`: kotlin.String)
-    
-    /**
-     * Chooses where Paige thinks on this device; never synced.
-     */
-    fun `setPressPaigeBrain`(`brain`: kotlin.String)
-    
-    /**
-     * Keeps the member's own model (its key, if typed, stays in the vault).
-     */
-    fun `setPressPaigeOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
-    
-    /**
      * Turns private moments in the feed on or off.
      */
     fun `setPrivateMomentsOn`(`on`: kotlin.Boolean)
@@ -14428,7 +13492,7 @@ public interface DutivaCoreInterface {
      * `InvalidPost`, the online errors.
      */
     fun `thread`(`postId`: kotlin.String): CommunityThread
-    
+
     fun `threads`(`spaceId`: kotlin.String, `before`: kotlin.String?): List<CommunityPost>
     
     /**
@@ -14869,7 +13933,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_add_record_item(
         it,
-        
+
         FfiConverterString.lower(`kind`),
         FfiConverterString.lower(`title`),
         FfiConverterOptionalString.lower(`note`),
@@ -15155,7 +14219,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_paused(
         it,
-        
+
         FfiConverterBoolean.lower(`paused`),_status)
 }
     }
@@ -15274,7 +14338,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_answer_decision(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterString.lower(`outcome`),
         FfiConverterOptionalString.lower(`note`),_status)
@@ -15334,7 +14398,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `Rejected` (`order_not_found`, `order_not_open`), the online errors.
      */
     @Throws(DutivaException::class)override fun `approveTrade`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_approve_trade(
@@ -15343,7 +14407,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -15360,7 +14424,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_answer(
         it,
-        
+
         FfiConverterString.lower(`threadId`),
         FfiConverterString.lower(`messageId`),
         FfiConverterString.lower(`reply`),_status)
@@ -15384,7 +14448,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_ask(
         it,
-        
+
         FfiConverterString.lower(`kind`),
         FfiConverterString.lower(`lang`),
         FfiConverterString.lower(`today`),_status)
@@ -15477,7 +14541,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_own_send(
         it,
-
+        
         FfiConverterOptionalString.lower(`threadId`),
         FfiConverterString.lower(`text`),
         FfiConverterString.lower(`lang`),
@@ -15548,7 +14612,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_turn(
         it,
-        
+
         FfiConverterOptionalString.lower(`threadId`),
         FfiConverterString.lower(`text`),
         FfiConverterString.lower(`lang`),_status)
@@ -15566,16 +14630,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `blockInThread`(`threadId`: kotlin.String)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_block_in_thread(
         it,
-        
+
         FfiConverterString.lower(`threadId`),_status)
 }
     }
-
+    
     
 
     
@@ -15583,7 +14647,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * "Not interested in this topic".
      */
     @Throws(DutivaException::class)override fun `blockTopic`(`key`: kotlin.String)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_block_topic(
@@ -15592,7 +14656,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`key`),_status)
 }
     }
-
+    
     
 
     
@@ -15603,7 +14667,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `AlreadySent` once the server may hold it.
      */
     @Throws(DutivaException::class)override fun `cancelPending`(`opId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_pending(
@@ -15612,7 +14676,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`opId`),_status)
 }
     }
-    
+
     
 
     
@@ -15623,16 +14687,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `Rejected` (`order_not_found`, `order_not_open`), the online errors.
      */
     @Throws(DutivaException::class)override fun `cancelTrade`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_trade(
         it,
-
+        
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -15690,7 +14754,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_charter(
         it,
-        
+
         FfiConverterString.lower(`now`),_status)
 }
     }
@@ -15733,7 +14797,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_checkin(
         it,
-        
+
         FfiConverterString.lower(`day`),_status)
 }
     }
@@ -15755,7 +14819,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_checkup_history(
         it,
-        
+
         FfiConverterString.lower(`thesisId`),
         FfiConverterString.lower(`lang`),
         FfiConverterString.lower(`now`),_status)
@@ -15793,7 +14857,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Forgets the member's own model and its key.
      */
     @Throws(DutivaException::class)override fun `clearHrAdvisorOwnModel`()
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_hr_advisor_own_model(
@@ -15801,7 +14865,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         _status)
 }
     }
-    
+
     
 
     
@@ -15862,26 +14926,10 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Forgets the member's own model and its key.
-     */
-    @Throws(DutivaException::class)override fun `clearPressPaigeOwnModel`()
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_press_paige_own_model(
-        it,
-        _status)
-}
-    }
-    
-    
-
-    
-    /**
      * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
      */
     @Throws(DutivaException::class)override fun `clearSentinelVigilOwnModel`()
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_sentinel_vigil_own_model(
@@ -15889,7 +14937,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         _status)
 }
     }
-    
+
     
 
     
@@ -15997,16 +15045,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `Rejected` (`nothing_waiting`, `still_waiting`), the online errors.
      */
     @Throws(DutivaException::class)override fun `confirmCharter`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_confirm_charter(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -16017,7 +15065,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `MemoryNotFound`.
      */
     @Throws(DutivaException::class)override fun `confirmMemory`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_confirm_memory(
@@ -16026,7 +15074,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -16037,16 +15085,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `Rejected` (`handle_invalid:<reason>`, `handle_taken`), the online errors.
      */
     @Throws(DutivaException::class)override fun `createHandle`(`handle`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_create_handle(
         it,
-        
+
         FfiConverterString.lower(`handle`),_status)
 }
     }
-    
+
     
 
     
@@ -16098,7 +15146,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * The online errors; then nothing here is forgotten.
      */
     @Throws(DutivaException::class)override fun `deleteAccount`()
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_account(
@@ -16106,7 +15154,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         _status)
 }
     }
-    
+
     
 
     
@@ -16117,7 +15165,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `Rejected("thesis_not_found")`, the online errors.
      */
     @Throws(DutivaException::class)override fun `deleteCheckup`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_checkup(
@@ -16126,7 +15174,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -16137,16 +15185,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `Rejected("goal_not_found")`, the online errors.
      */
     @Throws(DutivaException::class)override fun `deleteGoal`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_goal(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -16177,7 +15225,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
      */
     @Throws(DutivaException::class)override fun `deleteMiraThread`(`threadId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_mira_thread(
@@ -16186,7 +15234,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`threadId`),_status)
 }
     }
-    
+
     
 
     
@@ -16197,7 +15245,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `deletePost`(`postId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_post(
@@ -16206,7 +15254,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`postId`),_status)
 }
     }
-    
+
     
 
     
@@ -16217,7 +15265,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `deleteRecurring`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_recurring(
@@ -16226,7 +15274,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -16237,16 +15285,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `Rejected("rule_not_found")`, the online errors.
      */
     @Throws(DutivaException::class)override fun `deleteRule`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_rule(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -16257,16 +15305,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `deleteScenario`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_scenario(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -16277,7 +15325,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `Rejected("topic_not_found")`, the online errors.
      */
     @Throws(DutivaException::class)override fun `deleteTopic`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_topic(
@@ -16286,7 +15334,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -16297,7 +15345,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `Rejected` (`no_draft`), the online errors.
      */
     @Throws(DutivaException::class)override fun `discardCharterDraft`()
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_discard_charter_draft(
@@ -16305,7 +15353,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         _status)
 }
     }
-    
+
     
 
     
@@ -16316,16 +15364,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * A store failure.
      */
     @Throws(DutivaException::class)override fun `dismissRejected`(`opId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_rejected(
         it,
-        
+
         FfiConverterString.lower(`opId`),_status)
 }
     }
-    
+
     
 
     
@@ -16336,7 +15384,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `dismissSuggestion`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_suggestion(
@@ -16345,7 +15393,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -16379,7 +15427,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `dropDeviceToken`(`token`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_drop_device_token(
@@ -16388,7 +15436,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`token`),_status)
 }
     }
-    
+
     
 
     
@@ -16399,7 +15447,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `dropPushEndpoint`(`endpoint`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_drop_push_endpoint(
@@ -16408,7 +15456,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`endpoint`),_status)
 }
     }
-    
+
     
 
     
@@ -16466,17 +15514,17 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `InvalidCheckin` for empty or long words, or an entry that is gone.
      */
     @Throws(DutivaException::class)override fun `editJournalEntry`(`id`: kotlin.String, `body`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_edit_journal_entry(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterString.lower(`body`),_status)
 }
     }
-    
+
     
 
     
@@ -16487,7 +15535,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `MemoryNotFound`, `InvalidMemory`.
      */
     @Throws(DutivaException::class)override fun `editMemory`(`id`: kotlin.String, `text`: kotlin.String, `kind`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_edit_memory(
@@ -16498,7 +15546,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`kind`),_status)
 }
     }
-    
+
     
 
     
@@ -16514,7 +15562,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_edit_post(
         it,
-        
+
         FfiConverterString.lower(`postId`),
         FfiConverterString.lower(`body`),_status)
 }
@@ -16592,7 +15640,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `finishExercise`(`runId`: kotlin.String, `answers`: List<ExerciseAnswer>, `closing`: kotlin.String?)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_finish_exercise(
@@ -16603,7 +15651,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterOptionalString.lower(`closing`),_status)
 }
     }
-    
+
     
 
     
@@ -16631,7 +15679,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_following_feed_page(
         it,
-        
+
         FfiConverterString.lower(`today`),
         FfiConverterOptionalString.lower(`before`),_status)
 }
@@ -16667,7 +15715,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_for_you_feed(
         it,
-        
+
         FfiConverterString.lower(`today`),_status)
 }
     }
@@ -16683,16 +15731,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `Rejected` (`thread_not_found`); a vault write.
      */
     @Throws(DutivaException::class)override fun `forgetAssistantThread`(`threadId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_assistant_thread(
         it,
-        
+
         FfiConverterString.lower(`threadId`),_status)
 }
     }
-    
+
     
 
     
@@ -16700,16 +15748,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Deletes one conversation: here, or on the server first (online).
      */
     @Throws(DutivaException::class)override fun `forgetHrAdvisorThread`(`threadId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_advisor_thread(
         it,
-        
+
         FfiConverterString.lower(`threadId`),_status)
 }
     }
-    
+
     
 
     
@@ -16717,16 +15765,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Forgets a run.
      */
     @Throws(DutivaException::class)override fun `forgetHrFlowRun`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_flow_run(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -16737,16 +15785,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `MemoryNotFound`.
      */
     @Throws(DutivaException::class)override fun `forgetMemory`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -16757,7 +15805,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * A store failure.
      */
     @Throws(DutivaException::class)override fun `forgetMoneyFeelings`()
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(
@@ -16765,24 +15813,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         _status)
 }
     }
-    
-    
 
-    
-    /**
-     * Forgets a conversation kept on this device only.
-     */
-    @Throws(DutivaException::class)override fun `forgetPressPaigeThread`(`threadId`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_press_paige_thread(
-        it,
-        
-        FfiConverterString.lower(`threadId`),_status)
-}
-    }
-    
     
 
     
@@ -16790,16 +15821,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Forgets a conversation kept on this device only.
      */
     @Throws(DutivaException::class)override fun `forgetSentinelVigilThread`(`threadId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_sentinel_vigil_thread(
         it,
-        
+
         FfiConverterString.lower(`threadId`),_status)
 }
     }
-    
+
     
 
     
@@ -16996,7 +16027,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     /**
      * Removes every attachment (leaving the conversation).
      */override fun `hrAdvisorClearAttachments`()
-        = 
+        =
     callWithHandle {
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_clear_attachments(
@@ -17004,23 +16035,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         _status)
 }
     }
-    
+
     
 
     
     /**
      * Removes one attachment.
      */override fun `hrAdvisorDetach`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_detach(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -17053,7 +16084,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_local_turn(
         it,
-        
+
         FfiConverterOptionalString.lower(`threadId`),
         FfiConverterString.lower(`text`),
         FfiConverterString.lower(`lang`),_status)
@@ -17233,7 +16264,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Archives a document.
      */
     @Throws(DutivaException::class)override fun `hrArchiveDocument`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_archive_document(
@@ -17242,7 +16273,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -17250,7 +16281,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Points a route at a provider and model (online; staff only).
      */
     @Throws(DutivaException::class)override fun `hrAssignModelRoute`(`routeId`: kotlin.String, `providerId`: kotlin.String, `model`: kotlin.String, `accepts`: List<kotlin.String>)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_assign_model_route(
@@ -17262,7 +16293,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterSequenceString.lower(`accepts`),_status)
 }
     }
-    
+
     
 
     
@@ -17275,7 +16306,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_billing_checkout(
         it,
-        
+
         FfiConverterString.lower(`plan`),
         FfiConverterString.lower(`period`),_status)
 }
@@ -17329,7 +16360,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_case_notes(
         it,
-        
+
         FfiConverterString.lower(`caseId`),_status)
 }
     }
@@ -17366,7 +16397,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_close_organization(
         it,
-        
+
         FfiConverterString.lower(`confirmName`),_status)
 }
     }
@@ -17432,7 +16463,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Confirms a fact the Advisor inferred.
      */
     @Throws(DutivaException::class)override fun `hrConfirmMemory`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_confirm_memory(
@@ -17441,7 +16472,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -17449,7 +16480,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Corrects a fact's words.
      */
     @Throws(DutivaException::class)override fun `hrCorrectMemory`(`id`: kotlin.String, `statement`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_correct_memory(
@@ -17459,7 +16490,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`statement`),_status)
 }
     }
-    
+
     
 
     
@@ -17492,7 +16523,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_create_organization(
         it,
-        
+
         FfiConverterString.lower(`name`),
         FfiConverterOptionalString.lower(`legalName`),_status)
 }
@@ -17523,16 +16554,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Declines to sign.
      */
     @Throws(DutivaException::class)override fun `hrDeclineByToken`(`token`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_decline_by_token(
         it,
-        
+
         FfiConverterString.lower(`token`),_status)
 }
     }
-    
+
     
 
     
@@ -17545,7 +16576,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_document(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterString.lower(`lang`),_status)
 }
@@ -17656,7 +16687,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export_document_pdf(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterString.lower(`lang`),_status)
 }
@@ -17692,7 +16723,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_answer(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterOptionalString.lower(`answer`),
         FfiConverterString.lower(`lang`),_status)
@@ -17750,7 +16781,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_runs(
         it,
-        
+
         FfiConverterString.lower(`lang`),_status)
 }
     }
@@ -17926,7 +16957,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Marks one notification read (online), or every one with none.
      */
     @Throws(DutivaException::class)override fun `hrMarkNotificationsRead`(`id`: kotlin.String?)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_mark_notifications_read(
@@ -17935,10 +16966,10 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterOptionalString.lower(`id`),_status)
 }
     }
-    
-    
 
-    
+
+
+
     /**
      * The member's organizations, as last read.
      */
@@ -17965,7 +16996,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_memory_facts(
         it,
-        
+
         FfiConverterOptionalString.lower(`scope`),
         FfiConverterOptionalString.lower(`entityId`),
         FfiConverterString.lower(`lang`),_status)
@@ -18139,16 +17170,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Removes a member (online).
      */
     @Throws(DutivaException::class)override fun `hrRemoveMember`(`memberId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_remove_member(
         it,
-        
+
         FfiConverterString.lower(`memberId`),_status)
 }
     }
-    
+
     
 
     
@@ -18156,7 +17187,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Withdraws an invitation (online).
      */
     @Throws(DutivaException::class)override fun `hrRevokeInvitation`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_revoke_invitation(
@@ -18165,7 +17196,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -18180,7 +17211,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_run_action(
         it,
-        
+
         FfiConverterString.lower(`tool`),
         FfiConverterString.lower(`params`),
         FfiConverterString.lower(`lang`),
@@ -18202,7 +17233,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(
         it,
-        
+
         FfiConverterTypeHrCase.lower(`hrCase`),_status)
 }
     }
@@ -18238,7 +17269,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_obligation(
         it,
-        
+
         FfiConverterTypeHrObligation.lower(`obligation`),_status)
 }
     }
@@ -18251,16 +17282,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Changes the organization's settings (queued); billing stays the server's.
      */
     @Throws(DutivaException::class)override fun `hrSaveOrganization`(`organization`: HrOrganization)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_organization(
         it,
-        
+
         FfiConverterTypeHrOrganization.lower(`organization`),_status)
 }
     }
-    
+
     
 
     
@@ -18291,7 +17322,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_policy(
         it,
-        
+
         FfiConverterTypeHrPolicy.lower(`policy`),_status)
 }
     }
@@ -18309,7 +17340,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_record(
         it,
-        
+
         FfiConverterString.lower(`kind`),
         FfiConverterString.lower(`id`),
         FfiConverterOptionalString.lower(`personId`),
@@ -18330,7 +17361,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_task(
         it,
-        
+
         FfiConverterTypeHrTask.lower(`task`),_status)
 }
     }
@@ -18360,18 +17391,18 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Sends an approved document for signature (online).
      */
     @Throws(DutivaException::class)override fun `hrSendForSignature`(`id`: kotlin.String, `signers`: List<HrSigner>, `lang`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_send_for_signature(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterSequenceTypeHrSigner.lower(`signers`),
         FfiConverterString.lower(`lang`),_status)
 }
     }
-    
+
     
 
     
@@ -18399,17 +17430,17 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Moves an application to `status`, sent at the next sync.
      */
     @Throws(DutivaException::class)override fun `hrSetApplicationStatus`(`id`: kotlin.String, `status`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_application_status(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterString.lower(`status`),_status)
 }
     }
-    
+
     
 
     
@@ -18417,17 +17448,17 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Changes a member's role (online).
      */
     @Throws(DutivaException::class)override fun `hrSetMemberRole`(`memberId`: kotlin.String, `role`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_role(
         it,
-        
+
         FfiConverterString.lower(`memberId`),
         FfiConverterString.lower(`role`),_status)
 }
     }
-    
+
     
 
     
@@ -18435,18 +17466,18 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Changes a scoped member's modules and end date (online).
      */
     @Throws(DutivaException::class)override fun `hrSetMemberScope`(`memberId`: kotlin.String, `grantedModules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_scope(
         it,
-        
+
         FfiConverterString.lower(`memberId`),
         FfiConverterSequenceString.lower(`grantedModules`),
         FfiConverterOptionalString.lower(`accessExpiresAt`),_status)
 }
     }
-    
+
     
 
     
@@ -18454,7 +17485,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Turns a provider on or off (online; staff only).
      */
     @Throws(DutivaException::class)override fun `hrSetModelProviderActive`(`providerId`: kotlin.String, `active`: kotlin.Boolean)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_model_provider_active(
@@ -18464,7 +17495,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterBoolean.lower(`active`),_status)
 }
     }
-    
+
     
 
     
@@ -18478,7 +17509,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_sign_by_token(
         it,
-        
+
         FfiConverterString.lower(`token`),
         FfiConverterString.lower(`signedName`),
         FfiConverterByteArray.lower(`png`),_status)
@@ -18498,7 +17529,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_signing_package(
         it,
-        
+
         FfiConverterString.lower(`token`),_status)
 }
     }
@@ -18511,7 +17542,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Notes that the signer opened the document (best effort).
      */
     @Throws(DutivaException::class)override fun `hrSigningViewed`(`token`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_signing_viewed(
@@ -18520,7 +17551,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`token`),_status)
 }
     }
-    
+
     
 
     
@@ -18533,7 +17564,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_stored_export_link(
         it,
-        
+
         FfiConverterString.lower(`exportId`),
         FfiConverterString.lower(`lang`),_status)
 }
@@ -18731,7 +17762,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_exercise(
         it,
-        
+
         FfiConverterString.lower(`messageId`),
         FfiConverterUInt.lower(`index`),_status)
 }
@@ -18753,7 +17784,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_guide_line(
         it,
-        
+
         FfiConverterString.lower(`messageId`),
         FfiConverterUInt.lower(`index`),
         FfiConverterString.lower(`body`),_status)
@@ -18798,7 +17829,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_proposal(
         it,
-        
+
         FfiConverterString.lower(`messageId`),
         FfiConverterUInt.lower(`index`),
         FfiConverterBoolean.lower(`deviceOnly`),_status)
@@ -18896,16 +17927,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `leavePath`(`enrollmentId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_leave_path(
         it,
-        
+
         FfiConverterString.lower(`enrollmentId`),_status)
 }
     }
-    
+
     
 
     
@@ -18938,7 +17969,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `InvalidPost`, `SignedOut`, `Offline`.
      */
     @Throws(DutivaException::class)override fun `liveWatch`(`topic`: kotlin.String, `id`: kotlin.String?, `listener`: LiveListener)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_live_watch(
@@ -18949,7 +17980,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterTypeLiveListener.lower(`listener`),_status)
 }
     }
-    
+
     
 
     
@@ -19061,7 +18092,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_memory(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
@@ -19117,7 +18148,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_checkin_reflection(
         it,
-        
+
         FfiConverterOptionalUByte.lower(`mood`),
         FfiConverterOptionalUByte.lower(`energy`),
         FfiConverterOptionalUByte.lower(`sensoryLoad`),
@@ -19157,7 +18188,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
      */
     @Throws(DutivaException::class)override fun `miraFeedback`(`messageId`: kotlin.String, `signal`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_feedback(
@@ -19167,7 +18198,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`signal`),_status)
 }
     }
-    
+
     
 
     
@@ -19223,12 +18254,12 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `mira_send`'s message rules; `InvalidPhoto` past three photos.
      */
     @Throws(DutivaException::class)override fun `miraHoldUnsent`(`threadId`: kotlin.String, `message`: kotlin.String, `lang`: kotlin.String, `photos`: List<kotlin.ByteArray>, `signal`: CrisisSignal)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_hold_unsent(
         it,
-        
+
         FfiConverterString.lower(`threadId`),
         FfiConverterString.lower(`message`),
         FfiConverterString.lower(`lang`),
@@ -19236,7 +18267,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterTypeCrisisSignal.lower(`signal`),_status)
 }
     }
-    
+
     
 
     
@@ -19298,7 +18329,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_retry_unsent(
         it,
-        
+
         FfiConverterString.lower(`threadId`),
         FfiConverterBoolean.lower(`force`),
         FfiConverterTypeMiraListener.lower(`listener`),_status)
@@ -19436,7 +18467,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_unsent(
         it,
-        
+
         FfiConverterOptionalString.lower(`threadId`),_status)
 }
     }
@@ -19454,7 +18485,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_moments(
         it,
-        
+
         FfiConverterString.lower(`today`),_status)
 }
     }
@@ -19470,7 +18501,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `Rejected` (`source_required`), the online errors.
      */
     @Throws(DutivaException::class)override fun `muteNewsSource`(`source`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mute_news_source(
@@ -19479,7 +18510,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`source`),_status)
 }
     }
-    
+
     
 
     
@@ -19787,7 +18818,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_close_organization(
         it,
-        
+
         FfiConverterString.lower(`confirmName`),_status)
 }
     }
@@ -19939,7 +18970,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
      */
     @Throws(DutivaException::class)override fun `opsDecideApproval`(`id`: kotlin.String, `approve`: kotlin.Boolean, `note`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_decide_approval(
@@ -19950,7 +18981,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`note`),_status)
 }
     }
-    
+
     
 
     
@@ -19992,7 +19023,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
      */
     @Throws(DutivaException::class)override fun `opsDeleteRecord`(`kind`: kotlin.String, `id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_delete_record(
@@ -20002,7 +19033,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -20253,7 +19284,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Clears a conversation's messages and keeps it (a server one online).
      */
     @Throws(DutivaException::class)override fun `opsHelmClearThread`(`threadId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_clear_thread(
@@ -20262,7 +19293,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`threadId`),_status)
 }
     }
-    
+
     
 
     
@@ -20288,7 +19319,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Deletes a conversation (a server one online; one kept here is forgotten).
      */
     @Throws(DutivaException::class)override fun `opsHelmDeleteThread`(`threadId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_delete_thread(
@@ -20297,7 +19328,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`threadId`),_status)
 }
     }
-    
+
     
 
     
@@ -20387,7 +19418,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * The member's rating of an assistant turn: 1, -1 (with a reason) or 0 (online).
      */
     @Throws(DutivaException::class)override fun `opsHelmFeedback`(`threadId`: kotlin.String, `messageId`: kotlin.String, `rating`: kotlin.Int, `reason`: kotlin.String?)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_feedback(
@@ -20399,7 +19430,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterOptionalString.lower(`reason`),_status)
 }
     }
-    
+
     
 
     
@@ -20407,7 +19438,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Forgets a memory Helm proposed (online).
      */
     @Throws(DutivaException::class)override fun `opsHelmForgetMemory`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_forget_memory(
@@ -20416,7 +19447,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -20523,7 +19554,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_messages(
         it,
-        
+
         FfiConverterString.lower(`threadId`),_status)
 }
     }
@@ -20558,7 +19589,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_own_probe(
         it,
-        
+
         FfiConverterString.lower(`url`),
         FfiConverterOptionalString.lower(`key`),_status)
 }
@@ -20648,7 +19679,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_review_memories(
         it,
-        
+
         FfiConverterString.lower(`threadId`),
         FfiConverterString.lower(`lang`),_status)
 }
@@ -20667,7 +19698,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_send(
         it,
-        
+
         FfiConverterOptionalString.lower(`threadId`),
         FfiConverterString.lower(`text`),
         FfiConverterString.lower(`lang`),
@@ -20795,7 +19826,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invitation_mailto(
         it,
-        
+
         FfiConverterString.lower(`email`),
         FfiConverterString.lower(`role`),
         FfiConverterString.lower(`lang`),_status)
@@ -20832,7 +19863,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invite(
         it,
-        
+
         FfiConverterString.lower(`email`),
         FfiConverterString.lower(`role`),
         FfiConverterSequenceString.lower(`modules`),
@@ -20882,7 +19913,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Records a filing filed, on `on` (today when blank): a member's record that it was filed, not a certification. Final.
      */
     @Throws(DutivaException::class)override fun `opsMarkFilingFiled`(`id`: kotlin.String, `on`: kotlin.String?)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_mark_filing_filed(
@@ -20892,7 +19923,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterOptionalString.lower(`on`),_status)
 }
     }
-    
+
     
 
     
@@ -20900,16 +19931,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Marks a knowledge entry reviewed now (offline, queued).
      */
     @Throws(DutivaException::class)override fun `opsMarkKnowledgeReviewed`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_mark_knowledge_reviewed(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -20917,16 +19948,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Marks a notification read (offline, queued).
      */
     @Throws(DutivaException::class)override fun `opsMarkNotificationRead`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_mark_notification_read(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -20951,7 +19982,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Merges a contact into another (offline, queued): `from` points at `into` and its activities move there. Nothing is deleted.
      */
     @Throws(DutivaException::class)override fun `opsMergeContact`(`from`: kotlin.String, `into`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_merge_contact(
@@ -20961,7 +19992,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`into`),_status)
 }
     }
-    
+
     
 
     
@@ -20969,17 +20000,17 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Moves a step to `position` (from 1; past the end is the end) and renumbers its plan 1, 2, 3… (offline, queued).
      */
     @Throws(DutivaException::class)override fun `opsMovePlanStep`(`id`: kotlin.String, `position`: kotlin.UInt)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_move_plan_step(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterUInt.lower(`position`),_status)
 }
     }
-    
+
     
 
     
@@ -21124,17 +20155,17 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Records that a draft went out, as the member attests (now, or the time given): `sent_recorded`, final.
      */
     @Throws(DutivaException::class)override fun `opsRecordCommsSent`(`id`: kotlin.String, `at`: kotlin.String?)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_comms_sent(
         it,
-        
+
         FfiConverterString.lower(`id`),
         FfiConverterOptionalString.lower(`at`),_status)
 }
     }
-    
+
     
 
     
@@ -21164,7 +20195,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_title(
         it,
-        
+
         FfiConverterString.lower(`table`),
         FfiConverterString.lower(`id`),_status)
 }
@@ -21196,16 +20227,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Removes someone from the active organization (online; owners and admins; the last owner stays).
      */
     @Throws(DutivaException::class)override fun `opsRemoveMember`(`userId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_remove_member(
         it,
-        
+
         FfiConverterString.lower(`userId`),_status)
 }
     }
-    
+
     
 
     
@@ -21218,7 +20249,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_request_approval(
         it,
-        
+
         FfiConverterString.lower(`subjectType`),
         FfiConverterString.lower(`subjectId`),
         FfiConverterString.lower(`note`),_status)
@@ -21238,7 +20269,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_account(
         it,
-        
+
         FfiConverterTypeOpsAccount.lower(`a`),_status)
 }
     }
@@ -21274,7 +20305,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_capital_call(
         it,
-        
+
         FfiConverterTypeOpsCapitalCall.lower(`c`),_status)
 }
     }
@@ -21310,7 +20341,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_comms_draft(
         it,
-        
+
         FfiConverterTypeOpsCommsDraft.lower(`d`),_status)
 }
     }
@@ -21328,7 +20359,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_comms_log(
         it,
-        
+
         FfiConverterTypeOpsCommsLog.lower(`l`),_status)
 }
     }
@@ -21364,7 +20395,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_contact(
         it,
-        
+
         FfiConverterTypeOpsContact.lower(`c`),_status)
 }
     }
@@ -21400,7 +20431,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_document(
         it,
-        
+
         FfiConverterTypeOpsDocument.lower(`d`),_status)
 }
     }
@@ -21418,7 +20449,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_document_link(
         it,
-        
+
         FfiConverterTypeOpsDocumentLink.lower(`l`),_status)
 }
     }
@@ -21490,7 +20521,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_gov_decision(
         it,
-        
+
         FfiConverterTypeOpsGovDecision.lower(`d`),_status)
 }
     }
@@ -21544,7 +20575,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_knowledge(
         it,
-        
+
         FfiConverterTypeOpsKnowledgeEntry.lower(`k`),_status)
 }
     }
@@ -21616,7 +20647,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_party(
         it,
-        
+
         FfiConverterTypeOpsParty.lower(`p`),_status)
 }
     }
@@ -21725,7 +20756,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_agent_ceiling(
         it,
-        
+
         FfiConverterSequenceTypeAgentCap.lower(`caps`),_status)
 }
     }
@@ -21738,7 +20769,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
      */
     @Throws(DutivaException::class)override fun `opsSetDisplayName`(`name`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_display_name(
@@ -21747,7 +20778,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`name`),_status)
 }
     }
-    
+
     
 
     
@@ -21755,7 +20786,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
      */
     @Throws(DutivaException::class)override fun `opsSetRole`(`userId`: kotlin.String, `role`: kotlin.String, `modules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_role(
@@ -21767,7 +20798,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterOptionalString.lower(`accessExpiresAt`),_status)
 }
     }
-    
+
     
 
     
@@ -21864,7 +20895,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Takes back a filing's filed mark (offline, queued): `upcoming` again, its filed day cleared; the sweep re-dates it on its next pass.
      */
     @Throws(DutivaException::class)override fun `opsUnfileFiling`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_unfile_filing(
@@ -21873,7 +20904,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -21881,7 +20912,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
      */
     @Throws(DutivaException::class)override fun `opsUpdateOrganization`(`name`: kotlin.String?, `legalName`: kotlin.String?, `country`: kotlin.String?, `defaultLocale`: kotlin.String?)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_update_organization(
@@ -21893,7 +20924,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterOptionalString.lower(`defaultLocale`),_status)
 }
     }
-    
+
     
 
     
@@ -21901,7 +20932,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * Withdraws an open invitation (online; owners and admins).
      */
     @Throws(DutivaException::class)override fun `opsWithdrawInvitation`(`id`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_withdraw_invitation(
@@ -21910,7 +20941,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),_status)
 }
     }
-    
+
     
 
     
@@ -22154,1309 +21185,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`body`),
         FfiConverterOptionalString.lower(`mediaPath`),
         FfiConverterString.lower(`audience`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The organization the member works in.
-     */
-    @Throws(DutivaException::class)override fun `pressActiveMembership`(): PressMembership? {
-            return FfiConverterOptionalTypePressMembership.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_active_membership(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Puts a contact on a list, once (offline, queued).
-     */
-    @Throws(DutivaException::class)override fun `pressAddToList`(`listId`: kotlin.String, `contactId`: kotlin.String): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_add_to_list(
-        it,
-        
-        FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`contactId`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Press: how far the organization lets Paige go, kind by kind
-     * (only the kinds it lowers).
-     */
-    @Throws(DutivaException::class)override fun `pressAgentCeiling`(): List<AgentCap> {
-            return FfiConverterSequenceTypeAgentCap.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_agent_ceiling(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The desk's assets (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressAssets`(): List<PressAsset> {
-            return FfiConverterSequenceTypePressAsset.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_assets(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The desk's briefs (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressBriefs`(): List<PressBrief> {
-            return FfiConverterSequenceTypePressBrief.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_briefs(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The editorial calendar between two days (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressCalendar`(`from`: kotlin.String, `to`: kotlin.String, `lang`: kotlin.String): List<PressCalendarItem> {
-            return FfiConverterSequenceTypePressCalendarItem.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_calendar(
-        it,
-        
-        FfiConverterString.lower(`from`),
-        FfiConverterString.lower(`to`),
-        FfiConverterString.lower(`lang`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The desk's campaigns (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressCampaigns`(): List<PressCampaign> {
-            return FfiConverterSequenceTypePressCampaign.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_campaigns(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Records a person's spot-check of an AI-answer prompt.
-     */
-    @Throws(DutivaException::class)override fun `pressCheckGeoPrompt`(`id`: kotlin.String, `result`: kotlin.String, `note`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_check_geo_prompt(
-        it,
-        
-        FfiConverterString.lower(`id`),
-        FfiConverterString.lower(`result`),
-        FfiConverterString.lower(`note`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Records a human's check of a keyword's rank (none: not in the first hundred).
-     */
-    @Throws(DutivaException::class)override fun `pressCheckKeyword`(`id`: kotlin.String, `position`: kotlin.UByte?)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_check_keyword(
-        it,
-        
-        FfiConverterString.lower(`id`),
-        FfiConverterOptionalUByte.lower(`position`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * The desk's contacts (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressContacts`(): List<PressContact> {
-            return FfiConverterSequenceTypePressContact.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_contacts(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The desk's content (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressContent`(): List<PressContent> {
-            return FfiConverterSequenceTypePressContent.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_content(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Creates the member's organization's desk (self-serve); they own it.
-     */
-    @Throws(DutivaException::class)override fun `pressCreateOrganization`(`name`: kotlin.String): PressDoor {
-            return FfiConverterTypePressDoor.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_create_organization(
-        it,
-        
-        FfiConverterString.lower(`name`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Deletes a record (offline, queued); what went out is kept.
-     */
-    @Throws(DutivaException::class)override fun `pressDeleteRecord`(`kind`: kotlin.String, `id`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_delete_record(
-        it,
-        
-        FfiConverterString.lower(`kind`),
-        FfiConverterString.lower(`id`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * The Desk's counts as of `today` (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressDeskCounts`(`today`: kotlin.String): PressDeskCounts {
-            return FfiConverterTypePressDeskCounts.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_desk_counts(
-        it,
-        
-        FfiConverterString.lower(`today`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The sweep's latest runs, as last synced (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressDeskRuns`(): List<PressDeskRun> {
-            return FfiConverterSequenceTypePressDeskRun.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_desk_runs(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Press's door (online): claims any waiting invitation, then reads the
-     * member's organizations. Run after sign-in.
-     */
-    @Throws(DutivaException::class)override fun `pressDoor`(): PressDoor {
-            return FfiConverterTypePressDoor.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_door(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * A content draft in both languages (online); it fills the form only.
-     */
-    @Throws(DutivaException::class)override fun `pressDraftContent`(`kind`: kotlin.String, `channel`: kotlin.String, `title`: kotlin.String, `notes`: kotlin.String): PressDraft {
-            return FfiConverterTypePressDraft.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_draft_content(
-        it,
-        
-        FfiConverterString.lower(`kind`),
-        FfiConverterString.lower(`channel`),
-        FfiConverterString.lower(`title`),
-        FfiConverterString.lower(`notes`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The desk's feeds (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressFeeds`(): List<PressFeed> {
-            return FfiConverterSequenceTypePressFeed.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_feeds(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * What a pasted link says about itself (online; no model).
-     */
-    @Throws(DutivaException::class)override fun `pressFetchMeta`(`url`: kotlin.String): PressLinkMeta {
-            return FfiConverterTypePressLinkMeta.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_fetch_meta(
-        it,
-        
-        FfiConverterString.lower(`url`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The desk's geo prompts (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressGeoPrompts`(): List<PressGeoPrompt> {
-            return FfiConverterSequenceTypePressGeoPrompt.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_geo_prompts(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The desk's keywords (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressKeywords`(): List<PressKeyword> {
-            return FfiConverterSequenceTypePressKeyword.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_keywords(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Leaves the active organization (online); `last_owner` for its only owner.
-     */
-    @Throws(DutivaException::class)override fun `pressLeaveOrganization`(): PressDoor {
-            return FfiConverterTypePressDoor.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_leave_organization(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Who is on a list (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressListMembers`(`listId`: kotlin.String): List<PressListMember> {
-            return FfiConverterSequenceTypePressListMember.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_list_members(
-        it,
-        
-        FfiConverterString.lower(`listId`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The desk's lists (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressLists`(): List<PressList> {
-            return FfiConverterSequenceTypePressList.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_lists(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Marks a pitch sent, as the human says it was.
-     */
-    @Throws(DutivaException::class)override fun `pressMarkPitchSent`(`id`: kotlin.String, `at`: kotlin.String?)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_mark_pitch_sent(
-        it,
-        
-        FfiConverterString.lower(`id`),
-        FfiConverterOptionalString.lower(`at`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * The member's organizations, as last read.
-     */
-    @Throws(DutivaException::class)override fun `pressMemberships`(): List<PressMembership> {
-            return FfiConverterSequenceTypePressMembership.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_memberships(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The desk's mentions (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressMentions`(): List<PressMention> {
-            return FfiConverterSequenceTypePressMention.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_mentions(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The month's opening paragraph over the core's own numbers (online).
-     */
-    @Throws(DutivaException::class)override fun `pressMonthSummary`(`month`: kotlin.String, `today`: kotlin.String, `lang`: kotlin.String): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_month_summary(
-        it,
-        
-        FfiConverterString.lower(`month`),
-        FfiConverterString.lower(`today`),
-        FfiConverterString.lower(`lang`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The newsroom's contact email, as last read; empty when none.
-     */
-    @Throws(DutivaException::class)override fun `pressNewsroomEmail`(): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_newsroom_email(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The public newsroom's address in `lang`, or a release's there (none
-     * for a release not in the newsroom).
-     */
-    @Throws(DutivaException::class)override fun `pressNewsroomUrl`(`lang`: kotlin.String, `releaseId`: kotlin.String?): kotlin.String? {
-            return FfiConverterOptionalString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_newsroom_url(
-        it,
-        
-        FfiConverterString.lower(`lang`),
-        FfiConverterOptionalString.lower(`releaseId`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The desk's outlets (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressOutlets`(): List<PressOutlet> {
-            return FfiConverterSequenceTypePressOutlet.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_outlets(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Where Paige thinks on this device: `dutiva`, `device` or `own`.
-     */
-    @Throws(DutivaException::class)override fun `pressPaigeBrain`(): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_brain(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Files a reply from this device's model in the conversation kept here.
-     */
-    @Throws(DutivaException::class)override fun `pressPaigeLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String, `fileNames`: List<kotlin.String>): PressPaigeReply {
-            return FfiConverterTypePressPaigeReply.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_answer(
-        it,
-        
-        FfiConverterOptionalString.lower(`threadId`),
-        FfiConverterString.lower(`text`),
-        FfiConverterString.lower(`reply`),
-        FfiConverterSequenceString.lower(`fileNames`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The turn for a model on this device (or the fixed reply for a crisis turn).
-     */
-    @Throws(DutivaException::class)override fun `pressPaigeLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<PressAttachment>): PressPaigeTurn {
-            return FfiConverterTypePressPaigeTurn.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_turn(
-        it,
-        
-        FfiConverterOptionalString.lower(`threadId`),
-        FfiConverterString.lower(`text`),
-        FfiConverterString.lower(`lang`),
-        FfiConverterSequenceTypePressAttachment.lower(`files`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * A conversation's messages (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressPaigeMessages`(`threadId`: kotlin.String): List<PressPaigeMessage> {
-            return FfiConverterSequenceTypePressPaigeMessage.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_messages(
-        it,
-        
-        FfiConverterString.lower(`threadId`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The member's own model for Paige, if set.
-     */
-    @Throws(DutivaException::class)override fun `pressPaigeOwnModel`(): PressOwnModel? {
-            return FfiConverterOptionalTypePressOwnModel.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_own_model(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The models an own address offers ("Find it for me").
-     */
-    @Throws(DutivaException::class)override fun `pressPaigeOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String> {
-            return FfiConverterSequenceString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_own_probe(
-        it,
-        
-        FfiConverterString.lower(`url`),
-        FfiConverterOptionalString.lower(`key`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Sends the member's words to Paige where she thinks (`dutiva` or `own`).
-     */
-    @Throws(DutivaException::class)override fun `pressPaigeSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<PressAttachment>): PressPaigeReply {
-            return FfiConverterTypePressPaigeReply.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_send(
-        it,
-        
-        FfiConverterOptionalString.lower(`threadId`),
-        FfiConverterString.lower(`text`),
-        FfiConverterString.lower(`lang`),
-        FfiConverterSequenceTypePressAttachment.lower(`files`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The member's conversations with Paige, newest first (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressPaigeThreads`(): List<PressPaigeThread> {
-            return FfiConverterSequenceTypePressPaigeThread.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_threads(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Undoes what Paige did in an assistant turn, while the server can (online).
-     */
-    @Throws(DutivaException::class)override fun `pressPaigeUndo`(`threadId`: kotlin.String, `messageId`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_undo(
-        it,
-        
-        FfiConverterString.lower(`threadId`),
-        FfiConverterString.lower(`messageId`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * The `mailto:` that hands a pitch to the member's own mail.
-     */
-    @Throws(DutivaException::class)override fun `pressPitchMailto`(`id`: kotlin.String, `lang`: kotlin.String): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_mailto(
-        it,
-        
-        FfiConverterString.lower(`id`),
-        FfiConverterString.lower(`lang`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Records what came of a sent pitch.
-     */
-    @Throws(DutivaException::class)override fun `pressPitchOutcome`(`id`: kotlin.String, `outcome`: kotlin.String, `note`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_outcome(
-        it,
-        
-        FfiConverterString.lower(`id`),
-        FfiConverterString.lower(`outcome`),
-        FfiConverterString.lower(`note`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * The desk's pitches (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressPitches`(): List<PressPitch> {
-            return FfiConverterSequenceTypePressPitch.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitches(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Asks Paige for a brief (`interview_prep` or `crisis`), for the review queue (online).
-     */
-    @Throws(DutivaException::class)override fun `pressProposeBrief`(`kind`: kotlin.String, `subject`: kotlin.String, `contactId`: kotlin.String?)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_brief(
-        it,
-        
-        FfiConverterString.lower(`kind`),
-        FfiConverterString.lower(`subject`),
-        FfiConverterOptionalString.lower(`contactId`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Asks Paige which contacts suit a story, for the review queue (online).
-     */
-    @Throws(DutivaException::class)override fun `pressProposeMediaList`(`story`: kotlin.String, `listId`: kotlin.String?, `listName`: kotlin.String, `lang`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_media_list(
-        it,
-        
-        FfiConverterString.lower(`story`),
-        FfiConverterOptionalString.lower(`listId`),
-        FfiConverterString.lower(`listName`),
-        FfiConverterString.lower(`lang`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Asks Paige for a pitch to a contact, for the review queue (online).
-     */
-    @Throws(DutivaException::class)override fun `pressProposePitch`(`contactId`: kotlin.String, `angle`: kotlin.String, `lang`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_pitch(
-        it,
-        
-        FfiConverterString.lower(`contactId`),
-        FfiConverterString.lower(`angle`),
-        FfiConverterString.lower(`lang`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Asks Paige for prompts worth tracking, for the review queue (online).
-     */
-    @Throws(DutivaException::class)override fun `pressProposePrompts`(`lang`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_prompts(
-        it,
-        
-        FfiConverterString.lower(`lang`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Publishes a release to the newsroom: the human act.
-     */
-    @Throws(DutivaException::class)override fun `pressPublishRelease`(`id`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_publish_release(
-        it,
-        
-        FfiConverterString.lower(`id`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * The desk's releases (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressReleases`(): List<PressRelease> {
-            return FfiConverterSequenceTypePressRelease.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_releases(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The month's report (`YYYY-MM`), from stored rows, as of the reader's `today`.
-     */
-    @Throws(DutivaException::class)override fun `pressReport`(`month`: kotlin.String, `today`: kotlin.String): PressReport {
-            return FfiConverterTypePressReport.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_report(
-        it,
-        
-        FfiConverterString.lower(`month`),
-        FfiConverterString.lower(`today`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Accepts or dismisses a review-queue proposal (online); a release for the
-     * newsroom comes back by id, for the person's own publish.
-     */
-    @Throws(DutivaException::class)override fun `pressResolveSuggestion`(`id`: kotlin.String, `accept`: kotlin.Boolean): kotlin.String? {
-            return FfiConverterOptionalString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_resolve_suggestion(
-        it,
-        
-        FfiConverterString.lower(`id`),
-        FfiConverterBoolean.lower(`accept`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
-     */
-    @Throws(DutivaException::class)override fun `pressRunSweep`(`what`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_run_sweep(
-        it,
-        
-        FfiConverterString.lower(`what`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    @Throws(DutivaException::class)override fun `pressSaveAsset`(`asset`: PressAsset): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_asset(
-        it,
-        
-        FfiConverterTypePressAsset.lower(`asset`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    @Throws(DutivaException::class)override fun `pressSaveBrief`(`brief`: PressBrief): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_brief(
-        it,
-        
-        FfiConverterTypePressBrief.lower(`brief`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    @Throws(DutivaException::class)override fun `pressSaveCampaign`(`campaign`: PressCampaign): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_campaign(
-        it,
-        
-        FfiConverterTypePressCampaign.lower(`campaign`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    @Throws(DutivaException::class)override fun `pressSaveContact`(`contact`: PressContact): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_contact(
-        it,
-        
-        FfiConverterTypePressContact.lower(`contact`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    @Throws(DutivaException::class)override fun `pressSaveContent`(`content`: PressContent): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_content(
-        it,
-        
-        FfiConverterTypePressContent.lower(`content`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    @Throws(DutivaException::class)override fun `pressSaveFeed`(`feed`: PressFeed): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_feed(
-        it,
-        
-        FfiConverterTypePressFeed.lower(`feed`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    @Throws(DutivaException::class)override fun `pressSaveGeoPrompt`(`geoPrompt`: PressGeoPrompt): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_geo_prompt(
-        it,
-        
-        FfiConverterTypePressGeoPrompt.lower(`geoPrompt`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    @Throws(DutivaException::class)override fun `pressSaveKeyword`(`keyword`: PressKeyword): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_keyword(
-        it,
-        
-        FfiConverterTypePressKeyword.lower(`keyword`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    @Throws(DutivaException::class)override fun `pressSaveList`(`list`: PressList): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_list(
-        it,
-        
-        FfiConverterTypePressList.lower(`list`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    @Throws(DutivaException::class)override fun `pressSaveMention`(`mention`: PressMention): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_mention(
-        it,
-        
-        FfiConverterTypePressMention.lower(`mention`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    @Throws(DutivaException::class)override fun `pressSaveOutlet`(`outlet`: PressOutlet): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_outlet(
-        it,
-        
-        FfiConverterTypePressOutlet.lower(`outlet`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    @Throws(DutivaException::class)override fun `pressSavePitch`(`pitch`: PressPitch): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_pitch(
-        it,
-        
-        FfiConverterTypePressPitch.lower(`pitch`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    @Throws(DutivaException::class)override fun `pressSaveRelease`(`release`: PressRelease): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_release(
-        it,
-        
-        FfiConverterTypePressRelease.lower(`release`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Press: sets the organization's ceiling (an admin's). `rejected`
-     * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
-     */
-    @Throws(DutivaException::class)override fun `pressSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap> {
-            return FfiConverterSequenceTypeAgentCap.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_agent_ceiling(
-        it,
-        
-        FfiConverterSequenceTypeAgentCap.lower(`caps`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Shows a press-kit asset in the public newsroom, or takes it out: the human act.
-     */
-    @Throws(DutivaException::class)override fun `pressSetAssetVisible`(`id`: kotlin.String, `visible`: kotlin.Boolean)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_asset_visible(
-        it,
-        
-        FfiConverterString.lower(`id`),
-        FfiConverterBoolean.lower(`visible`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Sets the newsroom's contact email (online; owners and admins).
-     */
-    @Throws(DutivaException::class)override fun `pressSetNewsroomEmail`(`email`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_newsroom_email(
-        it,
-        
-        FfiConverterString.lower(`email`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * The machine's tone for a headline: a suggestion, never the person's mark.
-     */
-    @Throws(DutivaException::class)override fun `pressSuggestTone`(`title`: kotlin.String, `source`: kotlin.String, `mentionId`: kotlin.String?): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_suggest_tone(
-        it,
-        
-        FfiConverterString.lower(`title`),
-        FfiConverterString.lower(`source`),
-        FfiConverterOptionalString.lower(`mentionId`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The review queue's pending proposals, as last synced (offline).
-     */
-    @Throws(DutivaException::class)override fun `pressSuggestions`(): List<PressSuggestion> {
-            return FfiConverterSequenceTypePressSuggestion.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_suggestions(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Takes a release back out of the newsroom.
-     */
-    @Throws(DutivaException::class)override fun `pressUnpublishRelease`(`id`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_unpublish_release(
-        it,
-        
-        FfiConverterString.lower(`id`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * A release draft in both languages (online); it fills the form only.
-     */
-    @Throws(DutivaException::class)override fun `pressWriteRelease`(`angle`: kotlin.String, `facts`: kotlin.String): PressDraft {
-            return FfiConverterTypePressDraft.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_write_release(
-        it,
-        
-        FfiConverterString.lower(`angle`),
-        FfiConverterString.lower(`facts`),_status)
 }
     }
     )
@@ -26390,59 +24118,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Works in another of the member's organizations.
-     */
-    @Throws(DutivaException::class)override fun `setPressActiveOrganization`(`organizationId`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_active_organization(
-        it,
-        
-        FfiConverterString.lower(`organizationId`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Chooses where Paige thinks on this device; never synced.
-     */
-    @Throws(DutivaException::class)override fun `setPressPaigeBrain`(`brain`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_brain(
-        it,
-        
-        FfiConverterString.lower(`brain`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Keeps the member's own model (its key, if typed, stays in the vault).
-     */
-    @Throws(DutivaException::class)override fun `setPressPaigeOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_own_model(
-        it,
-        
-        FfiConverterString.lower(`url`),
-        FfiConverterString.lower(`model`),
-        FfiConverterOptionalString.lower(`key`),_status)
-}
-    }
-    
-    
-
-    
-    /**
      * Turns private moments in the feed on or off.
      */
     @Throws(DutivaException::class)override fun `setPrivateMomentsOn`(`on`: kotlin.Boolean)
@@ -27768,25 +25443,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
             return FfiConverterTypeDutivaCore.lift(
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_ops(
-    
-        
-        FfiConverterString.lower(`dbPath`),
-        FfiConverterByteArray.lower(`key`),
-        FfiConverterString.lower(`supabaseUrl`),
-        FfiConverterString.lower(`anonKey`),_status)
-}
-    )
-    }
-    
-
-        
-    /**
-     * Opens Dutiva Press (ADR-0022): its organizations and their desks.
-     */
-    @Throws(DutivaException::class) fun `openPress`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `supabaseUrl`: kotlin.String, `anonKey`: kotlin.String): DutivaCore {
-            return FfiConverterTypeDutivaCore.lift(
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_press(
     
         
         FfiConverterString.lower(`dbPath`),

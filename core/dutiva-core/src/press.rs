@@ -846,7 +846,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress("not_press")` outside Press; a store failure.
-    pub fn press_memberships(&self) -> Result<Vec<PressMembership>> {
+    pub(crate) fn press_memberships(&self) -> Result<Vec<PressMembership>> {
         self.press_product()?;
         self.db().press_memberships()
     }
@@ -855,7 +855,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::press_memberships`].
-    pub fn press_active_membership(&self) -> Result<Option<PressMembership>> {
+    pub(crate) fn press_active_membership(&self) -> Result<Option<PressMembership>> {
         let all = self.press_memberships()?;
         let chosen = self.db().meta_get(ACTIVE_ORG)?;
         Ok(chosen
@@ -867,7 +867,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress("not_a_member")` for an organization not theirs.
-    pub fn set_press_active_organization(&self, organization_id: &str) -> Result<()> {
+    pub(crate) fn set_press_active_organization(&self, organization_id: &str) -> Result<()> {
         if !self
             .press_memberships()?
             .iter()
@@ -887,7 +887,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_agent_ceiling(&self) -> Result<Vec<crate::agent::AgentCap>> {
+    pub(crate) fn press_agent_ceiling(&self) -> Result<Vec<crate::agent::AgentCap>> {
         let Some(m) = self.press_active_membership()? else {
             return Ok(Vec::new());
         };
@@ -900,7 +900,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress`: `no_organization`, `not_allowed`; `Rejected`:
     /// `unknown_kind`, `unknown_level`; the remote's errors.
-    pub fn press_set_agent_ceiling(
+    pub(crate) fn press_set_agent_ceiling(
         &self,
         caps: &[crate::agent::AgentCap],
     ) -> Result<Vec<crate::agent::AgentCap>> {
@@ -926,7 +926,7 @@ impl Core {
     ///
     /// # Errors
     /// `SignedOut`, `Offline`, `Server`; `InvalidPress("not_press")`.
-    pub fn press_door(&self) -> Result<PressDoor> {
+    pub(crate) fn press_door(&self) -> Result<PressDoor> {
         self.press_product()?;
         let mut session = self.fresh_session()?;
         self.press_read_memberships(&mut session)
@@ -980,7 +980,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress` (`blank_name`, `too_long`); the remote's errors.
-    pub fn press_create_organization(&self, name: &str) -> Result<PressDoor> {
+    pub(crate) fn press_create_organization(&self, name: &str) -> Result<PressDoor> {
         self.press_product()?;
         let name = required(name, 200, "blank_name")?;
         let answer = self.press_rpc("press_create_org", &json!({ "p_name": name }))?;
@@ -995,7 +995,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`no_organization`, `not_a_member`, `last_owner`); the
     /// remote's errors.
-    pub fn press_leave_organization(&self) -> Result<PressDoor> {
+    pub(crate) fn press_leave_organization(&self) -> Result<PressDoor> {
         let m = self.press_active()?;
         self.press_rpc("press_leave_org", &json!({ "p_org": m.organization_id }))?;
         self.press_door()
@@ -1105,7 +1105,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_campaigns(&self) -> Result<Vec<PressCampaign>> {
+    pub(crate) fn press_campaigns(&self) -> Result<Vec<PressCampaign>> {
         let mut out = self.press_list(Kind::Campaign, |c: &mut PressCampaign, s| c.sync = s)?;
         out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
         Ok(out)
@@ -1118,7 +1118,7 @@ impl Core {
     /// `InvalidPress` (`blank_name`, `too_long`, `bad_channel`,
     /// `bad_status`, `bad_amount`, `bad_date`, `ends_before_start`,
     /// `not_found`, `no_organization`).
-    pub fn press_save_campaign(&self, c: &PressCampaign) -> Result<String> {
+    pub(crate) fn press_save_campaign(&self, c: &PressCampaign) -> Result<String> {
         let name = required(&c.name, 200, "blank_name")?;
         let channel = one_of(
             if c.channel.is_empty() {
@@ -1171,7 +1171,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_content(&self) -> Result<Vec<PressContent>> {
+    pub(crate) fn press_content(&self) -> Result<Vec<PressContent>> {
         let mut out = self.press_list(Kind::Content, |c: &mut PressContent, s| c.sync = s)?;
         out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
         Ok(out)
@@ -1184,7 +1184,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`blank_title`, `too_long`, `bad_kind`, `bad_status`,
     /// `no_time`, `no_address`, `bad_url`, `not_found`, `no_organization`).
-    pub fn press_save_content(&self, c: &PressContent) -> Result<String> {
+    pub(crate) fn press_save_content(&self, c: &PressContent) -> Result<String> {
         if c.title_en.trim().is_empty() && c.title_fr.trim().is_empty() {
             return Err(invalid("blank_title"));
         }
@@ -1242,7 +1242,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_releases(&self) -> Result<Vec<PressRelease>> {
+    pub(crate) fn press_releases(&self) -> Result<Vec<PressRelease>> {
         let mut out = self.press_list(Kind::Release, |r: &mut PressRelease, s| r.sync = s)?;
         out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
         Ok(out)
@@ -1257,7 +1257,7 @@ impl Core {
     /// `InvalidPress` (`blank_title`, `too_long`, `bad_status`, `no_time`,
     /// `bad_slug`, `slug_taken`, `published`, `not_found`,
     /// `no_organization`).
-    pub fn press_save_release(&self, r: &PressRelease) -> Result<String> {
+    pub(crate) fn press_save_release(&self, r: &PressRelease) -> Result<String> {
         if !r.id.trim().is_empty() {
             let before: PressRelease = self.press_get(Kind::Release, r.id.trim())?;
             if before.newsroom_state == "published" {
@@ -1323,7 +1323,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`not_bilingual`, `published`, `not_found`,
     /// `no_organization`).
-    pub fn press_publish_release(&self, id: &str) -> Result<()> {
+    pub(crate) fn press_publish_release(&self, id: &str) -> Result<()> {
         let r: PressRelease = self.press_get(Kind::Release, id.trim())?;
         if r.newsroom_state == "published" {
             return Err(invalid("published"));
@@ -1347,7 +1347,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress` (`not_published`, `not_found`, `no_organization`).
-    pub fn press_unpublish_release(&self, id: &str) -> Result<()> {
+    pub(crate) fn press_unpublish_release(&self, id: &str) -> Result<()> {
         let r: PressRelease = self.press_get(Kind::Release, id.trim())?;
         if r.newsroom_state != "published" {
             return Err(invalid("not_published"));
@@ -1364,7 +1364,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_outlets(&self) -> Result<Vec<PressOutlet>> {
+    pub(crate) fn press_outlets(&self) -> Result<Vec<PressOutlet>> {
         let mut out = self.press_list(Kind::Outlet, |o: &mut PressOutlet, s| o.sync = s)?;
         out.sort_by_key(|o| o.name.to_lowercase());
         Ok(out)
@@ -1375,7 +1375,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`blank_name`, `too_long`, `bad_kind`, `bad_market`,
     /// `bad_language`, `bad_url`, `not_found`, `no_organization`).
-    pub fn press_save_outlet(&self, o: &PressOutlet) -> Result<String> {
+    pub(crate) fn press_save_outlet(&self, o: &PressOutlet) -> Result<String> {
         let website = o.website.trim();
         self.press_save(
             Kind::Outlet,
@@ -1398,7 +1398,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_contacts(&self) -> Result<Vec<PressContact>> {
+    pub(crate) fn press_contacts(&self) -> Result<Vec<PressContact>> {
         let mut out = self.press_list(Kind::Contact, |c: &mut PressContact, s| c.sync = s)?;
         out.sort_by_key(|c| c.name.to_lowercase());
         Ok(out)
@@ -1409,7 +1409,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`blank_name`, `too_long`, `bad_email`, `not_found`,
     /// `no_organization`).
-    pub fn press_save_contact(&self, c: &PressContact) -> Result<String> {
+    pub(crate) fn press_save_contact(&self, c: &PressContact) -> Result<String> {
         let email = c.email.trim().to_lowercase();
         if !email.is_empty() {
             let ok = email.split_once('@').is_some_and(|(a, d)| {
@@ -1434,7 +1434,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_pitches(&self) -> Result<Vec<PressPitch>> {
+    pub(crate) fn press_pitches(&self) -> Result<Vec<PressPitch>> {
         let mut out = self.press_list(Kind::Pitch, |p: &mut PressPitch, s| p.sync = s)?;
         out.sort_by(|a, b| b.id.cmp(&a.id));
         Ok(out)
@@ -1447,7 +1447,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`blank_subject`, `too_long`, `bad_date`, `not_found`,
     /// `no_organization`).
-    pub fn press_save_pitch(&self, p: &PressPitch) -> Result<String> {
+    pub(crate) fn press_save_pitch(&self, p: &PressPitch) -> Result<String> {
         if p.subject_en.trim().is_empty() && p.subject_fr.trim().is_empty() {
             return Err(invalid("blank_subject"));
         }
@@ -1479,7 +1479,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`no_contact`, `no_email`, `not_found`,
     /// `no_organization`).
-    pub fn press_pitch_mailto(&self, id: &str, lang: &str) -> Result<String> {
+    pub(crate) fn press_pitch_mailto(&self, id: &str, lang: &str) -> Result<String> {
         let p: PressPitch = self.press_get(Kind::Pitch, id.trim())?;
         let contact_id = p.contact_id.clone().ok_or_else(|| invalid("no_contact"))?;
         let c: PressContact = self.press_get(Kind::Contact, &contact_id)?;
@@ -1503,7 +1503,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress` (`already_sent`, `not_found`, `no_organization`).
-    pub fn press_mark_pitch_sent(&self, id: &str, at: Option<String>) -> Result<()> {
+    pub(crate) fn press_mark_pitch_sent(&self, id: &str, at: Option<String>) -> Result<()> {
         let p: PressPitch = self.press_get(Kind::Pitch, id.trim())?;
         if p.status != "drafted" {
             return Err(invalid("already_sent"));
@@ -1525,7 +1525,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`not_sent`, `bad_status`, `too_long`, `not_found`,
     /// `no_organization`).
-    pub fn press_pitch_outcome(&self, id: &str, outcome: &str, note: &str) -> Result<()> {
+    pub(crate) fn press_pitch_outcome(&self, id: &str, outcome: &str, note: &str) -> Result<()> {
         let p: PressPitch = self.press_get(Kind::Pitch, id.trim())?;
         if p.status == "drafted" {
             return Err(invalid("not_sent"));
@@ -1547,7 +1547,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_mentions(&self) -> Result<Vec<PressMention>> {
+    pub(crate) fn press_mentions(&self) -> Result<Vec<PressMention>> {
         let mut out = self.press_list(Kind::Mention, |m: &mut PressMention, s| m.sync = s)?;
         out.sort_by(|a, b| b.published_at.cmp(&a.published_at));
         Ok(out)
@@ -1560,7 +1560,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`blank_title`, `too_long`, `bad_url`, `duplicate`,
     /// `bad_sentiment`, `not_found`, `no_organization`).
-    pub fn press_save_mention(&self, m: &PressMention) -> Result<String> {
+    pub(crate) fn press_save_mention(&self, m: &PressMention) -> Result<String> {
         let title = required(&m.title, 500, "blank_title")?;
         let url = if m.url.trim().is_empty() {
             String::new()
@@ -1610,7 +1610,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress("bad_date")`; a store failure.
-    pub fn press_calendar(
+    pub(crate) fn press_calendar(
         &self,
         from: &str,
         to: &str,
@@ -1693,7 +1693,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress("bad_date")`; a store failure.
-    pub fn press_desk_counts(&self, today: &str) -> Result<PressDeskCounts> {
+    pub(crate) fn press_desk_counts(&self, today: &str) -> Result<PressDeskCounts> {
         let today = day(Some(today))?.ok_or_else(|| invalid("bad_date"))?;
         let week_end = today + Duration::days(6);
         let month_ago = today - Duration::days(30);

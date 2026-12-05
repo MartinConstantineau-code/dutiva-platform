@@ -149,7 +149,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress("bad_url")`; `Rejected` (`invalid_url`, `private_url`,
     /// `fetch_failed`, `not_html`); `Offline`.
-    pub fn press_fetch_meta(&self, url: &str) -> Result<PressLinkMeta> {
+    pub(crate) fn press_fetch_meta(&self, url: &str) -> Result<PressLinkMeta> {
         let url = crate::press::press_unwrap_url(url)?;
         let d = self.press_ai(json!({ "kind": "fetch-meta", "url": url }))?;
         Ok(PressLinkMeta {
@@ -166,7 +166,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`bad_kind`, `blank_title`); `Rejected` (the server's
     /// codes); `Offline`.
-    pub fn press_draft_content(
+    pub(crate) fn press_draft_content(
         &self,
         kind: &str,
         channel: &str,
@@ -196,7 +196,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress("blank_title")` without an angle; `Rejected`; `Offline`.
-    pub fn press_write_release(&self, angle: &str, facts: &str) -> Result<PressDraft> {
+    pub(crate) fn press_write_release(&self, angle: &str, facts: &str) -> Result<PressDraft> {
         if angle.trim().is_empty() {
             return Err(invalid("blank_title"));
         }
@@ -229,7 +229,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress("blank_title")`; `Rejected`; `Offline`.
-    pub fn press_suggest_tone(
+    pub(crate) fn press_suggest_tone(
         &self,
         title: &str,
         source: &str,
@@ -251,7 +251,12 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress` (`bad_date`, `bad_language`); `Rejected`; `Offline`.
-    pub fn press_month_summary(&self, month: &str, today: &str, lang: &str) -> Result<String> {
+    pub(crate) fn press_month_summary(
+        &self,
+        month: &str,
+        today: &str,
+        lang: &str,
+    ) -> Result<String> {
         let lang = lang_of(lang)?;
         let r = self.press_report(month, today)?;
         let stats = json!({
@@ -279,7 +284,12 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress` (`not_found`, `bad_language`); `Rejected`; `Offline`.
-    pub fn press_propose_pitch(&self, contact_id: &str, angle: &str, lang: &str) -> Result<()> {
+    pub(crate) fn press_propose_pitch(
+        &self,
+        contact_id: &str,
+        angle: &str,
+        lang: &str,
+    ) -> Result<()> {
         let lang = lang_of(lang)?;
         let c: crate::press::PressContact =
             self.press_get(crate::press::Kind::Contact, contact_id.trim())?;
@@ -295,7 +305,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`blank_title`, `not_found`, `bad_language`);
     /// `Rejected`; `Offline`.
-    pub fn press_propose_media_list(
+    pub(crate) fn press_propose_media_list(
         &self,
         story: &str,
         list_id: Option<&str>,
@@ -333,7 +343,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`bad_kind`, `blank_title`, `not_found`); `Rejected`;
     /// `Offline`.
-    pub fn press_propose_brief(
+    pub(crate) fn press_propose_brief(
         &self,
         kind: &str,
         subject: &str,
@@ -367,7 +377,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress("bad_language")`; `Rejected`; `Offline`.
-    pub fn press_propose_prompts(&self, lang: &str) -> Result<()> {
+    pub(crate) fn press_propose_prompts(&self, lang: &str) -> Result<()> {
         let lang = lang_of(lang)?;
         self.press_ai(json!({ "kind": "prompts", "lang": lang }))?;
         Ok(())

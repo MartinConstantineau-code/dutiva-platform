@@ -306,7 +306,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_lists(&self) -> Result<Vec<PressList>> {
+    pub(crate) fn press_lists(&self) -> Result<Vec<PressList>> {
         let mut out = self.press_list(Kind::List, |l: &mut PressList, s| l.sync = s)?;
         out.sort_by_key(|l| l.name.to_lowercase());
         Ok(out)
@@ -316,7 +316,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress` (`blank_name`, `too_long`, `not_found`, `no_organization`).
-    pub fn press_save_list(&self, l: &PressList) -> Result<String> {
+    pub(crate) fn press_save_list(&self, l: &PressList) -> Result<String> {
         self.press_save(
             Kind::List,
             &l.id,
@@ -328,7 +328,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_list_members(&self, list_id: &str) -> Result<Vec<PressListMember>> {
+    pub(crate) fn press_list_members(&self, list_id: &str) -> Result<Vec<PressListMember>> {
         Ok(self
             .press_list(Kind::ListMember, |m: &mut PressListMember, s| m.sync = s)?
             .into_iter()
@@ -341,7 +341,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`not_found` for a list or contact not on this desk,
     /// `duplicate`, `no_organization`).
-    pub fn press_add_to_list(&self, list_id: &str, contact_id: &str) -> Result<String> {
+    pub(crate) fn press_add_to_list(&self, list_id: &str, contact_id: &str) -> Result<String> {
         let list: PressList = self.press_get(Kind::List, list_id.trim())?;
         let contact: crate::press::PressContact =
             self.press_get(Kind::Contact, contact_id.trim())?;
@@ -365,7 +365,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_keywords(&self) -> Result<Vec<PressKeyword>> {
+    pub(crate) fn press_keywords(&self) -> Result<Vec<PressKeyword>> {
         let mut out = self.press_list(Kind::Keyword, |k: &mut PressKeyword, s| k.sync = s)?;
         out.sort_by_key(|k| k.keyword.to_lowercase());
         Ok(out)
@@ -377,7 +377,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`blank_keyword`, `too_long`, `duplicate`, `bad_url`,
     /// `not_found`, `no_organization`).
-    pub fn press_save_keyword(&self, k: &PressKeyword) -> Result<String> {
+    pub(crate) fn press_save_keyword(&self, k: &PressKeyword) -> Result<String> {
         let keyword = required(&k.keyword, 200, "blank_keyword")?;
         let me = k.id.trim();
         if self
@@ -404,7 +404,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress` (`bad_position`, `not_found`, `no_organization`).
-    pub fn press_check_keyword(&self, id: &str, position: Option<u8>) -> Result<()> {
+    pub(crate) fn press_check_keyword(&self, id: &str, position: Option<u8>) -> Result<()> {
         if position.is_some_and(|p| !(1..=100).contains(&p)) {
             return Err(invalid("bad_position"));
         }
@@ -424,7 +424,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_geo_prompts(&self) -> Result<Vec<PressGeoPrompt>> {
+    pub(crate) fn press_geo_prompts(&self) -> Result<Vec<PressGeoPrompt>> {
         let mut out = self.press_list(Kind::GeoPrompt, |p: &mut PressGeoPrompt, s| p.sync = s)?;
         out.sort_by_key(|p| p.prompt.to_lowercase());
         Ok(out)
@@ -435,7 +435,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`blank_prompt`, `too_long`, `duplicate`, `bad_engine`,
     /// `not_found`, `no_organization`).
-    pub fn press_save_geo_prompt(&self, p: &PressGeoPrompt) -> Result<String> {
+    pub(crate) fn press_save_geo_prompt(&self, p: &PressGeoPrompt) -> Result<String> {
         let prompt = required(&p.prompt, 1000, "blank_prompt")?;
         let me = p.id.trim();
         if self
@@ -465,7 +465,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress` (`bad_result`, `too_long`, `not_found`, `no_organization`).
-    pub fn press_check_geo_prompt(&self, id: &str, result: &str, note: &str) -> Result<()> {
+    pub(crate) fn press_check_geo_prompt(&self, id: &str, result: &str, note: &str) -> Result<()> {
         let result = one_of(result, &["cited", "mentioned", "absent"], "bad_result")?;
         let p: PressGeoPrompt = self.press_get(Kind::GeoPrompt, id.trim())?;
         self.press_save(
@@ -483,7 +483,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_feeds(&self) -> Result<Vec<PressFeed>> {
+    pub(crate) fn press_feeds(&self) -> Result<Vec<PressFeed>> {
         let mut out = self.press_list(Kind::Feed, |f: &mut PressFeed, s| f.sync = s)?;
         out.sort_by(|a, b| {
             a.label
@@ -499,7 +499,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`bad_url`, `duplicate`, `too_long`, `not_found`,
     /// `no_organization`).
-    pub fn press_save_feed(&self, f: &PressFeed) -> Result<String> {
+    pub(crate) fn press_save_feed(&self, f: &PressFeed) -> Result<String> {
         let url = press_public_url(&f.url)?;
         let me = f.id.trim();
         if self
@@ -522,7 +522,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_briefs(&self) -> Result<Vec<PressBrief>> {
+    pub(crate) fn press_briefs(&self) -> Result<Vec<PressBrief>> {
         let mut out = self.press_list(Kind::Brief, |b: &mut PressBrief, s| b.sync = s)?;
         out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
         Ok(out)
@@ -533,7 +533,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`blank_title`, `bad_kind`, `too_long`, `not_found`,
     /// `no_organization`).
-    pub fn press_save_brief(&self, b: &PressBrief) -> Result<String> {
+    pub(crate) fn press_save_brief(&self, b: &PressBrief) -> Result<String> {
         if b.title_en.trim().is_empty() && b.title_fr.trim().is_empty() {
             return Err(invalid("blank_title"));
         }
@@ -561,7 +561,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_assets(&self) -> Result<Vec<PressAsset>> {
+    pub(crate) fn press_assets(&self) -> Result<Vec<PressAsset>> {
         let mut out = self.press_list(Kind::Asset, |a: &mut PressAsset, s| a.sync = s)?;
         out.sort_by_key(|a| a.title.to_lowercase());
         Ok(out)
@@ -574,7 +574,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`blank_title`, `bad_kind`, `too_long`, `published`,
     /// `not_found`, `no_organization`).
-    pub fn press_save_asset(&self, a: &PressAsset) -> Result<String> {
+    pub(crate) fn press_save_asset(&self, a: &PressAsset) -> Result<String> {
         if !a.id.trim().is_empty() {
             let before: PressAsset = self.press_get(Kind::Asset, a.id.trim())?;
             if before.newsroom_visible {
@@ -605,7 +605,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress` (`not_bilingual`, `no_file`, `not_found`, `no_organization`).
-    pub fn press_set_asset_visible(&self, id: &str, visible: bool) -> Result<()> {
+    pub(crate) fn press_set_asset_visible(&self, id: &str, visible: bool) -> Result<()> {
         let a: PressAsset = self.press_get(Kind::Asset, id.trim())?;
         if visible {
             let has_text = !a.body_en.trim().is_empty() || !a.body_fr.trim().is_empty();
@@ -637,7 +637,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress` (`published`, `sent_kept`, `not_found`, `no_organization`).
-    pub fn press_delete_record(&self, kind: &str, id: &str) -> Result<()> {
+    pub(crate) fn press_delete_record(&self, kind: &str, id: &str) -> Result<()> {
         let id = id.trim();
         let k = match kind {
             "campaign" => Kind::Campaign,
@@ -691,7 +691,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress` (`bad_language`, `not_found`, `no_organization`).
-    pub fn press_newsroom_url(
+    pub(crate) fn press_newsroom_url(
         &self,
         lang: &str,
         release_id: Option<&str>,
@@ -719,7 +719,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress("no_organization")`; a store failure.
-    pub fn press_newsroom_email(&self) -> Result<String> {
+    pub(crate) fn press_newsroom_email(&self) -> Result<String> {
         let m = self.press_active()?;
         Ok(self
             .db()
@@ -737,7 +737,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress` (`bad_email`, `not_allowed`, `no_organization`);
     /// `Offline`, `SignedOut`.
-    pub fn press_set_newsroom_email(&self, email: &str) -> Result<()> {
+    pub(crate) fn press_set_newsroom_email(&self, email: &str) -> Result<()> {
         let m = self.press_active()?;
         let email = email.trim();
         let ok = email.is_empty()
@@ -771,7 +771,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_suggestions(&self) -> Result<Vec<PressSuggestion>> {
+    pub(crate) fn press_suggestions(&self) -> Result<Vec<PressSuggestion>> {
         let rows: Vec<SuggestionRow> =
             self.press_list(Kind::Suggestion, |_: &mut SuggestionRow, _| {})?;
         let mut out: Vec<PressSuggestion> = rows
@@ -794,7 +794,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_desk_runs(&self) -> Result<Vec<PressDeskRun>> {
+    pub(crate) fn press_desk_runs(&self) -> Result<Vec<PressDeskRun>> {
         let rows: Vec<RunRow> = self.press_list(Kind::DeskRun, |_: &mut RunRow, _| {})?;
         let mut out: Vec<PressDeskRun> = rows
             .into_iter()
@@ -819,7 +819,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress("bad_date")`; a store failure.
-    pub fn press_report(&self, month: &str, today: &str) -> Result<PressReport> {
+    pub(crate) fn press_report(&self, month: &str, today: &str) -> Result<PressReport> {
         let this_month = month_of(Some(today)).ok_or_else(|| invalid("bad_date"))?;
         let month =
             month_of(Some(&format!("{}-01", month.trim()))).ok_or_else(|| invalid("bad_date"))?;

@@ -229,7 +229,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_paige_brain(&self) -> Result<String> {
+    pub(crate) fn press_paige_brain(&self) -> Result<String> {
         self.brain_of(&SLOT)
     }
 
@@ -238,7 +238,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (`unknown_brain`, `no_own_model`); a store failure.
-    pub fn set_press_paige_brain(&self, brain: &str) -> Result<()> {
+    pub(crate) fn set_press_paige_brain(&self, brain: &str) -> Result<()> {
         self.set_brain_of(&SLOT, brain)
     }
 
@@ -246,7 +246,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_paige_own_model(&self) -> Result<Option<PressOwnModel>> {
+    pub(crate) fn press_paige_own_model(&self) -> Result<Option<PressOwnModel>> {
         Ok(self.own_model_of(&SLOT)?.map(|m| PressOwnModel {
             url: m.url,
             model: m.model,
@@ -263,7 +263,7 @@ impl Core {
     /// # Errors
     /// `InvalidPress("blank_name")` without a model; `chat_base`'s refusals;
     /// a store failure.
-    pub fn set_press_paige_own_model(
+    pub(crate) fn set_press_paige_own_model(
         &self,
         url: &str,
         model: &str,
@@ -277,7 +277,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn clear_press_paige_own_model(&self) -> Result<()> {
+    pub(crate) fn clear_press_paige_own_model(&self) -> Result<()> {
         self.clear_own_model_of(&SLOT)
     }
 
@@ -286,7 +286,11 @@ impl Core {
     /// # Errors
     /// `Offline` when it cannot be reached; `Rejected("needs_key")`;
     /// `Server`.
-    pub fn press_paige_own_probe(&self, url: &str, key: Option<String>) -> Result<Vec<String>> {
+    pub(crate) fn press_paige_own_probe(
+        &self,
+        url: &str,
+        key: Option<String>,
+    ) -> Result<Vec<String>> {
         let (base, _) = chat_base(url)?;
         let key = if let Some(k) = key {
             Some(k)
@@ -319,7 +323,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn press_paige_threads(&self) -> Result<Vec<PressPaigeThread>> {
+    pub(crate) fn press_paige_threads(&self) -> Result<Vec<PressPaigeThread>> {
         let Some(m) = self.press_active_membership()? else {
             return Ok(Vec::new());
         };
@@ -365,7 +369,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("thread_not_found")`; `InvalidPress("no_organization")`.
-    pub fn press_paige_messages(&self, thread_id: &str) -> Result<Vec<PressPaigeMessage>> {
+    pub(crate) fn press_paige_messages(&self, thread_id: &str) -> Result<Vec<PressPaigeMessage>> {
         let m = self.press_active()?;
         let body = self
             .db()
@@ -416,7 +420,7 @@ impl Core {
     /// `Rejected` (`empty_message`, `message_too_long`, `use_device`,
     /// `thread_not_found`, the server's or own model's refusals);
     /// `InvalidPress` (`bad_language`, `no_organization`); `Offline`.
-    pub fn press_paige_send(
+    pub(crate) fn press_paige_send(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -538,7 +542,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::press_paige_send`].
-    pub fn press_paige_local_turn(
+    pub(crate) fn press_paige_local_turn(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -611,7 +615,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (`empty_message`, `thread_not_found`); `Server("local_empty")`.
-    pub fn press_paige_local_answer(
+    pub(crate) fn press_paige_local_answer(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -660,7 +664,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("thread_not_found")` for one that is not local.
-    pub fn forget_press_paige_thread(&self, thread_id: &str) -> Result<()> {
+    pub(crate) fn forget_press_paige_thread(&self, thread_id: &str) -> Result<()> {
         if !thread_id.starts_with(PRESS_LOCAL_PREFIX) {
             return Err(CoreError::Rejected("thread_not_found".into()));
         }
@@ -731,7 +735,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (the server's code, `thread_not_found`); `Offline`.
-    pub fn press_paige_undo(&self, thread_id: &str, message_id: &str) -> Result<()> {
+    pub(crate) fn press_paige_undo(&self, thread_id: &str, message_id: &str) -> Result<()> {
         let m = self.press_active()?;
         if thread_id.starts_with(PRESS_LOCAL_PREFIX) {
             return Err(CoreError::Rejected("thread_not_found".into()));
@@ -764,7 +768,11 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (the server's code); `Offline`; `InvalidPress("no_organization")`.
-    pub fn press_resolve_suggestion(&self, id: &str, accept: bool) -> Result<Option<String>> {
+    pub(crate) fn press_resolve_suggestion(
+        &self,
+        id: &str,
+        accept: bool,
+    ) -> Result<Option<String>> {
         let result = self.press_resolve_suggestion_result(id, accept)?;
         Ok((result["handoff"].as_str() == Some("confirm_publish"))
             .then(|| result["release_id"].as_str().map(str::to_owned))
@@ -803,7 +811,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidPress("bad_kind")`; `Rejected` (the server's code); `Offline`.
-    pub fn press_run_sweep(&self, what: &str) -> Result<()> {
+    pub(crate) fn press_run_sweep(&self, what: &str) -> Result<()> {
         if !matches!(what, "sync-feeds" | "check-prompts") {
             return Err(invalid("bad_kind"));
         }

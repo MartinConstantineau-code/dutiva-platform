@@ -8,6 +8,9 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+// These functions are ignored because they are not marked as `pub`: `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_campaign_in`, `press_campaign_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_door_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>>
 abstract class PressCore implements RustOpaqueInterface {
   /// Accepts the emailed sign-in link's landing URL.
@@ -382,4 +385,1856 @@ abstract class PressCore implements RustOpaqueInterface {
 
   /// Verifies the emailed sign-in code.
   Future<void> verifyCode({required String email, required String code});
+}
+
+/// A press-kit asset.
+class PressAsset {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// `logo`, `boilerplate`, `photo`, `fact_sheet`, `other`.
+  final String kind;
+
+  /// Its title.
+  final String title;
+
+  /// Its text in English.
+  final String bodyEn;
+
+  /// Its text in French.
+  final String bodyFr;
+
+  /// Where its file is kept.
+  final String? storageKey;
+
+  /// Shown in the public newsroom.
+  final bool newsroomVisible;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressAsset({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.bodyEn,
+    required this.bodyFr,
+    this.storageKey,
+    required this.newsroomVisible,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressAsset> default_() =>
+      RustLibPress.instance.api.crateApiPressPressAssetDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      title.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      storageKey.hashCode ^
+      newsroomVisible.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressAsset &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          title == other.title &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          storageKey == other.storageKey &&
+          newsroomVisible == other.newsroomVisible &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A file the member attaches to a message for Paige.
+class PressAttachment {
+  /// Its file name (its extension says what it is).
+  final String name;
+
+  /// Its bytes.
+  final Uint8List bytes;
+
+  const PressAttachment({required this.name, required this.bytes});
+
+  @override
+  int get hashCode => name.hashCode ^ bytes.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressAttachment &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          bytes == other.bytes;
+}
+
+/// A brief: interview prep, crisis language or a coverage summary.
+class PressBrief {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// `interview_prep`, `crisis`, `coverage_summary`.
+  final String kind;
+
+  /// Title in English.
+  final String titleEn;
+
+  /// Title in French.
+  final String titleFr;
+
+  /// Text in English.
+  final String bodyEn;
+
+  /// Text in French.
+  final String bodyFr;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressBrief({
+    required this.id,
+    required this.kind,
+    required this.titleEn,
+    required this.titleFr,
+    required this.bodyEn,
+    required this.bodyFr,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressBrief> default_() =>
+      RustLibPress.instance.api.crateApiPressPressBriefDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressBrief &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// One dated item on the editorial calendar.
+class PressCalendarItem {
+  /// `campaign`, `content`, `release`, `pitch`.
+  final String kind;
+
+  /// The record's id.
+  final String id;
+
+  /// What it says (its title or name, in the member's language).
+  final String title;
+
+  /// Its first day (`YYYY-MM-DD`).
+  final String start;
+
+  /// Its last day, for a campaign's span.
+  final String? end;
+
+  const PressCalendarItem({
+    required this.kind,
+    required this.id,
+    required this.title,
+    required this.start,
+    this.end,
+  });
+
+  @override
+  int get hashCode => kind.hashCode ^ id.hashCode ^ title.hashCode ^ start.hashCode ^ end.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressCalendarItem &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          id == other.id &&
+          title == other.title &&
+          start == other.start &&
+          end == other.end;
+}
+
+/// A campaign.
+class PressCampaign {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its name.
+  final String name;
+
+  /// `mixed`, `social`, `search`, `display`, `email`, `press`, `events`, `other`.
+  final String channel;
+
+  /// `draft`, `active`, `paused`, `done`.
+  final String status;
+
+  /// What it is for.
+  final String objective;
+
+  /// Its budget in Canadian dollars, exact (`1500.50`).
+  final String? budgetCad;
+
+  /// First day (`YYYY-MM-DD`).
+  final String? startsOn;
+
+  /// Last day.
+  final String? endsOn;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressCampaign({
+    required this.id,
+    required this.name,
+    required this.channel,
+    required this.status,
+    required this.objective,
+    this.budgetCad,
+    this.startsOn,
+    this.endsOn,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressCampaign> default_() =>
+      RustLibPress.instance.api.crateApiPressPressCampaignDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      channel.hashCode ^
+      status.hashCode ^
+      objective.hashCode ^
+      budgetCad.hashCode ^
+      startsOn.hashCode ^
+      endsOn.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressCampaign &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          channel == other.channel &&
+          status == other.status &&
+          objective == other.objective &&
+          budgetCad == other.budgetCad &&
+          startsOn == other.startsOn &&
+          endsOn == other.endsOn &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// One line of a turn for a model on this device or the member's own.
+class PressChatLine {
+  /// `system`, `user` or `assistant`.
+  final String role;
+
+  /// The words.
+  final String content;
+
+  const PressChatLine({required this.role, required this.content});
+
+  @override
+  int get hashCode => role.hashCode ^ content.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressChatLine &&
+          runtimeType == other.runtimeType &&
+          role == other.role &&
+          content == other.content;
+}
+
+/// A media contact.
+class PressContact {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Their outlet.
+  final String? outletId;
+
+  /// Their name.
+  final String name;
+
+  /// What they cover.
+  final String beat;
+
+  /// Their email.
+  final String email;
+
+  /// A note.
+  final String note;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressContact({
+    required this.id,
+    this.outletId,
+    required this.name,
+    required this.beat,
+    required this.email,
+    required this.note,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressContact> default_() =>
+      RustLibPress.instance.api.crateApiPressPressContactDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      outletId.hashCode ^
+      name.hashCode ^
+      beat.hashCode ^
+      email.hashCode ^
+      note.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressContact &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          outletId == other.outletId &&
+          name == other.name &&
+          beat == other.beat &&
+          email == other.email &&
+          note == other.note &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A piece of content, EN and FR side by side.
+class PressContent {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its campaign.
+  final String? campaignId;
+
+  /// `post`, `ad`, `article`, `brief`.
+  final String kind;
+
+  /// Title in English.
+  final String titleEn;
+
+  /// Title in French.
+  final String titleFr;
+
+  /// Body in English.
+  final String bodyEn;
+
+  /// Body in French.
+  final String bodyFr;
+
+  /// Where it goes.
+  final String channel;
+
+  /// `draft`, `scheduled`, `published`.
+  final String status;
+
+  /// When it is meant to go out (intent).
+  final String? scheduledFor;
+
+  /// Where a human says it went out.
+  final String publishedUrl;
+
+  /// When a human marked it published.
+  final String? publishedAt;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressContent({
+    required this.id,
+    this.campaignId,
+    required this.kind,
+    required this.titleEn,
+    required this.titleFr,
+    required this.bodyEn,
+    required this.bodyFr,
+    required this.channel,
+    required this.status,
+    this.scheduledFor,
+    required this.publishedUrl,
+    this.publishedAt,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressContent> default_() =>
+      RustLibPress.instance.api.crateApiPressPressContentDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      campaignId.hashCode ^
+      kind.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      channel.hashCode ^
+      status.hashCode ^
+      scheduledFor.hashCode ^
+      publishedUrl.hashCode ^
+      publishedAt.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressContent &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          campaignId == other.campaignId &&
+          kind == other.kind &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          channel == other.channel &&
+          status == other.status &&
+          scheduledFor == other.scheduledFor &&
+          publishedUrl == other.publishedUrl &&
+          publishedAt == other.publishedAt &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// The Desk's counts, from stored rows only.
+class PressDeskCounts {
+  /// Campaigns now `active`.
+  final int activeCampaigns;
+
+  /// Content and releases scheduled within the next seven days.
+  final int scheduledThisWeek;
+
+  /// Mentions published in the last 30 days.
+  final int coverageLast30Days;
+
+  /// Pitches sent and waiting on an outcome.
+  final int pitchesWaiting;
+
+  /// AI-answer prompts whose last check found the organization cited.
+  final int promptsCited;
+
+  const PressDeskCounts({
+    required this.activeCampaigns,
+    required this.scheduledThisWeek,
+    required this.coverageLast30Days,
+    required this.pitchesWaiting,
+    required this.promptsCited,
+  });
+
+  @override
+  int get hashCode =>
+      activeCampaigns.hashCode ^
+      scheduledThisWeek.hashCode ^
+      coverageLast30Days.hashCode ^
+      pitchesWaiting.hashCode ^
+      promptsCited.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressDeskCounts &&
+          runtimeType == other.runtimeType &&
+          activeCampaigns == other.activeCampaigns &&
+          scheduledThisWeek == other.scheduledThisWeek &&
+          coverageLast30Days == other.coverageLast30Days &&
+          pitchesWaiting == other.pitchesWaiting &&
+          promptsCited == other.promptsCited;
+}
+
+/// One run of the sweep (`press_desk_runs`).
+class PressDeskRun {
+  /// `feeds`, `prompts`, `daily`, `manual`.
+  final String kind;
+
+  /// `ok`, `partial`, `failed`.
+  final String status;
+
+  /// Feeds read.
+  final int feedsPolled;
+
+  /// Coverage added.
+  final int itemsAdded;
+
+  /// Prompts checked.
+  final int promptsChecked;
+
+  /// When.
+  final String createdAt;
+
+  const PressDeskRun({
+    required this.kind,
+    required this.status,
+    required this.feedsPolled,
+    required this.itemsAdded,
+    required this.promptsChecked,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      status.hashCode ^
+      feedsPolled.hashCode ^
+      itemsAdded.hashCode ^
+      promptsChecked.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressDeskRun &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          status == other.status &&
+          feedsPolled == other.feedsPolled &&
+          itemsAdded == other.itemsAdded &&
+          promptsChecked == other.promptsChecked &&
+          createdAt == other.createdAt;
+}
+
+/// Where the door leaves the member.
+class PressDoor {
+  /// Signed in, in no organization yet.
+  final bool needsOrganization;
+
+  /// The organizations they belong to.
+  final List<PressMembership> memberships;
+
+  const PressDoor({required this.needsOrganization, required this.memberships});
+
+  @override
+  int get hashCode => needsOrganization.hashCode ^ memberships.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressDoor &&
+          runtimeType == other.runtimeType &&
+          needsOrganization == other.needsOrganization &&
+          memberships == other.memberships;
+}
+
+/// A draft for a form, in both languages; written nowhere.
+class PressDraft {
+  /// Title (or headline) in English.
+  final String titleEn;
+
+  /// Title in French.
+  final String titleFr;
+
+  /// Text in English.
+  final String bodyEn;
+
+  /// Text in French.
+  final String bodyFr;
+
+  const PressDraft({
+    required this.titleEn,
+    required this.titleFr,
+    required this.bodyEn,
+    required this.bodyFr,
+  });
+
+  @override
+  int get hashCode => titleEn.hashCode ^ titleFr.hashCode ^ bodyEn.hashCode ^ bodyFr.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressDraft &&
+          runtimeType == other.runtimeType &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr;
+}
+
+/// A news feed the sweep reads.
+class PressFeed {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its public address.
+  final String url;
+
+  /// What to call it.
+  final String label;
+
+  /// When the sweep last read it.
+  final String? lastSyncedAt;
+
+  /// How many items it had then.
+  final int? lastItemCount;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressFeed({
+    required this.id,
+    required this.url,
+    required this.label,
+    this.lastSyncedAt,
+    this.lastItemCount,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressFeed> default_() => RustLibPress.instance.api.crateApiPressPressFeedDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      url.hashCode ^
+      label.hashCode ^
+      lastSyncedAt.hashCode ^
+      lastItemCount.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressFeed &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          url == other.url &&
+          label == other.label &&
+          lastSyncedAt == other.lastSyncedAt &&
+          lastItemCount == other.lastItemCount &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A prompt tracked in AI answers.
+class PressGeoPrompt {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// What a person would ask.
+  final String prompt;
+
+  /// `chatgpt`, `perplexity`, `gemini`, `copilot`, `other`.
+  final String engine;
+
+  /// `unchecked`, `cited`, `mentioned`, `absent`.
+  final String result;
+
+  /// The note on the last check.
+  final String note;
+
+  /// `manual` or `auto`.
+  final String noteSource;
+
+  /// When it was last checked.
+  final String? checkedAt;
+
+  /// `manual` or `auto`.
+  final String checkedVia;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressGeoPrompt({
+    required this.id,
+    required this.prompt,
+    required this.engine,
+    required this.result,
+    required this.note,
+    required this.noteSource,
+    this.checkedAt,
+    required this.checkedVia,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressGeoPrompt> default_() =>
+      RustLibPress.instance.api.crateApiPressPressGeoPromptDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      prompt.hashCode ^
+      engine.hashCode ^
+      result.hashCode ^
+      note.hashCode ^
+      noteSource.hashCode ^
+      checkedAt.hashCode ^
+      checkedVia.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressGeoPrompt &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          prompt == other.prompt &&
+          engine == other.engine &&
+          result == other.result &&
+          note == other.note &&
+          noteSource == other.noteSource &&
+          checkedAt == other.checkedAt &&
+          checkedVia == other.checkedVia &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A tracked search keyword.
+class PressKeyword {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The words searched.
+  final String keyword;
+
+  /// The page meant to rank, if any.
+  final String targetUrl;
+
+  /// Its rank at the last check (1 to 100).
+  final int? position;
+
+  /// Its rank at the check before.
+  final int? previousPosition;
+
+  /// When a human last checked it.
+  final String? checkedAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressKeyword({
+    required this.id,
+    required this.keyword,
+    required this.targetUrl,
+    this.position,
+    this.previousPosition,
+    this.checkedAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressKeyword> default_() =>
+      RustLibPress.instance.api.crateApiPressPressKeywordDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      keyword.hashCode ^
+      targetUrl.hashCode ^
+      position.hashCode ^
+      previousPosition.hashCode ^
+      checkedAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressKeyword &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          keyword == other.keyword &&
+          targetUrl == other.targetUrl &&
+          position == other.position &&
+          previousPosition == other.previousPosition &&
+          checkedAt == other.checkedAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// What a pasted link says about itself.
+class PressLinkMeta {
+  /// Its headline.
+  final String title;
+
+  /// Where it appeared.
+  final String source;
+
+  /// When it was published, if it says.
+  final String? publishedAt;
+
+  /// Its address, unwrapped.
+  final String url;
+
+  const PressLinkMeta({
+    required this.title,
+    required this.source,
+    this.publishedAt,
+    required this.url,
+  });
+
+  @override
+  int get hashCode => title.hashCode ^ source.hashCode ^ publishedAt.hashCode ^ url.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressLinkMeta &&
+          runtimeType == other.runtimeType &&
+          title == other.title &&
+          source == other.source &&
+          publishedAt == other.publishedAt &&
+          url == other.url;
+}
+
+/// A media list: a named segment of contacts.
+class PressList {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its name.
+  final String name;
+
+  /// What it is for.
+  final String note;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressList({
+    required this.id,
+    required this.name,
+    required this.note,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressList> default_() => RustLibPress.instance.api.crateApiPressPressListDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      note.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressList &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          note == other.note &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A contact on a list.
+class PressListMember {
+  /// Its id.
+  final String id;
+
+  /// The list.
+  final String listId;
+
+  /// The contact.
+  final String contactId;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressListMember({
+    required this.id,
+    required this.listId,
+    required this.contactId,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressListMember> default_() =>
+      RustLibPress.instance.api.crateApiPressPressListMemberDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      listId.hashCode ^
+      contactId.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressListMember &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          listId == other.listId &&
+          contactId == other.contactId &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// One of the member's organizations.
+class PressMembership {
+  /// The organization's id.
+  final String organizationId;
+
+  /// Its name.
+  final String name;
+
+  /// Its address-safe name.
+  final String slug;
+
+  /// `owner`, `admin` or `member`.
+  final String role;
+
+  /// Whether this member manages the team.
+  final bool manages;
+
+  const PressMembership({
+    required this.organizationId,
+    required this.name,
+    required this.slug,
+    required this.role,
+    required this.manages,
+  });
+
+  @override
+  int get hashCode =>
+      organizationId.hashCode ^ name.hashCode ^ slug.hashCode ^ role.hashCode ^ manages.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressMembership &&
+          runtimeType == other.runtimeType &&
+          organizationId == other.organizationId &&
+          name == other.name &&
+          slug == other.slug &&
+          role == other.role &&
+          manages == other.manages;
+}
+
+/// Coverage the desk logged.
+class PressMention {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its outlet.
+  final String? outletId;
+
+  /// Its campaign.
+  final String? campaignId;
+
+  /// Where it appeared.
+  final String source;
+
+  /// Its headline.
+  final String title;
+
+  /// Its address, unwrapped.
+  final String url;
+
+  /// The human's mark: `positive`, `neutral`, `negative`.
+  final String sentiment;
+
+  /// The machine's suggestion, never blended.
+  final String? sentimentAuto;
+
+  /// When it was published.
+  final String? publishedAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressMention({
+    required this.id,
+    this.outletId,
+    this.campaignId,
+    required this.source,
+    required this.title,
+    required this.url,
+    required this.sentiment,
+    this.sentimentAuto,
+    this.publishedAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressMention> default_() =>
+      RustLibPress.instance.api.crateApiPressPressMentionDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      outletId.hashCode ^
+      campaignId.hashCode ^
+      source.hashCode ^
+      title.hashCode ^
+      url.hashCode ^
+      sentiment.hashCode ^
+      sentimentAuto.hashCode ^
+      publishedAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressMention &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          outletId == other.outletId &&
+          campaignId == other.campaignId &&
+          source == other.source &&
+          title == other.title &&
+          url == other.url &&
+          sentiment == other.sentiment &&
+          sentimentAuto == other.sentimentAuto &&
+          publishedAt == other.publishedAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// An outlet.
+class PressOutlet {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its name.
+  final String name;
+
+  /// `print`, `broadcast`, `online`, `podcast`, `newsletter`, `other`.
+  final String kind;
+
+  /// `national`, `regional`, `local`.
+  final String market;
+
+  /// `en`, `fr`, `bilingual`.
+  final String language;
+
+  /// Its website.
+  final String website;
+
+  /// A note.
+  final String note;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressOutlet({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.market,
+    required this.language,
+    required this.website,
+    required this.note,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressOutlet> default_() =>
+      RustLibPress.instance.api.crateApiPressPressOutletDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      kind.hashCode ^
+      market.hashCode ^
+      language.hashCode ^
+      website.hashCode ^
+      note.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressOutlet &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          kind == other.kind &&
+          market == other.market &&
+          language == other.language &&
+          website == other.website &&
+          note == other.note &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// The member's own model, as kept (the key never leaves the vault through
+/// this view).
+class PressOwnModel {
+  /// The `OpenAI`-style base address.
+  final String url;
+
+  /// The model's name there.
+  final String model;
+
+  /// Whether a key is kept for it.
+  final bool hasKey;
+
+  /// A cloud provider: what the member types goes to it, under its terms.
+  final bool cloud;
+
+  const PressOwnModel({
+    required this.url,
+    required this.model,
+    required this.hasKey,
+    required this.cloud,
+  });
+
+  @override
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressOwnModel &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          model == other.model &&
+          hasKey == other.hasKey &&
+          cloud == other.cloud;
+}
+
+/// What Paige did on the desk in a turn, with an undo while it can be.
+class PressPaigeAction {
+  /// What she did (`add_mention`, `draft_pitch`, …).
+  final String kind;
+
+  /// What it says, as she said it.
+  final String detail;
+
+  /// Whether it went through.
+  final bool ok;
+
+  /// The record she made, if any.
+  final String? refId;
+
+  /// Undone since.
+  final bool undone;
+
+  const PressPaigeAction({
+    required this.kind,
+    required this.detail,
+    required this.ok,
+    this.refId,
+    required this.undone,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^ detail.hashCode ^ ok.hashCode ^ refId.hashCode ^ undone.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressPaigeAction &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          detail == other.detail &&
+          ok == other.ok &&
+          refId == other.refId &&
+          undone == other.undone;
+}
+
+/// One message in a conversation.
+class PressPaigeMessage {
+  /// `user` or `assistant`.
+  final String role;
+
+  /// The words.
+  final String content;
+
+  /// When (RFC 3339), if known.
+  final String? at;
+
+  /// The server's id for an assistant turn (for its undo).
+  final String? messageId;
+
+  /// What she did on the desk in this turn.
+  final PressPaigeAction? action;
+
+  const PressPaigeMessage({
+    required this.role,
+    required this.content,
+    this.at,
+    this.messageId,
+    this.action,
+  });
+
+  @override
+  int get hashCode =>
+      role.hashCode ^ content.hashCode ^ at.hashCode ^ messageId.hashCode ^ action.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressPaigeMessage &&
+          runtimeType == other.runtimeType &&
+          role == other.role &&
+          content == other.content &&
+          at == other.at &&
+          messageId == other.messageId &&
+          action == other.action;
+}
+
+/// What a send gave back.
+class PressPaigeReply {
+  /// `reply`, or `crisis` (show the fixed reply and the 988 card; nothing
+  /// was sent or kept).
+  final String kind;
+
+  /// The conversation it went into (none for a crisis turn).
+  final String? threadId;
+
+  /// Paige's words (the fixed reply for a crisis turn).
+  final String reply;
+
+  /// The crisis is about someone else (911 first).
+  final bool others;
+
+  /// What she did on the desk, if anything.
+  final PressPaigeAction? action;
+
+  /// The desk records her answer stood on, as titled.
+  final List<String> sources;
+
+  /// Next things to ask, as she offers them (not kept).
+  final List<String> suggests;
+
+  const PressPaigeReply({
+    required this.kind,
+    this.threadId,
+    required this.reply,
+    required this.others,
+    this.action,
+    required this.sources,
+    required this.suggests,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      threadId.hashCode ^
+      reply.hashCode ^
+      others.hashCode ^
+      action.hashCode ^
+      sources.hashCode ^
+      suggests.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressPaigeReply &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          threadId == other.threadId &&
+          reply == other.reply &&
+          others == other.others &&
+          action == other.action &&
+          sources == other.sources &&
+          suggests == other.suggests;
+}
+
+/// One conversation with Paige.
+class PressPaigeThread {
+  /// Its id (`local-…` for one kept on this device only).
+  final String id;
+
+  /// Its first words, as a title.
+  final String title;
+
+  /// When it last changed (RFC 3339).
+  final String? updatedAt;
+
+  /// Kept on this device only (a `device` or `own` conversation).
+  final bool local;
+
+  const PressPaigeThread({
+    required this.id,
+    required this.title,
+    this.updatedAt,
+    required this.local,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressPaigeThread &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          updatedAt == other.updatedAt &&
+          local == other.local;
+}
+
+/// A turn to run on this device's model.
+class PressPaigeTurn {
+  /// `turn` (run `lines` on the device's model) or `crisis` (show the
+  /// fixed reply; run nothing).
+  final String kind;
+
+  /// The crisis is about someone else.
+  final bool others;
+
+  /// The fixed reply for a crisis turn.
+  final String? crisisReply;
+
+  /// What the model reads.
+  final List<PressChatLine> lines;
+
+  const PressPaigeTurn({
+    required this.kind,
+    required this.others,
+    this.crisisReply,
+    required this.lines,
+  });
+
+  @override
+  int get hashCode => kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressPaigeTurn &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          others == other.others &&
+          crisisReply == other.crisisReply &&
+          lines == other.lines;
+}
+
+/// A pitch, drafted here and sent by a human.
+class PressPitch {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Who it is for.
+  final String? contactId;
+
+  /// Their outlet.
+  final String? outletId;
+
+  /// Its campaign.
+  final String? campaignId;
+
+  /// Subject in English.
+  final String subjectEn;
+
+  /// Subject in French.
+  final String subjectFr;
+
+  /// Body in English.
+  final String bodyEn;
+
+  /// Body in French.
+  final String bodyFr;
+
+  /// `drafted`, `sent`, `replied`, `coverage`, `declined`, `none`.
+  final String status;
+
+  /// When a human said they sent it.
+  final String? sentAt;
+
+  /// What came of it.
+  final String outcomeNote;
+
+  /// When to follow up (`YYYY-MM-DD`).
+  final String? followUpOn;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressPitch({
+    required this.id,
+    this.contactId,
+    this.outletId,
+    this.campaignId,
+    required this.subjectEn,
+    required this.subjectFr,
+    required this.bodyEn,
+    required this.bodyFr,
+    required this.status,
+    this.sentAt,
+    required this.outcomeNote,
+    this.followUpOn,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressPitch> default_() =>
+      RustLibPress.instance.api.crateApiPressPressPitchDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      contactId.hashCode ^
+      outletId.hashCode ^
+      campaignId.hashCode ^
+      subjectEn.hashCode ^
+      subjectFr.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      status.hashCode ^
+      sentAt.hashCode ^
+      outcomeNote.hashCode ^
+      followUpOn.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressPitch &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          contactId == other.contactId &&
+          outletId == other.outletId &&
+          campaignId == other.campaignId &&
+          subjectEn == other.subjectEn &&
+          subjectFr == other.subjectFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          status == other.status &&
+          sentAt == other.sentAt &&
+          outcomeNote == other.outcomeNote &&
+          followUpOn == other.followUpOn &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A press release, bilingual.
+class PressRelease {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its campaign.
+  final String? campaignId;
+
+  /// Its newsroom address, unique per organization.
+  final String slug;
+
+  /// Headline in English.
+  final String titleEn;
+
+  /// Headline in French.
+  final String titleFr;
+
+  /// Body in English.
+  final String bodyEn;
+
+  /// Body in French.
+  final String bodyFr;
+
+  /// `draft`, `scheduled`, `newsroom`.
+  final String state;
+
+  /// When it is meant to go out (intent).
+  final String? scheduledFor;
+
+  /// When a human published it to the newsroom.
+  final String? publishedAt;
+
+  /// `internal` or `published`.
+  final String newsroomState;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressRelease({
+    required this.id,
+    this.campaignId,
+    required this.slug,
+    required this.titleEn,
+    required this.titleFr,
+    required this.bodyEn,
+    required this.bodyFr,
+    required this.state,
+    this.scheduledFor,
+    this.publishedAt,
+    required this.newsroomState,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressRelease> default_() =>
+      RustLibPress.instance.api.crateApiPressPressReleaseDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      campaignId.hashCode ^
+      slug.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      state.hashCode ^
+      scheduledFor.hashCode ^
+      publishedAt.hashCode ^
+      newsroomState.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressRelease &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          campaignId == other.campaignId &&
+          slug == other.slug &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          state == other.state &&
+          scheduledFor == other.scheduledFor &&
+          publishedAt == other.publishedAt &&
+          newsroomState == other.newsroomState &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A month's report, from stored rows only (the specs' `pressReport`).
+class PressReport {
+  /// The month, `YYYY-MM`.
+  final String month;
+
+  /// Months with any desk data, and the current one, newest first.
+  final List<String> months;
+
+  /// Coverage in the month.
+  final int coverage;
+
+  /// Of which positive, neutral, negative (the human's mark).
+  final int positive;
+
+  /// Neutral.
+  final int neutral;
+
+  /// Negative.
+  final int negative;
+
+  /// Up to three outlets with the most coverage.
+  final List<PressReportOutlet> topOutlets;
+
+  /// Content marked published in the month.
+  final int contentPublished;
+
+  /// Campaigns now `draft`, `active`, `paused`, `done` (point in time).
+  final int campaignsDraft;
+
+  /// Active.
+  final int campaignsActive;
+
+  /// Paused.
+  final int campaignsPaused;
+
+  /// Done.
+  final int campaignsDone;
+
+  /// Keywords checked in the month.
+  final int keywordsChecked;
+
+  /// Of which ranking better than before (a smaller number), worse, the same.
+  final int keywordsUp;
+
+  /// Worse.
+  final int keywordsDown;
+
+  /// The same, or first checked.
+  final int keywordsFlat;
+
+  /// AI-answer prompts checked in the month.
+  final int promptsChecked;
+
+  /// Cited, mentioned, absent.
+  final int promptsCited;
+
+  /// Mentioned.
+  final int promptsMentioned;
+
+  /// Absent.
+  final int promptsAbsent;
+
+  /// Of the checks, by the sweep and by a person.
+  final int promptsAuto;
+
+  /// By a person.
+  final int promptsManual;
+
+  const PressReport({
+    required this.month,
+    required this.months,
+    required this.coverage,
+    required this.positive,
+    required this.neutral,
+    required this.negative,
+    required this.topOutlets,
+    required this.contentPublished,
+    required this.campaignsDraft,
+    required this.campaignsActive,
+    required this.campaignsPaused,
+    required this.campaignsDone,
+    required this.keywordsChecked,
+    required this.keywordsUp,
+    required this.keywordsDown,
+    required this.keywordsFlat,
+    required this.promptsChecked,
+    required this.promptsCited,
+    required this.promptsMentioned,
+    required this.promptsAbsent,
+    required this.promptsAuto,
+    required this.promptsManual,
+  });
+
+  @override
+  int get hashCode =>
+      month.hashCode ^
+      months.hashCode ^
+      coverage.hashCode ^
+      positive.hashCode ^
+      neutral.hashCode ^
+      negative.hashCode ^
+      topOutlets.hashCode ^
+      contentPublished.hashCode ^
+      campaignsDraft.hashCode ^
+      campaignsActive.hashCode ^
+      campaignsPaused.hashCode ^
+      campaignsDone.hashCode ^
+      keywordsChecked.hashCode ^
+      keywordsUp.hashCode ^
+      keywordsDown.hashCode ^
+      keywordsFlat.hashCode ^
+      promptsChecked.hashCode ^
+      promptsCited.hashCode ^
+      promptsMentioned.hashCode ^
+      promptsAbsent.hashCode ^
+      promptsAuto.hashCode ^
+      promptsManual.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressReport &&
+          runtimeType == other.runtimeType &&
+          month == other.month &&
+          months == other.months &&
+          coverage == other.coverage &&
+          positive == other.positive &&
+          neutral == other.neutral &&
+          negative == other.negative &&
+          topOutlets == other.topOutlets &&
+          contentPublished == other.contentPublished &&
+          campaignsDraft == other.campaignsDraft &&
+          campaignsActive == other.campaignsActive &&
+          campaignsPaused == other.campaignsPaused &&
+          campaignsDone == other.campaignsDone &&
+          keywordsChecked == other.keywordsChecked &&
+          keywordsUp == other.keywordsUp &&
+          keywordsDown == other.keywordsDown &&
+          keywordsFlat == other.keywordsFlat &&
+          promptsChecked == other.promptsChecked &&
+          promptsCited == other.promptsCited &&
+          promptsMentioned == other.promptsMentioned &&
+          promptsAbsent == other.promptsAbsent &&
+          promptsAuto == other.promptsAuto &&
+          promptsManual == other.promptsManual;
+}
+
+/// One outlet's share of a month's coverage.
+class PressReportOutlet {
+  /// As shown (the outlet's name, or where it appeared).
+  final String name;
+
+  /// Items.
+  final int count;
+
+  const PressReportOutlet({required this.name, required this.count});
+
+  @override
+  int get hashCode => name.hashCode ^ count.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressReportOutlet &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          count == other.count;
+}
+
+/// A proposal waiting in the review queue (`press_suggestions`).
+class PressSuggestion {
+  /// Its id.
+  final String id;
+
+  /// What it would make: `media_list`, `brief`, `prompt`, `memory`, …
+  final String kind;
+
+  /// What it says, in English.
+  final String titleEn;
+
+  /// What it says, in French.
+  final String titleFr;
+
+  /// What accepting it would write, as JSON text.
+  final String payload;
+
+  /// Who proposed it: `model`, `cron` or `rule`.
+  final String source;
+
+  /// When.
+  final String? createdAt;
+
+  const PressSuggestion({
+    required this.id,
+    required this.kind,
+    required this.titleEn,
+    required this.titleFr,
+    required this.payload,
+    required this.source,
+    this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      payload.hashCode ^
+      source.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressSuggestion &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          payload == other.payload &&
+          source == other.source &&
+          createdAt == other.createdAt;
 }
