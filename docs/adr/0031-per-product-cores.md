@@ -867,8 +867,16 @@ rules now implement `InvestCoreRef`, a crate-private borrowing context with
 shared store/session/sync services and Invest's remote. `InvestCore`
 delegates those product methods to the context; account/sync/vault/memory,
 shared assistant and the cash ledger still use the shared core. The ledger is
-transitional because Wellness exposes the same shared records, and Tally
-still implements `Core` while composing the narrow Invest context.
+transitional because Wellness exposes the same shared records.
+
+
+2026-12-05 — Tally joins Invest's implementation context. Her server
+conversation, review-inbox, reaction/undo, availability, interview and
+own-model turn rules now implement `InvestCoreRef`; the context exposes only
+the shared assistant turn/brain services those rules compose. Settling or
+forgetting a local assistant conversation remains a shared assistant service,
+and the persona callback still receives `Core` because the shared assistant
+owns that seam. The cash ledger remains transitional.
 
 ## Consequences
 
