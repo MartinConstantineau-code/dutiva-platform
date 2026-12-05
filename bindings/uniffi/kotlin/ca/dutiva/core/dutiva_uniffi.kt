@@ -2493,6 +2493,198 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_presscore_verify_code(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_accept_link(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_approve(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_ask(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_decline(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_later(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_log(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_mute(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_proposals(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_run(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_set_act(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_set_level(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_set_paused(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_set_weekly(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_settings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_undo(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_unmute(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_clear_sentinel_vigil_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_forget_sentinel_vigil_thread(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_request_code(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_accept_risk(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_accept_suggestion(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_active_membership(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_address_proofs(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_agent_ceiling(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_archive_asset(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_assess_control(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_asset(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_assets(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_attestations(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_cancel_deletion(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_check_targets(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_check_verification(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_checks(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_controls(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_create_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_account(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_asset(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_attestation(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_check(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_memory(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_watch_item(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_dismiss_suggestion(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_door(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_export_json(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_finding(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_finding_events(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_findings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_gate(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_import_report(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_imports(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_intel(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_invite(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_invites(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_memberships(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_memories(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_posture_marks(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_probe_runs(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_remove_member(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_request_deletion(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_revoke_risk_accept(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_risk_accepts(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_run_checks(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_asset(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_attestation(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_check(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_memory(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_watch_item(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_set_agent_ceiling(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_set_role(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_set_scan_ceiling(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_start_verification(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_suggestions(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_sweep_runs(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_team(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_triage(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_triage_queue(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_verifications(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_local_answer(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_local_turn(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_messages(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_own_probe(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_send(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_threads(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_watch_items(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_watch_summary(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_withdraw_invite(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_set_sentinel_active_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_set_sentinel_vigil_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_set_sentinel_vigil_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sign_out(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_signed_in_email(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sync(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_verify_code(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_speechstream_finish(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_speechstream_is_over(
@@ -2568,6 +2760,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_constructor_localvoice_load(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_presscore_open(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_sentinelcore_open(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_speechstream_new(
     ): Int
@@ -4335,6 +4529,204 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_presscore_sync(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_presscore_verify_code(`ptr`: Long,`email`: RustBuffer.ByValue,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_clone_sentinelcore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_free_sentinelcore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_constructor_sentinelcore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_accept_link(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_approve(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_ask(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_decline(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_later(`ptr`: Long,`id`: RustBuffer.ByValue,`days`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_log(`ptr`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_mute(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_proposals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_run(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_set_act(`ptr`: Long,`kind`: RustBuffer.ByValue,`on`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_set_level(`ptr`: Long,`level`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_set_paused(`ptr`: Long,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_set_weekly(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_settings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_undo(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_unmute(`ptr`: Long,`action`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_clear_sentinel_vigil_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_forget_sentinel_vigil_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_request_code(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_accept_risk(`ptr`: Long,`findingId`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,`expiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_accept_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_active_membership(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_address_proofs(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_agent_ceiling(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_archive_asset(`ptr`: Long,`id`: RustBuffer.ByValue,`archived`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_assess_control(`ptr`: Long,`controlId`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_asset(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_assets(`ptr`: Long,`includeArchived`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_attestations(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_cancel_deletion(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_check_targets(`ptr`: Long,`checkId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_check_verification(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_checks(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_controls(`ptr`: Long,`framework`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_create_organization(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_asset(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_attestation(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_check(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_watch_item(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_dismiss_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_door(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_export_json(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_finding(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_finding_events(`ptr`: Long,`findingId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_findings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_gate(`ptr`: Long,`assetId`: RustBuffer.ByValue,`checkKind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_import_report(`ptr`: Long,`fileName`: RustBuffer.ByValue,`content`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_imports(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_intel(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_invite(`ptr`: Long,`email`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_invites(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_memberships(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_memories(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_posture_marks(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_probe_runs(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_remove_member(`ptr`: Long,`userId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_request_deletion(`ptr`: Long,`typedName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_revoke_risk_accept(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_risk_accepts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_run_checks(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_asset(`ptr`: Long,`a`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_attestation(`ptr`: Long,`a`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_check(`ptr`: Long,`c`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_memory(`ptr`: Long,`m`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_watch_item(`ptr`: Long,`w`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_set_agent_ceiling(`ptr`: Long,`caps`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_set_role(`ptr`: Long,`userId`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_set_scan_ceiling(`ptr`: Long,`tier`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_start_verification(`ptr`: Long,`assetId`: RustBuffer.ByValue,`method`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_suggestions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_sweep_runs(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_team(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_triage(`ptr`: Long,`id`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_triage_queue(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_verifications(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,`fileNames`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`files`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_own_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`files`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_watch_items(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_watch_summary(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_withdraw_invite(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_set_sentinel_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_set_sentinel_vigil_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_set_sentinel_vigil_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_signed_in_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sync(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_verify_code(`ptr`: Long,`email`: RustBuffer.ByValue,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_clone_speechstream(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
@@ -7225,6 +7617,294 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_verify_code() and 0xFFFF) != 51666) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_accept_link() and 0xFFFF) != 43353) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_approve() and 0xFFFF) != 10024) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_ask() and 0xFFFF) != 54541) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_decline() and 0xFFFF) != 36526) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_later() and 0xFFFF) != 21736) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_log() and 0xFFFF) != 11201) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_mute() and 0xFFFF) != 19993) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_proposals() and 0xFFFF) != 338) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_run() and 0xFFFF) != 64202) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_set_act() and 0xFFFF) != 15759) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_set_level() and 0xFFFF) != 62041) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_set_paused() and 0xFFFF) != 24856) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_set_weekly() and 0xFFFF) != 58523) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_settings() and 0xFFFF) != 47955) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_undo() and 0xFFFF) != 21685) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_agent_unmute() and 0xFFFF) != 58490) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_clear_sentinel_vigil_own_model() and 0xFFFF) != 47827) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_forget_sentinel_vigil_thread() and 0xFFFF) != 59771) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_request_code() and 0xFFFF) != 56667) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_accept_risk() and 0xFFFF) != 62379) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_accept_suggestion() and 0xFFFF) != 63672) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_active_membership() and 0xFFFF) != 4623) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_address_proofs() and 0xFFFF) != 43848) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_agent_ceiling() and 0xFFFF) != 16963) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_archive_asset() and 0xFFFF) != 39336) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_assess_control() and 0xFFFF) != 2109) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_asset() and 0xFFFF) != 17644) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_assets() and 0xFFFF) != 26194) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_attestations() and 0xFFFF) != 53352) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_cancel_deletion() and 0xFFFF) != 9707) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_check_targets() and 0xFFFF) != 43550) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_check_verification() and 0xFFFF) != 40555) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_checks() and 0xFFFF) != 61718) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_controls() and 0xFFFF) != 27903) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_create_organization() and 0xFFFF) != 32400) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_account() and 0xFFFF) != 42238) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_asset() and 0xFFFF) != 38767) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_attestation() and 0xFFFF) != 6745) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_check() and 0xFFFF) != 40905) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_memory() and 0xFFFF) != 54567) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_delete_watch_item() and 0xFFFF) != 42718) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_dismiss_suggestion() and 0xFFFF) != 53563) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_door() and 0xFFFF) != 59929) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_export_json() and 0xFFFF) != 48920) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_finding() and 0xFFFF) != 33802) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_finding_events() and 0xFFFF) != 52676) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_findings() and 0xFFFF) != 35874) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_gate() and 0xFFFF) != 64384) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_import_report() and 0xFFFF) != 61174) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_imports() and 0xFFFF) != 27321) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_intel() and 0xFFFF) != 4632) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_invite() and 0xFFFF) != 20273) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_invites() and 0xFFFF) != 32865) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization() and 0xFFFF) != 18813) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_memberships() and 0xFFFF) != 56010) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_memories() and 0xFFFF) != 20410) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_posture_marks() and 0xFFFF) != 33140) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_probe_runs() and 0xFFFF) != 37290) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_remove_member() and 0xFFFF) != 58536) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_request_deletion() and 0xFFFF) != 23144) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_revoke_risk_accept() and 0xFFFF) != 16976) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_risk_accepts() and 0xFFFF) != 13289) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_run_checks() and 0xFFFF) != 21029) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_asset() and 0xFFFF) != 6890) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_attestation() and 0xFFFF) != 22989) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_check() and 0xFFFF) != 32425) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_memory() and 0xFFFF) != 43945) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_save_watch_item() and 0xFFFF) != 49982) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_set_agent_ceiling() and 0xFFFF) != 7656) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_set_role() and 0xFFFF) != 52748) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_set_scan_ceiling() and 0xFFFF) != 3989) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_start_verification() and 0xFFFF) != 65223) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_suggestions() and 0xFFFF) != 19654) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_sweep_runs() and 0xFFFF) != 44527) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_team() and 0xFFFF) != 52786) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_triage() and 0xFFFF) != 35078) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_triage_queue() and 0xFFFF) != 31871) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_verifications() and 0xFFFF) != 15800) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_brain() and 0xFFFF) != 43072) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_local_answer() and 0xFFFF) != 49578) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_local_turn() and 0xFFFF) != 20477) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_messages() and 0xFFFF) != 47556) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_own_model() and 0xFFFF) != 49583) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_own_probe() and 0xFFFF) != 46821) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_send() and 0xFFFF) != 36352) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_vigil_threads() and 0xFFFF) != 9460) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_watch_items() and 0xFFFF) != 1670) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_watch_summary() and 0xFFFF) != 3042) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_withdraw_invite() and 0xFFFF) != 45097) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_set_sentinel_active_organization() and 0xFFFF) != 47427) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_set_sentinel_vigil_brain() and 0xFFFF) != 44209) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_set_sentinel_vigil_own_model() and 0xFFFF) != 16251) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sign_out() and 0xFFFF) != 30937) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_signed_in_email() and 0xFFFF) != 17458) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sync() and 0xFFFF) != 15324) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_verify_code() and 0xFFFF) != 62538) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_speechstream_finish() and 0xFFFF) != 4145) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -7337,6 +8017,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_presscore_open() and 0xFFFF) != 60001) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_sentinelcore_open() and 0xFFFF) != 52112) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_speechstream_new() and 0xFFFF) != 23186) {
@@ -31037,6 +31720,2518 @@ public object FfiConverterTypePressCore: FfiConverter<PressCore, Long> {
     override fun allocationSize(value: PressCore) = 8UL
 
     override fun write(value: PressCore, buf: ByteBuffer) {
+        buf.putLong(lower(value))
+    }
+}
+
+
+// This template implements a class for working with a Rust struct via a handle
+// to the live Rust struct on the other side of the FFI.
+//
+// There's some subtlety here, because we have to be careful not to operate on a Rust
+// struct after it has been dropped, and because we must expose a public API for freeing
+// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
+//
+//   * Each instance holds an opaque handle to the underlying Rust struct.
+//     Method calls need to read this handle from the object's state and pass it in to
+//     the Rust FFI.
+//
+//   * When an instance is no longer needed, its handle should be passed to a
+//     special destructor function provided by the Rust FFI, which will drop the
+//     underlying Rust struct.
+//
+//   * Given an instance, calling code is expected to call the special
+//     `destroy` method in order to free it after use, either by calling it explicitly
+//     or by using a higher-level helper like the `use` method. Failing to do so risks
+//     leaking the underlying Rust struct.
+//
+//   * We can't assume that calling code will do the right thing, and must be prepared
+//     to handle Kotlin method calls executing concurrently with or even after a call to
+//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
+//
+//   * We must never allow Rust code to operate on the underlying Rust struct after
+//     the destructor has been called, and must never call the destructor more than once.
+//     Doing so may trigger memory unsafety.
+//
+//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
+//     is implemented to call the destructor when the Kotlin object becomes unreachable.
+//     This is done in a background thread. This is not a panacea, and client code should be aware that
+//      1. the thread may starve if some there are objects that have poorly performing
+//     `drop` methods or do significant work in their `drop` methods.
+//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
+//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
+//
+// If we try to implement this with mutual exclusion on access to the handle, there is the
+// possibility of a race between a method call and a concurrent call to `destroy`:
+//
+//    * Thread A starts a method call, reads the value of the handle, but is interrupted
+//      before it can pass the handle over the FFI to Rust.
+//    * Thread B calls `destroy` and frees the underlying Rust struct.
+//    * Thread A resumes, passing the already-read handle value to Rust and triggering
+//      a use-after-free.
+//
+// One possible solution would be to use a `ReadWriteLock`, with each method call taking
+// a read lock (and thus allowed to run concurrently) and the special `destroy` method
+// taking a write lock (and thus blocking on live method calls). However, we aim not to
+// generate methods with any hidden blocking semantics, and a `destroy` method that might
+// block if called incorrectly seems to meet that bar.
+//
+// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
+// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
+// has been called. These are updated according to the following rules:
+//
+//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
+//      The initial value for the flag is false.
+//
+//    * At the start of each method call, we atomically check the counter.
+//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
+//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
+//
+//    * At the end of each method call, we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+//    * When `destroy` is called, we atomically flip the flag from false to true.
+//      If the flag was already true we silently fail.
+//      Otherwise we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
+// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
+//
+// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
+// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
+// of the underlying Rust code.
+//
+// This makes a cleaner a better alternative to _not_ calling `destroy()` as
+// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
+// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
+// thread may be starved, and the app will leak memory.
+//
+// In this case, `destroy`ing manually may be a better solution.
+//
+// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
+// with Rust peers are reclaimed:
+//
+// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
+// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
+// 3. The memory is reclaimed when the process terminates.
+//
+// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
+//
+
+
+/**
+ * Sentinel's product core (ADR-0031). Thread-safe; hold one for the app's
+ * lifetime. This is Sentinel's owned facade; the monolithic [`DutivaCore`]
+ * remains while the other products and compatibility surface move.
+ */
+public interface SentinelCoreInterface {
+
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+    fun `acceptLink`(`url`: kotlin.String)
+
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+    fun `agentApprove`(`id`: kotlin.String): AgentProposal
+
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+    fun `agentAsk`(): AgentRun
+
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+    fun `agentDecline`(`id`: kotlin.String): AgentProposal
+
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+    fun `agentLater`(`id`: kotlin.String, `days`: kotlin.UInt): AgentProposal
+
+    /**
+     * What became of every decided proposal, newest first.
+     */
+    fun `agentLog`(`limit`: kotlin.UInt): List<AgentProposal>
+
+    /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+    fun `agentMute`(`id`: kotlin.String): AgentSettings
+
+    /**
+     * What waits for the person, oldest first.
+     */
+    fun `agentProposals`(): List<AgentProposal>
+
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+    fun `agentRun`(): AgentRun
+
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+    fun `agentSetAct`(`kind`: kotlin.String, `on`: kotlin.Boolean): AgentSettings
+
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+    fun `agentSetLevel`(`level`: kotlin.String): AgentSettings
+
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+    fun `agentSetPaused`(`paused`: kotlin.Boolean): AgentSettings
+
+    /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+    fun `agentSetWeekly`(`day`: kotlin.UInt?): AgentSettings
+
+    /**
+     * The person's choices for this app's assistant.
+     */
+    fun `agentSettings`(): AgentSettings
+
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+    fun `agentUndo`(`id`: kotlin.String): AgentProposal
+
+    /**
+     * Suggests that kind (an action) again.
+     */
+    fun `agentUnmute`(`action`: kotlin.String): AgentSettings
+
+    /**
+     * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
+     */
+    fun `clearSentinelVigilOwnModel`()
+
+    /**
+     * Forgets a conversation kept on this device only.
+     */
+    fun `forgetSentinelVigilThread`(`threadId`: kotlin.String)
+
+    /**
+     * Emails a sign-in code.
+     *
+     * # Errors
+     * `Offline`, `Rejected`.
+     */
+    fun `requestCode`(`email`: kotlin.String)
+
+    /**
+     * Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
+     */
+    fun `sentinelAcceptRisk`(`findingId`: kotlin.String, `reason`: kotlin.String, `expiresAt`: kotlin.String): kotlin.String
+
+    /**
+     * Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
+     */
+    fun `sentinelAcceptSuggestion`(`id`: kotlin.String): kotlin.String?
+
+    /**
+     * The organization the member works in: the one chosen, else the first.
+     */
+    fun `sentinelActiveMembership`(): SentinelMembership?
+
+    /**
+     * An asset's address proofs (offline).
+     */
+    fun `sentinelAddressProofs`(`assetId`: kotlin.String): List<SentinelAddressProof>
+
+    /**
+     * Sentinel: how far the organization lets Vigil go, kind by kind
+     * (only the kinds it lowers).
+     */
+    fun `sentinelAgentCeiling`(): List<AgentCap>
+
+    /**
+     * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
+     */
+    fun `sentinelArchiveAsset`(`id`: kotlin.String, `archived`: kotlin.Boolean)
+
+    /**
+     * Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
+     */
+    fun `sentinelAssessControl`(`controlId`: kotlin.String, `status`: kotlin.String, `note`: kotlin.String)
+
+    /**
+     * One asset (offline).
+     */
+    fun `sentinelAsset`(`id`: kotlin.String): SentinelAsset
+
+    /**
+     * The register (offline): by kind, then identifier; archived assets only when asked for.
+     */
+    fun `sentinelAssets`(`includeArchived`: kotlin.Boolean): List<SentinelAsset>
+
+    /**
+     * The attestations (offline): soonest to lapse first.
+     */
+    fun `sentinelAttestations`(): List<SentinelAttestation>
+
+    /**
+     * Takes back a deletion request (online).
+     */
+    fun `sentinelCancelDeletion`()
+
+    /**
+     * The assets a check reaches now (offline).
+     */
+    fun `sentinelCheckTargets`(`checkId`: kotlin.String): List<SentinelAsset>
+
+    /**
+     * Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
+     */
+    fun `sentinelCheckVerification`(`assetId`: kotlin.String): SentinelVerifyOutcome
+
+    /**
+     * The checks (offline): by kind, then title.
+     */
+    fun `sentinelChecks`(): List<SentinelCheck>
+
+    /**
+     * A framework's controls with the organization's state (offline), in the catalogue's order.
+     */
+    fun `sentinelControls`(`framework`: kotlin.String): List<SentinelControl>
+
+    /**
+     * Creates the member's organization (self-serve); they are its owner and work in it.
+     */
+    fun `sentinelCreateOrganization`(`name`: kotlin.String): SentinelDoor
+
+    /**
+     * Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
+     */
+    fun `sentinelDeleteAccount`()
+
+    /**
+     * Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
+     */
+    fun `sentinelDeleteAsset`(`id`: kotlin.String)
+
+    /**
+     * Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
+     */
+    fun `sentinelDeleteAttestation`(`id`: kotlin.String)
+
+    /**
+     * Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
+     */
+    fun `sentinelDeleteCheck`(`id`: kotlin.String)
+
+    /**
+     * Forgets a memory (offline, queued).
+     */
+    fun `sentinelDeleteMemory`(`id`: kotlin.String)
+
+    /**
+     * Removes a watch item (offline, queued).
+     */
+    fun `sentinelDeleteWatchItem`(`id`: kotlin.String)
+
+    /**
+     * Dismisses a suggestion (offline, queued).
+     */
+    fun `sentinelDismissSuggestion`(`id`: kotlin.String)
+
+    /**
+     * The door (online): claims any invitation waiting for this email, then reads the member's organizations.
+     */
+    fun `sentinelDoor`(): SentinelDoor
+
+    /**
+     * The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
+     */
+    fun `sentinelExportJson`(): kotlin.String
+
+    /**
+     * One finding (offline).
+     */
+    fun `sentinelFinding`(`id`: kotlin.String): SentinelFinding
+
+    /**
+     * A finding's history, oldest first (offline).
+     */
+    fun `sentinelFindingEvents`(`findingId`: kotlin.String): List<SentinelFindingEvent>
+
+    /**
+     * The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
+     */
+    fun `sentinelFindings`(): List<SentinelFinding>
+
+    /**
+     * Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
+     */
+    fun `sentinelGate`(`assetId`: kotlin.String, `checkKind`: kotlin.String): SentinelGate
+
+    /**
+     * Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
+     */
+    fun `sentinelImportReport`(`fileName`: kotlin.String, `content`: kotlin.String): SentinelImport
+
+    /**
+     * The imported reports, newest first (offline).
+     */
+    fun `sentinelImports`(): List<SentinelImport>
+
+    /**
+     * The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
+     */
+    fun `sentinelIntel`(): List<SentinelIntelItem>
+
+    /**
+     * Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
+     */
+    fun `sentinelInvite`(`email`: kotlin.String, `role`: kotlin.String)
+
+    /**
+     * The invitations waiting to be claimed (online): an owner's or admin's view.
+     */
+    fun `sentinelInvites`(): List<SentinelInvite>
+
+    /**
+     * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
+     */
+    fun `sentinelLeaveOrganization`(): SentinelDoor
+
+    /**
+     * The organizations this member belongs to, as last read (offline).
+     */
+    fun `sentinelMemberships`(): List<SentinelMembership>
+
+    /**
+     * What the member asked Vigil to remember in this organization, newest first (offline). Only their own: no one else's is on this device.
+     */
+    fun `sentinelMemories`(): List<SentinelMemory>
+
+    /**
+     * The posture marks, newest first (offline): the Standing curve.
+     */
+    fun `sentinelPostureMarks`(): List<SentinelPostureMark>
+
+    /**
+     * The probe log, newest first (offline): an asset's, or all.
+     */
+    fun `sentinelProbeRuns`(`assetId`: kotlin.String?): List<SentinelProbeRun>
+
+    /**
+     * Removes a member (online).
+     */
+    fun `sentinelRemoveMember`(`userId`: kotlin.String)
+
+    /**
+     * Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
+     */
+    fun `sentinelRequestDeletion`(`typedName`: kotlin.String)
+
+    /**
+     * Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
+     */
+    fun `sentinelRevokeRiskAccept`(`id`: kotlin.String)
+
+    /**
+     * The organization's risk-accepts, newest first (offline).
+     */
+    fun `sentinelRiskAccepts`(): List<SentinelRiskAccept>
+
+    /**
+     * Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
+     */
+    fun `sentinelRunChecks`(): kotlin.String?
+
+    /**
+     * Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
+     */
+    fun `sentinelSaveAsset`(`a`: SentinelAsset): kotlin.String
+
+    /**
+     * Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
+     */
+    fun `sentinelSaveAttestation`(`a`: SentinelAttestation): kotlin.String
+
+    /**
+     * Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
+     */
+    fun `sentinelSaveCheck`(`c`: SentinelCheck): kotlin.String
+
+    /**
+     * Keeps something for Vigil to remember (offline, queued): a preference, context, decision or exception, about an asset or the whole estate. It shapes Vigil's words; it never suppresses a finding (that is a dismissal or a risk-accept).
+     */
+    fun `sentinelSaveMemory`(`m`: SentinelMemory): kotlin.String
+
+    /**
+     * Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
+     */
+    fun `sentinelSaveWatchItem`(`w`: SentinelWatchItem): kotlin.String
+
+    /**
+     * Sentinel: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`admin_only`).
+     */
+    fun `sentinelSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap>
+
+    /**
+     * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
+     */
+    fun `sentinelSetRole`(`userId`: kotlin.String, `role`: kotlin.String)
+
+    /**
+     * Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
+     */
+    fun `sentinelSetScanCeiling`(`tier`: kotlin.UInt)
+
+    /**
+     * Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
+     */
+    fun `sentinelStartVerification`(`assetId`: kotlin.String, `method`: kotlin.String): SentinelChallenge
+
+    /**
+     * The review queue, newest first (offline): pending items only.
+     */
+    fun `sentinelSuggestions`(): List<SentinelSuggestion>
+
+    /**
+     * The sweep's runs, newest first (offline).
+     */
+    fun `sentinelSweepRuns`(): List<SentinelSweepRun>
+
+    /**
+     * The team (online): every member with their email and role.
+     */
+    fun `sentinelTeam`(): List<SentinelTeamMember>
+
+    /**
+     * Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
+     */
+    fun `sentinelTriage`(`id`: kotlin.String, `status`: kotlin.String, `note`: kotlin.String)
+
+    /**
+     * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
+     */
+    fun `sentinelTriageQueue`(): List<SentinelFinding>
+
+    /**
+     * An asset's verification challenges, newest first (offline).
+     */
+    fun `sentinelVerifications`(`assetId`: kotlin.String): List<SentinelVerification>
+
+    /**
+     * Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
+     */
+    fun `sentinelVigilBrain`(): kotlin.String
+
+    /**
+     * Files a reply from this device's model (or the member's own) in the conversation kept here.
+     */
+    fun `sentinelVigilLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String, `fileNames`: List<kotlin.String>): SentinelVigilReply
+
+    /**
+     * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
+     */
+    fun `sentinelVigilLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<SentinelAttachment>): SentinelVigilTurn
+
+    /**
+     * A conversation's messages (offline).
+     */
+    fun `sentinelVigilMessages`(`threadId`: kotlin.String): List<SentinelVigilMessage>
+
+    /**
+     * The member's own model, if set.
+     */
+    fun `sentinelVigilOwnModel`(): SentinelOwnModel?
+
+    /**
+     * The models an own address offers (for "Find it for me").
+     */
+    fun `sentinelVigilOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String>
+
+    /**
+     * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
+     */
+    fun `sentinelVigilSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<SentinelAttachment>): SentinelVigilReply
+
+    /**
+     * The member's conversations with Vigil in the active organization, newest first (offline).
+     */
+    fun `sentinelVigilThreads`(): List<SentinelVigilThread>
+
+    /**
+     * The watch list (offline): by kind, then value.
+     */
+    fun `sentinelWatchItems`(): List<SentinelWatchItem>
+
+    /**
+     * What Watch shows at `now` (RFC 3339), from the stored rows only.
+     */
+    fun `sentinelWatchSummary`(`now`: kotlin.String): SentinelWatchSummary
+
+    /**
+     * Withdraws an invitation (online).
+     */
+    fun `sentinelWithdrawInvite`(`id`: kotlin.String)
+
+    /**
+     * Works in another of the member's organizations.
+     */
+    fun `setSentinelActiveOrganization`(`organizationId`: kotlin.String)
+
+    /**
+     * Chooses where Vigil thinks on this device; never synced. `own` needs the member's model first.
+     */
+    fun `setSentinelVigilBrain`(`brain`: kotlin.String)
+
+    /**
+     * Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
+     */
+    fun `setSentinelVigilOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+
+    /**
+     * Signs out and erases this device's copy, unsynced entries included.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `signOut`()
+
+    /**
+     * The signed-in email, if any. Works offline.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `signedInEmail`(): kotlin.String?
+
+    /**
+     * Sends queued entries in order, then refreshes the device's copy.
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`.
+     */
+    fun `sync`(): SyncResult
+
+    /**
+     * Signs in with the emailed code.
+     *
+     * # Errors
+     * `Rejected` for a wrong or expired code.
+     */
+    fun `verifyCode`(`email`: kotlin.String, `code`: kotlin.String)
+
+    companion object
+}
+
+/**
+ * Sentinel's product core (ADR-0031). Thread-safe; hold one for the app's
+ * lifetime. This is Sentinel's owned facade; the monolithic [`DutivaCore`]
+ * remains while the other products and compatibility surface move.
+ */
+open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
+{
+
+    @Suppress("UNUSED_PARAMETER")
+    /**
+     * @suppress
+     */
+    constructor(withHandle: UniffiWithHandle, handle: Long) {
+        this.handle = handle
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
+    }
+
+    /**
+     * @suppress
+     *
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(noHandle: NoHandle) {
+        this.handle = 0
+        this.cleanable = null
+    }
+
+    protected val handle: Long
+    protected val cleanable: UniffiCleaner.Cleanable?
+
+    private val wasDestroyed = AtomicBoolean(false)
+    private val callCounter = AtomicLong(1)
+
+    /**
+     * Whether the current object has been destroyed and its reference is gone in the Rust side.
+     */
+    val uniffiIsDestroyed: Boolean get() = wasDestroyed.get()
+
+    override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        this.destroy()
+    }
+
+    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.get()
+            if (c == 0L) {
+                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the handle being freed concurrently.
+        try {
+            return block(this.uniffiCloneHandle())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiCleanAction(private val handle: Long) : Runnable {
+        override fun run() {
+            if (handle == 0.toLong()) {
+                // Fake object created with `NoHandle`, don't try to free.
+                return;
+            }
+            uniffiRustCall { status ->
+                UniffiLib.uniffi_dutiva_uniffi_fn_free_sentinelcore(handle, status)
+            }
+        }
+    }
+
+    /**
+     * @suppress
+     */
+    fun uniffiCloneHandle(): Long {
+        if (handle == 0.toLong()) {
+            throw InternalException("uniffiCloneHandle() called on NoHandle object");
+        }
+        return uniffiRustCall() { status ->
+            UniffiLib.uniffi_dutiva_uniffi_fn_clone_sentinelcore(handle, status)
+        }
+    }
+
+
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+    @Throws(DutivaException::class)override fun `acceptLink`(`url`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_accept_link(
+        it,
+
+        FfiConverterString.lower(`url`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+    @Throws(DutivaException::class)override fun `agentApprove`(`id`: kotlin.String): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_approve(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+    @Throws(DutivaException::class)override fun `agentAsk`(): AgentRun {
+            return FfiConverterTypeAgentRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_ask(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+    @Throws(DutivaException::class)override fun `agentDecline`(`id`: kotlin.String): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_decline(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+    @Throws(DutivaException::class)override fun `agentLater`(`id`: kotlin.String, `days`: kotlin.UInt): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_later(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterUInt.lower(`days`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * What became of every decided proposal, newest first.
+     */
+    @Throws(DutivaException::class)override fun `agentLog`(`limit`: kotlin.UInt): List<AgentProposal> {
+            return FfiConverterSequenceTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_log(
+        it,
+
+        FfiConverterUInt.lower(`limit`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+    @Throws(DutivaException::class)override fun `agentMute`(`id`: kotlin.String): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_mute(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * What waits for the person, oldest first.
+     */
+    @Throws(DutivaException::class)override fun `agentProposals`(): List<AgentProposal> {
+            return FfiConverterSequenceTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_proposals(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+    @Throws(DutivaException::class)override fun `agentRun`(): AgentRun {
+            return FfiConverterTypeAgentRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_run(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+    @Throws(DutivaException::class)override fun `agentSetAct`(`kind`: kotlin.String, `on`: kotlin.Boolean): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_set_act(
+        it,
+
+        FfiConverterString.lower(`kind`),
+        FfiConverterBoolean.lower(`on`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+    @Throws(DutivaException::class)override fun `agentSetLevel`(`level`: kotlin.String): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_set_level(
+        it,
+
+        FfiConverterString.lower(`level`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+    @Throws(DutivaException::class)override fun `agentSetPaused`(`paused`: kotlin.Boolean): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_set_paused(
+        it,
+
+        FfiConverterBoolean.lower(`paused`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+    @Throws(DutivaException::class)override fun `agentSetWeekly`(`day`: kotlin.UInt?): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_set_weekly(
+        it,
+
+        FfiConverterOptionalUInt.lower(`day`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The person's choices for this app's assistant.
+     */
+    @Throws(DutivaException::class)override fun `agentSettings`(): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_settings(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+    @Throws(DutivaException::class)override fun `agentUndo`(`id`: kotlin.String): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_undo(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Suggests that kind (an action) again.
+     */
+    @Throws(DutivaException::class)override fun `agentUnmute`(`action`: kotlin.String): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_agent_unmute(
+        it,
+
+        FfiConverterString.lower(`action`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
+     */
+    @Throws(DutivaException::class)override fun `clearSentinelVigilOwnModel`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_clear_sentinel_vigil_own_model(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    /**
+     * Forgets a conversation kept on this device only.
+     */
+    @Throws(DutivaException::class)override fun `forgetSentinelVigilThread`(`threadId`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_forget_sentinel_vigil_thread(
+        it,
+
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Emails a sign-in code.
+     *
+     * # Errors
+     * `Offline`, `Rejected`.
+     */
+    @Throws(DutivaException::class)override fun `requestCode`(`email`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_request_code(
+        it,
+
+        FfiConverterString.lower(`email`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
+     */
+    @Throws(DutivaException::class)override fun `sentinelAcceptRisk`(`findingId`: kotlin.String, `reason`: kotlin.String, `expiresAt`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_accept_risk(
+        it,
+
+        FfiConverterString.lower(`findingId`),
+        FfiConverterString.lower(`reason`),
+        FfiConverterString.lower(`expiresAt`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
+     */
+    @Throws(DutivaException::class)override fun `sentinelAcceptSuggestion`(`id`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_accept_suggestion(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The organization the member works in: the one chosen, else the first.
+     */
+    @Throws(DutivaException::class)override fun `sentinelActiveMembership`(): SentinelMembership? {
+            return FfiConverterOptionalTypeSentinelMembership.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_active_membership(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * An asset's address proofs (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelAddressProofs`(`assetId`: kotlin.String): List<SentinelAddressProof> {
+            return FfiConverterSequenceTypeSentinelAddressProof.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_address_proofs(
+        it,
+
+        FfiConverterString.lower(`assetId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Sentinel: how far the organization lets Vigil go, kind by kind
+     * (only the kinds it lowers).
+     */
+    @Throws(DutivaException::class)override fun `sentinelAgentCeiling`(): List<AgentCap> {
+            return FfiConverterSequenceTypeAgentCap.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_agent_ceiling(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
+     */
+    @Throws(DutivaException::class)override fun `sentinelArchiveAsset`(`id`: kotlin.String, `archived`: kotlin.Boolean)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_archive_asset(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterBoolean.lower(`archived`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
+     */
+    @Throws(DutivaException::class)override fun `sentinelAssessControl`(`controlId`: kotlin.String, `status`: kotlin.String, `note`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_assess_control(
+        it,
+
+        FfiConverterString.lower(`controlId`),
+        FfiConverterString.lower(`status`),
+        FfiConverterString.lower(`note`),_status)
+}
+    }
+
+
+
+
+    /**
+     * One asset (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelAsset`(`id`: kotlin.String): SentinelAsset {
+            return FfiConverterTypeSentinelAsset.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_asset(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The register (offline): by kind, then identifier; archived assets only when asked for.
+     */
+    @Throws(DutivaException::class)override fun `sentinelAssets`(`includeArchived`: kotlin.Boolean): List<SentinelAsset> {
+            return FfiConverterSequenceTypeSentinelAsset.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_assets(
+        it,
+
+        FfiConverterBoolean.lower(`includeArchived`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The attestations (offline): soonest to lapse first.
+     */
+    @Throws(DutivaException::class)override fun `sentinelAttestations`(): List<SentinelAttestation> {
+            return FfiConverterSequenceTypeSentinelAttestation.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_attestations(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Takes back a deletion request (online).
+     */
+    @Throws(DutivaException::class)override fun `sentinelCancelDeletion`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_cancel_deletion(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    /**
+     * The assets a check reaches now (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelCheckTargets`(`checkId`: kotlin.String): List<SentinelAsset> {
+            return FfiConverterSequenceTypeSentinelAsset.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_check_targets(
+        it,
+
+        FfiConverterString.lower(`checkId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
+     */
+    @Throws(DutivaException::class)override fun `sentinelCheckVerification`(`assetId`: kotlin.String): SentinelVerifyOutcome {
+            return FfiConverterTypeSentinelVerifyOutcome.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_check_verification(
+        it,
+
+        FfiConverterString.lower(`assetId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The checks (offline): by kind, then title.
+     */
+    @Throws(DutivaException::class)override fun `sentinelChecks`(): List<SentinelCheck> {
+            return FfiConverterSequenceTypeSentinelCheck.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_checks(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * A framework's controls with the organization's state (offline), in the catalogue's order.
+     */
+    @Throws(DutivaException::class)override fun `sentinelControls`(`framework`: kotlin.String): List<SentinelControl> {
+            return FfiConverterSequenceTypeSentinelControl.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_controls(
+        it,
+
+        FfiConverterString.lower(`framework`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Creates the member's organization (self-serve); they are its owner and work in it.
+     */
+    @Throws(DutivaException::class)override fun `sentinelCreateOrganization`(`name`: kotlin.String): SentinelDoor {
+            return FfiConverterTypeSentinelDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_create_organization(
+        it,
+
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
+     */
+    @Throws(DutivaException::class)override fun `sentinelDeleteAccount`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_account(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    /**
+     * Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
+     */
+    @Throws(DutivaException::class)override fun `sentinelDeleteAsset`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_asset(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
+     */
+    @Throws(DutivaException::class)override fun `sentinelDeleteAttestation`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_attestation(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
+     */
+    @Throws(DutivaException::class)override fun `sentinelDeleteCheck`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_check(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Forgets a memory (offline, queued).
+     */
+    @Throws(DutivaException::class)override fun `sentinelDeleteMemory`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_memory(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Removes a watch item (offline, queued).
+     */
+    @Throws(DutivaException::class)override fun `sentinelDeleteWatchItem`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_delete_watch_item(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Dismisses a suggestion (offline, queued).
+     */
+    @Throws(DutivaException::class)override fun `sentinelDismissSuggestion`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_dismiss_suggestion(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    /**
+     * The door (online): claims any invitation waiting for this email, then reads the member's organizations.
+     */
+    @Throws(DutivaException::class)override fun `sentinelDoor`(): SentinelDoor {
+            return FfiConverterTypeSentinelDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_door(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
+     */
+    @Throws(DutivaException::class)override fun `sentinelExportJson`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_export_json(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * One finding (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelFinding`(`id`: kotlin.String): SentinelFinding {
+            return FfiConverterTypeSentinelFinding.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_finding(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * A finding's history, oldest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelFindingEvents`(`findingId`: kotlin.String): List<SentinelFindingEvent> {
+            return FfiConverterSequenceTypeSentinelFindingEvent.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_finding_events(
+        it,
+
+        FfiConverterString.lower(`findingId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
+     */
+    @Throws(DutivaException::class)override fun `sentinelFindings`(): List<SentinelFinding> {
+            return FfiConverterSequenceTypeSentinelFinding.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_findings(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
+     */
+    @Throws(DutivaException::class)override fun `sentinelGate`(`assetId`: kotlin.String, `checkKind`: kotlin.String): SentinelGate {
+            return FfiConverterTypeSentinelGate.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_gate(
+        it,
+
+        FfiConverterString.lower(`assetId`),
+        FfiConverterString.lower(`checkKind`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
+     */
+    @Throws(DutivaException::class)override fun `sentinelImportReport`(`fileName`: kotlin.String, `content`: kotlin.String): SentinelImport {
+            return FfiConverterTypeSentinelImport.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_import_report(
+        it,
+
+        FfiConverterString.lower(`fileName`),
+        FfiConverterString.lower(`content`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The imported reports, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelImports`(): List<SentinelImport> {
+            return FfiConverterSequenceTypeSentinelImport.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_imports(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
+     */
+    @Throws(DutivaException::class)override fun `sentinelIntel`(): List<SentinelIntelItem> {
+            return FfiConverterSequenceTypeSentinelIntelItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_intel(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
+     */
+    @Throws(DutivaException::class)override fun `sentinelInvite`(`email`: kotlin.String, `role`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_invite(
+        it,
+
+        FfiConverterString.lower(`email`),
+        FfiConverterString.lower(`role`),_status)
+}
+    }
+
+
+
+
+    /**
+     * The invitations waiting to be claimed (online): an owner's or admin's view.
+     */
+    @Throws(DutivaException::class)override fun `sentinelInvites`(): List<SentinelInvite> {
+            return FfiConverterSequenceTypeSentinelInvite.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_invites(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
+     */
+    @Throws(DutivaException::class)override fun `sentinelLeaveOrganization`(): SentinelDoor {
+            return FfiConverterTypeSentinelDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_leave_organization(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The organizations this member belongs to, as last read (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelMemberships`(): List<SentinelMembership> {
+            return FfiConverterSequenceTypeSentinelMembership.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_memberships(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * What the member asked Vigil to remember in this organization, newest first (offline). Only their own: no one else's is on this device.
+     */
+    @Throws(DutivaException::class)override fun `sentinelMemories`(): List<SentinelMemory> {
+            return FfiConverterSequenceTypeSentinelMemory.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_memories(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The posture marks, newest first (offline): the Standing curve.
+     */
+    @Throws(DutivaException::class)override fun `sentinelPostureMarks`(): List<SentinelPostureMark> {
+            return FfiConverterSequenceTypeSentinelPostureMark.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_posture_marks(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The probe log, newest first (offline): an asset's, or all.
+     */
+    @Throws(DutivaException::class)override fun `sentinelProbeRuns`(`assetId`: kotlin.String?): List<SentinelProbeRun> {
+            return FfiConverterSequenceTypeSentinelProbeRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_probe_runs(
+        it,
+
+        FfiConverterOptionalString.lower(`assetId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Removes a member (online).
+     */
+    @Throws(DutivaException::class)override fun `sentinelRemoveMember`(`userId`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_remove_member(
+        it,
+
+        FfiConverterString.lower(`userId`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
+     */
+    @Throws(DutivaException::class)override fun `sentinelRequestDeletion`(`typedName`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_request_deletion(
+        it,
+
+        FfiConverterString.lower(`typedName`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
+     */
+    @Throws(DutivaException::class)override fun `sentinelRevokeRiskAccept`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_revoke_risk_accept(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    /**
+     * The organization's risk-accepts, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelRiskAccepts`(): List<SentinelRiskAccept> {
+            return FfiConverterSequenceTypeSentinelRiskAccept.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_risk_accepts(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
+     */
+    @Throws(DutivaException::class)override fun `sentinelRunChecks`(): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_run_checks(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
+     */
+    @Throws(DutivaException::class)override fun `sentinelSaveAsset`(`a`: SentinelAsset): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_asset(
+        it,
+
+        FfiConverterTypeSentinelAsset.lower(`a`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
+     */
+    @Throws(DutivaException::class)override fun `sentinelSaveAttestation`(`a`: SentinelAttestation): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_attestation(
+        it,
+
+        FfiConverterTypeSentinelAttestation.lower(`a`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
+     */
+    @Throws(DutivaException::class)override fun `sentinelSaveCheck`(`c`: SentinelCheck): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_check(
+        it,
+
+        FfiConverterTypeSentinelCheck.lower(`c`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Keeps something for Vigil to remember (offline, queued): a preference, context, decision or exception, about an asset or the whole estate. It shapes Vigil's words; it never suppresses a finding (that is a dismissal or a risk-accept).
+     */
+    @Throws(DutivaException::class)override fun `sentinelSaveMemory`(`m`: SentinelMemory): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_memory(
+        it,
+
+        FfiConverterTypeSentinelMemory.lower(`m`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
+     */
+    @Throws(DutivaException::class)override fun `sentinelSaveWatchItem`(`w`: SentinelWatchItem): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_save_watch_item(
+        it,
+
+        FfiConverterTypeSentinelWatchItem.lower(`w`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Sentinel: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`admin_only`).
+     */
+    @Throws(DutivaException::class)override fun `sentinelSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap> {
+            return FfiConverterSequenceTypeAgentCap.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_set_agent_ceiling(
+        it,
+
+        FfiConverterSequenceTypeAgentCap.lower(`caps`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
+     */
+    @Throws(DutivaException::class)override fun `sentinelSetRole`(`userId`: kotlin.String, `role`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_set_role(
+        it,
+
+        FfiConverterString.lower(`userId`),
+        FfiConverterString.lower(`role`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
+     */
+    @Throws(DutivaException::class)override fun `sentinelSetScanCeiling`(`tier`: kotlin.UInt)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_set_scan_ceiling(
+        it,
+
+        FfiConverterUInt.lower(`tier`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
+     */
+    @Throws(DutivaException::class)override fun `sentinelStartVerification`(`assetId`: kotlin.String, `method`: kotlin.String): SentinelChallenge {
+            return FfiConverterTypeSentinelChallenge.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_start_verification(
+        it,
+
+        FfiConverterString.lower(`assetId`),
+        FfiConverterString.lower(`method`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The review queue, newest first (offline): pending items only.
+     */
+    @Throws(DutivaException::class)override fun `sentinelSuggestions`(): List<SentinelSuggestion> {
+            return FfiConverterSequenceTypeSentinelSuggestion.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_suggestions(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The sweep's runs, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelSweepRuns`(): List<SentinelSweepRun> {
+            return FfiConverterSequenceTypeSentinelSweepRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_sweep_runs(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The team (online): every member with their email and role.
+     */
+    @Throws(DutivaException::class)override fun `sentinelTeam`(): List<SentinelTeamMember> {
+            return FfiConverterSequenceTypeSentinelTeamMember.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_team(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
+     */
+    @Throws(DutivaException::class)override fun `sentinelTriage`(`id`: kotlin.String, `status`: kotlin.String, `note`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_triage(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`status`),
+        FfiConverterString.lower(`note`),_status)
+}
+    }
+
+
+
+
+    /**
+     * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelTriageQueue`(): List<SentinelFinding> {
+            return FfiConverterSequenceTypeSentinelFinding.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_triage_queue(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * An asset's verification challenges, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelVerifications`(`assetId`: kotlin.String): List<SentinelVerification> {
+            return FfiConverterSequenceTypeSentinelVerification.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_verifications(
+        it,
+
+        FfiConverterString.lower(`assetId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilBrain`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_brain(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Files a reply from this device's model (or the member's own) in the conversation kept here.
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String, `fileNames`: List<kotlin.String>): SentinelVigilReply {
+            return FfiConverterTypeSentinelVigilReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_local_answer(
+        it,
+
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`reply`),
+        FfiConverterSequenceString.lower(`fileNames`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<SentinelAttachment>): SentinelVigilTurn {
+            return FfiConverterTypeSentinelVigilTurn.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_local_turn(
+        it,
+
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterSequenceTypeSentinelAttachment.lower(`files`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * A conversation's messages (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilMessages`(`threadId`: kotlin.String): List<SentinelVigilMessage> {
+            return FfiConverterSequenceTypeSentinelVigilMessage.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_messages(
+        it,
+
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The member's own model, if set.
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilOwnModel`(): SentinelOwnModel? {
+            return FfiConverterOptionalTypeSentinelOwnModel.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_own_model(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The models an own address offers (for "Find it for me").
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_own_probe(
+        it,
+
+        FfiConverterString.lower(`url`),
+        FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<SentinelAttachment>): SentinelVigilReply {
+            return FfiConverterTypeSentinelVigilReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_send(
+        it,
+
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterSequenceTypeSentinelAttachment.lower(`files`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The member's conversations with Vigil in the active organization, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilThreads`(): List<SentinelVigilThread> {
+            return FfiConverterSequenceTypeSentinelVigilThread.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_threads(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The watch list (offline): by kind, then value.
+     */
+    @Throws(DutivaException::class)override fun `sentinelWatchItems`(): List<SentinelWatchItem> {
+            return FfiConverterSequenceTypeSentinelWatchItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_watch_items(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * What Watch shows at `now` (RFC 3339), from the stored rows only.
+     */
+    @Throws(DutivaException::class)override fun `sentinelWatchSummary`(`now`: kotlin.String): SentinelWatchSummary {
+            return FfiConverterTypeSentinelWatchSummary.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_watch_summary(
+        it,
+
+        FfiConverterString.lower(`now`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Withdraws an invitation (online).
+     */
+    @Throws(DutivaException::class)override fun `sentinelWithdrawInvite`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_withdraw_invite(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Works in another of the member's organizations.
+     */
+    @Throws(DutivaException::class)override fun `setSentinelActiveOrganization`(`organizationId`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_set_sentinel_active_organization(
+        it,
+
+        FfiConverterString.lower(`organizationId`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Chooses where Vigil thinks on this device; never synced. `own` needs the member's model first.
+     */
+    @Throws(DutivaException::class)override fun `setSentinelVigilBrain`(`brain`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_set_sentinel_vigil_brain(
+        it,
+
+        FfiConverterString.lower(`brain`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
+     */
+    @Throws(DutivaException::class)override fun `setSentinelVigilOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_set_sentinel_vigil_own_model(
+        it,
+
+        FfiConverterString.lower(`url`),
+        FfiConverterString.lower(`model`),
+        FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Signs out and erases this device's copy, unsynced entries included.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `signOut`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sign_out(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    /**
+     * The signed-in email, if any. Works offline.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `signedInEmail`(): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_signed_in_email(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Sends queued entries in order, then refreshes the device's copy.
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`.
+     */
+    @Throws(DutivaException::class)override fun `sync`(): SyncResult {
+            return FfiConverterTypeSyncResult.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sync(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Signs in with the emailed code.
+     *
+     * # Errors
+     * `Rejected` for a wrong or expired code.
+     */
+    @Throws(DutivaException::class)override fun `verifyCode`(`email`: kotlin.String, `code`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_verify_code(
+        it,
+
+        FfiConverterString.lower(`email`),
+        FfiConverterString.lower(`code`),_status)
+}
+    }
+
+
+
+
+
+
+
+
+
+    companion object {
+
+    /**
+     * Opens Dutiva Sentinel: the member's organizations and their estate.
+     *
+     * # Errors
+     * `StoreLocked` for a wrong or malformed key.
+     */
+    @Throws(DutivaException::class) fun `open`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `supabaseUrl`: kotlin.String, `anonKey`: kotlin.String): SentinelCore {
+            return FfiConverterTypeSentinelCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_sentinelcore_open(
+
+
+        FfiConverterString.lower(`dbPath`),
+        FfiConverterByteArray.lower(`key`),
+        FfiConverterString.lower(`supabaseUrl`),
+        FfiConverterString.lower(`anonKey`),_status)
+}
+    )
+    }
+
+
+
+    }
+
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelCore: FfiConverter<SentinelCore, Long> {
+    override fun lower(value: SentinelCore): Long {
+        return value.uniffiCloneHandle()
+    }
+
+    override fun lift(value: Long): SentinelCore {
+        return SentinelCore(UniffiWithHandle, value)
+    }
+
+    override fun read(buf: ByteBuffer): SentinelCore {
+        return lift(buf.getLong())
+    }
+
+    override fun allocationSize(value: SentinelCore) = 8UL
+
+    override fun write(value: SentinelCore, buf: ByteBuffer) {
         buf.putLong(lower(value))
     }
 }

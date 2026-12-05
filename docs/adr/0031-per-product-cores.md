@@ -619,6 +619,13 @@ The measured Sentinel WebAssembly runtime is 4,099,017 bytes (gzip
 5,922,901. Sentinel's monolithic compatibility methods, UniFFI product
 object and other products remain ahead.
 
+2026-12-05 — Kotlin and Swift now expose Sentinel's owned product object.
+UniFFI `SentinelCore` opens the Sentinel vault and carries account, sync,
+shared-assistant, estate, verification, findings, controls, review/sweep,
+team and Vigil methods. The monolithic compatibility methods remain while
+migration continues, so this adds the product-native surface without a
+breaking change or expected WebAssembly change.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
