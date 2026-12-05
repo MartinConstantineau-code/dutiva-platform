@@ -15,10 +15,12 @@ Future<DutivaCore> openWebCore({
   required String supabaseUrl,
   required String anonKey,
   bool takeOver = false,
+  bool preserveDeviceCopy = false,
 }) => openWebVault(
   name: webVaultName,
   dbPath: '/invest.db',
   takeOver: takeOver,
+  preserveDeviceCopy: preserveDeviceCopy,
   open: (dbPath, key) =>
       DutivaCore.open(dbPath: dbPath, key: key, supabaseUrl: supabaseUrl, anonKey: anonKey),
 );

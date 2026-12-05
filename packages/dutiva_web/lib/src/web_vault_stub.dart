@@ -12,6 +12,7 @@ Future<DutivaCore> openWebVault({
   required String dbPath,
   required VaultOpener open,
   bool takeOver = false,
+  bool preserveDeviceCopy = false,
 }) => throw UnsupportedError('openWebVault runs only in the browser');
 
 /// Only the web build has a browser to keep the vault in.
@@ -23,13 +24,18 @@ Future<T> openProductWebVault<T>({
   required VaultSnapshot<T> snapshot,
   required VaultChanges<T> changes,
   bool takeOver = false,
+  bool preserveDeviceCopy = false,
 }) => throw UnsupportedError('openProductWebVault runs only in the browser');
 
 /// Only the web build has another window to take the vault from.
 void takeOverVault(String name) {}
 
 /// Only the web build has a browser vault to reset.
-Future<void> resetWebVault(String name) async {}
+Future<void> resetWebVault(
+  String name, {
+  bool requireClosed = false,
+  Future<void> Function()? beforeReload,
+}) async {}
 
 /// Only the web build keeps keys in the browser.
 Future<Uint8List> webVaultKey(String name) =>

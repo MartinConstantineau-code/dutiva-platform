@@ -278,6 +278,7 @@ Future<void> main() async {
     );
     for (final script in [
       'vault_store.js',
+      if (app == 'invest') 'vault_passkey.js',
       'passkey_lock.js',
       'install.js',
       'boot.js',

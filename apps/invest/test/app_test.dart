@@ -847,4 +847,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(resets, 1);
   });
+
+  testWidgets('the passkey gate opens the vault only after unlock and asks once', (tester) async {
+    tester.view.physicalSize = phone;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final prefs = Prefs(language: 'en', lock: true, write: (_, _) async {});
+    final boot = Completer<Book>();
+    final book = Book(FakeCore());
+    await book.load();
+    var accepted = false;
+    var appUnlocks = 0;
+    await tester.pumpWidget(
+      InvestApp(
+        boot: boot.future,
+        prefs: prefs,
+        unlock: (_) async {
+          appUnlocks++;
+          return true;
+        },
+        unlockBeforeBoot: () async {
+          if (!accepted) return false;
+          boot.complete(book);
+          return true;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    final unlock = find.byKey(const ValueKey('unlock-vault'));
+    expect(unlock, findsOneWidget);
+    await tester.tap(unlock);
+    await tester.pumpAndSettle();
+    expect(unlock, findsOneWidget);
+    expect(boot.isCompleted, isFalse);
+
+    accepted = true;
+    await tester.tap(unlock);
+    await tester.pumpAndSettle();
+    expect(boot.isCompleted, isTrue);
+    expect(unlock, findsNothing);
+    expect(find.byKey(const ValueKey('app-locked')), findsNothing);
+    expect(appUnlocks, 0);
+  });
 }

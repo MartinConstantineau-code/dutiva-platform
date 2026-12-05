@@ -1,7 +1,8 @@
 # ADR-0032: In the browser, the vault's key opens only with the passkey
 
 **Status:** Proposed (2026-11-26), from the platform audit of the same
-day. The first step is built: unlocking never makes a passkey (below).
+day. Enrolling and unlocking are separate. Invest has an opt-in preview
+of the passkey wrapping.
 **Date:** 2026-11-26
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every app's `web/vault_store.js` and `web/passkey_lock.js`,
@@ -66,3 +67,28 @@ browser) and decision 5 (the vault between visits).
    Safari and Firefox with a platform authenticator and a security key.
 3. On by default for new enrolments; existing locks move to it at their
    next unlock.
+
+## Invest preview
+
+Build Invest on a separate test origin with
+`--dart-define=DUTIVA_VAULT_PASSKEY_PREVIEW=true` and the test backend
+settings. The flag is off by default. This uses the real browser vault,
+so don't use `DUTIVA_PREVIEW`, which opens a sample portfolio in memory.
+
+On a browser that returns a WebAuthn PRF result, the first successful
+unlock stages a second wrapping alongside the IndexedDB wrapping. A later
+unlock must open the staged wrapping before the IndexedDB key is removed
+in the same transaction. A cancelled unlock leaves the previous wrapping
+and the encrypted portfolio intact. A passkey enrolled without PRF may
+need to be re-enrolled. Without PRF, the browser keeps its device wrapping
+and the settings describe the display-only lock. Turning off a protected
+vault's lock requires its passkey and restores the device wrapping.
+
+On a cold start the protected vault waits for the passkey before opening
+the core. The display lock on return to a live tab still covers the
+already-open in-memory core. Physical platform authenticators and
+security keys across browsers are still part of rollout validation.
+
+Run `python3 apps/invest/test/browser_vault.py` with Python Playwright and
+Chrome installed to exercise migration, cancellation, cold starts, turning
+off the lock, and the fallback with a virtual authenticator.

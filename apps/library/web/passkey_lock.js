@@ -3,7 +3,8 @@
 // fingerprint), user verification required. The browser and the device
 // decide who may unlock; the page never sees a face, a fingerprint or a
 // PIN. Like the lock on a phone, it covers the app; the vault's own key
-// is kept apart (vault_store.js).
+// is kept apart (vault_store.js), with an optional passkey binding
+// when the app provides one (ADR-0032).
 //
 // The passkey is made when the lock is turned on (`enroll`), and asked
 // for at each unlock. Its id is kept in this site's storage; each product
@@ -11,12 +12,6 @@
 // one: with no passkey kept (the site's storage was cleared), the app
 // stays locked and its lock screen's "Sign out" is the way out.
 //
-// What this lock is: a cover over the app, as on a phone, decided by the
-// device's authenticator. The vault's own key is kept apart
-// (vault_store.js) and does not wait for the lock, so the lock keeps out
-// someone who picks up the open device, not someone with the browser's
-// developer tools. Binding the vault's key to the passkey (WebAuthn's PRF
-// extension) is the planned step that closes that (ADR-0032).
 (function () {
   'use strict';
 
@@ -55,7 +50,7 @@
      * kept before) after the device confirms it is the member; true when
      * it does.
      */
-    enroll: async function () {
+    enroll: async function (extensions) {
       try {
         var name = document.title || 'Dutiva';
         var made = await navigator.credentials.create({
@@ -68,12 +63,14 @@
               { type: 'public-key', alg: -257 },
             ],
             authenticatorSelection: {
-              authenticatorAttachment: 'platform',
+              // The passkey vault preview also takes a roaming security key.
+              authenticatorAttachment: extensions ? undefined : 'platform',
               userVerification: 'required',
               residentKey: 'discouraged',
             },
             attestation: 'none',
             timeout: 60000,
+            extensions: extensions,
           },
         });
         if (!made) return false;
@@ -87,23 +84,33 @@
 
     /** Asks the device to confirm it is the member; true when it does. */
     unlock: async function () {
-      try {
-        var kept = localStorage.getItem(KEY);
-        // No passkey kept: nothing can confirm the member, so stay locked.
-        if (!kept) return false;
-        var got = await navigator.credentials.get({
-          publicKey: {
-            challenge: random(32),
-            allowCredentials: [{ type: 'public-key', id: unb64(kept) }],
-            userVerification: 'required',
-            timeout: 60000,
-          },
-        });
-        return !!got;
-      } catch (e) {
-        // Cancelled, timed out, or no authenticator: stay locked.
-        return false;
-      }
+      return !!(await assertion());
     },
+
+    assertion: assertion,
   };
+
+  /** Returns the kept credential's assertion and extension results. */
+  async function assertion(extensions, credentialId) {
+    try {
+      var kept = credentialId || localStorage.getItem(KEY);
+      // No passkey kept: nothing can confirm the member, so stay locked.
+      if (!kept) return null;
+      var got = await navigator.credentials.get({
+        publicKey: {
+          challenge: random(32),
+          allowCredentials: [{ type: 'public-key', id: unb64(kept) }],
+          userVerification: 'required',
+          timeout: 60000,
+          extensions: extensions,
+        },
+      });
+      return got && b64(got.rawId) === kept
+        ? { id: kept, extensions: extensions ? got.getClientExtensionResults() : {} }
+        : null;
+    } catch (e) {
+      // Cancelled, timed out, or no authenticator: stay locked.
+      return null;
+    }
+  }
 })();

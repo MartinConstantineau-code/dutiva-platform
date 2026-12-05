@@ -8,9 +8,8 @@
 // - Keeping: whenever the core's change count moves (checked every
 //   second) and whenever the tab is hidden, the bytes are saved again.
 //   They are still encrypted; nothing here reads them.
-// - A saved vault the key doesn't open (the key was cleared on its own)
-//   is forgotten and the vault starts fresh, as a lost phone's key means
-//   a fresh sync: the server keeps what was synced.
+// - By default a saved vault the key doesn't open starts fresh. A caller
+//   can preserve the copy and require a confirmed reset instead.
 // - One window at a time (a Web Lock, `claim`): a second tab would keep
 //   its own copy in memory and save it over the first's, or bring back a
 //   vault the first signed out of. It says the app is open elsewhere
@@ -40,6 +39,7 @@ extension type _Store(JSObject _) implements JSObject {
   external JSPromise<JSUint8Array?> load();
   external JSPromise<JSAny?> save(JSUint8Array bytes);
   external JSPromise<JSAny?> forget();
+  external JSPromise<JSBoolean> forgetIfClosed();
   external JSPromise<JSAny?> persist();
 }
 
@@ -70,6 +70,7 @@ Future<DutivaCore> openWebVault({
   required String dbPath,
   required VaultOpener open,
   bool takeOver = false,
+  bool preserveDeviceCopy = false,
 }) => openProductWebVault<DutivaCore>(
   name: name,
   dbPath: dbPath,
@@ -78,12 +79,15 @@ Future<DutivaCore> openWebVault({
   snapshot: (core) => core.vaultSnapshot(),
   changes: (core) => core.vaultChanges(),
   takeOver: takeOver,
+  preserveDeviceCopy: preserveDeviceCopy,
 );
 
 /// Opens a product core in the browser, with its vault as the member left
 /// it. This is the product-surface form of [openWebVault] (ADR-0031): the
 /// product passes its own restore/snapshot calls rather than exposing the
 /// monolithic core type.
+/// With [preserveDeviceCopy], a refused key leaves the saved vault for
+/// the caller to recover.
 Future<T> openProductWebVault<T>({
   required String name,
   required String dbPath,
@@ -92,6 +96,7 @@ Future<T> openProductWebVault<T>({
   required VaultSnapshot<T> snapshot,
   required VaultChanges<T> changes,
   bool takeOver = false,
+  bool preserveDeviceCopy = false,
 }) async {
   final store = _vault(name);
   if (!(await store.claim(takeOver).toDart).toDart) throw const VaultOpenElsewhere();
@@ -104,7 +109,7 @@ Future<T> openProductWebVault<T>({
   try {
     core = await open(dbPath, key);
   } on Failure catch (f) {
-    if (f.kind != FailureKind.storeLocked || saved == null) rethrow;
+    if (preserveDeviceCopy || f.kind != FailureKind.storeLocked || saved == null) rethrow;
     // The key no longer opens what was saved: start fresh.
     await store.forget().toDart;
     _location.reload();
@@ -122,8 +127,18 @@ void takeOverVault(String name) => _vault(name).takeOver();
 /// Forgets the vault named [name] and reloads into a fresh one. Only a
 /// confirmed recovery action may call it: entries not yet synced never
 /// reach the server.
-Future<void> resetWebVault(String name) async {
-  await _vault(name).forget().toDart;
+Future<void> resetWebVault(
+  String name, {
+  bool requireClosed = false,
+  Future<void> Function()? beforeReload,
+}) async {
+  final store = _vault(name);
+  if (requireClosed) {
+    if (!(await store.forgetIfClosed().toDart).toDart) throw const VaultOpenElsewhere();
+  } else {
+    await store.forget().toDart;
+  }
+  await beforeReload?.call();
   _location.reload();
 }
 

@@ -176,8 +176,8 @@ code in this repository. Read it alongside:
   Press and Sentinel have live backends.
 - [ADR-0032](../adr/0032-web-vault-key-on-the-passkey.md) (proposed
   2026-11-26): in the browser, the vault's key opens only with the
-  passkey (WebAuthn PRF). First step built: unlocking never makes a
-  passkey; only turning the lock on does.
+  passkey (WebAuthn PRF). Unlocking never makes a passkey. Invest has
+  an opt-in preview of the browser vault wrapping.
 - [ADR-0034](../adr/0034-assistant-autonomy.md) (proposed
   2026-11-26): how much each assistant may do, chosen by the person:
   `off`, `suggest` (the default), `prepare` (proposals to approve) or
