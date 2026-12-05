@@ -7,7 +7,7 @@ monolithic `dutiva_core::Core`. In Flutter, Library, Careers, Press, Sentinel an
 product objects over the owned `dutiva_core::LibraryCore`,
 `dutiva_core::CareersCore`, `dutiva_core::PressCore` and
 `dutiva_core::SentinelCore` and `dutiva_core::OpsCore` facades (ADR-0031).
-In UniFFI, Library, Careers, Press and Sentinel have product objects. Careers'
+In UniFFI, Library, Careers, Press, Sentinel and Ops have product objects. Careers'
 stateless résumé helpers remain free functions.
 
 ## The parity rule
@@ -156,9 +156,9 @@ width 80, and the repo's format check is at 100.
   generator.
 - **It is still the monolithic native slice** for the other products while
   ADR-0031 moves product by product. Library's shelf/own surface is only on
-  its owned `LibraryCore` product object. Careers', Press's and Sentinel's
-  product surfaces are only on their owned
-  `CareersCore`/`PressCore`/`SentinelCore` objects; the crate itself still
+  its owned `LibraryCore` product object. Careers' and Press's product surfaces are only on their owned
+  `CareersCore`/`PressCore` objects; Ops's and Sentinel's surfaces are on
+  `OpsCore`/`SentinelCore` while their monolithic methods remain; the crate itself still
   depends on `all-products` and `preview`.
 - **Library's facade records, Wellness's extracted exact-shape records, HR's
   extracted exact-shape records, Careers', Press', Sentinel's, Ops' and

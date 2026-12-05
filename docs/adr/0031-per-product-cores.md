@@ -652,6 +652,13 @@ while both surfaces compile. The measured Ops WebAssembly runtime is
 measurement of 6,596,071. Ops's monolithic compatibility methods, UniFFI
 product object and other products remain ahead.
 
+2026-12-05 — Kotlin and Swift now expose Ops's owned product object. UniFFI
+`OpsCore` opens the Ops vault and carries account, sync, shared-assistant,
+organization, records, relationships, work, finance, governance and Helm
+methods. The monolithic compatibility methods remain while migration
+continues, so this adds the product-native surface without a breaking change
+or expected WebAssembly change.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
