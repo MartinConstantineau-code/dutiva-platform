@@ -617,20 +617,22 @@ mod tests {
     #[test]
     fn the_preview_book_runs_every_local_rule_and_stays_offline() {
         let core = Core::open_preview().unwrap();
-        let totals = core.cash_totals().unwrap();
+        let totals = core.invest().cash_totals().unwrap();
         assert_eq!(
             (totals[0].synced.as_str(), totals[0].accounts),
             ("1250.00", 2)
         );
         let op = core
+            .invest()
             .record_cash("preview-tfsa", CashKind::Withdrawal, "100", None)
             .unwrap();
-        assert_eq!(core.cash_totals().unwrap()[0].projected, "1150.00");
+        assert_eq!(core.invest().cash_totals().unwrap()[0].projected, "1150.00");
         assert!(matches!(
-            core.record_cash("preview-rrsp", CashKind::Withdrawal, "250.01", None),
+            core.invest()
+                .record_cash("preview-rrsp", CashKind::Withdrawal, "250.01", None),
             Err(CoreError::Overdraft)
         ));
-        core.cancel_pending(&op).unwrap();
+        core.invest().cancel_pending(&op).unwrap();
         // The sample portfolio adds up to the last daily value.
         #[cfg(feature = "portfolio")]
         {
@@ -655,8 +657,8 @@ mod tests {
     #[test]
     fn the_wellness_preview_has_memories_and_no_ledger() {
         let core = Core::open_wellness_preview().unwrap();
-        assert_eq!(core.accounts().unwrap().len(), 0);
-        assert_eq!(core.cash_totals().unwrap().len(), 0);
+        assert_eq!(core.invest().accounts().unwrap().len(), 0);
+        assert_eq!(core.invest().cash_totals().unwrap().len(), 0);
         let all = core.memories().unwrap();
         assert_eq!(all.len(), 6);
         assert_eq!(all.iter().filter(|m| !m.confirmed).count(), 1);

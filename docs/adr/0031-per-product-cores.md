@@ -866,8 +866,8 @@ migration. Portfolio, checkup, trade, Charter, news, Steady and Tally-call
 rules now implement `InvestCoreRef`, a crate-private borrowing context with
 shared store/session/sync services and Invest's remote. `InvestCore`
 delegates those product methods to the context; account/sync/vault/memory,
-shared assistant and the cash ledger still use the shared core. The ledger is
-transitional because Wellness exposes the same shared records.
+shared assistant still use the shared core. The ledger remained
+transitional only until Wellness's duplicate surface was removed.
 
 
 2026-12-05 — Tally joins Invest's implementation context. Her server
@@ -876,7 +876,7 @@ own-model turn rules now implement `InvestCoreRef`; the context exposes only
 the shared assistant turn/brain services those rules compose. Settling or
 forgetting a local assistant conversation remains a shared assistant service,
 and the persona callback still receives `Core` because the shared assistant
-owns that seam. The cash ledger remains transitional.
+owns that seam. The cash ledger was then still transitional.
 
 
 2026-12-05 — Wellness's accidental cash-ledger facade methods are removed.
@@ -885,6 +885,14 @@ surface left after the product facade split. Neither adapter exposed them on
 `WellnessCore`, so no app or native client API changes. Their removal lets
 the remaining ledger ownership tranche treat cash as Invest's alone rather
 than a cross-product duplicate.
+
+
+2026-12-05 — Invest's cash ledger joins its implementation context.
+Accounts, entries, manual cash recording, totals, cancellation and rejection
+dismissal now implement `InvestCoreRef`; only the send-in-progress marker is
+exposed as a shared sync service. `InvestCore` delegates those methods to
+the context. This completes Invest's direct product-rule ownership except
+for the shared assistant persona seam documented above.
 
 ## Consequences
 

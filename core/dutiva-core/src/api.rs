@@ -10,7 +10,6 @@ use std::sync::{Mutex, MutexGuard};
 use time::OffsetDateTime;
 
 use crate::error::{CoreError, Result};
-use crate::ledger::{AccountView, CashKind, CashTotal, EntryView};
 use crate::remote::{Remote, Session};
 use crate::store::Store;
 
@@ -20,7 +19,7 @@ const LAST_SYNC_KEY: &str = "last_sync_at";
 /// Renew the access token this many seconds before it expires.
 const REFRESH_MARGIN_S: i64 = 120;
 /// How much ledger history a device keeps.
-const EVENTS_KEPT: u32 = 500;
+pub(crate) const EVENTS_KEPT: u32 = 500;
 
 /// What a sync did.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
@@ -343,72 +342,11 @@ impl Core {
         self.db().wipe()
     }
 
-    // ── ledger ────────────────────────────────────────────────────────
-
-    /// Accounts with synced and projected balances.
-    ///
-    /// # Errors
-    /// Any store failure.
-    pub(crate) fn accounts(&self) -> Result<Vec<AccountView>> {
-        self.db().accounts()
-    }
-
-    /// One account's ledger, newest first.
-    ///
-    /// # Errors
-    /// Any store failure.
-    pub(crate) fn entries(&self, account_id: &str) -> Result<Vec<EntryView>> {
-        self.db().entries(account_id, EVENTS_KEPT)
-    }
-
-    /// Records a deposit or withdrawal; it is pending until the next sync.
-    ///
-    /// # Errors
-    /// [`CoreError::InvalidAmount`], [`CoreError::Overdraft`], [`CoreError::AccountNotFound`].
-    pub(crate) fn record_cash(
-        &self,
-        account_id: &str,
-        kind: CashKind,
-        amount: &str,
-        note: Option<&str>,
-    ) -> Result<String> {
-        self.db().record_cash(account_id, kind, amount, note)
-    }
-
-    /// Cash per currency across every account; currencies never mix.
-    ///
-    /// # Errors
-    /// Any store failure.
-    pub(crate) fn cash_totals(&self) -> Result<Vec<CashTotal>> {
-        self.db().cash_totals()
-    }
-
-    /// Takes back an entry that has never left the device.
-    ///
-    /// # Errors
-    /// [`CoreError::AlreadySent`] while a sync is sending it, or once a
-    /// send has been tried: the server may already hold it.
-    pub(crate) fn cancel_pending(&self, op_id: &str) -> Result<()> {
-        let db = self.db();
-        if self.sending_now().as_deref() == Some(op_id) {
-            return Err(CoreError::AlreadySent);
-        }
-        db.cancel_pending(op_id)
-    }
-
-    fn sending_now(&self) -> Option<String> {
+    pub(crate) fn sending_now(&self) -> Option<String> {
         self.sending
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .clone()
-    }
-
-    /// Clears a refused entry after the member has seen why.
-    ///
-    /// # Errors
-    /// Any store failure.
-    pub(crate) fn dismiss_rejected(&self, op_id: &str) -> Result<()> {
-        self.db().dismiss_rejected(op_id)
     }
 
     /// RFC 3339 time of the last complete sync, if any.
@@ -2578,7 +2516,7 @@ mod tests {
         let report = core.sync().unwrap();
         assert_eq!(*fake.ledger_reads.lock().unwrap(), 0);
         assert_eq!((report.accounts, report.events), (0, 0));
-        assert_eq!(core.accounts().unwrap().len(), 0);
+        assert_eq!(core.invest().accounts().unwrap().len(), 0);
         assert!(core.last_sync_at().unwrap().is_some());
         #[cfg(feature = "memory")]
         assert_eq!(
@@ -2590,14 +2528,21 @@ mod tests {
     #[test]
     fn an_offline_deposit_reaches_the_server_once() {
         let (core, fake) = signed_in();
-        core.record_cash("a1", CashKind::Deposit, "50", None)
+        core.invest()
+            .record_cash("a1", CashKind::Deposit, "50", None)
             .unwrap();
-        assert_eq!(core.accounts().unwrap()[0].projected_balance, "150.00");
-        assert_eq!(core.accounts().unwrap()[0].synced_balance, "100.00");
+        assert_eq!(
+            core.invest().accounts().unwrap()[0].projected_balance,
+            "150.00"
+        );
+        assert_eq!(
+            core.invest().accounts().unwrap()[0].synced_balance,
+            "100.00"
+        );
 
         let r = core.sync().unwrap();
         assert_eq!((r.pushed, r.rejected), (1, 0));
-        let a = &core.accounts().unwrap()[0];
+        let a = &core.invest().accounts().unwrap()[0];
         assert_eq!((a.synced_balance.as_str(), a.pending_count), ("150.00", 0));
         assert_eq!(fake.applied.lock().unwrap().len(), 1);
     }
@@ -2605,14 +2550,18 @@ mod tests {
     #[test]
     fn a_lost_response_is_retried_with_the_same_id_and_not_double_posted() {
         let (core, fake) = signed_in();
-        core.record_cash("a1", CashKind::Deposit, "50", None)
+        core.invest()
+            .record_cash("a1", CashKind::Deposit, "50", None)
             .unwrap();
         *fake.lose_next_response.lock().unwrap() = true;
         assert!(matches!(core.sync(), Err(CoreError::Offline)));
         // Still pending on the device, though the server applied it.
-        assert_eq!(core.accounts().unwrap()[0].pending_count, 1);
+        assert_eq!(core.invest().accounts().unwrap()[0].pending_count, 1);
         core.sync().unwrap();
-        assert_eq!(core.accounts().unwrap()[0].synced_balance, "150.00");
+        assert_eq!(
+            core.invest().accounts().unwrap()[0].synced_balance,
+            "150.00"
+        );
         assert_eq!(fake.events.lock().unwrap().len(), 1);
     }
 
@@ -2620,9 +2569,11 @@ mod tests {
     fn a_refused_entry_is_kept_with_its_reason_and_does_not_block_the_rest() {
         let (core, fake) = signed_in();
         let bad = core
+            .invest()
             .record_cash("a1", CashKind::Deposit, "10", None)
             .unwrap();
-        core.record_cash("a1", CashKind::Deposit, "20", None)
+        core.invest()
+            .record_cash("a1", CashKind::Deposit, "20", None)
             .unwrap();
         fake.script
             .lock()
@@ -2630,21 +2581,26 @@ mod tests {
             .push_back(Some(CoreError::Rejected("account_not_found".into())));
         let r = core.sync().unwrap();
         assert_eq!((r.pushed, r.rejected), (1, 1));
-        let entries = core.entries("a1").unwrap();
+        let entries = core.invest().entries("a1").unwrap();
         let refused = entries.iter().find(|e| e.id == bad).unwrap();
         assert_eq!(
             (refused.state.as_str(), refused.error.as_deref()),
             ("rejected", Some("account_not_found"))
         );
-        assert_eq!(core.accounts().unwrap()[0].synced_balance, "120.00");
+        assert_eq!(
+            core.invest().accounts().unwrap()[0].synced_balance,
+            "120.00"
+        );
     }
 
     #[test]
     fn offline_stops_the_queue_in_order() {
         let (core, fake) = signed_in();
-        core.record_cash("a1", CashKind::Deposit, "10", None)
+        core.invest()
+            .record_cash("a1", CashKind::Deposit, "10", None)
             .unwrap();
-        core.record_cash("a1", CashKind::Withdrawal, "105", None)
+        core.invest()
+            .record_cash("a1", CashKind::Withdrawal, "105", None)
             .unwrap();
         fake.script
             .lock()
@@ -2654,28 +2610,33 @@ mod tests {
         assert!(fake.applied.lock().unwrap().is_empty());
         let r = core.sync().unwrap();
         assert_eq!(r.pushed, 2);
-        assert_eq!(core.accounts().unwrap()[0].synced_balance, "5.00");
+        assert_eq!(core.invest().accounts().unwrap()[0].synced_balance, "5.00");
     }
 
     #[test]
     fn an_expired_token_is_renewed_mid_sync() {
         let (core, fake) = signed_in();
         *fake.token.lock().unwrap() = "rotated".into();
-        core.record_cash("a1", CashKind::Deposit, "1", None)
+        core.invest()
+            .record_cash("a1", CashKind::Deposit, "1", None)
             .unwrap();
         // record_cash says SignedOut → refresh → retry with t2.
         core.sync().unwrap();
         assert_eq!(*fake.refreshes.lock().unwrap(), 1);
-        assert_eq!(core.accounts().unwrap()[0].synced_balance, "101.00");
+        assert_eq!(
+            core.invest().accounts().unwrap()[0].synced_balance,
+            "101.00"
+        );
     }
 
     #[test]
     fn another_person_signing_in_starts_from_nothing() {
         let (core, _) = signed_in();
-        core.record_cash("a1", CashKind::Deposit, "5", None)
+        core.invest()
+            .record_cash("a1", CashKind::Deposit, "5", None)
             .unwrap();
         core.verify_code("other@example.ca", "123456").unwrap();
-        assert_eq!(core.accounts().unwrap(), vec![]);
+        assert_eq!(core.invest().accounts().unwrap(), vec![]);
         assert_eq!(
             core.signed_in_email().unwrap().as_deref(),
             Some("other@example.ca")
@@ -2686,19 +2647,21 @@ mod tests {
     fn a_cancelled_entry_never_reaches_the_server() {
         let (core, fake) = signed_in();
         let op = core
+            .invest()
             .record_cash("a1", CashKind::Deposit, "50", None)
             .unwrap();
-        core.cancel_pending(&op).unwrap();
+        core.invest().cancel_pending(&op).unwrap();
         let r = core.sync().unwrap();
         assert_eq!(r.pushed, 0);
         assert!(fake.applied.lock().unwrap().is_empty());
-        assert_eq!(core.cash_totals().unwrap()[0].synced, "100.00");
+        assert_eq!(core.invest().cash_totals().unwrap()[0].synced, "100.00");
     }
 
     #[test]
     fn an_entry_cannot_be_cancelled_while_it_is_being_sent() {
         let (core, fake) = signed_in();
         let op = core
+            .invest()
             .record_cash("a1", CashKind::Deposit, "50", None)
             .unwrap();
         let (entered_tx, entered_rx) = mpsc::channel();
@@ -2708,32 +2671,39 @@ mod tests {
             let sync = s.spawn(|| core.sync());
             entered_rx.recv().unwrap();
             // Mid-send: the store is not locked, but the entry is.
-            assert_eq!(core.accounts().unwrap()[0].pending_count, 1);
+            assert_eq!(core.invest().accounts().unwrap()[0].pending_count, 1);
             assert!(matches!(
-                core.cancel_pending(&op),
+                core.invest().cancel_pending(&op),
                 Err(CoreError::AlreadySent)
             ));
             resume_tx.send(()).unwrap();
             sync.join().unwrap().unwrap();
         });
-        assert_eq!(core.accounts().unwrap()[0].synced_balance, "150.00");
+        assert_eq!(
+            core.invest().accounts().unwrap()[0].synced_balance,
+            "150.00"
+        );
     }
 
     #[test]
     fn an_entry_whose_send_failed_cannot_be_cancelled() {
         let (core, fake) = signed_in();
         let op = core
+            .invest()
             .record_cash("a1", CashKind::Deposit, "50", None)
             .unwrap();
         *fake.lose_next_response.lock().unwrap() = true;
         assert!(matches!(core.sync(), Err(CoreError::Offline)));
         // The server applied it; cancelling here would hide real money.
         assert!(matches!(
-            core.cancel_pending(&op),
+            core.invest().cancel_pending(&op),
             Err(CoreError::AlreadySent)
         ));
         core.sync().unwrap();
-        assert_eq!(core.accounts().unwrap()[0].synced_balance, "150.00");
+        assert_eq!(
+            core.invest().accounts().unwrap()[0].synced_balance,
+            "150.00"
+        );
     }
 
     // ── memory sync (docs/specs/memory-record.md, section 6) ─────────────
@@ -6067,7 +6037,7 @@ mod tests {
             .invest()
             .add_account(" US cash ", "paper", "usd")
             .unwrap();
-        let added = core.accounts().unwrap();
+        let added = core.invest().accounts().unwrap();
         let added = added.iter().find(|x| x.id == a).unwrap();
         assert_eq!(
             (
@@ -6080,7 +6050,8 @@ mod tests {
         core.invest().rename_account(&a, "US practice").unwrap();
         core.sync().unwrap();
         assert!(
-            core.accounts()
+            core.invest()
+                .accounts()
                 .unwrap()
                 .iter()
                 .any(|x| x.id == a && x.name == "US practice")

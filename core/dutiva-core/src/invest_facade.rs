@@ -385,7 +385,9 @@ delegate! {
     /// Any store failure.
     pub fn last_sync_at(&self) -> Result<Option<String>>;
     pub fn cloud_ai_on(&self) -> bool;
+}
 
+delegate_product! {
     pub fn accounts(&self) -> Result<Vec<AccountView>>;
     /// One account's ledger, newest first.
     ///
