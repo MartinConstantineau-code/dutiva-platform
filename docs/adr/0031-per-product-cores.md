@@ -852,6 +852,14 @@ that context; shared account/sync/vault/assistant methods still use the
 shared core, and assistant/sync orchestration enters Sentinel through the
 narrow seam.
 
+2026-12-05 — Ops follows the same implementation-ownership pattern. Its
+organization, records, relationships, work, finance, governance and Helm
+rules now implement `OpsCoreRef`, with only shared store,
+account/session/model services, organization assistant ceilings and Ops's
+remote visible. `OpsCore` delegates product methods to that context;
+shared account/sync/vault/assistant methods still use the shared core, and
+assistant/sync orchestration enters Ops through the narrow seam.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

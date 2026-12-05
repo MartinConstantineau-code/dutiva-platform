@@ -584,7 +584,7 @@ impl Core {
 
         #[cfg(feature = "ops_workspace")]
         if self.remote.domain() == "ops" {
-            report.pushed += self.sync_ops(&mut session)?;
+            report.pushed += self.ops().sync_ops(&mut session)?;
         }
 
         #[cfg(feature = "sentinel_workspace")]

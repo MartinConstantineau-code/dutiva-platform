@@ -32,12 +32,14 @@ use std::time::Duration;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::api::{Core, now_rfc3339};
+#[cfg(test)]
+use crate::api::Core;
+use crate::api::now_rfc3339;
 use crate::brain::BrainSlot;
 use crate::error::{CoreError, Result};
 use crate::http::{Client, Method, Request};
 use crate::model_api::{chat_base, model_names, strip_thinking, turn_signal};
-use crate::ops::{Kind, OpsDoor, OpsHelmProposal, invalid, plausible_email};
+use crate::ops::{Kind, OpsCoreRef, OpsDoor, OpsHelmProposal, invalid, plausible_email};
 
 pub use dutiva_types::ops::{
     OpsAttachment, OpsChatLine, OpsHelmDraft, OpsHelmMemory, OpsHelmMessage, OpsHelmOutcome,
@@ -506,7 +508,7 @@ fn crisis_draft(others: bool, lang: &str) -> OpsHelmDraft {
 // ------------------------------------------------------------------- core
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl OpsCoreRef<'_> {
     // ------------------------------------------------- where Helm thinks
 
     /// Where Helm thinks on this device: `dutiva` (the default), `device`
@@ -1884,18 +1886,22 @@ mod tests {
         let (core, _) = org(&fake);
         let words = "I want to kill myself";
         for brain in ["dutiva", "device"] {
-            core.set_ops_helm_brain(brain).unwrap();
-            let r = core.ops_helm_send(None, words, "en", &[]).unwrap();
+            core.ops().set_ops_helm_brain(brain).unwrap();
+            let r = core.ops().ops_helm_send(None, words, "en", &[]).unwrap();
             assert_eq!(r.kind, "crisis");
             assert_eq!(r.reply, ops_crisis_reply(false, "en"));
-            let turn = core.ops_helm_local_turn(None, words, "fr", &[]).unwrap();
+            let turn = core
+                .ops()
+                .ops_helm_local_turn(None, words, "fr", &[])
+                .unwrap();
             assert_eq!(turn.kind, "crisis");
             assert!(turn.lines.is_empty(), "nothing to run");
             assert_eq!(turn.crisis_reply.unwrap(), ops_crisis_reply(false, "fr"));
         }
         // Someone else in danger: 911 first.
-        core.set_ops_helm_brain("dutiva").unwrap();
+        core.ops().set_ops_helm_brain("dutiva").unwrap();
         let r = core
+            .ops()
             .ops_helm_send(
                 None,
                 "my coworker said he will kill someone today",
@@ -1907,12 +1913,13 @@ mod tests {
         assert!(r.reply.contains("call 911"));
         // A crisis brief writes nothing either.
         let d = core
+            .ops()
             .ops_helm_draft_plan("I want to end my life", None, "en")
             .unwrap();
         assert_eq!(d.kind, "crisis");
         assert!(ai_kinds(&fake).is_empty(), "no model, no server was asked");
         assert!(
-            core.ops_helm_threads().unwrap().is_empty(),
+            core.ops().ops_helm_threads().unwrap().is_empty(),
             "no conversation"
         );
     }
@@ -1921,18 +1928,23 @@ mod tests {
     fn a_device_turn_sees_helms_rules_and_the_words_never_a_record() {
         let fake = Fake::default();
         let (core, _) = org(&fake);
-        core.ops_save_company(&crate::ops_relationships::OpsCompany {
-            name: "Northwind Secret Holdings".into(),
-            kind: "customer".into(),
-            ..Default::default()
-        })
-        .unwrap();
-        core.set_ops_helm_brain("device").unwrap();
+        core.ops()
+            .ops_save_company(&crate::ops_relationships::OpsCompany {
+                name: "Northwind Secret Holdings".into(),
+                kind: "customer".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.ops().set_ops_helm_brain("device").unwrap();
         assert_eq!(
-            rejected(core.ops_helm_send(None, "Plan the quarter", "en", &[])),
+            rejected(
+                core.ops()
+                    .ops_helm_send(None, "Plan the quarter", "en", &[])
+            ),
             "use_device"
         );
         let turn = core
+            .ops()
             .ops_helm_local_turn(
                 None,
                 "Plan the quarter",
@@ -1963,10 +1975,14 @@ mod tests {
             bytes: vec![1, 2, 3],
         };
         assert_eq!(
-            rejected(core.ops_helm_local_turn(None, "Read this", "en", &[image])),
+            rejected(
+                core.ops()
+                    .ops_helm_local_turn(None, "Read this", "en", &[image])
+            ),
             "image_dutiva_only"
         );
         let r = core
+            .ops()
             .ops_helm_local_answer(
                 None,
                 "Plan the quarter",
@@ -1977,20 +1993,21 @@ mod tests {
         let id = r.thread_id.unwrap();
         assert!(id.starts_with(OPS_LOCAL_PREFIX));
         assert_eq!(r.reply, "Start with hiring.");
-        let m = core.ops_helm_messages(&id).unwrap();
+        let m = core.ops().ops_helm_messages(&id).unwrap();
         assert_eq!(m[0].content, "[notes.txt]\nPlan the quarter");
         // The next turn carries the conversation kept here.
         let next = core
+            .ops()
             .ops_helm_local_turn(Some(&id), "And then?", "en", &[])
             .unwrap();
         assert_eq!(next.lines.len(), 4);
-        let t = core.ops_helm_threads().unwrap();
+        let t = core.ops().ops_helm_threads().unwrap();
         assert!(t[0].local && t[0].title == "[notes.txt]\nPlan the quarter");
-        core.ops_helm_rename_thread(&id, "Quarter").unwrap();
-        assert_eq!(core.ops_helm_threads().unwrap()[0].title, "Quarter");
-        core.ops_helm_delete_thread(&id).unwrap();
+        core.ops().ops_helm_rename_thread(&id, "Quarter").unwrap();
+        assert_eq!(core.ops().ops_helm_threads().unwrap()[0].title, "Quarter");
+        core.ops().ops_helm_delete_thread(&id).unwrap();
         assert!(
-            core.ops_helm_threads().unwrap().is_empty(),
+            core.ops().ops_helm_threads().unwrap().is_empty(),
             "no conversation"
         );
         assert!(
@@ -2000,9 +2017,11 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::too_many_lines)]
     fn a_dutiva_turn_brings_drafts_proposals_and_refusals_typed() {
         let fake = Fake::default();
         let (core, _) = org(&fake);
+        let ops = core.ops();
         fake.0.lock().unwrap().helm_actions = vec![
             json!({"kind": "draft", "tool_id": "comms.draft", "ok": true,
                    "summary_en": "Draft a note to Ada", "summary_fr": "Ébaucher une note à Ada",
@@ -2016,7 +2035,7 @@ mod tests {
             name: "board.jpg".into(),
             bytes: vec![1, 2, 3],
         };
-        let r = core
+        let r = ops
             .ops_helm_send(None, "What is next for Ada?", "en", &[image])
             .unwrap();
         assert_eq!(r.kind, "reply");
@@ -2035,56 +2054,61 @@ mod tests {
             assert!(chat["org_id"].is_string());
         }
         let thread = r.thread_id.unwrap();
-        let m = core.ops_helm_messages(&thread).unwrap();
+        let m = ops.ops_helm_messages(&thread).unwrap();
         assert_eq!(m.len(), 2);
         assert_eq!(m[0].content, "[board.jpg]\nWhat is next for Ada?");
         assert_eq!(m[1].outcomes.len(), 3);
         // Read offline.
-        assert_eq!(core.ops_helm_threads().unwrap()[0].id, thread);
+        assert_eq!(ops.ops_helm_threads().unwrap()[0].id, thread);
         // A second turn names the thread; regenerate replaces the answer.
         fake.0.lock().unwrap().helm_actions.clear();
-        core.ops_helm_send(Some(&thread), "Thanks", "en", &[])
+        core.ops()
+            .ops_helm_send(Some(&thread), "Thanks", "en", &[])
             .unwrap();
-        let again = core.ops_helm_regenerate(&thread, "en").unwrap();
+        let again = ops.ops_helm_regenerate(&thread, "en").unwrap();
         assert_eq!(again.reply, "Here is a fresh answer.");
-        let m = core.ops_helm_messages(&thread).unwrap();
+        let m = ops.ops_helm_messages(&thread).unwrap();
         assert_eq!(m.len(), 4);
         assert_eq!(m[3].content, "Here is a fresh answer.");
         // Undo the first turn's draft; rate it.
-        let first = core.ops_helm_messages(&thread).unwrap()[1]
+        let first = ops.ops_helm_messages(&thread).unwrap()[1]
             .message_id
             .clone()
             .unwrap();
-        assert_eq!(core.ops_helm_undo(&thread, &first).unwrap(), 1);
-        assert!(core.ops_helm_messages(&thread).unwrap()[1].outcomes[0].undone);
+        assert_eq!(ops.ops_helm_undo(&thread, &first).unwrap(), 1);
+        assert!(ops.ops_helm_messages(&thread).unwrap()[1].outcomes[0].undone);
         assert_eq!(
-            rejected(core.ops_helm_undo(&thread, &Uuid::new_v4().to_string())),
+            rejected(
+                core.ops()
+                    .ops_helm_undo(&thread, &Uuid::new_v4().to_string())
+            ),
             "not_undoable"
         );
-        core.ops_helm_feedback(&thread, &first, -1, Some("Off topic".into()))
+        core.ops()
+            .ops_helm_feedback(&thread, &first, -1, Some("Off topic".into()))
             .unwrap();
         assert_eq!(
-            core.ops_helm_messages(&thread).unwrap()[1].feedback,
+            ops.ops_helm_messages(&thread).unwrap()[1].feedback,
             Some(-1)
         );
         assert_eq!(
-            rejected(core.ops_helm_feedback(&thread, &first, 3, None)),
+            rejected(ops.ops_helm_feedback(&thread, &first, 3, None)),
             "bad_feedback"
         );
         // Rename, clear, history, delete.
-        core.ops_helm_rename_thread(&thread, "Ada").unwrap();
-        assert_eq!(core.ops_helm_threads().unwrap()[0].title, "Ada");
-        let history = core.ops_helm_history(&thread).unwrap();
+        ops.ops_helm_rename_thread(&thread, "Ada").unwrap();
+        assert_eq!(ops.ops_helm_threads().unwrap()[0].title, "Ada");
+        let history = ops.ops_helm_history(&thread).unwrap();
         assert_eq!(history.len(), 4);
-        core.ops_helm_clear_thread(&thread).unwrap();
+        ops.ops_helm_clear_thread(&thread).unwrap();
         assert!(
-            core.ops_helm_messages(&thread).unwrap().is_empty(),
+            ops.ops_helm_messages(&thread).unwrap().is_empty(),
             "cleared"
         );
-        assert_eq!(core.ops_helm_threads().unwrap()[0].title, "Ada");
-        core.ops_helm_delete_thread(&thread).unwrap();
+        assert_eq!(ops.ops_helm_threads().unwrap()[0].title, "Ada");
+        ops.ops_helm_delete_thread(&thread).unwrap();
         assert!(
-            core.ops_helm_threads().unwrap().is_empty(),
+            ops.ops_helm_threads().unwrap().is_empty(),
             "no conversation"
         );
         assert_eq!(
@@ -2108,7 +2132,10 @@ mod tests {
     fn the_server_lists_threads_and_one_gone_leaves() {
         let fake = Fake::default();
         let (core, _) = org(&fake);
-        let r = core.ops_helm_send(None, "Hello Helm", "en", &[]).unwrap();
+        let r = core
+            .ops()
+            .ops_helm_send(None, "Hello Helm", "en", &[])
+            .unwrap();
         let kept = r.thread_id.unwrap();
         let other = Uuid::new_v4().to_string();
         {
@@ -2119,7 +2146,7 @@ mod tests {
                 json!({"id": other, "title": "Board prep", "updated_at": "2026-11-23T09:00:00Z"}),
             );
         }
-        let t = core.ops_helm_refresh_threads().unwrap();
+        let t = core.ops().ops_helm_refresh_threads().unwrap();
         assert_eq!(t.len(), 1);
         assert_eq!(
             (t[0].id.as_str(), t[0].title.as_str()),
@@ -2131,24 +2158,27 @@ mod tests {
     fn a_viewers_helm_is_told_of_reads_only_and_confirms_nothing() {
         let fake = Fake::default();
         let (core, org_id) = org(&fake);
-        let tools = core.ops_helm_tools().unwrap();
+        let tools = core.ops().ops_helm_tools().unwrap();
         assert_eq!(tools.tier, "governing");
         assert!(tools.tools.iter().any(|t| t.risk == "commit"));
         become_(&core, &fake, &org_id, "viewer", &[], None);
-        let tools = core.ops_helm_tools().unwrap();
+        let tools = core.ops().ops_helm_tools().unwrap();
         assert_eq!(
             (tools.role.as_str(), tools.tier.as_str()),
             ("viewer", "viewer")
         );
         assert!(tools.tools.iter().all(|t| t.risk == "read"));
         let p = Uuid::new_v4().to_string();
-        assert_eq!(rejected(core.ops_helm_confirm(&p)), "not_in_tier");
+        assert_eq!(rejected(core.ops().ops_helm_confirm(&p)), "not_in_tier");
         assert_eq!(
-            rejected(core.ops_helm_review_memories(&Uuid::new_v4().to_string(), "en")),
+            rejected(
+                core.ops()
+                    .ops_helm_review_memories(&Uuid::new_v4().to_string(), "en")
+            ),
             "not_in_tier"
         );
         assert_eq!(
-            refused(core.ops_helm_draft_plan("Next quarter", None, "en")),
+            refused(core.ops().ops_helm_draft_plan("Next quarter", None, "en")),
             "not_allowed"
         );
     }
@@ -2182,7 +2212,7 @@ mod tests {
             }
         }
         core.sync().unwrap();
-        let inbox = core.ops_helm_inbox().unwrap();
+        let inbox = core.ops().ops_helm_inbox().unwrap();
         assert_eq!(inbox.len(), 3);
         assert!(inbox.iter().all(|p| p.may_confirm && p.may_dismiss));
         assert!(
@@ -2194,32 +2224,35 @@ mod tests {
                 .is_none_or(BTreeMap::is_empty),
             "nothing ran before a confirm"
         );
-        let done = core.ops_helm_confirm(&a).unwrap();
+        let done = core.ops().ops_helm_confirm(&a).unwrap();
         assert_eq!(done.status, "executed");
-        let tasks = core.ops_tasks().unwrap();
+        let tasks = core.ops().ops_tasks().unwrap();
         assert_eq!(tasks.len(), 1);
         assert_eq!(tasks[0].title, "Call Ada");
         assert_eq!(
-            rejected(core.ops_helm_confirm(&a)),
+            rejected(core.ops().ops_helm_confirm(&a)),
             "not_pending",
             "a proposal runs once"
         );
-        let gone = core.ops_helm_dismiss(&b).unwrap();
+        let gone = core.ops().ops_helm_dismiss(&b).unwrap();
         assert_eq!(gone.status, "dismissed");
         assert_eq!(
-            core.ops_tasks().unwrap().len(),
+            core.ops().ops_tasks().unwrap().len(),
             1,
             "a dismissal runs nothing"
         );
         // A failure carries the database's code.
         fake.0.lock().unwrap().helm_fail = Some("terminal_stage".into());
-        let failed = core.ops_helm_confirm(&wide).unwrap();
+        let failed = core.ops().ops_helm_confirm(&wide).unwrap();
         assert_eq!(
             (failed.status.as_str(), failed.error.as_deref()),
             ("failed", Some("terminal_stage"))
         );
-        assert!(core.ops_helm_inbox().unwrap().is_empty(), "nothing waits");
-        let all = core.ops_helm_proposals().unwrap();
+        assert!(
+            core.ops().ops_helm_inbox().unwrap().is_empty(),
+            "nothing waits"
+        );
+        let all = core.ops().ops_helm_proposals().unwrap();
         assert!(
             all.iter()
                 .any(|p| p.status == "failed" && p.error.as_deref() == Some("terminal_stage"))
@@ -2241,14 +2274,15 @@ mod tests {
         become_(&core, &fake, &org_id, "consultant", &["work"], None);
         core.sync().unwrap();
         let p = core
+            .ops()
             .ops_helm_inbox()
             .unwrap()
             .into_iter()
             .find(|p| p.id == wide2)
             .unwrap();
         assert!(!p.may_confirm && !p.may_dismiss);
-        assert_eq!(rejected(core.ops_helm_dismiss(&wide2)), "not_allowed");
-        assert_eq!(rejected(core.ops_helm_confirm(&wide2)), "not_in_tier");
+        assert_eq!(rejected(core.ops().ops_helm_dismiss(&wide2)), "not_allowed");
+        assert_eq!(rejected(core.ops().ops_helm_confirm(&wide2)), "not_in_tier");
     }
 
     #[test]
@@ -2271,14 +2305,15 @@ mod tests {
                    "tool_id": "tasks.create", "summary_en": "x", "summary_fr": "x",
                    "status": "proposed", "origin": "sweep", "created_at": "2026-11-23T11:00:00Z"}),
             );
-        assert_eq!(rejected(core.ops_helm_dismiss(&wide)), "not_allowed");
+        assert_eq!(rejected(core.ops().ops_helm_dismiss(&wide)), "not_allowed");
     }
 
     #[test]
     fn the_drafting_operations_land_as_drafts_and_are_read_back() {
         let fake = Fake::default();
         let (core, _) = org(&fake);
-        let d = core
+        let ops = core.ops();
+        let d = ops
             .ops_helm_draft_comms(
                 "Thank Ada for the meeting",
                 None,
@@ -2289,21 +2324,21 @@ mod tests {
             .unwrap();
         assert_eq!(d.kind, "comms");
         assert!(d.mailto.unwrap().starts_with("mailto:ada@north.ca"));
-        let drafts = core.ops_comms_drafts().unwrap();
+        let drafts = ops.ops_comms_drafts().unwrap();
         assert_eq!(drafts.len(), 1);
         assert_eq!(
             (drafts[0].status.as_str(), drafts[0].origin.as_str()),
             ("draft", "helm")
         );
         assert_eq!(
-            rejected(core.ops_helm_draft_comms("x", None, Some("not an address"), None, "en")),
+            rejected(ops.ops_helm_draft_comms("x", None, Some("not an address"), None, "en")),
             "bad_to_address"
         );
         assert_eq!(
-            rejected(core.ops_helm_draft_comms(" ", None, None, None, "en")),
+            rejected(ops.ops_helm_draft_comms(" ", None, None, None, "en")),
             "purpose_required"
         );
-        let doc = core
+        let doc = ops
             .ops_helm_draft_document(
                 "Onboarding",
                 "How we welcome a hire",
@@ -2313,7 +2348,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(doc.kind, "document");
-        let docs = core.ops_documents().unwrap();
+        let docs = ops.ops_documents().unwrap();
         assert_eq!(
             (
                 docs[0].title.as_str(),
@@ -2331,36 +2366,40 @@ mod tests {
                 (&json!("draft-document"), &json!("policy"))
             );
         }
-        core.ops_helm_draft_document("Agenda", "For Monday", None, None, "en")
+        core.ops()
+            .ops_helm_draft_document("Agenda", "For Monday", None, None, "en")
             .unwrap();
         assert!(fake.0.lock().unwrap().ai.last().unwrap()["document_kind"].is_null());
         assert_eq!(
-            refused(core.ops_helm_draft_document("A", "B", Some(&"k".repeat(61)), None, "en")),
+            refused(ops.ops_helm_draft_document("A", "B", Some(&"k".repeat(61)), None, "en")),
             "too_long"
         );
         assert_eq!(
-            rejected(core.ops_helm_draft_document("Onboarding", "", None, None, "en")),
+            rejected(
+                core.ops()
+                    .ops_helm_draft_document("Onboarding", "", None, None, "en")
+            ),
             "title_and_brief_required"
         );
-        let plan = core
+        let plan = ops
             .ops_helm_draft_plan("Open the Laval office", None, "en")
             .unwrap();
         assert_eq!(plan.steps.len(), 2);
-        let plans = core.ops_plans().unwrap();
+        let plans = ops.ops_plans().unwrap();
         assert_eq!(plans[0].status, "proposed");
-        assert_eq!(core.ops_plan_steps(&plans[0].id).unwrap().len(), 2);
-        let s = core.ops_helm_summary("work", "en").unwrap();
+        assert_eq!(ops.ops_plan_steps(&plans[0].id).unwrap().len(), 2);
+        let s = ops.ops_helm_summary("work", "en").unwrap();
         assert_eq!((s.scope.as_str(), s.source.as_str()), ("work", "lines"));
         assert!(s.stats.contains("open_tasks"));
-        assert_eq!(refused(core.ops_helm_summary("hr", "en")), "bad_scope");
-        let r = core
+        assert_eq!(refused(ops.ops_helm_summary("hr", "en")), "bad_scope");
+        let r = ops
             .ops_helm_send(None, "Remember I prefer mornings", "en", &[])
             .unwrap();
-        let memories = core
+        let memories = ops
             .ops_helm_review_memories(r.thread_id.as_deref().unwrap(), "en")
             .unwrap();
         assert_eq!(memories[0].kind, "preference");
-        core.ops_helm_keep_memory(&memories[0].id).unwrap();
+        ops.ops_helm_keep_memory(&memories[0].id).unwrap();
         assert!(
             fake.0
                 .lock()
@@ -2375,37 +2414,50 @@ mod tests {
     fn closing_an_organization_shuts_it_and_an_owner_takes_it_back() {
         let fake = Fake::default();
         let (core, org_id) = org(&fake);
-        core.ops_save_company(&crate::ops_relationships::OpsCompany {
-            name: "Northwind".into(),
-            kind: "customer".into(),
-            ..Default::default()
-        })
-        .unwrap();
+        core.ops()
+            .ops_save_company(&crate::ops_relationships::OpsCompany {
+                name: "Northwind".into(),
+                kind: "customer".into(),
+                ..Default::default()
+            })
+            .unwrap();
         core.sync().unwrap();
-        assert_eq!(refused(core.ops_close_organization("Birch")), "wrong_name");
-        let door = core.ops_close_organization("  maple ").unwrap();
+        assert_eq!(
+            refused(core.ops().ops_close_organization("Birch")),
+            "wrong_name"
+        );
+        let door = core.ops().ops_close_organization("  maple ").unwrap();
         let OpsDoor::Member(list) = door else {
             panic!()
         };
         assert!(list[0].closing && list[0].purge_after.is_some());
-        let m = core.ops_active_membership().unwrap().unwrap();
+        let m = core.ops().ops_active_membership().unwrap().unwrap();
         assert!(m.is_shut() && !m.manages() && m.modules_read().is_empty());
         core.sync().unwrap();
-        assert!(core.ops_companies().unwrap().is_empty(), "the copies go");
+        assert!(
+            core.ops().ops_companies().unwrap().is_empty(),
+            "the copies go"
+        );
         assert_eq!(
-            refused(core.ops_close_organization("Maple")),
+            refused(core.ops().ops_close_organization("Maple")),
             "already_closing"
         );
-        assert_eq!(refused(core.ops_export("en")), "not_allowed");
-        core.ops_cancel_close_organization().unwrap();
-        let m = core.ops_active_membership().unwrap().unwrap();
+        assert_eq!(refused(core.ops().ops_export("en")), "not_allowed");
+        core.ops().ops_cancel_close_organization().unwrap();
+        let m = core.ops().ops_active_membership().unwrap().unwrap();
         assert!(!m.closing && m.purge_after.is_none());
         core.sync().unwrap();
-        assert_eq!(core.ops_companies().unwrap().len(), 1);
-        assert_eq!(refused(core.ops_cancel_close_organization()), "not_closing");
+        assert_eq!(core.ops().ops_companies().unwrap().len(), 1);
+        assert_eq!(
+            refused(core.ops().ops_cancel_close_organization()),
+            "not_closing"
+        );
         // Only an owner closes.
         become_(&core, &fake, &org_id, "admin", &[], None);
-        assert_eq!(refused(core.ops_close_organization("Maple")), "not_allowed");
+        assert_eq!(
+            refused(core.ops().ops_close_organization("Maple")),
+            "not_allowed"
+        );
     }
 
     #[test]
@@ -2414,7 +2466,8 @@ mod tests {
         let fake = Fake::default();
         let (core, org_id) = org(&fake);
         let names = |core: &Core| -> Vec<String> {
-            core.ops_delete_account_blockers()
+            core.ops()
+                .ops_delete_account_blockers()
                 .unwrap()
                 .into_iter()
                 .map(|m| m.name)
@@ -2424,12 +2477,12 @@ mod tests {
         fake.0.lock().unwrap().add_member(&org_id, OTHER, "member");
         // The device has not read the new member yet: the refusal reads the
         // door again, so the blockers are the server's.
-        assert_eq!(refused(core.ops_delete_account()), "last_owner");
+        assert_eq!(refused(core.ops().ops_delete_account()), "last_owner");
         assert!(
             core.signed_in_email().unwrap().is_some(),
             "nothing forgotten"
         );
-        let blockers = core.ops_delete_account_blockers().unwrap();
+        let blockers = core.ops().ops_delete_account_blockers().unwrap();
         assert_eq!(
             blockers
                 .iter()
@@ -2439,7 +2492,7 @@ mod tests {
         );
         // A second owner lifts it.
         fake.0.lock().unwrap().add_member(&org_id, THIRD, "owner");
-        core.ops_door().unwrap();
+        core.ops().ops_door().unwrap();
         assert_eq!(names(&core), Vec::<String>::new());
         fake.0
             .lock()
@@ -2455,7 +2508,7 @@ mod tests {
             .get_mut("organization_members")
             .unwrap()
             .retain(|_, m| m["user_id"] != json!(OTHER));
-        let closing = core.ops_delete_account().unwrap();
+        let closing = core.ops().ops_delete_account().unwrap();
         assert_eq!(closing, [org_id]);
         assert!(core.signed_in_email().unwrap().is_none(), "signed out");
         let s = fake.0.lock().unwrap();
@@ -2468,9 +2521,10 @@ mod tests {
     fn the_export_carries_helms_conversations() {
         let fake = Fake::default();
         let (core, _) = org(&fake);
-        core.ops_helm_local_answer(None, "Draft an agenda", "1. Budget", &[])
+        core.ops()
+            .ops_helm_local_answer(None, "Draft an agenda", "1. Budget", &[])
             .unwrap();
-        let doc: Value = serde_json::from_str(&core.ops_export("en").unwrap()).unwrap();
+        let doc: Value = serde_json::from_str(&core.ops().ops_export("en").unwrap()).unwrap();
         let c = &doc["helm_conversations"][0];
         assert_eq!(c["on_this_device_only"], json!(true));
         assert_eq!(c["messages"][1]["content"], json!("1. Budget"));

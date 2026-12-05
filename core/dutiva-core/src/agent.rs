@@ -406,8 +406,8 @@ impl Core {
             return self.hr_agent_ceiling();
         }
         #[cfg(feature = "ops_workspace")]
-        if self.ops_product().is_ok() {
-            return self.ops_agent_ceiling();
+        if self.ops().ops_product().is_ok() {
+            return self.ops().ops_agent_ceiling();
         }
         #[cfg(feature = "press_workspace")]
         if self.press().press_product().is_ok() {
@@ -1076,8 +1076,8 @@ impl Core {
             return self.wellness_agent_candidates(now);
         }
         #[cfg(feature = "ops_workspace")]
-        if self.ops_product().is_ok() {
-            return self.ops_agent_candidates(now);
+        if self.ops().ops_product().is_ok() {
+            return self.ops().ops_agent_candidates(now);
         }
         #[cfg(feature = "press_workspace")]
         if self.remote.domain() == "press" {
@@ -1118,7 +1118,7 @@ impl Core {
             #[cfg(feature = "reminders")]
             a if a.starts_with("wellness.") => self.wellness_agent_do(a, payload),
             #[cfg(feature = "ops_workspace")]
-            a if a.starts_with("ops.") => self.ops_agent_do(a, payload),
+            a if a.starts_with("ops.") => self.ops().ops_agent_do(a, payload),
             #[cfg(any(feature = "mira", feature = "tally"))]
             a if a.starts_with("chat.") => self.chat_agent_do(a, payload),
             #[cfg(feature = "press_workspace")]
@@ -1152,7 +1152,7 @@ impl Core {
             #[cfg(feature = "sentinel_workspace")]
             a if a.starts_with("sentinel.") => self.sentinel().sentinel_agent_can_undo(a, undo),
             #[cfg(feature = "ops_workspace")]
-            a if a.starts_with("ops.") => self.ops_agent_can_undo(a, undo),
+            a if a.starts_with("ops.") => self.ops().ops_agent_can_undo(a, undo),
             #[cfg(feature = "press_workspace")]
             a if a.starts_with("press.") => self.press().press_agent_can_undo(a, undo),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
@@ -1212,7 +1212,7 @@ impl Core {
             #[cfg(feature = "sentinel_workspace")]
             a if a.starts_with("sentinel.") => self.sentinel().sentinel_agent_undo(a, undo),
             #[cfg(feature = "ops_workspace")]
-            a if a.starts_with("ops.") => self.ops_agent_undo(a, undo),
+            a if a.starts_with("ops.") => self.ops().ops_agent_undo(a, undo),
             #[cfg(feature = "press_workspace")]
             a if a.starts_with("press.") => self.press().press_agent_undo(a, undo),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]

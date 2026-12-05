@@ -1262,8 +1262,93 @@ impl Store {
 
 // -------------------------------------------------------------------- core
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+/// Ops's product implementation context (ADR-0031). It borrows the shared
+/// core but exposes only shared store/account/session/model services and
+/// Ops's remote; it never dereferences to the whole crate-private core.
+pub(crate) struct OpsCoreRef<'a> {
+    core: &'a Core,
+    pub(crate) remote: &'a dyn crate::remote::Remote,
+}
+
+impl<'a> OpsCoreRef<'a> {
+    pub(crate) fn new(core: &'a Core) -> Self {
+        Self {
+            core,
+            remote: &*core.remote,
+        }
+    }
+
+    pub(crate) fn db(&self) -> std::sync::MutexGuard<'_, Store> {
+        self.core.db()
+    }
+
+    pub(crate) fn fresh_session(&self) -> Result<Session> {
+        self.core.fresh_session()
+    }
+
+    pub(crate) fn renew(&self, session: &Session) -> Result<Session> {
+        self.core.renew(session)
+    }
+
+    pub(crate) fn sign_out(&self) -> Result<()> {
+        self.core.sign_out()
+    }
+
+    pub(crate) fn brain_of(&self, slot: &crate::brain::BrainSlot) -> Result<String> {
+        self.core.brain_of(slot)
+    }
+
+    pub(crate) fn set_brain_of(&self, slot: &crate::brain::BrainSlot, brain: &str) -> Result<()> {
+        self.core.set_brain_of(slot, brain)
+    }
+
+    pub(crate) fn own_model_of(
+        &self,
+        slot: &crate::brain::BrainSlot,
+    ) -> Result<Option<crate::brain::KeptModel>> {
+        self.core.own_model_of(slot)
+    }
+
+    pub(crate) fn set_own_model_of(
+        &self,
+        slot: &crate::brain::BrainSlot,
+        url: &str,
+        model: &str,
+        key: Option<String>,
+        blank: impl FnOnce() -> CoreError,
+    ) -> Result<()> {
+        self.core.set_own_model_of(slot, url, model, key, blank)
+    }
+
+    pub(crate) fn clear_own_model_of(&self, slot: &crate::brain::BrainSlot) -> Result<()> {
+        self.core.clear_own_model_of(slot)
+    }
+
+    pub(crate) fn agent_store_org_ceiling(&self, org: &str, value: &Value) -> Result<()> {
+        self.core.agent_store_org_ceiling(org, value)
+    }
+
+    pub(crate) fn agent_stored_org_ceiling(
+        &self,
+        org: &str,
+    ) -> Result<Vec<crate::agent::AgentCap>> {
+        self.core.agent_stored_org_ceiling(org)
+    }
+
+    pub(crate) fn agent_withdraw_capped(&self, caps: &[crate::agent::AgentCap]) -> Result<()> {
+        self.core.agent_withdraw_capped(caps)
+    }
+}
+
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core seam
 impl Core {
+    pub(crate) fn ops(&self) -> OpsCoreRef<'_> {
+        OpsCoreRef::new(self)
+    }
+}
+
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+impl OpsCoreRef<'_> {
     pub(crate) fn ops_product(&self) -> Result<()> {
         if self.remote.domain() == "ops" {
             Ok(())
@@ -2494,7 +2579,7 @@ impl Core {
 // ----------------------------------------------- kinds, titles and export
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl OpsCoreRef<'_> {
     /// Every kind of record the organization keeps (the team aside), with
     /// its table, the modules that reach it, whether a document may be
     /// linked to it or an approval asked of it, and what this member may
@@ -3754,8 +3839,9 @@ pub(crate) mod testkit {
     /// A signed-in owner of a new organization, `Maple`.
     pub(crate) fn org(fake: &Fake) -> (Core, String) {
         let core = core(fake);
-        core.ops_create_organization("Maple").unwrap();
+        core.ops().ops_create_organization("Maple").unwrap();
         let org = core
+            .ops()
             .ops_active_membership()
             .unwrap()
             .unwrap()
@@ -3773,7 +3859,7 @@ pub(crate) mod testkit {
         expires: Option<&str>,
     ) {
         fake.0.lock().unwrap().set_me(org, role, modules, expires);
-        core.ops_door().unwrap();
+        core.ops().ops_door().unwrap();
     }
 
     pub(crate) fn refused<T: std::fmt::Debug>(r: Result<T>) -> String {
@@ -3863,13 +3949,20 @@ mod tests {
     fn the_door_makes_an_organization_and_its_creator_owns_it() {
         let fake = Fake::default();
         let core = core(&fake);
-        assert_eq!(core.ops_door().unwrap(), OpsDoor::NeedsOrganization);
-        assert_eq!(refused(core.ops_create_organization("  ")), "blank_name");
+        assert_eq!(core.ops().ops_door().unwrap(), OpsDoor::NeedsOrganization);
         assert_eq!(
-            refused(core.ops_create_organization(&"x".repeat(201))),
+            refused(core.ops().ops_create_organization("  ")),
+            "blank_name"
+        );
+        assert_eq!(
+            refused(core.ops().ops_create_organization(&"x".repeat(201))),
             "too_long"
         );
-        let OpsDoor::Member(all) = core.ops_create_organization(" Érable & Cie ").unwrap() else {
+        let OpsDoor::Member(all) = core
+            .ops()
+            .ops_create_organization(" Érable & Cie ")
+            .unwrap()
+        else {
             panic!()
         };
         assert_eq!(all.len(), 1);
@@ -3878,17 +3971,20 @@ mod tests {
         assert!(all[0].manages());
         assert!(fake.0.lock().unwrap().claimed >= 1);
         // The team was read, and the member's own id with it.
-        let team = core.ops_team().unwrap();
+        let team = core.ops().ops_team().unwrap();
         assert_eq!(team.len(), 1);
         assert_eq!(team[0].user_id, USER);
         assert_eq!(
-            core.ops_my_member_id().unwrap().as_deref(),
+            core.ops().ops_my_member_id().unwrap().as_deref(),
             Some(team[0].id.as_str())
         );
         // The last owner stays.
-        assert_eq!(refused(core.ops_leave_organization()), "last_owner");
+        assert_eq!(refused(core.ops().ops_leave_organization()), "last_owner");
         assert_eq!(
-            refused(core.set_ops_active_organization(&Uuid::new_v4().to_string())),
+            refused(
+                core.ops()
+                    .set_ops_active_organization(&Uuid::new_v4().to_string())
+            ),
             "not_a_member"
         );
     }
@@ -3898,37 +3994,48 @@ mod tests {
         let fake = Fake::default();
         let (core, org) = org(&fake);
         let mo = fake.0.lock().unwrap().add_member(&org, OTHER, "member");
-        core.ops_door().unwrap();
-        assert_eq!(core.ops_team().unwrap().len(), 2);
+        core.ops().ops_door().unwrap();
+        assert_eq!(core.ops().ops_team().unwrap().len(), 2);
         let none: &[String] = &[];
         assert_eq!(
-            refused(core.ops_set_role(OTHER, "boss", none, None)),
+            refused(core.ops().ops_set_role(OTHER, "boss", none, None)),
             "bad_role"
         );
         assert_eq!(
-            refused(core.ops_set_role(OTHER, "consultant", none, None)),
+            refused(core.ops().ops_set_role(OTHER, "consultant", none, None)),
             "bad_modules"
         );
         assert_eq!(
-            refused(core.ops_set_role(OTHER, "member", &["work".to_owned()], None)),
+            refused(
+                core.ops()
+                    .ops_set_role(OTHER, "member", &["work".to_owned()], None)
+            ),
             "bad_modules"
         );
         assert_eq!(
-            refused(core.ops_set_role(OTHER, "consultant", &["payroll".to_owned()], None)),
+            refused(
+                core.ops()
+                    .ops_set_role(OTHER, "consultant", &["payroll".to_owned()], None)
+            ),
             "bad_modules"
         );
         assert_eq!(
-            refused(core.ops_set_role(OTHER, "owner", none, Some("2027-01-01T00:00:00Z"))),
+            refused(
+                core.ops()
+                    .ops_set_role(OTHER, "owner", none, Some("2027-01-01T00:00:00Z"))
+            ),
             "bad_expiry"
         );
-        core.ops_set_role(
-            OTHER,
-            "consultant",
-            &["finance".to_owned()],
-            Some("2027-01-01"),
-        )
-        .unwrap();
+        core.ops()
+            .ops_set_role(
+                OTHER,
+                "consultant",
+                &["finance".to_owned()],
+                Some("2027-01-01"),
+            )
+            .unwrap();
         let them = core
+            .ops()
             .ops_team()
             .unwrap()
             .into_iter()
@@ -3942,17 +4049,17 @@ mod tests {
         );
         // The server's last-owner rule comes back as the code.
         assert_eq!(
-            refused(core.ops_set_role(USER, "admin", none, None)),
+            refused(core.ops().ops_set_role(USER, "admin", none, None)),
             "last_owner"
         );
-        core.ops_remove_member(OTHER).unwrap();
-        assert_eq!(core.ops_team().unwrap().len(), 1);
+        core.ops().ops_remove_member(OTHER).unwrap();
+        assert_eq!(core.ops().ops_team().unwrap().len(), 1);
         // A member manages nothing: refused before any call.
         become_(&core, &fake, &org, "member", &[], None);
         let before = fake.0.lock().unwrap().log.len();
-        assert_eq!(refused(core.ops_remove_member(OTHER)), "not_allowed");
+        assert_eq!(refused(core.ops().ops_remove_member(OTHER)), "not_allowed");
         assert_eq!(
-            refused(core.ops_invite("x@y.ca", "member", none, None)),
+            refused(core.ops().ops_invite("x@y.ca", "member", none, None)),
             "not_allowed"
         );
         assert_eq!(fake.0.lock().unwrap().log.len(), before);
@@ -3964,22 +4071,23 @@ mod tests {
         let (core, _) = org(&fake);
         let none: &[String] = &[];
         assert_eq!(
-            refused(core.ops_invite("not an email", "member", none, None)),
+            refused(core.ops().ops_invite("not an email", "member", none, None)),
             "bad_email"
         );
         assert_eq!(
-            refused(core.ops_invite("a@b.ca", "owner", none, None)),
+            refused(core.ops().ops_invite("a@b.ca", "owner", none, None)),
             "bad_role"
         );
         assert_eq!(
-            refused(core.ops_invite("a@b.ca", "consultant", none, None)),
+            refused(core.ops().ops_invite("a@b.ca", "consultant", none, None)),
             "bad_modules"
         );
         assert_eq!(
-            refused(core.ops_invite("ADA@maple.ca", "member", none, None)),
+            refused(core.ops().ops_invite("ADA@maple.ca", "member", none, None)),
             "already_member"
         );
         let id = core
+            .ops()
             .ops_invite(
                 " Cora@Advisors.CA ",
                 "consultant",
@@ -4000,12 +4108,16 @@ mod tests {
             assert_eq!(inv["invited_by"], json!(USER));
         }
         assert_eq!(
-            refused(core.ops_invite("cora@advisors.ca", "viewer", none, None)),
+            refused(
+                core.ops()
+                    .ops_invite("cora@advisors.ca", "viewer", none, None)
+            ),
             "already_invited"
         );
         // The note for the inviter's own mail, in their language; nothing sent.
         let before = fake.0.lock().unwrap().log.len();
         let en = core
+            .ops()
             .ops_invitation_mailto("Cora@Advisors.ca", "consultant", "en")
             .unwrap();
         assert_eq!(
@@ -4020,6 +4132,7 @@ mod tests {
             )
         );
         let fr = core
+            .ops()
             .ops_invitation_mailto("cora@advisors.ca", "viewer", "fr")
             .unwrap();
         assert!(fr.contains(&encode_mailto("comme lecteur")));
@@ -4027,11 +4140,11 @@ mod tests {
         assert!(fr.contains("subject=Joignez-vous%20%C3%A0%20Maple"));
         assert_eq!(fake.0.lock().unwrap().log.len(), before);
         assert_eq!(
-            refused(core.ops_invitation_mailto("cora", "member", "en")),
+            refused(core.ops().ops_invitation_mailto("cora", "member", "en")),
             "bad_email"
         );
         assert_eq!(
-            refused(core.ops_invitation_mailto("a@b.ca", "owner", "en")),
+            refused(core.ops().ops_invitation_mailto("a@b.ca", "owner", "en")),
             "bad_role"
         );
     }
@@ -4047,15 +4160,15 @@ mod tests {
             .emails
             .insert(OTHER.into(), "mo@maple.ca".into());
         fake.0.lock().unwrap().log.clear();
-        core.ops_door().unwrap();
-        let m = core.ops_active_membership().unwrap().unwrap();
+        core.ops().ops_door().unwrap();
+        let m = core.ops().ops_active_membership().unwrap().unwrap();
         let me = fake.0.lock().unwrap().member(&org, USER).unwrap()["id"]
             .as_str()
             .unwrap()
             .to_owned();
         // The member's id comes with the door, the team through ops_team.
         assert_eq!(m.member_id, me);
-        assert_eq!(core.ops_my_member_id().unwrap(), Some(me));
+        assert_eq!(core.ops().ops_my_member_id().unwrap(), Some(me));
         assert_eq!(
             (
                 m.country.as_str(),
@@ -4070,6 +4183,7 @@ mod tests {
             assert!(!log.contains(&"get organization_members".to_owned()));
         }
         let them = core
+            .ops()
             .ops_team()
             .unwrap()
             .into_iter()
@@ -4081,11 +4195,12 @@ mod tests {
         );
         // A name the member gives themselves, seen by the team.
         assert_eq!(
-            refused(core.ops_set_display_name(&"x".repeat(121))),
+            refused(core.ops().ops_set_display_name(&"x".repeat(121))),
             "too_long"
         );
-        core.ops_set_display_name("  Ada Lovelace ").unwrap();
+        core.ops().ops_set_display_name("  Ada Lovelace ").unwrap();
         let mine = core
+            .ops()
             .ops_team()
             .unwrap()
             .into_iter()
@@ -4104,7 +4219,7 @@ mod tests {
             &[],
             Some("2020-01-01T00:00:00Z"),
         );
-        assert_eq!(core.ops_team().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_team().unwrap().len(), 0);
     }
 
     #[test]
@@ -4112,29 +4227,42 @@ mod tests {
         let fake = Fake::default();
         let (core, org) = org(&fake);
         assert_eq!(
-            refused(core.ops_update_organization(Some("  "), None, None, None)),
+            refused(
+                core.ops()
+                    .ops_update_organization(Some("  "), None, None, None)
+            ),
             "blank_name"
         );
         assert_eq!(
-            refused(core.ops_update_organization(None, None, Some("Canada"), None)),
+            refused(
+                core.ops()
+                    .ops_update_organization(None, None, Some("Canada"), None)
+            ),
             "bad_country"
         );
         assert_eq!(
-            refused(core.ops_update_organization(None, None, None, Some("de"))),
+            refused(
+                core.ops()
+                    .ops_update_organization(None, None, None, Some("de"))
+            ),
             "bad_locale"
         );
         assert_eq!(
-            refused(core.ops_update_organization(None, Some(&"x".repeat(301)), None, None)),
+            refused(
+                core.ops()
+                    .ops_update_organization(None, Some(&"x".repeat(301)), None, None)
+            ),
             "too_long"
         );
-        core.ops_update_organization(
-            Some(" Érable & Cie "),
-            Some("Érable et Compagnie inc."),
-            Some("ca"),
-            Some("fr"),
-        )
-        .unwrap();
-        let m = core.ops_active_membership().unwrap().unwrap();
+        core.ops()
+            .ops_update_organization(
+                Some(" Érable & Cie "),
+                Some("Érable et Compagnie inc."),
+                Some("ca"),
+                Some("fr"),
+            )
+            .unwrap();
+        let m = core.ops().ops_active_membership().unwrap().unwrap();
         assert_eq!(
             (
                 m.name.as_str(),
@@ -4145,14 +4273,18 @@ mod tests {
             ("Érable & Cie", "Érable et Compagnie inc.", "CA", "fr")
         );
         // A None keeps the field.
-        core.ops_update_organization(Some("Maple"), None, None, None)
+        core.ops()
+            .ops_update_organization(Some("Maple"), None, None, None)
             .unwrap();
-        let m = core.ops_active_membership().unwrap().unwrap();
+        let m = core.ops().ops_active_membership().unwrap().unwrap();
         assert_eq!((m.name.as_str(), m.country.as_str()), ("Maple", "CA"));
         become_(&core, &fake, &org, "manager", &[], None);
         let before = fake.0.lock().unwrap().log.len();
         assert_eq!(
-            refused(core.ops_update_organization(Some("Mine"), None, None, None)),
+            refused(
+                core.ops()
+                    .ops_update_organization(Some("Mine"), None, None, None)
+            ),
             "not_allowed"
         );
         assert_eq!(fake.0.lock().unwrap().log.len(), before);
@@ -4185,10 +4317,12 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::too_many_lines)]
     fn the_record_kinds_and_their_titles_are_the_cores() {
         let fake = Fake::default();
         let (core, org) = org(&fake);
-        let kinds = core.ops_record_kinds().unwrap();
+        let ops = core.ops();
+        let kinds = ops.ops_record_kinds().unwrap();
         let k = |t: &str| kinds.iter().find(|k| k.table == t).unwrap().clone();
         assert_eq!(k("finance_entities").modules, vec!["finance", "governance"]);
         assert_eq!(k("finance_entities").kind, "entity");
@@ -4207,20 +4341,20 @@ mod tests {
             kinds.iter().filter(|k| k.approvable).count(),
             crate::ops_work::OPS_APPROVAL_SUBJECTS.len()
         );
-        let party = core
+        let party = ops
             .ops_save_party(&crate::ops_finance::OpsParty {
                 name: "North Fund".into(),
                 party_type: "investor".into(),
                 ..Default::default()
             })
             .unwrap();
-        let entity = core
+        let entity = ops
             .ops_save_entity(&OpsEntity {
                 legal_name: "Maple Holdings".into(),
                 ..Default::default()
             })
             .unwrap();
-        let commitment = core
+        let commitment = ops
             .ops_save_commitment(&crate::ops_finance::OpsCommitment {
                 party_id: party.clone(),
                 entity_id: entity.clone(),
@@ -4229,14 +4363,14 @@ mod tests {
                 ..Default::default()
             })
             .unwrap();
-        let account = core
+        let account = ops
             .ops_save_account(&crate::ops_finance::OpsAccount {
                 entity_id: entity.clone(),
                 name: "Operating".into(),
                 ..Default::default()
             })
             .unwrap();
-        let movement = core
+        let movement = ops
             .ops_save_movement(&OpsMovement {
                 account_id: account,
                 amount: "1 500,50".into(),
@@ -4244,41 +4378,43 @@ mod tests {
             })
             .unwrap();
         assert_eq!(
-            core.ops_record_title("finance_commitments", &commitment)
+            core.ops()
+                .ops_record_title("finance_commitments", &commitment)
                 .unwrap()
                 .as_deref(),
             Some("North Fund")
         );
         assert_eq!(
-            core.ops_record_title("finance_movements", &movement)
+            core.ops()
+                .ops_record_title("finance_movements", &movement)
                 .unwrap()
                 .as_deref(),
             Some("1500.50 CAD")
         );
         assert_eq!(
-            core.ops_records_of("finance_entities").unwrap(),
+            ops.ops_records_of("finance_entities").unwrap(),
             vec![OpsRecordRef {
                 id: entity.clone(),
                 title: "Maple Holdings".into()
             }]
         );
-        let approval = core
+        let approval = ops
             .ops_request_approval("finance_commitments", &commitment, "")
             .unwrap();
         assert_eq!(
-            core.ops_record_title("approvals", &approval).unwrap(),
+            ops.ops_record_title("approvals", &approval).unwrap(),
             None,
             "an approval names its subject"
         );
         assert_eq!(
-            core.ops_records_of("approvals").unwrap()[0].title,
+            ops.ops_records_of("approvals").unwrap()[0].title,
             "North Fund"
         );
-        assert_eq!(refused(core.ops_records_of("payroll")), "bad_entity");
+        assert_eq!(refused(ops.ops_records_of("payroll")), "bad_entity");
         // Out of reach, a table lists nothing and a kind says so.
         become_(&core, &fake, &org, "consultant", &["relationships"], None);
-        assert_eq!(core.ops_records_of("finance_entities").unwrap().len(), 0);
-        let kinds = core.ops_record_kinds().unwrap();
+        assert_eq!(ops.ops_records_of("finance_entities").unwrap().len(), 0);
+        let kinds = ops.ops_record_kinds().unwrap();
         let entities = kinds
             .iter()
             .find(|k| k.table == "finance_entities")
@@ -4293,12 +4429,14 @@ mod tests {
         let fake = Fake::default();
         let (core, org) = org(&fake);
         let entity = core
+            .ops()
             .ops_save_entity(&OpsEntity {
                 legal_name: "Maple Holdings".into(),
                 ..Default::default()
             })
             .unwrap();
         let account = core
+            .ops()
             .ops_save_account(&crate::ops_finance::OpsAccount {
                 entity_id: entity,
                 name: "Operating, main".into(),
@@ -4306,18 +4444,20 @@ mod tests {
                 ..Default::default()
             })
             .unwrap();
-        core.ops_save_movement(&OpsMovement {
-            account_id: account.clone(),
-            amount: "0.10".into(),
-            memo: "Fee \"A\"".into(),
-            ..Default::default()
-        })
-        .unwrap();
-        core.ops_save_company(&OpsCompany {
-            name: "Birch".into(),
-            ..Default::default()
-        })
-        .unwrap();
+        core.ops()
+            .ops_save_movement(&OpsMovement {
+                account_id: account.clone(),
+                amount: "0.10".into(),
+                memo: "Fee \"A\"".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
         core.sync().unwrap();
         // Another organization's row on the same device never leaves with it.
         let other = Uuid::new_v4().to_string();
@@ -4329,7 +4469,7 @@ mod tests {
                 &json!({"name": "Not ours"}),
             )
             .unwrap();
-        let doc: Value = serde_json::from_str(&core.ops_export("fr").unwrap()).unwrap();
+        let doc: Value = serde_json::from_str(&core.ops().ops_export("fr").unwrap()).unwrap();
         assert_eq!(doc["format"], json!("dutiva-ops-export"));
         assert_eq!(doc["organization"]["id"], json!(org));
         assert_eq!(doc["organization"]["name"], json!("Maple"));
@@ -4350,7 +4490,7 @@ mod tests {
         assert!(!doc.to_string().contains("Not ours"));
         assert!(!doc.to_string().contains("access_token"));
         // Each table as CSV, quoted where it must be; an empty one left out.
-        let files = core.ops_export_csv().unwrap();
+        let files = core.ops().ops_export_csv().unwrap();
         let names: Vec<&str> = files.iter().map(|f| f.name.as_str()).collect();
         assert!(names.contains(&"crm_companies.csv") && !names.contains(&"tasks.csv"));
         let csv = &files
@@ -4372,11 +4512,12 @@ mod tests {
         assert_eq!(fake.0.lock().unwrap().exports, 2);
         // A consultant's export holds their modules only.
         become_(&core, &fake, &org, "consultant", &["relationships"], None);
-        let doc: Value = serde_json::from_str(&core.ops_export("en").unwrap()).unwrap();
+        let doc: Value = serde_json::from_str(&core.ops().ops_export("en").unwrap()).unwrap();
         let modules: Vec<&String> = doc["modules"].as_object().unwrap().keys().collect();
         assert_eq!(modules, vec!["relationships"]);
         assert!(
-            core.ops_export_csv()
+            core.ops()
+                .ops_export_csv()
                 .unwrap()
                 .iter()
                 .all(|f| f.name.starts_with("crm_"))
@@ -4392,37 +4533,40 @@ mod tests {
         let fake = Fake::default();
         let (core, org) = org(&fake);
         let entity = core
+            .ops()
             .ops_save_entity(&OpsEntity {
                 legal_name: "Maple Holdings".into(),
                 ..Default::default()
             })
             .unwrap();
-        core.ops_save_company(&OpsCompany {
-            name: "Birch".into(),
-            ..Default::default()
-        })
-        .unwrap();
-        core.ops_save_task(&OpsTask {
-            title: "File the return".into(),
-            ..Default::default()
-        })
-        .unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.ops()
+            .ops_save_task(&OpsTask {
+                title: "File the return".into(),
+                ..Default::default()
+            })
+            .unwrap();
         core.sync().unwrap();
         become_(&core, &fake, &org, "consultant", &["governance"], None);
         // Work and relationships are absent, not greyed; the entity is reached
         // through governance.
-        assert_eq!(core.ops_tasks().unwrap().len(), 0);
-        assert_eq!(core.ops_companies().unwrap().len(), 0);
-        assert_eq!(core.ops_entities().unwrap().len(), 1);
+        assert_eq!(core.ops().ops_tasks().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_companies().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_entities().unwrap().len(), 1);
         assert_eq!(
-            refused(core.ops_save_task(&OpsTask {
+            refused(core.ops().ops_save_task(&OpsTask {
                 title: "x".into(),
                 ..Default::default()
             })),
             "not_allowed"
         );
         assert_eq!(
-            refused(core.ops_delete_record("entity", &entity)),
+            refused(core.ops().ops_delete_record("entity", &entity)),
             "not_allowed"
         );
         // The sync asks only for what the grant reaches.
@@ -4434,18 +4578,19 @@ mod tests {
         assert!(!log.contains(&"get tasks".to_owned()));
         assert!(!log.contains(&"get finance_accounts".to_owned()));
         assert!(!log.contains(&"get audit_events".to_owned()));
-        assert_eq!(core.ops_audit_events().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_audit_events().unwrap().len(), 0);
     }
 
     #[test]
     fn an_expired_grant_reaches_nothing_and_may_still_leave() {
         let fake = Fake::default();
         let (core, org) = org(&fake);
-        core.ops_save_company(&OpsCompany {
-            name: "Birch".into(),
-            ..Default::default()
-        })
-        .unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
         core.sync().unwrap();
         fake.0.lock().unwrap().add_member(&org, OTHER, "owner");
         become_(
@@ -4456,12 +4601,12 @@ mod tests {
             &[],
             Some("2020-01-01T00:00:00Z"),
         );
-        let m = core.ops_active_membership().unwrap().unwrap();
+        let m = core.ops().ops_active_membership().unwrap().unwrap();
         assert!(m.expired && m.is_expired());
-        assert_eq!(core.ops_companies().unwrap().len(), 0);
-        assert_eq!(core.ops_team().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_companies().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_team().unwrap().len(), 0);
         assert_eq!(
-            refused(core.ops_save_company(&OpsCompany {
+            refused(core.ops().ops_save_company(&OpsCompany {
                 name: "x".into(),
                 ..Default::default()
             })),
@@ -4479,7 +4624,7 @@ mod tests {
                 .any(|l| l.starts_with("get crm"))
         );
         assert_eq!(
-            core.ops_leave_organization().unwrap(),
+            core.ops().ops_leave_organization().unwrap(),
             OpsDoor::NeedsOrganization
         );
     }
@@ -4489,12 +4634,14 @@ mod tests {
         let fake = Fake::default();
         let (core, org) = org(&fake);
         let entity = core
+            .ops()
             .ops_save_entity(&OpsEntity {
                 legal_name: "Maple".into(),
                 ..Default::default()
             })
             .unwrap();
         let company = core
+            .ops()
             .ops_save_company(&OpsCompany {
                 name: "Birch".into(),
                 ..Default::default()
@@ -4502,46 +4649,47 @@ mod tests {
             .unwrap();
         core.sync().unwrap();
         become_(&core, &fake, &org, "viewer", &[], None);
-        assert_eq!(core.ops_entities().unwrap().len(), 1);
+        assert_eq!(core.ops().ops_entities().unwrap().len(), 1);
         assert_eq!(
-            refused(core.ops_save_company(&OpsCompany {
+            refused(core.ops().ops_save_company(&OpsCompany {
                 name: "x".into(),
                 ..Default::default()
             })),
             "not_allowed"
         );
         become_(&core, &fake, &org, "member", &[], None);
-        core.ops_save_company(&OpsCompany {
-            name: "Cedar".into(),
-            ..Default::default()
-        })
-        .unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: "Cedar".into(),
+                ..Default::default()
+            })
+            .unwrap();
         assert_eq!(
-            refused(core.ops_save_entity(&OpsEntity {
+            refused(core.ops().ops_save_entity(&OpsEntity {
                 legal_name: "x".into(),
                 ..Default::default()
             })),
             "not_allowed"
         );
         assert_eq!(
-            refused(core.ops_delete_record("company", &company)),
+            refused(core.ops().ops_delete_record("company", &company)),
             "not_allowed"
         );
         become_(&core, &fake, &org, "manager", &[], None);
         assert_eq!(
-            refused(core.ops_delete_record("entity", &entity)),
+            refused(core.ops().ops_delete_record("entity", &entity)),
             "not_allowed"
         );
-        core.ops_delete_record("company", &company).unwrap();
+        core.ops().ops_delete_record("company", &company).unwrap();
         become_(&core, &fake, &org, "admin", &[], None);
-        core.ops_delete_record("entity", &entity).unwrap();
-        assert_eq!(core.ops_entities().unwrap().len(), 0);
+        core.ops().ops_delete_record("entity", &entity).unwrap();
+        assert_eq!(core.ops().ops_entities().unwrap().len(), 0);
         assert_eq!(
-            refused(core.ops_delete_record("workflow_run", &entity)),
+            refused(core.ops().ops_delete_record("workflow_run", &entity)),
             "not_allowed"
         );
         assert_eq!(
-            refused(core.ops_delete_record("nonsense", &entity)),
+            refused(core.ops().ops_delete_record("nonsense", &entity)),
             "not_found"
         );
     }
@@ -4550,13 +4698,14 @@ mod tests {
     fn the_outbox_inserts_once_updates_after_and_a_refusal_stays_on_its_row() {
         let fake = Fake::default();
         let (core, org) = org(&fake);
-        let birch = core
+        let ops = core.ops();
+        let birch = ops
             .ops_save_company(&OpsCompany {
                 name: "Birch".into(),
                 ..Default::default()
             })
             .unwrap();
-        assert!(core.ops_companies().unwrap()[0].sync.pending);
+        assert!(ops.ops_companies().unwrap()[0].sync.pending);
         core.sync().unwrap();
         {
             let s = fake.0.lock().unwrap();
@@ -4564,14 +4713,15 @@ mod tests {
             assert_eq!(row["organization_id"], json!(org));
             assert!(s.log.contains(&"upsert crm_companies".to_owned()));
         }
-        assert!(!core.ops_companies().unwrap()[0].sync.pending);
+        assert!(!ops.ops_companies().unwrap()[0].sync.pending);
         // A change to a held row is an update, without the server's columns.
-        core.ops_save_company(&OpsCompany {
-            id: birch.clone(),
-            name: "Birch & Co".into(),
-            ..Default::default()
-        })
-        .unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                id: birch.clone(),
+                name: "Birch & Co".into(),
+                ..Default::default()
+            })
+            .unwrap();
         core.sync().unwrap();
         {
             let s = fake.0.lock().unwrap();
@@ -4597,14 +4747,14 @@ mod tests {
         }
         // A refusal stays on its row; the others go.
         fake.0.lock().unwrap().refuse = Some(("crm_companies".into(), "42501".into()));
-        let cedar = core
+        let cedar = ops
             .ops_save_company(&OpsCompany {
                 name: "Cedar".into(),
                 ..Default::default()
             })
             .unwrap();
         core.sync().unwrap();
-        let c = core
+        let c = ops
             .ops_companies()
             .unwrap()
             .into_iter()
@@ -4627,17 +4777,17 @@ mod tests {
                 json!({"id": other, "organization_id": org, "name": "Grace's", "kind": "customer"}),
             );
         core.sync().unwrap();
-        assert_eq!(core.ops_companies().unwrap().len(), 3);
+        assert_eq!(ops.ops_companies().unwrap().len(), 3);
         // A delete is queued and leaves the server; one never sent never calls.
-        core.ops_delete_record("company", &birch).unwrap();
-        assert_eq!(core.ops_companies().unwrap().len(), 2);
-        let local = core
+        ops.ops_delete_record("company", &birch).unwrap();
+        assert_eq!(ops.ops_companies().unwrap().len(), 2);
+        let local = ops
             .ops_save_company(&OpsCompany {
                 name: "Gone".into(),
                 ..Default::default()
             })
             .unwrap();
-        core.ops_delete_record("company", &local).unwrap();
+        ops.ops_delete_record("company", &local).unwrap();
         fake.0.lock().unwrap().log.clear();
         core.sync().unwrap();
         let s = fake.0.lock().unwrap();
@@ -4699,12 +4849,14 @@ mod tests {
         let fake = Fake::default();
         let (core, _) = org(&fake);
         let e = core
+            .ops()
             .ops_save_entity(&OpsEntity {
                 legal_name: "Maple".into(),
                 ..Default::default()
             })
             .unwrap();
         let a = core
+            .ops()
             .ops_save_account(&crate::ops_finance::OpsAccount {
                 entity_id: e,
                 name: "Operating".into(),
@@ -4712,12 +4864,13 @@ mod tests {
                 ..Default::default()
             })
             .unwrap();
-        core.ops_save_movement(&OpsMovement {
-            account_id: a,
-            amount: "123456789012345678.91".into(),
-            ..Default::default()
-        })
-        .unwrap();
+        core.ops()
+            .ops_save_movement(&OpsMovement {
+                account_id: a,
+                amount: "123456789012345678.91".into(),
+                ..Default::default()
+            })
+            .unwrap();
         core.sync().unwrap();
         let s = fake.0.lock().unwrap();
         let row = s.tables["finance_movements"].values().next().unwrap();
@@ -4729,23 +4882,24 @@ mod tests {
     fn signing_out_wipes_the_organization() {
         let fake = Fake::default();
         let (core, _) = org(&fake);
-        core.ops_save_company(&OpsCompany {
-            name: "Birch".into(),
-            ..Default::default()
-        })
-        .unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
         core.sign_out().unwrap();
         core.verify_code("ada@maple.ca", "1").unwrap();
-        assert_eq!(core.ops_memberships().unwrap().len(), 0);
-        assert_eq!(core.ops_companies().unwrap().len(), 0);
-        assert_eq!(core.ops_team().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_memberships().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_companies().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_team().unwrap().len(), 0);
     }
 
     #[test]
     fn what_the_server_writes_is_read_and_a_notification_is_marked_read() {
         let fake = Fake::default();
         let (core, org) = org(&fake);
-        let me = core.ops_my_member_id().unwrap().unwrap();
+        let me = core.ops().ops_my_member_id().unwrap().unwrap();
         let n = Uuid::new_v4().to_string();
         let audit = Uuid::new_v4().to_string();
         {
@@ -4768,15 +4922,16 @@ mod tests {
             );
         }
         core.sync().unwrap();
-        let list = core.ops_notifications().unwrap();
+        let list = core.ops().ops_notifications().unwrap();
         assert_eq!(list[0].title_fr, "Une tâche est due");
         assert_eq!(
-            core.ops_home("2026-11-23T12:00:00-05:00")
+            core.ops()
+                .ops_home("2026-11-23T12:00:00-05:00")
                 .unwrap()
                 .unread_notifications,
             1
         );
-        core.ops_mark_notification_read(&n).unwrap();
+        core.ops().ops_mark_notification_read(&n).unwrap();
         core.sync().unwrap();
         {
             let s = fake.0.lock().unwrap();
@@ -4788,23 +4943,26 @@ mod tests {
             assert_eq!(fields.as_object().unwrap().len(), 1, "only read_at");
             assert!(s.tables["notifications"][&n]["read_at"].is_string());
         }
-        let trail = core.ops_audit_events().unwrap();
+        let trail = core.ops().ops_audit_events().unwrap();
         assert_eq!(trail[0].action, "update");
         assert!(trail[0].detail.contains("\"to\":\"done\""));
         assert_eq!(
-            refused(core.ops_delete_record("audit_event", &audit)),
+            refused(core.ops().ops_delete_record("audit_event", &audit)),
             "not_allowed"
         );
-        core.ops_delete_record("notification", &n).unwrap();
-        assert_eq!(core.ops_notifications().unwrap().len(), 0);
+        core.ops().ops_delete_record("notification", &n).unwrap();
+        assert_eq!(core.ops().ops_notifications().unwrap().len(), 0);
     }
 
     #[test]
     fn without_an_organization_lists_are_empty_and_acts_say_so() {
         let fake = Fake::default();
         let core = core(&fake);
-        assert_eq!(core.ops_memberships().unwrap().len(), 0);
-        assert_eq!(core.ops_companies().unwrap().len(), 0);
-        assert_eq!(refused(core.ops_leave_organization()), "no_organization");
+        assert_eq!(core.ops().ops_memberships().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_companies().unwrap().len(), 0);
+        assert_eq!(
+            refused(core.ops().ops_leave_organization()),
+            "no_organization"
+        );
     }
 }

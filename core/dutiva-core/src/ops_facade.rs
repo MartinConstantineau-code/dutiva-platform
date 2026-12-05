@@ -10,8 +10,8 @@ use std::path::Path;
 use crate::api::{Core, SyncReport};
 use crate::error::Result;
 use crate::ops::{
-    OpsAuditEvent, OpsDoor, OpsExportFile, OpsHelmProposal, OpsHome, OpsInvitation, OpsMembership,
-    OpsNotification, OpsRecordKind, OpsRecordRef, OpsTeamMember,
+    OpsAuditEvent, OpsCoreRef, OpsDoor, OpsExportFile, OpsHelmProposal, OpsHome, OpsInvitation,
+    OpsMembership, OpsNotification, OpsRecordKind, OpsRecordRef, OpsTeamMember,
 };
 use crate::ops_finance::{
     OpsAccount, OpsAccountBalance, OpsCapitalCall, OpsCommitment, OpsDeal, OpsEntity,
@@ -48,6 +48,21 @@ macro_rules! delegate {
     };
 }
 
+macro_rules! delegate_product {
+    ($($(#[$meta:meta])* pub fn $name:ident(&self $(, $arg:ident : $ty:ty)* $(,)?) -> $ret:ty;)*) => {
+        impl OpsCore {
+            $(
+                $(#[$meta])*
+                /// # Errors
+                /// As the corresponding crate-private implementation method.
+                pub fn $name(&self $(, $arg: $ty)*) -> $ret {
+                    self.borrow().$name($($arg),*)
+                }
+            )*
+        }
+    };
+}
+
 impl OpsCore {
     /// Opens Dutiva Ops against its Supabase project: the member's
     /// organizations and their estate in a vault of its own.
@@ -71,6 +86,10 @@ impl OpsCore {
     pub fn restore_vault_snapshot(db_path: &Path, bytes: &[u8]) -> Result<()> {
         Core::restore_vault_snapshot(db_path, bytes)
     }
+
+    pub(crate) fn borrow(&self) -> OpsCoreRef<'_> {
+        OpsCoreRef::new(&self.core)
+    }
 }
 
 delegate! {
@@ -88,7 +107,9 @@ delegate! {
     pub fn sign_out(&self) -> Result<()>;
     /// Sends queued changes and reads the desk's records again.
     pub fn sync(&self) -> Result<SyncReport>;
+}
 
+delegate_product! {
     /// The organizations this member belongs to, as last read (offline);
     /// an expired one included, flagged.
     ///

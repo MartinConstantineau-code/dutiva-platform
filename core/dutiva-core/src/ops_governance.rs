@@ -12,11 +12,12 @@
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
+#[cfg(test)]
 use crate::api::Core;
 use crate::error::Result;
 use crate::ops::{
-    Kind, OpsSyncState, day, day_opt, day_text, invalid, one_of_or, optional_id, percent, required,
-    shares, text, today,
+    Kind, OpsCoreRef, OpsSyncState, day, day_opt, day_text, invalid, one_of_or, optional_id,
+    percent, required, shares, text, today,
 };
 
 /// A minute-book record (`gov_records`).
@@ -168,7 +169,7 @@ fn filing_display(f: &OpsFiling, today: time::Date) -> String {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl OpsCoreRef<'_> {
     fn ops_document_ref(&self, id: Option<&str>) -> Result<serde_json::Value> {
         if self.ops_reaches(Kind::Document)? {
             self.ops_ref(Kind::Document, id)
@@ -444,12 +445,14 @@ mod tests {
 
     fn entity_and_party(core: &Core) -> (String, String) {
         let e = core
+            .ops()
             .ops_save_entity(&OpsEntity {
                 legal_name: "Maple Inc.".into(),
                 ..Default::default()
             })
             .unwrap();
         let p = core
+            .ops()
             .ops_save_party(&OpsParty {
                 name: "Ada Lovelace".into(),
                 party_type: "contact".into(),
@@ -465,7 +468,7 @@ mod tests {
         let (core, _) = org(&fake);
         let (e, p) = entity_and_party(&core);
         assert_eq!(
-            refused(core.ops_save_gov_record(&OpsGovRecord {
+            refused(core.ops().ops_save_gov_record(&OpsGovRecord {
                 entity_id: e.clone(),
                 title: "AGM".into(),
                 ..Default::default()
@@ -473,6 +476,7 @@ mod tests {
             "bad_kind"
         );
         let r = core
+            .ops()
             .ops_save_gov_record(&OpsGovRecord {
                 entity_id: e.clone(),
                 kind: "minutes".into(),
@@ -481,21 +485,24 @@ mod tests {
                 ..Default::default()
             })
             .unwrap();
-        let mut rec = core.ops_gov_records().unwrap().remove(0);
+        let mut rec = core.ops().ops_gov_records().unwrap().remove(0);
         assert!(rec.record_date.is_some());
         rec.status = "draft".into();
-        assert_eq!(refused(core.ops_save_gov_record(&rec)), "bad_status");
-        core.ops_save_gov_decision(&OpsGovDecision {
-            entity_id: e.clone(),
-            title: "Elect the board".into(),
-            resolution_en: "Resolved, that…".into(),
-            resolution_fr: "Il est résolu que…".into(),
-            record_id: Some(r.clone()),
-            ..Default::default()
-        })
-        .unwrap();
+        assert_eq!(refused(core.ops().ops_save_gov_record(&rec)), "bad_status");
+        core.ops()
+            .ops_save_gov_decision(&OpsGovDecision {
+                entity_id: e.clone(),
+                title: "Elect the board".into(),
+                resolution_en: "Resolved, that…".into(),
+                resolution_fr: "Il est résolu que…".into(),
+                record_id: Some(r.clone()),
+                ..Default::default()
+            })
+            .unwrap();
         assert_eq!(
-            core.ops_gov_decisions().unwrap()[0].record_id.as_deref(),
+            core.ops().ops_gov_decisions().unwrap()[0]
+                .record_id
+                .as_deref(),
             Some(r.as_str())
         );
         let officer = |appointed: &str, resigned: Option<&str>| OpsOfficer {
@@ -507,33 +514,39 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            refused(core.ops_save_officer(&officer("2026-05-01", Some("2026-04-30")))),
+            refused(
+                core.ops()
+                    .ops_save_officer(&officer("2026-05-01", Some("2026-04-30")))
+            ),
             "ends_before_start"
         );
         assert_eq!(
-            refused(core.ops_save_officer(&OpsOfficer {
+            refused(core.ops().ops_save_officer(&OpsOfficer {
                 role: "king".into(),
                 ..officer("2026-05-01", None)
             })),
             "bad_role"
         );
-        core.ops_save_officer(&officer("2026-05-01", None)).unwrap();
-        core.ops_save_shareholder(&OpsShareholder {
-            entity_id: e.clone(),
-            party_id: p.clone(),
-            share_count: "1 000,5".into(),
-            ownership_pct: Some("12.5".into()),
-            ..Default::default()
-        })
-        .unwrap();
-        let h = core.ops_shareholders().unwrap().remove(0);
+        core.ops()
+            .ops_save_officer(&officer("2026-05-01", None))
+            .unwrap();
+        core.ops()
+            .ops_save_shareholder(&OpsShareholder {
+                entity_id: e.clone(),
+                party_id: p.clone(),
+                share_count: "1 000,5".into(),
+                ownership_pct: Some("12.5".into()),
+                ..Default::default()
+            })
+            .unwrap();
+        let h = core.ops().ops_shareholders().unwrap().remove(0);
         assert_eq!(
             (h.share_class.as_str(), h.share_count.as_str()),
             ("common", "1000.5000")
         );
         assert_eq!(h.ownership_pct.as_deref(), Some("12.50"));
         assert_eq!(
-            refused(core.ops_save_shareholder(&OpsShareholder {
+            refused(core.ops().ops_save_shareholder(&OpsShareholder {
                 share_count: "-1".into(),
                 ..h.clone()
             })),
@@ -556,13 +569,13 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            refused(core.ops_save_filing(&filing("Annual return", ""))),
+            refused(core.ops().ops_save_filing(&filing("Annual return", ""))),
             "bad_date"
         );
         // A member files a new one upcoming or filed; the sweep moves the rest.
         for status in ["due", "overdue"] {
             assert_eq!(
-                refused(core.ops_save_filing(&OpsFiling {
+                refused(core.ops().ops_save_filing(&OpsFiling {
                     status: status.into(),
                     ..filing("T2", &on(200))
                 })),
@@ -570,18 +583,24 @@ mod tests {
             );
         }
         let soon = core
+            .ops()
             .ops_save_filing(&filing("Annual return", &on(8)))
             .unwrap();
-        let later = core.ops_save_filing(&filing("T2", &on(200))).unwrap();
-        let late = core.ops_save_filing(&filing("HST", &on(-23))).unwrap();
+        let later = core.ops().ops_save_filing(&filing("T2", &on(200))).unwrap();
+        let late = core
+            .ops()
+            .ops_save_filing(&filing("HST", &on(-23)))
+            .unwrap();
         let filed = core
+            .ops()
             .ops_save_filing(&OpsFiling {
                 status: "filed".into(),
                 ..filing("Payroll", &on(-40))
             })
             .unwrap();
         let by_id = |id: &str| {
-            core.ops_filings()
+            core.ops()
+                .ops_filings()
                 .unwrap()
                 .into_iter()
                 .find(|f| f.id == id)
@@ -602,10 +621,13 @@ mod tests {
         // A held one keeps its status: a save never moves it.
         let mut f = by_id(&late);
         f.status = "overdue".into();
-        assert_eq!(refused(core.ops_save_filing(&f)), "filing_status_by_sweep");
+        assert_eq!(
+            refused(core.ops().ops_save_filing(&f)),
+            "filing_status_by_sweep"
+        );
         f.status = String::new();
         f.jurisdiction = "CA".into();
-        core.ops_save_filing(&f).unwrap();
+        core.ops().ops_save_filing(&f).unwrap();
         assert_eq!(
             (
                 by_id(&late).status.as_str(),
@@ -613,10 +635,12 @@ mod tests {
             ),
             ("upcoming", "CA")
         );
-        let home = core.ops_home("").unwrap();
+        let home = core.ops().ops_home("").unwrap();
         let due: Vec<_> = home.upcoming_filings.iter().map(|f| f.id.clone()).collect();
         assert_eq!(due, vec![late.clone(), soon.clone()]);
-        core.ops_mark_filing_filed(&late, Some(&on(-1))).unwrap();
+        core.ops()
+            .ops_mark_filing_filed(&late, Some(&on(-1)))
+            .unwrap();
         let f = by_id(&late);
         assert_eq!(
             (
@@ -627,21 +651,21 @@ mod tests {
             ("filed", "filed", Some(on(-1)))
         );
         assert_eq!(
-            refused(core.ops_mark_filing_filed(&late, None)),
+            refused(core.ops().ops_mark_filing_filed(&late, None)),
             "already_filed"
         );
-        assert_eq!(refused(core.ops_save_filing(&f)), "already_filed");
-        let home = core.ops_home("").unwrap();
+        assert_eq!(refused(core.ops().ops_save_filing(&f)), "already_filed");
+        let home = core.ops().ops_home("").unwrap();
         assert_eq!(home.upcoming_filings.len(), 1);
         // Taken back, it is upcoming again until the sweep re-dates it.
         core.sync().unwrap();
-        core.ops_unfile_filing(&late).unwrap();
+        core.ops().ops_unfile_filing(&late).unwrap();
         let f = by_id(&late);
         assert_eq!(
             (f.status.as_str(), f.display_status.as_str(), f.filed_at),
             ("upcoming", "overdue", None)
         );
-        assert_eq!(refused(core.ops_unfile_filing(&late)), "bad_status");
+        assert_eq!(refused(core.ops().ops_unfile_filing(&late)), "bad_status");
         core.sync().unwrap();
         let s = fake.0.lock().unwrap();
         assert_eq!(s.tables["gov_filings"][&late]["status"], json!("upcoming"));
@@ -652,9 +676,9 @@ mod tests {
     fn home_counts_the_members_own_work_from_stored_rows() {
         let fake = Fake::default();
         let (core, org) = org(&fake);
-        let me = core.ops_my_member_id().unwrap();
+        let me = core.ops().ops_my_member_id().unwrap();
         let other = fake.0.lock().unwrap().add_member(&org, OTHER, "member");
-        core.ops_door().unwrap();
+        core.ops().ops_door().unwrap();
         let task = |title: &str, due: &str, who: Option<String>| crate::ops_work::OpsTask {
             title: title.into(),
             due_at: Some(due.into()),
@@ -663,39 +687,47 @@ mod tests {
         };
         // In Toronto, 9:00 on the 23rd: due later today, due earlier today
         // (still today), due yesterday (late), someone else's, a done one.
-        core.ops_save_task(&task("Call Birch", "2026-11-23T20:00:00Z", me.clone()))
+        core.ops()
+            .ops_save_task(&task("Call Birch", "2026-11-23T20:00:00Z", me.clone()))
             .unwrap();
-        core.ops_save_task(&task("Morning check", "2026-11-23T13:00:00Z", me.clone()))
+        core.ops()
+            .ops_save_task(&task("Morning check", "2026-11-23T13:00:00Z", me.clone()))
             .unwrap();
-        core.ops_save_task(&task("Send invoice", "2026-11-22T15:00:00Z", me.clone()))
+        core.ops()
+            .ops_save_task(&task("Send invoice", "2026-11-22T15:00:00Z", me.clone()))
             .unwrap();
-        core.ops_save_task(&task("Not mine", "2026-11-22T15:00:00Z", Some(other)))
+        core.ops()
+            .ops_save_task(&task("Not mine", "2026-11-22T15:00:00Z", Some(other)))
             .unwrap();
         let done = core
+            .ops()
             .ops_save_task(&task("Done already", "2026-11-20", me.clone()))
             .unwrap();
-        core.ops_set_task_status(&done, "done").unwrap();
+        core.ops().ops_set_task_status(&done, "done").unwrap();
         let birch = core
+            .ops()
             .ops_save_company(&crate::ops_relationships::OpsCompany {
                 name: "Birch".into(),
                 ..Default::default()
             })
             .unwrap();
         for (title, stage) in [("Open", "lead"), ("Won", "won")] {
-            core.ops_save_opportunity(&crate::ops_relationships::OpsOpportunity {
-                company_id: birch.clone(),
-                title: title.into(),
-                stage: stage.into(),
+            core.ops()
+                .ops_save_opportunity(&crate::ops_relationships::OpsOpportunity {
+                    company_id: birch.clone(),
+                    title: title.into(),
+                    stage: stage.into(),
+                    ..Default::default()
+                })
+                .unwrap();
+        }
+        core.ops()
+            .ops_save_document(&crate::ops_records::OpsDocument {
+                title: "Lease".into(),
                 ..Default::default()
             })
             .unwrap();
-        }
-        core.ops_save_document(&crate::ops_records::OpsDocument {
-            title: "Lease".into(),
-            ..Default::default()
-        })
-        .unwrap();
-        let home = core.ops_home("2026-11-23T09:00:00-05:00").unwrap();
+        let home = core.ops().ops_home("2026-11-23T09:00:00-05:00").unwrap();
         let titles =
             |v: &[crate::ops_work::OpsTask]| v.iter().map(|t| t.title.clone()).collect::<Vec<_>>();
         assert_eq!(
@@ -705,6 +737,6 @@ mod tests {
         assert_eq!(titles(&home.tasks_overdue), vec!["Send invoice"]);
         assert_eq!(home.open_opportunities.len(), 1);
         assert_eq!(home.recent_records[0].title, "Lease");
-        assert_eq!(refused(core.ops_home("tomorrow")), "bad_date");
+        assert_eq!(refused(core.ops().ops_home("tomorrow")), "bad_date");
     }
 }

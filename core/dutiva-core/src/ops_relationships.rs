@@ -19,11 +19,13 @@ use serde_json::{Value, json};
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
-use crate::api::{Core, now_rfc3339};
+#[cfg(test)]
+use crate::api::Core;
+use crate::api::now_rfc3339;
 use crate::error::Result;
 use crate::ops::{
-    Kind, OpsSign, OpsSyncState, day_opt, encode_mailto, instant, invalid, money_opt, one_of_or,
-    ops_currency, optional_id, plausible_email, required, text,
+    Kind, OpsCoreRef, OpsSign, OpsSyncState, day_opt, encode_mailto, instant, invalid, money_opt,
+    one_of_or, ops_currency, optional_id, plausible_email, required, text,
 };
 
 const COMPANY_KINDS: [&str; 4] = ["prospect", "customer", "partner", "vendor"];
@@ -221,7 +223,7 @@ pub fn ops_dedupe_key(name: &str, email: &str, company_id: Option<&str>) -> Stri
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl OpsCoreRef<'_> {
     /// The organization's companies, by name (offline).
     ///
     /// # Errors
@@ -559,11 +561,12 @@ mod tests {
     use crate::ops::testkit::*;
 
     fn company(core: &Core, name: &str) -> String {
-        core.ops_save_company(&OpsCompany {
-            name: name.into(),
-            ..Default::default()
-        })
-        .unwrap()
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                name: name.into(),
+                ..Default::default()
+            })
+            .unwrap()
     }
 
     #[test]
@@ -580,6 +583,7 @@ mod tests {
             "zoe@birch.ca"
         );
         let zoe = core
+            .ops()
             .ops_save_contact(&OpsContact {
                 name: "Zoé Tremblay".into(),
                 company_id: Some(birch.clone()),
@@ -588,7 +592,7 @@ mod tests {
             .unwrap();
         // The same person typed again, with other accents and spacing.
         assert_eq!(
-            refused(core.ops_save_contact(&OpsContact {
+            refused(core.ops().ops_save_contact(&OpsContact {
                 name: "zoe   TREMBLAY".into(),
                 company_id: Some(birch.clone()),
                 ..Default::default()
@@ -596,7 +600,7 @@ mod tests {
             "duplicate"
         );
         assert_eq!(
-            refused(core.ops_save_contact(&OpsContact {
+            refused(core.ops().ops_save_contact(&OpsContact {
                 name: "Sam".into(),
                 email: "not-an-email".into(),
                 ..Default::default()
@@ -604,7 +608,7 @@ mod tests {
             "bad_email"
         );
         assert_eq!(
-            refused(core.ops_save_contact(&OpsContact {
+            refused(core.ops().ops_save_contact(&OpsContact {
                 name: "Sam".into(),
                 company_id: Some(uuid::Uuid::new_v4().to_string()),
                 ..Default::default()
@@ -612,6 +616,7 @@ mod tests {
             "not_found"
         );
         let other = core
+            .ops()
             .ops_save_contact(&OpsContact {
                 name: "Z. Tremblay".into(),
                 email: "zoe@birch.ca".into(),
@@ -619,6 +624,7 @@ mod tests {
             })
             .unwrap();
         let call = core
+            .ops()
             .ops_save_activity(&OpsActivity {
                 kind: "call".into(),
                 contact_id: Some(other.clone()),
@@ -626,17 +632,24 @@ mod tests {
                 ..Default::default()
             })
             .unwrap();
-        assert_eq!(refused(core.ops_merge_contact(&zoe, &zoe)), "bad_merge");
-        core.ops_merge_contact(&other, &zoe).unwrap();
-        assert_eq!(core.ops_contacts().unwrap().len(), 1);
+        assert_eq!(
+            refused(core.ops().ops_merge_contact(&zoe, &zoe)),
+            "bad_merge"
+        );
+        core.ops().ops_merge_contact(&other, &zoe).unwrap();
+        assert_eq!(core.ops().ops_contacts().unwrap().len(), 1);
         let act = core
+            .ops()
             .ops_activities()
             .unwrap()
             .into_iter()
             .find(|a| a.id == call)
             .unwrap();
         assert_eq!(act.contact_id.as_deref(), Some(zoe.as_str()));
-        assert_eq!(refused(core.ops_merge_contact(&other, &zoe)), "bad_merge");
+        assert_eq!(
+            refused(core.ops().ops_merge_contact(&other, &zoe)),
+            "bad_merge"
+        );
         // Sent: the merge is a deferred update after the rows exist.
         core.sync().unwrap();
         let s = fake.0.lock().unwrap();
@@ -656,7 +669,7 @@ mod tests {
         let (core, _) = org(&fake);
         let birch = company(&core, "Birch");
         assert_eq!(
-            refused(core.ops_save_opportunity(&OpsOpportunity {
+            refused(core.ops().ops_save_opportunity(&OpsOpportunity {
                 title: "Renewal".into(),
                 ..Default::default()
             })),
@@ -672,24 +685,27 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            refused(core.ops_save_opportunity(&new("open", None))),
+            refused(core.ops().ops_save_opportunity(&new("open", None))),
             "bad_stage"
         );
         assert_eq!(
-            refused(core.ops_save_opportunity(&new("lead", Some("price")))),
+            refused(core.ops().ops_save_opportunity(&new("lead", Some("price")))),
             "bad_reason"
         );
         let mut bad = new("lead", None);
         bad.value = Some("12.345".into());
-        assert_eq!(refused(core.ops_save_opportunity(&bad)), "bad_amount");
+        assert_eq!(refused(core.ops().ops_save_opportunity(&bad)), "bad_amount");
         bad.value = None;
         bad.currency = "dollars".into();
-        assert_eq!(refused(core.ops_save_opportunity(&bad)), "bad_currency");
+        assert_eq!(
+            refused(core.ops().ops_save_opportunity(&bad)),
+            "bad_currency"
+        );
         bad.currency = String::new();
         bad.owner_member_id = Some(uuid::Uuid::new_v4().to_string());
-        assert_eq!(refused(core.ops_save_opportunity(&bad)), "bad_member");
-        let id = core.ops_save_opportunity(&new("lead", None)).unwrap();
-        let o = core.ops_opportunities().unwrap().remove(0);
+        assert_eq!(refused(core.ops().ops_save_opportunity(&bad)), "bad_member");
+        let id = core.ops().ops_save_opportunity(&new("lead", None)).unwrap();
+        let o = core.ops().ops_opportunities().unwrap().remove(0);
         assert_eq!(
             (o.value.as_deref(), o.currency.as_str()),
             (Some("25000.00"), "CAD")
@@ -697,23 +713,26 @@ mod tests {
         assert!(o.closed_at.is_none());
         let mut o = o;
         o.stage = "proposal".into();
-        core.ops_save_opportunity(&o).unwrap();
+        core.ops().ops_save_opportunity(&o).unwrap();
         o.stage = "lost".into();
         o.lost_reason = Some("Went with a rival".into());
-        core.ops_save_opportunity(&o).unwrap();
-        let lost = core.ops_opportunities().unwrap().remove(0);
+        core.ops().ops_save_opportunity(&o).unwrap();
+        let lost = core.ops().ops_opportunities().unwrap().remove(0);
         assert!(lost.closed_at.is_some());
         assert_eq!(lost.lost_reason.as_deref(), Some("Went with a rival"));
         let mut again = lost.clone();
         again.stage = "proposal".into();
         again.lost_reason = None;
-        assert_eq!(refused(core.ops_save_opportunity(&again)), "terminal_stage");
+        assert_eq!(
+            refused(core.ops().ops_save_opportunity(&again)),
+            "terminal_stage"
+        );
         // Still lost: its title may be corrected, its date stays.
         let mut fix = lost.clone();
         fix.title = "Renewal 2027".into();
-        core.ops_save_opportunity(&fix).unwrap();
+        core.ops().ops_save_opportunity(&fix).unwrap();
         assert_eq!(
-            core.ops_opportunities().unwrap()[0].closed_at,
+            core.ops().ops_opportunities().unwrap()[0].closed_at,
             lost.closed_at
         );
         assert_eq!(id, lost.id);
@@ -723,15 +742,16 @@ mod tests {
     fn a_draft_is_handed_to_mail_and_recorded_by_a_person() {
         let fake = Fake::default();
         let (core, _) = org(&fake);
-        let me = core.ops_my_member_id().unwrap();
+        let me = core.ops().ops_my_member_id().unwrap();
         assert_eq!(
-            refused(core.ops_save_comms_draft(&OpsCommsDraft {
+            refused(core.ops().ops_save_comms_draft(&OpsCommsDraft {
                 to_address: "zoe".into(),
                 ..Default::default()
             })),
             "bad_email"
         );
         let id = core
+            .ops()
             .ops_save_comms_draft(&OpsCommsDraft {
                 subject: "Renewal & terms".into(),
                 body_en: "Hello Zoé".into(),
@@ -740,11 +760,11 @@ mod tests {
                 ..Default::default()
             })
             .unwrap();
-        let d = core.ops_comms_drafts().unwrap().remove(0);
+        let d = core.ops().ops_comms_drafts().unwrap().remove(0);
         assert_eq!((d.status.as_str(), d.origin.as_str()), ("draft", "manual"));
         assert_eq!(d.author_member_id, me);
         assert_eq!(
-            refused(core.ops_save_comms_draft(&OpsCommsDraft {
+            refused(core.ops().ops_save_comms_draft(&OpsCommsDraft {
                 id: id.clone(),
                 status: "sent_recorded".into(),
                 ..Default::default()
@@ -753,34 +773,35 @@ mod tests {
         );
         assert_eq!(d.to_address, "zoe@birch.ca");
         assert_eq!(
-            core.ops_comms_mailto(&id, "fr").unwrap(),
+            core.ops().ops_comms_mailto(&id, "fr").unwrap(),
             "mailto:zoe@birch.ca?subject=Renewal%20%26%20terms&body=Bonjour%20Zo%C3%A9"
         );
         // Blank, the person picks in their own mail.
         let mut open = d.clone();
         open.to_address = String::new();
-        core.ops_save_comms_draft(&open).unwrap();
+        core.ops().ops_save_comms_draft(&open).unwrap();
         assert!(
-            core.ops_comms_mailto(&id, "en")
+            core.ops()
+                .ops_comms_mailto(&id, "en")
                 .unwrap()
                 .starts_with("mailto:?subject=")
         );
         let before = fake.0.lock().unwrap().log.len();
-        core.ops_record_comms_sent(&id, None).unwrap();
+        core.ops().ops_record_comms_sent(&id, None).unwrap();
         assert_eq!(
             fake.0.lock().unwrap().log.len(),
             before,
             "nothing transmits"
         );
-        let d = core.ops_comms_drafts().unwrap().remove(0);
+        let d = core.ops().ops_comms_drafts().unwrap().remove(0);
         assert_eq!(d.status, "sent_recorded");
         assert!(d.recorded_at.is_some());
         assert_eq!(
-            refused(core.ops_record_comms_sent(&id, None)),
+            refused(core.ops().ops_record_comms_sent(&id, None)),
             "terminal_stage"
         );
         assert_eq!(
-            refused(core.ops_save_comms_draft(&OpsCommsDraft {
+            refused(core.ops().ops_save_comms_draft(&OpsCommsDraft {
                 id,
                 subject: "edited".into(),
                 ..Default::default()
@@ -788,20 +809,21 @@ mod tests {
             "terminal_stage"
         );
         assert_eq!(
-            refused(core.ops_save_comms_log(&OpsCommsLog {
+            refused(core.ops().ops_save_comms_log(&OpsCommsLog {
                 direction: "sideways".into(),
                 ..Default::default()
             })),
             "bad_direction"
         );
-        core.ops_save_comms_log(&OpsCommsLog {
-            direction: "inbound".into(),
-            counterparty: "Zoé".into(),
-            occurred_at: Some("2026-11-20".into()),
-            ..Default::default()
-        })
-        .unwrap();
-        let l = core.ops_comms_log().unwrap().remove(0);
+        core.ops()
+            .ops_save_comms_log(&OpsCommsLog {
+                direction: "inbound".into(),
+                counterparty: "Zoé".into(),
+                occurred_at: Some("2026-11-20".into()),
+                ..Default::default()
+            })
+            .unwrap();
+        let l = core.ops().ops_comms_log().unwrap().remove(0);
         assert_eq!(l.occurred_at.as_deref(), Some("2026-11-20T12:00:00Z"));
         assert_eq!(l.logged_by_member_id, me);
     }
