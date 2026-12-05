@@ -70,9 +70,15 @@ browser) and decision 5 (the vault between visits).
 
 ## Invest preview
 
-Build Invest on a separate test origin with
-`--dart-define=DUTIVA_VAULT_PASSKEY_PREVIEW=true` and the test backend
-settings. The flag is off by default. This uses the real browser vault,
+Build Invest on a separate test origin with the test backend settings:
+
+```bash
+tool/deploy_web.sh --build invest --vault-passkey-preview
+```
+
+The script passes `--dart-define=DUTIVA_VAULT_PASSKEY_PREVIEW=true`,
+requires Invest to be rebuilt in the same run, and refuses a production
+deploy. The flag is off by default. This uses the real browser vault,
 so don't use `DUTIVA_PREVIEW`, which opens a sample portfolio in memory.
 
 On a browser that returns a WebAuthn PRF result, the first successful
