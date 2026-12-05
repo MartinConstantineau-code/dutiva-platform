@@ -21,8 +21,8 @@
 
 use serde_json::{Value, json};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::wellness_work::WellnessCoreRef;
 
 /// The member's reminder settings.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -94,8 +94,7 @@ fn encoded(v: &str) -> String {
         .collect()
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     /// The member's reminder settings, or the defaults before any are saved.
     ///
     /// # Errors
@@ -336,6 +335,7 @@ mod tests {
         }
     }
 
+    use crate::Core;
     fn core(rows: Value) -> (Core, Calls) {
         let calls = Calls::default();
         let core = Core::with_store(
@@ -352,7 +352,10 @@ mod tests {
     #[test]
     fn before_any_are_saved_the_web_defaults() {
         let (core, _) = core(json!([]));
-        assert_eq!(core.reminder_prefs().unwrap(), ReminderPrefs::default());
+        assert_eq!(
+            core.wellness().reminder_prefs().unwrap(),
+            ReminderPrefs::default()
+        );
     }
 
     #[test]
@@ -361,7 +364,7 @@ mod tests {
             "checkin_enabled": true, "habits_enabled": false,
             "time_local": "08:15:00", "days": 31, "quiet_until": "2026-11-25"
         }]));
-        let p = core.reminder_prefs().unwrap();
+        let p = core.wellness().reminder_prefs().unwrap();
         assert!(p.checkin && !p.habits);
         assert_eq!((p.time_local.as_str(), p.days), ("08:15", 31));
         assert_eq!(p.quiet_until.as_deref(), Some("2026-11-25"));
@@ -375,7 +378,7 @@ mod tests {
             time_local: "21:05".into(),
             ..ReminderPrefs::default()
         };
-        core.save_reminder_prefs(&p).unwrap();
+        core.wellness().save_reminder_prefs(&p).unwrap();
         {
             let calls = calls.lock().unwrap();
             let (what, conflict, row) = &calls[0];
@@ -390,24 +393,24 @@ mod tests {
         for bad in ["24:00", "9:30", "12:60", "noon"] {
             p.time_local = bad.into();
             assert!(
-                matches!(core.save_reminder_prefs(&p), Err(CoreError::Rejected(c)) if c == "invalid_reminder"),
+                matches!(core.wellness().save_reminder_prefs(&p), Err(CoreError::Rejected(c)) if c == "invalid_reminder"),
                 "{bad}"
             );
         }
         p.time_local = "07:00".into();
         p.days = 0;
-        assert!(core.save_reminder_prefs(&p).is_err());
+        assert!(core.wellness().save_reminder_prefs(&p).is_err());
         p.days = 128;
-        assert!(core.save_reminder_prefs(&p).is_err());
+        assert!(core.wellness().save_reminder_prefs(&p).is_err());
         p.days = 127;
         p.quiet_until = Some("next week".into());
-        assert!(core.save_reminder_prefs(&p).is_err());
+        assert!(core.wellness().save_reminder_prefs(&p).is_err());
         // Off, no day is fine: nothing will be sent.
         let off = ReminderPrefs {
             days: 0,
             ..ReminderPrefs::default()
         };
-        core.save_reminder_prefs(&off).unwrap();
+        core.wellness().save_reminder_prefs(&off).unwrap();
         assert_eq!(calls.lock().unwrap().len(), 2);
     }
 
@@ -415,13 +418,20 @@ mod tests {
     fn a_push_address_is_kept_and_dropped_and_only_a_real_one_is_sent() {
         let (core, calls) = core(json!([]));
         let endpoint = "https://push.example/abc?x=1&y=2";
-        core.save_push_endpoint(endpoint, "BPk-_x", "a1b2").unwrap();
-        core.drop_push_endpoint(endpoint).unwrap();
+        core.wellness()
+            .save_push_endpoint(endpoint, "BPk-_x", "a1b2")
+            .unwrap();
+        core.wellness().drop_push_endpoint(endpoint).unwrap();
         assert!(
-            core.save_push_endpoint("http://push.example/a", "k", "a")
+            core.wellness()
+                .save_push_endpoint("http://push.example/a", "k", "a")
                 .is_err()
         );
-        assert!(core.save_push_endpoint(endpoint, "k+/=", "a").is_err());
+        assert!(
+            core.wellness()
+                .save_push_endpoint(endpoint, "k+/=", "a")
+                .is_err()
+        );
         let calls = calls.lock().unwrap();
         assert_eq!(calls.len(), 2);
         assert_eq!(calls[0].0, "upsert portal_push_subscriptions");
@@ -438,12 +448,16 @@ mod tests {
     fn a_device_token_is_saved_and_dropped_and_only_a_real_one_is_sent() {
         let (core, calls) = core(json!([]));
         let token = "fcm-token_ABC:123&x=1";
-        core.save_device_token("fcm", token).unwrap();
-        core.drop_device_token(token).unwrap();
-        assert!(core.save_device_token("apns", &"a".repeat(64)).is_ok());
-        assert!(core.save_device_token("gcm", token).is_err());
-        assert!(core.save_device_token("fcm", "short").is_err());
-        assert!(core.save_device_token("fcm", "   ").is_err());
+        core.wellness().save_device_token("fcm", token).unwrap();
+        core.wellness().drop_device_token(token).unwrap();
+        assert!(
+            core.wellness()
+                .save_device_token("apns", &"a".repeat(64))
+                .is_ok()
+        );
+        assert!(core.wellness().save_device_token("gcm", token).is_err());
+        assert!(core.wellness().save_device_token("fcm", "short").is_err());
+        assert!(core.wellness().save_device_token("fcm", "   ").is_err());
         let calls = calls.lock().unwrap();
         assert_eq!(calls.len(), 3);
         assert_eq!(calls[0].0, "upsert portal_device_tokens");

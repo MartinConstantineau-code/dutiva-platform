@@ -1073,7 +1073,7 @@ impl Core {
         }
         #[cfg(feature = "reminders")]
         if self.remote.domain() == "wellness" {
-            return self.wellness_agent_candidates(now);
+            return self.wellness().wellness_agent_candidates(now);
         }
         #[cfg(feature = "ops_workspace")]
         if self.ops().ops_product().is_ok() {
@@ -1116,7 +1116,7 @@ impl Core {
             #[cfg(feature = "careers_core")]
             a if a.starts_with("careers.") => self.careers().careers_agent_do(a, payload),
             #[cfg(feature = "reminders")]
-            a if a.starts_with("wellness.") => self.wellness_agent_do(a, payload),
+            a if a.starts_with("wellness.") => self.wellness().wellness_agent_do(a, payload),
             #[cfg(feature = "ops_workspace")]
             a if a.starts_with("ops.") => self.ops().ops_agent_do(a, payload),
             #[cfg(any(feature = "mira", feature = "tally"))]

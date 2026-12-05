@@ -433,7 +433,7 @@ impl Core {
             )),
             allow(unused_variables)
         )]
-        let personal = !self.device_only_storage();
+        let personal = !self.wellness().device_only_storage();
         #[cfg(not(feature = "mira"))]
         #[cfg_attr(
             not(any(
@@ -449,20 +449,20 @@ impl Core {
 
         #[cfg(feature = "checkin")]
         if personal && self.is_wellness() {
-            self.sync_checkins(&mut session)?;
+            self.wellness().sync_checkins(&mut session)?;
         }
         #[cfg(feature = "guide")]
         if personal && self.is_wellness() {
-            self.sync_guide(&mut session)?;
+            self.wellness().sync_guide(&mut session)?;
         }
         #[cfg(feature = "habits")]
         if personal && self.is_wellness() {
-            self.sync_habits(&mut session)?;
+            self.wellness().sync_habits(&mut session)?;
         }
         #[cfg(feature = "journal")]
         if personal && self.is_wellness() {
-            self.sync_journal(&mut session)?;
-            self.sync_record(&mut session)?;
+            self.wellness().sync_journal(&mut session)?;
+            self.wellness().sync_record(&mut session)?;
         }
 
         // A project without its memory vault yet: memories stay queued on
@@ -2516,6 +2516,7 @@ mod tests {
         let report = core.sync().unwrap();
         assert_eq!(*fake.ledger_reads.lock().unwrap(), 0);
         assert_eq!((report.accounts, report.events), (0, 0));
+        #[cfg(any(feature = "steady", feature = "portfolio"))]
         assert_eq!(core.invest().accounts().unwrap().len(), 0);
         assert!(core.last_sync_at().unwrap().is_some());
         #[cfg(feature = "memory")]
@@ -2525,6 +2526,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "portfolio")]
     #[test]
     fn an_offline_deposit_reaches_the_server_once() {
         let (core, fake) = signed_in();
@@ -2547,6 +2549,7 @@ mod tests {
         assert_eq!(fake.applied.lock().unwrap().len(), 1);
     }
 
+    #[cfg(feature = "portfolio")]
     #[test]
     fn a_lost_response_is_retried_with_the_same_id_and_not_double_posted() {
         let (core, fake) = signed_in();
@@ -2565,6 +2568,7 @@ mod tests {
         assert_eq!(fake.events.lock().unwrap().len(), 1);
     }
 
+    #[cfg(feature = "portfolio")]
     #[test]
     fn a_refused_entry_is_kept_with_its_reason_and_does_not_block_the_rest() {
         let (core, fake) = signed_in();
@@ -2593,6 +2597,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "portfolio")]
     #[test]
     fn offline_stops_the_queue_in_order() {
         let (core, fake) = signed_in();
@@ -2613,6 +2618,7 @@ mod tests {
         assert_eq!(core.invest().accounts().unwrap()[0].synced_balance, "5.00");
     }
 
+    #[cfg(feature = "portfolio")]
     #[test]
     fn an_expired_token_is_renewed_mid_sync() {
         let (core, fake) = signed_in();
@@ -2629,6 +2635,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "portfolio")]
     #[test]
     fn another_person_signing_in_starts_from_nothing() {
         let (core, _) = signed_in();
@@ -2643,6 +2650,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "portfolio")]
     #[test]
     fn a_cancelled_entry_never_reaches_the_server() {
         let (core, fake) = signed_in();
@@ -2657,6 +2665,7 @@ mod tests {
         assert_eq!(core.invest().cash_totals().unwrap()[0].synced, "100.00");
     }
 
+    #[cfg(feature = "portfolio")]
     #[test]
     fn an_entry_cannot_be_cancelled_while_it_is_being_sent() {
         let (core, fake) = signed_in();
@@ -2685,6 +2694,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "portfolio")]
     #[test]
     fn an_entry_whose_send_failed_cannot_be_cancelled() {
         let (core, fake) = signed_in();
@@ -2947,6 +2957,7 @@ mod tests {
         let phone = wellness_device(&fake);
         let laptop = wellness_device(&fake);
         let c = phone
+            .wellness()
             .save_checkin(
                 "2026-11-11",
                 Some(2),
@@ -2959,10 +2970,17 @@ mod tests {
         assert_eq!(c.note.as_deref(), Some("A slow start."));
         assert!(c.pending_sync);
         phone.sync().unwrap();
-        assert!(!phone.checkin("2026-11-11").unwrap().unwrap().pending_sync);
+        assert!(
+            !phone
+                .wellness()
+                .checkin("2026-11-11")
+                .unwrap()
+                .unwrap()
+                .pending_sync
+        );
 
         laptop.sync().unwrap();
-        let seen = laptop.checkin("2026-11-11").unwrap().unwrap();
+        let seen = laptop.wellness().checkin("2026-11-11").unwrap().unwrap();
         assert_eq!(
             (
                 seen.mood,
@@ -2975,16 +2993,17 @@ mod tests {
         // Saving replaces all four, as the web's Save does: energy and
         // sensory load cleared.
         laptop
+            .wellness()
             .save_checkin("2026-11-11", Some(4), None, Some("Better now."), None, true)
             .unwrap();
         laptop.sync().unwrap();
         phone.sync().unwrap();
-        let after = phone.checkin("2026-11-11").unwrap().unwrap();
+        let after = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
         assert_eq!(
             (after.mood, after.energy, after.sensory_load),
             (Some(4), None, None)
         );
-        assert_eq!(phone.recent_checkins().unwrap().len(), 1);
+        assert_eq!(phone.wellness().recent_checkins().unwrap().len(), 1);
     }
 
     #[cfg(feature = "checkin")]
@@ -3010,20 +3029,29 @@ mod tests {
             .unwrap()
             .push_back(Some(CoreError::Offline));
         phone
+            .wellness()
             .save_checkin("2026-11-11", Some(1), None, None, None, true)
             .unwrap();
         assert!(matches!(phone.sync(), Err(CoreError::Offline)));
-        assert!(phone.checkin("2026-11-11").unwrap().unwrap().pending_sync);
+        assert!(
+            phone
+                .wellness()
+                .checkin("2026-11-11")
+                .unwrap()
+                .unwrap()
+                .pending_sync
+        );
         phone.sync().unwrap();
         let server = fake.checkins.lock().unwrap()["2026-11-11"].clone();
         assert_eq!(
             (server.mood, server.day_mode.as_deref()),
             (Some(1), Some("low"))
         );
-        let here = phone.checkin("2026-11-11").unwrap().unwrap();
+        let here = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
         assert_eq!(here.day_mode.as_deref(), Some("low"));
         // With a mode for the day, a save with nothing else is allowed.
         phone
+            .wellness()
             .save_checkin("2026-11-11", None, None, Some("  "), None, true)
             .unwrap();
     }
@@ -3034,6 +3062,7 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         phone
+            .wellness()
             .save_checkin("2026-11-11", Some(3), None, Some("Slept well"), None, true)
             .unwrap();
         // What an earlier core did with PostgREST's "no such column".
@@ -3045,6 +3074,7 @@ mod tests {
         }
         assert_eq!(
             phone
+                .wellness()
                 .checkin("2026-11-11")
                 .unwrap()
                 .unwrap()
@@ -3053,7 +3083,7 @@ mod tests {
             Some("PGRST204")
         );
         phone.sync().unwrap();
-        let c = phone.checkin("2026-11-11").unwrap().unwrap();
+        let c = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
         assert_eq!((c.refused, c.pending_sync), (None, false));
         assert_eq!(
             fake.checkins.lock().unwrap()["2026-11-11"].note.as_deref(),
@@ -3071,17 +3101,19 @@ mod tests {
             .unwrap()
             .push_back(Some(CoreError::Rejected("check_violation".into())));
         phone
+            .wellness()
             .save_checkin("2026-11-11", Some(3), None, None, None, true)
             .unwrap();
         phone.sync().unwrap();
-        let c = phone.checkin("2026-11-11").unwrap().unwrap();
+        let c = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
         assert_eq!(c.refused.as_deref(), Some("check_violation"));
         // Saving again retries.
         phone
+            .wellness()
             .save_checkin("2026-11-11", Some(3), None, None, None, true)
             .unwrap();
         phone.sync().unwrap();
-        let c = phone.checkin("2026-11-11").unwrap().unwrap();
+        let c = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
         assert_eq!((c.refused, c.pending_sync), (None, false));
     }
 
@@ -3101,22 +3133,27 @@ mod tests {
         ] {
             assert!(
                 matches!(
-                    phone.save_checkin(day, mood, energy, note, sensory_load, true),
+                    phone
+                        .wellness()
+                        .save_checkin(day, mood, energy, note, sensory_load, true),
                     Err(CoreError::InvalidCheckin)
                 ),
                 "{day} {mood:?} {energy:?} {note:?} {sensory_load:?}"
             );
         }
-        assert!(phone.checkin("2026-11-11").unwrap().is_none());
+        assert!(phone.wellness().checkin("2026-11-11").unwrap().is_none());
         // A sensory load alone is something said.
         let c = phone
+            .wellness()
             .save_checkin("2026-11-11", None, None, None, Some(5), true)
             .unwrap();
         assert_eq!(c.sensory_load, Some(5));
         // Invest has no check-ins.
         let (invest, _) = signed_in();
         assert!(matches!(
-            invest.save_checkin("2026-11-11", Some(3), None, None, None, true),
+            invest
+                .wellness()
+                .save_checkin("2026-11-11", Some(3), None, None, None, true),
             Err(CoreError::InvalidCheckin)
         ));
     }
@@ -3127,10 +3164,11 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         phone
+            .wellness()
             .save_checkin("2026-11-11", Some(3), None, None, None, true)
             .unwrap();
         phone.sign_out().unwrap();
-        assert_eq!(phone.recent_checkins().unwrap(), vec![]);
+        assert_eq!(phone.wellness().recent_checkins().unwrap(), vec![]);
     }
 
     #[cfg(all(feature = "checkin", feature = "memory"))]
@@ -3147,13 +3185,21 @@ mod tests {
             })
             .unwrap();
         phone
+            .wellness()
             .save_checkin("2026-11-11", Some(3), None, None, None, true)
             .unwrap();
         // The memory tables are not there yet: their calls fail.
         *fake.lose_next_memory_response.lock().unwrap() = true;
         assert!(phone.sync().is_err());
         assert!(fake.checkins.lock().unwrap().contains_key("2026-11-11"));
-        assert!(!phone.checkin("2026-11-11").unwrap().unwrap().pending_sync);
+        assert!(
+            !phone
+                .wellness()
+                .checkin("2026-11-11")
+                .unwrap()
+                .unwrap()
+                .pending_sync
+        );
     }
 
     #[cfg(all(feature = "checkin", feature = "memory"))]
@@ -3166,6 +3212,7 @@ mod tests {
             .remember(&typed("Kept until the vault is there"))
             .unwrap();
         phone
+            .wellness()
             .save_checkin("2026-11-11", Some(3), None, None, None, true)
             .unwrap();
         // The sync lands: no failure to show, the check-in is sent.
@@ -3208,9 +3255,10 @@ mod tests {
         let fake = Fake::new();
         *fake.mira_reply.lock().unwrap() = REPLY.into();
         let phone = wellness_device(&fake);
-        let thread = phone.mira_thread().unwrap();
+        let thread = phone.wellness().mira_thread().unwrap();
         let mut text = String::new();
         let done = phone
+            .wellness()
             .mira_send(&thread, "  Rough morning.  ", "en", &mut |e| {
                 if let crate::mira::MiraEvent::Delta { text: t, .. } = e {
                     text.push_str(&t);
@@ -3220,7 +3268,7 @@ mod tests {
             .unwrap();
         assert!(done);
         assert_eq!(text, "Noted.");
-        let page = phone.mira_messages(&thread, None).unwrap();
+        let page = phone.wellness().mira_messages(&thread, None).unwrap();
         assert!(!page.has_more);
         let roles: Vec<_> = page.messages.iter().map(|m| m.role.as_str()).collect();
         assert_eq!(roles, ["member", "mira"]);
@@ -3235,7 +3283,9 @@ mod tests {
         let phone = wellness_device(&fake);
         // The stream breaks off before `done`.
         *fake.mira_reply.lock().unwrap() = "data: {\"type\":\"delta\",\"text\":\"Hm\"}\n\n".into();
-        let r = phone.mira_send("t1", "Hello", "fr", &mut |_| true);
+        let r = phone
+            .wellness()
+            .mira_send("t1", "Hello", "fr", &mut |_| true);
         assert!(matches!(r, Err(CoreError::Server(c)) if c == "mira_failed"));
         assert!(fake.mira_rows.lock().unwrap().is_empty());
 
@@ -3243,13 +3293,13 @@ mod tests {
         *fake.mira_fail_before_stream.lock().unwrap() =
             Some(CoreError::Rejected("rate_limited".into()));
         assert!(matches!(
-            phone.mira_send("t1", "Hello", "fr", &mut |_| true),
+            phone.wellness().mira_send("t1", "Hello", "fr", &mut |_| true),
             Err(CoreError::Rejected(c)) if c == "rate_limited"
         ));
 
         // Stopped: the server keeps going, so the message stays.
         *fake.mira_reply.lock().unwrap() = REPLY.into();
-        let done = phone.mira_send("t1", "Hello", "fr", &mut |e| {
+        let done = phone.wellness().mira_send("t1", "Hello", "fr", &mut |e| {
             !matches!(e, crate::mira::MiraEvent::Delta { .. })
         });
         assert!(!done.unwrap());
@@ -3263,13 +3313,13 @@ mod tests {
         let phone = wellness_device(&fake);
         for (m, lang) in [("   ", "en"), ("Hi", "de")] {
             assert!(matches!(
-                phone.mira_send("t1", m, lang, &mut |_| true),
+                phone.wellness().mira_send("t1", m, lang, &mut |_| true),
                 Err(CoreError::InvalidMessage)
             ));
         }
         let (invest, _) = signed_in();
         assert!(matches!(
-            invest.mira_thread(),
+            invest.wellness().mira_thread(),
             Err(CoreError::InvalidMessage)
         ));
     }
@@ -3281,15 +3331,16 @@ mod tests {
         *fake.mira_reply.lock().unwrap() = REPLY.into();
         let phone = wellness_device(&fake);
         phone
+            .wellness()
             .mira_send("t1", "Walks help", "en", &mut |_| true)
             .unwrap();
 
-        let id = phone.keep_mira_proposal("r1", 0, false).unwrap();
+        let id = phone.wellness().keep_mira_proposal("r1", 0, false).unwrap();
         let kept = phone.memory(&id).unwrap();
         assert_eq!(kept.source, "model_proposed");
         assert!(kept.confirmed && kept.assistant_may_read && !kept.device_only);
         assert_eq!(kept.text, "Walks help in the morning");
-        let page = phone.mira_messages("t1", None).unwrap();
+        let page = phone.wellness().mira_messages("t1", None).unwrap();
         let p = &page.messages[1].proposals[0];
         assert_eq!(
             (p.status.as_str(), p.scope.as_deref()),
@@ -3297,11 +3348,11 @@ mod tests {
         );
         // Answered once: it is no longer pending.
         assert!(matches!(
-            phone.keep_mira_proposal("r1", 0, true),
+            phone.wellness().keep_mira_proposal("r1", 0, true),
             Err(CoreError::InvalidMessage)
         ));
         assert!(matches!(
-            phone.decline_mira_proposal("r1", 0),
+            phone.wellness().decline_mira_proposal("r1", 0),
             Err(CoreError::InvalidMessage)
         ));
         // The kept memory reaches the server with its provenance.
@@ -3317,18 +3368,39 @@ mod tests {
         let phone = wellness_device(&fake);
         let laptop = wellness_device(&fake);
         let a = phone
+            .wellness()
             .add_guide_line("s1", None, "  I think best out loud.  ", None)
             .unwrap();
         phone
+            .wellness()
             .add_guide_line("s4", None, "Eat something, step outside once.", Some("low"))
             .unwrap();
-        phone.set_guide_section_shared("s1", true).unwrap();
-        assert!(phone.guide().unwrap().lines.iter().all(|l| l.pending_sync));
+        phone
+            .wellness()
+            .set_guide_section_shared("s1", true)
+            .unwrap();
+        assert!(
+            phone
+                .wellness()
+                .guide()
+                .unwrap()
+                .lines
+                .iter()
+                .all(|l| l.pending_sync)
+        );
         phone.sync().unwrap();
-        assert!(phone.guide().unwrap().lines.iter().all(|l| !l.pending_sync));
+        assert!(
+            phone
+                .wellness()
+                .guide()
+                .unwrap()
+                .lines
+                .iter()
+                .all(|l| !l.pending_sync)
+        );
 
         laptop.sync().unwrap();
-        let g = laptop.guide().unwrap();
+        let g = laptop.wellness().guide().unwrap();
         assert_eq!(g.lines.len(), 2);
         assert_eq!(g.lines[0].body, "I think best out loud.");
         assert_eq!(g.lines[0].kind, "note");
@@ -3339,11 +3411,11 @@ mod tests {
         assert_eq!(g.shared, ["s1"]);
 
         // Removed on the laptop: archived on the server, gone from the phone.
-        laptop.remove_guide_line(&a).unwrap();
+        laptop.wellness().remove_guide_line(&a).unwrap();
         laptop.sync().unwrap();
         assert!(fake.guide_lines.lock().unwrap()[&a].archived_at.is_some());
         phone.sync().unwrap();
-        assert_eq!(phone.guide().unwrap().lines.len(), 1);
+        assert_eq!(phone.wellness().guide().unwrap().lines.len(), 1);
     }
 
     #[cfg(feature = "guide")]
@@ -3360,44 +3432,50 @@ mod tests {
         ] {
             assert!(
                 matches!(
-                    phone.add_guide_line(section, kind, body, mode),
+                    phone.wellness().add_guide_line(section, kind, body, mode),
                     Err(CoreError::InvalidGuide)
                 ),
                 "{section} {kind:?} {mode:?}"
             );
         }
         assert!(matches!(
-            phone.add_guide_line("s1", None, &"é".repeat(4001), None),
+            phone
+                .wellness()
+                .add_guide_line("s1", None, &"é".repeat(4001), None),
             Err(CoreError::InvalidGuide)
         ));
         // A day-modes line is steady unless the member picks.
         let id = phone
+            .wellness()
             .add_guide_line("s4", None, "One errand, one call.", None)
             .unwrap();
         assert_eq!(
-            phone.guide().unwrap().lines[0].mode.as_deref(),
+            phone.wellness().guide().unwrap().lines[0].mode.as_deref(),
             Some("steady")
         );
         // The hard-day card is never shared.
         assert!(matches!(
-            phone.set_guide_section_shared("s6", true),
+            phone.wellness().set_guide_section_shared("s6", true),
             Err(CoreError::InvalidGuide)
         ));
         // Editing: the section's kinds only; a removed line is gone.
         assert!(matches!(
-            phone.edit_guide_line(&id, "x", "letter"),
+            phone.wellness().edit_guide_line(&id, "x", "letter"),
             Err(CoreError::InvalidGuide)
         ));
-        phone.edit_guide_line(&id, "One errand.", "note").unwrap();
-        phone.remove_guide_line(&id).unwrap();
+        phone
+            .wellness()
+            .edit_guide_line(&id, "One errand.", "note")
+            .unwrap();
+        phone.wellness().remove_guide_line(&id).unwrap();
         assert!(matches!(
-            phone.affirm_guide_line(&id),
+            phone.wellness().affirm_guide_line(&id),
             Err(CoreError::InvalidGuide)
         ));
-        assert_eq!(phone.guide().unwrap().lines, vec![]);
+        assert_eq!(phone.wellness().guide().unwrap().lines, vec![]);
         let (invest, _) = signed_in();
         assert!(matches!(
-            invest.add_guide_line("s1", None, "x", None),
+            invest.wellness().add_guide_line("s1", None, "x", None),
             Err(CoreError::InvalidGuide)
         ));
     }
@@ -3408,6 +3486,7 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         phone
+            .wellness()
             .save_checkin("2026-11-11", Some(2), None, Some("Slow."), None, true)
             .unwrap();
         phone.sync().unwrap();
@@ -3418,7 +3497,10 @@ mod tests {
             .get_mut("2026-11-11")
             .unwrap()
             .note = Some("Better.".into());
-        let c = phone.set_day_mode("2026-11-11", Some("low")).unwrap();
+        let c = phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("low"))
+            .unwrap();
         assert!(c.pending_sync);
         phone.sync().unwrap();
         let server = fake.checkins.lock().unwrap()["2026-11-11"].clone();
@@ -3426,7 +3508,7 @@ mod tests {
             (server.note.as_deref(), server.day_mode.as_deref()),
             (Some("Better."), Some("low"))
         );
-        let here = phone.checkin("2026-11-11").unwrap().unwrap();
+        let here = phone.wellness().checkin("2026-11-11").unwrap().unwrap();
         assert_eq!(
             (here.note.as_deref(), here.day_mode.as_deref()),
             (Some("Better."), Some("low"))
@@ -3435,12 +3517,16 @@ mod tests {
 
         // A mode alone is a check-in; clearing it is refused by the table
         // when nothing else was said, and the pull brings back the server's.
-        phone.set_day_mode("2026-11-12", Some("full")).unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-12", Some("full"))
+            .unwrap();
         phone.sync().unwrap();
-        phone.set_day_mode("2026-11-12", None).unwrap();
+        phone.wellness().set_day_mode("2026-11-12", None).unwrap();
         phone.sync().unwrap();
         assert_eq!(
             phone
+                .wellness()
                 .checkin("2026-11-12")
                 .unwrap()
                 .unwrap()
@@ -3449,7 +3535,7 @@ mod tests {
             Some("full")
         );
         assert!(matches!(
-            phone.set_day_mode("2026-11-12", Some("manic")),
+            phone.wellness().set_day_mode("2026-11-12", Some("manic")),
             Err(CoreError::InvalidCheckin)
         ));
     }
@@ -3461,6 +3547,7 @@ mod tests {
         *fake.mira_reply.lock().unwrap() = REPLY.into();
         let phone = wellness_device(&fake);
         phone
+            .wellness()
             .mira_send("t1", "Mornings", "en", &mut |_| true)
             .unwrap();
         let line = serde_json::json!({ "proposals": [
@@ -3470,9 +3557,10 @@ mod tests {
         fake.mira_rows.lock().unwrap().last_mut().unwrap().3 = line;
 
         let id = phone
+            .wellness()
             .keep_mira_guide_line("r1", 0, "Mornings are slow, and that is fine.")
             .unwrap();
-        let g = phone.guide().unwrap();
+        let g = phone.wellness().guide().unwrap();
         let kept = g.lines.iter().find(|l| l.id == id).unwrap();
         assert_eq!(
             (
@@ -3487,12 +3575,14 @@ mod tests {
             )
         );
         assert!(matches!(
-            phone.keep_mira_guide_line("r1", 1, "On a hard day"),
+            phone
+                .wellness()
+                .keep_mira_guide_line("r1", 1, "On a hard day"),
             Err(CoreError::InvalidGuide)
         ));
         // Kept once: no longer pending.
         assert!(matches!(
-            phone.keep_mira_guide_line("r1", 0, "Again"),
+            phone.wellness().keep_mira_guide_line("r1", 0, "Again"),
             Err(CoreError::InvalidMessage)
         ));
     }
@@ -3503,12 +3593,12 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         assert_eq!(
-            phone.mira_greeting("fr").unwrap().as_deref(),
+            phone.wellness().mira_greeting("fr").unwrap().as_deref(),
             Some("Bonjour.")
         );
-        assert_eq!(phone.mira_greeting("en").unwrap(), None);
+        assert_eq!(phone.wellness().mira_greeting("en").unwrap(), None);
         assert!(matches!(
-            phone.mira_greeting("de"),
+            phone.wellness().mira_greeting("de"),
             Err(CoreError::InvalidMessage)
         ));
     }
@@ -3520,6 +3610,7 @@ mod tests {
         let phone = wellness_device(&fake);
         assert_eq!(
             phone
+                .wellness()
                 .mira_checkin_reflection(Some(3), Some(3), None, "A walk helped.", "en")
                 .unwrap()
                 .as_deref(),
@@ -3527,6 +3618,7 @@ mod tests {
         );
         assert_eq!(
             phone
+                .wellness()
                 .mira_checkin_reflection(None, None, None, "Une marche a aidé.", "fr")
                 .unwrap()
                 .as_deref(),
@@ -3535,6 +3627,7 @@ mod tests {
         // Nothing said: no call, no reflection.
         assert_eq!(
             phone
+                .wellness()
                 .mira_checkin_reflection(None, None, None, "  ", "en")
                 .unwrap(),
             None
@@ -3554,11 +3647,15 @@ mod tests {
         );
         drop(calls);
         assert!(matches!(
-            phone.mira_checkin_reflection(Some(6), None, None, "", "en"),
+            phone
+                .wellness()
+                .mira_checkin_reflection(Some(6), None, None, "", "en"),
             Err(CoreError::InvalidMessage)
         ));
         assert!(matches!(
-            phone.mira_checkin_reflection(None, None, None, "Hi", "de"),
+            phone
+                .wellness()
+                .mira_checkin_reflection(None, None, None, "Hi", "de"),
             Err(CoreError::InvalidMessage)
         ));
     }
@@ -3570,12 +3667,14 @@ mod tests {
         let phone = wellness_device(&fake);
         assert_eq!(
             phone
+                .wellness()
                 .mira_checkin_reflection(Some(1), None, None, "I want to kill myself.", "en")
                 .unwrap(),
             None
         );
         assert_eq!(
             phone
+                .wellness()
                 .mira_checkin_reflection(None, None, None, "je veux mourir.", "fr")
                 .unwrap(),
             None
@@ -3588,23 +3687,26 @@ mod tests {
     fn one_path_at_a_time_and_the_last_step_finishes_it() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
-        let view = phone.paths().unwrap();
+        let view = phone.wellness().paths().unwrap();
         // Steps come in order.
         let positions: Vec<_> = view.paths[0].steps.iter().map(|s| s.position).collect();
         assert_eq!(positions, [1, 2]);
-        let e = phone.start_path("p1").unwrap();
+        let e = phone.wellness().start_path("p1").unwrap();
         assert!(matches!(
-            phone.start_path("p1"),
+            phone.wellness().start_path("p1"),
             Err(CoreError::InvalidPractice)
         ));
         assert!(matches!(
-            phone.set_path_step(&e, 9, true),
+            phone.wellness().set_path_step(&e, 9, true),
             Err(CoreError::InvalidPractice)
         ));
-        phone.set_path_step(&e, 1, true).unwrap();
-        assert_eq!(phone.paths().unwrap().enrollments[0].status, "active");
-        phone.set_path_step(&e, 2, true).unwrap();
-        let done = phone.paths().unwrap().enrollments[0].clone();
+        phone.wellness().set_path_step(&e, 1, true).unwrap();
+        assert_eq!(
+            phone.wellness().paths().unwrap().enrollments[0].status,
+            "active"
+        );
+        phone.wellness().set_path_step(&e, 2, true).unwrap();
+        let done = phone.wellness().paths().unwrap().enrollments[0].clone();
         assert_eq!(
             (done.status.as_str(), done.done_positions.clone()),
             ("finished", vec![1, 2])
@@ -3613,12 +3715,12 @@ mod tests {
         assert!(done.finished_at.is_some());
         // A finished path does not change; leaving is never a failure.
         assert!(matches!(
-            phone.set_path_step(&e, 1, false),
+            phone.wellness().set_path_step(&e, 1, false),
             Err(CoreError::InvalidPractice)
         ));
-        phone.leave_path(&e).unwrap();
-        assert_eq!(phone.paths().unwrap().enrollments, vec![]);
-        phone.start_path("p1").unwrap();
+        phone.wellness().leave_path(&e).unwrap();
+        assert_eq!(phone.wellness().paths().unwrap().enrollments, vec![]);
+        phone.wellness().start_path("p1").unwrap();
     }
 
     #[cfg(all(feature = "practice", feature = "mira"))]
@@ -3628,6 +3730,7 @@ mod tests {
         *fake.mira_reply.lock().unwrap() = REPLY.into();
         let phone = wellness_device(&fake);
         phone
+            .wellness()
             .mira_send("t1", "Can't sleep", "en", &mut |_| true)
             .unwrap();
         fake.mira_rows.lock().unwrap().last_mut().unwrap().3 = serde_json::json!({ "proposals": [
@@ -3635,7 +3738,7 @@ mod tests {
             { "kind": "exercise", "exerciseSlug": "made-up", "status": "pending" },
         ]});
         assert!(fake.rows.lock().unwrap().is_empty());
-        let (run, ex) = phone.keep_mira_exercise("r1", 0).unwrap();
+        let (run, ex) = phone.wellness().keep_mira_exercise("r1", 0).unwrap();
         assert_eq!(ex.slug, "wind-down");
         let row = fake.rows.lock().unwrap()[0].clone();
         assert_eq!(
@@ -3643,14 +3746,17 @@ mod tests {
             (run.clone(), Some("mira"))
         );
         assert!(matches!(
-            phone.keep_mira_exercise("r1", 1),
+            phone.wellness().keep_mira_exercise("r1", 1),
             Err(CoreError::InvalidMessage)
         ));
         let answers = [crate::practice::ExerciseAnswer {
             step: "Lights low.".into(),
             note: "Done".into(),
         }];
-        phone.finish_exercise(&run, &answers, None).unwrap();
+        phone
+            .wellness()
+            .finish_exercise(&run, &answers, None)
+            .unwrap();
         let row = fake.rows.lock().unwrap()[0].clone();
         assert_eq!(row.2["status"], "done");
         assert_eq!(row.2["reflection"], "Lights low.\nDone");
@@ -3662,6 +3768,7 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         let o = phone
+            .wellness()
             .post("s1", None, "  A small win today.  ", None, "square")
             .unwrap();
         assert_eq!(o.status, "published");
@@ -3673,32 +3780,33 @@ mod tests {
             serde_json::json!({ "status": "held", "postId": "c2", "crisis": true }),
         ));
         let o = phone
+            .wellness()
             .post("s1", Some("c1"), "I can't do this anymore", None, "square")
             .unwrap();
         assert!(o.crisis);
         assert_eq!(fake.submitted.lock().unwrap()[1]["parentId"], "c1");
         *fake.submit_answer.lock().unwrap() = Some(Err(CoreError::Rejected("rate_limited".into())));
         assert!(
-            matches!(phone.post("s1", None, "Again", None, "square"), Err(CoreError::Rejected(c)) if c == "rate_limited")
+            matches!(phone.wellness().post("s1", None, "Again", None, "square"), Err(CoreError::Rejected(c)) if c == "rate_limited")
         );
         for bad in ["   ", &"x".repeat(1201)] {
             assert!(matches!(
-                phone.post("s1", None, bad, None, "square"),
+                phone.wellness().post("s1", None, bad, None, "square"),
                 Err(CoreError::InvalidPost)
             ));
         }
         assert!(matches!(
-            phone.create_handle("Mira"),
+            phone.wellness().create_handle("Mira"),
             Err(CoreError::Rejected(c)) if c == "handle_invalid:reserved"
         ));
-        phone.create_handle("quiet river").unwrap();
+        phone.wellness().create_handle("quiet river").unwrap();
         assert!(matches!(
-            phone.report_post("c1", "rude", None),
+            phone.wellness().report_post("c1", "rude", None),
             Err(CoreError::InvalidPost)
         ));
         let (invest, _) = signed_in();
         assert!(matches!(
-            invest.post("s1", None, "Hi", None, "square"),
+            invest.wellness().post("s1", None, "Hi", None, "square"),
             Err(CoreError::InvalidPost)
         ));
     }
@@ -3710,10 +3818,10 @@ mod tests {
         let phone = wellness_device(&fake);
         // The fake has no rooms: there is no square to share to.
         assert!(matches!(
-            phone.share_to_square("A good day."),
+            phone.wellness().share_to_square("A good day."),
             Err(CoreError::InvalidPost)
         ));
-        assert_eq!(phone.search_room("s1", " a ").unwrap(), vec![]);
+        assert_eq!(phone.wellness().search_room("s1", " a ").unwrap(), vec![]);
     }
 
     #[cfg(feature = "community")]
@@ -3721,7 +3829,10 @@ mod tests {
     fn an_edit_is_decided_again_and_an_appeal_names_its_subject() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
-        let o = phone.edit_post("c1", "  Better words.  ").unwrap();
+        let o = phone
+            .wellness()
+            .edit_post("c1", "  Better words.  ")
+            .unwrap();
         assert_eq!(o.status, "published");
         let sent = fake.submitted.lock().unwrap()[0].clone();
         assert_eq!(
@@ -3729,17 +3840,18 @@ mod tests {
             (Some("edit_post"), Some("Better words."))
         );
         phone
+            .wellness()
             .appeal("note", "m9", Some(" Please look again. "))
             .unwrap();
         let sent = fake.submitted.lock().unwrap()[1].clone();
         assert_eq!(sent["noteMessageId"], "m9");
         assert_eq!(sent["note"], "Please look again.");
         assert!(matches!(
-            phone.appeal("thing", "x", None),
+            phone.wellness().appeal("thing", "x", None),
             Err(CoreError::InvalidPost)
         ));
         assert!(matches!(
-            phone.edit_post("c1", "  "),
+            phone.wellness().edit_post("c1", "  "),
             Err(CoreError::InvalidPost)
         ));
     }
@@ -3751,15 +3863,15 @@ mod tests {
         let phone = wellness_device(&fake);
         // The fake server has no live channel.
         assert!(matches!(
-            phone.live_watch("space", Some("s1")),
+            phone.wellness().live_watch("space", Some("s1")),
             Err(CoreError::Offline)
         ));
         assert!(matches!(
-            phone.live_watch("space", Some("s1;drop")),
+            phone.wellness().live_watch("space", Some("s1;drop")),
             Err(CoreError::InvalidPost)
         ));
         assert!(matches!(
-            phone.live_watch("member", Some("u2")),
+            phone.wellness().live_watch("member", Some("u2")),
             Err(CoreError::InvalidPost)
         ));
     }
@@ -3769,7 +3881,7 @@ mod tests {
     fn without_a_square_the_pulse_is_empty() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
-        let p = phone.community_pulse().unwrap();
+        let p = phone.wellness().community_pulse().unwrap();
         assert!(p.square.is_none() && p.posts.is_empty() && p.rooms.is_empty());
         assert_eq!(p.week_count, 0);
     }
@@ -3780,18 +3892,18 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         assert!(matches!(
-            phone.mira_feedback("m1", "love"),
+            phone.wellness().mira_feedback("m1", "love"),
             Err(CoreError::InvalidMessage)
         ));
         assert!(matches!(
-            phone.mira_take_back("t1", "m1&x"),
+            phone.wellness().mira_take_back("t1", "m1&x"),
             Err(CoreError::InvalidMessage)
         ));
         assert!(matches!(
-            phone.delete_mira_thread("t1;"),
+            phone.wellness().delete_mira_thread("t1;"),
             Err(CoreError::InvalidMessage)
         ));
-        assert_eq!(phone.mira_feedback_for(&[]).unwrap(), Vec::new());
+        assert_eq!(phone.wellness().mira_feedback_for(&[]).unwrap(), Vec::new());
     }
 
     #[cfg(feature = "community")]
@@ -3799,13 +3911,13 @@ mod tests {
     fn hiding_bots_holds_on_the_device_even_offline() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
-        assert!(!phone.hide_bots().unwrap());
+        assert!(!phone.wellness().hide_bots().unwrap());
         // The fake server has no portal_members: the account write fails, the
         // device keeps the choice.
-        assert!(phone.set_hide_bots(true).is_err());
-        assert!(phone.hide_bots().unwrap());
-        let _ = phone.set_hide_bots(false);
-        assert!(!phone.hide_bots().unwrap());
+        assert!(phone.wellness().set_hide_bots(true).is_err());
+        assert!(phone.wellness().hide_bots().unwrap());
+        let _ = phone.wellness().set_hide_bots(false);
+        assert!(!phone.wellness().hide_bots().unwrap());
     }
 
     #[cfg(feature = "guide")]
@@ -3814,26 +3926,34 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         let sign = phone
+            .wellness()
             .add_guide_line("s5", Some("sign"), "Short with people", None)
             .unwrap();
         let mv = phone
+            .wellness()
             .add_guide_line("s5", Some("move"), "A slow breath", None)
             .unwrap();
-        let note = phone.add_guide_line("s1", None, "Mornings", None).unwrap();
+        let note = phone
+            .wellness()
+            .add_guide_line("s1", None, "Mornings", None)
+            .unwrap();
         phone
+            .wellness()
             .set_guide_line_link(&mv, Some("practice"), Some("breathe"))
             .unwrap();
-        phone.pair_guide_line(&mv, Some(&sign)).unwrap();
+        phone.wellness().pair_guide_line(&mv, Some(&sign)).unwrap();
         assert!(matches!(
-            phone.pair_guide_line(&note, Some(&sign)),
+            phone.wellness().pair_guide_line(&note, Some(&sign)),
             Err(CoreError::InvalidGuide)
         ));
         assert!(matches!(
-            phone.pair_guide_line(&mv, Some(&note)),
+            phone.wellness().pair_guide_line(&mv, Some(&note)),
             Err(CoreError::InvalidGuide)
         ));
         assert!(matches!(
-            phone.set_guide_line_link(&mv, Some("practice"), None),
+            phone
+                .wellness()
+                .set_guide_line_link(&mv, Some("practice"), None),
             Err(CoreError::InvalidGuide)
         ));
         phone.sync().unwrap();
@@ -3841,8 +3961,8 @@ mod tests {
         assert_eq!(sent.link_ref.as_deref(), Some("breathe"));
         assert_eq!(sent.pair_id.as_deref(), Some(sign.as_str()));
         // The sign removed: the move reads as unpaired.
-        phone.remove_guide_line(&sign).unwrap();
-        let g = phone.guide().unwrap();
+        phone.wellness().remove_guide_line(&sign).unwrap();
+        let g = phone.wellness().guide().unwrap();
         assert_eq!(g.lines.iter().find(|l| l.id == mv).unwrap().pair_id, None);
     }
 
@@ -3853,41 +3973,45 @@ mod tests {
         let phone = wellness_device(&fake);
         let laptop = wellness_device(&fake);
         let day = time::OffsetDateTime::now_utc().date().to_string();
-        let walk = phone.add_habit("  A short walk  ").unwrap();
+        let walk = phone.wellness().add_habit("  A short walk  ").unwrap();
         phone
+            .wellness()
             .set_habit_small_version(&walk, " To the corner ")
             .unwrap();
-        phone.set_habit_done(&walk, &day, true).unwrap();
-        let h = &phone.habits(&day).unwrap()[0];
+        phone.wellness().set_habit_done(&walk, &day, true).unwrap();
+        let h = &phone.wellness().habits(&day).unwrap()[0];
         assert_eq!(
             (h.name.as_str(), h.done, h.pending_sync),
             ("A short walk", true, true)
         );
         phone.sync().unwrap();
-        assert!(!phone.habits(&day).unwrap()[0].pending_sync);
+        assert!(!phone.wellness().habits(&day).unwrap()[0].pending_sync);
         laptop.sync().unwrap();
-        let seen = &laptop.habits(&day).unwrap()[0];
+        let seen = &laptop.wellness().habits(&day).unwrap()[0];
         assert_eq!(seen.small_version.as_deref(), Some("To the corner"));
         assert!(seen.done);
-        laptop.set_habit_done(&walk, &day, false).unwrap();
+        laptop
+            .wellness()
+            .set_habit_done(&walk, &day, false)
+            .unwrap();
         laptop.sync().unwrap();
         phone.sync().unwrap();
-        assert!(!phone.habits(&day).unwrap()[0].done);
+        assert!(!phone.wellness().habits(&day).unwrap()[0].done);
         // Removing archives; the other device drops it on its next sync.
-        phone.remove_habit(&walk).unwrap();
+        phone.wellness().remove_habit(&walk).unwrap();
         phone.sync().unwrap();
         laptop.sync().unwrap();
-        assert_eq!(laptop.habits(&day).unwrap(), Vec::new());
+        assert_eq!(laptop.wellness().habits(&day).unwrap(), Vec::new());
         assert!(matches!(
-            phone.add_habit("   "),
+            phone.wellness().add_habit("   "),
             Err(CoreError::InvalidCheckin)
         ));
         assert!(matches!(
-            phone.habits("2026-13-01"),
+            phone.wellness().habits("2026-13-01"),
             Err(CoreError::InvalidCheckin)
         ));
         assert!(matches!(
-            phone.set_habit_done(&walk, &day, true),
+            phone.wellness().set_habit_done(&walk, &day, true),
             Err(CoreError::InvalidCheckin)
         ));
     }
@@ -3897,17 +4021,28 @@ mod tests {
     fn the_glance_counts_what_was_done_and_your_days_go_back_in_time() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
-        let walk = phone.add_habit("A short walk").unwrap();
+        let walk = phone.wellness().add_habit("A short walk").unwrap();
         phone
+            .wellness()
             .save_checkin("2026-11-09", Some(3), Some(2), Some("Slow"), None, true)
             .unwrap();
         phone
+            .wellness()
             .save_checkin("2026-11-11", Some(4), None, None, None, true)
             .unwrap();
-        phone.set_day_mode("2026-11-11", Some("low")).unwrap();
-        phone.set_habit_done(&walk, "2026-11-11", true).unwrap();
-        phone.set_habit_done(&walk, "2026-11-08", true).unwrap();
-        let g = phone.glance("2026-11-11").unwrap();
+        phone
+            .wellness()
+            .set_day_mode("2026-11-11", Some("low"))
+            .unwrap();
+        phone
+            .wellness()
+            .set_habit_done(&walk, "2026-11-11", true)
+            .unwrap();
+        phone
+            .wellness()
+            .set_habit_done(&walk, "2026-11-08", true)
+            .unwrap();
+        let g = phone.wellness().glance("2026-11-11").unwrap();
         assert_eq!(g.week.len(), 7);
         assert_eq!(g.week[6].day, "2026-11-11");
         assert_eq!((g.week[6].mood, g.week[5].mood), (Some(4), None));
@@ -3918,15 +4053,15 @@ mod tests {
         );
         assert_eq!(g.habit_keeps, vec![("A short walk".to_owned(), 2)]);
         assert_eq!((g.low_days, g.low_kept), (1, 1));
-        let days = phone.your_days("2026-11-11", 7, 0).unwrap();
+        let days = phone.wellness().your_days("2026-11-11", 7, 0).unwrap();
         assert_eq!(
             days.iter().map(|d| d.day.as_str()).collect::<Vec<_>>(),
             ["2026-11-09", "2026-11-08"]
         );
         assert_eq!(days[0].note.as_deref(), Some("Slow"));
         assert_eq!(days[1].kept, ["A short walk"]);
-        assert!(phone.glance("2026-02-30").is_err());
-        assert!(phone.glance("2026-11-20").unwrap().empty);
+        assert!(phone.wellness().glance("2026-02-30").is_err());
+        assert!(phone.wellness().glance("2026-11-20").unwrap().empty);
     }
 
     #[cfg(feature = "checkin")]
@@ -3954,9 +4089,9 @@ mod tests {
         }
         phone.sync().unwrap();
         // The window holds the newest 84, not the old 14.
-        assert_eq!(phone.recent_checkins().unwrap().len(), 84);
+        assert_eq!(phone.wellness().recent_checkins().unwrap().len(), 84);
         // The glance still reads only the seven days ending today.
-        let g = phone.glance("2026-11-18").unwrap();
+        let g = phone.wellness().glance("2026-11-18").unwrap();
         assert_eq!(g.week.len(), 7);
         assert_eq!(g.week[6].day, "2026-11-18");
         assert_eq!(g.checkins, 7);
@@ -3972,8 +4107,11 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         let laptop = wellness_device(&fake);
-        let page = phone.add_journal_entry("  A long week.  ").unwrap();
-        let e = &phone.journal_entries().unwrap()[0];
+        let page = phone
+            .wellness()
+            .add_journal_entry("  A long week.  ")
+            .unwrap();
+        let e = &phone.wellness().journal_entries().unwrap()[0];
         assert_eq!(
             (e.body.as_str(), e.shared_with_mira, e.pending_sync),
             ("A long week.", false, true)
@@ -3981,18 +4119,19 @@ mod tests {
         phone.sync().unwrap();
         // Written private: nothing asked of portal-embed.
         assert_eq!(fake.embeds.lock().unwrap().clone(), Vec::new());
-        assert!(!phone.journal_entries().unwrap()[0].pending_sync);
-        phone.share_journal_entry(&page, true).unwrap();
+        assert!(!phone.wellness().journal_entries().unwrap()[0].pending_sync);
+        phone.wellness().share_journal_entry(&page, true).unwrap();
         phone.sync().unwrap();
         laptop.sync().unwrap();
-        assert!(laptop.journal_entries().unwrap()[0].shared_with_mira);
+        assert!(laptop.wellness().journal_entries().unwrap()[0].shared_with_mira);
         // A shared entry edited is indexed again; unshared, withdrawn.
         laptop
+            .wellness()
             .edit_journal_entry(&page, "A long week, and a good Sunday.")
             .unwrap();
         laptop.sync().unwrap();
         phone.sync().unwrap();
-        phone.share_journal_entry(&page, false).unwrap();
+        phone.wellness().share_journal_entry(&page, false).unwrap();
         phone.sync().unwrap();
         assert_eq!(
             fake.embeds.lock().unwrap().clone(),
@@ -4003,21 +4142,21 @@ mod tests {
             ]
         );
         assert_eq!(
-            phone.journal_entries().unwrap()[0].body,
+            phone.wellness().journal_entries().unwrap()[0].body,
             "A long week, and a good Sunday."
         );
-        phone.delete_journal_entry(&page).unwrap();
-        assert_eq!(phone.journal_entries().unwrap(), Vec::new());
+        phone.wellness().delete_journal_entry(&page).unwrap();
+        assert_eq!(phone.wellness().journal_entries().unwrap(), Vec::new());
         phone.sync().unwrap();
         laptop.sync().unwrap();
-        assert_eq!(laptop.journal_entries().unwrap(), Vec::new());
+        assert_eq!(laptop.wellness().journal_entries().unwrap(), Vec::new());
         assert!(fake.journal.lock().unwrap().is_empty());
         assert!(matches!(
-            phone.add_journal_entry("   "),
+            phone.wellness().add_journal_entry("   "),
             Err(CoreError::InvalidCheckin)
         ));
         assert!(matches!(
-            phone.edit_journal_entry(&page, "Again"),
+            phone.wellness().edit_journal_entry(&page, "Again"),
             Err(CoreError::InvalidCheckin)
         ));
     }
@@ -4030,19 +4169,20 @@ mod tests {
         let now = time::OffsetDateTime::now_utc();
         let today = now.date().to_string();
         phone
+            .wellness()
             .save_checkin(&today, Some(4), None, Some("Here"), None, true)
             .unwrap();
-        phone.add_journal_entry("A page").unwrap();
-        let days = phone.your_days(&today, 7, 0).unwrap();
+        phone.wellness().add_journal_entry("A page").unwrap();
+        let days = phone.wellness().your_days(&today, 7, 0).unwrap();
         // Today shows for its entry; its check-in has its own card.
         assert_eq!(days[0].day, today);
         assert_eq!((days[0].mood, days[0].note.as_deref()), (None, None));
         assert_eq!(days[0].entries[0].body, "A page");
         // Fourteen hours east, the entry may fall on tomorrow: never shown
         // ahead of today.
-        let ahead = phone.your_days(&today, 7, 14 * 60).unwrap();
+        let ahead = phone.wellness().your_days(&today, 7, 14 * 60).unwrap();
         assert!(ahead.iter().all(|d| d.day <= today));
-        assert!(phone.your_days(&today, 7, 19 * 60).is_err());
+        assert!(phone.wellness().your_days(&today, 7, 19 * 60).is_err());
     }
 
     #[cfg(feature = "journal")]
@@ -4052,9 +4192,11 @@ mod tests {
         let phone = wellness_device(&fake);
         let laptop = wellness_device(&fake);
         let dr = phone
+            .wellness()
             .add_record_item("provider", " Dr. Tremblay ", Some("  "), None)
             .unwrap();
         phone
+            .wellness()
             .add_record_item(
                 "medication",
                 "Sertraline 50 mg",
@@ -4062,7 +4204,7 @@ mod tests {
                 Some("2026-10-01"),
             )
             .unwrap();
-        let items = phone.record_items().unwrap();
+        let items = phone.wellness().record_items().unwrap();
         assert_eq!(items.len(), 2);
         let tremblay = items.iter().find(|i| i.id == dr).unwrap();
         assert_eq!(
@@ -4073,12 +4215,12 @@ mod tests {
             ),
             ("Dr. Tremblay", None, false)
         );
-        phone.share_record_item(&dr, true).unwrap();
+        phone.wellness().share_record_item(&dr, true).unwrap();
         phone.sync().unwrap();
         laptop.sync().unwrap();
-        let seen = laptop.record_items().unwrap();
+        let seen = laptop.wellness().record_items().unwrap();
         assert!(seen.iter().find(|i| i.id == dr).unwrap().mira_shared);
-        let n = laptop.provider_note("2026-11-11", 30).unwrap();
+        let n = laptop.wellness().provider_note("2026-11-11", 30).unwrap();
         assert_eq!(
             n.record
                 .iter()
@@ -4090,22 +4232,22 @@ mod tests {
             ]
         );
         assert_eq!(n.record[0].occurred_on.as_deref(), Some("2026-10-01"));
-        laptop.remove_record_item(&dr).unwrap();
+        laptop.wellness().remove_record_item(&dr).unwrap();
         laptop.sync().unwrap();
         phone.sync().unwrap();
-        assert_eq!(phone.record_items().unwrap().len(), 1);
+        assert_eq!(phone.wellness().record_items().unwrap().len(), 1);
         for (kind, title, date) in [
             ("diagnosis", "A", None),
             ("event", " ", None),
             ("event", "A", Some("2026-02-30")),
         ] {
             assert!(matches!(
-                phone.add_record_item(kind, title, None, date),
+                phone.wellness().add_record_item(kind, title, None, date),
                 Err(CoreError::InvalidCheckin)
             ));
         }
         // The fake server has no members' names.
-        assert!(phone.member_name().is_err());
+        assert!(phone.wellness().member_name().is_err());
     }
 
     #[cfg(feature = "journal")]
@@ -4116,13 +4258,23 @@ mod tests {
         let laptop = wellness_device(&fake);
         *fake.letter_text.lock().unwrap() = "  A quiet week.  ".into();
         // Not a Sunday: nothing written.
-        assert_eq!(phone.sunday_letter("2026-11-11", "en", true).unwrap(), None);
+        assert_eq!(
+            phone
+                .wellness()
+                .sunday_letter("2026-11-11", "en", true)
+                .unwrap(),
+            None
+        );
         // Turned off: nothing written, even on a Sunday.
         assert_eq!(
-            phone.sunday_letter("2026-11-08", "en", false).unwrap(),
+            phone
+                .wellness()
+                .sunday_letter("2026-11-08", "en", false)
+                .unwrap(),
             None
         );
         let l = phone
+            .wellness()
             .sunday_letter("2026-11-08", "en", true)
             .unwrap()
             .unwrap();
@@ -4134,6 +4286,7 @@ mod tests {
         *fake.letter_text.lock().unwrap() = "Another".into();
         assert_eq!(
             laptop
+                .wellness()
                 .sunday_letter("2026-11-12", "fr", true)
                 .unwrap()
                 .unwrap()
@@ -4143,8 +4296,19 @@ mod tests {
         assert_eq!(fake.letters.lock().unwrap().len(), 1);
         // Mira had nothing: no letter.
         *fake.letter_text.lock().unwrap() = "  ".into();
-        assert_eq!(phone.sunday_letter("2026-11-15", "en", true).unwrap(), None);
-        assert!(phone.sunday_letter("2026-11-15", "de", true).is_err());
+        assert_eq!(
+            phone
+                .wellness()
+                .sunday_letter("2026-11-15", "en", true)
+                .unwrap(),
+            None
+        );
+        assert!(
+            phone
+                .wellness()
+                .sunday_letter("2026-11-15", "de", true)
+                .is_err()
+        );
     }
 
     #[cfg(feature = "voice")]
@@ -4153,18 +4317,21 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         assert_eq!(
-            phone.voice_caps().unwrap(),
+            phone.wellness().voice_caps().unwrap(),
             crate::voice::VoiceCaps::default()
         );
         assert!(matches!(
-            phone.transcribe(&[0, 1], 16_000, "en"),
+            phone.wellness().transcribe(&[0, 1], 16_000, "en"),
             Err(CoreError::Server(code)) if code == "voice_not_configured"
         ));
         *fake.voice.lock().unwrap() = (true, true);
-        let caps = phone.voice_caps().unwrap();
+        let caps = phone.wellness().voice_caps().unwrap();
         assert!(caps.stt && caps.tts);
         assert_eq!(
-            phone.transcribe(&[0, 1, 2, 3], 16_000, "fr").unwrap(),
+            phone
+                .wellness()
+                .transcribe(&[0, 1, 2, 3], 16_000, "fr")
+                .unwrap(),
             "I slept well"
         );
         let (wav, lang) = fake.heard.lock().unwrap()[0].clone();
@@ -4172,7 +4339,10 @@ mod tests {
             (&wav[..4], wav.len(), lang.as_str()),
             (&b"RIFF"[..], 48, "fr")
         );
-        assert_eq!(phone.synthesize("**Rest** now", "en").unwrap(), [1, 2, 3]);
+        assert_eq!(
+            phone.wellness().synthesize("**Rest** now", "en").unwrap(),
+            [1, 2, 3]
+        );
         assert_eq!(fake.said.lock().unwrap()[0], "Rest now");
         for (pcm, rate, lang) in [
             (vec![], 16_000, "en"),
@@ -4181,18 +4351,18 @@ mod tests {
             (vec![0, 1], 16_000, "de"),
         ] {
             assert!(matches!(
-                phone.transcribe(&pcm, rate, lang),
+                phone.wellness().transcribe(&pcm, rate, lang),
                 Err(CoreError::InvalidMessage)
             ));
         }
         assert!(matches!(
-            phone.synthesize("  ", "en"),
+            phone.wellness().synthesize("  ", "en"),
             Err(CoreError::InvalidMessage)
         ));
         // Another product has no voice.
         let invest = Core::in_memory(Box::new(Shared(Fake::new())));
         assert!(matches!(
-            invest.voice_caps(),
+            invest.wellness().voice_caps(),
             Err(CoreError::InvalidMessage)
         ));
     }
@@ -6268,13 +6438,14 @@ mod tests {
         let fake = Fake::new();
         *fake.wellness.lock().unwrap() = true;
         let phone = Core::in_memory(Box::new(Shared(fake)));
-        assert_eq!(phone.own_voice().unwrap(), None);
-        assert_eq!(phone.voice_server_voice("en").unwrap(), "");
+        assert_eq!(phone.wellness().own_voice().unwrap(), None);
+        assert_eq!(phone.wellness().voice_server_voice("en").unwrap(), "");
         assert!(matches!(
-            phone.set_own_voice_use(true, false),
+            phone.wellness().set_own_voice_use(true, false),
             Err(CoreError::Rejected(c)) if c == "no_own_voice"
         ));
         phone
+            .wellness()
             .set_own_voice(
                 "https://openrouter.ai/api/v1/",
                 Some("sk-or-member".into()),
@@ -6283,19 +6454,23 @@ mod tests {
                 "",
             )
             .unwrap();
-        let own = phone.own_voice().unwrap().unwrap();
+        let own = phone.wellness().own_voice().unwrap().unwrap();
         assert_eq!(own.url, "https://openrouter.ai/api/v1");
         assert_eq!(own.host, "openrouter.ai");
         assert!(own.has_key && !own.speak && !own.listen);
         // No listening model: her ears can't be turned on.
         assert!(matches!(
-            phone.set_own_voice_use(true, true),
+            phone.wellness().set_own_voice_use(true, true),
             Err(CoreError::Rejected(c)) if c == "no_model"
         ));
-        phone.set_own_voice_use(true, false).unwrap();
-        assert_eq!(phone.voice_server_voice("fr").unwrap(), crate::OWN_VOICE);
+        phone.wellness().set_own_voice_use(true, false).unwrap();
+        assert_eq!(
+            phone.wellness().voice_server_voice("fr").unwrap(),
+            crate::OWN_VOICE
+        );
         // The same address keeps the key and the switches.
         phone
+            .wellness()
             .set_own_voice(
                 "https://openrouter.ai/api/v1",
                 None,
@@ -6304,24 +6479,28 @@ mod tests {
                 "",
             )
             .unwrap();
-        let own = phone.own_voice().unwrap().unwrap();
+        let own = phone.wellness().own_voice().unwrap().unwrap();
         assert!(own.has_key && own.speak && own.voice == "nova");
         // Another address: the key never follows, and both switches go off.
         phone
+            .wellness()
             .set_own_voice("http://localhost:8880/v1", None, "kokoro", "af_heart", "")
             .unwrap();
-        let own = phone.own_voice().unwrap().unwrap();
+        let own = phone.wellness().own_voice().unwrap().unwrap();
         assert!(!own.has_key && !own.speak);
-        assert_eq!(phone.voice_server_voice("en").unwrap(), "");
+        assert_eq!(phone.wellness().voice_server_voice("en").unwrap(), "");
         assert!(matches!(
-            phone.set_own_voice("http://api.openai.com/v1", None, "tts-1", "", ""),
+            phone.wellness().set_own_voice("http://api.openai.com/v1", None, "tts-1", "", ""),
             Err(CoreError::Rejected(c)) if c == "not_private"
         ));
-        phone.clear_own_voice().unwrap();
-        assert_eq!(phone.own_voice().unwrap(), None);
+        phone.wellness().clear_own_voice().unwrap();
+        assert_eq!(phone.wellness().own_voice().unwrap(), None);
         // Another product has no own voice.
         let invest = Core::in_memory(Box::new(Shared(Fake::new())));
-        assert!(matches!(invest.own_voice(), Err(CoreError::InvalidMessage)));
+        assert!(matches!(
+            invest.wellness().own_voice(),
+            Err(CoreError::InvalidMessage)
+        ));
     }
 
     #[cfg(feature = "memory")]
@@ -6381,17 +6560,19 @@ mod tests {
     fn stopping_all_sharing_lands_at_once_and_withdraws_each_page() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
-        let a = phone.add_journal_entry("One").unwrap();
-        let b = phone.add_journal_entry("Two").unwrap();
-        phone.add_journal_entry("Private").unwrap();
+        let a = phone.wellness().add_journal_entry("One").unwrap();
+        let b = phone.wellness().add_journal_entry("Two").unwrap();
+        phone.wellness().add_journal_entry("Private").unwrap();
         let item = phone
+            .wellness()
             .add_record_item("provider", "Dr. Tremblay", None, None)
             .unwrap();
-        phone.share_journal_entry(&a, true).unwrap();
-        phone.share_journal_entry(&b, true).unwrap();
-        phone.share_record_item(&item, true).unwrap();
+        phone.wellness().share_journal_entry(&a, true).unwrap();
+        phone.wellness().share_journal_entry(&b, true).unwrap();
+        phone.wellness().share_record_item(&item, true).unwrap();
         // A shared check-in counts too (S7), and stopping stops it.
         phone
+            .wellness()
             .save_checkin("2026-11-10", Some(3), None, Some("A hard day."), None, true)
             .unwrap();
         phone.sync().unwrap();
@@ -6433,17 +6614,23 @@ mod tests {
             phone.journey_privacy().unwrap(),
             crate::account::JourneyPrivacy::all_allowed()
         );
-        let page = phone.add_journal_entry("One").unwrap();
-        phone.share_journal_entry(&page, true).unwrap();
+        let page = phone.wellness().add_journal_entry("One").unwrap();
+        phone.wellness().share_journal_entry(&page, true).unwrap();
         let event = phone
+            .wellness()
             .add_record_item("event", "First walk", None, Some("2026-11-09"))
             .unwrap();
         let condition = phone
+            .wellness()
             .add_record_item("condition", "Asthma", None, None)
             .unwrap();
-        phone.share_record_item(&event, true).unwrap();
-        phone.share_record_item(&condition, true).unwrap();
+        phone.wellness().share_record_item(&event, true).unwrap();
         phone
+            .wellness()
+            .share_record_item(&condition, true)
+            .unwrap();
+        phone
+            .wellness()
             .save_checkin("2026-11-10", Some(3), None, Some("A hard day."), None, true)
             .unwrap();
         assert_eq!(phone.shared_with_mira_count().unwrap(), 4);
@@ -6460,7 +6647,14 @@ mod tests {
             fake.embeds.lock().unwrap().clone(),
             vec![("revoke".to_owned(), "2026-11-10".to_owned())]
         );
-        assert!(phone.checkin("2026-11-10").unwrap().unwrap().mira_reads);
+        assert!(
+            phone
+                .wellness()
+                .checkin("2026-11-10")
+                .unwrap()
+                .unwrap()
+                .mira_reads
+        );
         assert_eq!(
             fake.checkins.lock().unwrap()["2026-11-10"].mira_reads,
             Some(true)
@@ -6486,6 +6680,7 @@ mod tests {
         assert!(fake.record.lock().unwrap()[&condition].mira_shared);
         assert!(
             phone
+                .wellness()
                 .record_items()
                 .unwrap()
                 .iter()
@@ -6508,7 +6703,7 @@ mod tests {
             fake.embeds.lock().unwrap().clone(),
             vec![("revoke".to_owned(), page.clone())]
         );
-        assert!(phone.journal_entries().unwrap()[0].shared_with_mira);
+        assert!(phone.wellness().journal_entries().unwrap()[0].shared_with_mira);
         fake.embeds.lock().unwrap().clear();
         phone.set_journey_privacy("journal", true).unwrap();
         assert_eq!(phone.shared_with_mira_count().unwrap(), 4);
@@ -6598,10 +6793,10 @@ mod tests {
     fn erasing_the_account_forgets_the_device_only_after_the_server_did() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
-        phone.add_journal_entry("Mine").unwrap();
+        phone.wellness().add_journal_entry("Mine").unwrap();
         phone.delete_account().unwrap();
         assert_eq!(fake.functions.lock().unwrap()[0].0, "portal-account");
-        assert_eq!(phone.journal_entries().unwrap(), Vec::new());
+        assert_eq!(phone.wellness().journal_entries().unwrap(), Vec::new());
         assert_eq!(phone.signed_in_email().unwrap(), None);
         // Signed out now: nothing more can be erased, and nothing is lost.
         assert!(matches!(phone.delete_account(), Err(CoreError::SignedOut)));
@@ -6617,13 +6812,13 @@ mod tests {
         let phone = wellness_device(&fake);
         *fake.knowledge_pending.lock().unwrap() = 7;
         *fake.embed_per_batch.lock().unwrap() = 3;
-        assert_eq!(phone.index_reviewed_knowledge().unwrap(), 0);
+        assert_eq!(phone.wellness().index_reviewed_knowledge().unwrap(), 0);
         assert_eq!(fake.functions.lock().unwrap().len(), 3);
         // The embedding model is down: one try, then what is left.
         *fake.knowledge_pending.lock().unwrap() = 4;
         *fake.embed_per_batch.lock().unwrap() = 0;
         fake.functions.lock().unwrap().clear();
-        assert_eq!(phone.index_reviewed_knowledge().unwrap(), 4);
+        assert_eq!(phone.wellness().index_reviewed_knowledge().unwrap(), 4);
         assert_eq!(fake.functions.lock().unwrap().len(), 1);
         assert_eq!(
             fake.functions.lock().unwrap()[0].1,
@@ -6642,6 +6837,7 @@ mod tests {
             .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
             .unwrap();
         phone
+            .wellness()
             .mira_send_with_photos("t1", "", "en", &[png.clone()], &mut |_| true)
             .unwrap();
         let sent = fake.mira_images.lock().unwrap().clone();
@@ -6649,11 +6845,11 @@ mod tests {
         assert!(sent[0].starts_with("data:image/jpeg;base64,"));
         let four = vec![png.clone(), png.clone(), png.clone(), png];
         assert!(matches!(
-            phone.mira_send_with_photos("t1", "Hi", "en", &four, &mut |_| true),
+            phone.wellness().mira_send_with_photos("t1", "Hi", "en", &four, &mut |_| true),
             Err(CoreError::InvalidPhoto(c)) if c == "count"
         ));
         assert!(matches!(
-            phone.rename_mira_thread("t1", &"x".repeat(81)),
+            phone.wellness().rename_mira_thread("t1", &"x".repeat(81)),
             Err(CoreError::InvalidMessage)
         ));
     }
@@ -6664,25 +6860,35 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         let doc = phone
+            .wellness()
             .add_guide_line("s9", None, "Ask about sleep", None)
             .unwrap();
         let other = phone
+            .wellness()
             .add_guide_line("s1", None, "Mornings are slow", None)
             .unwrap();
-        phone.set_guide_line_provider(&doc, true).unwrap();
+        phone
+            .wellness()
+            .set_guide_line_provider(&doc, true)
+            .unwrap();
         assert!(matches!(
-            phone.set_guide_line_provider(&other, true),
+            phone.wellness().set_guide_line_provider(&other, true),
             Err(CoreError::InvalidGuide)
         ));
         phone
+            .wellness()
             .save_checkin("2026-11-10", Some(2), Some(4), Some("Tired"), None, true)
             .unwrap();
         phone
+            .wellness()
             .save_checkin("2026-09-01", Some(5), None, Some("Too old"), None, true)
             .unwrap();
-        let walk = phone.add_habit("Walk").unwrap();
-        phone.set_habit_done(&walk, "2026-11-09", true).unwrap();
-        let n = phone.provider_note("2026-11-11", 30).unwrap();
+        let walk = phone.wellness().add_habit("Walk").unwrap();
+        phone
+            .wellness()
+            .set_habit_done(&walk, "2026-11-09", true)
+            .unwrap();
+        let n = phone.wellness().provider_note("2026-11-11", 30).unwrap();
         assert_eq!(n.checkins, 1);
         assert_eq!(
             (n.mood_avg_tenths, n.energy_avg_tenths),
@@ -6691,7 +6897,7 @@ mod tests {
         assert_eq!(n.guide_lines, ["Ask about sleep"]);
         assert_eq!(n.notes, [("2026-11-10".to_owned(), "Tired".to_owned())]);
         assert_eq!(n.habits, [("Walk".to_owned(), 1)]);
-        assert!(phone.provider_note("2026-11-11", 0).is_err());
+        assert!(phone.wellness().provider_note("2026-11-11", 0).is_err());
         // The flag rides with the line.
         phone.sync().unwrap();
         assert!(fake.guide_lines.lock().unwrap()[&doc].provider_include);
@@ -6709,7 +6915,9 @@ mod tests {
             ("topic", "send_back", Some("x".repeat(501))),
         ] {
             assert!(matches!(
-                phone.review_knowledge_item(kind, "sleep", action, note.as_deref()),
+                phone
+                    .wellness()
+                    .review_knowledge_item(kind, "sleep", action, note.as_deref()),
                 Err(CoreError::InvalidPractice)
             ));
         }

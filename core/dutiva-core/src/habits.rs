@@ -21,9 +21,9 @@ use serde::Deserialize;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::store::Store;
+use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::Habit;
 
@@ -292,8 +292,7 @@ impl Store {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     fn habits_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
             Ok(())

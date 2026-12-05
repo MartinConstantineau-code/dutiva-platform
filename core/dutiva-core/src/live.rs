@@ -37,8 +37,8 @@ use tungstenite::stream::MaybeTlsStream;
 #[cfg(not(target_arch = "wasm32"))]
 use tungstenite::{Message, WebSocket};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::wellness_work::WellnessCoreRef;
 
 /// How often the channel says it is still there.
 pub const HEARTBEAT: Duration = Duration::from_secs(25);
@@ -293,8 +293,7 @@ impl LiveWatch {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     /// A live watch on `topic` (`space` or `note_thread` with its id;
     /// `member` without one), ready to run.
     ///

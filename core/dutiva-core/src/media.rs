@@ -12,8 +12,8 @@
 
 use uuid::Uuid;
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::wellness_work::WellnessCoreRef;
 
 /// The largest photo a member may pick (the bucket's limit).
 pub const MAX_PHOTO: usize = 5 * 1024 * 1024;
@@ -108,8 +108,7 @@ fn base64(bytes: &[u8]) -> String {
     out
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     /// Uploads a photo the member picked; returns the path to attach to a
     /// post or a note.
     ///

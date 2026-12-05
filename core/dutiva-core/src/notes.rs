@@ -16,9 +16,9 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::api::Core;
 use crate::community::{MAX_NOTE, MAX_POST, PostOutcome, REPORT_REASONS};
 use crate::error::{CoreError, Result};
+use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::{
     BlockedMember, NoteMessage, NoteRequest, NoteThread, NoteThreadView, NotesInbox,
@@ -108,8 +108,7 @@ fn check_body(body: &str) -> Result<&str> {
     Ok(b)
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     fn rows<T: for<'de> Deserialize<'de>>(&self, path: &str) -> Result<Vec<T>> {
         let v = self.online_call(|t| self.remote.get_rows(t, path))?;
         serde_json::from_value(v).map_err(|_| CoreError::Server("bad_response".into()))

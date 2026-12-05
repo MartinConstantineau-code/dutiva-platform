@@ -19,9 +19,9 @@
 //! - audio for the service is one phrase of 16-bit mono PCM, wrapped as
 //!   WAV here ([`wav`]); nothing is stored, here or on the server.
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
 pub use crate::lipsync::{next_sentence, spoken_text};
+use crate::wellness_work::WellnessCoreRef;
 
 /// The longest phrase sent to be transcribed: a minute at 16 kHz.
 pub const MAX_PCM_BYTES: usize = 60 * 16_000 * 2;
@@ -347,8 +347,7 @@ pub fn wav(pcm: &[u8], sample_rate: u32) -> Vec<u8> {
     out
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     fn voice_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
             Ok(())

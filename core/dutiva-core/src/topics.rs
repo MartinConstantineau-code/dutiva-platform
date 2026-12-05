@@ -16,10 +16,10 @@
 use rusqlite::params;
 use time::OffsetDateTime;
 
-use crate::api::Core;
 use crate::community::Post;
 use crate::error::Result;
 use crate::store::Store;
+use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::TopicView;
 
@@ -200,8 +200,7 @@ impl Store {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     /// The member's topics, oldest first — what they're working on, in
     /// the vault on this device. Never sent anywhere.
     ///

@@ -19,10 +19,10 @@ use rusqlite::params;
 use time::format_description::well_known::Rfc3339;
 use time::{Date, OffsetDateTime};
 
-use crate::api::Core;
 use crate::error::Result;
 use crate::store::Store;
 use crate::topics::RankedPost;
+use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::MilestoneView;
 
@@ -179,8 +179,7 @@ pub fn weave(posts: Vec<RankedPost>, moments: Vec<PrivateMoment>) -> Vec<FeedIte
     out
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     /// Today's private moments, in priority order, drawn from the
     /// vault. With "Private moments in my feed" off, empty — the app
     /// shows the check-in link instead.

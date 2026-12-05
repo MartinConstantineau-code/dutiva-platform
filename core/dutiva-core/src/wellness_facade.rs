@@ -48,7 +48,7 @@ macro_rules! delegate {
                 /// # Errors
                 /// As the corresponding method on [`Core`].
                 pub fn $name(&self $(, $arg: $ty)*) -> $ret {
-                    self.core.$name($($arg),*)
+                    self.core.wellness().$name($($arg),*)
                 }
             )*
         }
