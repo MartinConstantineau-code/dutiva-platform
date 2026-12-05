@@ -186,7 +186,7 @@ impl Core {
     /// # Errors
     /// As [`Core::open`].
     #[cfg(feature = "sentinel_workspace")]
-    pub fn open_sentinel(
+    pub(crate) fn open_sentinel(
         db_path: &Path,
         key: &[u8; 32],
         url: &str,

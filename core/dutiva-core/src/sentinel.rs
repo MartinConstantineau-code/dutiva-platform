@@ -1282,7 +1282,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("not_sentinel")` outside Sentinel; a store failure.
-    pub fn sentinel_memberships(&self) -> Result<Vec<SentinelMembership>> {
+    pub(crate) fn sentinel_memberships(&self) -> Result<Vec<SentinelMembership>> {
         self.sentinel_product()?;
         self.db().sentinel_memberships()
     }
@@ -1291,7 +1291,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::sentinel_memberships`].
-    pub fn sentinel_active_membership(&self) -> Result<Option<SentinelMembership>> {
+    pub(crate) fn sentinel_active_membership(&self) -> Result<Option<SentinelMembership>> {
         let all = self.sentinel_memberships()?;
         let chosen = self.db().meta_get(ACTIVE_ORG)?;
         Ok(chosen
@@ -1303,7 +1303,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("not_a_member")` for an organization not theirs.
-    pub fn set_sentinel_active_organization(&self, organization_id: &str) -> Result<()> {
+    pub(crate) fn set_sentinel_active_organization(&self, organization_id: &str) -> Result<()> {
         if !self
             .sentinel_memberships()?
             .iter()
@@ -1333,7 +1333,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_agent_ceiling(&self) -> Result<Vec<crate::agent::AgentCap>> {
+    pub(crate) fn sentinel_agent_ceiling(&self) -> Result<Vec<crate::agent::AgentCap>> {
         let Some(m) = self.sentinel_active_membership()? else {
             return Ok(Vec::new());
         };
@@ -1346,7 +1346,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel`: `no_organization`, `admin_only`; `Rejected`:
     /// `unknown_kind`, `unknown_level`; the remote's errors.
-    pub fn sentinel_set_agent_ceiling(
+    pub(crate) fn sentinel_set_agent_ceiling(
         &self,
         caps: &[crate::agent::AgentCap],
     ) -> Result<Vec<crate::agent::AgentCap>> {
@@ -1372,7 +1372,7 @@ impl Core {
     ///
     /// # Errors
     /// `SignedOut`, `Offline`, `Server`; `InvalidSentinel("not_sentinel")`.
-    pub fn sentinel_door(&self) -> Result<SentinelDoor> {
+    pub(crate) fn sentinel_door(&self) -> Result<SentinelDoor> {
         self.sentinel_product()?;
         let mut session = self.fresh_session()?;
         self.sentinel_read_memberships(&mut session)
@@ -1436,7 +1436,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel` (`blank_name`, `too_long`); the remote's errors.
-    pub fn sentinel_create_organization(&self, name: &str) -> Result<SentinelDoor> {
+    pub(crate) fn sentinel_create_organization(&self, name: &str) -> Result<SentinelDoor> {
         let name = required(name, 200, "blank_name")?;
         let answer = self.sentinel_rpc("sentinel_create_org", &json!({ "p_name": name }))?;
         if let Some(id) = answer.get("id").and_then(Value::as_str) {
@@ -1451,7 +1451,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`no_organization`, `not_a_member`, `last_owner`);
     /// the remote's errors.
-    pub fn sentinel_leave_organization(&self) -> Result<SentinelDoor> {
+    pub(crate) fn sentinel_leave_organization(&self) -> Result<SentinelDoor> {
         let m = self.sentinel_active()?;
         self.sentinel_rpc("sentinel_leave_org", &json!({ "p_org": m.organization_id }))?;
         self.db().meta_set(ACTIVE_ORG, None)?;

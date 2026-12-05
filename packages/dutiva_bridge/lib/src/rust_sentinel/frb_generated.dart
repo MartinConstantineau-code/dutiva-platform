@@ -68,7 +68,7 @@ class RustLibSentinel
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1716159461;
+  int get rustContentHash => -785276168;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -541,6 +541,26 @@ abstract class RustLibSentinelApi extends BaseApi {
     required String email,
     required String code,
   });
+
+  bool crateApiSentinelSentinelAddressPublic({required String address});
+
+  Future<SentinelAsset> crateApiSentinelSentinelAssetDefault();
+
+  Future<SentinelAttestation> crateApiSentinelSentinelAttestationDefault();
+
+  String crateApiSentinelSentinelCanonicalIdentifier({required String kind, required String input});
+
+  Future<SentinelCheck> crateApiSentinelSentinelCheckDefault();
+
+  int crateApiSentinelSentinelCheckTier({required String kind});
+
+  Future<SentinelMemory> crateApiSentinelSentinelMemoryDefault();
+
+  String crateApiSentinelSentinelPostureBand({required int score});
+
+  bool crateApiSentinelSentinelTriageAllowed({required String from, required String to});
+
+  Future<SentinelWatchItem> crateApiSentinelSentinelWatchItemDefault();
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_SentinelCore;
 
@@ -3533,6 +3553,206 @@ class RustLibSentinelApiImpl extends RustLibSentinelApiImplPlatform implements R
     debugName: "SentinelCore_verify_code",
     argNames: ["that", "email", "code"],
   );
+
+  @override
+  bool crateApiSentinelSentinelAddressPublic({required String address}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(address, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 101)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
+        constMeta: kCrateApiSentinelSentinelAddressPublicConstMeta,
+        argValues: [address],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelAddressPublicConstMeta =>
+      const TaskConstMeta(debugName: "sentinel_address_public", argNames: ["address"]);
+
+  @override
+  Future<SentinelAsset> crateApiSentinelSentinelAssetDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 102, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_sentinel_asset, decodeErrorData: null),
+        constMeta: kCrateApiSentinelSentinelAssetDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelAssetDefaultConstMeta =>
+      const TaskConstMeta(debugName: "sentinel_asset_default", argNames: []);
+
+  @override
+  Future<SentinelAttestation> crateApiSentinelSentinelAttestationDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 103, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_sentinel_attestation, decodeErrorData: null),
+        constMeta: kCrateApiSentinelSentinelAttestationDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelAttestationDefaultConstMeta =>
+      const TaskConstMeta(debugName: "sentinel_attestation_default", argNames: []);
+
+  @override
+  String crateApiSentinelSentinelCanonicalIdentifier({
+    required String kind,
+    required String input,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(kind, serializer);
+          sse_encode_String(input, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 104)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiSentinelSentinelCanonicalIdentifierConstMeta,
+        argValues: [kind, input],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCanonicalIdentifierConstMeta =>
+      const TaskConstMeta(debugName: "sentinel_canonical_identifier", argNames: ["kind", "input"]);
+
+  @override
+  Future<SentinelCheck> crateApiSentinelSentinelCheckDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 105, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_sentinel_check, decodeErrorData: null),
+        constMeta: kCrateApiSentinelSentinelCheckDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCheckDefaultConstMeta =>
+      const TaskConstMeta(debugName: "sentinel_check_default", argNames: []);
+
+  @override
+  int crateApiSentinelSentinelCheckTier({required String kind}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(kind, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 106)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_u_32, decodeErrorData: null),
+        constMeta: kCrateApiSentinelSentinelCheckTierConstMeta,
+        argValues: [kind],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelCheckTierConstMeta =>
+      const TaskConstMeta(debugName: "sentinel_check_tier", argNames: ["kind"]);
+
+  @override
+  Future<SentinelMemory> crateApiSentinelSentinelMemoryDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 107, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_sentinel_memory, decodeErrorData: null),
+        constMeta: kCrateApiSentinelSentinelMemoryDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelMemoryDefaultConstMeta =>
+      const TaskConstMeta(debugName: "sentinel_memory_default", argNames: []);
+
+  @override
+  String crateApiSentinelSentinelPostureBand({required int score}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(score, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 108)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
+        constMeta: kCrateApiSentinelSentinelPostureBandConstMeta,
+        argValues: [score],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelPostureBandConstMeta =>
+      const TaskConstMeta(debugName: "sentinel_posture_band", argNames: ["score"]);
+
+  @override
+  bool crateApiSentinelSentinelTriageAllowed({required String from, required String to}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(from, serializer);
+          sse_encode_String(to, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 109)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
+        constMeta: kCrateApiSentinelSentinelTriageAllowedConstMeta,
+        argValues: [from, to],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelTriageAllowedConstMeta =>
+      const TaskConstMeta(debugName: "sentinel_triage_allowed", argNames: ["from", "to"]);
+
+  @override
+  Future<SentinelWatchItem> crateApiSentinelSentinelWatchItemDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 110, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_sentinel_watch_item, decodeErrorData: null),
+        constMeta: kCrateApiSentinelSentinelWatchItemDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSentinelSentinelWatchItemDefaultConstMeta =>
+      const TaskConstMeta(debugName: "sentinel_watch_item_default", argNames: []);
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_SentinelCore => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSentinelCore;
