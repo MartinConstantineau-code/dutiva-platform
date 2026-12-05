@@ -8848,7 +8848,7 @@ impl SseDecode for crate::api::core::GoalMath {
     }
 }
 
-impl SseDecode for crate::api::core::Headline {
+impl SseDecode for crate::api::invest::Headline {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -8859,7 +8859,7 @@ impl SseDecode for crate::api::core::Headline {
         let mut var_kind = <String>::sse_decode(deserializer);
         let mut var_symbol = <Option<String>>::sse_decode(deserializer);
         let mut var_viaTheme = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::Headline {
+        return crate::api::invest::Headline {
             id: var_id,
             title: var_title,
             url: var_url,
@@ -9392,13 +9392,13 @@ impl SseDecode for Vec<crate::api::core::GoalMath> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::Headline> {
+impl SseDecode for Vec<crate::api::invest::Headline> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::Headline>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::Headline>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -9502,13 +9502,13 @@ impl SseDecode for Vec<crate::api::core::Memory> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::NewsDay> {
+impl SseDecode for Vec<crate::api::invest::NewsDay> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::NewsDay>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::NewsDay>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -9912,23 +9912,23 @@ impl SseDecode for crate::api::core::NewTrade {
     }
 }
 
-impl SseDecode for crate::api::core::News {
+impl SseDecode for crate::api::invest::News {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_scope = <String>::sse_decode(deserializer);
         let mut var_hidden = <Option<String>>::sse_decode(deserializer);
         let mut var_empty = <bool>::sse_decode(deserializer);
-        let mut var_days = <Vec<crate::api::core::NewsDay>>::sse_decode(deserializer);
+        let mut var_days = <Vec<crate::api::invest::NewsDay>>::sse_decode(deserializer);
         let mut var_more = <u32>::sse_decode(deserializer);
         let mut var_canShowFewer = <bool>::sse_decode(deserializer);
-        let mut var_price = <Vec<crate::api::core::Headline>>::sse_decode(deserializer);
+        let mut var_price = <Vec<crate::api::invest::Headline>>::sse_decode(deserializer);
         let mut var_noBusiness = <bool>::sse_decode(deserializer);
         let mut var_paywalledHidden = <u32>::sse_decode(deserializer);
         let mut var_paywalledSources = <Vec<String>>::sse_decode(deserializer);
         let mut var_showPaywalled = <bool>::sse_decode(deserializer);
         let mut var_muted = <Vec<String>>::sse_decode(deserializer);
         let mut var_readAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::News {
+        return crate::api::invest::News {
             scope: var_scope,
             hidden: var_hidden,
             empty: var_empty,
@@ -9946,13 +9946,13 @@ impl SseDecode for crate::api::core::News {
     }
 }
 
-impl SseDecode for crate::api::core::NewsDay {
+impl SseDecode for crate::api::invest::NewsDay {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_when = <String>::sse_decode(deserializer);
         let mut var_day = <Option<String>>::sse_decode(deserializer);
-        let mut var_rows = <Vec<crate::api::core::Headline>>::sse_decode(deserializer);
-        return crate::api::core::NewsDay {
+        let mut var_rows = <Vec<crate::api::invest::Headline>>::sse_decode(deserializer);
+        return crate::api::invest::NewsDay {
             when: var_when,
             day: var_day,
             rows: var_rows,
@@ -12753,7 +12753,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::GoalMath> for crate::ap
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::Headline {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::Headline {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12768,9 +12768,11 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Headline {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Headline {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Headline> for crate::api::core::Headline {
-    fn into_into_dart(self) -> crate::api::core::Headline {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::Headline {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::Headline>
+    for crate::api::invest::Headline
+{
+    fn into_into_dart(self) -> crate::api::invest::Headline {
         self
     }
 }
@@ -13092,7 +13094,7 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::NewTrade>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::News {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::News {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.scope.into_into_dart().into_dart(),
@@ -13112,14 +13114,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::News {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::News {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::News> for crate::api::core::News {
-    fn into_into_dart(self) -> crate::api::core::News {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::News {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::News> for crate::api::invest::News {
+    fn into_into_dart(self) -> crate::api::invest::News {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::NewsDay {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::NewsDay {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.when.into_into_dart().into_dart(),
@@ -13129,9 +13131,11 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::NewsDay {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::NewsDay {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::NewsDay> for crate::api::core::NewsDay {
-    fn into_into_dart(self) -> crate::api::core::NewsDay {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::NewsDay {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::NewsDay>
+    for crate::api::invest::NewsDay
+{
+    fn into_into_dart(self) -> crate::api::invest::NewsDay {
         self
     }
 }
@@ -14719,7 +14723,7 @@ impl SseEncode for crate::api::core::GoalMath {
     }
 }
 
-impl SseEncode for crate::api::core::Headline {
+impl SseEncode for crate::api::invest::Headline {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -15114,12 +15118,12 @@ impl SseEncode for Vec<crate::api::core::GoalMath> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::Headline> {
+impl SseEncode for Vec<crate::api::invest::Headline> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::Headline>::sse_encode(item, serializer);
+            <crate::api::invest::Headline>::sse_encode(item, serializer);
         }
     }
 }
@@ -15204,12 +15208,12 @@ impl SseEncode for Vec<crate::api::core::Memory> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::NewsDay> {
+impl SseEncode for Vec<crate::api::invest::NewsDay> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::NewsDay>::sse_encode(item, serializer);
+            <crate::api::invest::NewsDay>::sse_encode(item, serializer);
         }
     }
 }
@@ -15508,16 +15512,16 @@ impl SseEncode for crate::api::core::NewTrade {
     }
 }
 
-impl SseEncode for crate::api::core::News {
+impl SseEncode for crate::api::invest::News {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.scope, serializer);
         <Option<String>>::sse_encode(self.hidden, serializer);
         <bool>::sse_encode(self.empty, serializer);
-        <Vec<crate::api::core::NewsDay>>::sse_encode(self.days, serializer);
+        <Vec<crate::api::invest::NewsDay>>::sse_encode(self.days, serializer);
         <u32>::sse_encode(self.more, serializer);
         <bool>::sse_encode(self.can_show_fewer, serializer);
-        <Vec<crate::api::core::Headline>>::sse_encode(self.price, serializer);
+        <Vec<crate::api::invest::Headline>>::sse_encode(self.price, serializer);
         <bool>::sse_encode(self.no_business, serializer);
         <u32>::sse_encode(self.paywalled_hidden, serializer);
         <Vec<String>>::sse_encode(self.paywalled_sources, serializer);
@@ -15527,12 +15531,12 @@ impl SseEncode for crate::api::core::News {
     }
 }
 
-impl SseEncode for crate::api::core::NewsDay {
+impl SseEncode for crate::api::invest::NewsDay {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.when, serializer);
         <Option<String>>::sse_encode(self.day, serializer);
-        <Vec<crate::api::core::Headline>>::sse_encode(self.rows, serializer);
+        <Vec<crate::api::invest::Headline>>::sse_encode(self.rows, serializer);
     }
 }
 

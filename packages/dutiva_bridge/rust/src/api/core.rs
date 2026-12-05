@@ -65,7 +65,6 @@ pub struct PersonalTypeCodecSeam {
     pub failure_kind: Option<FailureKind>,
     pub goal_input: Option<GoalInput>,
     pub goal_math: Option<GoalMath>,
-    pub headline: Option<Headline>,
     pub held_state: Option<HeldState>,
     pub holding: Option<Holding>,
     pub invest_alert: Option<InvestAlert>,
@@ -78,8 +77,6 @@ pub struct PersonalTypeCodecSeam {
     pub new_memory: Option<NewMemory>,
     pub new_past_trade: Option<NewPastTrade>,
     pub new_trade: Option<NewTrade>,
-    pub news: Option<News>,
-    pub news_day: Option<NewsDay>,
     pub overnight_item: Option<OvernightItem>,
     pub own_model: Option<OwnModel>,
     pub own_rule: Option<OwnRule>,
@@ -2508,68 +2505,6 @@ pub(crate) fn value_trend(t: dutiva_core::ValueTrend) -> ValueTrend {
         over: t.over.map(value_change),
         index: t.index.map(value_change),
         index_symbol: t.index_symbol,
-    }
-}
-
-/// One headline, as a row shows it (Invest).
-#[derive(Debug, Clone)]
-pub struct Headline {
-    pub id: String,
-    /// Word for word.
-    pub title: String,
-    /// Set only for a link a browser may open (`http`, `https`).
-    pub url: Option<String>,
-    pub source: Option<String>,
-    pub published_at: Option<String>,
-    /// `event`, `news`, `view`, `move` or `filing`.
-    pub kind: String,
-    /// The instrument's chip; none for the general market.
-    pub symbol: Option<String>,
-    pub via_theme: Option<String>,
-}
-
-/// One day of headlines (Invest).
-#[derive(Debug, Clone)]
-pub struct NewsDay {
-    /// `today`, `yesterday`, `earlier` or `undated`.
-    pub when: String,
-    /// `YYYY-MM-DD`, the holder's day; none when undated.
-    pub day: Option<String>,
-    pub rows: Vec<Headline>,
-}
-
-/// Headlines for Today or one holding (Invest).
-#[derive(Debug, Clone)]
-pub struct News {
-    /// `owned`, `market` or `holding`.
-    pub scope: String,
-    /// Today draws none: `anxious` or `drop`.
-    pub hidden: Option<String>,
-    pub empty: bool,
-    pub days: Vec<NewsDay>,
-    pub more: u32,
-    pub can_show_fewer: bool,
-    /// A holding's price stories, folded last.
-    pub price: Vec<Headline>,
-    pub no_business: bool,
-    pub paywalled_hidden: u32,
-    pub paywalled_sources: Vec<String>,
-    pub show_paywalled: bool,
-    pub muted: Vec<String>,
-    pub read_at: Option<String>,
-}
-
-#[cfg(feature = "invest")]
-pub(crate) fn headline(h: dutiva_core::HeadlineView) -> Headline {
-    Headline {
-        id: h.id,
-        title: h.title,
-        url: h.url,
-        source: h.source,
-        published_at: h.published_at,
-        kind: h.kind,
-        symbol: h.symbol,
-        via_theme: h.via_theme,
     }
 }
 

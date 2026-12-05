@@ -710,12 +710,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Headline dco_decode_box_autoadd_headline(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_headline(raw);
-  }
-
-  @protected
   HeldState dco_decode_box_autoadd_held_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_held_state(raw);
@@ -905,18 +899,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   NewTrade dco_decode_box_autoadd_new_trade(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_new_trade(raw);
-  }
-
-  @protected
-  News dco_decode_box_autoadd_news(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_news(raw);
-  }
-
-  @protected
-  NewsDay dco_decode_box_autoadd_news_day(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_news_day(raw);
   }
 
   @protected
@@ -2285,24 +2267,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Headline dco_decode_headline(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
-    return Headline(
-      id: dco_decode_String(arr[0]),
-      title: dco_decode_String(arr[1]),
-      url: dco_decode_opt_String(arr[2]),
-      source: dco_decode_opt_String(arr[3]),
-      publishedAt: dco_decode_opt_String(arr[4]),
-      kind: dco_decode_String(arr[5]),
-      symbol: dco_decode_opt_String(arr[6]),
-      viaTheme: dco_decode_opt_String(arr[7]),
-    );
-  }
-
-  @protected
   HeldState dco_decode_held_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -2751,12 +2715,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<Headline> dco_decode_list_headline(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_headline).toList();
-  }
-
-  @protected
   List<HeldState> dco_decode_list_held_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_held_state).toList();
@@ -2832,12 +2790,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<MiraSource> dco_decode_list_mira_source(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_mira_source).toList();
-  }
-
-  @protected
-  List<NewsDay> dco_decode_list_news_day(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_news_day).toList();
   }
 
   @protected
@@ -3269,42 +3221,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       limitPrice: dco_decode_opt_String(arr[7]),
       requestedPrice: dco_decode_opt_String(arr[8]),
       note: dco_decode_opt_String(arr[9]),
-    );
-  }
-
-  @protected
-  News dco_decode_news(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 13)
-      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
-    return News(
-      scope: dco_decode_String(arr[0]),
-      hidden: dco_decode_opt_String(arr[1]),
-      empty: dco_decode_bool(arr[2]),
-      days: dco_decode_list_news_day(arr[3]),
-      more: dco_decode_u_32(arr[4]),
-      canShowFewer: dco_decode_bool(arr[5]),
-      price: dco_decode_list_headline(arr[6]),
-      noBusiness: dco_decode_bool(arr[7]),
-      paywalledHidden: dco_decode_u_32(arr[8]),
-      paywalledSources: dco_decode_list_String(arr[9]),
-      showPaywalled: dco_decode_bool(arr[10]),
-      muted: dco_decode_list_String(arr[11]),
-      readAt: dco_decode_opt_String(arr[12]),
-    );
-  }
-
-  @protected
-  NewsDay dco_decode_news_day(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return NewsDay(
-      when: dco_decode_String(arr[0]),
-      day: dco_decode_opt_String(arr[1]),
-      rows: dco_decode_list_headline(arr[2]),
     );
   }
 
@@ -3836,12 +3752,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Headline? dco_decode_opt_box_autoadd_headline(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_headline(raw);
-  }
-
-  @protected
   HeldState? dco_decode_opt_box_autoadd_held_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_held_state(raw);
@@ -4033,18 +3943,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   NewTrade? dco_decode_opt_box_autoadd_new_trade(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_new_trade(raw);
-  }
-
-  @protected
-  News? dco_decode_opt_box_autoadd_news(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_news(raw);
-  }
-
-  @protected
-  NewsDay? dco_decode_opt_box_autoadd_news_day(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_news_day(raw);
   }
 
   @protected
@@ -4579,9 +4477,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PersonalTypeCodecSeam dco_decode_personal_type_codec_seam(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 166)
+    if (arr.length != 163)
       throw Exception(
-        'unexpected arr length: expect 166 but see ${arr.length}',
+        'unexpected arr length: expect 163 but see ${arr.length}',
       );
     return PersonalTypeCodecSeam(
       agentCap: dco_decode_opt_box_autoadd_agent_cap(arr[0]),
@@ -4630,140 +4528,137 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       failureKind: dco_decode_opt_box_autoadd_failure_kind(arr[39]),
       goalInput: dco_decode_opt_box_autoadd_goal_input(arr[40]),
       goalMath: dco_decode_opt_box_autoadd_goal_math(arr[41]),
-      headline: dco_decode_opt_box_autoadd_headline(arr[42]),
-      heldState: dco_decode_opt_box_autoadd_held_state(arr[43]),
-      holding: dco_decode_opt_box_autoadd_holding(arr[44]),
-      investAlert: dco_decode_opt_box_autoadd_invest_alert(arr[45]),
-      investCall: dco_decode_opt_box_autoadd_invest_call(arr[46]),
-      investCallScore: dco_decode_opt_box_autoadd_invest_call_score(arr[47]),
-      investCalls: dco_decode_opt_box_autoadd_invest_calls(arr[48]),
-      investGoal: dco_decode_opt_box_autoadd_invest_goal(arr[49]),
-      localProposal: dco_decode_opt_box_autoadd_local_proposal(arr[50]),
-      memory: dco_decode_opt_box_autoadd_memory(arr[51]),
-      newMemory: dco_decode_opt_box_autoadd_new_memory(arr[52]),
-      newPastTrade: dco_decode_opt_box_autoadd_new_past_trade(arr[53]),
-      newTrade: dco_decode_opt_box_autoadd_new_trade(arr[54]),
-      news: dco_decode_opt_box_autoadd_news(arr[55]),
-      newsDay: dco_decode_opt_box_autoadd_news_day(arr[56]),
-      overnightItem: dco_decode_opt_box_autoadd_overnight_item(arr[57]),
-      ownModel: dco_decode_opt_box_autoadd_own_model(arr[58]),
-      ownRule: dco_decode_opt_box_autoadd_own_rule(arr[59]),
-      portfolio: dco_decode_opt_box_autoadd_portfolio(arr[60]),
-      recordTrade: dco_decode_opt_box_autoadd_record_trade(arr[61]),
-      recurring: dco_decode_opt_box_autoadd_recurring(arr[62]),
-      recurringInput: dco_decode_opt_box_autoadd_recurring_input(arr[63]),
-      rehearsalDrop: dco_decode_opt_box_autoadd_rehearsal_drop(arr[64]),
-      reviewAnswer: dco_decode_opt_box_autoadd_review_answer(arr[65]),
-      riskRead: dco_decode_opt_box_autoadd_risk_read(arr[66]),
-      ruleCondition: dco_decode_opt_box_autoadd_rule_condition(arr[67]),
+      heldState: dco_decode_opt_box_autoadd_held_state(arr[42]),
+      holding: dco_decode_opt_box_autoadd_holding(arr[43]),
+      investAlert: dco_decode_opt_box_autoadd_invest_alert(arr[44]),
+      investCall: dco_decode_opt_box_autoadd_invest_call(arr[45]),
+      investCallScore: dco_decode_opt_box_autoadd_invest_call_score(arr[46]),
+      investCalls: dco_decode_opt_box_autoadd_invest_calls(arr[47]),
+      investGoal: dco_decode_opt_box_autoadd_invest_goal(arr[48]),
+      localProposal: dco_decode_opt_box_autoadd_local_proposal(arr[49]),
+      memory: dco_decode_opt_box_autoadd_memory(arr[50]),
+      newMemory: dco_decode_opt_box_autoadd_new_memory(arr[51]),
+      newPastTrade: dco_decode_opt_box_autoadd_new_past_trade(arr[52]),
+      newTrade: dco_decode_opt_box_autoadd_new_trade(arr[53]),
+      overnightItem: dco_decode_opt_box_autoadd_overnight_item(arr[54]),
+      ownModel: dco_decode_opt_box_autoadd_own_model(arr[55]),
+      ownRule: dco_decode_opt_box_autoadd_own_rule(arr[56]),
+      portfolio: dco_decode_opt_box_autoadd_portfolio(arr[57]),
+      recordTrade: dco_decode_opt_box_autoadd_record_trade(arr[58]),
+      recurring: dco_decode_opt_box_autoadd_recurring(arr[59]),
+      recurringInput: dco_decode_opt_box_autoadd_recurring_input(arr[60]),
+      rehearsalDrop: dco_decode_opt_box_autoadd_rehearsal_drop(arr[61]),
+      reviewAnswer: dco_decode_opt_box_autoadd_review_answer(arr[62]),
+      riskRead: dco_decode_opt_box_autoadd_risk_read(arr[63]),
+      ruleCondition: dco_decode_opt_box_autoadd_rule_condition(arr[64]),
       ruleConditionInput: dco_decode_opt_box_autoadd_rule_condition_input(
-        arr[68],
+        arr[65],
       ),
-      ruleInput: dco_decode_opt_box_autoadd_rule_input(arr[69]),
-      rulesPack: dco_decode_opt_box_autoadd_rules_pack(arr[70]),
-      scanTopic: dco_decode_opt_box_autoadd_scan_topic(arr[71]),
-      scenario: dco_decode_opt_box_autoadd_scenario(arr[72]),
-      steady: dco_decode_opt_box_autoadd_steady(arr[73]),
-      stress: dco_decode_opt_box_autoadd_stress(arr[74]),
-      stressLeg: dco_decode_opt_box_autoadd_stress_leg(arr[75]),
-      stressShock: dco_decode_opt_box_autoadd_stress_shock(arr[76]),
-      syncResult: dco_decode_opt_box_autoadd_sync_result(arr[77]),
-      tally: dco_decode_opt_box_autoadd_tally(arr[78]),
-      tallyMessage: dco_decode_opt_box_autoadd_tally_message(arr[79]),
-      tallySent: dco_decode_opt_box_autoadd_tally_sent(arr[80]),
-      tallySuggestion: dco_decode_opt_box_autoadd_tally_suggestion(arr[81]),
-      tallyThread: dco_decode_opt_box_autoadd_tally_thread(arr[82]),
-      thesisArchetype: dco_decode_opt_box_autoadd_thesis_archetype(arr[83]),
-      thesisFinding: dco_decode_opt_box_autoadd_thesis_finding(arr[84]),
-      topicInput: dco_decode_opt_box_autoadd_topic_input(arr[85]),
-      trade: dco_decode_opt_box_autoadd_trade(arr[86]),
-      tradeBreak: dco_decode_opt_box_autoadd_trade_break(arr[87]),
-      tradeFill: dco_decode_opt_box_autoadd_trade_fill(arr[88]),
-      tradeOutcome: dco_decode_opt_box_autoadd_trade_outcome(arr[89]),
-      trades: dco_decode_opt_box_autoadd_trades(arr[90]),
-      trendPoint: dco_decode_opt_box_autoadd_trend_point(arr[91]),
-      valueChange: dco_decode_opt_box_autoadd_value_change(arr[92]),
-      valueTrend: dco_decode_opt_box_autoadd_value_trend(arr[93]),
-      watchItem: dco_decode_opt_box_autoadd_watch_item(arr[94]),
-      biText: dco_decode_opt_box_autoadd_bi_text(arr[95]),
-      blockedMember: dco_decode_opt_box_autoadd_blocked_member(arr[96]),
-      checkin: dco_decode_opt_box_autoadd_checkin(arr[97]),
-      communityMe: dco_decode_opt_box_autoadd_community_me(arr[98]),
-      communityPost: dco_decode_opt_box_autoadd_community_post(arr[99]),
-      communityProfile: dco_decode_opt_box_autoadd_community_profile(arr[100]),
-      communityPulse: dco_decode_opt_box_autoadd_community_pulse(arr[101]),
+      ruleInput: dco_decode_opt_box_autoadd_rule_input(arr[66]),
+      rulesPack: dco_decode_opt_box_autoadd_rules_pack(arr[67]),
+      scanTopic: dco_decode_opt_box_autoadd_scan_topic(arr[68]),
+      scenario: dco_decode_opt_box_autoadd_scenario(arr[69]),
+      steady: dco_decode_opt_box_autoadd_steady(arr[70]),
+      stress: dco_decode_opt_box_autoadd_stress(arr[71]),
+      stressLeg: dco_decode_opt_box_autoadd_stress_leg(arr[72]),
+      stressShock: dco_decode_opt_box_autoadd_stress_shock(arr[73]),
+      syncResult: dco_decode_opt_box_autoadd_sync_result(arr[74]),
+      tally: dco_decode_opt_box_autoadd_tally(arr[75]),
+      tallyMessage: dco_decode_opt_box_autoadd_tally_message(arr[76]),
+      tallySent: dco_decode_opt_box_autoadd_tally_sent(arr[77]),
+      tallySuggestion: dco_decode_opt_box_autoadd_tally_suggestion(arr[78]),
+      tallyThread: dco_decode_opt_box_autoadd_tally_thread(arr[79]),
+      thesisArchetype: dco_decode_opt_box_autoadd_thesis_archetype(arr[80]),
+      thesisFinding: dco_decode_opt_box_autoadd_thesis_finding(arr[81]),
+      topicInput: dco_decode_opt_box_autoadd_topic_input(arr[82]),
+      trade: dco_decode_opt_box_autoadd_trade(arr[83]),
+      tradeBreak: dco_decode_opt_box_autoadd_trade_break(arr[84]),
+      tradeFill: dco_decode_opt_box_autoadd_trade_fill(arr[85]),
+      tradeOutcome: dco_decode_opt_box_autoadd_trade_outcome(arr[86]),
+      trades: dco_decode_opt_box_autoadd_trades(arr[87]),
+      trendPoint: dco_decode_opt_box_autoadd_trend_point(arr[88]),
+      valueChange: dco_decode_opt_box_autoadd_value_change(arr[89]),
+      valueTrend: dco_decode_opt_box_autoadd_value_trend(arr[90]),
+      watchItem: dco_decode_opt_box_autoadd_watch_item(arr[91]),
+      biText: dco_decode_opt_box_autoadd_bi_text(arr[92]),
+      blockedMember: dco_decode_opt_box_autoadd_blocked_member(arr[93]),
+      checkin: dco_decode_opt_box_autoadd_checkin(arr[94]),
+      communityMe: dco_decode_opt_box_autoadd_community_me(arr[95]),
+      communityPost: dco_decode_opt_box_autoadd_community_post(arr[96]),
+      communityProfile: dco_decode_opt_box_autoadd_community_profile(arr[97]),
+      communityPulse: dco_decode_opt_box_autoadd_community_pulse(arr[98]),
       communityRoomPulse: dco_decode_opt_box_autoadd_community_room_pulse(
-        arr[102],
+        arr[99],
       ),
-      communitySpace: dco_decode_opt_box_autoadd_community_space(arr[103]),
-      communityThread: dco_decode_opt_box_autoadd_community_thread(arr[104]),
-      communityTopic: dco_decode_opt_box_autoadd_community_topic(arr[105]),
-      dayCard: dco_decode_opt_box_autoadd_day_card(arr[106]),
-      exercise: dco_decode_opt_box_autoadd_exercise(arr[107]),
-      exerciseAnswer: dco_decode_opt_box_autoadd_exercise_answer(arr[108]),
-      exerciseRun: dco_decode_opt_box_autoadd_exercise_run(arr[109]),
-      feedItemView: dco_decode_opt_box_autoadd_feed_item_view(arr[110]),
-      gentleChecks: dco_decode_opt_box_autoadd_gentle_checks(arr[111]),
-      glance: dco_decode_opt_box_autoadd_glance(arr[112]),
-      glanceDay: dco_decode_opt_box_autoadd_glance_day(arr[113]),
-      growthPath: dco_decode_opt_box_autoadd_growth_path(arr[114]),
-      guide: dco_decode_opt_box_autoadd_guide(arr[115]),
-      guideLine: dco_decode_opt_box_autoadd_guide_line(arr[116]),
-      guideVersion: dco_decode_opt_box_autoadd_guide_version(arr[117]),
-      habit: dco_decode_opt_box_autoadd_habit(arr[118]),
-      habitItem: dco_decode_opt_box_autoadd_habit_item(arr[119]),
-      habitKeep: dco_decode_opt_box_autoadd_habit_keep(arr[120]),
-      journalEntry: dco_decode_opt_box_autoadd_journal_entry(arr[121]),
-      journeyPrivacy: dco_decode_opt_box_autoadd_journey_privacy(arr[122]),
-      knowledgeSource: dco_decode_opt_box_autoadd_knowledge_source(arr[123]),
-      knowledgeTopic: dco_decode_opt_box_autoadd_knowledge_topic(arr[124]),
-      letter: dco_decode_opt_box_autoadd_letter(arr[125]),
-      libraryRead: dco_decode_opt_box_autoadd_library_read(arr[126]),
-      linkCandidate: dco_decode_opt_box_autoadd_link_candidate(arr[127]),
-      liveEvent: dco_decode_opt_box_autoadd_live_event(arr[128]),
-      milestoneView: dco_decode_opt_box_autoadd_milestone_view(arr[129]),
-      miraEvent: dco_decode_opt_box_autoadd_mira_event(arr[130]),
-      miraEventKind: dco_decode_opt_box_autoadd_mira_event_kind(arr[131]),
-      miraFeedback: dco_decode_opt_box_autoadd_mira_feedback(arr[132]),
-      miraMessage: dco_decode_opt_box_autoadd_mira_message(arr[133]),
-      miraPage: dco_decode_opt_box_autoadd_mira_page(arr[134]),
-      miraProposal: dco_decode_opt_box_autoadd_mira_proposal(arr[135]),
-      miraRetry: dco_decode_opt_box_autoadd_mira_retry(arr[136]),
-      miraSource: dco_decode_opt_box_autoadd_mira_source(arr[137]),
+      communitySpace: dco_decode_opt_box_autoadd_community_space(arr[100]),
+      communityThread: dco_decode_opt_box_autoadd_community_thread(arr[101]),
+      communityTopic: dco_decode_opt_box_autoadd_community_topic(arr[102]),
+      dayCard: dco_decode_opt_box_autoadd_day_card(arr[103]),
+      exercise: dco_decode_opt_box_autoadd_exercise(arr[104]),
+      exerciseAnswer: dco_decode_opt_box_autoadd_exercise_answer(arr[105]),
+      exerciseRun: dco_decode_opt_box_autoadd_exercise_run(arr[106]),
+      feedItemView: dco_decode_opt_box_autoadd_feed_item_view(arr[107]),
+      gentleChecks: dco_decode_opt_box_autoadd_gentle_checks(arr[108]),
+      glance: dco_decode_opt_box_autoadd_glance(arr[109]),
+      glanceDay: dco_decode_opt_box_autoadd_glance_day(arr[110]),
+      growthPath: dco_decode_opt_box_autoadd_growth_path(arr[111]),
+      guide: dco_decode_opt_box_autoadd_guide(arr[112]),
+      guideLine: dco_decode_opt_box_autoadd_guide_line(arr[113]),
+      guideVersion: dco_decode_opt_box_autoadd_guide_version(arr[114]),
+      habit: dco_decode_opt_box_autoadd_habit(arr[115]),
+      habitItem: dco_decode_opt_box_autoadd_habit_item(arr[116]),
+      habitKeep: dco_decode_opt_box_autoadd_habit_keep(arr[117]),
+      journalEntry: dco_decode_opt_box_autoadd_journal_entry(arr[118]),
+      journeyPrivacy: dco_decode_opt_box_autoadd_journey_privacy(arr[119]),
+      knowledgeSource: dco_decode_opt_box_autoadd_knowledge_source(arr[120]),
+      knowledgeTopic: dco_decode_opt_box_autoadd_knowledge_topic(arr[121]),
+      letter: dco_decode_opt_box_autoadd_letter(arr[122]),
+      libraryRead: dco_decode_opt_box_autoadd_library_read(arr[123]),
+      linkCandidate: dco_decode_opt_box_autoadd_link_candidate(arr[124]),
+      liveEvent: dco_decode_opt_box_autoadd_live_event(arr[125]),
+      milestoneView: dco_decode_opt_box_autoadd_milestone_view(arr[126]),
+      miraEvent: dco_decode_opt_box_autoadd_mira_event(arr[127]),
+      miraEventKind: dco_decode_opt_box_autoadd_mira_event_kind(arr[128]),
+      miraFeedback: dco_decode_opt_box_autoadd_mira_feedback(arr[129]),
+      miraMessage: dco_decode_opt_box_autoadd_mira_message(arr[130]),
+      miraPage: dco_decode_opt_box_autoadd_mira_page(arr[131]),
+      miraProposal: dco_decode_opt_box_autoadd_mira_proposal(arr[132]),
+      miraRetry: dco_decode_opt_box_autoadd_mira_retry(arr[133]),
+      miraSource: dco_decode_opt_box_autoadd_mira_source(arr[134]),
       miraThreadSummary: dco_decode_opt_box_autoadd_mira_thread_summary(
-        arr[138],
+        arr[135],
       ),
-      miraUnsent: dco_decode_opt_box_autoadd_mira_unsent(arr[139]),
-      noteLine: dco_decode_opt_box_autoadd_note_line(arr[140]),
-      noteMessage: dco_decode_opt_box_autoadd_note_message(arr[141]),
-      noteRequest: dco_decode_opt_box_autoadd_note_request(arr[142]),
+      miraUnsent: dco_decode_opt_box_autoadd_mira_unsent(arr[136]),
+      noteLine: dco_decode_opt_box_autoadd_note_line(arr[137]),
+      noteMessage: dco_decode_opt_box_autoadd_note_message(arr[138]),
+      noteRequest: dco_decode_opt_box_autoadd_note_request(arr[139]),
       noteRequestOutcome: dco_decode_opt_box_autoadd_note_request_outcome(
-        arr[143],
+        arr[140],
       ),
-      noteThread: dco_decode_opt_box_autoadd_note_thread(arr[144]),
-      noteThreadView: dco_decode_opt_box_autoadd_note_thread_view(arr[145]),
-      notesInbox: dco_decode_opt_box_autoadd_notes_inbox(arr[146]),
-      ownSpeechPart: dco_decode_opt_box_autoadd_own_speech_part(arr[147]),
-      ownVoice: dco_decode_opt_box_autoadd_own_voice(arr[148]),
-      pathEnrollment: dco_decode_opt_box_autoadd_path_enrollment(arr[149]),
-      pathStep: dco_decode_opt_box_autoadd_path_step(arr[150]),
-      paths: dco_decode_opt_box_autoadd_paths(arr[151]),
-      postOutcome: dco_decode_opt_box_autoadd_post_outcome(arr[152]),
+      noteThread: dco_decode_opt_box_autoadd_note_thread(arr[141]),
+      noteThreadView: dco_decode_opt_box_autoadd_note_thread_view(arr[142]),
+      notesInbox: dco_decode_opt_box_autoadd_notes_inbox(arr[143]),
+      ownSpeechPart: dco_decode_opt_box_autoadd_own_speech_part(arr[144]),
+      ownVoice: dco_decode_opt_box_autoadd_own_voice(arr[145]),
+      pathEnrollment: dco_decode_opt_box_autoadd_path_enrollment(arr[146]),
+      pathStep: dco_decode_opt_box_autoadd_path_step(arr[147]),
+      paths: dco_decode_opt_box_autoadd_paths(arr[148]),
+      postOutcome: dco_decode_opt_box_autoadd_post_outcome(arr[149]),
       privateMomentView: dco_decode_opt_box_autoadd_private_moment_view(
-        arr[153],
+        arr[150],
       ),
-      providerNote: dco_decode_opt_box_autoadd_provider_note(arr[154]),
-      rankedPost: dco_decode_opt_box_autoadd_ranked_post(arr[155]),
-      recordItem: dco_decode_opt_box_autoadd_record_item(arr[156]),
-      recordLine: dco_decode_opt_box_autoadd_record_line(arr[157]),
-      reminderPrefs: dco_decode_opt_box_autoadd_reminder_prefs(arr[158]),
-      reviewAppraisal: dco_decode_opt_box_autoadd_review_appraisal(arr[159]),
-      reviewDesk: dco_decode_opt_box_autoadd_review_desk(arr[160]),
-      reviewEvidence: dco_decode_opt_box_autoadd_review_evidence(arr[161]),
-      reviewSource: dco_decode_opt_box_autoadd_review_source(arr[162]),
-      reviewTopic: dco_decode_opt_box_autoadd_review_topic(arr[163]),
-      sharedCheckin: dco_decode_opt_box_autoadd_shared_checkin(arr[164]),
-      topicView: dco_decode_opt_box_autoadd_topic_view(arr[165]),
+      providerNote: dco_decode_opt_box_autoadd_provider_note(arr[151]),
+      rankedPost: dco_decode_opt_box_autoadd_ranked_post(arr[152]),
+      recordItem: dco_decode_opt_box_autoadd_record_item(arr[153]),
+      recordLine: dco_decode_opt_box_autoadd_record_line(arr[154]),
+      reminderPrefs: dco_decode_opt_box_autoadd_reminder_prefs(arr[155]),
+      reviewAppraisal: dco_decode_opt_box_autoadd_review_appraisal(arr[156]),
+      reviewDesk: dco_decode_opt_box_autoadd_review_desk(arr[157]),
+      reviewEvidence: dco_decode_opt_box_autoadd_review_evidence(arr[158]),
+      reviewSource: dco_decode_opt_box_autoadd_review_source(arr[159]),
+      reviewTopic: dco_decode_opt_box_autoadd_review_topic(arr[160]),
+      sharedCheckin: dco_decode_opt_box_autoadd_shared_checkin(arr[161]),
+      topicView: dco_decode_opt_box_autoadd_topic_view(arr[162]),
     );
   }
 
@@ -6277,12 +6172,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Headline sse_decode_box_autoadd_headline(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_headline(deserializer));
-  }
-
-  @protected
   HeldState sse_decode_box_autoadd_held_state(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_held_state(deserializer));
@@ -6506,18 +6395,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   NewTrade sse_decode_box_autoadd_new_trade(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_new_trade(deserializer));
-  }
-
-  @protected
-  News sse_decode_box_autoadd_news(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_news(deserializer));
-  }
-
-  @protected
-  NewsDay sse_decode_box_autoadd_news_day(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_news_day(deserializer));
   }
 
   @protected
@@ -8140,29 +8017,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Headline sse_decode_headline(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_url = sse_decode_opt_String(deserializer);
-    var var_source = sse_decode_opt_String(deserializer);
-    var var_publishedAt = sse_decode_opt_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_symbol = sse_decode_opt_String(deserializer);
-    var var_viaTheme = sse_decode_opt_String(deserializer);
-    return Headline(
-      id: var_id,
-      title: var_title,
-      url: var_url,
-      source: var_source,
-      publishedAt: var_publishedAt,
-      kind: var_kind,
-      symbol: var_symbol,
-      viaTheme: var_viaTheme,
-    );
-  }
-
-  @protected
   HeldState sse_decode_held_state(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_symbol = sse_decode_String(deserializer);
@@ -8885,18 +8739,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<Headline> sse_decode_list_headline(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <Headline>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_headline(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
   List<HeldState> sse_decode_list_held_state(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -9060,18 +8902,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <MiraSource>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_mira_source(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<NewsDay> sse_decode_list_news_day(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <NewsDay>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_news_day(deserializer));
     }
     return ans_;
   }
@@ -9745,48 +9575,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       requestedPrice: var_requestedPrice,
       note: var_note,
     );
-  }
-
-  @protected
-  News sse_decode_news(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_scope = sse_decode_String(deserializer);
-    var var_hidden = sse_decode_opt_String(deserializer);
-    var var_empty = sse_decode_bool(deserializer);
-    var var_days = sse_decode_list_news_day(deserializer);
-    var var_more = sse_decode_u_32(deserializer);
-    var var_canShowFewer = sse_decode_bool(deserializer);
-    var var_price = sse_decode_list_headline(deserializer);
-    var var_noBusiness = sse_decode_bool(deserializer);
-    var var_paywalledHidden = sse_decode_u_32(deserializer);
-    var var_paywalledSources = sse_decode_list_String(deserializer);
-    var var_showPaywalled = sse_decode_bool(deserializer);
-    var var_muted = sse_decode_list_String(deserializer);
-    var var_readAt = sse_decode_opt_String(deserializer);
-    return News(
-      scope: var_scope,
-      hidden: var_hidden,
-      empty: var_empty,
-      days: var_days,
-      more: var_more,
-      canShowFewer: var_canShowFewer,
-      price: var_price,
-      noBusiness: var_noBusiness,
-      paywalledHidden: var_paywalledHidden,
-      paywalledSources: var_paywalledSources,
-      showPaywalled: var_showPaywalled,
-      muted: var_muted,
-      readAt: var_readAt,
-    );
-  }
-
-  @protected
-  NewsDay sse_decode_news_day(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_when = sse_decode_String(deserializer);
-    var var_day = sse_decode_opt_String(deserializer);
-    var var_rows = sse_decode_list_headline(deserializer);
-    return NewsDay(when: var_when, day: var_day, rows: var_rows);
   }
 
   @protected
@@ -10759,17 +10547,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Headline? sse_decode_opt_box_autoadd_headline(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_headline(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   HeldState? sse_decode_opt_box_autoadd_held_state(
     SseDeserializer deserializer,
   ) {
@@ -11168,28 +10945,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_new_trade(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  News? sse_decode_opt_box_autoadd_news(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_news(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  NewsDay? sse_decode_opt_box_autoadd_news_day(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_news_day(deserializer));
     } else {
       return null;
     }
@@ -12231,7 +11986,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_failureKind = sse_decode_opt_box_autoadd_failure_kind(deserializer);
     var var_goalInput = sse_decode_opt_box_autoadd_goal_input(deserializer);
     var var_goalMath = sse_decode_opt_box_autoadd_goal_math(deserializer);
-    var var_headline = sse_decode_opt_box_autoadd_headline(deserializer);
     var var_heldState = sse_decode_opt_box_autoadd_held_state(deserializer);
     var var_holding = sse_decode_opt_box_autoadd_holding(deserializer);
     var var_investAlert = sse_decode_opt_box_autoadd_invest_alert(deserializer);
@@ -12250,8 +12004,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       deserializer,
     );
     var var_newTrade = sse_decode_opt_box_autoadd_new_trade(deserializer);
-    var var_news = sse_decode_opt_box_autoadd_news(deserializer);
-    var var_newsDay = sse_decode_opt_box_autoadd_news_day(deserializer);
     var var_overnightItem = sse_decode_opt_box_autoadd_overnight_item(
       deserializer,
     );
@@ -12489,7 +12241,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       failureKind: var_failureKind,
       goalInput: var_goalInput,
       goalMath: var_goalMath,
-      headline: var_headline,
       heldState: var_heldState,
       holding: var_holding,
       investAlert: var_investAlert,
@@ -12502,8 +12253,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       newMemory: var_newMemory,
       newPastTrade: var_newPastTrade,
       newTrade: var_newTrade,
-      news: var_news,
-      newsDay: var_newsDay,
       overnightItem: var_overnightItem,
       ownModel: var_ownModel,
       ownRule: var_ownRule,
@@ -14296,15 +14045,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_headline(
-    Headline self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_headline(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_held_state(
     HeldState self,
     SseSerializer serializer,
@@ -14581,18 +14321,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_new_trade(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_news(News self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_news(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_news_day(NewsDay self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_news_day(self, serializer);
   }
 
   @protected
@@ -15901,19 +15629,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_headline(Headline self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_opt_String(self.url, serializer);
-    sse_encode_opt_String(self.source, serializer);
-    sse_encode_opt_String(self.publishedAt, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_opt_String(self.symbol, serializer);
-    sse_encode_opt_String(self.viaTheme, serializer);
-  }
-
-  @protected
   void sse_encode_held_state(HeldState self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.symbol, serializer);
@@ -16475,15 +16190,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_headline(List<Headline> self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_headline(item, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_list_held_state(
     List<HeldState> self,
     SseSerializer serializer,
@@ -16633,15 +16339,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_mira_source(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_news_day(List<NewsDay> self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_news_day(item, serializer);
     }
   }
 
@@ -17178,32 +16875,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.limitPrice, serializer);
     sse_encode_opt_String(self.requestedPrice, serializer);
     sse_encode_opt_String(self.note, serializer);
-  }
-
-  @protected
-  void sse_encode_news(News self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.scope, serializer);
-    sse_encode_opt_String(self.hidden, serializer);
-    sse_encode_bool(self.empty, serializer);
-    sse_encode_list_news_day(self.days, serializer);
-    sse_encode_u_32(self.more, serializer);
-    sse_encode_bool(self.canShowFewer, serializer);
-    sse_encode_list_headline(self.price, serializer);
-    sse_encode_bool(self.noBusiness, serializer);
-    sse_encode_u_32(self.paywalledHidden, serializer);
-    sse_encode_list_String(self.paywalledSources, serializer);
-    sse_encode_bool(self.showPaywalled, serializer);
-    sse_encode_list_String(self.muted, serializer);
-    sse_encode_opt_String(self.readAt, serializer);
-  }
-
-  @protected
-  void sse_encode_news_day(NewsDay self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.when, serializer);
-    sse_encode_opt_String(self.day, serializer);
-    sse_encode_list_headline(self.rows, serializer);
   }
 
   @protected
@@ -18167,19 +17838,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_headline(
-    Headline? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_headline(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_held_state(
     HeldState? self,
     SseSerializer serializer,
@@ -18592,29 +18250,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_new_trade(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_news(News? self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_news(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_news_day(
-    NewsDay? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_news_day(self, serializer);
     }
   }
 
@@ -19615,7 +19250,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_failure_kind(self.failureKind, serializer);
     sse_encode_opt_box_autoadd_goal_input(self.goalInput, serializer);
     sse_encode_opt_box_autoadd_goal_math(self.goalMath, serializer);
-    sse_encode_opt_box_autoadd_headline(self.headline, serializer);
     sse_encode_opt_box_autoadd_held_state(self.heldState, serializer);
     sse_encode_opt_box_autoadd_holding(self.holding, serializer);
     sse_encode_opt_box_autoadd_invest_alert(self.investAlert, serializer);
@@ -19631,8 +19265,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_new_memory(self.newMemory, serializer);
     sse_encode_opt_box_autoadd_new_past_trade(self.newPastTrade, serializer);
     sse_encode_opt_box_autoadd_new_trade(self.newTrade, serializer);
-    sse_encode_opt_box_autoadd_news(self.news, serializer);
-    sse_encode_opt_box_autoadd_news_day(self.newsDay, serializer);
     sse_encode_opt_box_autoadd_overnight_item(self.overnightItem, serializer);
     sse_encode_opt_box_autoadd_own_model(self.ownModel, serializer);
     sse_encode_opt_box_autoadd_own_rule(self.ownRule, serializer);

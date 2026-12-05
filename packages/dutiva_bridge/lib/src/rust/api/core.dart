@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `business_check`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_profile`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `exercise`, `feed_item`, `guide_view`, `headline`, `holding`, `invest_call`, `invest_calls`, `invest_score`, `journey_privacy`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `of`, `paths_view`, `portfolio`, `private_moment`, `review_desk`, `review_evidence`, `shared_checkin`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `business_check`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_profile`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `exercise`, `feed_item`, `guide_view`, `holding`, `invest_call`, `invest_calls`, `invest_score`, `journey_privacy`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `of`, `paths_view`, `portfolio`, `private_moment`, `review_desk`, `review_evidence`, `shared_checkin`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 Future<PersonalTypeCodecSeam?> personalTypeCodecSeam() =>
     RustLib.instance.api.crateApiCorePersonalTypeCodecSeam();
@@ -3231,62 +3231,6 @@ class HabitKeep {
           days == other.days;
 }
 
-/// One headline, as a row shows it (Invest).
-class Headline {
-  final String id;
-
-  /// Word for word.
-  final String title;
-
-  /// Set only for a link a browser may open (`http`, `https`).
-  final String? url;
-  final String? source;
-  final String? publishedAt;
-
-  /// `event`, `news`, `view`, `move` or `filing`.
-  final String kind;
-
-  /// The instrument's chip; none for the general market.
-  final String? symbol;
-  final String? viaTheme;
-
-  const Headline({
-    required this.id,
-    required this.title,
-    this.url,
-    this.source,
-    this.publishedAt,
-    required this.kind,
-    this.symbol,
-    this.viaTheme,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      title.hashCode ^
-      url.hashCode ^
-      source.hashCode ^
-      publishedAt.hashCode ^
-      kind.hashCode ^
-      symbol.hashCode ^
-      viaTheme.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Headline &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          title == other.title &&
-          url == other.url &&
-          source == other.source &&
-          publishedAt == other.publishedAt &&
-          kind == other.kind &&
-          symbol == other.symbol &&
-          viaTheme == other.viaTheme;
-}
-
 /// A holding and the state of its check-up, for Today.
 class HeldState {
   /// Ticker.
@@ -4810,103 +4754,6 @@ class NewTrade {
           note == other.note;
 }
 
-/// Headlines for Today or one holding (Invest).
-class News {
-  /// `owned`, `market` or `holding`.
-  final String scope;
-
-  /// Today draws none: `anxious` or `drop`.
-  final String? hidden;
-  final bool empty;
-  final List<NewsDay> days;
-  final int more;
-  final bool canShowFewer;
-
-  /// A holding's price stories, folded last.
-  final List<Headline> price;
-  final bool noBusiness;
-  final int paywalledHidden;
-  final List<String> paywalledSources;
-  final bool showPaywalled;
-  final List<String> muted;
-  final String? readAt;
-
-  const News({
-    required this.scope,
-    this.hidden,
-    required this.empty,
-    required this.days,
-    required this.more,
-    required this.canShowFewer,
-    required this.price,
-    required this.noBusiness,
-    required this.paywalledHidden,
-    required this.paywalledSources,
-    required this.showPaywalled,
-    required this.muted,
-    this.readAt,
-  });
-
-  @override
-  int get hashCode =>
-      scope.hashCode ^
-      hidden.hashCode ^
-      empty.hashCode ^
-      days.hashCode ^
-      more.hashCode ^
-      canShowFewer.hashCode ^
-      price.hashCode ^
-      noBusiness.hashCode ^
-      paywalledHidden.hashCode ^
-      paywalledSources.hashCode ^
-      showPaywalled.hashCode ^
-      muted.hashCode ^
-      readAt.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is News &&
-          runtimeType == other.runtimeType &&
-          scope == other.scope &&
-          hidden == other.hidden &&
-          empty == other.empty &&
-          days == other.days &&
-          more == other.more &&
-          canShowFewer == other.canShowFewer &&
-          price == other.price &&
-          noBusiness == other.noBusiness &&
-          paywalledHidden == other.paywalledHidden &&
-          paywalledSources == other.paywalledSources &&
-          showPaywalled == other.showPaywalled &&
-          muted == other.muted &&
-          readAt == other.readAt;
-}
-
-/// One day of headlines (Invest).
-class NewsDay {
-  /// `today`, `yesterday`, `earlier` or `undated`.
-  final String when;
-
-  /// `YYYY-MM-DD`, the holder's day; none when undated.
-  final String? day;
-  final List<Headline> rows;
-
-  const NewsDay({required this.when, this.day, required this.rows});
-
-  @override
-  int get hashCode => when.hashCode ^ day.hashCode ^ rows.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is NewsDay &&
-          runtimeType == other.runtimeType &&
-          when == other.when &&
-          day == other.day &&
-          rows == other.rows;
-}
-
 /// A check-in note in the provider notes.
 class NoteLine {
   final String day;
@@ -5495,7 +5342,6 @@ class PersonalTypeCodecSeam {
   final FailureKind? failureKind;
   final GoalInput? goalInput;
   final GoalMath? goalMath;
-  final Headline? headline;
   final HeldState? heldState;
   final Holding? holding;
   final InvestAlert? investAlert;
@@ -5508,8 +5354,6 @@ class PersonalTypeCodecSeam {
   final NewMemory? newMemory;
   final NewPastTrade? newPastTrade;
   final NewTrade? newTrade;
-  final News? news;
-  final NewsDay? newsDay;
   final OvernightItem? overnightItem;
   final OwnModel? ownModel;
   final OwnRule? ownRule;
@@ -5663,7 +5507,6 @@ class PersonalTypeCodecSeam {
     this.failureKind,
     this.goalInput,
     this.goalMath,
-    this.headline,
     this.heldState,
     this.holding,
     this.investAlert,
@@ -5676,8 +5519,6 @@ class PersonalTypeCodecSeam {
     this.newMemory,
     this.newPastTrade,
     this.newTrade,
-    this.news,
-    this.newsDay,
     this.overnightItem,
     this.ownModel,
     this.ownRule,
@@ -5833,7 +5674,6 @@ class PersonalTypeCodecSeam {
       failureKind.hashCode ^
       goalInput.hashCode ^
       goalMath.hashCode ^
-      headline.hashCode ^
       heldState.hashCode ^
       holding.hashCode ^
       investAlert.hashCode ^
@@ -5846,8 +5686,6 @@ class PersonalTypeCodecSeam {
       newMemory.hashCode ^
       newPastTrade.hashCode ^
       newTrade.hashCode ^
-      news.hashCode ^
-      newsDay.hashCode ^
       overnightItem.hashCode ^
       ownModel.hashCode ^
       ownRule.hashCode ^
@@ -6005,7 +5843,6 @@ class PersonalTypeCodecSeam {
           failureKind == other.failureKind &&
           goalInput == other.goalInput &&
           goalMath == other.goalMath &&
-          headline == other.headline &&
           heldState == other.heldState &&
           holding == other.holding &&
           investAlert == other.investAlert &&
@@ -6018,8 +5855,6 @@ class PersonalTypeCodecSeam {
           newMemory == other.newMemory &&
           newPastTrade == other.newPastTrade &&
           newTrade == other.newTrade &&
-          news == other.news &&
-          newsDay == other.newsDay &&
           overnightItem == other.overnightItem &&
           ownModel == other.ownModel &&
           ownRule == other.ownRule &&

@@ -267,9 +267,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HabitKeep dco_decode_box_autoadd_habit_keep(dynamic raw);
 
   @protected
-  Headline dco_decode_box_autoadd_headline(dynamic raw);
-
-  @protected
   HeldState dco_decode_box_autoadd_held_state(dynamic raw);
 
   @protected
@@ -364,12 +361,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewTrade dco_decode_box_autoadd_new_trade(dynamic raw);
-
-  @protected
-  News dco_decode_box_autoadd_news(dynamic raw);
-
-  @protected
-  NewsDay dco_decode_box_autoadd_news_day(dynamic raw);
 
   @protected
   NoteLine dco_decode_box_autoadd_note_line(dynamic raw);
@@ -746,9 +737,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HabitKeep dco_decode_habit_keep(dynamic raw);
 
   @protected
-  Headline dco_decode_headline(dynamic raw);
-
-  @protected
   HeldState dco_decode_held_state(dynamic raw);
 
   @protected
@@ -887,9 +875,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HabitKeep> dco_decode_list_habit_keep(dynamic raw);
 
   @protected
-  List<Headline> dco_decode_list_headline(dynamic raw);
-
-  @protected
   List<HeldState> dco_decode_list_held_state(dynamic raw);
 
   @protected
@@ -927,9 +912,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<MiraSource> dco_decode_list_mira_source(dynamic raw);
-
-  @protected
-  List<NewsDay> dco_decode_list_news_day(dynamic raw);
 
   @protected
   List<NoteLine> dco_decode_list_note_line(dynamic raw);
@@ -1071,12 +1053,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewTrade dco_decode_new_trade(dynamic raw);
-
-  @protected
-  News dco_decode_news(dynamic raw);
-
-  @protected
-  NewsDay dco_decode_news_day(dynamic raw);
 
   @protected
   NoteLine dco_decode_note_line(dynamic raw);
@@ -1313,9 +1289,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HabitKeep? dco_decode_opt_box_autoadd_habit_keep(dynamic raw);
 
   @protected
-  Headline? dco_decode_opt_box_autoadd_headline(dynamic raw);
-
-  @protected
   HeldState? dco_decode_opt_box_autoadd_held_state(dynamic raw);
 
   @protected
@@ -1412,12 +1385,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewTrade? dco_decode_opt_box_autoadd_new_trade(dynamic raw);
-
-  @protected
-  News? dco_decode_opt_box_autoadd_news(dynamic raw);
-
-  @protected
-  NewsDay? dco_decode_opt_box_autoadd_news_day(dynamic raw);
 
   @protected
   NoteLine? dco_decode_opt_box_autoadd_note_line(dynamic raw);
@@ -2121,9 +2088,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HabitKeep sse_decode_box_autoadd_habit_keep(SseDeserializer deserializer);
 
   @protected
-  Headline sse_decode_box_autoadd_headline(SseDeserializer deserializer);
-
-  @protected
   HeldState sse_decode_box_autoadd_held_state(SseDeserializer deserializer);
 
   @protected
@@ -2244,12 +2208,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewTrade sse_decode_box_autoadd_new_trade(SseDeserializer deserializer);
-
-  @protected
-  News sse_decode_box_autoadd_news(SseDeserializer deserializer);
-
-  @protected
-  NewsDay sse_decode_box_autoadd_news_day(SseDeserializer deserializer);
 
   @protected
   NoteLine sse_decode_box_autoadd_note_line(SseDeserializer deserializer);
@@ -2676,9 +2634,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HabitKeep sse_decode_habit_keep(SseDeserializer deserializer);
 
   @protected
-  Headline sse_decode_headline(SseDeserializer deserializer);
-
-  @protected
   HeldState sse_decode_held_state(SseDeserializer deserializer);
 
   @protected
@@ -2841,9 +2796,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HabitKeep> sse_decode_list_habit_keep(SseDeserializer deserializer);
 
   @protected
-  List<Headline> sse_decode_list_headline(SseDeserializer deserializer);
-
-  @protected
   List<HeldState> sse_decode_list_held_state(SseDeserializer deserializer);
 
   @protected
@@ -2893,9 +2845,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<MiraSource> sse_decode_list_mira_source(SseDeserializer deserializer);
-
-  @protected
-  List<NewsDay> sse_decode_list_news_day(SseDeserializer deserializer);
 
   @protected
   List<NoteLine> sse_decode_list_note_line(SseDeserializer deserializer);
@@ -3057,12 +3006,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewTrade sse_decode_new_trade(SseDeserializer deserializer);
-
-  @protected
-  News sse_decode_news(SseDeserializer deserializer);
-
-  @protected
-  NewsDay sse_decode_news_day(SseDeserializer deserializer);
 
   @protected
   NoteLine sse_decode_note_line(SseDeserializer deserializer);
@@ -3395,9 +3338,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  Headline? sse_decode_opt_box_autoadd_headline(SseDeserializer deserializer);
-
-  @protected
   HeldState? sse_decode_opt_box_autoadd_held_state(
     SseDeserializer deserializer,
   );
@@ -3544,12 +3484,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewTrade? sse_decode_opt_box_autoadd_new_trade(SseDeserializer deserializer);
-
-  @protected
-  News? sse_decode_opt_box_autoadd_news(SseDeserializer deserializer);
-
-  @protected
-  NewsDay? sse_decode_opt_box_autoadd_news_day(SseDeserializer deserializer);
 
   @protected
   NoteLine? sse_decode_opt_box_autoadd_note_line(SseDeserializer deserializer);
@@ -4462,9 +4396,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_headline(Headline self, SseSerializer serializer);
-
-  @protected
   void sse_encode_box_autoadd_held_state(
     HeldState self,
     SseSerializer serializer,
@@ -4646,12 +4577,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     NewTrade self,
     SseSerializer serializer,
   );
-
-  @protected
-  void sse_encode_box_autoadd_news(News self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_news_day(NewsDay self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_note_line(
@@ -5245,9 +5170,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_habit_keep(HabitKeep self, SseSerializer serializer);
 
   @protected
-  void sse_encode_headline(Headline self, SseSerializer serializer);
-
-  @protected
   void sse_encode_held_state(HeldState self, SseSerializer serializer);
 
   @protected
@@ -5467,9 +5389,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_headline(List<Headline> self, SseSerializer serializer);
-
-  @protected
   void sse_encode_list_held_state(
     List<HeldState> self,
     SseSerializer serializer,
@@ -5543,9 +5462,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     List<MiraSource> self,
     SseSerializer serializer,
   );
-
-  @protected
-  void sse_encode_list_news_day(List<NewsDay> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_note_line(List<NoteLine> self, SseSerializer serializer);
@@ -5765,12 +5681,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_new_trade(NewTrade self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_news(News self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_news_day(NewsDay self, SseSerializer serializer);
 
   @protected
   void sse_encode_note_line(NoteLine self, SseSerializer serializer);
@@ -6205,12 +6115,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_headline(
-    Headline? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_held_state(
     HeldState? self,
     SseSerializer serializer,
@@ -6399,15 +6303,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_new_trade(
     NewTrade? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_news(News? self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_opt_box_autoadd_news_day(
-    NewsDay? self,
     SseSerializer serializer,
   );
 
