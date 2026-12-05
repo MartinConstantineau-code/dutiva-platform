@@ -643,6 +643,15 @@ organization, records, relationships, work, finance, governance and Helm
 methods. Internally it still delegates to monolithic `Core`; no adapter or
 behavior changes, so no WebAssembly size change is expected.
 
+2026-12-05 — Ops has a generated Flutter product surface. Its app opens
+`RustLibOps`/`OpsCore`; the generated bridge carries Ops's methods plus shared
+account, sync, vault and assistant methods instead of every product's typed
+stubs. Ops product records still use monolithic generated Dart type identities
+while both surfaces compile. The measured Ops WebAssembly runtime is
+4,918,825 bytes (gzip 1,750,752), down 1,677,246 bytes from the typed-stub
+measurement of 6,596,071. Ops's monolithic compatibility methods, UniFFI
+product object and other products remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

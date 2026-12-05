@@ -7,9 +7,9 @@
 // amount in exact decimal with its currency. The app only asks, and shows
 // the core's refusal codes in words.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/ops.dart';
 
-export 'package:dutiva_bridge/dutiva_bridge.dart'
+export 'package:dutiva_bridge/ops.dart'
     show
         AgentCap,
         AgentProposal,
@@ -352,7 +352,7 @@ abstract interface class CorePort {
 class BridgeCore implements CorePort {
   BridgeCore(this._core);
 
-  final DutivaCore _core;
+  final OpsCore _core;
 
   @override
   Future<String?> signedInEmail() => _core.signedInEmail();

@@ -5,7 +5,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:dutiva_access/dutiva_access.dart';
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/ops.dart';
 import 'package:dutiva_design/hr.dart' show registerHrFontLicenses;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
@@ -71,9 +71,9 @@ Future<void> main() async {
 /// install and lives only in the platform's secure store; losing it means a
 /// fresh sync, never lost records.
 Future<Workspace> _boot() async {
-  await RustLib.init();
+  await RustLibOps.init();
   if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const NotConfigured();
-  final DutivaCore core;
+  final OpsCore core;
   if (kIsWeb) {
     // The browser keeps the copy and its key its own way (ADR-0008).
     core = await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey);
@@ -89,7 +89,7 @@ Future<Workspace> _boot() async {
       List.generate(32, (i) => int.parse(hex!.substring(i * 2, i * 2 + 2), radix: 16)),
     );
     final dir = await getApplicationSupportDirectory();
-    core = await DutivaCore.openOps(
+    core = await OpsCore.openOps(
       dbPath: '${dir.path}/ops.db',
       key: key,
       supabaseUrl: _supabaseUrl,
