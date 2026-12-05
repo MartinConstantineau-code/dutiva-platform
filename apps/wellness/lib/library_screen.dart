@@ -13,7 +13,7 @@
 // "Or see the whole shelf." opens every theme at once; "From the library"
 // on Today opens one read here.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';

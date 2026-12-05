@@ -28,6 +28,7 @@
 // Section: imports
 
 use crate::api::core::*;
+use crate::api::wellness_voice::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
 use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
@@ -40,7 +41,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1299153348;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1423439700;
 
 // Section: executor
 
@@ -12099,7 +12100,8 @@ fn wire__crate__api__core__DutivaCore_mira_hold_unsent_impl(
             let api_message = <String>::sse_decode(&mut deserializer);
             let api_lang = <String>::sse_decode(&mut deserializer);
             let api_photos = <Vec<Vec<u8>>>::sse_decode(&mut deserializer);
-            let api_signal = <crate::api::core::CrisisSignal>::sse_decode(&mut deserializer);
+            let api_signal =
+                <crate::api::wellness_voice::CrisisSignal>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -21119,7 +21121,7 @@ fn wire__crate__api__core__DutivaCore_your_days_impl(
         },
     )
 }
-fn wire__crate__api__core__LipsyncLine_add_part_impl(
+fn wire__crate__api__wellness_voice__LipsyncLine_add_part_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21162,7 +21164,7 @@ fn wire__crate__api__core__LipsyncLine_add_part_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = crate::api::core::LipsyncLine::add_part(
+                let output_ok = crate::api::wellness_voice::LipsyncLine::add_part(
                     &*api_that_guard,
                     api_track,
                     api_at,
@@ -21173,7 +21175,7 @@ fn wire__crate__api__core__LipsyncLine_add_part_impl(
         },
     )
 }
-fn wire__crate__api__core__LipsyncLine_device_impl(
+fn wire__crate__api__wellness_voice__LipsyncLine_device_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21199,7 +21201,7 @@ fn wire__crate__api__core__LipsyncLine_device_impl(
             let api_pace = <f64>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::LipsyncLine::device(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::LipsyncLine::device(
                     api_caption,
                     api_lang,
                     api_pace,
@@ -21209,7 +21211,7 @@ fn wire__crate__api__core__LipsyncLine_device_impl(
         },
     )
 }
-fn wire__crate__api__core__LipsyncLine_exact_impl(
+fn wire__crate__api__wellness_voice__LipsyncLine_exact_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21234,14 +21236,16 @@ fn wire__crate__api__core__LipsyncLine_exact_impl(
             let api_lang = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok =
-                    Ok::<_, ()>(crate::api::core::LipsyncLine::exact(api_caption, api_lang))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::LipsyncLine::exact(
+                    api_caption,
+                    api_lang,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__LipsyncLine_frame_impl(
+fn wire__crate__api__wellness_voice__LipsyncLine_frame_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21282,7 +21286,7 @@ fn wire__crate__api__core__LipsyncLine_frame_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::LipsyncLine::frame(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::LipsyncLine::frame(
                     &*api_that_guard,
                     api_wall,
                 ))?;
@@ -21291,7 +21295,7 @@ fn wire__crate__api__core__LipsyncLine_frame_impl(
         },
     )
 }
-fn wire__crate__api__core__LipsyncLine_frame_heard_impl(
+fn wire__crate__api__wellness_voice__LipsyncLine_frame_heard_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21332,7 +21336,7 @@ fn wire__crate__api__core__LipsyncLine_frame_heard_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::LipsyncLine::frame_heard(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::LipsyncLine::frame_heard(
                     &*api_that_guard,
                     api_heard,
                 ))?;
@@ -21341,7 +21345,7 @@ fn wire__crate__api__core__LipsyncLine_frame_heard_impl(
         },
     )
 }
-fn wire__crate__api__core__LipsyncLine_learned_pace_impl(
+fn wire__crate__api__wellness_voice__LipsyncLine_learned_pace_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21381,15 +21385,15 @@ fn wire__crate__api__core__LipsyncLine_learned_pace_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::LipsyncLine::learned_pace(
-                    &*api_that_guard,
-                ))?;
+                let output_ok = Ok::<_, ()>(
+                    crate::api::wellness_voice::LipsyncLine::learned_pace(&*api_that_guard),
+                )?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__LipsyncLine_on_voice_end_impl(
+fn wire__crate__api__wellness_voice__LipsyncLine_on_voice_end_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21432,7 +21436,7 @@ fn wire__crate__api__core__LipsyncLine_on_voice_end_impl(
                 }
                 let api_that_guard = api_that_guard.unwrap();
                 let output_ok = Ok::<_, ()>({
-                    crate::api::core::LipsyncLine::on_voice_end(
+                    crate::api::wellness_voice::LipsyncLine::on_voice_end(
                         &*api_that_guard,
                         api_wall,
                         api_finished,
@@ -21443,7 +21447,7 @@ fn wire__crate__api__core__LipsyncLine_on_voice_end_impl(
         },
     )
 }
-fn wire__crate__api__core__LipsyncLine_on_voice_start_impl(
+fn wire__crate__api__wellness_voice__LipsyncLine_on_voice_start_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21485,14 +21489,17 @@ fn wire__crate__api__core__LipsyncLine_on_voice_start_impl(
                 }
                 let api_that_guard = api_that_guard.unwrap();
                 let output_ok = Ok::<_, ()>({
-                    crate::api::core::LipsyncLine::on_voice_start(&*api_that_guard, api_wall);
+                    crate::api::wellness_voice::LipsyncLine::on_voice_start(
+                        &*api_that_guard,
+                        api_wall,
+                    );
                 })?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__LipsyncLine_on_word_impl(
+fn wire__crate__api__wellness_voice__LipsyncLine_on_word_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21535,7 +21542,7 @@ fn wire__crate__api__core__LipsyncLine_on_word_impl(
                 }
                 let api_that_guard = api_that_guard.unwrap();
                 let output_ok = Ok::<_, ()>({
-                    crate::api::core::LipsyncLine::on_word(
+                    crate::api::wellness_voice::LipsyncLine::on_word(
                         &*api_that_guard,
                         api_spoken_index,
                         api_wall,
@@ -21546,7 +21553,7 @@ fn wire__crate__api__core__LipsyncLine_on_word_impl(
         },
     )
 }
-fn wire__crate__api__core__LipsyncLine_set_complete_impl(
+fn wire__crate__api__wellness_voice__LipsyncLine_set_complete_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21587,14 +21594,14 @@ fn wire__crate__api__core__LipsyncLine_set_complete_impl(
                 }
                 let api_that_guard = api_that_guard.unwrap();
                 let output_ok = Ok::<_, ()>({
-                    crate::api::core::LipsyncLine::set_complete(&*api_that_guard);
+                    crate::api::wellness_voice::LipsyncLine::set_complete(&*api_that_guard);
                 })?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__LipsyncLine_silent_impl(
+fn wire__crate__api__wellness_voice__LipsyncLine_silent_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21619,14 +21626,16 @@ fn wire__crate__api__core__LipsyncLine_silent_impl(
             let api_lang = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok =
-                    Ok::<_, ()>(crate::api::core::LipsyncLine::silent(api_caption, api_lang))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::LipsyncLine::silent(
+                    api_caption,
+                    api_lang,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__LipsyncLine_spoken_form_impl(
+fn wire__crate__api__wellness_voice__LipsyncLine_spoken_form_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21666,14 +21675,15 @@ fn wire__crate__api__core__LipsyncLine_spoken_form_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok =
-                    Ok::<_, ()>(crate::api::core::LipsyncLine::spoken_form(&*api_that_guard))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::LipsyncLine::spoken_form(
+                    &*api_that_guard,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__LipsyncLine_stop_impl(
+fn wire__crate__api__wellness_voice__LipsyncLine_stop_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21714,14 +21724,14 @@ fn wire__crate__api__core__LipsyncLine_stop_impl(
                 }
                 let api_that_guard = api_that_guard.unwrap();
                 let output_ok = Ok::<_, ()>({
-                    crate::api::core::LipsyncLine::stop(&*api_that_guard);
+                    crate::api::wellness_voice::LipsyncLine::stop(&*api_that_guard);
                 })?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__LocalVoice_cancel_impl(
+fn wire__crate__api__wellness_voice__LocalVoice_cancel_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -21764,7 +21774,7 @@ fn wire__crate__api__core__LocalVoice_cancel_impl(
                     }
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = Ok::<_, ()>({
-                        crate::api::core::LocalVoice::cancel(&*api_that_guard);
+                        crate::api::wellness_voice::LocalVoice::cancel(&*api_that_guard);
                     })?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -21772,7 +21782,7 @@ fn wire__crate__api__core__LocalVoice_cancel_impl(
         },
     )
 }
-fn wire__crate__api__core__LocalVoice_fits_impl(
+fn wire__crate__api__wellness_voice__LocalVoice_fits_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -21813,7 +21823,7 @@ fn wire__crate__api__core__LocalVoice_fits_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::LocalVoice::fits(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::LocalVoice::fits(
                     &*api_that_guard,
                     api_sentence,
                 ))?;
@@ -21822,7 +21832,7 @@ fn wire__crate__api__core__LocalVoice_fits_impl(
         },
     )
 }
-fn wire__crate__api__core__LocalVoice_load_impl(
+fn wire__crate__api__wellness_voice__LocalVoice_load_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -21844,18 +21854,19 @@ fn wire__crate__api__core__LocalVoice_load_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_assets = <crate::api::core::LocalVoiceAssets>::sse_decode(&mut deserializer);
+            let api_assets =
+                <crate::api::wellness_voice::LocalVoiceAssets>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
-                    let output_ok = crate::api::core::LocalVoice::load(api_assets)?;
+                    let output_ok = crate::api::wellness_voice::LocalVoice::load(api_assets)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
         },
     )
 }
-fn wire__crate__api__core__LocalVoice_speak_impl(
+fn wire__crate__api__wellness_voice__LocalVoice_speak_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -21901,7 +21912,7 @@ fn wire__crate__api__core__LocalVoice_speak_impl(
                         }
                     }
                     let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = crate::api::core::LocalVoice::speak(
+                    let output_ok = crate::api::wellness_voice::LocalVoice::speak(
                         &*api_that_guard,
                         api_sentence,
                         api_lang,
@@ -21914,7 +21925,7 @@ fn wire__crate__api__core__LocalVoice_speak_impl(
         },
     )
 }
-fn wire__crate__api__core__LocalVoice_tune_impl(
+fn wire__crate__api__wellness_voice__LocalVoice_tune_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -21960,7 +21971,7 @@ fn wire__crate__api__core__LocalVoice_tune_impl(
                         }
                     }
                     let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = crate::api::core::LocalVoice::tune(
+                    let output_ok = crate::api::wellness_voice::LocalVoice::tune(
                         &*api_that_guard,
                         api_frames_after_eos,
                         api_sound_level,
@@ -21973,7 +21984,7 @@ fn wire__crate__api__core__LocalVoice_tune_impl(
         },
     )
 }
-fn wire__crate__api__core__LocalVoice_warmup_impl(
+fn wire__crate__api__wellness_voice__LocalVoice_warmup_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -22015,14 +22026,15 @@ fn wire__crate__api__core__LocalVoice_warmup_impl(
                         }
                     }
                     let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = crate::api::core::LocalVoice::warmup(&*api_that_guard)?;
+                    let output_ok =
+                        crate::api::wellness_voice::LocalVoice::warmup(&*api_that_guard)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
         },
     )
 }
-fn wire__crate__api__core__SpeechStream_finish_impl(
+fn wire__crate__api__wellness_voice__SpeechStream_finish_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22063,14 +22075,14 @@ fn wire__crate__api__core__SpeechStream_finish_impl(
                 }
                 let api_that_guard = api_that_guard.unwrap();
                 let output_ok = Ok::<_, ()>({
-                    crate::api::core::SpeechStream::finish(&*api_that_guard);
+                    crate::api::wellness_voice::SpeechStream::finish(&*api_that_guard);
                 })?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__SpeechStream_is_over_impl(
+fn wire__crate__api__wellness_voice__SpeechStream_is_over_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22110,14 +22122,15 @@ fn wire__crate__api__core__SpeechStream_is_over_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok =
-                    Ok::<_, ()>(crate::api::core::SpeechStream::is_over(&*api_that_guard))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::SpeechStream::is_over(
+                    &*api_that_guard,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__SpeechStream_new_impl(
+fn wire__crate__api__wellness_voice__SpeechStream_new_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22141,13 +22154,14 @@ fn wire__crate__api__core__SpeechStream_new_impl(
             let api_voice = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::SpeechStream::new(api_voice))?;
+                let output_ok =
+                    Ok::<_, ()>(crate::api::wellness_voice::SpeechStream::new(api_voice))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__SpeechStream_next_part_impl(
+fn wire__crate__api__wellness_voice__SpeechStream_next_part_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -22189,14 +22203,15 @@ fn wire__crate__api__core__SpeechStream_next_part_impl(
                         }
                     }
                     let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = crate::api::core::SpeechStream::next_part(&*api_that_guard)?;
+                    let output_ok =
+                        crate::api::wellness_voice::SpeechStream::next_part(&*api_that_guard)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
         },
     )
 }
-fn wire__crate__api__core__SpeechStream_push_bytes_impl(
+fn wire__crate__api__wellness_voice__SpeechStream_push_bytes_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -22240,7 +22255,10 @@ fn wire__crate__api__core__SpeechStream_push_bytes_impl(
                     }
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = Ok::<_, ()>({
-                        crate::api::core::SpeechStream::push_bytes(&*api_that_guard, api_chunk);
+                        crate::api::wellness_voice::SpeechStream::push_bytes(
+                            &*api_that_guard,
+                            api_chunk,
+                        );
                     })?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -22248,7 +22266,7 @@ fn wire__crate__api__core__SpeechStream_push_bytes_impl(
         },
     )
 }
-fn wire__crate__api__core__SpeechStream_push_line_impl(
+fn wire__crate__api__wellness_voice__SpeechStream_push_line_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -22292,7 +22310,10 @@ fn wire__crate__api__core__SpeechStream_push_line_impl(
                     }
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = Ok::<_, ()>({
-                        crate::api::core::SpeechStream::push_line(&*api_that_guard, api_line);
+                        crate::api::wellness_voice::SpeechStream::push_line(
+                            &*api_that_guard,
+                            api_line,
+                        );
                     })?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -22300,7 +22321,7 @@ fn wire__crate__api__core__SpeechStream_push_line_impl(
         },
     )
 }
-fn wire__crate__api__core__SpeechStream_push_wav_impl(
+fn wire__crate__api__wellness_voice__SpeechStream_push_wav_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -22347,7 +22368,7 @@ fn wire__crate__api__core__SpeechStream_push_wav_impl(
                     }
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = Ok::<_, ()>({
-                        crate::api::core::SpeechStream::push_wav(
+                        crate::api::wellness_voice::SpeechStream::push_wav(
                             &*api_that_guard,
                             api_index,
                             api_voice,
@@ -22361,7 +22382,7 @@ fn wire__crate__api__core__SpeechStream_push_wav_impl(
         },
     )
 }
-fn wire__crate__api__core__SpeechStream_voice_impl(
+fn wire__crate__api__wellness_voice__SpeechStream_voice_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22401,14 +22422,15 @@ fn wire__crate__api__core__SpeechStream_voice_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok =
-                    Ok::<_, ()>(crate::api::core::SpeechStream::voice(&*api_that_guard))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::SpeechStream::voice(
+                    &*api_that_guard,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_ear_ended_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_ear_ended_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22449,7 +22471,7 @@ fn wire__crate__api__core__VoiceCall_ear_ended_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::ear_ended(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::ear_ended(
                     &*api_that_guard,
                     api_session,
                 ))?;
@@ -22458,7 +22480,7 @@ fn wire__crate__api__core__VoiceCall_ear_ended_impl(
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_ear_failed_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_ear_failed_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22500,7 +22522,7 @@ fn wire__crate__api__core__VoiceCall_ear_failed_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::ear_failed(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::ear_failed(
                     &*api_that_guard,
                     api_session,
                     api_failure,
@@ -22510,7 +22532,7 @@ fn wire__crate__api__core__VoiceCall_ear_failed_impl(
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_end_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_end_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22550,13 +22572,14 @@ fn wire__crate__api__core__VoiceCall_end_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::end(&*api_that_guard))?;
+                let output_ok =
+                    Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::end(&*api_that_guard))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_greet_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_greet_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22597,7 +22620,7 @@ fn wire__crate__api__core__VoiceCall_greet_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::greet(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::greet(
                     &*api_that_guard,
                     api_text,
                 ))?;
@@ -22606,7 +22629,7 @@ fn wire__crate__api__core__VoiceCall_greet_impl(
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_heard_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_heard_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22649,7 +22672,7 @@ fn wire__crate__api__core__VoiceCall_heard_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::heard(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::heard(
                     &*api_that_guard,
                     api_session,
                     api_text,
@@ -22660,7 +22683,7 @@ fn wire__crate__api__core__VoiceCall_heard_impl(
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_new_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_new_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22683,13 +22706,13 @@ fn wire__crate__api__core__VoiceCall_new_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::new())?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::new())?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_reply_busy_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_reply_busy_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22731,7 +22754,7 @@ fn wire__crate__api__core__VoiceCall_reply_busy_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::reply_busy(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::reply_busy(
                     &*api_that_guard,
                     api_turn,
                     api_tools,
@@ -22741,7 +22764,7 @@ fn wire__crate__api__core__VoiceCall_reply_busy_impl(
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_reply_deadline_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_reply_deadline_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22782,16 +22805,17 @@ fn wire__crate__api__core__VoiceCall_reply_deadline_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::reply_deadline(
-                    &*api_that_guard,
-                    api_turn,
-                ))?;
+                let output_ok =
+                    Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::reply_deadline(
+                        &*api_that_guard,
+                        api_turn,
+                    ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_reply_delta_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_reply_delta_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22834,7 +22858,7 @@ fn wire__crate__api__core__VoiceCall_reply_delta_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::reply_delta(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::reply_delta(
                     &*api_that_guard,
                     api_turn,
                     api_text,
@@ -22845,7 +22869,7 @@ fn wire__crate__api__core__VoiceCall_reply_delta_impl(
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_reply_done_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_reply_done_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22887,7 +22911,7 @@ fn wire__crate__api__core__VoiceCall_reply_done_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::reply_done(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::reply_done(
                     &*api_that_guard,
                     api_turn,
                     api_ok,
@@ -22897,7 +22921,7 @@ fn wire__crate__api__core__VoiceCall_reply_done_impl(
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_silence_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_silence_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22938,7 +22962,7 @@ fn wire__crate__api__core__VoiceCall_silence_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::silence(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::silence(
                     &*api_that_guard,
                     api_token,
                 ))?;
@@ -22947,7 +22971,7 @@ fn wire__crate__api__core__VoiceCall_silence_impl(
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_speech_ended_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_speech_ended_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -22989,7 +23013,7 @@ fn wire__crate__api__core__VoiceCall_speech_ended_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::speech_ended(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::speech_ended(
                     &*api_that_guard,
                     api_turn,
                     api_finished,
@@ -22999,7 +23023,7 @@ fn wire__crate__api__core__VoiceCall_speech_ended_impl(
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_speech_started_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_speech_started_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -23040,16 +23064,17 @@ fn wire__crate__api__core__VoiceCall_speech_started_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::speech_started(
-                    &*api_that_guard,
-                    api_turn,
-                ))?;
+                let output_ok =
+                    Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::speech_started(
+                        &*api_that_guard,
+                        api_turn,
+                    ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_start_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_start_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -23089,13 +23114,15 @@ fn wire__crate__api__core__VoiceCall_start_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::start(&*api_that_guard))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::start(
+                    &*api_that_guard,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_tap_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_tap_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -23135,13 +23162,14 @@ fn wire__crate__api__core__VoiceCall_tap_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::tap(&*api_that_guard))?;
+                let output_ok =
+                    Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::tap(&*api_that_guard))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_toggle_mute_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_toggle_mute_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -23181,14 +23209,15 @@ fn wire__crate__api__core__VoiceCall_toggle_mute_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok =
-                    Ok::<_, ()>(crate::api::core::VoiceCall::toggle_mute(&*api_that_guard))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::toggle_mute(
+                    &*api_that_guard,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_toggle_quiet_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_toggle_quiet_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -23228,14 +23257,15 @@ fn wire__crate__api__core__VoiceCall_toggle_quiet_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok =
-                    Ok::<_, ()>(crate::api::core::VoiceCall::toggle_quiet(&*api_that_guard))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::toggle_quiet(
+                    &*api_that_guard,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__VoiceCall_view_impl(
+fn wire__crate__api__wellness_voice__VoiceCall_view_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -23275,13 +23305,15 @@ fn wire__crate__api__core__VoiceCall_view_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Ok::<_, ()>(crate::api::core::VoiceCall::view(&*api_that_guard))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::VoiceCall::view(
+                    &*api_that_guard,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__carried_text_impl(
+fn wire__crate__api__wellness_voice__carried_text_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -23305,7 +23337,7 @@ fn wire__crate__api__core__carried_text_impl(
             let api_raw = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::carried_text(api_raw))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::carried_text(api_raw))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -23340,7 +23372,7 @@ fn wire__crate__api__core__core_version_impl(
         },
     )
 }
-fn wire__crate__api__core__crisis_signal_impl(
+fn wire__crate__api__wellness_voice__crisis_signal_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -23364,13 +23396,13 @@ fn wire__crate__api__core__crisis_signal_impl(
             let api_text = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::crisis_signal(api_text))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::crisis_signal(api_text))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__crisis_window_impl(
+fn wire__crate__api__wellness_voice__crisis_window_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -23393,13 +23425,13 @@ fn wire__crate__api__core__crisis_window_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::crisis_window())?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::crisis_window())?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__guide_gentle_checks_impl(
+fn wire__crate__api__wellness_voice__guide_gentle_checks_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -23424,14 +23456,15 @@ fn wire__crate__api__core__guide_gentle_checks_impl(
             let api_kind = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok =
-                    Ok::<_, ()>(crate::api::core::guide_gentle_checks(api_body, api_kind))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::guide_gentle_checks(
+                    api_body, api_kind,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__guide_section_kinds_impl(
+fn wire__crate__api__wellness_voice__guide_section_kinds_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -23455,13 +23488,14 @@ fn wire__crate__api__core__guide_section_kinds_impl(
             let api_section = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::guide_section_kinds(api_section))?;
+                let output_ok =
+                    Ok::<_, ()>(crate::api::wellness_voice::guide_section_kinds(api_section))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__guide_suggest_link_impl(
+fn wire__crate__api__wellness_voice__guide_suggest_link_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -23489,7 +23523,7 @@ fn wire__crate__api__core__guide_suggest_link_impl(
             let api_exercise_titles = <Vec<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::guide_suggest_link(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::guide_suggest_link(
                     api_body,
                     api_habit_ids,
                     api_habit_names,
@@ -24114,7 +24148,7 @@ fn wire__crate__api__core__init_app_impl(
         },
     )
 }
-fn wire__crate__api__core__lipsync_line_key_impl(
+fn wire__crate__api__wellness_voice__lipsync_line_key_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -24138,13 +24172,14 @@ fn wire__crate__api__core__lipsync_line_key_impl(
             let api_text = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::lipsync_line_key(api_text))?;
+                let output_ok =
+                    Ok::<_, ()>(crate::api::wellness_voice::lipsync_line_key(api_text))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__lipsync_spoken_form_impl(
+fn wire__crate__api__wellness_voice__lipsync_spoken_form_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -24169,8 +24204,10 @@ fn wire__crate__api__core__lipsync_spoken_form_impl(
             let api_lang = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok =
-                    Ok::<_, ()>(crate::api::core::lipsync_spoken_form(api_caption, api_lang))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::lipsync_spoken_form(
+                    api_caption,
+                    api_lang,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -24265,7 +24302,7 @@ fn wire__crate__api__core__own_model_suggestions_impl(
         },
     )
 }
-fn wire__crate__api__core__think_source_impl(
+fn wire__crate__api__wellness_voice__think_source_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -24286,12 +24323,13 @@ fn wire__crate__api__core__think_source_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_signal = <crate::api::core::CrisisSignal>::sse_decode(&mut deserializer);
+            let api_signal =
+                <crate::api::wellness_voice::CrisisSignal>::sse_decode(&mut deserializer);
             let api_device_ok = <bool>::sse_decode(&mut deserializer);
             let api_online = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::think_source(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::think_source(
                     api_signal,
                     api_device_ok,
                     api_online,
@@ -24301,7 +24339,7 @@ fn wire__crate__api__core__think_source_impl(
         },
     )
 }
-fn wire__crate__api__core__thread_crisis_impl(
+fn wire__crate__api__wellness_voice__thread_crisis_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -24325,13 +24363,13 @@ fn wire__crate__api__core__thread_crisis_impl(
             let api_recent = <Vec<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::thread_crisis(api_recent))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::thread_crisis(api_recent))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__voice_line_source_impl(
+fn wire__crate__api__wellness_voice__voice_line_source_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -24352,13 +24390,13 @@ fn wire__crate__api__core__voice_line_source_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_plan = <crate::api::core::SpeakPlan>::sse_decode(&mut deserializer);
+            let api_plan = <crate::api::wellness_voice::SpeakPlan>::sse_decode(&mut deserializer);
             let api_caption = <String>::sse_decode(&mut deserializer);
             let api_pack_keys = <Vec<String>>::sse_decode(&mut deserializer);
             let api_is_safety = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::voice_line_source(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::voice_line_source(
                     api_plan,
                     api_caption,
                     api_pack_keys,
@@ -24369,7 +24407,7 @@ fn wire__crate__api__core__voice_line_source_impl(
         },
     )
 }
-fn wire__crate__api__core__voice_listen_route_impl(
+fn wire__crate__api__wellness_voice__voice_listen_route_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -24396,7 +24434,7 @@ fn wire__crate__api__core__voice_listen_route_impl(
             let api_consent = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::voice_listen_route(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::voice_listen_route(
                     api_on_device,
                     api_server,
                     api_platform,
@@ -24407,7 +24445,7 @@ fn wire__crate__api__core__voice_listen_route_impl(
         },
     )
 }
-fn wire__crate__api__core__voice_local_ok_impl(
+fn wire__crate__api__wellness_voice__voice_local_ok_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -24428,16 +24466,16 @@ fn wire__crate__api__core__voice_local_ok_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_facts = <crate::api::core::LocalFacts>::sse_decode(&mut deserializer);
+            let api_facts = <crate::api::wellness_voice::LocalFacts>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::voice_local_ok(api_facts))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::voice_local_ok(api_facts))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__voice_pack_voice_impl(
+fn wire__crate__api__wellness_voice__voice_pack_voice_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -24462,14 +24500,15 @@ fn wire__crate__api__core__voice_pack_voice_impl(
             let api_recipe = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok =
-                    Ok::<_, ()>(crate::api::core::voice_pack_voice(api_voice, api_recipe))?;
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::voice_pack_voice(
+                    api_voice, api_recipe,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__voice_recipe_problems_impl(
+fn wire__crate__api__wellness_voice__voice_recipe_problems_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -24494,7 +24533,7 @@ fn wire__crate__api__core__voice_recipe_problems_impl(
             let api_voice = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::voice_recipe_problems(
+                let output_ok = Ok::<_, ()>(crate::api::wellness_voice::voice_recipe_problems(
                     api_recipe, api_voice,
                 ))?;
                 std::result::Result::Ok(output_ok)
@@ -24502,7 +24541,7 @@ fn wire__crate__api__core__voice_recipe_problems_impl(
         },
     )
 }
-fn wire__crate__api__core__voice_speak_plan_impl(
+fn wire__crate__api__wellness_voice__voice_speak_plan_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -24523,16 +24562,17 @@ fn wire__crate__api__core__voice_speak_plan_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_facts = <crate::api::core::SpeakFacts>::sse_decode(&mut deserializer);
+            let api_facts = <crate::api::wellness_voice::SpeakFacts>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::voice_speak_plan(api_facts))?;
+                let output_ok =
+                    Ok::<_, ()>(crate::api::wellness_voice::voice_speak_plan(api_facts))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__voice_spoken_text_impl(
+fn wire__crate__api__wellness_voice__voice_spoken_text_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -24556,13 +24596,14 @@ fn wire__crate__api__core__voice_spoken_text_impl(
             let api_markdown = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::voice_spoken_text(api_markdown))?;
+                let output_ok =
+                    Ok::<_, ()>(crate::api::wellness_voice::voice_spoken_text(api_markdown))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__core__voices_match_impl(
+fn wire__crate__api__wellness_voice__voices_match_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -24587,7 +24628,8 @@ fn wire__crate__api__core__voices_match_impl(
             let api_b = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::voices_match(api_a, api_b))?;
+                let output_ok =
+                    Ok::<_, ()>(crate::api::wellness_voice::voices_match(api_a, api_b))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -26182,7 +26224,7 @@ impl SseDecode for crate::api::core::BusinessCheck {
     }
 }
 
-impl SseDecode for crate::api::core::CallAction {
+impl SseDecode for crate::api::wellness_voice::CallAction {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_action = <String>::sse_decode(deserializer);
@@ -26191,7 +26233,7 @@ impl SseDecode for crate::api::core::CallAction {
         let mut var_ms = <u32>::sse_decode(deserializer);
         let mut var_on_ = <bool>::sse_decode(deserializer);
         let mut var_safety = <bool>::sse_decode(deserializer);
-        return crate::api::core::CallAction {
+        return crate::api::wellness_voice::CallAction {
             action: var_action,
             id: var_id,
             text: var_text,
@@ -26326,7 +26368,7 @@ impl SseDecode for crate::api::core::CallTranche {
     }
 }
 
-impl SseDecode for crate::api::core::CallView {
+impl SseDecode for crate::api::wellness_voice::CallView {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_state = <String>::sse_decode(deserializer);
@@ -26335,7 +26377,7 @@ impl SseDecode for crate::api::core::CallView {
         let mut var_busy = <Vec<String>>::sse_decode(deserializer);
         let mut var_muted = <bool>::sse_decode(deserializer);
         let mut var_quiet = <bool>::sse_decode(deserializer);
-        return crate::api::core::CallView {
+        return crate::api::wellness_voice::CallView {
             state: var_state,
             note: var_note,
             heard: var_heard,
@@ -27090,12 +27132,12 @@ impl SseDecode for crate::api::core::CompiledLine {
     }
 }
 
-impl SseDecode for crate::api::core::CrisisSignal {
+impl SseDecode for crate::api::wellness_voice::CrisisSignal {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_selfHarm = <bool>::sse_decode(deserializer);
         let mut var_others = <bool>::sse_decode(deserializer);
-        return crate::api::core::CrisisSignal {
+        return crate::api::wellness_voice::CrisisSignal {
             self_harm: var_selfHarm,
             others: var_others,
         };
@@ -29713,7 +29755,7 @@ impl SseDecode for crate::api::core::LinkCandidate {
     }
 }
 
-impl SseDecode for crate::api::core::LipsyncFrame {
+impl SseDecode for crate::api::wellness_voice::LipsyncFrame {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_active = <bool>::sse_decode(deserializer);
@@ -29731,7 +29773,7 @@ impl SseDecode for crate::api::core::LipsyncFrame {
         let mut var_sentences = <u32>::sse_decode(deserializer);
         let mut var_ended = <bool>::sse_decode(deserializer);
         let mut var_ok = <bool>::sse_decode(deserializer);
-        return crate::api::core::LipsyncFrame {
+        return crate::api::wellness_voice::LipsyncFrame {
             active: var_active,
             loading: var_loading,
             exact: var_exact,
@@ -29859,13 +29901,15 @@ impl SseDecode for Vec<crate::api::core::BusinessCheck> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::CallAction> {
+impl SseDecode for Vec<crate::api::wellness_voice::CallAction> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::CallAction>::sse_decode(deserializer));
+            ans_.push(<crate::api::wellness_voice::CallAction>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -31645,13 +31689,15 @@ impl SseDecode for Vec<crate::api::core::SharedCheckin> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SpeakSource> {
+impl SseDecode for Vec<crate::api::wellness_voice::SpeakSource> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SpeakSource>::sse_decode(deserializer));
+            ans_.push(<crate::api::wellness_voice::SpeakSource>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -31830,7 +31876,7 @@ impl SseDecode for crate::api::core::LiveEvent {
     }
 }
 
-impl SseDecode for crate::api::core::LocalFacts {
+impl SseDecode for crate::api::wellness_voice::LocalFacts {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_freeMemMb = <u32>::sse_decode(deserializer);
@@ -31839,7 +31885,7 @@ impl SseDecode for crate::api::core::LocalFacts {
         let mut var_thermal = <u8>::sse_decode(deserializer);
         let mut var_warmupSpeed = <f64>::sse_decode(deserializer);
         let mut var_cpuDotprodFp16 = <bool>::sse_decode(deserializer);
-        return crate::api::core::LocalFacts {
+        return crate::api::wellness_voice::LocalFacts {
             free_mem_mb: var_freeMemMb,
             abi64: var_abi64,
             power_saver: var_powerSaver,
@@ -31868,7 +31914,7 @@ impl SseDecode for crate::api::core::LocalProposal {
     }
 }
 
-impl SseDecode for crate::api::core::LocalVoiceAssets {
+impl SseDecode for crate::api::wellness_voice::LocalVoiceAssets {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_voiceId = <String>::sse_decode(deserializer);
@@ -31876,7 +31922,7 @@ impl SseDecode for crate::api::core::LocalVoiceAssets {
         let mut var_weights = <String>::sse_decode(deserializer);
         let mut var_tokenizer = <String>::sse_decode(deserializer);
         let mut var_voice = <String>::sse_decode(deserializer);
-        return crate::api::core::LocalVoiceAssets {
+        return crate::api::wellness_voice::LocalVoiceAssets {
             voice_id: var_voiceId,
             config: var_config,
             weights: var_weights,
@@ -32633,11 +32679,13 @@ impl SseDecode for Option<crate::api::core::LinkCandidate> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::LocalFacts> {
+impl SseDecode for Option<crate::api::wellness_voice::LocalFacts> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::LocalFacts>::sse_decode(deserializer));
+            return Some(<crate::api::wellness_voice::LocalFacts>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -32690,11 +32738,13 @@ impl SseDecode for Option<crate::api::core::PrivateMomentView> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::SpeechPart> {
+impl SseDecode for Option<crate::api::wellness_voice::SpeechPart> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::SpeechPart>::sse_decode(deserializer));
+            return Some(<crate::api::wellness_voice::SpeechPart>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -33403,7 +33453,7 @@ impl SseDecode for crate::api::core::SharedCheckin {
     }
 }
 
-impl SseDecode for crate::api::core::SpeakFacts {
+impl SseDecode for crate::api::wellness_voice::SpeakFacts {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_lang = <String>::sse_decode(deserializer);
@@ -33411,8 +33461,9 @@ impl SseDecode for crate::api::core::SpeakFacts {
         let mut var_serverVoice = <String>::sse_decode(deserializer);
         let mut var_platformVoice = <bool>::sse_decode(deserializer);
         let mut var_localVoice = <String>::sse_decode(deserializer);
-        let mut var_localFacts = <Option<crate::api::core::LocalFacts>>::sse_decode(deserializer);
-        return crate::api::core::SpeakFacts {
+        let mut var_localFacts =
+            <Option<crate::api::wellness_voice::LocalFacts>>::sse_decode(deserializer);
+        return crate::api::wellness_voice::SpeakFacts {
             lang: var_lang,
             pack_voice: var_packVoice,
             server_voice: var_serverVoice,
@@ -33423,14 +33474,16 @@ impl SseDecode for crate::api::core::SpeakFacts {
     }
 }
 
-impl SseDecode for crate::api::core::SpeakPlan {
+impl SseDecode for crate::api::wellness_voice::SpeakPlan {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_voice = <String>::sse_decode(deserializer);
         let mut var_packVoice = <String>::sse_decode(deserializer);
-        let mut var_sources = <Vec<crate::api::core::SpeakSource>>::sse_decode(deserializer);
-        let mut var_safety = <Vec<crate::api::core::SpeakSource>>::sse_decode(deserializer);
-        return crate::api::core::SpeakPlan {
+        let mut var_sources =
+            <Vec<crate::api::wellness_voice::SpeakSource>>::sse_decode(deserializer);
+        let mut var_safety =
+            <Vec<crate::api::wellness_voice::SpeakSource>>::sse_decode(deserializer);
+        return crate::api::wellness_voice::SpeakPlan {
             voice: var_voice,
             pack_voice: var_packVoice,
             sources: var_sources,
@@ -33439,22 +33492,22 @@ impl SseDecode for crate::api::core::SpeakPlan {
     }
 }
 
-impl SseDecode for crate::api::core::SpeakSource {
+impl SseDecode for crate::api::wellness_voice::SpeakSource {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
-            0 => crate::api::core::SpeakSource::Recorded,
-            1 => crate::api::core::SpeakSource::Local,
-            2 => crate::api::core::SpeakSource::Server,
-            3 => crate::api::core::SpeakSource::Platform,
-            4 => crate::api::core::SpeakSource::Captions,
+            0 => crate::api::wellness_voice::SpeakSource::Recorded,
+            1 => crate::api::wellness_voice::SpeakSource::Local,
+            2 => crate::api::wellness_voice::SpeakSource::Server,
+            3 => crate::api::wellness_voice::SpeakSource::Platform,
+            4 => crate::api::wellness_voice::SpeakSource::Captions,
             _ => unreachable!("Invalid variant for SpeakSource: {}", inner),
         };
     }
 }
 
-impl SseDecode for crate::api::core::SpeechPart {
+impl SseDecode for crate::api::wellness_voice::SpeechPart {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_index = <u32>::sse_decode(deserializer);
@@ -33463,7 +33516,7 @@ impl SseDecode for crate::api::core::SpeechPart {
         let mut var_pcm = <Vec<u8>>::sse_decode(deserializer);
         let mut var_sampleRate = <u32>::sse_decode(deserializer);
         let mut var_skew = <f64>::sse_decode(deserializer);
-        return crate::api::core::SpeechPart {
+        return crate::api::wellness_voice::SpeechPart {
             index: var_index,
             voice: var_voice,
             track: var_track,
@@ -33687,15 +33740,15 @@ impl SseDecode for crate::api::core::ThesisFinding {
     }
 }
 
-impl SseDecode for crate::api::core::ThinkSource {
+impl SseDecode for crate::api::wellness_voice::ThinkSource {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
-            0 => crate::api::core::ThinkSource::Crisis,
-            1 => crate::api::core::ThinkSource::Device,
-            2 => crate::api::core::ThinkSource::Server,
-            3 => crate::api::core::ThinkSource::Offline,
+            0 => crate::api::wellness_voice::ThinkSource::Crisis,
+            1 => crate::api::wellness_voice::ThinkSource::Device,
+            2 => crate::api::wellness_voice::ThinkSource::Server,
+            3 => crate::api::wellness_voice::ThinkSource::Offline,
             _ => unreachable!("Invalid variant for ThinkSource: {}", inner),
         };
     }
@@ -33974,12 +34027,12 @@ impl SseDecode for crate::api::core::ValueTrend {
     }
 }
 
-impl SseDecode for crate::api::core::VoiceCaps {
+impl SseDecode for crate::api::wellness_voice::VoiceCaps {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_stt = <bool>::sse_decode(deserializer);
         let mut var_tts = <bool>::sse_decode(deserializer);
-        return crate::api::core::VoiceCaps {
+        return crate::api::wellness_voice::VoiceCaps {
             stt: var_stt,
             tts: var_tts,
         };
@@ -35758,23 +35811,60 @@ fn pde_ffi_dispatcher_primary_impl(
             data_len,
         ),
         399 => wire__crate__api__core__DutivaCore_your_days_impl(port, ptr, rust_vec_len, data_len),
-        413 => wire__crate__api__core__LocalVoice_cancel_impl(port, ptr, rust_vec_len, data_len),
-        415 => wire__crate__api__core__LocalVoice_load_impl(port, ptr, rust_vec_len, data_len),
-        416 => wire__crate__api__core__LocalVoice_speak_impl(port, ptr, rust_vec_len, data_len),
-        417 => wire__crate__api__core__LocalVoice_tune_impl(port, ptr, rust_vec_len, data_len),
-        418 => wire__crate__api__core__LocalVoice_warmup_impl(port, ptr, rust_vec_len, data_len),
-        422 => {
-            wire__crate__api__core__SpeechStream_next_part_impl(port, ptr, rust_vec_len, data_len)
-        }
-        423 => {
-            wire__crate__api__core__SpeechStream_push_bytes_impl(port, ptr, rust_vec_len, data_len)
-        }
-        424 => {
-            wire__crate__api__core__SpeechStream_push_line_impl(port, ptr, rust_vec_len, data_len)
-        }
-        425 => {
-            wire__crate__api__core__SpeechStream_push_wav_impl(port, ptr, rust_vec_len, data_len)
-        }
+        413 => wire__crate__api__wellness_voice__LocalVoice_cancel_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        415 => wire__crate__api__wellness_voice__LocalVoice_load_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        416 => wire__crate__api__wellness_voice__LocalVoice_speak_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        417 => wire__crate__api__wellness_voice__LocalVoice_tune_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        418 => wire__crate__api__wellness_voice__LocalVoice_warmup_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        422 => wire__crate__api__wellness_voice__SpeechStream_next_part_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        423 => wire__crate__api__wellness_voice__SpeechStream_push_bytes_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        424 => wire__crate__api__wellness_voice__SpeechStream_push_line_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        425 => wire__crate__api__wellness_voice__SpeechStream_push_wav_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         453 => wire__crate__api__core__hr_case_default_impl(port, ptr, rust_vec_len, data_len),
         457 => wire__crate__api__core__hr_finding_default_impl(port, ptr, rust_vec_len, data_len),
         462 => {
@@ -35797,49 +35887,131 @@ fn pde_ffi_dispatcher_sync_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
         263 => wire__crate__api__core__DutivaCore_reason_words_impl(ptr, rust_vec_len, data_len),
-        400 => wire__crate__api__core__LipsyncLine_add_part_impl(ptr, rust_vec_len, data_len),
-        401 => wire__crate__api__core__LipsyncLine_device_impl(ptr, rust_vec_len, data_len),
-        402 => wire__crate__api__core__LipsyncLine_exact_impl(ptr, rust_vec_len, data_len),
-        403 => wire__crate__api__core__LipsyncLine_frame_impl(ptr, rust_vec_len, data_len),
-        404 => wire__crate__api__core__LipsyncLine_frame_heard_impl(ptr, rust_vec_len, data_len),
-        405 => wire__crate__api__core__LipsyncLine_learned_pace_impl(ptr, rust_vec_len, data_len),
-        406 => wire__crate__api__core__LipsyncLine_on_voice_end_impl(ptr, rust_vec_len, data_len),
-        407 => wire__crate__api__core__LipsyncLine_on_voice_start_impl(ptr, rust_vec_len, data_len),
-        408 => wire__crate__api__core__LipsyncLine_on_word_impl(ptr, rust_vec_len, data_len),
-        409 => wire__crate__api__core__LipsyncLine_set_complete_impl(ptr, rust_vec_len, data_len),
-        410 => wire__crate__api__core__LipsyncLine_silent_impl(ptr, rust_vec_len, data_len),
-        411 => wire__crate__api__core__LipsyncLine_spoken_form_impl(ptr, rust_vec_len, data_len),
-        412 => wire__crate__api__core__LipsyncLine_stop_impl(ptr, rust_vec_len, data_len),
-        414 => wire__crate__api__core__LocalVoice_fits_impl(ptr, rust_vec_len, data_len),
-        419 => wire__crate__api__core__SpeechStream_finish_impl(ptr, rust_vec_len, data_len),
-        420 => wire__crate__api__core__SpeechStream_is_over_impl(ptr, rust_vec_len, data_len),
-        421 => wire__crate__api__core__SpeechStream_new_impl(ptr, rust_vec_len, data_len),
-        426 => wire__crate__api__core__SpeechStream_voice_impl(ptr, rust_vec_len, data_len),
-        427 => wire__crate__api__core__VoiceCall_ear_ended_impl(ptr, rust_vec_len, data_len),
-        428 => wire__crate__api__core__VoiceCall_ear_failed_impl(ptr, rust_vec_len, data_len),
-        429 => wire__crate__api__core__VoiceCall_end_impl(ptr, rust_vec_len, data_len),
-        430 => wire__crate__api__core__VoiceCall_greet_impl(ptr, rust_vec_len, data_len),
-        431 => wire__crate__api__core__VoiceCall_heard_impl(ptr, rust_vec_len, data_len),
-        432 => wire__crate__api__core__VoiceCall_new_impl(ptr, rust_vec_len, data_len),
-        433 => wire__crate__api__core__VoiceCall_reply_busy_impl(ptr, rust_vec_len, data_len),
-        434 => wire__crate__api__core__VoiceCall_reply_deadline_impl(ptr, rust_vec_len, data_len),
-        435 => wire__crate__api__core__VoiceCall_reply_delta_impl(ptr, rust_vec_len, data_len),
-        436 => wire__crate__api__core__VoiceCall_reply_done_impl(ptr, rust_vec_len, data_len),
-        437 => wire__crate__api__core__VoiceCall_silence_impl(ptr, rust_vec_len, data_len),
-        438 => wire__crate__api__core__VoiceCall_speech_ended_impl(ptr, rust_vec_len, data_len),
-        439 => wire__crate__api__core__VoiceCall_speech_started_impl(ptr, rust_vec_len, data_len),
-        440 => wire__crate__api__core__VoiceCall_start_impl(ptr, rust_vec_len, data_len),
-        441 => wire__crate__api__core__VoiceCall_tap_impl(ptr, rust_vec_len, data_len),
-        442 => wire__crate__api__core__VoiceCall_toggle_mute_impl(ptr, rust_vec_len, data_len),
-        443 => wire__crate__api__core__VoiceCall_toggle_quiet_impl(ptr, rust_vec_len, data_len),
-        444 => wire__crate__api__core__VoiceCall_view_impl(ptr, rust_vec_len, data_len),
-        445 => wire__crate__api__core__carried_text_impl(ptr, rust_vec_len, data_len),
+        400 => {
+            wire__crate__api__wellness_voice__LipsyncLine_add_part_impl(ptr, rust_vec_len, data_len)
+        }
+        401 => {
+            wire__crate__api__wellness_voice__LipsyncLine_device_impl(ptr, rust_vec_len, data_len)
+        }
+        402 => {
+            wire__crate__api__wellness_voice__LipsyncLine_exact_impl(ptr, rust_vec_len, data_len)
+        }
+        403 => {
+            wire__crate__api__wellness_voice__LipsyncLine_frame_impl(ptr, rust_vec_len, data_len)
+        }
+        404 => wire__crate__api__wellness_voice__LipsyncLine_frame_heard_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        405 => wire__crate__api__wellness_voice__LipsyncLine_learned_pace_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        406 => wire__crate__api__wellness_voice__LipsyncLine_on_voice_end_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        407 => wire__crate__api__wellness_voice__LipsyncLine_on_voice_start_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        408 => {
+            wire__crate__api__wellness_voice__LipsyncLine_on_word_impl(ptr, rust_vec_len, data_len)
+        }
+        409 => wire__crate__api__wellness_voice__LipsyncLine_set_complete_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        410 => {
+            wire__crate__api__wellness_voice__LipsyncLine_silent_impl(ptr, rust_vec_len, data_len)
+        }
+        411 => wire__crate__api__wellness_voice__LipsyncLine_spoken_form_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        412 => wire__crate__api__wellness_voice__LipsyncLine_stop_impl(ptr, rust_vec_len, data_len),
+        414 => wire__crate__api__wellness_voice__LocalVoice_fits_impl(ptr, rust_vec_len, data_len),
+        419 => {
+            wire__crate__api__wellness_voice__SpeechStream_finish_impl(ptr, rust_vec_len, data_len)
+        }
+        420 => {
+            wire__crate__api__wellness_voice__SpeechStream_is_over_impl(ptr, rust_vec_len, data_len)
+        }
+        421 => wire__crate__api__wellness_voice__SpeechStream_new_impl(ptr, rust_vec_len, data_len),
+        426 => {
+            wire__crate__api__wellness_voice__SpeechStream_voice_impl(ptr, rust_vec_len, data_len)
+        }
+        427 => {
+            wire__crate__api__wellness_voice__VoiceCall_ear_ended_impl(ptr, rust_vec_len, data_len)
+        }
+        428 => {
+            wire__crate__api__wellness_voice__VoiceCall_ear_failed_impl(ptr, rust_vec_len, data_len)
+        }
+        429 => wire__crate__api__wellness_voice__VoiceCall_end_impl(ptr, rust_vec_len, data_len),
+        430 => wire__crate__api__wellness_voice__VoiceCall_greet_impl(ptr, rust_vec_len, data_len),
+        431 => wire__crate__api__wellness_voice__VoiceCall_heard_impl(ptr, rust_vec_len, data_len),
+        432 => wire__crate__api__wellness_voice__VoiceCall_new_impl(ptr, rust_vec_len, data_len),
+        433 => {
+            wire__crate__api__wellness_voice__VoiceCall_reply_busy_impl(ptr, rust_vec_len, data_len)
+        }
+        434 => wire__crate__api__wellness_voice__VoiceCall_reply_deadline_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        435 => wire__crate__api__wellness_voice__VoiceCall_reply_delta_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        436 => {
+            wire__crate__api__wellness_voice__VoiceCall_reply_done_impl(ptr, rust_vec_len, data_len)
+        }
+        437 => {
+            wire__crate__api__wellness_voice__VoiceCall_silence_impl(ptr, rust_vec_len, data_len)
+        }
+        438 => wire__crate__api__wellness_voice__VoiceCall_speech_ended_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        439 => wire__crate__api__wellness_voice__VoiceCall_speech_started_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        440 => wire__crate__api__wellness_voice__VoiceCall_start_impl(ptr, rust_vec_len, data_len),
+        441 => wire__crate__api__wellness_voice__VoiceCall_tap_impl(ptr, rust_vec_len, data_len),
+        442 => wire__crate__api__wellness_voice__VoiceCall_toggle_mute_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        443 => wire__crate__api__wellness_voice__VoiceCall_toggle_quiet_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        444 => wire__crate__api__wellness_voice__VoiceCall_view_impl(ptr, rust_vec_len, data_len),
+        445 => wire__crate__api__wellness_voice__carried_text_impl(ptr, rust_vec_len, data_len),
         446 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
-        447 => wire__crate__api__core__crisis_signal_impl(ptr, rust_vec_len, data_len),
-        448 => wire__crate__api__core__crisis_window_impl(ptr, rust_vec_len, data_len),
-        449 => wire__crate__api__core__guide_gentle_checks_impl(ptr, rust_vec_len, data_len),
-        450 => wire__crate__api__core__guide_section_kinds_impl(ptr, rust_vec_len, data_len),
-        451 => wire__crate__api__core__guide_suggest_link_impl(ptr, rust_vec_len, data_len),
+        447 => wire__crate__api__wellness_voice__crisis_signal_impl(ptr, rust_vec_len, data_len),
+        448 => wire__crate__api__wellness_voice__crisis_window_impl(ptr, rust_vec_len, data_len),
+        449 => {
+            wire__crate__api__wellness_voice__guide_gentle_checks_impl(ptr, rust_vec_len, data_len)
+        }
+        450 => {
+            wire__crate__api__wellness_voice__guide_section_kinds_impl(ptr, rust_vec_len, data_len)
+        }
+        451 => {
+            wire__crate__api__wellness_voice__guide_suggest_link_impl(ptr, rust_vec_len, data_len)
+        }
         452 => {
             wire__crate__api__core__hr_application_status_choices_impl(ptr, rust_vec_len, data_len)
         }
@@ -35854,21 +36026,33 @@ fn pde_ffi_dispatcher_sync_impl(
         466 => wire__crate__api__core__hr_record_specs_impl(ptr, rust_vec_len, data_len),
         467 => wire__crate__api__core__hr_render_document_impl(ptr, rust_vec_len, data_len),
         469 => wire__crate__api__core__hr_termination_pay_impl(ptr, rust_vec_len, data_len),
-        471 => wire__crate__api__core__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
-        472 => wire__crate__api__core__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len),
+        471 => wire__crate__api__wellness_voice__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
+        472 => {
+            wire__crate__api__wellness_voice__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len)
+        }
         473 => wire__crate__api__core__own_model_address_impl(ptr, rust_vec_len, data_len),
         474 => wire__crate__api__core__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
         475 => wire__crate__api__core__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
-        476 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
-        477 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
-        478 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
-        479 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
-        480 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
-        481 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
-        482 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
-        483 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
-        484 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
-        485 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
+        476 => wire__crate__api__wellness_voice__think_source_impl(ptr, rust_vec_len, data_len),
+        477 => wire__crate__api__wellness_voice__thread_crisis_impl(ptr, rust_vec_len, data_len),
+        478 => {
+            wire__crate__api__wellness_voice__voice_line_source_impl(ptr, rust_vec_len, data_len)
+        }
+        479 => {
+            wire__crate__api__wellness_voice__voice_listen_route_impl(ptr, rust_vec_len, data_len)
+        }
+        480 => wire__crate__api__wellness_voice__voice_local_ok_impl(ptr, rust_vec_len, data_len),
+        481 => wire__crate__api__wellness_voice__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
+        482 => wire__crate__api__wellness_voice__voice_recipe_problems_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        483 => wire__crate__api__wellness_voice__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
+        484 => {
+            wire__crate__api__wellness_voice__voice_spoken_text_impl(ptr, rust_vec_len, data_len)
+        }
+        485 => wire__crate__api__wellness_voice__voices_match_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -36271,7 +36455,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::BusinessCheck>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CallAction {
+impl flutter_rust_bridge::IntoDart for crate::api::wellness_voice::CallAction {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.action.into_into_dart().into_dart(),
@@ -36284,11 +36468,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::CallAction {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::CallAction {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CallAction>
-    for crate::api::core::CallAction
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wellness_voice::CallAction
 {
-    fn into_into_dart(self) -> crate::api::core::CallAction {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wellness_voice::CallAction>
+    for crate::api::wellness_voice::CallAction
+{
+    fn into_into_dart(self) -> crate::api::wellness_voice::CallAction {
         self
     }
 }
@@ -36429,7 +36616,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CallTranche>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CallView {
+impl flutter_rust_bridge::IntoDart for crate::api::wellness_voice::CallView {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.state.into_into_dart().into_dart(),
@@ -36442,9 +36629,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::CallView {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::CallView {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CallView> for crate::api::core::CallView {
-    fn into_into_dart(self) -> crate::api::core::CallView {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wellness_voice::CallView
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wellness_voice::CallView>
+    for crate::api::wellness_voice::CallView
+{
+    fn into_into_dart(self) -> crate::api::wellness_voice::CallView {
         self
     }
 }
@@ -37252,7 +37444,7 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CompiledLine
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CrisisSignal {
+impl flutter_rust_bridge::IntoDart for crate::api::wellness_voice::CrisisSignal {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.self_harm.into_into_dart().into_dart(),
@@ -37262,13 +37454,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::CrisisSignal {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CrisisSignal
+    for crate::api::wellness_voice::CrisisSignal
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CrisisSignal>
-    for crate::api::core::CrisisSignal
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wellness_voice::CrisisSignal>
+    for crate::api::wellness_voice::CrisisSignal
 {
-    fn into_into_dart(self) -> crate::api::core::CrisisSignal {
+    fn into_into_dart(self) -> crate::api::wellness_voice::CrisisSignal {
         self
     }
 }
@@ -40308,7 +40500,7 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::LinkCandidat
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::LipsyncFrame {
+impl flutter_rust_bridge::IntoDart for crate::api::wellness_voice::LipsyncFrame {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.active.into_into_dart().into_dart(),
@@ -40331,13 +40523,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::LipsyncFrame {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::LipsyncFrame
+    for crate::api::wellness_voice::LipsyncFrame
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::LipsyncFrame>
-    for crate::api::core::LipsyncFrame
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wellness_voice::LipsyncFrame>
+    for crate::api::wellness_voice::LipsyncFrame
 {
-    fn into_into_dart(self) -> crate::api::core::LipsyncFrame {
+    fn into_into_dart(self) -> crate::api::wellness_voice::LipsyncFrame {
         self
     }
 }
@@ -40361,7 +40553,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::LiveEvent>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::LocalFacts {
+impl flutter_rust_bridge::IntoDart for crate::api::wellness_voice::LocalFacts {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.free_mem_mb.into_into_dart().into_dart(),
@@ -40374,11 +40566,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::LocalFacts {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::LocalFacts {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::LocalFacts>
-    for crate::api::core::LocalFacts
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wellness_voice::LocalFacts
 {
-    fn into_into_dart(self) -> crate::api::core::LocalFacts {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wellness_voice::LocalFacts>
+    for crate::api::wellness_voice::LocalFacts
+{
+    fn into_into_dart(self) -> crate::api::wellness_voice::LocalFacts {
         self
     }
 }
@@ -40407,7 +40602,7 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::LocalProposa
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::LocalVoiceAssets {
+impl flutter_rust_bridge::IntoDart for crate::api::wellness_voice::LocalVoiceAssets {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.voice_id.into_into_dart().into_dart(),
@@ -40420,13 +40615,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::LocalVoiceAssets {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::LocalVoiceAssets
+    for crate::api::wellness_voice::LocalVoiceAssets
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::LocalVoiceAssets>
-    for crate::api::core::LocalVoiceAssets
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wellness_voice::LocalVoiceAssets>
+    for crate::api::wellness_voice::LocalVoiceAssets
 {
-    fn into_into_dart(self) -> crate::api::core::LocalVoiceAssets {
+    fn into_into_dart(self) -> crate::api::wellness_voice::LocalVoiceAssets {
         self
     }
 }
@@ -41803,7 +41998,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SharedCheckin>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SpeakFacts {
+impl flutter_rust_bridge::IntoDart for crate::api::wellness_voice::SpeakFacts {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.lang.into_into_dart().into_dart(),
@@ -41816,16 +42011,19 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SpeakFacts {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::SpeakFacts {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SpeakFacts>
-    for crate::api::core::SpeakFacts
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wellness_voice::SpeakFacts
 {
-    fn into_into_dart(self) -> crate::api::core::SpeakFacts {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wellness_voice::SpeakFacts>
+    for crate::api::wellness_voice::SpeakFacts
+{
+    fn into_into_dart(self) -> crate::api::wellness_voice::SpeakFacts {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SpeakPlan {
+impl flutter_rust_bridge::IntoDart for crate::api::wellness_voice::SpeakPlan {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.voice.into_into_dart().into_dart(),
@@ -41836,16 +42034,19 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SpeakPlan {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::SpeakPlan {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SpeakPlan>
-    for crate::api::core::SpeakPlan
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wellness_voice::SpeakPlan
 {
-    fn into_into_dart(self) -> crate::api::core::SpeakPlan {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wellness_voice::SpeakPlan>
+    for crate::api::wellness_voice::SpeakPlan
+{
+    fn into_into_dart(self) -> crate::api::wellness_voice::SpeakPlan {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SpeakSource {
+impl flutter_rust_bridge::IntoDart for crate::api::wellness_voice::SpeakSource {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::Recorded => 0.into_dart(),
@@ -41857,16 +42058,19 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SpeakSource {
         }
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::SpeakSource {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SpeakSource>
-    for crate::api::core::SpeakSource
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wellness_voice::SpeakSource
 {
-    fn into_into_dart(self) -> crate::api::core::SpeakSource {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wellness_voice::SpeakSource>
+    for crate::api::wellness_voice::SpeakSource
+{
+    fn into_into_dart(self) -> crate::api::wellness_voice::SpeakSource {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SpeechPart {
+impl flutter_rust_bridge::IntoDart for crate::api::wellness_voice::SpeechPart {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.index.into_into_dart().into_dart(),
@@ -41879,11 +42083,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SpeechPart {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::SpeechPart {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SpeechPart>
-    for crate::api::core::SpeechPart
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wellness_voice::SpeechPart
 {
-    fn into_into_dart(self) -> crate::api::core::SpeechPart {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wellness_voice::SpeechPart>
+    for crate::api::wellness_voice::SpeechPart
+{
+    fn into_into_dart(self) -> crate::api::wellness_voice::SpeechPart {
         self
     }
 }
@@ -42150,7 +42357,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ThesisFinding>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ThinkSource {
+impl flutter_rust_bridge::IntoDart for crate::api::wellness_voice::ThinkSource {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::Crisis => 0.into_dart(),
@@ -42161,11 +42368,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::ThinkSource {
         }
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ThinkSource {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ThinkSource>
-    for crate::api::core::ThinkSource
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wellness_voice::ThinkSource
 {
-    fn into_into_dart(self) -> crate::api::core::ThinkSource {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wellness_voice::ThinkSource>
+    for crate::api::wellness_voice::ThinkSource
+{
+    fn into_into_dart(self) -> crate::api::wellness_voice::ThinkSource {
         self
     }
 }
@@ -42421,7 +42631,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ValueTrend>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::VoiceCaps {
+impl flutter_rust_bridge::IntoDart for crate::api::wellness_voice::VoiceCaps {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.stt.into_into_dart().into_dart(),
@@ -42430,11 +42640,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::VoiceCaps {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::VoiceCaps {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::VoiceCaps>
-    for crate::api::core::VoiceCaps
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wellness_voice::VoiceCaps
 {
-    fn into_into_dart(self) -> crate::api::core::VoiceCaps {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wellness_voice::VoiceCaps>
+    for crate::api::wellness_voice::VoiceCaps
+{
+    fn into_into_dart(self) -> crate::api::wellness_voice::VoiceCaps {
         self
     }
 }
@@ -42764,7 +42977,7 @@ impl SseEncode for crate::api::core::BusinessCheck {
     }
 }
 
-impl SseEncode for crate::api::core::CallAction {
+impl SseEncode for crate::api::wellness_voice::CallAction {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.action, serializer);
@@ -42850,7 +43063,7 @@ impl SseEncode for crate::api::core::CallTranche {
     }
 }
 
-impl SseEncode for crate::api::core::CallView {
+impl SseEncode for crate::api::wellness_voice::CallView {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.state, serializer);
@@ -43304,7 +43517,7 @@ impl SseEncode for crate::api::core::CompiledLine {
     }
 }
 
-impl SseEncode for crate::api::core::CrisisSignal {
+impl SseEncode for crate::api::wellness_voice::CrisisSignal {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.self_harm, serializer);
@@ -44893,7 +45106,7 @@ impl SseEncode for crate::api::core::LinkCandidate {
     }
 }
 
-impl SseEncode for crate::api::core::LipsyncFrame {
+impl SseEncode for crate::api::wellness_voice::LipsyncFrame {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.active, serializer);
@@ -45004,12 +45217,12 @@ impl SseEncode for Vec<crate::api::core::BusinessCheck> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::CallAction> {
+impl SseEncode for Vec<crate::api::wellness_voice::CallAction> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::CallAction>::sse_encode(item, serializer);
+            <crate::api::wellness_voice::CallAction>::sse_encode(item, serializer);
         }
     }
 }
@@ -46454,12 +46667,12 @@ impl SseEncode for Vec<crate::api::core::SharedCheckin> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SpeakSource> {
+impl SseEncode for Vec<crate::api::wellness_voice::SpeakSource> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SpeakSource>::sse_encode(item, serializer);
+            <crate::api::wellness_voice::SpeakSource>::sse_encode(item, serializer);
         }
     }
 }
@@ -46611,7 +46824,7 @@ impl SseEncode for crate::api::core::LiveEvent {
     }
 }
 
-impl SseEncode for crate::api::core::LocalFacts {
+impl SseEncode for crate::api::wellness_voice::LocalFacts {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u32>::sse_encode(self.free_mem_mb, serializer);
@@ -46634,7 +46847,7 @@ impl SseEncode for crate::api::core::LocalProposal {
     }
 }
 
-impl SseEncode for crate::api::core::LocalVoiceAssets {
+impl SseEncode for crate::api::wellness_voice::LocalVoiceAssets {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.voice_id, serializer);
@@ -47192,12 +47405,12 @@ impl SseEncode for Option<crate::api::core::LinkCandidate> {
     }
 }
 
-impl SseEncode for Option<crate::api::core::LocalFacts> {
+impl SseEncode for Option<crate::api::wellness_voice::LocalFacts> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::LocalFacts>::sse_encode(value, serializer);
+            <crate::api::wellness_voice::LocalFacts>::sse_encode(value, serializer);
         }
     }
 }
@@ -47242,12 +47455,12 @@ impl SseEncode for Option<crate::api::core::PrivateMomentView> {
     }
 }
 
-impl SseEncode for Option<crate::api::core::SpeechPart> {
+impl SseEncode for Option<crate::api::wellness_voice::SpeechPart> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::SpeechPart>::sse_encode(value, serializer);
+            <crate::api::wellness_voice::SpeechPart>::sse_encode(value, serializer);
         }
     }
 }
@@ -47684,7 +47897,7 @@ impl SseEncode for crate::api::core::SharedCheckin {
     }
 }
 
-impl SseEncode for crate::api::core::SpeakFacts {
+impl SseEncode for crate::api::wellness_voice::SpeakFacts {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.lang, serializer);
@@ -47692,30 +47905,30 @@ impl SseEncode for crate::api::core::SpeakFacts {
         <String>::sse_encode(self.server_voice, serializer);
         <bool>::sse_encode(self.platform_voice, serializer);
         <String>::sse_encode(self.local_voice, serializer);
-        <Option<crate::api::core::LocalFacts>>::sse_encode(self.local_facts, serializer);
+        <Option<crate::api::wellness_voice::LocalFacts>>::sse_encode(self.local_facts, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::SpeakPlan {
+impl SseEncode for crate::api::wellness_voice::SpeakPlan {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.voice, serializer);
         <String>::sse_encode(self.pack_voice, serializer);
-        <Vec<crate::api::core::SpeakSource>>::sse_encode(self.sources, serializer);
-        <Vec<crate::api::core::SpeakSource>>::sse_encode(self.safety, serializer);
+        <Vec<crate::api::wellness_voice::SpeakSource>>::sse_encode(self.sources, serializer);
+        <Vec<crate::api::wellness_voice::SpeakSource>>::sse_encode(self.safety, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::SpeakSource {
+impl SseEncode for crate::api::wellness_voice::SpeakSource {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(
             match self {
-                crate::api::core::SpeakSource::Recorded => 0,
-                crate::api::core::SpeakSource::Local => 1,
-                crate::api::core::SpeakSource::Server => 2,
-                crate::api::core::SpeakSource::Platform => 3,
-                crate::api::core::SpeakSource::Captions => 4,
+                crate::api::wellness_voice::SpeakSource::Recorded => 0,
+                crate::api::wellness_voice::SpeakSource::Local => 1,
+                crate::api::wellness_voice::SpeakSource::Server => 2,
+                crate::api::wellness_voice::SpeakSource::Platform => 3,
+                crate::api::wellness_voice::SpeakSource::Captions => 4,
                 _ => {
                     unimplemented!("");
                 }
@@ -47725,7 +47938,7 @@ impl SseEncode for crate::api::core::SpeakSource {
     }
 }
 
-impl SseEncode for crate::api::core::SpeechPart {
+impl SseEncode for crate::api::wellness_voice::SpeechPart {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u32>::sse_encode(self.index, serializer);
@@ -47867,15 +48080,15 @@ impl SseEncode for crate::api::core::ThesisFinding {
     }
 }
 
-impl SseEncode for crate::api::core::ThinkSource {
+impl SseEncode for crate::api::wellness_voice::ThinkSource {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(
             match self {
-                crate::api::core::ThinkSource::Crisis => 0,
-                crate::api::core::ThinkSource::Device => 1,
-                crate::api::core::ThinkSource::Server => 2,
-                crate::api::core::ThinkSource::Offline => 3,
+                crate::api::wellness_voice::ThinkSource::Crisis => 0,
+                crate::api::wellness_voice::ThinkSource::Device => 1,
+                crate::api::wellness_voice::ThinkSource::Server => 2,
+                crate::api::wellness_voice::ThinkSource::Offline => 3,
                 _ => {
                     unimplemented!("");
                 }
@@ -48061,7 +48274,7 @@ impl SseEncode for crate::api::core::ValueTrend {
     }
 }
 
-impl SseEncode for crate::api::core::VoiceCaps {
+impl SseEncode for crate::api::wellness_voice::VoiceCaps {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.stt, serializer);
@@ -48091,6 +48304,7 @@ mod io {
 
     use super::*;
     use crate::api::core::*;
+    use crate::api::wellness_voice::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
@@ -48184,6 +48398,7 @@ mod web {
 
     use super::*;
     use crate::api::core::*;
+    use crate::api::wellness_voice::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };

@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_mira/dutiva_mira.dart';
 import 'package:dutiva_voice/dutiva_voice.dart' show DeviceFacts, Voice;
 import 'package:dutiva_wellness/june_voice.dart';

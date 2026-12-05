@@ -7,7 +7,7 @@ import 'dart:typed_data';
 // screens rely on. The core's own tests hold the real rules.
 
 import 'package:dutiva_assistant/stand_in.dart';
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_wellness/core_port.dart';
 
 import 'fake_speech.dart';

@@ -5,7 +5,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceAi, NoDeviceAi;
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';

@@ -30,7 +30,7 @@ import 'dart:math' as math;
 
 import 'package:dutiva_assistant/dutiva_assistant.dart'
     show AnswerWidth, CopyReply, CutShortNotice, SendOnEnter, endsMidSentence;
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/frame.dart' show onComputer;
 import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/wellness.dart';

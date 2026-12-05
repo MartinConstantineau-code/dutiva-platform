@@ -6,7 +6,7 @@
 
 import 'dart:typed_data';
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 
 abstract interface class CorePort {
   Future<String?> signedInEmail();
@@ -516,7 +516,7 @@ const ownVoiceId = 'own@1';
 
 class RustCore implements CorePort {
   RustCore(this._core);
-  final DutivaCore _core;
+  final WellnessCore _core;
 
   @override
   Future<AgentSettings> agentSettings() => _core.agentSettings();

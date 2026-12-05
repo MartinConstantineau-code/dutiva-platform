@@ -693,6 +693,16 @@ check-in, community, journey, guide, Mira, voice, reminder, habit and
 shared-assistant methods. It still delegates internally to `Core`; no
 adapter or behavior changes.
 
+2026-12-05 — Wellness has a generated Flutter product surface. The app uses
+`RustLibWellness`/`WellnessCore`; the surface also carries the shared memory
+and local-assistant methods Wellness and Invest both need. Mira's voice,
+lipsync, guide-link and crisis helpers move into `api/wellness_voice.rs`, a
+sibling adapter module included in both the monolithic and product codegen
+inputs so exactly one Rust type backs each Dart type during migration. The
+preview constructor remains debug-only. Wellness WebAssembly is 5,806,489
+bytes (2,102,433 gzip), 1,472,281 bytes below the typed-stub 7,278,770-byte
+build.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

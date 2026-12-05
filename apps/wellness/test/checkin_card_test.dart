@@ -13,7 +13,7 @@
 // check-in, so it is still there when the card opens again. Listeners
 // and circles are shown as unavailable, never promised.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_wellness/checkin_card.dart';

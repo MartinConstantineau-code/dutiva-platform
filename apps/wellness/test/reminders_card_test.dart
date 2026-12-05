@@ -2,7 +2,7 @@
 // the first one turns on, the rhythm saves through the core, both off
 // forget the address, and every refusal says why, in both languages.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_wellness/push_offer.dart';

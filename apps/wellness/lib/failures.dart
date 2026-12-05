@@ -1,6 +1,6 @@
 // One sentence per failure, in the member's language.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart' show WellnessVoice;
 import 'package:material_ui/material_ui.dart';
