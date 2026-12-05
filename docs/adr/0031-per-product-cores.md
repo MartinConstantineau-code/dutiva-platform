@@ -789,6 +789,11 @@ each product-owned extraction removes its own fields from that seam.
 Dart records are product-owned in Invest's surface. The personal codec seam
 shrinks by the same three records.
 
+2026-12-05 — Invest's Charter adapter records move into `api/invest.rs`.
+The draft, math, rules-pack, review, waiting and decision records are
+product-owned in the generated Invest surface; the personal codec seam loses
+those eighteen fields and keeps only records not yet extracted.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

@@ -8,8 +8,8 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `headline`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `headline`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// The memory words carried in from another Dutiva app, or none when what
 /// was pasted is not one carried item.
@@ -850,6 +850,27 @@ class Account {
           pendingCount == other.pendingCount;
 }
 
+/// One capacity factor's points (Invest).
+class CapacityFactor {
+  final String id;
+  final int points;
+  final int max;
+
+  const CapacityFactor({required this.id, required this.points, required this.max});
+
+  @override
+  int get hashCode => id.hashCode ^ points.hashCode ^ max.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CapacityFactor &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          points == other.points &&
+          max == other.max;
+}
+
 /// Deposit or withdrawal.
 enum CashMove {
   /// Money in.
@@ -893,6 +914,533 @@ class CashTotal {
           projected == other.projected &&
           pendingCount == other.pendingCount &&
           accounts == other.accounts;
+}
+
+/// The Charter, as the screens show it (Invest).
+class Charter {
+  /// `none`, `draft`, `unscanned`, or the server's read: `in_policy`,
+  /// `drifting`, `breach`, `stale`, `stress`.
+  final String state;
+  final PlatformInt64? version;
+  final String? signedAt;
+  final String? signedName;
+  final String? stale;
+  final String? drawdownPct;
+  final DropLine? fired;
+  final List<DropLine> dropLines;
+  final List<CharterRule> rules;
+  final int? coolingOffHours;
+  final String? annualReview;
+  final bool reviewDue;
+  final CharterWaiting? waiting;
+  final String? draftId;
+  final bool needsReason;
+  final List<CharterDecision> decisions;
+  final int due;
+  final List<CharterGoalRead> goals;
+  final String? readAt;
+
+  const Charter({
+    required this.state,
+    this.version,
+    this.signedAt,
+    this.signedName,
+    this.stale,
+    this.drawdownPct,
+    this.fired,
+    required this.dropLines,
+    required this.rules,
+    this.coolingOffHours,
+    this.annualReview,
+    required this.reviewDue,
+    this.waiting,
+    this.draftId,
+    required this.needsReason,
+    required this.decisions,
+    required this.due,
+    required this.goals,
+    this.readAt,
+  });
+
+  @override
+  int get hashCode =>
+      state.hashCode ^
+      version.hashCode ^
+      signedAt.hashCode ^
+      signedName.hashCode ^
+      stale.hashCode ^
+      drawdownPct.hashCode ^
+      fired.hashCode ^
+      dropLines.hashCode ^
+      rules.hashCode ^
+      coolingOffHours.hashCode ^
+      annualReview.hashCode ^
+      reviewDue.hashCode ^
+      waiting.hashCode ^
+      draftId.hashCode ^
+      needsReason.hashCode ^
+      decisions.hashCode ^
+      due.hashCode ^
+      goals.hashCode ^
+      readAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Charter &&
+          runtimeType == other.runtimeType &&
+          state == other.state &&
+          version == other.version &&
+          signedAt == other.signedAt &&
+          signedName == other.signedName &&
+          stale == other.stale &&
+          drawdownPct == other.drawdownPct &&
+          fired == other.fired &&
+          dropLines == other.dropLines &&
+          rules == other.rules &&
+          coolingOffHours == other.coolingOffHours &&
+          annualReview == other.annualReview &&
+          reviewDue == other.reviewDue &&
+          waiting == other.waiting &&
+          draftId == other.draftId &&
+          needsReason == other.needsReason &&
+          decisions == other.decisions &&
+          due == other.due &&
+          goals == other.goals &&
+          readAt == other.readAt;
+}
+
+/// One of the draft's ten articles (Invest).
+class CharterArticle {
+  final String id;
+  final int errors;
+  final int warns;
+  final List<CompiledLine> compiled;
+
+  const CharterArticle({
+    required this.id,
+    required this.errors,
+    required this.warns,
+    required this.compiled,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ errors.hashCode ^ warns.hashCode ^ compiled.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterArticle &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          errors == other.errors &&
+          warns == other.warns &&
+          compiled == other.compiled;
+}
+
+/// One logged decision (Invest).
+class CharterDecision {
+  final String id;
+  final String kind;
+  final String what;
+  final String why;
+  final String? expected;
+  final String? checkAt;
+  final bool due;
+  final String? outcome;
+  final String? note;
+  final String createdAt;
+
+  const CharterDecision({
+    required this.id,
+    required this.kind,
+    required this.what,
+    required this.why,
+    this.expected,
+    this.checkAt,
+    required this.due,
+    this.outcome,
+    this.note,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      what.hashCode ^
+      why.hashCode ^
+      expected.hashCode ^
+      checkAt.hashCode ^
+      due.hashCode ^
+      outcome.hashCode ^
+      note.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterDecision &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          what == other.what &&
+          why == other.why &&
+          expected == other.expected &&
+          checkAt == other.checkAt &&
+          due == other.due &&
+          outcome == other.outcome &&
+          note == other.note &&
+          createdAt == other.createdAt;
+}
+
+/// A Charter draft, as the builder shows it (Invest).
+class CharterDraft {
+  final String id;
+  final String body;
+  final bool unsent;
+  final String currency;
+  final List<CharterFinding> findings;
+  final bool ready;
+  final List<CharterArticle> articles;
+  final CharterMath math;
+
+  /// The articles that differ from the Charter in force.
+  final List<String> changed;
+
+  const CharterDraft({
+    required this.id,
+    required this.body,
+    required this.unsent,
+    required this.currency,
+    required this.findings,
+    required this.ready,
+    required this.articles,
+    required this.math,
+    required this.changed,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      body.hashCode ^
+      unsent.hashCode ^
+      currency.hashCode ^
+      findings.hashCode ^
+      ready.hashCode ^
+      articles.hashCode ^
+      math.hashCode ^
+      changed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterDraft &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          body == other.body &&
+          unsent == other.unsent &&
+          currency == other.currency &&
+          findings == other.findings &&
+          ready == other.ready &&
+          articles == other.articles &&
+          math == other.math &&
+          changed == other.changed;
+}
+
+/// One thing left before signing, or worth improving (Invest).
+class CharterFinding {
+  final String id;
+  final String severity;
+  final String article;
+  final String? subject;
+  final int? count;
+
+  const CharterFinding({
+    required this.id,
+    required this.severity,
+    required this.article,
+    this.subject,
+    this.count,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ severity.hashCode ^ article.hashCode ^ subject.hashCode ^ count.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterFinding &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          severity == other.severity &&
+          article == other.article &&
+          subject == other.subject &&
+          count == other.count;
+}
+
+/// One goal as the server last read it (Invest).
+class CharterGoalRead {
+  final String id;
+  final String name;
+
+  /// `on_track`, `drifting`, `broken` or `unscanned`.
+  final String status;
+  final String? fundedPct;
+  final String? requiredPct;
+  final String? basePct;
+
+  const CharterGoalRead({
+    required this.id,
+    required this.name,
+    required this.status,
+    this.fundedPct,
+    this.requiredPct,
+    this.basePct,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      status.hashCode ^
+      fundedPct.hashCode ^
+      requiredPct.hashCode ^
+      basePct.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterGoalRead &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          status == other.status &&
+          fundedPct == other.fundedPct &&
+          requiredPct == other.requiredPct &&
+          basePct == other.basePct;
+}
+
+/// Every figure the articles show under their fields (Invest).
+class CharterMath {
+  final String? runwayMonths;
+  final String? savingsRatePct;
+  final List<GoalMath> goals;
+  final String rehearsalValue;
+  final bool rehearsalHasValue;
+  final List<RehearsalDrop> rehearsal;
+  final String? speculationValue;
+  final String? speculationLoss;
+  final RiskRead risk;
+  final String equityPct;
+  final String sleeveSumPct;
+  final bool sleeveSumOff;
+  final String? plannedMonthly;
+  final String goalsMonthly;
+  final String? feeValue;
+  final String? feePct;
+  final String? feeDollars;
+  final String? feeDrag;
+  final bool feeOver;
+  final List<OwnRule> ownRules;
+  final RulesPack pack;
+
+  const CharterMath({
+    this.runwayMonths,
+    this.savingsRatePct,
+    required this.goals,
+    required this.rehearsalValue,
+    required this.rehearsalHasValue,
+    required this.rehearsal,
+    this.speculationValue,
+    this.speculationLoss,
+    required this.risk,
+    required this.equityPct,
+    required this.sleeveSumPct,
+    required this.sleeveSumOff,
+    this.plannedMonthly,
+    required this.goalsMonthly,
+    this.feeValue,
+    this.feePct,
+    this.feeDollars,
+    this.feeDrag,
+    required this.feeOver,
+    required this.ownRules,
+    required this.pack,
+  });
+
+  @override
+  int get hashCode =>
+      runwayMonths.hashCode ^
+      savingsRatePct.hashCode ^
+      goals.hashCode ^
+      rehearsalValue.hashCode ^
+      rehearsalHasValue.hashCode ^
+      rehearsal.hashCode ^
+      speculationValue.hashCode ^
+      speculationLoss.hashCode ^
+      risk.hashCode ^
+      equityPct.hashCode ^
+      sleeveSumPct.hashCode ^
+      sleeveSumOff.hashCode ^
+      plannedMonthly.hashCode ^
+      goalsMonthly.hashCode ^
+      feeValue.hashCode ^
+      feePct.hashCode ^
+      feeDollars.hashCode ^
+      feeDrag.hashCode ^
+      feeOver.hashCode ^
+      ownRules.hashCode ^
+      pack.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterMath &&
+          runtimeType == other.runtimeType &&
+          runwayMonths == other.runwayMonths &&
+          savingsRatePct == other.savingsRatePct &&
+          goals == other.goals &&
+          rehearsalValue == other.rehearsalValue &&
+          rehearsalHasValue == other.rehearsalHasValue &&
+          rehearsal == other.rehearsal &&
+          speculationValue == other.speculationValue &&
+          speculationLoss == other.speculationLoss &&
+          risk == other.risk &&
+          equityPct == other.equityPct &&
+          sleeveSumPct == other.sleeveSumPct &&
+          sleeveSumOff == other.sleeveSumOff &&
+          plannedMonthly == other.plannedMonthly &&
+          goalsMonthly == other.goalsMonthly &&
+          feeValue == other.feeValue &&
+          feePct == other.feePct &&
+          feeDollars == other.feeDollars &&
+          feeDrag == other.feeDrag &&
+          feeOver == other.feeOver &&
+          ownRules == other.ownRules &&
+          pack == other.pack;
+}
+
+/// One of the Charter's rules, as the server last read it (Invest).
+class CharterRule {
+  final String key;
+  final String? subject;
+
+  /// `on_track`, `drifting`, `broken` or `unscanned`.
+  final String status;
+  final String? now;
+  final String limit;
+  final String op;
+
+  const CharterRule({
+    required this.key,
+    this.subject,
+    required this.status,
+    this.now,
+    required this.limit,
+    required this.op,
+  });
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      subject.hashCode ^
+      status.hashCode ^
+      now.hashCode ^
+      limit.hashCode ^
+      op.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterRule &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          subject == other.subject &&
+          status == other.status &&
+          now == other.now &&
+          limit == other.limit &&
+          op == other.op;
+}
+
+/// A risk edit waiting before it takes effect (Invest).
+class CharterWaiting {
+  final String id;
+  final PlatformInt64 version;
+  final String? effectiveAt;
+  final bool canConfirm;
+  final String? reason;
+
+  const CharterWaiting({
+    required this.id,
+    required this.version,
+    this.effectiveAt,
+    required this.canConfirm,
+    this.reason,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ version.hashCode ^ effectiveAt.hashCode ^ canConfirm.hashCode ^ reason.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterWaiting &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          version == other.version &&
+          effectiveAt == other.effectiveAt &&
+          canConfirm == other.canConfirm &&
+          reason == other.reason;
+}
+
+/// One line of what an article's answers became: a number the app
+/// measures, a rule it checks, or a reason it shows back. The app words
+/// `key` and fills it with `args` (decimal numbers, days, names).
+class CompiledLine {
+  /// `number`, `rule` or `reason`.
+  final String kind;
+
+  /// What it says, e.g. `runway`, `sleeve_band`, `reason`.
+  final String key;
+
+  /// What fills it, in order.
+  final List<String> args;
+
+  const CompiledLine({required this.kind, required this.key, required this.args});
+
+  @override
+  int get hashCode => kind.hashCode ^ key.hashCode ^ args.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CompiledLine &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          key == other.key &&
+          args == other.args;
+}
+
+/// A drop line the holder set, and their words for it (Invest).
+class DropLine {
+  final String drawdownPct;
+  final String words;
+
+  const DropLine({required this.drawdownPct, required this.words});
+
+  @override
+  int get hashCode => drawdownPct.hashCode ^ words.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DropLine &&
+          runtimeType == other.runtimeType &&
+          drawdownPct == other.drawdownPct &&
+          words == other.words;
 }
 
 /// One ledger line.
@@ -953,6 +1501,54 @@ class Entry {
           state == other.state &&
           error == other.error &&
           cancellable == other.cancellable;
+}
+
+/// A goal's math: the return it needs and the levers (Invest).
+class GoalMath {
+  final String id;
+  final String required_;
+  final String? requiredPct;
+  final String? fundedPct;
+  final String basePct;
+  final String? addMonthly;
+  final int? delayMonths;
+  final String? reduceTarget;
+
+  const GoalMath({
+    required this.id,
+    required this.required_,
+    this.requiredPct,
+    this.fundedPct,
+    required this.basePct,
+    this.addMonthly,
+    this.delayMonths,
+    this.reduceTarget,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      required_.hashCode ^
+      requiredPct.hashCode ^
+      fundedPct.hashCode ^
+      basePct.hashCode ^
+      addMonthly.hashCode ^
+      delayMonths.hashCode ^
+      reduceTarget.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GoalMath &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          required_ == other.required_ &&
+          requiredPct == other.requiredPct &&
+          fundedPct == other.fundedPct &&
+          basePct == other.basePct &&
+          addMonthly == other.addMonthly &&
+          delayMonths == other.delayMonths &&
+          reduceTarget == other.reduceTarget;
 }
 
 /// One as a row shows it (Invest).
@@ -1106,4 +1702,180 @@ class NewsDay {
           when == other.when &&
           day == other.day &&
           rows == other.rows;
+}
+
+/// An own rule's compile result (Invest).
+class OwnRule {
+  final String id;
+  final String? missing;
+
+  const OwnRule({required this.id, this.missing});
+
+  @override
+  int get hashCode => id.hashCode ^ missing.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OwnRule &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          missing == other.missing;
+}
+
+/// One rehearsal drop in the holder's dollars (Invest).
+class RehearsalDrop {
+  final int level;
+  final String loss;
+  final String after;
+  final String? months;
+  final String? answer;
+
+  const RehearsalDrop({
+    required this.level,
+    required this.loss,
+    required this.after,
+    this.months,
+    this.answer,
+  });
+
+  @override
+  int get hashCode =>
+      level.hashCode ^ loss.hashCode ^ after.hashCode ^ months.hashCode ^ answer.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RehearsalDrop &&
+          runtimeType == other.runtimeType &&
+          level == other.level &&
+          loss == other.loss &&
+          after == other.after &&
+          months == other.months &&
+          answer == other.answer;
+}
+
+/// A falsification test's answer at the annual review (Invest).
+class ReviewAnswer {
+  final String id;
+
+  /// `held`, `failed` or `unclear`.
+  final String result;
+
+  const ReviewAnswer({required this.id, required this.result});
+
+  @override
+  int get hashCode => id.hashCode ^ result.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReviewAnswer &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          result == other.result;
+}
+
+/// The risk read: tolerance, capacity, the binding level (Invest).
+class RiskRead {
+  final String? tolerancePct;
+  final String capacityPct;
+  final int capacityScore;
+  final List<CapacityFactor> factors;
+  final String? bindingPct;
+  final String? profile;
+  final String? needPct;
+  final String? profileReturnPct;
+  final List<String> mismatches;
+
+  const RiskRead({
+    this.tolerancePct,
+    required this.capacityPct,
+    required this.capacityScore,
+    required this.factors,
+    this.bindingPct,
+    this.profile,
+    this.needPct,
+    this.profileReturnPct,
+    required this.mismatches,
+  });
+
+  @override
+  int get hashCode =>
+      tolerancePct.hashCode ^
+      capacityPct.hashCode ^
+      capacityScore.hashCode ^
+      factors.hashCode ^
+      bindingPct.hashCode ^
+      profile.hashCode ^
+      needPct.hashCode ^
+      profileReturnPct.hashCode ^
+      mismatches.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RiskRead &&
+          runtimeType == other.runtimeType &&
+          tolerancePct == other.tolerancePct &&
+          capacityPct == other.capacityPct &&
+          capacityScore == other.capacityScore &&
+          factors == other.factors &&
+          bindingPct == other.bindingPct &&
+          profile == other.profile &&
+          needPct == other.needPct &&
+          profileReturnPct == other.profileReturnPct &&
+          mismatches == other.mismatches;
+}
+
+/// The rules pack's tax figures (Invest).
+class RulesPack {
+  final String version;
+  final String retrieved;
+  final String tfsaLimit;
+  final String rrspPct;
+  final String rrspLimit;
+  final String rrspDeadline;
+  final String fhsaAnnual;
+  final String fhsaLifetime;
+  final String foreignThreshold;
+
+  const RulesPack({
+    required this.version,
+    required this.retrieved,
+    required this.tfsaLimit,
+    required this.rrspPct,
+    required this.rrspLimit,
+    required this.rrspDeadline,
+    required this.fhsaAnnual,
+    required this.fhsaLifetime,
+    required this.foreignThreshold,
+  });
+
+  @override
+  int get hashCode =>
+      version.hashCode ^
+      retrieved.hashCode ^
+      tfsaLimit.hashCode ^
+      rrspPct.hashCode ^
+      rrspLimit.hashCode ^
+      rrspDeadline.hashCode ^
+      fhsaAnnual.hashCode ^
+      fhsaLifetime.hashCode ^
+      foreignThreshold.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RulesPack &&
+          runtimeType == other.runtimeType &&
+          version == other.version &&
+          retrieved == other.retrieved &&
+          tfsaLimit == other.tfsaLimit &&
+          rrspPct == other.rrspPct &&
+          rrspLimit == other.rrspLimit &&
+          rrspDeadline == other.rrspDeadline &&
+          fhsaAnnual == other.fhsaAnnual &&
+          fhsaLifetime == other.fhsaLifetime &&
+          foreignThreshold == other.foreignThreshold;
 }

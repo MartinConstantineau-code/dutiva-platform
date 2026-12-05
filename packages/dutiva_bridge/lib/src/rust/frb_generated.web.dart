@@ -117,36 +117,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CallTranche dco_decode_box_autoadd_call_tranche(dynamic raw);
 
   @protected
-  CapacityFactor dco_decode_box_autoadd_capacity_factor(dynamic raw);
-
-  @protected
-  Charter dco_decode_box_autoadd_charter(dynamic raw);
-
-  @protected
-  CharterArticle dco_decode_box_autoadd_charter_article(dynamic raw);
-
-  @protected
-  CharterDecision dco_decode_box_autoadd_charter_decision(dynamic raw);
-
-  @protected
-  CharterDraft dco_decode_box_autoadd_charter_draft(dynamic raw);
-
-  @protected
-  CharterFinding dco_decode_box_autoadd_charter_finding(dynamic raw);
-
-  @protected
-  CharterGoalRead dco_decode_box_autoadd_charter_goal_read(dynamic raw);
-
-  @protected
-  CharterMath dco_decode_box_autoadd_charter_math(dynamic raw);
-
-  @protected
-  CharterRule dco_decode_box_autoadd_charter_rule(dynamic raw);
-
-  @protected
-  CharterWaiting dco_decode_box_autoadd_charter_waiting(dynamic raw);
-
-  @protected
   ChatLine dco_decode_box_autoadd_chat_line(dynamic raw);
 
   @protected
@@ -201,16 +171,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunityTopic dco_decode_box_autoadd_community_topic(dynamic raw);
 
   @protected
-  CompiledLine dco_decode_box_autoadd_compiled_line(dynamic raw);
-
-  @protected
   DayCard dco_decode_box_autoadd_day_card(dynamic raw);
 
   @protected
   DriverInput dco_decode_box_autoadd_driver_input(dynamic raw);
-
-  @protected
-  DropLine dco_decode_box_autoadd_drop_line(dynamic raw);
 
   @protected
   Exercise dco_decode_box_autoadd_exercise(dynamic raw);
@@ -241,9 +205,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   GoalInput dco_decode_box_autoadd_goal_input(dynamic raw);
-
-  @protected
-  GoalMath dco_decode_box_autoadd_goal_math(dynamic raw);
 
   @protected
   GrowthPath dco_decode_box_autoadd_growth_path(dynamic raw);
@@ -390,9 +351,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnModel dco_decode_box_autoadd_own_model(dynamic raw);
 
   @protected
-  OwnRule dco_decode_box_autoadd_own_rule(dynamic raw);
-
-  @protected
   OwnSpeechPart dco_decode_box_autoadd_own_speech_part(dynamic raw);
 
   @protected
@@ -443,13 +401,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecurringInput dco_decode_box_autoadd_recurring_input(dynamic raw);
 
   @protected
-  RehearsalDrop dco_decode_box_autoadd_rehearsal_drop(dynamic raw);
-
-  @protected
   ReminderPrefs dco_decode_box_autoadd_reminder_prefs(dynamic raw);
-
-  @protected
-  ReviewAnswer dco_decode_box_autoadd_review_answer(dynamic raw);
 
   @protected
   ReviewAppraisal dco_decode_box_autoadd_review_appraisal(dynamic raw);
@@ -467,9 +419,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic dco_decode_box_autoadd_review_topic(dynamic raw);
 
   @protected
-  RiskRead dco_decode_box_autoadd_risk_read(dynamic raw);
-
-  @protected
   RuleCondition dco_decode_box_autoadd_rule_condition(dynamic raw);
 
   @protected
@@ -477,9 +426,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RuleInput dco_decode_box_autoadd_rule_input(dynamic raw);
-
-  @protected
-  RulesPack dco_decode_box_autoadd_rules_pack(dynamic raw);
 
   @protected
   ScanTopic dco_decode_box_autoadd_scan_topic(dynamic raw);
@@ -587,36 +533,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CallTranche dco_decode_call_tranche(dynamic raw);
 
   @protected
-  CapacityFactor dco_decode_capacity_factor(dynamic raw);
-
-  @protected
-  Charter dco_decode_charter(dynamic raw);
-
-  @protected
-  CharterArticle dco_decode_charter_article(dynamic raw);
-
-  @protected
-  CharterDecision dco_decode_charter_decision(dynamic raw);
-
-  @protected
-  CharterDraft dco_decode_charter_draft(dynamic raw);
-
-  @protected
-  CharterFinding dco_decode_charter_finding(dynamic raw);
-
-  @protected
-  CharterGoalRead dco_decode_charter_goal_read(dynamic raw);
-
-  @protected
-  CharterMath dco_decode_charter_math(dynamic raw);
-
-  @protected
-  CharterRule dco_decode_charter_rule(dynamic raw);
-
-  @protected
-  CharterWaiting dco_decode_charter_waiting(dynamic raw);
-
-  @protected
   ChatLine dco_decode_chat_line(dynamic raw);
 
   @protected
@@ -671,16 +587,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunityTopic dco_decode_community_topic(dynamic raw);
 
   @protected
-  CompiledLine dco_decode_compiled_line(dynamic raw);
-
-  @protected
   DayCard dco_decode_day_card(dynamic raw);
 
   @protected
   DriverInput dco_decode_driver_input(dynamic raw);
-
-  @protected
-  DropLine dco_decode_drop_line(dynamic raw);
 
   @protected
   Exercise dco_decode_exercise(dynamic raw);
@@ -711,9 +621,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   GoalInput dco_decode_goal_input(dynamic raw);
-
-  @protected
-  GoalMath dco_decode_goal_math(dynamic raw);
 
   @protected
   GrowthPath dco_decode_growth_path(dynamic raw);
@@ -812,24 +719,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CallTranche> dco_decode_list_call_tranche(dynamic raw);
 
   @protected
-  List<CapacityFactor> dco_decode_list_capacity_factor(dynamic raw);
-
-  @protected
-  List<CharterArticle> dco_decode_list_charter_article(dynamic raw);
-
-  @protected
-  List<CharterDecision> dco_decode_list_charter_decision(dynamic raw);
-
-  @protected
-  List<CharterFinding> dco_decode_list_charter_finding(dynamic raw);
-
-  @protected
-  List<CharterGoalRead> dco_decode_list_charter_goal_read(dynamic raw);
-
-  @protected
-  List<CharterRule> dco_decode_list_charter_rule(dynamic raw);
-
-  @protected
   List<ChatLine> dco_decode_list_chat_line(dynamic raw);
 
   @protected
@@ -848,19 +737,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CommunityRoomPulse> dco_decode_list_community_room_pulse(dynamic raw);
 
   @protected
-  List<CompiledLine> dco_decode_list_compiled_line(dynamic raw);
-
-  @protected
   List<DriverInput> dco_decode_list_driver_input(dynamic raw);
 
   @protected
-  List<DropLine> dco_decode_list_drop_line(dynamic raw);
-
-  @protected
   List<GlanceDay> dco_decode_list_glance_day(dynamic raw);
-
-  @protected
-  List<GoalMath> dco_decode_list_goal_math(dynamic raw);
 
   @protected
   List<GrowthPath> dco_decode_list_growth_path(dynamic raw);
@@ -926,9 +806,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<NoteThread> dco_decode_list_note_thread(dynamic raw);
 
   @protected
-  List<OwnRule> dco_decode_list_own_rule(dynamic raw);
-
-  @protected
   List<PathEnrollment> dco_decode_list_path_enrollment(dynamic raw);
 
   @protected
@@ -945,9 +822,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Recurring> dco_decode_list_recurring(dynamic raw);
-
-  @protected
-  List<RehearsalDrop> dco_decode_list_rehearsal_drop(dynamic raw);
 
   @protected
   List<ReviewAppraisal> dco_decode_list_review_appraisal(dynamic raw);
@@ -1133,36 +1007,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CallTranche? dco_decode_opt_box_autoadd_call_tranche(dynamic raw);
 
   @protected
-  CapacityFactor? dco_decode_opt_box_autoadd_capacity_factor(dynamic raw);
-
-  @protected
-  Charter? dco_decode_opt_box_autoadd_charter(dynamic raw);
-
-  @protected
-  CharterArticle? dco_decode_opt_box_autoadd_charter_article(dynamic raw);
-
-  @protected
-  CharterDecision? dco_decode_opt_box_autoadd_charter_decision(dynamic raw);
-
-  @protected
-  CharterDraft? dco_decode_opt_box_autoadd_charter_draft(dynamic raw);
-
-  @protected
-  CharterFinding? dco_decode_opt_box_autoadd_charter_finding(dynamic raw);
-
-  @protected
-  CharterGoalRead? dco_decode_opt_box_autoadd_charter_goal_read(dynamic raw);
-
-  @protected
-  CharterMath? dco_decode_opt_box_autoadd_charter_math(dynamic raw);
-
-  @protected
-  CharterRule? dco_decode_opt_box_autoadd_charter_rule(dynamic raw);
-
-  @protected
-  CharterWaiting? dco_decode_opt_box_autoadd_charter_waiting(dynamic raw);
-
-  @protected
   ChatLine? dco_decode_opt_box_autoadd_chat_line(dynamic raw);
 
   @protected
@@ -1223,16 +1067,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunityTopic? dco_decode_opt_box_autoadd_community_topic(dynamic raw);
 
   @protected
-  CompiledLine? dco_decode_opt_box_autoadd_compiled_line(dynamic raw);
-
-  @protected
   DayCard? dco_decode_opt_box_autoadd_day_card(dynamic raw);
 
   @protected
   DriverInput? dco_decode_opt_box_autoadd_driver_input(dynamic raw);
-
-  @protected
-  DropLine? dco_decode_opt_box_autoadd_drop_line(dynamic raw);
 
   @protected
   Exercise? dco_decode_opt_box_autoadd_exercise(dynamic raw);
@@ -1263,9 +1101,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   GoalInput? dco_decode_opt_box_autoadd_goal_input(dynamic raw);
-
-  @protected
-  GoalMath? dco_decode_opt_box_autoadd_goal_math(dynamic raw);
 
   @protected
   GrowthPath? dco_decode_opt_box_autoadd_growth_path(dynamic raw);
@@ -1416,9 +1251,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnModel? dco_decode_opt_box_autoadd_own_model(dynamic raw);
 
   @protected
-  OwnRule? dco_decode_opt_box_autoadd_own_rule(dynamic raw);
-
-  @protected
   OwnSpeechPart? dco_decode_opt_box_autoadd_own_speech_part(dynamic raw);
 
   @protected
@@ -1471,13 +1303,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecurringInput? dco_decode_opt_box_autoadd_recurring_input(dynamic raw);
 
   @protected
-  RehearsalDrop? dco_decode_opt_box_autoadd_rehearsal_drop(dynamic raw);
-
-  @protected
   ReminderPrefs? dco_decode_opt_box_autoadd_reminder_prefs(dynamic raw);
-
-  @protected
-  ReviewAnswer? dco_decode_opt_box_autoadd_review_answer(dynamic raw);
 
   @protected
   ReviewAppraisal? dco_decode_opt_box_autoadd_review_appraisal(dynamic raw);
@@ -1495,9 +1321,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic? dco_decode_opt_box_autoadd_review_topic(dynamic raw);
 
   @protected
-  RiskRead? dco_decode_opt_box_autoadd_risk_read(dynamic raw);
-
-  @protected
   RuleCondition? dco_decode_opt_box_autoadd_rule_condition(dynamic raw);
 
   @protected
@@ -1507,9 +1330,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RuleInput? dco_decode_opt_box_autoadd_rule_input(dynamic raw);
-
-  @protected
-  RulesPack? dco_decode_opt_box_autoadd_rules_pack(dynamic raw);
 
   @protected
   ScanTopic? dco_decode_opt_box_autoadd_scan_topic(dynamic raw);
@@ -1602,9 +1422,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnModel dco_decode_own_model(dynamic raw);
 
   @protected
-  OwnRule dco_decode_own_rule(dynamic raw);
-
-  @protected
   OwnSpeechPart dco_decode_own_speech_part(dynamic raw);
 
   @protected
@@ -1653,13 +1470,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecurringInput dco_decode_recurring_input(dynamic raw);
 
   @protected
-  RehearsalDrop dco_decode_rehearsal_drop(dynamic raw);
-
-  @protected
   ReminderPrefs dco_decode_reminder_prefs(dynamic raw);
-
-  @protected
-  ReviewAnswer dco_decode_review_answer(dynamic raw);
 
   @protected
   ReviewAppraisal dco_decode_review_appraisal(dynamic raw);
@@ -1677,9 +1488,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic dco_decode_review_topic(dynamic raw);
 
   @protected
-  RiskRead dco_decode_risk_read(dynamic raw);
-
-  @protected
   RuleCondition dco_decode_rule_condition(dynamic raw);
 
   @protected
@@ -1687,9 +1495,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RuleInput dco_decode_rule_input(dynamic raw);
-
-  @protected
-  RulesPack dco_decode_rules_pack(dynamic raw);
 
   @protected
   ScanTopic dco_decode_scan_topic(dynamic raw);
@@ -1890,50 +1695,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CallTranche sse_decode_box_autoadd_call_tranche(SseDeserializer deserializer);
 
   @protected
-  CapacityFactor sse_decode_box_autoadd_capacity_factor(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Charter sse_decode_box_autoadd_charter(SseDeserializer deserializer);
-
-  @protected
-  CharterArticle sse_decode_box_autoadd_charter_article(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CharterDecision sse_decode_box_autoadd_charter_decision(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CharterDraft sse_decode_box_autoadd_charter_draft(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CharterFinding sse_decode_box_autoadd_charter_finding(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CharterGoalRead sse_decode_box_autoadd_charter_goal_read(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CharterMath sse_decode_box_autoadd_charter_math(SseDeserializer deserializer);
-
-  @protected
-  CharterRule sse_decode_box_autoadd_charter_rule(SseDeserializer deserializer);
-
-  @protected
-  CharterWaiting sse_decode_box_autoadd_charter_waiting(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ChatLine sse_decode_box_autoadd_chat_line(SseDeserializer deserializer);
 
   @protected
@@ -2012,18 +1773,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  CompiledLine sse_decode_box_autoadd_compiled_line(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   DayCard sse_decode_box_autoadd_day_card(SseDeserializer deserializer);
 
   @protected
   DriverInput sse_decode_box_autoadd_driver_input(SseDeserializer deserializer);
-
-  @protected
-  DropLine sse_decode_box_autoadd_drop_line(SseDeserializer deserializer);
 
   @protected
   Exercise sse_decode_box_autoadd_exercise(SseDeserializer deserializer);
@@ -2060,9 +1813,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   GoalInput sse_decode_box_autoadd_goal_input(SseDeserializer deserializer);
-
-  @protected
-  GoalMath sse_decode_box_autoadd_goal_math(SseDeserializer deserializer);
 
   @protected
   GrowthPath sse_decode_box_autoadd_growth_path(SseDeserializer deserializer);
@@ -2243,9 +1993,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnModel sse_decode_box_autoadd_own_model(SseDeserializer deserializer);
 
   @protected
-  OwnRule sse_decode_box_autoadd_own_rule(SseDeserializer deserializer);
-
-  @protected
   OwnSpeechPart sse_decode_box_autoadd_own_speech_part(
     SseDeserializer deserializer,
   );
@@ -2306,17 +2053,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  RehearsalDrop sse_decode_box_autoadd_rehearsal_drop(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ReminderPrefs sse_decode_box_autoadd_reminder_prefs(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ReviewAnswer sse_decode_box_autoadd_review_answer(
     SseDeserializer deserializer,
   );
 
@@ -2342,9 +2079,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic sse_decode_box_autoadd_review_topic(SseDeserializer deserializer);
 
   @protected
-  RiskRead sse_decode_box_autoadd_risk_read(SseDeserializer deserializer);
-
-  @protected
   RuleCondition sse_decode_box_autoadd_rule_condition(
     SseDeserializer deserializer,
   );
@@ -2356,9 +2090,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RuleInput sse_decode_box_autoadd_rule_input(SseDeserializer deserializer);
-
-  @protected
-  RulesPack sse_decode_box_autoadd_rules_pack(SseDeserializer deserializer);
 
   @protected
   ScanTopic sse_decode_box_autoadd_scan_topic(SseDeserializer deserializer);
@@ -2478,36 +2209,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CallTranche sse_decode_call_tranche(SseDeserializer deserializer);
 
   @protected
-  CapacityFactor sse_decode_capacity_factor(SseDeserializer deserializer);
-
-  @protected
-  Charter sse_decode_charter(SseDeserializer deserializer);
-
-  @protected
-  CharterArticle sse_decode_charter_article(SseDeserializer deserializer);
-
-  @protected
-  CharterDecision sse_decode_charter_decision(SseDeserializer deserializer);
-
-  @protected
-  CharterDraft sse_decode_charter_draft(SseDeserializer deserializer);
-
-  @protected
-  CharterFinding sse_decode_charter_finding(SseDeserializer deserializer);
-
-  @protected
-  CharterGoalRead sse_decode_charter_goal_read(SseDeserializer deserializer);
-
-  @protected
-  CharterMath sse_decode_charter_math(SseDeserializer deserializer);
-
-  @protected
-  CharterRule sse_decode_charter_rule(SseDeserializer deserializer);
-
-  @protected
-  CharterWaiting sse_decode_charter_waiting(SseDeserializer deserializer);
-
-  @protected
   ChatLine sse_decode_chat_line(SseDeserializer deserializer);
 
   @protected
@@ -2568,16 +2269,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunityTopic sse_decode_community_topic(SseDeserializer deserializer);
 
   @protected
-  CompiledLine sse_decode_compiled_line(SseDeserializer deserializer);
-
-  @protected
   DayCard sse_decode_day_card(SseDeserializer deserializer);
 
   @protected
   DriverInput sse_decode_driver_input(SseDeserializer deserializer);
-
-  @protected
-  DropLine sse_decode_drop_line(SseDeserializer deserializer);
 
   @protected
   Exercise sse_decode_exercise(SseDeserializer deserializer);
@@ -2608,9 +2303,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   GoalInput sse_decode_goal_input(SseDeserializer deserializer);
-
-  @protected
-  GoalMath sse_decode_goal_math(SseDeserializer deserializer);
 
   @protected
   GrowthPath sse_decode_growth_path(SseDeserializer deserializer);
@@ -2713,34 +2405,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CallTranche> sse_decode_list_call_tranche(SseDeserializer deserializer);
 
   @protected
-  List<CapacityFactor> sse_decode_list_capacity_factor(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<CharterArticle> sse_decode_list_charter_article(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<CharterDecision> sse_decode_list_charter_decision(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<CharterFinding> sse_decode_list_charter_finding(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<CharterGoalRead> sse_decode_list_charter_goal_read(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<CharterRule> sse_decode_list_charter_rule(SseDeserializer deserializer);
-
-  @protected
   List<ChatLine> sse_decode_list_chat_line(SseDeserializer deserializer);
 
   @protected
@@ -2767,21 +2431,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  List<CompiledLine> sse_decode_list_compiled_line(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   List<DriverInput> sse_decode_list_driver_input(SseDeserializer deserializer);
 
   @protected
-  List<DropLine> sse_decode_list_drop_line(SseDeserializer deserializer);
-
-  @protected
   List<GlanceDay> sse_decode_list_glance_day(SseDeserializer deserializer);
-
-  @protected
-  List<GoalMath> sse_decode_list_goal_math(SseDeserializer deserializer);
 
   @protected
   List<GrowthPath> sse_decode_list_growth_path(SseDeserializer deserializer);
@@ -2859,9 +2512,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<NoteThread> sse_decode_list_note_thread(SseDeserializer deserializer);
 
   @protected
-  List<OwnRule> sse_decode_list_own_rule(SseDeserializer deserializer);
-
-  @protected
   List<PathEnrollment> sse_decode_list_path_enrollment(
     SseDeserializer deserializer,
   );
@@ -2880,11 +2530,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Recurring> sse_decode_list_recurring(SseDeserializer deserializer);
-
-  @protected
-  List<RehearsalDrop> sse_decode_list_rehearsal_drop(
-    SseDeserializer deserializer,
-  );
 
   @protected
   List<ReviewAppraisal> sse_decode_list_review_appraisal(
@@ -3114,54 +2759,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  CapacityFactor? sse_decode_opt_box_autoadd_capacity_factor(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Charter? sse_decode_opt_box_autoadd_charter(SseDeserializer deserializer);
-
-  @protected
-  CharterArticle? sse_decode_opt_box_autoadd_charter_article(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CharterDecision? sse_decode_opt_box_autoadd_charter_decision(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CharterDraft? sse_decode_opt_box_autoadd_charter_draft(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CharterFinding? sse_decode_opt_box_autoadd_charter_finding(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CharterGoalRead? sse_decode_opt_box_autoadd_charter_goal_read(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CharterMath? sse_decode_opt_box_autoadd_charter_math(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CharterRule? sse_decode_opt_box_autoadd_charter_rule(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CharterWaiting? sse_decode_opt_box_autoadd_charter_waiting(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ChatLine? sse_decode_opt_box_autoadd_chat_line(SseDeserializer deserializer);
 
   @protected
@@ -3244,20 +2841,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  CompiledLine? sse_decode_opt_box_autoadd_compiled_line(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   DayCard? sse_decode_opt_box_autoadd_day_card(SseDeserializer deserializer);
 
   @protected
   DriverInput? sse_decode_opt_box_autoadd_driver_input(
     SseDeserializer deserializer,
   );
-
-  @protected
-  DropLine? sse_decode_opt_box_autoadd_drop_line(SseDeserializer deserializer);
 
   @protected
   Exercise? sse_decode_opt_box_autoadd_exercise(SseDeserializer deserializer);
@@ -3302,9 +2891,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   GoalInput? sse_decode_opt_box_autoadd_goal_input(
     SseDeserializer deserializer,
   );
-
-  @protected
-  GoalMath? sse_decode_opt_box_autoadd_goal_math(SseDeserializer deserializer);
 
   @protected
   GrowthPath? sse_decode_opt_box_autoadd_growth_path(
@@ -3527,9 +3113,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnModel? sse_decode_opt_box_autoadd_own_model(SseDeserializer deserializer);
 
   @protected
-  OwnRule? sse_decode_opt_box_autoadd_own_rule(SseDeserializer deserializer);
-
-  @protected
   OwnSpeechPart? sse_decode_opt_box_autoadd_own_speech_part(
     SseDeserializer deserializer,
   );
@@ -3600,17 +3183,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  RehearsalDrop? sse_decode_opt_box_autoadd_rehearsal_drop(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ReminderPrefs? sse_decode_opt_box_autoadd_reminder_prefs(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ReviewAnswer? sse_decode_opt_box_autoadd_review_answer(
     SseDeserializer deserializer,
   );
 
@@ -3640,9 +3213,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  RiskRead? sse_decode_opt_box_autoadd_risk_read(SseDeserializer deserializer);
-
-  @protected
   RuleCondition? sse_decode_opt_box_autoadd_rule_condition(
     SseDeserializer deserializer,
   );
@@ -3654,11 +3224,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RuleInput? sse_decode_opt_box_autoadd_rule_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  RulesPack? sse_decode_opt_box_autoadd_rules_pack(
     SseDeserializer deserializer,
   );
 
@@ -3793,9 +3358,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnModel sse_decode_own_model(SseDeserializer deserializer);
 
   @protected
-  OwnRule sse_decode_own_rule(SseDeserializer deserializer);
-
-  @protected
   OwnSpeechPart sse_decode_own_speech_part(SseDeserializer deserializer);
 
   @protected
@@ -3848,13 +3410,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecurringInput sse_decode_recurring_input(SseDeserializer deserializer);
 
   @protected
-  RehearsalDrop sse_decode_rehearsal_drop(SseDeserializer deserializer);
-
-  @protected
   ReminderPrefs sse_decode_reminder_prefs(SseDeserializer deserializer);
-
-  @protected
-  ReviewAnswer sse_decode_review_answer(SseDeserializer deserializer);
 
   @protected
   ReviewAppraisal sse_decode_review_appraisal(SseDeserializer deserializer);
@@ -3872,9 +3428,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic sse_decode_review_topic(SseDeserializer deserializer);
 
   @protected
-  RiskRead sse_decode_risk_read(SseDeserializer deserializer);
-
-  @protected
   RuleCondition sse_decode_rule_condition(SseDeserializer deserializer);
 
   @protected
@@ -3884,9 +3437,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RuleInput sse_decode_rule_input(SseDeserializer deserializer);
-
-  @protected
-  RulesPack sse_decode_rules_pack(SseDeserializer deserializer);
 
   @protected
   ScanTopic sse_decode_scan_topic(SseDeserializer deserializer);
@@ -4126,63 +3676,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_capacity_factor(
-    CapacityFactor self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_charter(Charter self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_charter_article(
-    CharterArticle self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_charter_decision(
-    CharterDecision self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_charter_draft(
-    CharterDraft self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_charter_finding(
-    CharterFinding self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_charter_goal_read(
-    CharterGoalRead self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_charter_math(
-    CharterMath self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_charter_rule(
-    CharterRule self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_charter_waiting(
-    CharterWaiting self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_chat_line(
     ChatLine self,
     SseSerializer serializer,
@@ -4282,23 +3775,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_compiled_line(
-    CompiledLine self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_day_card(DayCard self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_driver_input(
     DriverInput self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_drop_line(
-    DropLine self,
     SseSerializer serializer,
   );
 
@@ -4350,12 +3831,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_goal_input(
     GoalInput self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_goal_math(
-    GoalMath self,
     SseSerializer serializer,
   );
 
@@ -4633,9 +4108,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_own_rule(OwnRule self, SseSerializer serializer);
-
-  @protected
   void sse_encode_box_autoadd_own_speech_part(
     OwnSpeechPart self,
     SseSerializer serializer,
@@ -4729,20 +4201,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_rehearsal_drop(
-    RehearsalDrop self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_reminder_prefs(
     ReminderPrefs self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_review_answer(
-    ReviewAnswer self,
     SseSerializer serializer,
   );
 
@@ -4777,12 +4237,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_risk_read(
-    RiskRead self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_rule_condition(
     RuleCondition self,
     SseSerializer serializer,
@@ -4797,12 +4251,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_rule_input(
     RuleInput self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_rules_pack(
-    RulesPack self,
     SseSerializer serializer,
   );
 
@@ -4975,54 +4423,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_call_tranche(CallTranche self, SseSerializer serializer);
 
   @protected
-  void sse_encode_capacity_factor(
-    CapacityFactor self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_charter(Charter self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_charter_article(
-    CharterArticle self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_charter_decision(
-    CharterDecision self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_charter_draft(CharterDraft self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_charter_finding(
-    CharterFinding self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_charter_goal_read(
-    CharterGoalRead self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_charter_math(CharterMath self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_charter_rule(CharterRule self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_charter_waiting(
-    CharterWaiting self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_chat_line(ChatLine self, SseSerializer serializer);
 
   @protected
@@ -5101,16 +4501,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_compiled_line(CompiledLine self, SseSerializer serializer);
-
-  @protected
   void sse_encode_day_card(DayCard self, SseSerializer serializer);
 
   @protected
   void sse_encode_driver_input(DriverInput self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_drop_line(DropLine self, SseSerializer serializer);
 
   @protected
   void sse_encode_exercise(Exercise self, SseSerializer serializer);
@@ -5144,9 +4538,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_goal_input(GoalInput self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_goal_math(GoalMath self, SseSerializer serializer);
 
   @protected
   void sse_encode_growth_path(GrowthPath self, SseSerializer serializer);
@@ -5275,42 +4666,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_capacity_factor(
-    List<CapacityFactor> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_charter_article(
-    List<CharterArticle> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_charter_decision(
-    List<CharterDecision> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_charter_finding(
-    List<CharterFinding> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_charter_goal_read(
-    List<CharterGoalRead> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_charter_rule(
-    List<CharterRule> self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_list_chat_line(List<ChatLine> self, SseSerializer serializer);
 
   @protected
@@ -5341,28 +4696,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_compiled_line(
-    List<CompiledLine> self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_list_driver_input(
     List<DriverInput> self,
     SseSerializer serializer,
   );
 
   @protected
-  void sse_encode_list_drop_line(List<DropLine> self, SseSerializer serializer);
-
-  @protected
   void sse_encode_list_glance_day(
     List<GlanceDay> self,
     SseSerializer serializer,
   );
-
-  @protected
-  void sse_encode_list_goal_math(List<GoalMath> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_growth_path(
@@ -5485,9 +4828,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_own_rule(List<OwnRule> self, SseSerializer serializer);
-
-  @protected
   void sse_encode_list_path_enrollment(
     List<PathEnrollment> self,
     SseSerializer serializer,
@@ -5517,12 +4857,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_recurring(
     List<Recurring> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_rehearsal_drop(
-    List<RehearsalDrop> self,
     SseSerializer serializer,
   );
 
@@ -5821,66 +5155,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_capacity_factor(
-    CapacityFactor? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_charter(
-    Charter? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_charter_article(
-    CharterArticle? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_charter_decision(
-    CharterDecision? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_charter_draft(
-    CharterDraft? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_charter_finding(
-    CharterFinding? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_charter_goal_read(
-    CharterGoalRead? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_charter_math(
-    CharterMath? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_charter_rule(
-    CharterRule? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_charter_waiting(
-    CharterWaiting? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_chat_line(
     ChatLine? self,
     SseSerializer serializer,
@@ -5989,12 +5263,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_compiled_line(
-    CompiledLine? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_day_card(
     DayCard? self,
     SseSerializer serializer,
@@ -6003,12 +5271,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_driver_input(
     DriverInput? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_drop_line(
-    DropLine? self,
     SseSerializer serializer,
   );
 
@@ -6069,12 +5331,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_goal_input(
     GoalInput? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_goal_math(
-    GoalMath? self,
     SseSerializer serializer,
   );
 
@@ -6361,12 +5617,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_own_rule(
-    OwnRule? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_own_speech_part(
     OwnSpeechPart? self,
     SseSerializer serializer,
@@ -6460,20 +5710,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_rehearsal_drop(
-    RehearsalDrop? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_reminder_prefs(
     ReminderPrefs? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_review_answer(
-    ReviewAnswer? self,
     SseSerializer serializer,
   );
 
@@ -6508,12 +5746,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_risk_read(
-    RiskRead? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_rule_condition(
     RuleCondition? self,
     SseSerializer serializer,
@@ -6528,12 +5760,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_rule_input(
     RuleInput? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_rules_pack(
-    RulesPack? self,
     SseSerializer serializer,
   );
 
@@ -6700,9 +5926,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_own_model(OwnModel self, SseSerializer serializer);
 
   @protected
-  void sse_encode_own_rule(OwnRule self, SseSerializer serializer);
-
-  @protected
   void sse_encode_own_speech_part(OwnSpeechPart self, SseSerializer serializer);
 
   @protected
@@ -6763,13 +5986,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_rehearsal_drop(RehearsalDrop self, SseSerializer serializer);
-
-  @protected
   void sse_encode_reminder_prefs(ReminderPrefs self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_review_answer(ReviewAnswer self, SseSerializer serializer);
 
   @protected
   void sse_encode_review_appraisal(
@@ -6793,9 +6010,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_review_topic(ReviewTopic self, SseSerializer serializer);
 
   @protected
-  void sse_encode_risk_read(RiskRead self, SseSerializer serializer);
-
-  @protected
   void sse_encode_rule_condition(RuleCondition self, SseSerializer serializer);
 
   @protected
@@ -6806,9 +6020,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_rule_input(RuleInput self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_rules_pack(RulesPack self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_topic(ScanTopic self, SseSerializer serializer);

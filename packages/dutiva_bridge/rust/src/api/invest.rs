@@ -3,18 +3,17 @@
 //! services. It adapts the owned `dutiva_core::InvestCore`; no rule lives here.
 
 use crate::api::core::{
-    AgentProposal, AgentRun, AgentSettings, AssistantEvent, AssistantReply, AssistantTurn, Charter,
-    CharterDecision, CharterDraft, CharterGoalRead, CharterRule, CharterWaiting, ChatLine,
-    CheckInput, CheckupHistoryDiff, CheckupHistoryEntry, CheckupInput, Checkups, Failure,
+    AgentProposal, AgentRun, AgentSettings, AssistantEvent, AssistantReply, AssistantTurn,
+    ChatLine, CheckInput, CheckupHistoryDiff, CheckupHistoryEntry, CheckupInput, Checkups, Failure,
     FailureKind, GoalInput, InvestCalls, LocalProposal, Memory, NewMemory, NewPastTrade, NewTrade,
-    OvernightItem, OwnModel, Portfolio, RecordTrade, RecurringInput, ReviewAnswer, RuleInput,
-    Steady, Stress, StressShock, SyncResult, Tally, TallyMessage, TallySent, TallySuggestion,
-    TallyThread, ThesisArchetype, TopicInput, TradeOutcome, Trades, ValueTrend, assistant_event,
-    checkups_of, draft_charter_draft, drop_line, invest_calls, memory, portfolio, shocks_in,
-    steady, stress_of, trades_of, value_trend,
+    OvernightItem, OwnModel, Portfolio, RecordTrade, RecurringInput, RuleInput, Steady, Stress,
+    StressShock, SyncResult, Tally, TallyMessage, TallySent, TallySuggestion, TallyThread,
+    ThesisArchetype, TopicInput, TradeOutcome, Trades, ValueTrend, assistant_event, checkups_of,
+    invest_calls, memory, portfolio, shocks_in, steady, stress_of, trades_of, value_trend,
 };
 use crate::frb_generated::StreamSink;
 use dutiva_core::CashKind;
+pub use dutiva_types::invest::CompiledLine;
 use flutter_rust_bridge::frb;
 use std::path::Path;
 
@@ -168,6 +167,378 @@ pub(crate) fn headline(h: dutiva_core::HeadlineView) -> Headline {
         kind: h.kind,
         symbol: h.symbol,
         via_theme: h.via_theme,
+    }
+}
+
+/// One thing left before signing, or worth improving (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterFinding {
+    pub id: String,
+    pub severity: String,
+    pub article: String,
+    pub subject: Option<String>,
+    pub count: Option<u32>,
+}
+
+/// One line of what an article's answers became: a number the app
+/// measures, a rule it checks, or a reason it shows back. The app words
+/// `key` and fills it with `args` (decimal numbers, days, names).
+#[frb(mirror(CompiledLine))]
+pub struct _CompiledLine {
+    /// `number`, `rule` or `reason`.
+    pub kind: String,
+    /// What it says, e.g. `runway`, `sleeve_band`, `reason`.
+    pub key: String,
+    /// What fills it, in order.
+    pub args: Vec<String>,
+}
+
+/// One of the draft's ten articles (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterArticle {
+    pub id: String,
+    pub errors: u32,
+    pub warns: u32,
+    pub compiled: Vec<CompiledLine>,
+}
+
+/// One capacity factor's points (Invest).
+#[derive(Debug, Clone)]
+pub struct CapacityFactor {
+    pub id: String,
+    pub points: u32,
+    pub max: u32,
+}
+
+/// The risk read: tolerance, capacity, the binding level (Invest).
+#[derive(Debug, Clone)]
+pub struct RiskRead {
+    pub tolerance_pct: Option<String>,
+    pub capacity_pct: String,
+    pub capacity_score: u32,
+    pub factors: Vec<CapacityFactor>,
+    pub binding_pct: Option<String>,
+    pub profile: Option<String>,
+    pub need_pct: Option<String>,
+    pub profile_return_pct: Option<String>,
+    pub mismatches: Vec<String>,
+}
+
+/// One rehearsal drop in the holder's dollars (Invest).
+#[derive(Debug, Clone)]
+pub struct RehearsalDrop {
+    pub level: u32,
+    pub loss: String,
+    pub after: String,
+    pub months: Option<String>,
+    pub answer: Option<String>,
+}
+
+/// A goal's math: the return it needs and the levers (Invest).
+#[derive(Debug, Clone)]
+pub struct GoalMath {
+    pub id: String,
+    pub required: String,
+    pub required_pct: Option<String>,
+    pub funded_pct: Option<String>,
+    pub base_pct: String,
+    pub add_monthly: Option<String>,
+    pub delay_months: Option<u32>,
+    pub reduce_target: Option<String>,
+}
+
+/// An own rule's compile result (Invest).
+#[derive(Debug, Clone)]
+pub struct OwnRule {
+    pub id: String,
+    pub missing: Option<String>,
+}
+
+/// The rules pack's tax figures (Invest).
+#[derive(Debug, Clone)]
+pub struct RulesPack {
+    pub version: String,
+    pub retrieved: String,
+    pub tfsa_limit: String,
+    pub rrsp_pct: String,
+    pub rrsp_limit: String,
+    pub rrsp_deadline: String,
+    pub fhsa_annual: String,
+    pub fhsa_lifetime: String,
+    pub foreign_threshold: String,
+}
+
+/// Every figure the articles show under their fields (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterMath {
+    pub runway_months: Option<String>,
+    pub savings_rate_pct: Option<String>,
+    pub goals: Vec<GoalMath>,
+    pub rehearsal_value: String,
+    pub rehearsal_has_value: bool,
+    pub rehearsal: Vec<RehearsalDrop>,
+    pub speculation_value: Option<String>,
+    pub speculation_loss: Option<String>,
+    pub risk: RiskRead,
+    pub equity_pct: String,
+    pub sleeve_sum_pct: String,
+    pub sleeve_sum_off: bool,
+    pub planned_monthly: Option<String>,
+    pub goals_monthly: String,
+    pub fee_value: Option<String>,
+    pub fee_pct: Option<String>,
+    pub fee_dollars: Option<String>,
+    pub fee_drag: Option<String>,
+    pub fee_over: bool,
+    pub own_rules: Vec<OwnRule>,
+    pub pack: RulesPack,
+}
+
+/// A Charter draft, as the builder shows it (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterDraft {
+    pub id: String,
+    pub body: String,
+    pub unsent: bool,
+    pub currency: String,
+    pub findings: Vec<CharterFinding>,
+    pub ready: bool,
+    pub articles: Vec<CharterArticle>,
+    pub math: CharterMath,
+    /// The articles that differ from the Charter in force.
+    pub changed: Vec<String>,
+}
+
+#[cfg(feature = "invest")]
+fn draft_charter_finding(v: dutiva_core::CharterFinding) -> CharterFinding {
+    CharterFinding {
+        id: v.id,
+        severity: v.severity,
+        article: v.article,
+        subject: v.subject,
+        count: v.count.and_then(|c| u32::try_from(c).ok()),
+    }
+}
+
+#[cfg(feature = "invest")]
+fn draft_charter_article(v: dutiva_core::CharterArticleView) -> CharterArticle {
+    CharterArticle {
+        id: v.id,
+        errors: v.errors,
+        warns: v.warns,
+        compiled: v.compiled,
+    }
+}
+
+#[cfg(feature = "invest")]
+fn draft_capacity_factor(v: dutiva_core::CapacityFactorView) -> CapacityFactor {
+    CapacityFactor {
+        id: v.id,
+        points: v.points,
+        max: v.max,
+    }
+}
+
+#[cfg(feature = "invest")]
+fn draft_risk_read(v: dutiva_core::RiskReadView) -> RiskRead {
+    RiskRead {
+        tolerance_pct: v.tolerance_pct,
+        capacity_pct: v.capacity_pct,
+        capacity_score: v.capacity_score,
+        factors: v.factors.into_iter().map(draft_capacity_factor).collect(),
+        binding_pct: v.binding_pct,
+        profile: v.profile,
+        need_pct: v.need_pct,
+        profile_return_pct: v.profile_return_pct,
+        mismatches: v.mismatches,
+    }
+}
+
+#[cfg(feature = "invest")]
+fn draft_rehearsal_drop(v: dutiva_core::RehearsalDropView) -> RehearsalDrop {
+    RehearsalDrop {
+        level: v.level,
+        loss: v.loss,
+        after: v.after,
+        months: v.months,
+        answer: v.answer,
+    }
+}
+
+#[cfg(feature = "invest")]
+fn draft_goal_math(v: dutiva_core::GoalMathView) -> GoalMath {
+    GoalMath {
+        id: v.id,
+        required: v.required,
+        required_pct: v.required_pct,
+        funded_pct: v.funded_pct,
+        base_pct: v.base_pct,
+        add_monthly: v.add_monthly,
+        delay_months: v.delay_months,
+        reduce_target: v.reduce_target,
+    }
+}
+
+#[cfg(feature = "invest")]
+fn draft_own_rule(v: dutiva_core::OwnRuleView) -> OwnRule {
+    OwnRule {
+        id: v.id,
+        missing: v.missing,
+    }
+}
+
+#[cfg(feature = "invest")]
+fn draft_rules_pack(v: dutiva_core::RulesPackView) -> RulesPack {
+    RulesPack {
+        version: v.version,
+        retrieved: v.retrieved,
+        tfsa_limit: v.tfsa_limit,
+        rrsp_pct: v.rrsp_pct,
+        rrsp_limit: v.rrsp_limit,
+        rrsp_deadline: v.rrsp_deadline,
+        fhsa_annual: v.fhsa_annual,
+        fhsa_lifetime: v.fhsa_lifetime,
+        foreign_threshold: v.foreign_threshold,
+    }
+}
+
+#[cfg(feature = "invest")]
+fn draft_charter_math(v: dutiva_core::CharterMathView) -> CharterMath {
+    CharterMath {
+        runway_months: v.runway_months,
+        savings_rate_pct: v.savings_rate_pct,
+        goals: v.goals.into_iter().map(draft_goal_math).collect(),
+        rehearsal_value: v.rehearsal_value,
+        rehearsal_has_value: v.rehearsal_has_value,
+        rehearsal: v.rehearsal.into_iter().map(draft_rehearsal_drop).collect(),
+        speculation_value: v.speculation_value,
+        speculation_loss: v.speculation_loss,
+        risk: draft_risk_read(v.risk),
+        equity_pct: v.equity_pct,
+        sleeve_sum_pct: v.sleeve_sum_pct,
+        sleeve_sum_off: v.sleeve_sum_off,
+        planned_monthly: v.planned_monthly,
+        goals_monthly: v.goals_monthly,
+        fee_value: v.fee_value,
+        fee_pct: v.fee_pct,
+        fee_dollars: v.fee_dollars,
+        fee_drag: v.fee_drag,
+        fee_over: v.fee_over,
+        own_rules: v.own_rules.into_iter().map(draft_own_rule).collect(),
+        pack: draft_rules_pack(v.pack),
+    }
+}
+
+#[cfg(feature = "invest")]
+pub(crate) fn draft_charter_draft(v: dutiva_core::CharterDraftView) -> CharterDraft {
+    CharterDraft {
+        id: v.id,
+        body: v.body,
+        unsent: v.unsent,
+        currency: v.currency,
+        findings: v.findings.into_iter().map(draft_charter_finding).collect(),
+        ready: v.ready,
+        articles: v.articles.into_iter().map(draft_charter_article).collect(),
+        math: draft_charter_math(v.math),
+        changed: v.changed,
+    }
+}
+
+/// One goal as the server last read it (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterGoalRead {
+    pub id: String,
+    pub name: String,
+    /// `on_track`, `drifting`, `broken` or `unscanned`.
+    pub status: String,
+    pub funded_pct: Option<String>,
+    pub required_pct: Option<String>,
+    pub base_pct: Option<String>,
+}
+
+/// A falsification test's answer at the annual review (Invest).
+#[derive(Debug, Clone)]
+pub struct ReviewAnswer {
+    pub id: String,
+    /// `held`, `failed` or `unclear`.
+    pub result: String,
+}
+
+/// A drop line the holder set, and their words for it (Invest).
+#[derive(Debug, Clone)]
+pub struct DropLine {
+    pub drawdown_pct: String,
+    pub words: String,
+}
+
+/// One of the Charter's rules, as the server last read it (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterRule {
+    pub key: String,
+    pub subject: Option<String>,
+    /// `on_track`, `drifting`, `broken` or `unscanned`.
+    pub status: String,
+    pub now: Option<String>,
+    pub limit: String,
+    pub op: String,
+}
+
+/// One logged decision (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterDecision {
+    pub id: String,
+    pub kind: String,
+    pub what: String,
+    pub why: String,
+    pub expected: Option<String>,
+    pub check_at: Option<String>,
+    pub due: bool,
+    pub outcome: Option<String>,
+    pub note: Option<String>,
+    pub created_at: String,
+}
+
+/// A risk edit waiting before it takes effect (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterWaiting {
+    pub id: String,
+    pub version: i64,
+    pub effective_at: Option<String>,
+    pub can_confirm: bool,
+    pub reason: Option<String>,
+}
+
+/// The Charter, as the screens show it (Invest).
+#[derive(Debug, Clone)]
+pub struct Charter {
+    /// `none`, `draft`, `unscanned`, or the server's read: `in_policy`,
+    /// `drifting`, `breach`, `stale`, `stress`.
+    pub state: String,
+    pub version: Option<i64>,
+    pub signed_at: Option<String>,
+    pub signed_name: Option<String>,
+    pub stale: Option<String>,
+    pub drawdown_pct: Option<String>,
+    pub fired: Option<DropLine>,
+    pub drop_lines: Vec<DropLine>,
+    pub rules: Vec<CharterRule>,
+    pub cooling_off_hours: Option<u32>,
+    pub annual_review: Option<String>,
+    pub review_due: bool,
+    pub waiting: Option<CharterWaiting>,
+    pub draft_id: Option<String>,
+    pub needs_reason: bool,
+    pub decisions: Vec<CharterDecision>,
+    pub due: u32,
+    pub goals: Vec<CharterGoalRead>,
+    pub read_at: Option<String>,
+}
+
+#[cfg(feature = "invest")]
+pub(crate) fn drop_line(l: dutiva_core::DropLineView) -> DropLine {
+    DropLine {
+        drawdown_pct: l.drawdown_pct,
+        words: l.words,
     }
 }
 

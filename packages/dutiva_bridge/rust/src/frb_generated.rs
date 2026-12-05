@@ -226,12 +226,6 @@ const _: fn() = || {
         let _: i64 = CommunityTopic.position;
     }
     {
-        let CompiledLine = None::<crate::api::core::CompiledLine>.unwrap();
-        let _: String = CompiledLine.kind;
-        let _: String = CompiledLine.key;
-        let _: Vec<String> = CompiledLine.args;
-    }
-    {
         let DayCard = None::<crate::api::core::DayCard>.unwrap();
         let _: String = DayCard.day;
         let _: Option<u8> = DayCard.mood;
@@ -1028,262 +1022,6 @@ impl SseDecode for crate::api::core::CallTranche {
     }
 }
 
-impl SseDecode for crate::api::core::CapacityFactor {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_points = <u32>::sse_decode(deserializer);
-        let mut var_max = <u32>::sse_decode(deserializer);
-        return crate::api::core::CapacityFactor {
-            id: var_id,
-            points: var_points,
-            max: var_max,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::Charter {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_state = <String>::sse_decode(deserializer);
-        let mut var_version = <Option<i64>>::sse_decode(deserializer);
-        let mut var_signedAt = <Option<String>>::sse_decode(deserializer);
-        let mut var_signedName = <Option<String>>::sse_decode(deserializer);
-        let mut var_stale = <Option<String>>::sse_decode(deserializer);
-        let mut var_drawdownPct = <Option<String>>::sse_decode(deserializer);
-        let mut var_fired = <Option<crate::api::core::DropLine>>::sse_decode(deserializer);
-        let mut var_dropLines = <Vec<crate::api::core::DropLine>>::sse_decode(deserializer);
-        let mut var_rules = <Vec<crate::api::core::CharterRule>>::sse_decode(deserializer);
-        let mut var_coolingOffHours = <Option<u32>>::sse_decode(deserializer);
-        let mut var_annualReview = <Option<String>>::sse_decode(deserializer);
-        let mut var_reviewDue = <bool>::sse_decode(deserializer);
-        let mut var_waiting = <Option<crate::api::core::CharterWaiting>>::sse_decode(deserializer);
-        let mut var_draftId = <Option<String>>::sse_decode(deserializer);
-        let mut var_needsReason = <bool>::sse_decode(deserializer);
-        let mut var_decisions = <Vec<crate::api::core::CharterDecision>>::sse_decode(deserializer);
-        let mut var_due = <u32>::sse_decode(deserializer);
-        let mut var_goals = <Vec<crate::api::core::CharterGoalRead>>::sse_decode(deserializer);
-        let mut var_readAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::Charter {
-            state: var_state,
-            version: var_version,
-            signed_at: var_signedAt,
-            signed_name: var_signedName,
-            stale: var_stale,
-            drawdown_pct: var_drawdownPct,
-            fired: var_fired,
-            drop_lines: var_dropLines,
-            rules: var_rules,
-            cooling_off_hours: var_coolingOffHours,
-            annual_review: var_annualReview,
-            review_due: var_reviewDue,
-            waiting: var_waiting,
-            draft_id: var_draftId,
-            needs_reason: var_needsReason,
-            decisions: var_decisions,
-            due: var_due,
-            goals: var_goals,
-            read_at: var_readAt,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::CharterArticle {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_errors = <u32>::sse_decode(deserializer);
-        let mut var_warns = <u32>::sse_decode(deserializer);
-        let mut var_compiled = <Vec<crate::api::core::CompiledLine>>::sse_decode(deserializer);
-        return crate::api::core::CharterArticle {
-            id: var_id,
-            errors: var_errors,
-            warns: var_warns,
-            compiled: var_compiled,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::CharterDecision {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_kind = <String>::sse_decode(deserializer);
-        let mut var_what = <String>::sse_decode(deserializer);
-        let mut var_why = <String>::sse_decode(deserializer);
-        let mut var_expected = <Option<String>>::sse_decode(deserializer);
-        let mut var_checkAt = <Option<String>>::sse_decode(deserializer);
-        let mut var_due = <bool>::sse_decode(deserializer);
-        let mut var_outcome = <Option<String>>::sse_decode(deserializer);
-        let mut var_note = <Option<String>>::sse_decode(deserializer);
-        let mut var_createdAt = <String>::sse_decode(deserializer);
-        return crate::api::core::CharterDecision {
-            id: var_id,
-            kind: var_kind,
-            what: var_what,
-            why: var_why,
-            expected: var_expected,
-            check_at: var_checkAt,
-            due: var_due,
-            outcome: var_outcome,
-            note: var_note,
-            created_at: var_createdAt,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::CharterDraft {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_body = <String>::sse_decode(deserializer);
-        let mut var_unsent = <bool>::sse_decode(deserializer);
-        let mut var_currency = <String>::sse_decode(deserializer);
-        let mut var_findings = <Vec<crate::api::core::CharterFinding>>::sse_decode(deserializer);
-        let mut var_ready = <bool>::sse_decode(deserializer);
-        let mut var_articles = <Vec<crate::api::core::CharterArticle>>::sse_decode(deserializer);
-        let mut var_math = <crate::api::core::CharterMath>::sse_decode(deserializer);
-        let mut var_changed = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::CharterDraft {
-            id: var_id,
-            body: var_body,
-            unsent: var_unsent,
-            currency: var_currency,
-            findings: var_findings,
-            ready: var_ready,
-            articles: var_articles,
-            math: var_math,
-            changed: var_changed,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::CharterFinding {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_severity = <String>::sse_decode(deserializer);
-        let mut var_article = <String>::sse_decode(deserializer);
-        let mut var_subject = <Option<String>>::sse_decode(deserializer);
-        let mut var_count = <Option<u32>>::sse_decode(deserializer);
-        return crate::api::core::CharterFinding {
-            id: var_id,
-            severity: var_severity,
-            article: var_article,
-            subject: var_subject,
-            count: var_count,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::CharterGoalRead {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_name = <String>::sse_decode(deserializer);
-        let mut var_status = <String>::sse_decode(deserializer);
-        let mut var_fundedPct = <Option<String>>::sse_decode(deserializer);
-        let mut var_requiredPct = <Option<String>>::sse_decode(deserializer);
-        let mut var_basePct = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::CharterGoalRead {
-            id: var_id,
-            name: var_name,
-            status: var_status,
-            funded_pct: var_fundedPct,
-            required_pct: var_requiredPct,
-            base_pct: var_basePct,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::CharterMath {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_runwayMonths = <Option<String>>::sse_decode(deserializer);
-        let mut var_savingsRatePct = <Option<String>>::sse_decode(deserializer);
-        let mut var_goals = <Vec<crate::api::core::GoalMath>>::sse_decode(deserializer);
-        let mut var_rehearsalValue = <String>::sse_decode(deserializer);
-        let mut var_rehearsalHasValue = <bool>::sse_decode(deserializer);
-        let mut var_rehearsal = <Vec<crate::api::core::RehearsalDrop>>::sse_decode(deserializer);
-        let mut var_speculationValue = <Option<String>>::sse_decode(deserializer);
-        let mut var_speculationLoss = <Option<String>>::sse_decode(deserializer);
-        let mut var_risk = <crate::api::core::RiskRead>::sse_decode(deserializer);
-        let mut var_equityPct = <String>::sse_decode(deserializer);
-        let mut var_sleeveSumPct = <String>::sse_decode(deserializer);
-        let mut var_sleeveSumOff = <bool>::sse_decode(deserializer);
-        let mut var_plannedMonthly = <Option<String>>::sse_decode(deserializer);
-        let mut var_goalsMonthly = <String>::sse_decode(deserializer);
-        let mut var_feeValue = <Option<String>>::sse_decode(deserializer);
-        let mut var_feePct = <Option<String>>::sse_decode(deserializer);
-        let mut var_feeDollars = <Option<String>>::sse_decode(deserializer);
-        let mut var_feeDrag = <Option<String>>::sse_decode(deserializer);
-        let mut var_feeOver = <bool>::sse_decode(deserializer);
-        let mut var_ownRules = <Vec<crate::api::core::OwnRule>>::sse_decode(deserializer);
-        let mut var_pack = <crate::api::core::RulesPack>::sse_decode(deserializer);
-        return crate::api::core::CharterMath {
-            runway_months: var_runwayMonths,
-            savings_rate_pct: var_savingsRatePct,
-            goals: var_goals,
-            rehearsal_value: var_rehearsalValue,
-            rehearsal_has_value: var_rehearsalHasValue,
-            rehearsal: var_rehearsal,
-            speculation_value: var_speculationValue,
-            speculation_loss: var_speculationLoss,
-            risk: var_risk,
-            equity_pct: var_equityPct,
-            sleeve_sum_pct: var_sleeveSumPct,
-            sleeve_sum_off: var_sleeveSumOff,
-            planned_monthly: var_plannedMonthly,
-            goals_monthly: var_goalsMonthly,
-            fee_value: var_feeValue,
-            fee_pct: var_feePct,
-            fee_dollars: var_feeDollars,
-            fee_drag: var_feeDrag,
-            fee_over: var_feeOver,
-            own_rules: var_ownRules,
-            pack: var_pack,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::CharterRule {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_key = <String>::sse_decode(deserializer);
-        let mut var_subject = <Option<String>>::sse_decode(deserializer);
-        let mut var_status = <String>::sse_decode(deserializer);
-        let mut var_now = <Option<String>>::sse_decode(deserializer);
-        let mut var_limit = <String>::sse_decode(deserializer);
-        let mut var_op = <String>::sse_decode(deserializer);
-        return crate::api::core::CharterRule {
-            key: var_key,
-            subject: var_subject,
-            status: var_status,
-            now: var_now,
-            limit: var_limit,
-            op: var_op,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::CharterWaiting {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_version = <i64>::sse_decode(deserializer);
-        let mut var_effectiveAt = <Option<String>>::sse_decode(deserializer);
-        let mut var_canConfirm = <bool>::sse_decode(deserializer);
-        let mut var_reason = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::CharterWaiting {
-            id: var_id,
-            version: var_version,
-            effective_at: var_effectiveAt,
-            can_confirm: var_canConfirm,
-            reason: var_reason,
-        };
-    }
-}
-
 impl SseDecode for crate::api::core::ChatLine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1728,20 +1466,6 @@ impl SseDecode for crate::api::core::CommunityTopic {
     }
 }
 
-impl SseDecode for crate::api::core::CompiledLine {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_kind = <String>::sse_decode(deserializer);
-        let mut var_key = <String>::sse_decode(deserializer);
-        let mut var_args = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::CompiledLine {
-            kind: var_kind,
-            key: var_key,
-            args: var_args,
-        };
-    }
-}
-
 impl SseDecode for crate::api::core::DayCard {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1776,18 +1500,6 @@ impl SseDecode for crate::api::core::DriverInput {
             text: var_text,
             category: var_category,
             checkpoint_date: var_checkpointDate,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::DropLine {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_drawdownPct = <String>::sse_decode(deserializer);
-        let mut var_words = <String>::sse_decode(deserializer);
-        return crate::api::core::DropLine {
-            drawdown_pct: var_drawdownPct,
-            words: var_words,
         };
     }
 }
@@ -1982,30 +1694,6 @@ impl SseDecode for crate::api::core::GoalInput {
             op: var_op,
             target: var_target,
             deadline: var_deadline,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::GoalMath {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_required_ = <String>::sse_decode(deserializer);
-        let mut var_requiredPct = <Option<String>>::sse_decode(deserializer);
-        let mut var_fundedPct = <Option<String>>::sse_decode(deserializer);
-        let mut var_basePct = <String>::sse_decode(deserializer);
-        let mut var_addMonthly = <Option<String>>::sse_decode(deserializer);
-        let mut var_delayMonths = <Option<u32>>::sse_decode(deserializer);
-        let mut var_reduceTarget = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::GoalMath {
-            id: var_id,
-            required: var_required_,
-            required_pct: var_requiredPct,
-            funded_pct: var_fundedPct,
-            base_pct: var_basePct,
-            add_monthly: var_addMonthly,
-            delay_months: var_delayMonths,
-            reduce_target: var_reduceTarget,
         };
     }
 }
@@ -2604,82 +2292,6 @@ impl SseDecode for Vec<crate::api::core::CallTranche> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::CapacityFactor> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::CapacityFactor>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::CharterArticle> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::CharterArticle>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::CharterDecision> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::CharterDecision>::sse_decode(
-                deserializer,
-            ));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::CharterFinding> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::CharterFinding>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::CharterGoalRead> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::CharterGoalRead>::sse_decode(
-                deserializer,
-            ));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::CharterRule> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::CharterRule>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
 impl SseDecode for Vec<crate::api::core::ChatLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2756,18 +2368,6 @@ impl SseDecode for Vec<crate::api::core::CommunityRoomPulse> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::CompiledLine> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::CompiledLine>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
 impl SseDecode for Vec<crate::api::core::DriverInput> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2780,18 +2380,6 @@ impl SseDecode for Vec<crate::api::core::DriverInput> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::DropLine> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::DropLine>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
 impl SseDecode for Vec<crate::api::core::GlanceDay> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2799,18 +2387,6 @@ impl SseDecode for Vec<crate::api::core::GlanceDay> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::core::GlanceDay>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::GoalMath> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::GoalMath>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -3072,18 +2648,6 @@ impl SseDecode for Vec<crate::api::core::NoteThread> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OwnRule> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OwnRule>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
 impl SseDecode for Vec<crate::api::core::PathEnrollment> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3151,18 +2715,6 @@ impl SseDecode for Vec<crate::api::core::Recurring> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::core::Recurring>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::RehearsalDrop> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::RehearsalDrop>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -4063,120 +3615,6 @@ impl SseDecode for Option<crate::api::core::CallTranche> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::CapacityFactor> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::CapacityFactor>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::Charter> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::Charter>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::CharterArticle> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::CharterArticle>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::CharterDecision> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::CharterDecision>::sse_decode(
-                deserializer,
-            ));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::CharterDraft> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::CharterDraft>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::CharterFinding> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::CharterFinding>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::CharterGoalRead> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::CharterGoalRead>::sse_decode(
-                deserializer,
-            ));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::CharterMath> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::CharterMath>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::CharterRule> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::CharterRule>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::CharterWaiting> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::CharterWaiting>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
 impl SseDecode for Option<crate::api::core::ChatLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4385,17 +3823,6 @@ impl SseDecode for Option<crate::api::core::CommunityTopic> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::CompiledLine> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::CompiledLine>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
 impl SseDecode for Option<crate::api::core::DayCard> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4412,17 +3839,6 @@ impl SseDecode for Option<crate::api::core::DriverInput> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::core::DriverInput>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::DropLine> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::DropLine>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -4533,17 +3949,6 @@ impl SseDecode for Option<crate::api::core::GoalInput> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::core::GoalInput>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::GoalMath> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::GoalMath>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -5086,17 +4491,6 @@ impl SseDecode for Option<crate::api::core::OwnModel> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::OwnRule> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::OwnRule>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
 impl SseDecode for Option<crate::api::core::OwnSpeechPart> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -5277,33 +4671,11 @@ impl SseDecode for Option<crate::api::core::RecurringInput> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::RehearsalDrop> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::RehearsalDrop>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
 impl SseDecode for Option<crate::api::core::ReminderPrefs> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::core::ReminderPrefs>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::ReviewAnswer> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::ReviewAnswer>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -5367,17 +4739,6 @@ impl SseDecode for Option<crate::api::core::ReviewTopic> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::RiskRead> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::RiskRead>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
 impl SseDecode for Option<crate::api::core::RuleCondition> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -5407,17 +4768,6 @@ impl SseDecode for Option<crate::api::core::RuleInput> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::core::RuleInput>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::RulesPack> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::RulesPack>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -5764,18 +5114,6 @@ impl SseDecode for crate::api::core::OwnModel {
     }
 }
 
-impl SseDecode for crate::api::core::OwnRule {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_missing = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OwnRule {
-            id: var_id,
-            missing: var_missing,
-        };
-    }
-}
-
 impl SseDecode for crate::api::core::OwnSpeechPart {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -5891,23 +5229,6 @@ impl SseDecode for crate::api::core::PersonalTypeCodecSeam {
         let mut var_callTaxEstimate =
             <Option<crate::api::core::CallTaxEstimate>>::sse_decode(deserializer);
         let mut var_callTranche = <Option<crate::api::core::CallTranche>>::sse_decode(deserializer);
-        let mut var_capacityFactor =
-            <Option<crate::api::core::CapacityFactor>>::sse_decode(deserializer);
-        let mut var_charter = <Option<crate::api::core::Charter>>::sse_decode(deserializer);
-        let mut var_charterArticle =
-            <Option<crate::api::core::CharterArticle>>::sse_decode(deserializer);
-        let mut var_charterDecision =
-            <Option<crate::api::core::CharterDecision>>::sse_decode(deserializer);
-        let mut var_charterDraft =
-            <Option<crate::api::core::CharterDraft>>::sse_decode(deserializer);
-        let mut var_charterFinding =
-            <Option<crate::api::core::CharterFinding>>::sse_decode(deserializer);
-        let mut var_charterGoalRead =
-            <Option<crate::api::core::CharterGoalRead>>::sse_decode(deserializer);
-        let mut var_charterMath = <Option<crate::api::core::CharterMath>>::sse_decode(deserializer);
-        let mut var_charterRule = <Option<crate::api::core::CharterRule>>::sse_decode(deserializer);
-        let mut var_charterWaiting =
-            <Option<crate::api::core::CharterWaiting>>::sse_decode(deserializer);
         let mut var_chatLine = <Option<crate::api::core::ChatLine>>::sse_decode(deserializer);
         let mut var_checkInput = <Option<crate::api::core::CheckInput>>::sse_decode(deserializer);
         let mut var_checkup = <Option<crate::api::core::Checkup>>::sse_decode(deserializer);
@@ -5922,14 +5243,10 @@ impl SseDecode for crate::api::core::PersonalTypeCodecSeam {
         let mut var_checkupReason =
             <Option<crate::api::core::CheckupReason>>::sse_decode(deserializer);
         let mut var_checkups = <Option<crate::api::core::Checkups>>::sse_decode(deserializer);
-        let mut var_compiledLine =
-            <Option<crate::api::core::CompiledLine>>::sse_decode(deserializer);
         let mut var_driverInput = <Option<crate::api::core::DriverInput>>::sse_decode(deserializer);
-        let mut var_dropLine = <Option<crate::api::core::DropLine>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::core::Failure>>::sse_decode(deserializer);
         let mut var_failureKind = <Option<crate::api::core::FailureKind>>::sse_decode(deserializer);
         let mut var_goalInput = <Option<crate::api::core::GoalInput>>::sse_decode(deserializer);
-        let mut var_goalMath = <Option<crate::api::core::GoalMath>>::sse_decode(deserializer);
         let mut var_heldState = <Option<crate::api::core::HeldState>>::sse_decode(deserializer);
         let mut var_holding = <Option<crate::api::core::Holding>>::sse_decode(deserializer);
         let mut var_investAlert = <Option<crate::api::core::InvestAlert>>::sse_decode(deserializer);
@@ -5948,23 +5265,16 @@ impl SseDecode for crate::api::core::PersonalTypeCodecSeam {
         let mut var_overnightItem =
             <Option<crate::api::core::OvernightItem>>::sse_decode(deserializer);
         let mut var_ownModel = <Option<crate::api::core::OwnModel>>::sse_decode(deserializer);
-        let mut var_ownRule = <Option<crate::api::core::OwnRule>>::sse_decode(deserializer);
         let mut var_portfolio = <Option<crate::api::core::Portfolio>>::sse_decode(deserializer);
         let mut var_recordTrade = <Option<crate::api::core::RecordTrade>>::sse_decode(deserializer);
         let mut var_recurring = <Option<crate::api::core::Recurring>>::sse_decode(deserializer);
         let mut var_recurringInput =
             <Option<crate::api::core::RecurringInput>>::sse_decode(deserializer);
-        let mut var_rehearsalDrop =
-            <Option<crate::api::core::RehearsalDrop>>::sse_decode(deserializer);
-        let mut var_reviewAnswer =
-            <Option<crate::api::core::ReviewAnswer>>::sse_decode(deserializer);
-        let mut var_riskRead = <Option<crate::api::core::RiskRead>>::sse_decode(deserializer);
         let mut var_ruleCondition =
             <Option<crate::api::core::RuleCondition>>::sse_decode(deserializer);
         let mut var_ruleConditionInput =
             <Option<crate::api::core::RuleConditionInput>>::sse_decode(deserializer);
         let mut var_ruleInput = <Option<crate::api::core::RuleInput>>::sse_decode(deserializer);
-        let mut var_rulesPack = <Option<crate::api::core::RulesPack>>::sse_decode(deserializer);
         let mut var_scanTopic = <Option<crate::api::core::ScanTopic>>::sse_decode(deserializer);
         let mut var_scenario = <Option<crate::api::core::Scenario>>::sse_decode(deserializer);
         let mut var_steady = <Option<crate::api::core::Steady>>::sse_decode(deserializer);
@@ -6115,16 +5425,6 @@ impl SseDecode for crate::api::core::PersonalTypeCodecSeam {
             call_size: var_callSize,
             call_tax_estimate: var_callTaxEstimate,
             call_tranche: var_callTranche,
-            capacity_factor: var_capacityFactor,
-            charter: var_charter,
-            charter_article: var_charterArticle,
-            charter_decision: var_charterDecision,
-            charter_draft: var_charterDraft,
-            charter_finding: var_charterFinding,
-            charter_goal_read: var_charterGoalRead,
-            charter_math: var_charterMath,
-            charter_rule: var_charterRule,
-            charter_waiting: var_charterWaiting,
             chat_line: var_chatLine,
             check_input: var_checkInput,
             checkup: var_checkup,
@@ -6134,13 +5434,10 @@ impl SseDecode for crate::api::core::PersonalTypeCodecSeam {
             checkup_input: var_checkupInput,
             checkup_reason: var_checkupReason,
             checkups: var_checkups,
-            compiled_line: var_compiledLine,
             driver_input: var_driverInput,
-            drop_line: var_dropLine,
             failure: var_failure,
             failure_kind: var_failureKind,
             goal_input: var_goalInput,
-            goal_math: var_goalMath,
             held_state: var_heldState,
             holding: var_holding,
             invest_alert: var_investAlert,
@@ -6155,18 +5452,13 @@ impl SseDecode for crate::api::core::PersonalTypeCodecSeam {
             new_trade: var_newTrade,
             overnight_item: var_overnightItem,
             own_model: var_ownModel,
-            own_rule: var_ownRule,
             portfolio: var_portfolio,
             record_trade: var_recordTrade,
             recurring: var_recurring,
             recurring_input: var_recurringInput,
-            rehearsal_drop: var_rehearsalDrop,
-            review_answer: var_reviewAnswer,
-            risk_read: var_riskRead,
             rule_condition: var_ruleCondition,
             rule_condition_input: var_ruleConditionInput,
             rule_input: var_ruleInput,
-            rules_pack: var_rulesPack,
             scan_topic: var_scanTopic,
             scenario: var_scenario,
             steady: var_steady,
@@ -6472,24 +5764,6 @@ impl SseDecode for crate::api::core::RecurringInput {
     }
 }
 
-impl SseDecode for crate::api::core::RehearsalDrop {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_level = <u32>::sse_decode(deserializer);
-        let mut var_loss = <String>::sse_decode(deserializer);
-        let mut var_after = <String>::sse_decode(deserializer);
-        let mut var_months = <Option<String>>::sse_decode(deserializer);
-        let mut var_answer = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::RehearsalDrop {
-            level: var_level,
-            loss: var_loss,
-            after: var_after,
-            months: var_months,
-            answer: var_answer,
-        };
-    }
-}
-
 impl SseDecode for crate::api::core::ReminderPrefs {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -6504,18 +5778,6 @@ impl SseDecode for crate::api::core::ReminderPrefs {
             time_local: var_timeLocal,
             days: var_days,
             quiet_until: var_quietUntil,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::ReviewAnswer {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_result = <String>::sse_decode(deserializer);
-        return crate::api::core::ReviewAnswer {
-            id: var_id,
-            result: var_result,
         };
     }
 }
@@ -6630,32 +5892,6 @@ impl SseDecode for crate::api::core::ReviewTopic {
     }
 }
 
-impl SseDecode for crate::api::core::RiskRead {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_tolerancePct = <Option<String>>::sse_decode(deserializer);
-        let mut var_capacityPct = <String>::sse_decode(deserializer);
-        let mut var_capacityScore = <u32>::sse_decode(deserializer);
-        let mut var_factors = <Vec<crate::api::core::CapacityFactor>>::sse_decode(deserializer);
-        let mut var_bindingPct = <Option<String>>::sse_decode(deserializer);
-        let mut var_profile = <Option<String>>::sse_decode(deserializer);
-        let mut var_needPct = <Option<String>>::sse_decode(deserializer);
-        let mut var_profileReturnPct = <Option<String>>::sse_decode(deserializer);
-        let mut var_mismatches = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::RiskRead {
-            tolerance_pct: var_tolerancePct,
-            capacity_pct: var_capacityPct,
-            capacity_score: var_capacityScore,
-            factors: var_factors,
-            binding_pct: var_bindingPct,
-            profile: var_profile,
-            need_pct: var_needPct,
-            profile_return_pct: var_profileReturnPct,
-            mismatches: var_mismatches,
-        };
-    }
-}
-
 impl SseDecode for crate::api::core::RuleCondition {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -6715,32 +5951,6 @@ impl SseDecode for crate::api::core::RuleInput {
             watchlist: var_watchlist,
             symbols: var_symbols,
             conditions: var_conditions,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::RulesPack {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_version = <String>::sse_decode(deserializer);
-        let mut var_retrieved = <String>::sse_decode(deserializer);
-        let mut var_tfsaLimit = <String>::sse_decode(deserializer);
-        let mut var_rrspPct = <String>::sse_decode(deserializer);
-        let mut var_rrspLimit = <String>::sse_decode(deserializer);
-        let mut var_rrspDeadline = <String>::sse_decode(deserializer);
-        let mut var_fhsaAnnual = <String>::sse_decode(deserializer);
-        let mut var_fhsaLifetime = <String>::sse_decode(deserializer);
-        let mut var_foreignThreshold = <String>::sse_decode(deserializer);
-        return crate::api::core::RulesPack {
-            version: var_version,
-            retrieved: var_retrieved,
-            tfsa_limit: var_tfsaLimit,
-            rrsp_pct: var_rrspPct,
-            rrsp_limit: var_rrspLimit,
-            rrsp_deadline: var_rrspDeadline,
-            fhsa_annual: var_fhsaAnnual,
-            fhsa_lifetime: var_fhsaLifetime,
-            foreign_threshold: var_foreignThreshold,
         };
     }
 }
@@ -7767,273 +6977,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CallTranche>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CapacityFactor {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.points.into_into_dart().into_dart(),
-            self.max.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CapacityFactor
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CapacityFactor>
-    for crate::api::core::CapacityFactor
-{
-    fn into_into_dart(self) -> crate::api::core::CapacityFactor {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::Charter {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.state.into_into_dart().into_dart(),
-            self.version.into_into_dart().into_dart(),
-            self.signed_at.into_into_dart().into_dart(),
-            self.signed_name.into_into_dart().into_dart(),
-            self.stale.into_into_dart().into_dart(),
-            self.drawdown_pct.into_into_dart().into_dart(),
-            self.fired.into_into_dart().into_dart(),
-            self.drop_lines.into_into_dart().into_dart(),
-            self.rules.into_into_dart().into_dart(),
-            self.cooling_off_hours.into_into_dart().into_dart(),
-            self.annual_review.into_into_dart().into_dart(),
-            self.review_due.into_into_dart().into_dart(),
-            self.waiting.into_into_dart().into_dart(),
-            self.draft_id.into_into_dart().into_dart(),
-            self.needs_reason.into_into_dart().into_dart(),
-            self.decisions.into_into_dart().into_dart(),
-            self.due.into_into_dart().into_dart(),
-            self.goals.into_into_dart().into_dart(),
-            self.read_at.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Charter {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Charter> for crate::api::core::Charter {
-    fn into_into_dart(self) -> crate::api::core::Charter {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CharterArticle {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.errors.into_into_dart().into_dart(),
-            self.warns.into_into_dart().into_dart(),
-            self.compiled.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CharterArticle
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterArticle>
-    for crate::api::core::CharterArticle
-{
-    fn into_into_dart(self) -> crate::api::core::CharterArticle {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CharterDecision {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.what.into_into_dart().into_dart(),
-            self.why.into_into_dart().into_dart(),
-            self.expected.into_into_dart().into_dart(),
-            self.check_at.into_into_dart().into_dart(),
-            self.due.into_into_dart().into_dart(),
-            self.outcome.into_into_dart().into_dart(),
-            self.note.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CharterDecision
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterDecision>
-    for crate::api::core::CharterDecision
-{
-    fn into_into_dart(self) -> crate::api::core::CharterDecision {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CharterDraft {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.body.into_into_dart().into_dart(),
-            self.unsent.into_into_dart().into_dart(),
-            self.currency.into_into_dart().into_dart(),
-            self.findings.into_into_dart().into_dart(),
-            self.ready.into_into_dart().into_dart(),
-            self.articles.into_into_dart().into_dart(),
-            self.math.into_into_dart().into_dart(),
-            self.changed.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CharterDraft
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterDraft>
-    for crate::api::core::CharterDraft
-{
-    fn into_into_dart(self) -> crate::api::core::CharterDraft {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CharterFinding {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.severity.into_into_dart().into_dart(),
-            self.article.into_into_dart().into_dart(),
-            self.subject.into_into_dart().into_dart(),
-            self.count.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CharterFinding
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterFinding>
-    for crate::api::core::CharterFinding
-{
-    fn into_into_dart(self) -> crate::api::core::CharterFinding {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CharterGoalRead {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.name.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.funded_pct.into_into_dart().into_dart(),
-            self.required_pct.into_into_dart().into_dart(),
-            self.base_pct.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CharterGoalRead
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterGoalRead>
-    for crate::api::core::CharterGoalRead
-{
-    fn into_into_dart(self) -> crate::api::core::CharterGoalRead {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CharterMath {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.runway_months.into_into_dart().into_dart(),
-            self.savings_rate_pct.into_into_dart().into_dart(),
-            self.goals.into_into_dart().into_dart(),
-            self.rehearsal_value.into_into_dart().into_dart(),
-            self.rehearsal_has_value.into_into_dart().into_dart(),
-            self.rehearsal.into_into_dart().into_dart(),
-            self.speculation_value.into_into_dart().into_dart(),
-            self.speculation_loss.into_into_dart().into_dart(),
-            self.risk.into_into_dart().into_dart(),
-            self.equity_pct.into_into_dart().into_dart(),
-            self.sleeve_sum_pct.into_into_dart().into_dart(),
-            self.sleeve_sum_off.into_into_dart().into_dart(),
-            self.planned_monthly.into_into_dart().into_dart(),
-            self.goals_monthly.into_into_dart().into_dart(),
-            self.fee_value.into_into_dart().into_dart(),
-            self.fee_pct.into_into_dart().into_dart(),
-            self.fee_dollars.into_into_dart().into_dart(),
-            self.fee_drag.into_into_dart().into_dart(),
-            self.fee_over.into_into_dart().into_dart(),
-            self.own_rules.into_into_dart().into_dart(),
-            self.pack.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::CharterMath {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterMath>
-    for crate::api::core::CharterMath
-{
-    fn into_into_dart(self) -> crate::api::core::CharterMath {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CharterRule {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.key.into_into_dart().into_dart(),
-            self.subject.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.now.into_into_dart().into_dart(),
-            self.limit.into_into_dart().into_dart(),
-            self.op.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::CharterRule {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterRule>
-    for crate::api::core::CharterRule
-{
-    fn into_into_dart(self) -> crate::api::core::CharterRule {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CharterWaiting {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.version.into_into_dart().into_dart(),
-            self.effective_at.into_into_dart().into_dart(),
-            self.can_confirm.into_into_dart().into_dart(),
-            self.reason.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CharterWaiting
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterWaiting>
-    for crate::api::core::CharterWaiting
-{
-    fn into_into_dart(self) -> crate::api::core::CharterWaiting {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::ChatLine> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -8511,28 +7454,6 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CommunityTop
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CompiledLine> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.kind.into_into_dart().into_dart(),
-            self.0.key.into_into_dart().into_dart(),
-            self.0.args.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::CompiledLine>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CompiledLine>>
-    for crate::api::core::CompiledLine
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CompiledLine> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::DayCard> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -8579,22 +7500,6 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::DriverInput>
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::core::DriverInput> {
         self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::DropLine {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.drawdown_pct.into_into_dart().into_dart(),
-            self.words.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::DropLine {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::DropLine> for crate::api::core::DropLine {
-    fn into_into_dart(self) -> crate::api::core::DropLine {
-        self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -8833,28 +7738,6 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::GoalInput>>
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::core::GoalInput> {
         self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::GoalMath {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.required.into_into_dart().into_dart(),
-            self.required_pct.into_into_dart().into_dart(),
-            self.funded_pct.into_into_dart().into_dart(),
-            self.base_pct.into_into_dart().into_dart(),
-            self.add_monthly.into_into_dart().into_dart(),
-            self.delay_months.into_into_dart().into_dart(),
-            self.reduce_target.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::GoalMath {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::GoalMath> for crate::api::core::GoalMath {
-    fn into_into_dart(self) -> crate::api::core::GoalMath {
-        self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -9997,22 +8880,6 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OwnModel>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OwnRule {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.missing.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OwnRule {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OwnRule> for crate::api::core::OwnRule {
-    fn into_into_dart(self) -> crate::api::core::OwnRule {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::OwnSpeechPart {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -10141,16 +9008,6 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PersonalTypeCodecSeam {
             self.call_size.into_into_dart().into_dart(),
             self.call_tax_estimate.into_into_dart().into_dart(),
             self.call_tranche.into_into_dart().into_dart(),
-            self.capacity_factor.into_into_dart().into_dart(),
-            self.charter.into_into_dart().into_dart(),
-            self.charter_article.into_into_dart().into_dart(),
-            self.charter_decision.into_into_dart().into_dart(),
-            self.charter_draft.into_into_dart().into_dart(),
-            self.charter_finding.into_into_dart().into_dart(),
-            self.charter_goal_read.into_into_dart().into_dart(),
-            self.charter_math.into_into_dart().into_dart(),
-            self.charter_rule.into_into_dart().into_dart(),
-            self.charter_waiting.into_into_dart().into_dart(),
             self.chat_line.into_into_dart().into_dart(),
             self.check_input.into_into_dart().into_dart(),
             self.checkup.into_into_dart().into_dart(),
@@ -10160,13 +9017,10 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PersonalTypeCodecSeam {
             self.checkup_input.into_into_dart().into_dart(),
             self.checkup_reason.into_into_dart().into_dart(),
             self.checkups.into_into_dart().into_dart(),
-            self.compiled_line.into_into_dart().into_dart(),
             self.driver_input.into_into_dart().into_dart(),
-            self.drop_line.into_into_dart().into_dart(),
             self.failure.into_into_dart().into_dart(),
             self.failure_kind.into_into_dart().into_dart(),
             self.goal_input.into_into_dart().into_dart(),
-            self.goal_math.into_into_dart().into_dart(),
             self.held_state.into_into_dart().into_dart(),
             self.holding.into_into_dart().into_dart(),
             self.invest_alert.into_into_dart().into_dart(),
@@ -10181,18 +9035,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PersonalTypeCodecSeam {
             self.new_trade.into_into_dart().into_dart(),
             self.overnight_item.into_into_dart().into_dart(),
             self.own_model.into_into_dart().into_dart(),
-            self.own_rule.into_into_dart().into_dart(),
             self.portfolio.into_into_dart().into_dart(),
             self.record_trade.into_into_dart().into_dart(),
             self.recurring.into_into_dart().into_dart(),
             self.recurring_input.into_into_dart().into_dart(),
-            self.rehearsal_drop.into_into_dart().into_dart(),
-            self.review_answer.into_into_dart().into_dart(),
-            self.risk_read.into_into_dart().into_dart(),
             self.rule_condition.into_into_dart().into_dart(),
             self.rule_condition_input.into_into_dart().into_dart(),
             self.rule_input.into_into_dart().into_dart(),
-            self.rules_pack.into_into_dart().into_dart(),
             self.scan_topic.into_into_dart().into_dart(),
             self.scenario.into_into_dart().into_dart(),
             self.steady.into_into_dart().into_dart(),
@@ -10545,30 +9394,6 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::RecurringInp
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::RehearsalDrop {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.level.into_into_dart().into_dart(),
-            self.loss.into_into_dart().into_dart(),
-            self.after.into_into_dart().into_dart(),
-            self.months.into_into_dart().into_dart(),
-            self.answer.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::RehearsalDrop
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::RehearsalDrop>
-    for crate::api::core::RehearsalDrop
-{
-    fn into_into_dart(self) -> crate::api::core::RehearsalDrop {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::ReminderPrefs {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -10589,27 +9414,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ReminderPrefs>
     for crate::api::core::ReminderPrefs
 {
     fn into_into_dart(self) -> crate::api::core::ReminderPrefs {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ReviewAnswer {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.result.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::ReviewAnswer
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ReviewAnswer>
-    for crate::api::core::ReviewAnswer
-{
-    fn into_into_dart(self) -> crate::api::core::ReviewAnswer {
         self
     }
 }
@@ -10738,29 +9542,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ReviewTopic>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::RiskRead {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.tolerance_pct.into_into_dart().into_dart(),
-            self.capacity_pct.into_into_dart().into_dart(),
-            self.capacity_score.into_into_dart().into_dart(),
-            self.factors.into_into_dart().into_dart(),
-            self.binding_pct.into_into_dart().into_dart(),
-            self.profile.into_into_dart().into_dart(),
-            self.need_pct.into_into_dart().into_dart(),
-            self.profile_return_pct.into_into_dart().into_dart(),
-            self.mismatches.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::RiskRead {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::RiskRead> for crate::api::core::RiskRead {
-    fn into_into_dart(self) -> crate::api::core::RiskRead {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::RuleCondition> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -10834,31 +9615,6 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::RuleInput>>
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::core::RuleInput> {
         self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::RulesPack {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.version.into_into_dart().into_dart(),
-            self.retrieved.into_into_dart().into_dart(),
-            self.tfsa_limit.into_into_dart().into_dart(),
-            self.rrsp_pct.into_into_dart().into_dart(),
-            self.rrsp_limit.into_into_dart().into_dart(),
-            self.rrsp_deadline.into_into_dart().into_dart(),
-            self.fhsa_annual.into_into_dart().into_dart(),
-            self.fhsa_lifetime.into_into_dart().into_dart(),
-            self.foreign_threshold.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::RulesPack {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::RulesPack>
-    for crate::api::core::RulesPack
-{
-    fn into_into_dart(self) -> crate::api::core::RulesPack {
-        self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -11705,154 +10461,6 @@ impl SseEncode for crate::api::core::CallTranche {
     }
 }
 
-impl SseEncode for crate::api::core::CapacityFactor {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <u32>::sse_encode(self.points, serializer);
-        <u32>::sse_encode(self.max, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::Charter {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.state, serializer);
-        <Option<i64>>::sse_encode(self.version, serializer);
-        <Option<String>>::sse_encode(self.signed_at, serializer);
-        <Option<String>>::sse_encode(self.signed_name, serializer);
-        <Option<String>>::sse_encode(self.stale, serializer);
-        <Option<String>>::sse_encode(self.drawdown_pct, serializer);
-        <Option<crate::api::core::DropLine>>::sse_encode(self.fired, serializer);
-        <Vec<crate::api::core::DropLine>>::sse_encode(self.drop_lines, serializer);
-        <Vec<crate::api::core::CharterRule>>::sse_encode(self.rules, serializer);
-        <Option<u32>>::sse_encode(self.cooling_off_hours, serializer);
-        <Option<String>>::sse_encode(self.annual_review, serializer);
-        <bool>::sse_encode(self.review_due, serializer);
-        <Option<crate::api::core::CharterWaiting>>::sse_encode(self.waiting, serializer);
-        <Option<String>>::sse_encode(self.draft_id, serializer);
-        <bool>::sse_encode(self.needs_reason, serializer);
-        <Vec<crate::api::core::CharterDecision>>::sse_encode(self.decisions, serializer);
-        <u32>::sse_encode(self.due, serializer);
-        <Vec<crate::api::core::CharterGoalRead>>::sse_encode(self.goals, serializer);
-        <Option<String>>::sse_encode(self.read_at, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::CharterArticle {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <u32>::sse_encode(self.errors, serializer);
-        <u32>::sse_encode(self.warns, serializer);
-        <Vec<crate::api::core::CompiledLine>>::sse_encode(self.compiled, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::CharterDecision {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.kind, serializer);
-        <String>::sse_encode(self.what, serializer);
-        <String>::sse_encode(self.why, serializer);
-        <Option<String>>::sse_encode(self.expected, serializer);
-        <Option<String>>::sse_encode(self.check_at, serializer);
-        <bool>::sse_encode(self.due, serializer);
-        <Option<String>>::sse_encode(self.outcome, serializer);
-        <Option<String>>::sse_encode(self.note, serializer);
-        <String>::sse_encode(self.created_at, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::CharterDraft {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.body, serializer);
-        <bool>::sse_encode(self.unsent, serializer);
-        <String>::sse_encode(self.currency, serializer);
-        <Vec<crate::api::core::CharterFinding>>::sse_encode(self.findings, serializer);
-        <bool>::sse_encode(self.ready, serializer);
-        <Vec<crate::api::core::CharterArticle>>::sse_encode(self.articles, serializer);
-        <crate::api::core::CharterMath>::sse_encode(self.math, serializer);
-        <Vec<String>>::sse_encode(self.changed, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::CharterFinding {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.severity, serializer);
-        <String>::sse_encode(self.article, serializer);
-        <Option<String>>::sse_encode(self.subject, serializer);
-        <Option<u32>>::sse_encode(self.count, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::CharterGoalRead {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.name, serializer);
-        <String>::sse_encode(self.status, serializer);
-        <Option<String>>::sse_encode(self.funded_pct, serializer);
-        <Option<String>>::sse_encode(self.required_pct, serializer);
-        <Option<String>>::sse_encode(self.base_pct, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::CharterMath {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<String>>::sse_encode(self.runway_months, serializer);
-        <Option<String>>::sse_encode(self.savings_rate_pct, serializer);
-        <Vec<crate::api::core::GoalMath>>::sse_encode(self.goals, serializer);
-        <String>::sse_encode(self.rehearsal_value, serializer);
-        <bool>::sse_encode(self.rehearsal_has_value, serializer);
-        <Vec<crate::api::core::RehearsalDrop>>::sse_encode(self.rehearsal, serializer);
-        <Option<String>>::sse_encode(self.speculation_value, serializer);
-        <Option<String>>::sse_encode(self.speculation_loss, serializer);
-        <crate::api::core::RiskRead>::sse_encode(self.risk, serializer);
-        <String>::sse_encode(self.equity_pct, serializer);
-        <String>::sse_encode(self.sleeve_sum_pct, serializer);
-        <bool>::sse_encode(self.sleeve_sum_off, serializer);
-        <Option<String>>::sse_encode(self.planned_monthly, serializer);
-        <String>::sse_encode(self.goals_monthly, serializer);
-        <Option<String>>::sse_encode(self.fee_value, serializer);
-        <Option<String>>::sse_encode(self.fee_pct, serializer);
-        <Option<String>>::sse_encode(self.fee_dollars, serializer);
-        <Option<String>>::sse_encode(self.fee_drag, serializer);
-        <bool>::sse_encode(self.fee_over, serializer);
-        <Vec<crate::api::core::OwnRule>>::sse_encode(self.own_rules, serializer);
-        <crate::api::core::RulesPack>::sse_encode(self.pack, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::CharterRule {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.key, serializer);
-        <Option<String>>::sse_encode(self.subject, serializer);
-        <String>::sse_encode(self.status, serializer);
-        <Option<String>>::sse_encode(self.now, serializer);
-        <String>::sse_encode(self.limit, serializer);
-        <String>::sse_encode(self.op, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::CharterWaiting {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <i64>::sse_encode(self.version, serializer);
-        <Option<String>>::sse_encode(self.effective_at, serializer);
-        <bool>::sse_encode(self.can_confirm, serializer);
-        <Option<String>>::sse_encode(self.reason, serializer);
-    }
-}
-
 impl SseEncode for crate::api::core::ChatLine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -12111,15 +10719,6 @@ impl SseEncode for crate::api::core::CommunityTopic {
     }
 }
 
-impl SseEncode for crate::api::core::CompiledLine {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.kind, serializer);
-        <String>::sse_encode(self.key, serializer);
-        <Vec<String>>::sse_encode(self.args, serializer);
-    }
-}
-
 impl SseEncode for crate::api::core::DayCard {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -12140,14 +10739,6 @@ impl SseEncode for crate::api::core::DriverInput {
         <String>::sse_encode(self.text, serializer);
         <String>::sse_encode(self.category, serializer);
         <Option<String>>::sse_encode(self.checkpoint_date, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::DropLine {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.drawdown_pct, serializer);
-        <String>::sse_encode(self.words, serializer);
     }
 }
 
@@ -12285,20 +10876,6 @@ impl SseEncode for crate::api::core::GoalInput {
         <String>::sse_encode(self.op, serializer);
         <String>::sse_encode(self.target, serializer);
         <Option<String>>::sse_encode(self.deadline, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::GoalMath {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.required, serializer);
-        <Option<String>>::sse_encode(self.required_pct, serializer);
-        <Option<String>>::sse_encode(self.funded_pct, serializer);
-        <String>::sse_encode(self.base_pct, serializer);
-        <Option<String>>::sse_encode(self.add_monthly, serializer);
-        <Option<u32>>::sse_encode(self.delay_months, serializer);
-        <Option<String>>::sse_encode(self.reduce_target, serializer);
     }
 }
 
@@ -12684,66 +11261,6 @@ impl SseEncode for Vec<crate::api::core::CallTranche> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::CapacityFactor> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::CapacityFactor>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::CharterArticle> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::CharterArticle>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::CharterDecision> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::CharterDecision>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::CharterFinding> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::CharterFinding>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::CharterGoalRead> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::CharterGoalRead>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::CharterRule> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::CharterRule>::sse_encode(item, serializer);
-        }
-    }
-}
-
 impl SseEncode for Vec<crate::api::core::ChatLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -12804,16 +11321,6 @@ impl SseEncode for Vec<crate::api::core::CommunityRoomPulse> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::CompiledLine> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::CompiledLine>::sse_encode(item, serializer);
-        }
-    }
-}
-
 impl SseEncode for Vec<crate::api::core::DriverInput> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -12824,32 +11331,12 @@ impl SseEncode for Vec<crate::api::core::DriverInput> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::DropLine> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::DropLine>::sse_encode(item, serializer);
-        }
-    }
-}
-
 impl SseEncode for Vec<crate::api::core::GlanceDay> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::core::GlanceDay>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::GoalMath> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::GoalMath>::sse_encode(item, serializer);
         }
     }
 }
@@ -13064,16 +11551,6 @@ impl SseEncode for Vec<crate::api::core::NoteThread> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OwnRule> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::OwnRule>::sse_encode(item, serializer);
-        }
-    }
-}
-
 impl SseEncode for Vec<crate::api::core::PathEnrollment> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -13130,16 +11607,6 @@ impl SseEncode for Vec<crate::api::core::Recurring> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::core::Recurring>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::RehearsalDrop> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::RehearsalDrop>::sse_encode(item, serializer);
         }
     }
 }
@@ -13821,106 +12288,6 @@ impl SseEncode for Option<crate::api::core::CallTranche> {
     }
 }
 
-impl SseEncode for Option<crate::api::core::CapacityFactor> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::CapacityFactor>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::Charter> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::Charter>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::CharterArticle> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::CharterArticle>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::CharterDecision> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::CharterDecision>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::CharterDraft> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::CharterDraft>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::CharterFinding> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::CharterFinding>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::CharterGoalRead> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::CharterGoalRead>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::CharterMath> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::CharterMath>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::CharterRule> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::CharterRule>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::CharterWaiting> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::CharterWaiting>::sse_encode(value, serializer);
-        }
-    }
-}
-
 impl SseEncode for Option<crate::api::core::ChatLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -14101,16 +12468,6 @@ impl SseEncode for Option<crate::api::core::CommunityTopic> {
     }
 }
 
-impl SseEncode for Option<crate::api::core::CompiledLine> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::CompiledLine>::sse_encode(value, serializer);
-        }
-    }
-}
-
 impl SseEncode for Option<crate::api::core::DayCard> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -14127,16 +12484,6 @@ impl SseEncode for Option<crate::api::core::DriverInput> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::core::DriverInput>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::DropLine> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::DropLine>::sse_encode(value, serializer);
         }
     }
 }
@@ -14237,16 +12584,6 @@ impl SseEncode for Option<crate::api::core::GoalInput> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::core::GoalInput>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::GoalMath> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::GoalMath>::sse_encode(value, serializer);
         }
     }
 }
@@ -14731,16 +13068,6 @@ impl SseEncode for Option<crate::api::core::OwnModel> {
     }
 }
 
-impl SseEncode for Option<crate::api::core::OwnRule> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::OwnRule>::sse_encode(value, serializer);
-        }
-    }
-}
-
 impl SseEncode for Option<crate::api::core::OwnSpeechPart> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -14901,32 +13228,12 @@ impl SseEncode for Option<crate::api::core::RecurringInput> {
     }
 }
 
-impl SseEncode for Option<crate::api::core::RehearsalDrop> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::RehearsalDrop>::sse_encode(value, serializer);
-        }
-    }
-}
-
 impl SseEncode for Option<crate::api::core::ReminderPrefs> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::core::ReminderPrefs>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::ReviewAnswer> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::ReviewAnswer>::sse_encode(value, serializer);
         }
     }
 }
@@ -14981,16 +13288,6 @@ impl SseEncode for Option<crate::api::core::ReviewTopic> {
     }
 }
 
-impl SseEncode for Option<crate::api::core::RiskRead> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::RiskRead>::sse_encode(value, serializer);
-        }
-    }
-}
-
 impl SseEncode for Option<crate::api::core::RuleCondition> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -15017,16 +13314,6 @@ impl SseEncode for Option<crate::api::core::RuleInput> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::core::RuleInput>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::RulesPack> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::RulesPack>::sse_encode(value, serializer);
         }
     }
 }
@@ -15329,14 +13616,6 @@ impl SseEncode for crate::api::core::OwnModel {
     }
 }
 
-impl SseEncode for crate::api::core::OwnRule {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <Option<String>>::sse_encode(self.missing, serializer);
-    }
-}
-
 impl SseEncode for crate::api::core::OwnSpeechPart {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -15410,16 +13689,6 @@ impl SseEncode for crate::api::core::PersonalTypeCodecSeam {
         <Option<crate::api::core::CallSize>>::sse_encode(self.call_size, serializer);
         <Option<crate::api::core::CallTaxEstimate>>::sse_encode(self.call_tax_estimate, serializer);
         <Option<crate::api::core::CallTranche>>::sse_encode(self.call_tranche, serializer);
-        <Option<crate::api::core::CapacityFactor>>::sse_encode(self.capacity_factor, serializer);
-        <Option<crate::api::core::Charter>>::sse_encode(self.charter, serializer);
-        <Option<crate::api::core::CharterArticle>>::sse_encode(self.charter_article, serializer);
-        <Option<crate::api::core::CharterDecision>>::sse_encode(self.charter_decision, serializer);
-        <Option<crate::api::core::CharterDraft>>::sse_encode(self.charter_draft, serializer);
-        <Option<crate::api::core::CharterFinding>>::sse_encode(self.charter_finding, serializer);
-        <Option<crate::api::core::CharterGoalRead>>::sse_encode(self.charter_goal_read, serializer);
-        <Option<crate::api::core::CharterMath>>::sse_encode(self.charter_math, serializer);
-        <Option<crate::api::core::CharterRule>>::sse_encode(self.charter_rule, serializer);
-        <Option<crate::api::core::CharterWaiting>>::sse_encode(self.charter_waiting, serializer);
         <Option<crate::api::core::ChatLine>>::sse_encode(self.chat_line, serializer);
         <Option<crate::api::core::CheckInput>>::sse_encode(self.check_input, serializer);
         <Option<crate::api::core::Checkup>>::sse_encode(self.checkup, serializer);
@@ -15435,13 +13704,10 @@ impl SseEncode for crate::api::core::PersonalTypeCodecSeam {
         <Option<crate::api::core::CheckupInput>>::sse_encode(self.checkup_input, serializer);
         <Option<crate::api::core::CheckupReason>>::sse_encode(self.checkup_reason, serializer);
         <Option<crate::api::core::Checkups>>::sse_encode(self.checkups, serializer);
-        <Option<crate::api::core::CompiledLine>>::sse_encode(self.compiled_line, serializer);
         <Option<crate::api::core::DriverInput>>::sse_encode(self.driver_input, serializer);
-        <Option<crate::api::core::DropLine>>::sse_encode(self.drop_line, serializer);
         <Option<crate::api::core::Failure>>::sse_encode(self.failure, serializer);
         <Option<crate::api::core::FailureKind>>::sse_encode(self.failure_kind, serializer);
         <Option<crate::api::core::GoalInput>>::sse_encode(self.goal_input, serializer);
-        <Option<crate::api::core::GoalMath>>::sse_encode(self.goal_math, serializer);
         <Option<crate::api::core::HeldState>>::sse_encode(self.held_state, serializer);
         <Option<crate::api::core::Holding>>::sse_encode(self.holding, serializer);
         <Option<crate::api::core::InvestAlert>>::sse_encode(self.invest_alert, serializer);
@@ -15456,21 +13722,16 @@ impl SseEncode for crate::api::core::PersonalTypeCodecSeam {
         <Option<crate::api::core::NewTrade>>::sse_encode(self.new_trade, serializer);
         <Option<crate::api::core::OvernightItem>>::sse_encode(self.overnight_item, serializer);
         <Option<crate::api::core::OwnModel>>::sse_encode(self.own_model, serializer);
-        <Option<crate::api::core::OwnRule>>::sse_encode(self.own_rule, serializer);
         <Option<crate::api::core::Portfolio>>::sse_encode(self.portfolio, serializer);
         <Option<crate::api::core::RecordTrade>>::sse_encode(self.record_trade, serializer);
         <Option<crate::api::core::Recurring>>::sse_encode(self.recurring, serializer);
         <Option<crate::api::core::RecurringInput>>::sse_encode(self.recurring_input, serializer);
-        <Option<crate::api::core::RehearsalDrop>>::sse_encode(self.rehearsal_drop, serializer);
-        <Option<crate::api::core::ReviewAnswer>>::sse_encode(self.review_answer, serializer);
-        <Option<crate::api::core::RiskRead>>::sse_encode(self.risk_read, serializer);
         <Option<crate::api::core::RuleCondition>>::sse_encode(self.rule_condition, serializer);
         <Option<crate::api::core::RuleConditionInput>>::sse_encode(
             self.rule_condition_input,
             serializer,
         );
         <Option<crate::api::core::RuleInput>>::sse_encode(self.rule_input, serializer);
-        <Option<crate::api::core::RulesPack>>::sse_encode(self.rules_pack, serializer);
         <Option<crate::api::core::ScanTopic>>::sse_encode(self.scan_topic, serializer);
         <Option<crate::api::core::Scenario>>::sse_encode(self.scenario, serializer);
         <Option<crate::api::core::Steady>>::sse_encode(self.steady, serializer);
@@ -15707,17 +13968,6 @@ impl SseEncode for crate::api::core::RecurringInput {
     }
 }
 
-impl SseEncode for crate::api::core::RehearsalDrop {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <u32>::sse_encode(self.level, serializer);
-        <String>::sse_encode(self.loss, serializer);
-        <String>::sse_encode(self.after, serializer);
-        <Option<String>>::sse_encode(self.months, serializer);
-        <Option<String>>::sse_encode(self.answer, serializer);
-    }
-}
-
 impl SseEncode for crate::api::core::ReminderPrefs {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -15726,14 +13976,6 @@ impl SseEncode for crate::api::core::ReminderPrefs {
         <String>::sse_encode(self.time_local, serializer);
         <u8>::sse_encode(self.days, serializer);
         <Option<String>>::sse_encode(self.quiet_until, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::ReviewAnswer {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.result, serializer);
     }
 }
 
@@ -15802,21 +14044,6 @@ impl SseEncode for crate::api::core::ReviewTopic {
     }
 }
 
-impl SseEncode for crate::api::core::RiskRead {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<String>>::sse_encode(self.tolerance_pct, serializer);
-        <String>::sse_encode(self.capacity_pct, serializer);
-        <u32>::sse_encode(self.capacity_score, serializer);
-        <Vec<crate::api::core::CapacityFactor>>::sse_encode(self.factors, serializer);
-        <Option<String>>::sse_encode(self.binding_pct, serializer);
-        <Option<String>>::sse_encode(self.profile, serializer);
-        <Option<String>>::sse_encode(self.need_pct, serializer);
-        <Option<String>>::sse_encode(self.profile_return_pct, serializer);
-        <Vec<String>>::sse_encode(self.mismatches, serializer);
-    }
-}
-
 impl SseEncode for crate::api::core::RuleCondition {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -15851,21 +14078,6 @@ impl SseEncode for crate::api::core::RuleInput {
         <bool>::sse_encode(self.watchlist, serializer);
         <Vec<String>>::sse_encode(self.symbols, serializer);
         <Vec<crate::api::core::RuleConditionInput>>::sse_encode(self.conditions, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::RulesPack {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.version, serializer);
-        <String>::sse_encode(self.retrieved, serializer);
-        <String>::sse_encode(self.tfsa_limit, serializer);
-        <String>::sse_encode(self.rrsp_pct, serializer);
-        <String>::sse_encode(self.rrsp_limit, serializer);
-        <String>::sse_encode(self.rrsp_deadline, serializer);
-        <String>::sse_encode(self.fhsa_annual, serializer);
-        <String>::sse_encode(self.fhsa_lifetime, serializer);
-        <String>::sse_encode(self.foreign_threshold, serializer);
     }
 }
 
