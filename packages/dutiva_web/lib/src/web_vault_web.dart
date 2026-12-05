@@ -58,36 +58,10 @@ extension type _Location(JSObject _) implements JSObject {
   external void reload();
 }
 
-/// Opens an app's core in the browser, with its vault as the member left
-/// it. [name] is the vault's own name in the page's store (`wellness`,
-/// `invest`, or another for a server of the member's own, ADR-0012), so
-/// two never mix and each has its own window lock. [dbPath] is the
-/// database's path in the core's memory; [open] opens the core there.
-/// With [takeOver] this window takes the vault from another that has it
-/// instead of waiting.
-Future<DutivaCore> openWebVault({
-  required String name,
-  required String dbPath,
-  required VaultOpener open,
-  bool takeOver = false,
-  bool preserveDeviceCopy = false,
-}) => openProductWebVault<DutivaCore>(
-  name: name,
-  dbPath: dbPath,
-  open: open,
-  restore: (path, bytes) => DutivaCore.restoreVaultSnapshot(dbPath: path, bytes: bytes),
-  snapshot: (core) => core.vaultSnapshot(),
-  changes: (core) => core.vaultChanges(),
-  takeOver: takeOver,
-  preserveDeviceCopy: preserveDeviceCopy,
-);
-
 /// Opens a product core in the browser, with its vault as the member left
-/// it. This is the product-surface form of [openWebVault] (ADR-0031): the
-/// product passes its own restore/snapshot calls rather than exposing the
-/// monolithic core type.
-/// With [preserveDeviceCopy], a refused key leaves the saved vault for
-/// the caller to recover.
+/// it. The product passes its own open, restore, snapshot and change-count
+/// calls (ADR-0031). With [preserveDeviceCopy], a refused key leaves the
+/// saved vault for the caller to recover.
 Future<T> openProductWebVault<T>({
   required String name,
   required String dbPath,

@@ -761,6 +761,15 @@ The host release `cdylib` is 9,185,760 bytes (4,041,453 gzip) for
 `invest,preview`, against 24,067,680 bytes (9,754,203 gzip) for the
 all-products build.
 
+2026-12-05 — the Flutter monolith stops carrying duplicate transitional
+free functions. Pure HR catalogue/rule helpers live in HR's product surface;
+the personal products carry their own-model helpers; the unused `init_app`
+shim is gone. Stateful behavior belongs on product objects. Pure helpers may
+remain free functions inside the owning product's generated surface — and, in
+UniFFI, feature-gated global functions because UniFFI has no product
+namespaces. Shared browser-vault and background-look helpers now take
+product-core callbacks; their monolithic conveniences are gone.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

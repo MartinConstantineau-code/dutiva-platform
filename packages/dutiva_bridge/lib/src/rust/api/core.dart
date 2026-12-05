@@ -8,122 +8,11 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `business_check`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_profile`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `exercise`, `feed_item`, `guide_view`, `headline`, `holding`, `hr_aged_case_out`, `hr_analytics_out`, `hr_application_out`, `hr_attention_out`, `hr_case_in`, `hr_case_out`, `hr_door`, `hr_finding_in`, `hr_finding_out`, `hr_membership`, `hr_milestone_out`, `hr_note_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_overtime`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_termination`, `invest_call`, `invest_calls`, `invest_score`, `journey_privacy`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `of`, `paths_view`, `portfolio`, `private_moment`, `review_desk`, `review_evidence`, `shared_checkin`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`
-// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `HrActionItem`, `HrActionOutcome`, `HrAdvisorMessage`, `HrAdvisorReply`, `HrAdvisorThread`, `HrAdvisorTurn`, `HrAgedCase`, `HrAnalytics`, `HrApplication`, `HrAssessment`, `HrAttachment`, `HrAttention`, `HrAuthenticity`, `HrCaseNote`, `HrChatLine`, `HrClaim`, `HrClosingOrganization`, `HrCount`, `HrDataLine`, `HrDeadline`, `HrDocEvent`, `HrDocumentDetail`, `HrDocument`, `HrDoor`, `HrExpiries`, `HrExpiry`, `HrExportFile`, `HrFieldValue`, `HrFlowAnswered`, `HrFlowDomain`, `HrFlowOption`, `HrFlowRun`, `HrFlowStep`, `HrFormulaLine`, `HrGenericRecord`, `HrInterview`, `HrInvitation`, `HrLawUpdate`, `HrLeaveNow`, `HrMembership`, `HrMemoryFact`, `HrMilestone`, `HrModelProvider`, `HrModelRoute`, `HrMonthPoint`, `HrNewDocument`, `HrNotification`, `HrOrganization`, `HrOwnModel`, `HrProposedAction`, `HrScoreComponent`, `HrScoreSnapshot`, `HrScore`, `HrScreening`, `HrSigner`, `HrSigningPackage`, `HrSkill`, `HrStoredExport`, `HrTeamMember`, `HrTicket`, `HrWorkSample`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `HrActionItem`, `HrActionOutcome`, `HrAdvisorMessage`, `HrAdvisorReply`, `HrAdvisorThread`, `HrAdvisorTurn`, `HrAgedCase`, `HrAnalytics`, `HrAnswer`, `HrApplication`, `HrAssessment`, `HrAttachment`, `HrAttention`, `HrAuthenticity`, `HrCaseNote`, `HrChatLine`, `HrClaim`, `HrClosingOrganization`, `HrCount`, `HrDataLine`, `HrDeadline`, `HrDocBlock`, `HrDocContext`, `HrDocEvent`, `HrDocumentDetail`, `HrDocument`, `HrDoor`, `HrExpiries`, `HrExpiry`, `HrExportFile`, `HrFieldSpec`, `HrFieldValue`, `HrFlowAnswered`, `HrFlowDomain`, `HrFlowOption`, `HrFlowRun`, `HrFlowStep`, `HrFlowSummary`, `HrFormulaLine`, `HrGenericRecord`, `HrGuideBlock`, `HrGuideNote`, `HrGuideSection`, `HrGuideSummary`, `HrGuide`, `HrInterview`, `HrInvitation`, `HrLawUpdate`, `HrLeaveNow`, `HrMembership`, `HrMemoryFact`, `HrMilestone`, `HrModelProvider`, `HrModelRoute`, `HrMonthPoint`, `HrNewDocument`, `HrNotification`, `HrOrganization`, `HrOvertimePay`, `HrOwnModel`, `HrProposedAction`, `HrQuestionOption`, `HrRecordSpec`, `HrRendered`, `HrScoreComponent`, `HrScoreSnapshot`, `HrScore`, `HrScreening`, `HrSegment`, `HrSigner`, `HrSigningPackage`, `HrSkill`, `HrStoredExport`, `HrTeamMember`, `HrTemplateCategory`, `HrTemplateQuestion`, `HrTemplateSummary`, `HrTerminationPay`, `HrTicket`, `HrWorkSample`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 Future<PersonalTypeCodecSeam?> personalTypeCodecSeam() =>
     RustLib.instance.api.crateApiCorePersonalTypeCodecSeam();
-
-/// Where a person's own model usually listens (Ollama, LM Studio, and the
-/// common local ports), for "find it for me".
-List<String> ownModelSuggestions() => RustLib.instance.api.crateApiCoreOwnModelSuggestions();
-
-/// A model's address as the core would keep it, or why not
-/// (`not_private`, `bad_address`): the app checks as the person types.
-String ownModelAddress({required String url}) =>
-    RustLib.instance.api.crateApiCoreOwnModelAddress(url: url);
-
-/// Whether an address is a cloud provider's (a public `https` one): what
-/// the person types goes to it. False for one the core would refuse.
-bool ownModelIsCloud({required String url}) =>
-    RustLib.instance.api.crateApiCoreOwnModelIsCloud(url: url);
-
-/// The core's version, for the app's "about" line.
-String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
-
-/// Statutory minimum weeks of notice for `completed_months` of service
-/// in `jurisdiction` (`ON`, `QC`, `FED`); `None` where it is not
-/// encoded, which the app shows as a hedge, never as zero.
-int? hrNoticeWeeks({required String jurisdiction, required int completedMonths}) => RustLib
-    .instance
-    .api
-    .crateApiCoreHrNoticeWeeks(jurisdiction: jurisdiction, completedMonths: completedMonths);
-
-/// Statutory termination pay in lieu of notice; `None` where the
-/// jurisdiction is not encoded.
-///
-/// # Errors
-/// `InvalidAmount`.
-HrTerminationPay? hrTerminationPay({
-  required String jurisdiction,
-  required int completedMonths,
-  required String annualSalary,
-}) => RustLib.instance.api.crateApiCoreHrTerminationPay(
-  jurisdiction: jurisdiction,
-  completedMonths: completedMonths,
-  annualSalary: annualSalary,
-);
-
-/// One week's statutory overtime pay; `None` where the jurisdiction is
-/// not encoded.
-///
-/// # Errors
-/// `InvalidAmount`.
-HrOvertimePay? hrOvertimePay({
-  required String jurisdiction,
-  required String hoursWorked,
-  required String hourlyRate,
-}) => RustLib.instance.api.crateApiCoreHrOvertimePay(
-  jurisdiction: jurisdiction,
-  hoursWorked: hoursWorked,
-  hourlyRate: hourlyRate,
-);
-
-/// The HR template library, in `lang`, with how each applies to an
-/// organization of `headcount` people.
-List<HrTemplateSummary> hrDocumentTemplates({
-  required String lang,
-  required int headcount,
-  required bool unionized,
-}) => RustLib.instance.api.crateApiCoreHrDocumentTemplates(
-  lang: lang,
-  headcount: headcount,
-  unionized: unionized,
-);
-
-/// The library's categories, in order.
-List<HrTemplateCategory> hrDocumentCategories({required String lang}) =>
-    RustLib.instance.api.crateApiCoreHrDocumentCategories(lang: lang);
-
-/// A template's questions.
-///
-/// # Errors
-/// `InvalidHr("no_template")`.
-List<HrTemplateQuestion> hrDocumentQuestions({required String tid, required String lang}) =>
-    RustLib.instance.api.crateApiCoreHrDocumentQuestions(tid: tid, lang: lang);
-
-/// A template filled with `answers` for `ctx`.
-///
-/// # Errors
-/// `InvalidHr` (`no_template`, `bad_jurisdiction`, `bad_language`).
-HrRendered hrRenderDocument({
-  required String tid,
-  required List<HrAnswer> answers,
-  required HrDocContext ctx,
-}) => RustLib.instance.api.crateApiCoreHrRenderDocument(tid: tid, answers: answers, ctx: ctx);
-
-/// Every HR workflow, in `lang`.
-List<HrFlowSummary> hrFlows({required String lang}) =>
-    RustLib.instance.api.crateApiCoreHrFlows(lang: lang);
-
-/// The HR guides, then the short articles, in `lang`.
-List<HrGuideSummary> hrGuides({required String lang}) =>
-    RustLib.instance.api.crateApiCoreHrGuides(lang: lang);
-
-/// One HR guide.
-///
-/// # Errors
-/// `InvalidHr("not_found")`.
-HrGuide hrGuide({required String slug, required String lang}) =>
-    RustLib.instance.api.crateApiCoreHrGuide(slug: slug, lang: lang);
-
-/// Every schema-driven HR record kind, with its fields.
-List<HrRecordSpec> hrRecordSpecs() => RustLib.instance.api.crateApiCoreHrRecordSpecs();
-
-/// The statuses an employer may choose for an application now in
-/// `status` (none for one the candidate withdrew).
-List<String> hrApplicationStatusChoices({required String status}) =>
-    RustLib.instance.api.crateApiCoreHrApplicationStatusChoices(status: status);
 
 /// One account on the ledger screen.
 class Account {
@@ -324,7 +213,11 @@ class AgentRun {
   /// Pending proposals that expired.
   final int expired;
 
-  const AgentRun({required this.proposed, required this.done, required this.expired});
+  const AgentRun({
+    required this.proposed,
+    required this.done,
+    required this.expired,
+  });
 
   @override
   int get hashCode => proposed.hashCode ^ done.hashCode ^ expired.hashCode;
@@ -514,10 +407,16 @@ class AssistantEvent {
   final AssistantTurn? turn;
   final AssistantReply? reply;
 
-  const AssistantEvent({required this.kind, required this.text, this.turn, this.reply});
+  const AssistantEvent({
+    required this.kind,
+    required this.text,
+    this.turn,
+    this.reply,
+  });
 
   @override
-  int get hashCode => kind.hashCode ^ text.hashCode ^ turn.hashCode ^ reply.hashCode;
+  int get hashCode =>
+      kind.hashCode ^ text.hashCode ^ turn.hashCode ^ reply.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -545,7 +444,11 @@ class AssistantReply {
   });
 
   @override
-  int get hashCode => threadId.hashCode ^ messageId.hashCode ^ text.hashCode ^ proposals.hashCode;
+  int get hashCode =>
+      threadId.hashCode ^
+      messageId.hashCode ^
+      text.hashCode ^
+      proposals.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -623,7 +526,10 @@ class BiText {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is BiText && runtimeType == other.runtimeType && en == other.en && fr == other.fr;
+      other is BiText &&
+          runtimeType == other.runtimeType &&
+          en == other.en &&
+          fr == other.fr;
 }
 
 /// Someone the member blocked.
@@ -994,7 +900,11 @@ class CapacityFactor {
   final int points;
   final int max;
 
-  const CapacityFactor({required this.id, required this.points, required this.max});
+  const CapacityFactor({
+    required this.id,
+    required this.points,
+    required this.max,
+  });
 
   @override
   int get hashCode => id.hashCode ^ points.hashCode ^ max.hashCode;
@@ -1163,7 +1073,8 @@ class CharterArticle {
   });
 
   @override
-  int get hashCode => id.hashCode ^ errors.hashCode ^ warns.hashCode ^ compiled.hashCode;
+  int get hashCode =>
+      id.hashCode ^ errors.hashCode ^ warns.hashCode ^ compiled.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1304,7 +1215,11 @@ class CharterFinding {
 
   @override
   int get hashCode =>
-      id.hashCode ^ severity.hashCode ^ article.hashCode ^ subject.hashCode ^ count.hashCode;
+      id.hashCode ^
+      severity.hashCode ^
+      article.hashCode ^
+      subject.hashCode ^
+      count.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1520,7 +1435,11 @@ class CharterWaiting {
 
   @override
   int get hashCode =>
-      id.hashCode ^ version.hashCode ^ effectiveAt.hashCode ^ canConfirm.hashCode ^ reason.hashCode;
+      id.hashCode ^
+      version.hashCode ^
+      effectiveAt.hashCode ^
+      canConfirm.hashCode ^
+      reason.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1844,7 +1763,11 @@ class CheckupDriver {
 
   @override
   int get hashCode =>
-      id.hashCode ^ text.hashCode ^ ownText.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
+      id.hashCode ^
+      text.hashCode ^
+      ownText.hashCode ^
+      category.hashCode ^
+      checkpointDate.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1873,7 +1796,8 @@ class CheckupHistoryDiff {
   });
 
   @override
-  int get hashCode => field.hashCode ^ added.hashCode ^ removed.hashCode ^ changed.hashCode;
+  int get hashCode =>
+      field.hashCode ^ added.hashCode ^ removed.hashCode ^ changed.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2364,7 +2288,8 @@ class CommunityPulse {
   });
 
   @override
-  int get hashCode => square.hashCode ^ posts.hashCode ^ weekCount.hashCode ^ rooms.hashCode;
+  int get hashCode =>
+      square.hashCode ^ posts.hashCode ^ weekCount.hashCode ^ rooms.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2495,7 +2420,8 @@ class CommunityTopic {
   });
 
   @override
-  int get hashCode => key.hashCode ^ nameEn.hashCode ^ nameFr.hashCode ^ position.hashCode;
+  int get hashCode =>
+      key.hashCode ^ nameEn.hashCode ^ nameFr.hashCode ^ position.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2521,7 +2447,11 @@ class CompiledLine {
   /// What fills it, in order.
   final List<String> args;
 
-  const CompiledLine({required this.kind, required this.key, required this.args});
+  const CompiledLine({
+    required this.kind,
+    required this.key,
+    required this.args,
+  });
 
   @override
   int get hashCode => kind.hashCode ^ key.hashCode ^ args.hashCode;
@@ -2608,10 +2538,16 @@ class DriverInput {
   /// A milestone's date to check it by (`YYYY-MM-DD`).
   final String? checkpointDate;
 
-  const DriverInput({this.id, required this.text, required this.category, this.checkpointDate});
+  const DriverInput({
+    this.id,
+    required this.text,
+    required this.category,
+    this.checkpointDate,
+  });
 
   @override
-  int get hashCode => id.hashCode ^ text.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
+  int get hashCode =>
+      id.hashCode ^ text.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2809,7 +2745,7 @@ class ExerciseRun {
 }
 
 /// Why a call failed: thrown as an exception in Dart.
-class Failure implements FrbException {
+class Failure {
   final FailureKind kind;
 
   /// The server's stable code (`overdraft`, `otp_expired`…), or empty.
@@ -2940,7 +2876,8 @@ class FeedItemView {
   const FeedItemView({required this.kind, this.post, this.reason, this.moment});
 
   @override
-  int get hashCode => kind.hashCode ^ post.hashCode ^ reason.hashCode ^ moment.hashCode;
+  int get hashCode =>
+      kind.hashCode ^ post.hashCode ^ reason.hashCode ^ moment.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2979,7 +2916,10 @@ class GentleChecks {
 
   @override
   int get hashCode =>
-      tooLong.hashCode ^ kinder.hashCode ^ namesLabel.hashCode ^ needsFullDay.hashCode;
+      tooLong.hashCode ^
+      kinder.hashCode ^
+      namesLabel.hashCode ^
+      needsFullDay.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3346,7 +3286,8 @@ class GuideVersion {
   });
 
   @override
-  int get hashCode => id.hashCode ^ createdAt.hashCode ^ reason.hashCode ^ lineCount.hashCode;
+  int get hashCode =>
+      id.hashCode ^ createdAt.hashCode ^ reason.hashCode ^ lineCount.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3386,7 +3327,11 @@ class Habit {
 
   @override
   int get hashCode =>
-      id.hashCode ^ name.hashCode ^ smallVersion.hashCode ^ done.hashCode ^ pendingSync.hashCode;
+      id.hashCode ^
+      name.hashCode ^
+      smallVersion.hashCode ^
+      done.hashCode ^
+      pendingSync.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3518,7 +3463,11 @@ class HeldState {
   });
 
   @override
-  int get hashCode => symbol.hashCode ^ assetClass.hashCode ^ state.hashCode ^ checkupId.hashCode;
+  int get hashCode =>
+      symbol.hashCode ^
+      assetClass.hashCode ^
+      state.hashCode ^
+      checkupId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3612,28 +3561,6 @@ class Holding {
           priceSource == other.priceSource;
 }
 
-/// One answer to a question.
-class HrAnswer {
-  /// The question's id.
-  final String id;
-
-  /// The answer (an option's value, a date as `YYYY-MM-DD`).
-  final String value;
-
-  const HrAnswer({required this.id, required this.value});
-
-  @override
-  int get hashCode => id.hashCode ^ value.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrAnswer &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          value == other.value;
-}
-
 /// A case.
 class HrCase {
   /// The case's id (empty for a new one).
@@ -3679,7 +3606,8 @@ class HrCase {
     this.syncError,
   });
 
-  static Future<HrCase> default_() => RustLib.instance.api.crateApiCoreHrCaseDefault();
+  static Future<HrCase> default_() =>
+      RustLib.instance.api.crateApiCoreHrCaseDefault();
 
   @override
   int get hashCode =>
@@ -3709,175 +3637,6 @@ class HrCase {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
-}
-
-/// One block of a document, ready to draw.
-class HrDocBlock {
-  /// `title`, `meta`, `letterhead`, `address`, `para`, `clause`, `sig`,
-  /// `ack`, `note` or `fill`.
-  final String kind;
-
-  /// The language it is in (`en` or `fr`).
-  final String lang;
-
-  /// A clause's number.
-  final int? n;
-
-  /// A clause's heading.
-  final String? heading;
-
-  /// The words.
-  final List<HrSegment> segments;
-
-  /// The date line opposite a letterhead.
-  final String? date;
-
-  /// The signature lines' roles.
-  final List<String> roles;
-
-  /// A note's tone: `info` or `risk`.
-  final String? tone;
-
-  /// Ruled lines for a handwritten answer.
-  final int? lines;
-
-  /// `left` or `right`.
-  final String? align;
-
-  const HrDocBlock({
-    required this.kind,
-    required this.lang,
-    this.n,
-    this.heading,
-    required this.segments,
-    this.date,
-    required this.roles,
-    this.tone,
-    this.lines,
-    this.align,
-  });
-
-  @override
-  int get hashCode =>
-      kind.hashCode ^
-      lang.hashCode ^
-      n.hashCode ^
-      heading.hashCode ^
-      segments.hashCode ^
-      date.hashCode ^
-      roles.hashCode ^
-      tone.hashCode ^
-      lines.hashCode ^
-      align.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrDocBlock &&
-          runtimeType == other.runtimeType &&
-          kind == other.kind &&
-          lang == other.lang &&
-          n == other.n &&
-          heading == other.heading &&
-          segments == other.segments &&
-          date == other.date &&
-          roles == other.roles &&
-          tone == other.tone &&
-          lines == other.lines &&
-          align == other.align;
-}
-
-/// What a document context is: where, how big, unionized.
-class HrDocContext {
-  /// `ON`, `QC` or `FED`.
-  final String jurisdiction;
-
-  /// The document's language, `en` or `fr`.
-  final String lang;
-
-  /// Today, `YYYY-MM-DD`.
-  final String today;
-
-  /// The organization's name (fills `{{org}}`).
-  final String orgName;
-
-  /// The organization's headcount.
-  final int headcount;
-
-  /// Under a collective agreement.
-  final bool unionized;
-
-  const HrDocContext({
-    required this.jurisdiction,
-    required this.lang,
-    required this.today,
-    required this.orgName,
-    required this.headcount,
-    required this.unionized,
-  });
-
-  @override
-  int get hashCode =>
-      jurisdiction.hashCode ^
-      lang.hashCode ^
-      today.hashCode ^
-      orgName.hashCode ^
-      headcount.hashCode ^
-      unionized.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrDocContext &&
-          runtimeType == other.runtimeType &&
-          jurisdiction == other.jurisdiction &&
-          lang == other.lang &&
-          today == other.today &&
-          orgName == other.orgName &&
-          headcount == other.headcount &&
-          unionized == other.unionized;
-}
-
-/// One field, as the app draws its form.
-class HrFieldSpec {
-  /// Its key (the server's column).
-  final String key;
-
-  /// `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines`
-  /// or `person`.
-  final String kind;
-
-  /// It must be filled.
-  final bool required_;
-
-  /// The server's words, for `choice` (labels: `<kind>.<key>.<value>`).
-  final List<String> options;
-
-  /// The most characters, for words.
-  final int? max;
-
-  const HrFieldSpec({
-    required this.key,
-    required this.kind,
-    required this.required_,
-    required this.options,
-    this.max,
-  });
-
-  @override
-  int get hashCode =>
-      key.hashCode ^ kind.hashCode ^ required_.hashCode ^ options.hashCode ^ max.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrFieldSpec &&
-          runtimeType == other.runtimeType &&
-          key == other.key &&
-          kind == other.kind &&
-          required_ == other.required_ &&
-          options == other.options &&
-          max == other.max;
 }
 
 /// A compliance finding.
@@ -3929,7 +3688,8 @@ class HrFinding {
     this.syncError,
   });
 
-  static Future<HrFinding> default_() => RustLib.instance.api.crateApiCoreHrFindingDefault();
+  static Future<HrFinding> default_() =>
+      RustLib.instance.api.crateApiCoreHrFindingDefault();
 
   @override
   int get hashCode =>
@@ -3961,244 +3721,6 @@ class HrFinding {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
-}
-
-/// A workflow, as the list shows it.
-class HrFlowSummary {
-  /// Its stable slug.
-  final String slug;
-
-  /// Its title.
-  final String title;
-
-  /// What it is for.
-  final String summary;
-
-  /// The jurisdictions it covers.
-  final List<String> jurisdictions;
-
-  /// About how long a run takes, in minutes.
-  final int estMinutes;
-
-  /// It computes a figure (it takes numbers).
-  final bool calculator;
-
-  const HrFlowSummary({
-    required this.slug,
-    required this.title,
-    required this.summary,
-    required this.jurisdictions,
-    required this.estMinutes,
-    required this.calculator,
-  });
-
-  @override
-  int get hashCode =>
-      slug.hashCode ^
-      title.hashCode ^
-      summary.hashCode ^
-      jurisdictions.hashCode ^
-      estMinutes.hashCode ^
-      calculator.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrFlowSummary &&
-          runtimeType == other.runtimeType &&
-          slug == other.slug &&
-          title == other.title &&
-          summary == other.summary &&
-          jurisdictions == other.jurisdictions &&
-          estMinutes == other.estMinutes &&
-          calculator == other.calculator;
-}
-
-/// A guide opened.
-class HrGuide {
-  /// Its summary.
-  final HrGuideSummary summary;
-
-  /// Its sections.
-  final List<HrGuideSection> sections;
-
-  /// Per-jurisdiction notes.
-  final List<HrGuideNote> notes;
-
-  /// Templates to use with it.
-  final List<String> relatedTemplates;
-
-  /// Workflows to run with it.
-  final List<String> relatedFlows;
-
-  const HrGuide({
-    required this.summary,
-    required this.sections,
-    required this.notes,
-    required this.relatedTemplates,
-    required this.relatedFlows,
-  });
-
-  @override
-  int get hashCode =>
-      summary.hashCode ^
-      sections.hashCode ^
-      notes.hashCode ^
-      relatedTemplates.hashCode ^
-      relatedFlows.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrGuide &&
-          runtimeType == other.runtimeType &&
-          summary == other.summary &&
-          sections == other.sections &&
-          notes == other.notes &&
-          relatedTemplates == other.relatedTemplates &&
-          relatedFlows == other.relatedFlows;
-}
-
-/// One paragraph, list, or "instead of this, say that" of a guide.
-class HrGuideBlock {
-  /// `p`, `list` or `contrast`.
-  final String kind;
-
-  /// A paragraph's words.
-  final String? text;
-
-  /// A list's items.
-  final List<String> items;
-
-  /// What to do instead (`contrast`).
-  final String? instead;
-
-  /// What not to do (`contrast`).
-  final String? notThis;
-
-  const HrGuideBlock({
-    required this.kind,
-    this.text,
-    required this.items,
-    this.instead,
-    this.notThis,
-  });
-
-  @override
-  int get hashCode =>
-      kind.hashCode ^ text.hashCode ^ items.hashCode ^ instead.hashCode ^ notThis.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrGuideBlock &&
-          runtimeType == other.runtimeType &&
-          kind == other.kind &&
-          text == other.text &&
-          items == other.items &&
-          instead == other.instead &&
-          notThis == other.notThis;
-}
-
-/// A note for one jurisdiction.
-class HrGuideNote {
-  /// `ON`, `QC` or `FED`.
-  final String jurisdiction;
-
-  /// The note.
-  final String text;
-
-  const HrGuideNote({required this.jurisdiction, required this.text});
-
-  @override
-  int get hashCode => jurisdiction.hashCode ^ text.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrGuideNote &&
-          runtimeType == other.runtimeType &&
-          jurisdiction == other.jurisdiction &&
-          text == other.text;
-}
-
-/// A section of a guide.
-class HrGuideSection {
-  /// Its heading.
-  final String heading;
-
-  /// Its blocks, lists grouped.
-  final List<HrGuideBlock> blocks;
-
-  const HrGuideSection({required this.heading, required this.blocks});
-
-  @override
-  int get hashCode => heading.hashCode ^ blocks.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrGuideSection &&
-          runtimeType == other.runtimeType &&
-          heading == other.heading &&
-          blocks == other.blocks;
-}
-
-/// A reference guide or knowledge article, as the list shows it.
-class HrGuideSummary {
-  /// Its slug (a guide) or id (an article).
-  final String slug;
-
-  /// Its title.
-  final String title;
-
-  /// What it covers.
-  final String summary;
-
-  /// Its tag.
-  final String tag;
-
-  /// The jurisdictions it covers.
-  final List<String> jurisdictions;
-
-  /// Minutes to read; none for a short article.
-  final int? readingMinutes;
-
-  /// A full guide (else a short article: its summary is all of it).
-  final bool guide;
-
-  const HrGuideSummary({
-    required this.slug,
-    required this.title,
-    required this.summary,
-    required this.tag,
-    required this.jurisdictions,
-    this.readingMinutes,
-    required this.guide,
-  });
-
-  @override
-  int get hashCode =>
-      slug.hashCode ^
-      title.hashCode ^
-      summary.hashCode ^
-      tag.hashCode ^
-      jurisdictions.hashCode ^
-      readingMinutes.hashCode ^
-      guide.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrGuideSummary &&
-          runtimeType == other.runtimeType &&
-          slug == other.slug &&
-          title == other.title &&
-          summary == other.summary &&
-          tag == other.tag &&
-          jurisdictions == other.jurisdictions &&
-          readingMinutes == other.readingMinutes &&
-          guide == other.guide;
 }
 
 /// A recurring legal obligation.
@@ -4254,7 +3776,8 @@ class HrObligation {
     this.syncError,
   });
 
-  static Future<HrObligation> default_() => RustLib.instance.api.crateApiCoreHrObligationDefault();
+  static Future<HrObligation> default_() =>
+      RustLib.instance.api.crateApiCoreHrObligationDefault();
 
   @override
   int get hashCode =>
@@ -4288,34 +3811,6 @@ class HrObligation {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
-}
-
-/// Dutiva HR: an estimate of one week's statutory overtime pay.
-class HrOvertimePay {
-  final String hours;
-  final String threshold;
-  final String rate;
-  final String pay;
-
-  const HrOvertimePay({
-    required this.hours,
-    required this.threshold,
-    required this.rate,
-    required this.pay,
-  });
-
-  @override
-  int get hashCode => hours.hashCode ^ threshold.hashCode ^ rate.hashCode ^ pay.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrOvertimePay &&
-          runtimeType == other.runtimeType &&
-          hours == other.hours &&
-          threshold == other.threshold &&
-          rate == other.rate &&
-          pay == other.pay;
 }
 
 /// A person on the team.
@@ -4387,7 +3882,8 @@ class HrPerson {
     this.syncError,
   });
 
-  static Future<HrPerson> default_() => RustLib.instance.api.crateApiCoreHrPersonDefault();
+  static Future<HrPerson> default_() =>
+      RustLib.instance.api.crateApiCoreHrPersonDefault();
 
   @override
   int get hashCode =>
@@ -4464,7 +3960,8 @@ class HrPolicy {
     this.syncError,
   });
 
-  static Future<HrPolicy> default_() => RustLib.instance.api.crateApiCoreHrPolicyDefault();
+  static Future<HrPolicy> default_() =>
+      RustLib.instance.api.crateApiCoreHrPolicyDefault();
 
   @override
   int get hashCode =>
@@ -4488,128 +3985,6 @@ class HrPolicy {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
-}
-
-/// One choice of a question.
-class HrQuestionOption {
-  /// What is stored.
-  final String value;
-
-  /// What the member reads.
-  final String label;
-
-  const HrQuestionOption({required this.value, required this.label});
-
-  @override
-  int get hashCode => value.hashCode ^ label.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrQuestionOption &&
-          runtimeType == other.runtimeType &&
-          value == other.value &&
-          label == other.label;
-}
-
-/// One record kind, as the app draws it.
-class HrRecordSpec {
-  /// Its name (`leave`, `candidate`…).
-  final String kind;
-
-  /// The module it belongs to.
-  final String module;
-
-  /// It belongs to a person.
-  final bool ofPerson;
-
-  /// The field that titles it.
-  final String title;
-
-  /// It cannot be changed once saved.
-  final bool insertOnly;
-
-  /// Its fields, in order.
-  final List<HrFieldSpec> fields;
-
-  const HrRecordSpec({
-    required this.kind,
-    required this.module,
-    required this.ofPerson,
-    required this.title,
-    required this.insertOnly,
-    required this.fields,
-  });
-
-  @override
-  int get hashCode =>
-      kind.hashCode ^
-      module.hashCode ^
-      ofPerson.hashCode ^
-      title.hashCode ^
-      insertOnly.hashCode ^
-      fields.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrRecordSpec &&
-          runtimeType == other.runtimeType &&
-          kind == other.kind &&
-          module == other.module &&
-          ofPerson == other.ofPerson &&
-          title == other.title &&
-          insertOnly == other.insertOnly &&
-          fields == other.fields;
-}
-
-/// A filled template.
-class HrRendered {
-  /// The blocks, in order.
-  final List<HrDocBlock> blocks;
-
-  /// Merge fields filled.
-  final int filled;
-
-  /// Merge fields in all.
-  final int total;
-
-  const HrRendered({required this.blocks, required this.filled, required this.total});
-
-  @override
-  int get hashCode => blocks.hashCode ^ filled.hashCode ^ total.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrRendered &&
-          runtimeType == other.runtimeType &&
-          blocks == other.blocks &&
-          filled == other.filled &&
-          total == other.total;
-}
-
-/// A run of a block's words: plain, a filled merge field, or one not yet
-/// filled (its name, spaced).
-class HrSegment {
-  /// `text`, `filled` or `unfilled`.
-  final String kind;
-
-  /// The words.
-  final String text;
-
-  const HrSegment({required this.kind, required this.text});
-
-  @override
-  int get hashCode => kind.hashCode ^ text.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrSegment &&
-          runtimeType == other.runtimeType &&
-          kind == other.kind &&
-          text == other.text;
 }
 
 /// A task.
@@ -4669,7 +4044,8 @@ class HrTask {
     this.syncError,
   });
 
-  static Future<HrTask> default_() => RustLib.instance.api.crateApiCoreHrTaskDefault();
+  static Future<HrTask> default_() =>
+      RustLib.instance.api.crateApiCoreHrTaskDefault();
 
   @override
   int get hashCode =>
@@ -4707,210 +4083,6 @@ class HrTask {
           syncError == other.syncError;
 }
 
-/// A category of templates.
-class HrTemplateCategory {
-  /// Its id.
-  final String id;
-
-  /// Its name, in the member's language.
-  final String name;
-
-  /// What it holds.
-  final String description;
-
-  const HrTemplateCategory({required this.id, required this.name, required this.description});
-
-  @override
-  int get hashCode => id.hashCode ^ name.hashCode ^ description.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrTemplateCategory &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          name == other.name &&
-          description == other.description;
-}
-
-/// One question the wizard asks.
-class HrTemplateQuestion {
-  /// Its id (the merge field it fills).
-  final String id;
-
-  /// The section it sits in.
-  final String section;
-
-  /// The question.
-  final String label;
-
-  /// `text`, `textarea`, `date`, `number`, `select` or `radio`.
-  final String kind;
-
-  /// It must be answered.
-  final bool required_;
-
-  /// A placeholder.
-  final String? placeholder;
-
-  /// A hint under it.
-  final String? hint;
-
-  /// The choices, for `select` and `radio`.
-  final List<HrQuestionOption> options;
-
-  const HrTemplateQuestion({
-    required this.id,
-    required this.section,
-    required this.label,
-    required this.kind,
-    required this.required_,
-    this.placeholder,
-    this.hint,
-    required this.options,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      section.hashCode ^
-      label.hashCode ^
-      kind.hashCode ^
-      required_.hashCode ^
-      placeholder.hashCode ^
-      hint.hashCode ^
-      options.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrTemplateQuestion &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          section == other.section &&
-          label == other.label &&
-          kind == other.kind &&
-          required_ == other.required_ &&
-          placeholder == other.placeholder &&
-          hint == other.hint &&
-          options == other.options;
-}
-
-/// One template, as the library lists it.
-class HrTemplateSummary {
-  /// Its display id (`T01`…).
-  final String tid;
-
-  /// Its stable key.
-  final String key;
-
-  /// Its category's id.
-  final String category;
-
-  /// Its name, in the member's language.
-  final String name;
-
-  /// What it is for.
-  final String description;
-
-  /// The jurisdictions it covers (`ON`, `QC`, `FED`).
-  final List<String> jurisdictions;
-
-  /// `low`, `medium` or `high`.
-  final String risk;
-
-  /// A lawyer should review a document made from it.
-  final bool requiresLawyerReview;
-
-  /// About how long the questions take, in minutes.
-  final int? estMinutes;
-
-  /// Who it is about: `candidate`, `employee`, `org` or `external`.
-  final String? subject;
-
-  /// It delivers English and French in one document.
-  final bool bilingual;
-
-  /// `required`, `applies`, `below` or `union`, for this organization.
-  final String applicability;
-
-  /// Why, in the member's language.
-  final String applicabilityReason;
-
-  const HrTemplateSummary({
-    required this.tid,
-    required this.key,
-    required this.category,
-    required this.name,
-    required this.description,
-    required this.jurisdictions,
-    required this.risk,
-    required this.requiresLawyerReview,
-    this.estMinutes,
-    this.subject,
-    required this.bilingual,
-    required this.applicability,
-    required this.applicabilityReason,
-  });
-
-  @override
-  int get hashCode =>
-      tid.hashCode ^
-      key.hashCode ^
-      category.hashCode ^
-      name.hashCode ^
-      description.hashCode ^
-      jurisdictions.hashCode ^
-      risk.hashCode ^
-      requiresLawyerReview.hashCode ^
-      estMinutes.hashCode ^
-      subject.hashCode ^
-      bilingual.hashCode ^
-      applicability.hashCode ^
-      applicabilityReason.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrTemplateSummary &&
-          runtimeType == other.runtimeType &&
-          tid == other.tid &&
-          key == other.key &&
-          category == other.category &&
-          name == other.name &&
-          description == other.description &&
-          jurisdictions == other.jurisdictions &&
-          risk == other.risk &&
-          requiresLawyerReview == other.requiresLawyerReview &&
-          estMinutes == other.estMinutes &&
-          subject == other.subject &&
-          bilingual == other.bilingual &&
-          applicability == other.applicability &&
-          applicabilityReason == other.applicabilityReason;
-}
-
-/// Dutiva HR: an estimate of statutory termination pay in lieu of notice
-/// (ADR-0019). Severance is separate; common-law notice may be higher.
-class HrTerminationPay {
-  final int weeks;
-  final String weeklyWage;
-  final String pay;
-
-  const HrTerminationPay({required this.weeks, required this.weeklyWage, required this.pay});
-
-  @override
-  int get hashCode => weeks.hashCode ^ weeklyWage.hashCode ^ pay.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrTerminationPay &&
-          runtimeType == other.runtimeType &&
-          weeks == other.weeks &&
-          weeklyWage == other.weeklyWage &&
-          pay == other.pay;
-}
-
 /// One alert not dismissed, in the holder's language (Invest).
 class InvestAlert {
   final String id;
@@ -4931,7 +4103,11 @@ class InvestAlert {
 
   @override
   int get hashCode =>
-      id.hashCode ^ symbol.hashCode ^ text.hashCode ^ status.hashCode ^ createdAt.hashCode;
+      id.hashCode ^
+      symbol.hashCode ^
+      text.hashCode ^
+      status.hashCode ^
+      createdAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5253,7 +4429,10 @@ class JourneyPrivacy {
 
   @override
   int get hashCode =>
-      moodChart.hashCode ^ milestones.hashCode ^ journal.hashCode ^ patterns.hashCode;
+      moodChart.hashCode ^
+      milestones.hashCode ^
+      journal.hashCode ^
+      patterns.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5497,7 +4676,11 @@ class LinkCandidate {
   /// What it is called (a habit's name, an exercise's title; a pause's id).
   final String label;
 
-  const LinkCandidate({required this.linkType, required this.linkRef, required this.label});
+  const LinkCandidate({
+    required this.linkType,
+    required this.linkRef,
+    required this.label,
+  });
 
   @override
   int get hashCode => linkType.hashCode ^ linkRef.hashCode ^ label.hashCode;
@@ -5539,7 +4722,11 @@ class LocalProposal {
 
   @override
   int get hashCode =>
-      messageId.hashCode ^ index.hashCode ^ kind.hashCode ^ value.hashCode ^ state.hashCode;
+      messageId.hashCode ^
+      index.hashCode ^
+      kind.hashCode ^
+      value.hashCode ^
+      state.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5655,7 +4842,11 @@ class MilestoneView {
 
   @override
   int get hashCode =>
-      id.hashCode ^ text.hashCode ^ day.hashCode ^ createdAt.hashCode ^ sharedPostId.hashCode;
+      id.hashCode ^
+      text.hashCode ^
+      day.hashCode ^
+      createdAt.hashCode ^
+      sharedPostId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5955,7 +5146,11 @@ class MiraSource {
 
   @override
   int get hashCode =>
-      slug.hashCode ^ title.hashCode ^ kind.hashCode ^ sourceLabel.hashCode ^ sourceUrl.hashCode;
+      slug.hashCode ^
+      title.hashCode ^
+      kind.hashCode ^
+      sourceLabel.hashCode ^
+      sourceUrl.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6527,7 +5722,11 @@ class NoteRequestOutcome {
   final String? reason;
   final bool crisis;
 
-  const NoteRequestOutcome({required this.status, this.reason, required this.crisis});
+  const NoteRequestOutcome({
+    required this.status,
+    this.reason,
+    required this.crisis,
+  });
 
   @override
   int get hashCode => status.hashCode ^ reason.hashCode ^ crisis.hashCode;
@@ -6565,7 +5764,11 @@ class NoteThread {
   });
 
   @override
-  int get hashCode => id.hashCode ^ otherHandle.hashCode ^ lastAt.hashCode ^ lastFromThem.hashCode;
+  int get hashCode =>
+      id.hashCode ^
+      otherHandle.hashCode ^
+      lastAt.hashCode ^
+      lastFromThem.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6601,7 +5804,10 @@ class NoteThreadView {
 
   @override
   int get hashCode =>
-      otherHandle.hashCode ^ blocked.hashCode ^ messages.hashCode ^ hasMore.hashCode;
+      otherHandle.hashCode ^
+      blocked.hashCode ^
+      messages.hashCode ^
+      hasMore.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6636,7 +5842,8 @@ class NotesInbox {
   });
 
   @override
-  int get hashCode => incoming.hashCode ^ sent.hashCode ^ threads.hashCode ^ blocked.hashCode;
+  int get hashCode =>
+      incoming.hashCode ^ sent.hashCode ^ threads.hashCode ^ blocked.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6688,7 +5895,8 @@ class OwnModel {
   });
 
   @override
-  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+  int get hashCode =>
+      url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -7691,10 +6899,16 @@ class PostOutcome {
   final String? reason;
   final bool crisis;
 
-  const PostOutcome({required this.status, this.postId, this.reason, required this.crisis});
+  const PostOutcome({
+    required this.status,
+    this.postId,
+    this.reason,
+    required this.crisis,
+  });
 
   @override
-  int get hashCode => status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
+  int get hashCode =>
+      status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -7913,10 +7127,16 @@ class RecordLine {
   /// The member's note, if any.
   final String? note;
 
-  const RecordLine({required this.kind, required this.title, this.occurredOn, this.note});
+  const RecordLine({
+    required this.kind,
+    required this.title,
+    this.occurredOn,
+    this.note,
+  });
 
   @override
-  int get hashCode => kind.hashCode ^ title.hashCode ^ occurredOn.hashCode ^ note.hashCode;
+  int get hashCode =>
+      kind.hashCode ^ title.hashCode ^ occurredOn.hashCode ^ note.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -7956,7 +7176,11 @@ class RecordTrade {
 
   @override
   int get hashCode =>
-      price.hashCode ^ reason.hashCode ^ expected.hashCode ^ glassReason.hashCode ^ glass.hashCode;
+      price.hashCode ^
+      reason.hashCode ^
+      expected.hashCode ^
+      glassReason.hashCode ^
+      glass.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8090,7 +7314,11 @@ class RehearsalDrop {
 
   @override
   int get hashCode =>
-      level.hashCode ^ loss.hashCode ^ after.hashCode ^ months.hashCode ^ answer.hashCode;
+      level.hashCode ^
+      loss.hashCode ^
+      after.hashCode ^
+      months.hashCode ^
+      answer.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8124,7 +7352,11 @@ class ReminderPrefs {
 
   @override
   int get hashCode =>
-      checkin.hashCode ^ habits.hashCode ^ timeLocal.hashCode ^ days.hashCode ^ quietUntil.hashCode;
+      checkin.hashCode ^
+      habits.hashCode ^
+      timeLocal.hashCode ^
+      days.hashCode ^
+      quietUntil.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8256,7 +7488,11 @@ class ReviewEvidence {
   final int? line;
   final String supports;
 
-  const ReviewEvidence({required this.quote, this.line, required this.supports});
+  const ReviewEvidence({
+    required this.quote,
+    this.line,
+    required this.supports,
+  });
 
   @override
   int get hashCode => quote.hashCode ^ line.hashCode ^ supports.hashCode;
@@ -8286,7 +7522,8 @@ class ReviewSource {
   });
 
   @override
-  int get hashCode => key.hashCode ^ title.hashCode ^ license.hashCode ^ approved.hashCode;
+  int get hashCode =>
+      key.hashCode ^ title.hashCode ^ license.hashCode ^ approved.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8866,11 +8103,21 @@ class StressLeg {
   /// After less before, signed.
   final String? change;
 
-  const StressLeg({required this.symbol, required this.name, this.before, this.after, this.change});
+  const StressLeg({
+    required this.symbol,
+    required this.name,
+    this.before,
+    this.after,
+    this.change,
+  });
 
   @override
   int get hashCode =>
-      symbol.hashCode ^ name.hashCode ^ before.hashCode ^ after.hashCode ^ change.hashCode;
+      symbol.hashCode ^
+      name.hashCode ^
+      before.hashCode ^
+      after.hashCode ^
+      change.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8891,7 +8138,11 @@ class StressShock {
   final String pct;
   final bool fx;
 
-  const StressShock({required this.symbol, required this.pct, required this.fx});
+  const StressShock({
+    required this.symbol,
+    required this.pct,
+    required this.fx,
+  });
 
   @override
   int get hashCode => symbol.hashCode ^ pct.hashCode ^ fx.hashCode;
@@ -8921,7 +8172,8 @@ class SyncResult {
   });
 
   @override
-  int get hashCode => pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
+  int get hashCode =>
+      pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9064,7 +8316,11 @@ class TallySuggestion {
 
   @override
   int get hashCode =>
-      id.hashCode ^ kind.hashCode ^ title.hashCode ^ payload.hashCode ^ createdAt.hashCode;
+      id.hashCode ^
+      kind.hashCode ^
+      title.hashCode ^
+      payload.hashCode ^
+      createdAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9099,7 +8355,11 @@ class TallyThread {
 
   @override
   int get hashCode =>
-      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ closed.hashCode ^ onDevice.hashCode;
+      id.hashCode ^
+      title.hashCode ^
+      updatedAt.hashCode ^
+      closed.hashCode ^
+      onDevice.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9128,7 +8388,8 @@ class ThesisArchetype {
   });
 
   @override
-  int get hashCode => archetype.hashCode ^ minPct.hashCode ^ maxPct.hashCode ^ role.hashCode;
+  int get hashCode =>
+      archetype.hashCode ^ minPct.hashCode ^ maxPct.hashCode ^ role.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9190,7 +8451,11 @@ class TopicInput {
 
   @override
   int get hashCode =>
-      id.hashCode ^ theme.hashCode ^ direction.hashCode ^ symbols.hashCode ^ note.hashCode;
+      id.hashCode ^
+      theme.hashCode ^
+      direction.hashCode ^
+      symbols.hashCode ^
+      note.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9215,7 +8480,11 @@ class TopicView {
   /// RFC 3339.
   final String createdAt;
 
-  const TopicView({required this.key, required this.source, required this.createdAt});
+  const TopicView({
+    required this.key,
+    required this.source,
+    required this.createdAt,
+  });
 
   @override
   int get hashCode => key.hashCode ^ source.hashCode ^ createdAt.hashCode;
@@ -9474,7 +8743,11 @@ class TradeFill {
   final String price;
   final String filledAt;
 
-  const TradeFill({required this.quantity, required this.price, required this.filledAt});
+  const TradeFill({
+    required this.quantity,
+    required this.price,
+    required this.filledAt,
+  });
 
   @override
   int get hashCode => quantity.hashCode ^ price.hashCode ^ filledAt.hashCode;

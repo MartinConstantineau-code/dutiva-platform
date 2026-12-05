@@ -21,8 +21,14 @@ void main() {
 
   test('the browser vault opens only in a browser', () {
     expect(
-      () =>
-          openWebVault(name: 'invest', dbPath: '/invest.db', open: (_, _) => throw StateError('')),
+      () => openProductWebVault<Object>(
+        name: 'invest',
+        dbPath: '/invest.db',
+        open: (_, _) => throw StateError(''),
+        restore: (_, _) => throw StateError(''),
+        snapshot: (_) => throw StateError(''),
+        changes: (_) => throw StateError(''),
+      ),
       throwsUnsupportedError,
     );
   });
