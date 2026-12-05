@@ -516,6 +516,14 @@ Wellness's is 7,158,524 bytes (2,274,419 after gzip), 120,246 below. UniFFI's
 `all-products` dependency, the remaining borrowing seam and product facades
 beyond Library remain ahead.
 
+2026-12-05 — Careers is the second product with an owned core facade.
+`dutiva_core::CareersCore` opens the Careers vault and exposes only account,
+sync, vault, shared assistant, résumé, board, application, job-search-agent,
+Claire and export/delete methods. Internally it still delegates to the
+monolithic `Core`; this first facade slice narrows the ownership boundary
+without moving Careers' rules or changing either adapter. No WebAssembly size
+change is expected because no adapter calls the facade yet.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
