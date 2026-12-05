@@ -872,7 +872,7 @@ public func FfiConverterTypeAssistantListener_lower(_ value: AssistantListener) 
  * remains while the other products and compatibility surface move.
  */
 public protocol CareersCoreProtocol: AnyObject, Sendable {
-
+    
     /**
      * Signs in from the emailed link's landing URL — its fragment carries
      * the session tokens.
@@ -881,283 +881,283 @@ public protocol CareersCoreProtocol: AnyObject, Sendable {
      * `Rejected` when the URL has no usable tokens, `SignedOut` when the
      * server refuses them.
      */
-    func acceptLink(url: String) throws
-
+    func acceptLink(url: String) throws 
+    
     /**
      * Applies a pending proposal, as the person. `rejected` (`not_found`,
      * `not_pending`); a refusal from the product's rules comes back on
      * the proposal (`failed`, with its code).
      */
     func agentApprove(id: String) throws  -> AgentProposal
-
+    
     /**
      * Looks now, because the person asked: proposals only, at `suggest`
      * or above; nothing acts on its own.
      */
     func agentAsk() throws  -> AgentRun
-
+    
     /**
      * Declines a pending proposal: nothing changes, and it isn't made
      * again. `rejected` (`not_found`, `not_pending`).
      */
     func agentDecline(id: String) throws  -> AgentProposal
-
+    
     /**
      * Puts a pending proposal off ("Later"): out of sight for `days` (3
      * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
      * `out_of_range`).
      */
     func agentLater(id: String, days: UInt32) throws  -> AgentProposal
-
+    
     /**
      * What became of every decided proposal, newest first.
      */
     func agentLog(limit: UInt32) throws  -> [AgentProposal]
-
+    
     /**
      * "Fewer like this": declines it and stops that kind of suggestion on
      * this device. `rejected` (`not_found`, `not_pending`).
      */
     func agentMute(id: String) throws  -> AgentSettings
-
+    
     /**
      * What waits for the person, oldest first.
      */
     func agentProposals() throws  -> [AgentProposal]
-
+    
     /**
      * Works through what the assistant can prepare: expires what waited
      * too long, makes proposals, applies those whose kind may act.
      */
     func agentRun() throws  -> AgentRun
-
+    
     /**
      * Lets a kind of action run on its own, or stops it.
      * `rejected` (`unknown_kind`, `above_ceiling`).
      */
     func agentSetAct(kind: String, on: Bool) throws  -> AgentSettings
-
+    
     /**
      * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
      * withdraws what is pending. `rejected` (`unknown_level`).
      */
     func agentSetLevel(level: String) throws  -> AgentSettings
-
+    
     /**
      * Pauses the assistant, or picks up again.
      */
     func agentSetPaused(paused: Bool) throws  -> AgentSettings
-
+    
     /**
      * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
      * (`out_of_range`).
      */
     func agentSetWeekly(day: UInt32?) throws  -> AgentSettings
-
+    
     /**
      * The person's choices for this app's assistant.
      */
     func agentSettings() throws  -> AgentSettings
-
+    
     /**
      * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
      * `cannot_undo`).
      */
     func agentUndo(id: String) throws  -> AgentProposal
-
+    
     /**
      * Suggests that kind (an action) again.
      */
     func agentUnmute(action: String) throws  -> AgentSettings
-
+    
     /**
      * The packages the agent prepared, newest first.
      */
     func careersAgentApplications() throws  -> [CareersAgentApplication]
-
+    
     /**
      * Asks the agent to search now (online).
      */
     func careersAgentScan() throws  -> CareersAgentScan
-
+    
     /**
      * The job-search agent's settings, as last read.
      */
     func careersAgentSettings() throws  -> CareersAgentSettings
-
+    
     /**
      * Skips a package still waiting, queued.
      */
-    func careersAgentSkip(id: String) throws
-
+    func careersAgentSkip(id: String) throws 
+    
     /**
      * Approves a package waiting for review (online); its new status.
      */
     func careersAgentSubmit(id: String) throws  -> String
-
+    
     /**
      * The candidate's applications, newest first (offline).
      */
     func careersApplications() throws  -> [CareersApplication]
-
+    
     /**
      * Applies to a posting open on `today`, queued; an empty `resume`
      * sends the profile's. The application's id.
      */
     func careersApply(postingId: String, coverLetter: String?, resume: String, today: String) throws  -> String
-
+    
     /**
      * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
      */
     func careersBoard(filter: CareersBoardFilter, today: String) throws  -> [CareersPosting]
-
+    
     /**
      * The board's filter choices, from the postings open on `today`.
      */
     func careersBoardFacets(today: String) throws  -> CareersFacets
-
+    
     /**
      * Where Claire thinks: `dutiva`, `device` or `own`.
      */
     func careersClaireBrain() throws  -> String
-
+    
     /**
      * Files a device model's reply, kept on this device only.
      */
     func careersClaireLocalAnswer(threadId: String?, text: String, reply: String) throws  -> CareersClaireReply
-
+    
     /**
      * A turn for a model on this device; a crisis turn has no lines.
      */
     func careersClaireLocalTurn(threadId: String?, text: String, lang: String) throws  -> CareersClaireTurn
-
+    
     /**
      * One conversation's messages, oldest first.
      */
     func careersClaireMessages(threadId: String) throws  -> [CareersClaireMessage]
-
+    
     /**
      * The candidate's own model, if one is kept.
      */
     func careersClaireOwnModel() throws  -> CareersOwnModel?
-
+    
     /**
      * The models an address serves.
      */
     func careersClaireOwnProbe(url: String, key: String?) throws  -> [String]
-
+    
     /**
      * Reads Claire's conversations on Dutiva's server again (online).
      */
-    func careersClaireRefresh() throws
-
+    func careersClaireRefresh() throws 
+    
     /**
      * Sends the candidate's words to Claire; a crisis turn goes nowhere.
      */
     func careersClaireSend(threadId: String?, text: String, lang: String) throws  -> CareersClaireReply
-
+    
     /**
      * Whether a local model may read the candidate's profile.
      */
     func careersClaireSharesProfile() throws  -> Bool
-
+    
     /**
      * Claire's conversations, newest first.
      */
     func careersClaireThreads() throws  -> [CareersClaireThread]
-
+    
     /**
      * The candidate agrees, in the consent wording of `version`, to
      * applications sent on their behalf, up to `daily_cap` a day.
      */
-    func careersConsentAutoSubmit(version: String, dailyCap: UInt32) throws
-
+    func careersConsentAutoSubmit(version: String, dailyCap: UInt32) throws 
+    
     /**
      * Deletes the candidate's profile and its applications (online).
      */
-    func careersDeleteProfile() throws
-
+    func careersDeleteProfile() throws 
+    
     /**
      * Everything the candidate has here, as one JSON file (offline).
      */
     func careersExport() throws  -> String
-
+    
     /**
      * One posting as last read; none once it has left the board.
      */
     func careersPosting(id: String) throws  -> CareersPosting?
-
+    
     /**
      * The candidate's profile (offline); none before they make one.
      */
     func careersProfile() throws  -> CareersProfile?
-
+    
     /**
      * Saves the agent's settings, queued.
      */
-    func careersSaveAgentSettings(settings: CareersAgentSettings) throws
-
+    func careersSaveAgentSettings(settings: CareersAgentSettings) throws 
+    
     /**
      * Saves the candidate's profile, queued; its id.
      */
     func careersSaveProfile(profile: CareersProfile) throws  -> String
-
+    
     /**
      * One of the four tools on Dutiva's server (online).
      */
     func careersTool(tool: String, jobTitle: String, jobDescription: String, requirements: [String], resume: String) throws  -> CareersToolResult
-
+    
     /**
      * Withdraws one of the candidate's applications, queued.
      */
-    func careersWithdraw(id: String) throws
-
+    func careersWithdraw(id: String) throws 
+    
     /**
      * Withdraws that consent: back to review.
      */
-    func careersWithdrawAutoSubmit() throws
-
+    func careersWithdrawAutoSubmit() throws 
+    
     /**
      * Forgets the candidate's own model and its key.
      */
-    func clearCareersClaireOwnModel() throws
-
+    func clearCareersClaireOwnModel() throws 
+    
     /**
      * Forgets one conversation kept on this device.
      */
-    func forgetCareersClaireThread(threadId: String) throws
-
+    func forgetCareersClaireThread(threadId: String) throws 
+    
     /**
      * Emails a sign-in code.
      *
      * # Errors
      * `Offline`, `Rejected`.
      */
-    func requestCode(email: String) throws
-
+    func requestCode(email: String) throws 
+    
     /**
      * Chooses where Claire thinks.
      */
-    func setCareersClaireBrain(brain: String) throws
-
+    func setCareersClaireBrain(brain: String) throws 
+    
     /**
      * Keeps the candidate's own model and, if given, their key.
      */
-    func setCareersClaireOwnModel(url: String, model: String, key: String?) throws
-
+    func setCareersClaireOwnModel(url: String, model: String, key: String?) throws 
+    
     /**
      * Turns sharing the profile with a local model on or off.
      */
-    func setCareersClaireSharesProfile(on: Bool) throws
-
+    func setCareersClaireSharesProfile(on: Bool) throws 
+    
     /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
      * A store failure.
      */
-    func signOut() throws
-
+    func signOut() throws 
+    
     /**
      * The signed-in email, if any. Works offline.
      *
@@ -1165,7 +1165,7 @@ public protocol CareersCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func signedInEmail() throws  -> String?
-
+    
     /**
      * Sends queued entries in order, then refreshes the device's copy.
      *
@@ -1173,15 +1173,15 @@ public protocol CareersCoreProtocol: AnyObject, Sendable {
      * `SignedOut`, `Offline`, `Server`.
      */
     func sync() throws  -> SyncResult
-
+    
     /**
      * Signs in with the emailed code.
      *
      * # Errors
      * `Rejected` for a wrong or expired code.
      */
-    func verifyCode(email: String, code: String) throws
-
+    func verifyCode(email: String, code: String) throws 
+    
 }
 /**
  * Careers' product core (ADR-0031). Thread-safe; hold one for the app's
@@ -1238,7 +1238,7 @@ open class CareersCore: CareersCoreProtocol, @unchecked Sendable {
         try! rustCall { uniffi_dutiva_uniffi_fn_free_careerscore(handle, $0) }
     }
 
-
+    
     /**
      * Opens Dutiva Careers against HR's project: a candidate's own records
      * and the public board, in a vault of its own.
@@ -1257,9 +1257,9 @@ public static func `open`(dbPath: String, key: Data, supabaseUrl: String, anonKe
     )
 })
 }
+    
 
-
-
+    
     /**
      * Signs in from the emailed link's landing URL — its fragment carries
      * the session tokens.
@@ -1276,7 +1276,7 @@ open func acceptLink(url: String)throws   {try rustCallWithError(FfiConverterTyp
     )
 }
 }
-
+    
     /**
      * Applies a pending proposal, as the person. `rejected` (`not_found`,
      * `not_pending`); a refusal from the product's rules comes back on
@@ -1291,7 +1291,7 @@ open func agentApprove(id: String)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * Looks now, because the person asked: proposals only, at `suggest`
      * or above; nothing acts on its own.
@@ -1304,7 +1304,7 @@ open func agentAsk()throws  -> AgentRun  {
     )
 })
 }
-
+    
     /**
      * Declines a pending proposal: nothing changes, and it isn't made
      * again. `rejected` (`not_found`, `not_pending`).
@@ -1318,7 +1318,7 @@ open func agentDecline(id: String)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * Puts a pending proposal off ("Later"): out of sight for `days` (3
      * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
@@ -1334,7 +1334,7 @@ open func agentLater(id: String, days: UInt32)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * What became of every decided proposal, newest first.
      */
@@ -1347,7 +1347,7 @@ open func agentLog(limit: UInt32)throws  -> [AgentProposal]  {
     )
 })
 }
-
+    
     /**
      * "Fewer like this": declines it and stops that kind of suggestion on
      * this device. `rejected` (`not_found`, `not_pending`).
@@ -1361,7 +1361,7 @@ open func agentMute(id: String)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * What waits for the person, oldest first.
      */
@@ -1373,7 +1373,7 @@ open func agentProposals()throws  -> [AgentProposal]  {
     )
 })
 }
-
+    
     /**
      * Works through what the assistant can prepare: expires what waited
      * too long, makes proposals, applies those whose kind may act.
@@ -1386,7 +1386,7 @@ open func agentRun()throws  -> AgentRun  {
     )
 })
 }
-
+    
     /**
      * Lets a kind of action run on its own, or stops it.
      * `rejected` (`unknown_kind`, `above_ceiling`).
@@ -1401,7 +1401,7 @@ open func agentSetAct(kind: String, on: Bool)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
      * withdraws what is pending. `rejected` (`unknown_level`).
@@ -1415,7 +1415,7 @@ open func agentSetLevel(level: String)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Pauses the assistant, or picks up again.
      */
@@ -1428,7 +1428,7 @@ open func agentSetPaused(paused: Bool)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
      * (`out_of_range`).
@@ -1442,7 +1442,7 @@ open func agentSetWeekly(day: UInt32?)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * The person's choices for this app's assistant.
      */
@@ -1454,7 +1454,7 @@ open func agentSettings()throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
      * `cannot_undo`).
@@ -1468,7 +1468,7 @@ open func agentUndo(id: String)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * Suggests that kind (an action) again.
      */
@@ -1481,7 +1481,7 @@ open func agentUnmute(action: String)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * The packages the agent prepared, newest first.
      */
@@ -1493,7 +1493,7 @@ open func careersAgentApplications()throws  -> [CareersAgentApplication]  {
     )
 })
 }
-
+    
     /**
      * Asks the agent to search now (online).
      */
@@ -1505,7 +1505,7 @@ open func careersAgentScan()throws  -> CareersAgentScan  {
     )
 })
 }
-
+    
     /**
      * The job-search agent's settings, as last read.
      */
@@ -1517,7 +1517,7 @@ open func careersAgentSettings()throws  -> CareersAgentSettings  {
     )
 })
 }
-
+    
     /**
      * Skips a package still waiting, queued.
      */
@@ -1529,7 +1529,7 @@ open func careersAgentSkip(id: String)throws   {try rustCallWithError(FfiConvert
     )
 }
 }
-
+    
     /**
      * Approves a package waiting for review (online); its new status.
      */
@@ -1542,7 +1542,7 @@ open func careersAgentSubmit(id: String)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * The candidate's applications, newest first (offline).
      */
@@ -1554,7 +1554,7 @@ open func careersApplications()throws  -> [CareersApplication]  {
     )
 })
 }
-
+    
     /**
      * Applies to a posting open on `today`, queued; an empty `resume`
      * sends the profile's. The application's id.
@@ -1571,7 +1571,7 @@ open func careersApply(postingId: String, coverLetter: String?, resume: String, 
     )
 })
 }
-
+    
     /**
      * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
      */
@@ -1585,7 +1585,7 @@ open func careersBoard(filter: CareersBoardFilter, today: String)throws  -> [Car
     )
 })
 }
-
+    
     /**
      * The board's filter choices, from the postings open on `today`.
      */
@@ -1598,7 +1598,7 @@ open func careersBoardFacets(today: String)throws  -> CareersFacets  {
     )
 })
 }
-
+    
     /**
      * Where Claire thinks: `dutiva`, `device` or `own`.
      */
@@ -1610,7 +1610,7 @@ open func careersClaireBrain()throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Files a device model's reply, kept on this device only.
      */
@@ -1625,7 +1625,7 @@ open func careersClaireLocalAnswer(threadId: String?, text: String, reply: Strin
     )
 })
 }
-
+    
     /**
      * A turn for a model on this device; a crisis turn has no lines.
      */
@@ -1640,7 +1640,7 @@ open func careersClaireLocalTurn(threadId: String?, text: String, lang: String)t
     )
 })
 }
-
+    
     /**
      * One conversation's messages, oldest first.
      */
@@ -1653,7 +1653,7 @@ open func careersClaireMessages(threadId: String)throws  -> [CareersClaireMessag
     )
 })
 }
-
+    
     /**
      * The candidate's own model, if one is kept.
      */
@@ -1665,7 +1665,7 @@ open func careersClaireOwnModel()throws  -> CareersOwnModel?  {
     )
 })
 }
-
+    
     /**
      * The models an address serves.
      */
@@ -1679,7 +1679,7 @@ open func careersClaireOwnProbe(url: String, key: String?)throws  -> [String]  {
     )
 })
 }
-
+    
     /**
      * Reads Claire's conversations on Dutiva's server again (online).
      */
@@ -1690,7 +1690,7 @@ open func careersClaireRefresh()throws   {try rustCallWithError(FfiConverterType
     )
 }
 }
-
+    
     /**
      * Sends the candidate's words to Claire; a crisis turn goes nowhere.
      */
@@ -1705,7 +1705,7 @@ open func careersClaireSend(threadId: String?, text: String, lang: String)throws
     )
 })
 }
-
+    
     /**
      * Whether a local model may read the candidate's profile.
      */
@@ -1717,7 +1717,7 @@ open func careersClaireSharesProfile()throws  -> Bool  {
     )
 })
 }
-
+    
     /**
      * Claire's conversations, newest first.
      */
@@ -1729,7 +1729,7 @@ open func careersClaireThreads()throws  -> [CareersClaireThread]  {
     )
 })
 }
-
+    
     /**
      * The candidate agrees, in the consent wording of `version`, to
      * applications sent on their behalf, up to `daily_cap` a day.
@@ -1743,7 +1743,7 @@ open func careersConsentAutoSubmit(version: String, dailyCap: UInt32)throws   {t
     )
 }
 }
-
+    
     /**
      * Deletes the candidate's profile and its applications (online).
      */
@@ -1754,7 +1754,7 @@ open func careersDeleteProfile()throws   {try rustCallWithError(FfiConverterType
     )
 }
 }
-
+    
     /**
      * Everything the candidate has here, as one JSON file (offline).
      */
@@ -1766,7 +1766,7 @@ open func careersExport()throws  -> String  {
     )
 })
 }
-
+    
     /**
      * One posting as last read; none once it has left the board.
      */
@@ -1779,7 +1779,7 @@ open func careersPosting(id: String)throws  -> CareersPosting?  {
     )
 })
 }
-
+    
     /**
      * The candidate's profile (offline); none before they make one.
      */
@@ -1791,7 +1791,7 @@ open func careersProfile()throws  -> CareersProfile?  {
     )
 })
 }
-
+    
     /**
      * Saves the agent's settings, queued.
      */
@@ -1803,7 +1803,7 @@ open func careersSaveAgentSettings(settings: CareersAgentSettings)throws   {try 
     )
 }
 }
-
+    
     /**
      * Saves the candidate's profile, queued; its id.
      */
@@ -1816,7 +1816,7 @@ open func careersSaveProfile(profile: CareersProfile)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * One of the four tools on Dutiva's server (online).
      */
@@ -1833,7 +1833,7 @@ open func careersTool(tool: String, jobTitle: String, jobDescription: String, re
     )
 })
 }
-
+    
     /**
      * Withdraws one of the candidate's applications, queued.
      */
@@ -1845,7 +1845,7 @@ open func careersWithdraw(id: String)throws   {try rustCallWithError(FfiConverte
     )
 }
 }
-
+    
     /**
      * Withdraws that consent: back to review.
      */
@@ -1856,7 +1856,7 @@ open func careersWithdrawAutoSubmit()throws   {try rustCallWithError(FfiConverte
     )
 }
 }
-
+    
     /**
      * Forgets the candidate's own model and its key.
      */
@@ -1867,7 +1867,7 @@ open func clearCareersClaireOwnModel()throws   {try rustCallWithError(FfiConvert
     )
 }
 }
-
+    
     /**
      * Forgets one conversation kept on this device.
      */
@@ -1879,7 +1879,7 @@ open func forgetCareersClaireThread(threadId: String)throws   {try rustCallWithE
     )
 }
 }
-
+    
     /**
      * Emails a sign-in code.
      *
@@ -1894,7 +1894,7 @@ open func requestCode(email: String)throws   {try rustCallWithError(FfiConverter
     )
 }
 }
-
+    
     /**
      * Chooses where Claire thinks.
      */
@@ -1906,7 +1906,7 @@ open func setCareersClaireBrain(brain: String)throws   {try rustCallWithError(Ff
     )
 }
 }
-
+    
     /**
      * Keeps the candidate's own model and, if given, their key.
      */
@@ -1920,7 +1920,7 @@ open func setCareersClaireOwnModel(url: String, model: String, key: String?)thro
     )
 }
 }
-
+    
     /**
      * Turns sharing the profile with a local model on or off.
      */
@@ -1932,7 +1932,7 @@ open func setCareersClaireSharesProfile(on: Bool)throws   {try rustCallWithError
     )
 }
 }
-
+    
     /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
@@ -1946,7 +1946,7 @@ open func signOut()throws   {try rustCallWithError(FfiConverterTypeDutivaError_l
     )
 }
 }
-
+    
     /**
      * The signed-in email, if any. Works offline.
      *
@@ -1961,7 +1961,7 @@ open func signedInEmail()throws  -> String?  {
     )
 })
 }
-
+    
     /**
      * Sends queued entries in order, then refreshes the device's copy.
      *
@@ -1976,7 +1976,7 @@ open func sync()throws  -> SyncResult  {
     )
 })
 }
-
+    
     /**
      * Signs in with the emailed code.
      *
@@ -1992,9 +1992,9 @@ open func verifyCode(email: String, code: String)throws   {try rustCallWithError
     )
 }
 }
+    
 
-
-
+    
 }
 
 
@@ -3738,7 +3738,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidGuide` unless a live move and a live sign in s5.
      */
-    func pairGuideLine(id: String, signId: String?) throws
+    func pairGuideLine(id: String, signId: String?) throws 
     
     /**
      * The paths and the member's place on them.
@@ -3828,7 +3828,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidAmount`; `Rejected` (`position_not_found`), the online
      * errors.
      */
-    func recordDividend(accountId: String, symbol: String, amount: String) throws
+    func recordDividend(accountId: String, symbol: String, amount: String) throws 
     
     /**
      * Your record, newest first.
@@ -3845,7 +3845,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (as a draft, `invalid_date`, the server's own), the
      * online errors.
      */
-    func recordPastTrade(trade: NewPastTrade) throws
+    func recordPastTrade(trade: NewPastTrade) throws 
     
     /**
      * A split on a holding: `ratio` new units for each one held.
@@ -3854,7 +3854,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`invalid_ratio`, `position_not_found`), the online
      * errors.
      */
-    func recordSplit(accountId: String, symbol: String, ratio: String) throws
+    func recordSplit(accountId: String, symbol: String, ratio: String) throws 
     
     /**
      * "I made this trade", through the server and its Charter.
@@ -3888,7 +3888,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`rewrite_reason_required`, `check_not_found`), the
      * online errors.
      */
-    func removeCheck(thesisId: String, checkId: String, reason: String?) throws
+    func removeCheck(thesisId: String, checkId: String, reason: String?) throws 
     
     /**
      * Removes a line (archived).
@@ -3896,7 +3896,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidGuide` for a line that is gone.
      */
-    func removeGuideLine(id: String) throws
+    func removeGuideLine(id: String) throws 
     
     /**
      * Removes a habit (archived).
@@ -3904,7 +3904,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidCheckin` for a habit that is gone.
      */
-    func removeHabit(id: String) throws
+    func removeHabit(id: String) throws 
     
     /**
      * Removes a record item.
@@ -3912,12 +3912,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidCheckin` for an item that is gone.
      */
-    func removeRecordItem(id: String) throws
+    func removeRecordItem(id: String) throws 
     
     /**
      * Take a topic off.
      */
-    func removeTopic(key: String) throws
+    func removeTopic(key: String) throws 
     
     /**
      * Renames an account.
@@ -3925,13 +3925,13 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Rejected("account_name")`, `AccountNotFound`, the online errors.
      */
-    func renameAccount(id: String, name: String) throws
+    func renameAccount(id: String, name: String) throws 
     
     /**
      * Names a conversation on this device; an empty name goes back to
      * its first words.
      */
-    func renameHrAdvisorThread(threadId: String, title: String) throws
+    func renameHrAdvisorThread(threadId: String, title: String) throws 
     
     /**
      * Gives a conversation the member's own title; empty resets it.
@@ -3939,7 +3939,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidMessage` for a long title, as `mira_thread`.
      */
-    func renameMiraThread(threadId: String, title: String) throws
+    func renameMiraThread(threadId: String, title: String) throws 
     
     /**
      * Reports a note.
@@ -3947,7 +3947,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidPost`, the online errors.
      */
-    func reportNote(messageId: String, reason: String, note: String?) throws
+    func reportNote(messageId: String, reason: String, note: String?) throws 
     
     /**
      * Reports a post.
@@ -3955,7 +3955,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidPost`, the online errors.
      */
-    func reportPost(postId: String, reason: String, note: String?) throws
+    func reportPost(postId: String, reason: String, note: String?) throws 
     
     /**
      * Emails a sign-in code (invite-only).
@@ -3963,7 +3963,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Offline`, `Rejected`.
      */
-    func requestCode(email: String) throws
+    func requestCode(email: String) throws 
     
     /**
      * Asks Tally to research ideas now (internal tier only).
@@ -3971,7 +3971,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * A network, refusal or store failure.
      */
-    func requestInvestIdeas() throws
+    func requestInvestIdeas() throws 
     
     /**
      * Asks to write to a post's author.
@@ -4003,7 +4003,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidGuide`, the online errors.
      */
-    func restoreGuideVersion(versionId: String) throws
+    func restoreGuideVersion(versionId: String) throws 
     
     /**
      * Decides one item: approve, publish, send back (with a note), retire.
@@ -4011,7 +4011,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidPractice`, the online errors.
      */
-    func reviewKnowledgeItem(kind: String, key: String, action: String, note: String?) throws
+    func reviewKnowledgeItem(kind: String, key: String, action: String, note: String?) throws 
     
     /**
      * Marks a topic as looked at today.
@@ -4019,7 +4019,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Rejected("topic_not_found")`, the online errors.
      */
-    func reviewTopic(id: String) throws
+    func reviewTopic(id: String) throws 
     
     /**
      * Withdraws the assistant's access to every memory.
@@ -4027,7 +4027,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * A store failure.
      */
-    func revokeAllMemoryConsent() throws
+    func revokeAllMemoryConsent() throws 
     
     /**
      * Sends the draft's unsent changes.
@@ -4035,7 +4035,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * The online errors; the changes stay for the next try.
      */
-    func saveCharterDraft() throws
+    func saveCharterDraft() throws 
     
     /**
      * Writes a business check with how it is measured: a new one, or a
@@ -4046,7 +4046,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `check_operator`, `check_source`, `check_max`, `check_not_found`,
      * `rewrite_reason_required`, …), the online errors.
      */
-    func saveCheck(thesisId: String, check: CheckInput, reason: String?) throws
+    func saveCheck(thesisId: String, check: CheckInput, reason: String?) throws 
     
     /**
      * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
@@ -4076,7 +4076,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`invalid_reminder`) for an unknown platform or a
      * token outside the server's bound; the online errors.
      */
-    func saveDeviceToken(platform: String, token: String) throws
+    func saveDeviceToken(platform: String, token: String) throws 
     
     /**
      * Writes a goal; its id.
@@ -4093,7 +4093,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * The online errors.
      */
-    func saveGuideVersion() throws
+    func saveGuideVersion() throws 
     
     /**
      * Replaces the themes Tally researches (internal tier only).
@@ -4101,7 +4101,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * A network, refusal or store failure.
      */
-    func saveInvestIdeaThemes(themes: [String]) throws
+    func saveInvestIdeaThemes(themes: [String]) throws 
     
     /**
      * Keeps where to reach this browser or device for reminders: its push
@@ -4111,7 +4111,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`invalid_reminder`) for an address or keys the browser
      * didn't give; the online errors.
      */
-    func savePushEndpoint(endpoint: String, p256dh: String, auth: String) throws
+    func savePushEndpoint(endpoint: String, p256dh: String, auth: String) throws 
     
     /**
      * Adds or changes a recurring contribution.
@@ -4120,7 +4120,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidAmount`; `Rejected` (`invalid_cadence`, `invalid_date`,
      * `account_not_found`), the online errors.
      */
-    func saveRecurring(recurring: RecurringInput) throws
+    func saveRecurring(recurring: RecurringInput) throws 
     
     /**
      * Saves the member's reminder settings.
@@ -4129,7 +4129,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`invalid_reminder`) for a malformed time, days or date;
      * the online errors.
      */
-    func saveReminderPrefs(prefs: ReminderPrefs) throws
+    func saveReminderPrefs(prefs: ReminderPrefs) throws 
     
     /**
      * Writes an alert rule: a new one, or a change to an editable one.
@@ -4140,7 +4140,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `invalid_symbol`, `rule_scope`, `rule_not_found`,
      * `rule_not_editable`), the online errors.
      */
-    func saveRule(rule: RuleInput) throws
+    func saveRule(rule: RuleInput) throws 
     
     /**
      * Keeps a "what if" by name.
@@ -4148,7 +4148,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Rejected` (`scenario_name`, `invalid_shock`), the online errors.
      */
-    func saveScenario(name: String, shocks: [StressShock]) throws
+    func saveScenario(name: String, shocks: [StressShock]) throws 
     
     /**
      * Writes a topic; its id.
@@ -4192,7 +4192,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Rejected("invalid_status")`, the online errors.
      */
-    func setAlertStatus(id: String, status: String) throws
+    func setAlertStatus(id: String, status: String) throws 
     
     /**
      * Chooses where the assistant thinks.
@@ -4200,12 +4200,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
      */
-    func setAssistantBrain(brain: String) throws
+    func setAssistantBrain(brain: String) throws 
     
     /**
      * Holds a shared check-in, or unholds it.
      */
-    func setCheckinHeld(checkinId: String, held: Bool) throws
+    func setCheckinHeld(checkinId: String, held: Bool) throws 
     
     /**
      * Gives or takes back consent to services outside Canada.
@@ -4213,7 +4213,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * The online errors.
      */
-    func setCloudAiConsent(allow: Bool) throws
+    func setCloudAiConsent(allow: Bool) throws 
     
     /**
      * The day's mode, as the member picks it (`None` clears it).
@@ -4229,7 +4229,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidGuide` for half a link, an unknown kind or a line that is gone.
      */
-    func setGuideLineLink(id: String, linkType: String?, linkRef: String?) throws
+    func setGuideLineLink(id: String, linkType: String?, linkRef: String?) throws 
     
     /**
      * Puts a line in the provider notes, or takes it out (s9, s5, s8).
@@ -4237,7 +4237,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidGuide` for a line elsewhere, or gone.
      */
-    func setGuideLineProvider(id: String, include: Bool) throws
+    func setGuideLineProvider(id: String, include: Bool) throws 
     
     /**
      * Lets Mira read a section, or stops her (never `s6`).
@@ -4245,7 +4245,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidGuide`.
      */
-    func setGuideSectionShared(section: String, shared: Bool) throws
+    func setGuideSectionShared(section: String, shared: Bool) throws 
     
     /**
      * Ticks a habit on `day`, or unticks it.
@@ -4253,7 +4253,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidCheckin` for a malformed day or a habit that is gone.
      */
-    func setHabitDone(id: String, day: String, done: Bool) throws
+    func setHabitDone(id: String, day: String, done: Bool) throws 
     
     /**
      * Sets a habit's low-battery version; empty clears it.
@@ -4261,22 +4261,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidCheckin` for a long version or a habit that is gone.
      */
-    func setHabitSmallVersion(id: String, text: String) throws
+    func setHabitSmallVersion(id: String, text: String) throws 
     
     /**
      * Blocks a handle, or unblocks it. Quiet — they are never told.
      */
-    func setHandleBlocked(handle: String, blocked: Bool) throws
+    func setHandleBlocked(handle: String, blocked: Bool) throws 
     
     /**
      * Follows a handle, or unfollows it. Quiet — they are never told.
      */
-    func setHandleFollowing(handle: String, following: Bool) throws
+    func setHandleFollowing(handle: String, following: Bool) throws 
     
     /**
      * Mutes a handle, or unmutes it. Quiet — they are never told.
      */
-    func setHandleMuted(handle: String, muted: Bool) throws
+    func setHandleMuted(handle: String, muted: Bool) throws 
     
     /**
      * Hides or shows the house bot's posts (the device keeps it at once).
@@ -4284,22 +4284,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Store`, the online errors.
      */
-    func setHideBots(hidden: Bool) throws
+    func setHideBots(hidden: Bool) throws 
     
     /**
      * Works in another of the member's organizations.
      */
-    func setHrActiveOrganization(organizationId: String) throws
+    func setHrActiveOrganization(organizationId: String) throws 
     
     /**
      * Chooses where the Advisor thinks.
      */
-    func setHrAdvisorBrain(brain: String) throws
+    func setHrAdvisorBrain(brain: String) throws 
     
     /**
      * Keeps the member's own model (`key`: `Some("")` forgets it).
      */
-    func setHrAdvisorOwnModel(url: String, model: String, key: String?) throws
+    func setHrAdvisorOwnModel(url: String, model: String, key: String?) throws 
     
     /**
      * Opens or closes one part of the journey to Mira (S7).
@@ -4308,7 +4308,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidCheckin` for an unknown part, or another product; a store
      * failure.
      */
-    func setJourneyPrivacy(part: String, allowed: Bool) throws
+    func setJourneyPrivacy(part: String, allowed: Bool) throws 
     
     /**
      * Lets the assistant read a memory, or stops it.
@@ -4316,7 +4316,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `MemoryNotFound`, `InvalidMemory`.
      */
-    func setMemoryConsent(id: String, allow: Bool) throws
+    func setMemoryConsent(id: String, allow: Bool) throws 
     
     /**
      * Moves a memory to this device only, or back; returns its id afterwards.
@@ -4344,7 +4344,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
      * empty model name; a vault write.
      */
-    func setOwnModel(url: String, model: String, key: String?) throws
+    func setOwnModel(url: String, model: String, key: String?) throws 
     
     /**
      * Keeps the member's own provider: `https` anywhere or `http` at a private
@@ -4355,7 +4355,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for no
      * model or a name over 200 characters.
      */
-    func setOwnVoice(url: String, key: String?, ttsModel: String, voice: String, sttModel: String) throws
+    func setOwnVoice(url: String, key: String?, ttsModel: String, voice: String, sttModel: String) throws 
     
     /**
      * Her voice (`speak`) and her ears (`listen`) on the member's provider.
@@ -4363,7 +4363,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Rejected` (`no_own_voice`, `no_model`).
      */
-    func setOwnVoiceUse(speak: Bool, listen: Bool) throws
+    func setOwnVoiceUse(speak: Bool, listen: Bool) throws 
     
     /**
      * Checks or unchecks a step of the active path.
@@ -4371,22 +4371,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidPractice`, the online errors.
      */
-    func setPathStep(enrollmentId: String, position: UInt32, done: Bool) throws
+    func setPathStep(enrollmentId: String, position: UInt32, done: Bool) throws 
     
     /**
      * Holds a post, or unholds it — the feed's one gesture.
      */
-    func setPostHeld(postId: String, held: Bool) throws
+    func setPostHeld(postId: String, held: Bool) throws 
     
     /**
      * Saves a post to the private shelf, or takes it off.
      */
-    func setPostSaved(postId: String, saved: Bool) throws
+    func setPostSaved(postId: String, saved: Bool) throws 
     
     /**
      * Turns private moments in the feed on or off.
      */
-    func setPrivateMomentsOn(on: Bool) throws
+    func setPrivateMomentsOn(on: Bool) throws 
     
     /**
      * Turns an alert rule on or off.
@@ -4394,7 +4394,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Rejected("rule_not_found")`, the online errors.
      */
-    func setRuleEnabled(id: String, enabled: Bool) throws
+    func setRuleEnabled(id: String, enabled: Bool) throws 
     
     /**
      * Shows or hides hard-paywalled sources, on this device only.
@@ -4402,7 +4402,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * Another product; a store failure.
      */
-    func setShowPaywalled(show: Bool) throws
+    func setShowPaywalled(show: Bool) throws 
     
     /**
      * Joins or leaves a room.
@@ -4410,7 +4410,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * The online errors.
      */
-    func setSpaceJoined(spaceId: String, joined: Bool) throws
+    func setSpaceJoined(spaceId: String, joined: Bool) throws 
     
     /**
      * The daily check-in on or off, and "Hide dollar amounts".
@@ -4418,13 +4418,13 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidCheckin` for another product.
      */
-    func setSteadySettings(checkinOn: Bool, hideAmounts: Bool) throws
+    func setSteadySettings(checkinOn: Bool, hideAmounts: Bool) throws 
     
     /**
      * Sets where the member's own records are kept. `Rejected`
      * (`unknown_storage`).
      */
-    func setStorageMode(mode: String) throws
+    func setStorageMode(mode: String) throws 
     
     /**
      * The person's say on one proposal: keeping a fact writes the memory;
@@ -4434,7 +4434,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
      * refusals.
      */
-    func settleAssistantProposal(messageId: String, index: UInt32, keep: Bool) throws
+    func settleAssistantProposal(messageId: String, index: UInt32, keep: Bool) throws 
     
     /**
      * Shares today's check-in to the row; the server decides its status.
@@ -4447,7 +4447,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidCheckin` for an entry that is gone.
      */
-    func shareJournalEntry(id: String, shared: Bool) throws
+    func shareJournalEntry(id: String, shared: Bool) throws 
     
     /**
      * Shares a vault milestone as its own kind of post.
@@ -4460,7 +4460,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidCheckin` for an item that is gone.
      */
-    func shareRecordItem(id: String, shared: Bool) throws
+    func shareRecordItem(id: String, shared: Bool) throws 
     
     /**
      * Shares a check-in's note to the public square; the server decides it.
@@ -4500,7 +4500,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`draft_not_found`, `name_required`, `reason_required`,
      * the server's own), the online errors.
      */
-    func signCharter(draftId: String, name: String, reason: String?) throws
+    func signCharter(draftId: String, name: String, reason: String?) throws 
     
     /**
      * Signs the draft as the annual review: every test answered.
@@ -4509,7 +4509,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`review_incomplete`, `name_required`,
      * `reason_required`, the server's own), the online errors.
      */
-    func signCharterReview(draftId: String, name: String, reason: String?, answers: [ReviewAnswer]) throws
+    func signCharterReview(draftId: String, name: String, reason: String?, answers: [ReviewAnswer]) throws 
     
     /**
      * Signs out and erases this device's copy, unsynced entries included.
@@ -4517,7 +4517,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * A store failure.
      */
-    func signOut() throws
+    func signOut() throws 
     
     /**
      * The signed-in email, if any. Works offline.
@@ -4616,7 +4616,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     /**
      * Takes the member's own shared check-in down.
      */
-    func takeDownCheckin(checkinId: String) throws
+    func takeDownCheckin(checkinId: String) throws 
     
     /**
      * Tally's tab in `lang`: conversations and the review inbox.
@@ -4658,7 +4658,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`unknown_reaction`, `message_not_found`), the online
      * errors.
      */
-    func tallyReact(threadId: String, messageId: String, event: String) throws
+    func tallyReact(threadId: String, messageId: String, event: String) throws 
     
     /**
      * Sends a message to Tally; a crisis turn is never sent.
@@ -4675,7 +4675,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Rejected` (`already_undone`), the online errors.
      */
-    func tallyUndo(threadId: String, messageId: String) throws
+    func tallyUndo(threadId: String, messageId: String) throws 
     
     /**
      * Every kind of bet with its starting points.
@@ -4689,7 +4689,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidPost`, the online errors.
      */
     func thread(postId: String) throws  -> CommunityThread
-
+    
     func threads(spaceId: String, before: String?) throws  -> [CommunityPost]
     
     /**
@@ -4735,17 +4735,17 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * The online errors.
      */
-    func unblock(key: String) throws
+    func unblock(key: String) throws 
     
     /**
      * Undo a "not interested".
      */
-    func unblockTopic(key: String) throws
+    func unblockTopic(key: String) throws 
     
     /**
      * Takes a milestone mark off.
      */
-    func unmarkMilestone(id: String) throws
+    func unmarkMilestone(id: String) throws 
     
     /**
      * Shows a muted publisher's headlines again (through the server).
@@ -4753,7 +4753,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * The online errors.
      */
-    func unmuteNewsSource(source: String) throws
+    func unmuteNewsSource(source: String) throws 
     
     /**
      * Takes an instrument off the watchlist.
@@ -4761,7 +4761,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * The online errors.
      */
-    func unwatch(id: String) throws
+    func unwatch(id: String) throws 
     
     /**
      * Uploads a photo the member picked (re-encoded, no metadata); its path.
@@ -4786,7 +4786,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Rejected` for a wrong or expired code.
      */
-    func verifyCode(email: String, code: String) throws
+    func verifyCode(email: String, code: String) throws 
     
     /**
      * What the product's speech service can do.
@@ -4811,7 +4811,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Rejected` (`invalid_symbol`, `already_watched`), the online errors.
      */
-    func watch(symbol: String, assetClass: String) throws
+    func watch(symbol: String, assetClass: String) throws 
     
     /**
      * Drops a risk edit still waiting.
@@ -4819,7 +4819,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Rejected` (`nothing_waiting`), the online errors.
      */
-    func withdrawCharter(id: String) throws
+    func withdrawCharter(id: String) throws 
     
     /**
      * "Your days": earlier days with a check-in, a habit kept or a journal
@@ -5354,7 +5354,7 @@ open func agentSetWeekly(day: UInt32?)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * The person's choices for this app's assistant.
      */
@@ -6410,7 +6410,7 @@ open func followingFeed(today: String)throws  -> [FeedItemView]  {
     )
 })
 }
-
+    
     /**
      * Following's next older page, thirty posts per tap.
      */
@@ -7334,7 +7334,7 @@ open func hrManagerChoices(personId: String)throws  -> [HrPerson]  {
     )
 })
 }
-
+    
     /**
      * Marks one notification read (online), or every one with none.
      */
@@ -7346,7 +7346,7 @@ open func hrMarkNotificationsRead(id: String?)throws   {try rustCallWithError(Ff
     )
 }
 }
-
+    
     /**
      * The member's organizations, as last read.
      */
@@ -7385,7 +7385,7 @@ open func hrModelProviders()throws  -> [HrModelProvider]  {
     )
 })
 }
-
+    
     /**
      * The model routes, by key (online; staff only).
      */
@@ -10941,6 +10941,3379 @@ public func FfiConverterTypeDutivaCore_lower(_ value: DutivaCore) -> UInt64 {
 
 
 /**
+ * Invest's product core (ADR-0031). Thread-safe; hold one for the app's
+ * lifetime. This is Invest's owned facade; the monolithic [`DutivaCore`]
+ * remains while the other products and compatibility surface move.
+ */
+public protocol InvestCoreProtocol: AnyObject, Sendable {
+    
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+    func acceptLink(url: String) throws 
+    
+    /**
+     * Accepts a proposal from the review inbox.
+     *
+     * # Errors
+     * `Rejected` (`suggestion_not_found`, the server's own), the online
+     * errors.
+     */
+    func acceptSuggestion(id: String) throws 
+    
+    /**
+     * Accounts with synced and projected balances.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func accounts() throws  -> [Account]
+    
+    /**
+     * Adds an account (`external` or `paper`, in `CAD` or `USD`); its id.
+     *
+     * # Errors
+     * `Rejected` (`account_name`, `invalid_kind`, `invalid_currency`),
+     * the online errors.
+     */
+    func addAccount(name: String, kind: String, currency: String) throws  -> String
+    
+    /**
+     * Adds a question (`break` or `drift`) to a check-up.
+     *
+     * # Errors
+     * `Rejected` (`check_question`, `check_bucket`, `check_max`), the
+     * online errors.
+     */
+    func addCheck(thesisId: String, question: String, bucket: String) throws 
+    
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+    func agentApprove(id: String) throws  -> AgentProposal
+    
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+    func agentAsk() throws  -> AgentRun
+    
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+    func agentDecline(id: String) throws  -> AgentProposal
+    
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+    func agentLater(id: String, days: UInt32) throws  -> AgentProposal
+    
+    /**
+     * What became of every decided proposal, newest first.
+     */
+    func agentLog(limit: UInt32) throws  -> [AgentProposal]
+    
+    /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+    func agentMute(id: String) throws  -> AgentSettings
+    
+    /**
+     * What waits for the person, oldest first.
+     */
+    func agentProposals() throws  -> [AgentProposal]
+    
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+    func agentRun() throws  -> AgentRun
+    
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+    func agentSetAct(kind: String, on: Bool) throws  -> AgentSettings
+    
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+    func agentSetLevel(level: String) throws  -> AgentSettings
+    
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+    func agentSetPaused(paused: Bool) throws  -> AgentSettings
+    
+    /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+    func agentSetWeekly(day: UInt32?) throws  -> AgentSettings
+    
+    /**
+     * The person's choices for this app's assistant.
+     */
+    func agentSettings() throws  -> AgentSettings
+    
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+    func agentUndo(id: String) throws  -> AgentProposal
+    
+    /**
+     * Suggests that kind (an action) again.
+     */
+    func agentUnmute(action: String) throws  -> AgentSettings
+    
+    /**
+     * Answers one business check (`yes`, `no` or `unsure`) through the
+     * server; the check-up's new status.
+     *
+     * # Errors
+     * `Rejected` (`invalid_answer`, `check_not_found`), the online errors.
+     */
+    func answerCheck(thesisId: String, checkId: String, answer: String) throws  -> String
+    
+    /**
+     * How a logged decision went.
+     *
+     * # Errors
+     * `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`),
+     * the online errors.
+     */
+    func answerDecision(id: String, outcome: String, note: String?) throws 
+    
+    /**
+     * The member's answer to "still true?".
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    func answerMemoryReview(id: String, stillTrue: Bool) throws 
+    
+    /**
+     * Approves a draft for later.
+     *
+     * # Errors
+     * `Rejected` (`order_not_found`, `order_not_open`), the online errors.
+     */
+    func approveTrade(id: String) throws 
+    
+    /**
+     * Files a device model's whole reply, kept on this device only.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+     * write.
+     */
+    func assistantAnswer(threadId: String, messageId: String, reply: String) throws  -> AssistantReply
+    
+    /**
+     * A one-off ask for a model on this device (`greeting`, `letter` on
+     * `today`): its lines, or none when there is nothing to ask.
+     *
+     * # Errors
+     * `InvalidMessage` for an unknown ask, language or day.
+     */
+    func assistantAsk(kind: String, lang: String, today: String) throws  -> [ChatLine]
+    
+    /**
+     * Files a device model's answer to a one-off ask: the greeting's line,
+     * or the letter, kept.
+     *
+     * # Errors
+     * As `assistant_ask`; a vault write.
+     */
+    func assistantAsked(kind: String, lang: String, today: String, reply: String) throws  -> String?
+    
+    /**
+     * Where the assistant thinks on this device: `dutiva`, `device` or
+     * `own`.
+     *
+     * # Errors
+     * A product without an assistant; a vault read.
+     */
+    func assistantBrain() throws  -> String
+    
+    /**
+     * What the assistant may read, newest first.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func assistantContext(limit: UInt32) throws  -> [Memory]
+    
+    /**
+     * A turn with the person's own model, streamed: `turn`, the reply's
+     * pieces as the model writes them, then `done` with the reply as
+     * filed. A crisis turn ends after `turn` and reaches no model.
+     *
+     * # Errors
+     * `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
+     * `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
+     */
+    func assistantOwnSend(threadId: String?, text: String, lang: String, listener: AssistantListener) throws  -> Bool
+    
+    /**
+     * What a local model proposed in one conversation, oldest first.
+     *
+     * # Errors
+     * A vault read.
+     */
+    func assistantProposals(threadId: String) throws  -> [LocalProposal]
+    
+    /**
+     * Takes back the person's words (the model could not answer); returns
+     * them.
+     *
+     * # Errors
+     * `InvalidMessage` for words not in that thread; a vault write.
+     */
+    func assistantTakeBack(threadId: String, messageId: String) throws  -> String
+    
+    /**
+     * Builds a turn for a model on this device, after the crisis check;
+     * the person's words are filed (a crisis turn files the fixed reply,
+     * or nothing).
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`,
+     * `thread_not_found`, `dutiva_brain`); another product or language.
+     */
+    func assistantTurn(threadId: String?, text: String, lang: String) throws  -> AssistantTurn
+    
+    /**
+     * Takes back an entry that has never left the device.
+     *
+     * # Errors
+     * `AlreadySent` once the server may hold it.
+     */
+    func cancelPending(opId: String) throws 
+    
+    /**
+     * Cancels an open trade.
+     *
+     * # Errors
+     * `Rejected` (`order_not_found`, `order_not_open`), the online errors.
+     */
+    func cancelTrade(id: String) throws 
+    
+    /**
+     * The words to carry to another Dutiva app (a confirmed memory, not
+     * one kept on this device only).
+     *
+     * # Errors
+     * `MemoryNotFound`; `InvalidMemory` for a draft or a device-only one.
+     */
+    func carryText(id: String) throws  -> String
+    
+    /**
+     * Cash per currency across every account.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func cashTotals() throws  -> [CashTotal]
+    
+    /**
+     * The Charter as of `now` (RFC 3339; empty for the device's clock).
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    func charter(now: String) throws  -> Charter
+    
+    /**
+     * The draft as of `now` (RFC 3339 with the holder's offset; empty for
+     * the device's clock); none when there is no draft.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    func charterDraft(now: String) throws  -> CharterDraft?
+    
+    /**
+     * A check-up's history in `lang`, newest first, days in `now`'s
+     * offset.
+     *
+     * # Errors
+     * `InvalidMessage`, `Rejected("thesis_not_found")`, a store failure.
+     */
+    func checkupHistory(thesisId: String, lang: String, now: String) throws  -> [CheckupHistoryEntry]
+    
+    /**
+     * Everything Check-ups shows, in `lang`, as of `now` (RFC 3339;
+     * empty for the device's clock).
+     *
+     * # Errors
+     * Another product, a bad language or time; a store failure.
+     */
+    func checkups(lang: String, now: String) throws  -> Checkups
+    
+    /**
+     * Forgets the person's own model and its key; the conversations kept
+     * here go too when `forget_talks`.
+     *
+     * # Errors
+     * A vault write.
+     */
+    func clearOwnModel(forgetTalks: Bool) throws 
+    
+    /**
+     * Whether Dutiva's cloud AI answers on this build at all (off for now):
+     * "where it thinks" shows Dutiva's choice off while it does not.
+     */
+    func cloudAiOn() throws  -> Bool
+    
+    /**
+     * Confirms a risk edit once its wait is over.
+     *
+     * # Errors
+     * `Rejected` (`nothing_waiting`, `still_waiting`), the online errors.
+     */
+    func confirmCharter(id: String) throws 
+    
+    /**
+     * Confirms a draft the model proposed, with consent.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    func confirmMemory(id: String) throws 
+    
+    /**
+     * Declines a draft: it is deleted.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    func declineMemory(id: String) throws 
+    
+    /**
+     * Erases the account on the server, then forgets this device's copy.
+     *
+     * # Errors
+     * The online errors; then nothing here is forgotten.
+     */
+    func deleteAccount() throws 
+    
+    /**
+     * Deletes a check-up and its questions.
+     *
+     * # Errors
+     * `Rejected("thesis_not_found")`, the online errors.
+     */
+    func deleteCheckup(id: String) throws 
+    
+    /**
+     * Deletes a goal.
+     *
+     * # Errors
+     * `Rejected("goal_not_found")`, the online errors.
+     */
+    func deleteGoal(id: String) throws 
+    
+    /**
+     * Stops a recurring contribution.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func deleteRecurring(id: String) throws 
+    
+    /**
+     * Deletes an alert rule.
+     *
+     * # Errors
+     * `Rejected("rule_not_found")`, the online errors.
+     */
+    func deleteRule(id: String) throws 
+    
+    /**
+     * Forgets a saved "what if".
+     *
+     * # Errors
+     * The online errors.
+     */
+    func deleteScenario(id: String) throws 
+    
+    /**
+     * Deletes a topic.
+     *
+     * # Errors
+     * `Rejected("topic_not_found")`, the online errors.
+     */
+    func deleteTopic(id: String) throws 
+    
+    /**
+     * Deletes the draft; the Charter in force stays.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`), the online errors.
+     */
+    func discardCharterDraft() throws 
+    
+    /**
+     * Clears a refused entry after the member has seen why.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func dismissRejected(opId: String) throws 
+    
+    /**
+     * Dismisses a proposal.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func dismissSuggestion(id: String) throws 
+    
+    /**
+     * Drafts a trade for the holder to review; its id.
+     *
+     * # Errors
+     * `Rejected` (`invalid_side`, `invalid_quantity`, `invalid_price`,
+     * `invalid_symbol`, `limit_price_required`, `account_not_found`, …),
+     * the online errors.
+     */
+    func draftTrade(trade: NewTrade) throws  -> String
+    
+    /**
+     * One edit to the draft, on this device at once: `set`, `add`,
+     * `remove`, `up`, `down`.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
+     */
+    func editCharterDraft(op: String, path: String, value: String, now: String) throws  -> CharterDraft
+    
+    /**
+     * Changes a memory's words and kind.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    func editMemory(id: String, text: String, kind: String) throws 
+    
+    /**
+     * One account's ledger, newest first.
+     *
+     * # Errors
+     * `AccountNotFound`, a store failure.
+     */
+    func entries(accountId: String) throws  -> [Entry]
+    
+    /**
+     * A copy of everything the member owns, as JSON.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func exportData() throws  -> String
+    
+    /**
+     * Forgets one conversation kept on this device.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`); a vault write.
+     */
+    func forgetAssistantThread(threadId: String) throws 
+    
+    /**
+     * Deletes a memory everywhere.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    func forgetMemory(id: String) throws 
+    
+    /**
+     * Deletes every money check-in on this device; the settings stay.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func forgetMoneyFeelings() throws 
+    
+    /**
+     * Invest's server-computed calls and their measured track record
+     * (ADR-0036); empty where the server refuses the tier.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func investCalls() throws  -> InvestCalls
+    
+    /**
+     * Keeps what the member carried in: `imported`, no assistant consent.
+     *
+     * # Errors
+     * `InvalidMemory`: empty, too long, or an unknown kind.
+     */
+    func keepCarried(text: String, kind: String, deviceOnly: Bool) throws  -> String
+    
+    /**
+     * RFC 3339 time of the last complete sync.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func lastSyncAt() throws  -> String?
+    
+    /**
+     * Live memories, newest first, drafts included.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func memories() throws  -> [Memory]
+    
+    /**
+     * Memories waiting for "still true?".
+     *
+     * # Errors
+     * A store failure.
+     */
+    func memoriesDueForReview() throws  -> [Memory]
+    
+    /**
+     * One live memory.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    func memory(id: String) throws  -> Memory
+    
+    /**
+     * Hides a publisher's headlines (through the server).
+     *
+     * # Errors
+     * `Rejected` (`source_required`), the online errors.
+     */
+    func muteNewsSource(source: String) throws 
+    
+    /**
+     * Headlines for Today (`symbol` empty) or one holding, as of `now`
+     * (RFC 3339 with the holder's offset; empty for the device's clock).
+     * `expanded` shows a holding's rows past the first ones.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    func news(symbol: String, now: String, expanded: Bool) throws  -> News
+    
+    /**
+     * What changed overnight, in `lang` (`en` or `fr`), at most five.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func overnight(lang: String) throws  -> [OvernightItem]
+    
+    /**
+     * The person's own model, if one is kept.
+     *
+     * # Errors
+     * A product without an assistant; a vault read.
+     */
+    func ownModel() throws  -> OwnModel?
+    
+    /**
+     * The models an address serves.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+     */
+    func ownModelProbe(url: String, key: String?) throws  -> [String]
+    
+    /**
+     * The book marked at the last prices the device read.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func portfolio() throws  -> Portfolio
+    
+    /**
+     * This year's realized gains on sales, as CSV text, in `now`'s
+     * calendar year (RFC 3339 with the device's offset).
+     *
+     * # Errors
+     * A bad time; a store failure.
+     */
+    func realizedCsv(now: String) throws  -> String
+    
+    /**
+     * Words in a reason, as the server counts them.
+     */
+    func reasonWords(text: String)  -> UInt32
+    
+    /**
+     * Records a deposit or withdrawal on the device; pending until the
+     * next sync. Returns the entry's id.
+     *
+     * # Errors
+     * `InvalidAmount`, `Overdraft`, `AccountNotFound`.
+     */
+    func recordCash(accountId: String, kind: CashMove, amount: String, note: String?) throws  -> String
+    
+    /**
+     * A dividend paid on a holding.
+     *
+     * # Errors
+     * `InvalidAmount`; `Rejected` (`position_not_found`), the online
+     * errors.
+     */
+    func recordDividend(accountId: String, symbol: String, amount: String) throws 
+    
+    /**
+     * Records a trade already made elsewhere.
+     *
+     * # Errors
+     * `Rejected` (as a draft, `invalid_date`, the server's own), the
+     * online errors.
+     */
+    func recordPastTrade(trade: NewPastTrade) throws 
+    
+    /**
+     * A split on a holding: `ratio` new units for each one held.
+     *
+     * # Errors
+     * `Rejected` (`invalid_ratio`, `position_not_found`), the online
+     * errors.
+     */
+    func recordSplit(accountId: String, symbol: String, ratio: String) throws 
+    
+    /**
+     * "I made this trade", through the server and its Charter.
+     *
+     * # Errors
+     * `Rejected` (`order_not_open`, `invalid_price`, the server's own),
+     * the online errors.
+     */
+    func recordTrade(id: String, record: RecordTrade) throws  -> TradeOutcome
+    
+    /**
+     * Writes a memory the member typed or carried in; returns its id.
+     *
+     * # Errors
+     * `InvalidMemory`.
+     */
+    func remember(new: NewMemory) throws  -> String
+    
+    /**
+     * Removes a question; one that was reached needs a reason.
+     *
+     * # Errors
+     * `Rejected` (`rewrite_reason_required`, `check_not_found`), the
+     * online errors.
+     */
+    func removeCheck(thesisId: String, checkId: String, reason: String?) throws 
+    
+    /**
+     * Renames an account.
+     *
+     * # Errors
+     * `Rejected("account_name")`, `AccountNotFound`, the online errors.
+     */
+    func renameAccount(id: String, name: String) throws 
+    
+    /**
+     * Emails a sign-in code (invite-only).
+     *
+     * # Errors
+     * `Offline`, `Rejected`.
+     */
+    func requestCode(email: String) throws 
+    
+    /**
+     * Asks Tally to research ideas now (internal tier only).
+     *
+     * # Errors
+     * A network, refusal or store failure.
+     */
+    func requestInvestIdeas() throws 
+    
+    /**
+     * Marks a topic as looked at today.
+     *
+     * # Errors
+     * `Rejected("topic_not_found")`, the online errors.
+     */
+    func reviewTopic(id: String) throws 
+    
+    /**
+     * Withdraws the assistant's access to every memory.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func revokeAllMemoryConsent() throws 
+    
+    /**
+     * Sends the draft's unsent changes.
+     *
+     * # Errors
+     * The online errors; the changes stay for the next try.
+     */
+    func saveCharterDraft() throws 
+    
+    /**
+     * Writes a business check with how it is measured: a new one, or a
+     * change (a reached one loosened needs a reason).
+     *
+     * # Errors
+     * `Rejected` (`check_question`, `check_bucket`, `check_driver`,
+     * `check_operator`, `check_source`, `check_max`, `check_not_found`,
+     * `rewrite_reason_required`, …), the online errors.
+     */
+    func saveCheck(thesisId: String, check: CheckInput, reason: String?) throws 
+    
+    /**
+     * Writes a check-up: a new one for a holding, or a change to its
+     * reason or role; its id. One that is off track needs a reason.
+     *
+     * # Errors
+     * `Rejected` (`checkup_text`, `invalid_intent`, `invalid_symbol`,
+     * `invalid_asset_class`, `checkup_exists`, `thesis_not_found`,
+     * `rewrite_reason_required`), the online errors.
+     */
+    func saveCheckup(checkup: CheckupInput) throws  -> String
+    
+    /**
+     * Writes a goal; its id.
+     *
+     * # Errors
+     * `Rejected` (`goal_title`, `goal_metric`, `goal_op`, `goal_target`,
+     * `invalid_date`, `goal_not_found`), the online errors.
+     */
+    func saveGoal(goal: GoalInput) throws  -> String
+    
+    /**
+     * Replaces the themes Tally researches (internal tier only).
+     *
+     * # Errors
+     * A network, refusal or store failure.
+     */
+    func saveInvestIdeaThemes(themes: [String]) throws 
+    
+    /**
+     * Adds or changes a recurring contribution.
+     *
+     * # Errors
+     * `InvalidAmount`; `Rejected` (`invalid_cadence`, `invalid_date`,
+     * `account_not_found`), the online errors.
+     */
+    func saveRecurring(recurring: RecurringInput) throws 
+    
+    /**
+     * Writes an alert rule: a new one, or a change to an editable one.
+     *
+     * # Errors
+     * `Rejected` (`rule_name`, `invalid_cadence`, `rule_conditions`,
+     * `rule_metric`, `rule_op`, `rule_value`, `rule_title`,
+     * `invalid_symbol`, `rule_scope`, `rule_not_found`,
+     * `rule_not_editable`), the online errors.
+     */
+    func saveRule(rule: RuleInput) throws 
+    
+    /**
+     * Keeps a "what if" by name.
+     *
+     * # Errors
+     * `Rejected` (`scenario_name`, `invalid_shock`), the online errors.
+     */
+    func saveScenario(name: String, shocks: [StressShock]) throws 
+    
+    /**
+     * Writes a topic; its id.
+     *
+     * # Errors
+     * `Rejected` (`topic_theme`, `topic_direction`, `invalid_symbol`,
+     * `topic_symbols`, `topic_note`, `topic_not_found`), the online
+     * errors.
+     */
+    func saveTopic(topic: TopicInput) throws  -> String
+    
+    /**
+     * An alert's triage: `new`, `acknowledged` or `dismissed`.
+     *
+     * # Errors
+     * `Rejected("invalid_status")`, the online errors.
+     */
+    func setAlertStatus(id: String, status: String) throws 
+    
+    /**
+     * Chooses where the assistant thinks.
+     *
+     * # Errors
+     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+     */
+    func setAssistantBrain(brain: String) throws 
+    
+    /**
+     * Lets the assistant read a memory, or stops it.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    func setMemoryConsent(id: String, allow: Bool) throws 
+    
+    /**
+     * Moves a memory to this device only, or back; returns its id afterwards.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    func setMemoryDeviceOnly(id: String, deviceOnly: Bool) throws  -> String
+    
+    /**
+     * How the holder feels about money today: `settled`, `uneasy`, `anxious`,
+     * or `skipped`. Stays on this device.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day, an unknown feeling or another
+     * product.
+     */
+    func setMoneyFeeling(day: String, feeling: String) throws  -> Steady
+    
+    /**
+     * Keeps the person's own model and key or token (`Some("")` forgets
+     * it, `None` keeps the one kept for the same address).
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+     * empty model name; a vault write.
+     */
+    func setOwnModel(url: String, model: String, key: String?) throws 
+    
+    /**
+     * Turns an alert rule on or off.
+     *
+     * # Errors
+     * `Rejected("rule_not_found")`, the online errors.
+     */
+    func setRuleEnabled(id: String, enabled: Bool) throws 
+    
+    /**
+     * Shows or hides hard-paywalled sources, on this device only.
+     *
+     * # Errors
+     * Another product; a store failure.
+     */
+    func setShowPaywalled(show: Bool) throws 
+    
+    /**
+     * The daily check-in on or off, and "Hide dollar amounts".
+     *
+     * # Errors
+     * `InvalidCheckin` for another product.
+     */
+    func setSteadySettings(checkinOn: Bool, hideAmounts: Bool) throws 
+    
+    /**
+     * The person's say on one proposal: keeping a fact writes the memory;
+     * keeping a symbol only marks it (the app watches it).
+     *
+     * # Errors
+     * `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
+     * refusals.
+     */
+    func settleAssistantProposal(messageId: String, index: UInt32, keep: Bool) throws 
+    
+    /**
+     * "Show amounts anyway", for this day only.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or another product.
+     */
+    func showAmountsToday(day: String) throws  -> Steady
+    
+    /**
+     * Signs the draft with the holder's name (a reason from version 2).
+     *
+     * # Errors
+     * `Rejected` (`draft_not_found`, `name_required`, `reason_required`,
+     * the server's own), the online errors.
+     */
+    func signCharter(draftId: String, name: String, reason: String?) throws 
+    
+    /**
+     * Signs the draft as the annual review: every test answered.
+     *
+     * # Errors
+     * `Rejected` (`review_incomplete`, `name_required`,
+     * `reason_required`, the server's own), the online errors.
+     */
+    func signCharterReview(draftId: String, name: String, reason: String?, answers: [ReviewAnswer]) throws 
+    
+    /**
+     * Signs out and erases this device's copy, unsynced entries included.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func signOut() throws 
+    
+    /**
+     * The signed-in email, if any. Works offline.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func signedInEmail() throws  -> String?
+    
+    /**
+     * Starts a draft on the server, from the Charter in force or blank.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func startCharterDraft(now: String) throws  -> CharterDraft
+    
+    /**
+     * Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or another product.
+     */
+    func steady(day: String) throws  -> Steady
+    
+    /**
+     * The book under `shocks`, beside the book as it is.
+     *
+     * # Errors
+     * `Rejected("invalid_shock")`; a store failure.
+     */
+    func stress(shocks: [StressShock]) throws  -> Stress
+    
+    /**
+     * Sends queued entries in order, then refreshes the device's copy.
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`.
+     */
+    func sync() throws  -> SyncResult
+    
+    /**
+     * Tally's tab in `lang`: conversations and the review inbox.
+     *
+     * # Errors
+     * Another product or language; a store failure.
+     */
+    func tally(lang: String) throws  -> Tally
+    
+    /**
+     * Whether Tally can answer now.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func tallyAvailable() throws  -> Bool
+    
+    /**
+     * Tally interviews the holder on one article of the draft.
+     *
+     * # Errors
+     * `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`)
+     * and `tally_send`'s.
+     */
+    func tallyInterview(threadId: String?, text: String, lang: String, article: String) throws  -> TallySent
+    
+    /**
+     * One conversation's messages, oldest first, in `lang`.
+     *
+     * # Errors
+     * Another product or language; a store failure.
+     */
+    func tallyMessages(threadId: String, lang: String) throws  -> [TallyMessage]
+    
+    /**
+     * `helpful`, `incorrect`, `unclear` or `risky` on one answer.
+     *
+     * # Errors
+     * `Rejected` (`unknown_reaction`, `message_not_found`), the online
+     * errors.
+     */
+    func tallyReact(threadId: String, messageId: String, event: String) throws 
+    
+    /**
+     * Sends a message to Tally; a crisis turn is never sent.
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`, the server's own),
+     * the online errors.
+     */
+    func tallySend(threadId: String?, text: String, lang: String) throws  -> TallySent
+    
+    /**
+     * Takes back the proposals one answer filed.
+     *
+     * # Errors
+     * `Rejected` (`already_undone`), the online errors.
+     */
+    func tallyUndo(threadId: String, messageId: String) throws 
+    
+    /**
+     * Every kind of bet with its starting points.
+     */
+    func thesisArchetypes()  -> [ThesisArchetype]
+    
+    /**
+     * Everything the Trades screen shows, as of `now` (RFC 3339; empty
+     * for the device's clock).
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    func trades(now: String) throws  -> Trades
+    
+    /**
+     * Shows a muted publisher's headlines again (through the server).
+     *
+     * # Errors
+     * The online errors.
+     */
+    func unmuteNewsSource(source: String) throws 
+    
+    /**
+     * Takes an instrument off the watchlist.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func unwatch(id: String) throws 
+    
+    /**
+     * The whole book's value over the last `days` daily checks (2 to
+     * 400), with the market index over the same days.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func valueTrend(days: UInt32) throws  -> ValueTrend
+    
+    /**
+     * Signs in with the emailed code.
+     *
+     * # Errors
+     * `Rejected` for a wrong or expired code.
+     */
+    func verifyCode(email: String, code: String) throws 
+    
+    /**
+     * Adds an instrument to the watchlist.
+     *
+     * # Errors
+     * `Rejected` (`invalid_symbol`, `already_watched`), the online errors.
+     */
+    func watch(symbol: String, assetClass: String) throws 
+    
+    /**
+     * Drops a risk edit still waiting.
+     *
+     * # Errors
+     * `Rejected` (`nothing_waiting`), the online errors.
+     */
+    func withdrawCharter(id: String) throws 
+    
+}
+/**
+ * Invest's product core (ADR-0031). Thread-safe; hold one for the app's
+ * lifetime. This is Invest's owned facade; the monolithic [`DutivaCore`]
+ * remains while the other products and compatibility surface move.
+ */
+open class InvestCore: InvestCoreProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_dutiva_uniffi_fn_clone_investcore(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_dutiva_uniffi_fn_free_investcore(handle, $0) }
+    }
+
+    
+    /**
+     * Opens Dutiva Invest: the holder's account, portfolio and assistant memory.
+     *
+     * # Errors
+     * `StoreLocked` for a wrong or malformed key.
+     */
+public static func `open`(dbPath: String, key: Data, supabaseUrl: String, anonKey: String)throws  -> InvestCore  {
+    return try  FfiConverterTypeInvestCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_investcore_open(
+        FfiConverterString.lower(dbPath),
+        FfiConverterData.lower(key),
+        FfiConverterString.lower(supabaseUrl),
+        FfiConverterString.lower(anonKey),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The seeded, always-offline preview book. For previews, demos and checks.
+     *
+     * # Errors
+     * A store failure.
+     */
+public static func preview()throws  -> InvestCore  {
+    return try  FfiConverterTypeInvestCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_investcore_preview(uniffiCallStatus
+    )
+})
+}
+    
+
+    
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+open func acceptLink(url: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_accept_link(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Accepts a proposal from the review inbox.
+     *
+     * # Errors
+     * `Rejected` (`suggestion_not_found`, the server's own), the online
+     * errors.
+     */
+open func acceptSuggestion(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_accept_suggestion(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Accounts with synced and projected balances.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func accounts()throws  -> [Account]  {
+    return try  FfiConverterSequenceTypeAccount.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_accounts(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds an account (`external` or `paper`, in `CAD` or `USD`); its id.
+     *
+     * # Errors
+     * `Rejected` (`account_name`, `invalid_kind`, `invalid_currency`),
+     * the online errors.
+     */
+open func addAccount(name: String, kind: String, currency: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_add_account(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(currency),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds a question (`break` or `drift`) to a check-up.
+     *
+     * # Errors
+     * `Rejected` (`check_question`, `check_bucket`, `check_max`), the
+     * online errors.
+     */
+open func addCheck(thesisId: String, question: String, bucket: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_add_check(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(thesisId),
+        FfiConverterString.lower(question),
+        FfiConverterString.lower(bucket),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+open func agentApprove(id: String)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_approve(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+open func agentAsk()throws  -> AgentRun  {
+    return try  FfiConverterTypeAgentRun_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_ask(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+open func agentDecline(id: String)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_decline(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+open func agentLater(id: String, days: UInt32)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_later(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterUInt32.lower(days),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What became of every decided proposal, newest first.
+     */
+open func agentLog(limit: UInt32)throws  -> [AgentProposal]  {
+    return try  FfiConverterSequenceTypeAgentProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_log(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(limit),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+open func agentMute(id: String)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_mute(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What waits for the person, oldest first.
+     */
+open func agentProposals()throws  -> [AgentProposal]  {
+    return try  FfiConverterSequenceTypeAgentProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_proposals(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+open func agentRun()throws  -> AgentRun  {
+    return try  FfiConverterTypeAgentRun_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_run(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+open func agentSetAct(kind: String, on: Bool)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_set_act(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterBool.lower(on),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+open func agentSetLevel(level: String)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_set_level(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(level),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+open func agentSetPaused(paused: Bool)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_set_paused(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(paused),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+open func agentSetWeekly(day: UInt32?)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_set_weekly(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionUInt32.lower(day),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The person's choices for this app's assistant.
+     */
+open func agentSettings()throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_settings(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+open func agentUndo(id: String)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_undo(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Suggests that kind (an action) again.
+     */
+open func agentUnmute(action: String)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_agent_unmute(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(action),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Answers one business check (`yes`, `no` or `unsure`) through the
+     * server; the check-up's new status.
+     *
+     * # Errors
+     * `Rejected` (`invalid_answer`, `check_not_found`), the online errors.
+     */
+open func answerCheck(thesisId: String, checkId: String, answer: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_answer_check(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(thesisId),
+        FfiConverterString.lower(checkId),
+        FfiConverterString.lower(answer),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * How a logged decision went.
+     *
+     * # Errors
+     * `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`),
+     * the online errors.
+     */
+open func answerDecision(id: String, outcome: String, note: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_answer_decision(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(outcome),
+        FfiConverterOptionString.lower(note),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The member's answer to "still true?".
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+open func answerMemoryReview(id: String, stillTrue: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_answer_memory_review(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(stillTrue),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Approves a draft for later.
+     *
+     * # Errors
+     * `Rejected` (`order_not_found`, `order_not_open`), the online errors.
+     */
+open func approveTrade(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_approve_trade(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Files a device model's whole reply, kept on this device only.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+     * write.
+     */
+open func assistantAnswer(threadId: String, messageId: String, reply: String)throws  -> AssistantReply  {
+    return try  FfiConverterTypeAssistantReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_assistant_answer(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(messageId),
+        FfiConverterString.lower(reply),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A one-off ask for a model on this device (`greeting`, `letter` on
+     * `today`): its lines, or none when there is nothing to ask.
+     *
+     * # Errors
+     * `InvalidMessage` for an unknown ask, language or day.
+     */
+open func assistantAsk(kind: String, lang: String, today: String)throws  -> [ChatLine]  {
+    return try  FfiConverterSequenceTypeChatLine.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_assistant_ask(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(lang),
+        FfiConverterString.lower(today),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Files a device model's answer to a one-off ask: the greeting's line,
+     * or the letter, kept.
+     *
+     * # Errors
+     * As `assistant_ask`; a vault write.
+     */
+open func assistantAsked(kind: String, lang: String, today: String, reply: String)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_assistant_asked(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(lang),
+        FfiConverterString.lower(today),
+        FfiConverterString.lower(reply),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Where the assistant thinks on this device: `dutiva`, `device` or
+     * `own`.
+     *
+     * # Errors
+     * A product without an assistant; a vault read.
+     */
+open func assistantBrain()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_assistant_brain(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What the assistant may read, newest first.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func assistantContext(limit: UInt32)throws  -> [Memory]  {
+    return try  FfiConverterSequenceTypeMemory.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_assistant_context(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(limit),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A turn with the person's own model, streamed: `turn`, the reply's
+     * pieces as the model writes them, then `done` with the reply as
+     * filed. A crisis turn ends after `turn` and reaches no model.
+     *
+     * # Errors
+     * `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
+     * `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
+     */
+open func assistantOwnSend(threadId: String?, text: String, lang: String, listener: AssistantListener)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_assistant_own_send(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),
+        FfiConverterTypeAssistantListener_lower(listener),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What a local model proposed in one conversation, oldest first.
+     *
+     * # Errors
+     * A vault read.
+     */
+open func assistantProposals(threadId: String)throws  -> [LocalProposal]  {
+    return try  FfiConverterSequenceTypeLocalProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_assistant_proposals(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes back the person's words (the model could not answer); returns
+     * them.
+     *
+     * # Errors
+     * `InvalidMessage` for words not in that thread; a vault write.
+     */
+open func assistantTakeBack(threadId: String, messageId: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_assistant_take_back(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(messageId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Builds a turn for a model on this device, after the crisis check;
+     * the person's words are filed (a crisis turn files the fixed reply,
+     * or nothing).
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`,
+     * `thread_not_found`, `dutiva_brain`); another product or language.
+     */
+open func assistantTurn(threadId: String?, text: String, lang: String)throws  -> AssistantTurn  {
+    return try  FfiConverterTypeAssistantTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_assistant_turn(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes back an entry that has never left the device.
+     *
+     * # Errors
+     * `AlreadySent` once the server may hold it.
+     */
+open func cancelPending(opId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_cancel_pending(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(opId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Cancels an open trade.
+     *
+     * # Errors
+     * `Rejected` (`order_not_found`, `order_not_open`), the online errors.
+     */
+open func cancelTrade(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_cancel_trade(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The words to carry to another Dutiva app (a confirmed memory, not
+     * one kept on this device only).
+     *
+     * # Errors
+     * `MemoryNotFound`; `InvalidMemory` for a draft or a device-only one.
+     */
+open func carryText(id: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_carry_text(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Cash per currency across every account.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func cashTotals()throws  -> [CashTotal]  {
+    return try  FfiConverterSequenceTypeCashTotal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_cash_totals(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The Charter as of `now` (RFC 3339; empty for the device's clock).
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+open func charter(now: String)throws  -> Charter  {
+    return try  FfiConverterTypeCharter_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_charter(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The draft as of `now` (RFC 3339 with the holder's offset; empty for
+     * the device's clock); none when there is no draft.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+open func charterDraft(now: String)throws  -> CharterDraft?  {
+    return try  FfiConverterOptionTypeCharterDraft.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_charter_draft(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A check-up's history in `lang`, newest first, days in `now`'s
+     * offset.
+     *
+     * # Errors
+     * `InvalidMessage`, `Rejected("thesis_not_found")`, a store failure.
+     */
+open func checkupHistory(thesisId: String, lang: String, now: String)throws  -> [CheckupHistoryEntry]  {
+    return try  FfiConverterSequenceTypeCheckupHistoryEntry.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_checkup_history(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(thesisId),
+        FfiConverterString.lower(lang),
+        FfiConverterString.lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Everything Check-ups shows, in `lang`, as of `now` (RFC 3339;
+     * empty for the device's clock).
+     *
+     * # Errors
+     * Another product, a bad language or time; a store failure.
+     */
+open func checkups(lang: String, now: String)throws  -> Checkups  {
+    return try  FfiConverterTypeCheckups_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_checkups(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),
+        FfiConverterString.lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Forgets the person's own model and its key; the conversations kept
+     * here go too when `forget_talks`.
+     *
+     * # Errors
+     * A vault write.
+     */
+open func clearOwnModel(forgetTalks: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_clear_own_model(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(forgetTalks),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Whether Dutiva's cloud AI answers on this build at all (off for now):
+     * "where it thinks" shows Dutiva's choice off while it does not.
+     */
+open func cloudAiOn()throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_cloud_ai_on(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Confirms a risk edit once its wait is over.
+     *
+     * # Errors
+     * `Rejected` (`nothing_waiting`, `still_waiting`), the online errors.
+     */
+open func confirmCharter(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_confirm_charter(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Confirms a draft the model proposed, with consent.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+open func confirmMemory(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_confirm_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Declines a draft: it is deleted.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+open func declineMemory(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_decline_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Erases the account on the server, then forgets this device's copy.
+     *
+     * # Errors
+     * The online errors; then nothing here is forgotten.
+     */
+open func deleteAccount()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_delete_account(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes a check-up and its questions.
+     *
+     * # Errors
+     * `Rejected("thesis_not_found")`, the online errors.
+     */
+open func deleteCheckup(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_delete_checkup(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes a goal.
+     *
+     * # Errors
+     * `Rejected("goal_not_found")`, the online errors.
+     */
+open func deleteGoal(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_delete_goal(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Stops a recurring contribution.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func deleteRecurring(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_delete_recurring(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes an alert rule.
+     *
+     * # Errors
+     * `Rejected("rule_not_found")`, the online errors.
+     */
+open func deleteRule(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_delete_rule(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Forgets a saved "what if".
+     *
+     * # Errors
+     * The online errors.
+     */
+open func deleteScenario(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_delete_scenario(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes a topic.
+     *
+     * # Errors
+     * `Rejected("topic_not_found")`, the online errors.
+     */
+open func deleteTopic(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_delete_topic(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes the draft; the Charter in force stays.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`), the online errors.
+     */
+open func discardCharterDraft()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_discard_charter_draft(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Clears a refused entry after the member has seen why.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func dismissRejected(opId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(opId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Dismisses a proposal.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func dismissSuggestion(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_dismiss_suggestion(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Drafts a trade for the holder to review; its id.
+     *
+     * # Errors
+     * `Rejected` (`invalid_side`, `invalid_quantity`, `invalid_price`,
+     * `invalid_symbol`, `limit_price_required`, `account_not_found`, …),
+     * the online errors.
+     */
+open func draftTrade(trade: NewTrade)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_draft_trade(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeNewTrade_lower(trade),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * One edit to the draft, on this device at once: `set`, `add`,
+     * `remove`, `up`, `down`.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
+     */
+open func editCharterDraft(op: String, path: String, value: String, now: String)throws  -> CharterDraft  {
+    return try  FfiConverterTypeCharterDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_edit_charter_draft(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(op),
+        FfiConverterString.lower(path),
+        FfiConverterString.lower(value),
+        FfiConverterString.lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Changes a memory's words and kind.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+open func editMemory(id: String, text: String, kind: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_edit_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(kind),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * One account's ledger, newest first.
+     *
+     * # Errors
+     * `AccountNotFound`, a store failure.
+     */
+open func entries(accountId: String)throws  -> [Entry]  {
+    return try  FfiConverterSequenceTypeEntry.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_entries(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A copy of everything the member owns, as JSON.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func exportData()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_export_data(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Forgets one conversation kept on this device.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`); a vault write.
+     */
+open func forgetAssistantThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_forget_assistant_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes a memory everywhere.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+open func forgetMemory(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_forget_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes every money check-in on this device; the settings stay.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func forgetMoneyFeelings()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_forget_money_feelings(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Invest's server-computed calls and their measured track record
+     * (ADR-0036); empty where the server refuses the tier.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func investCalls()throws  -> InvestCalls  {
+    return try  FfiConverterTypeInvestCalls_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_invest_calls(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Keeps what the member carried in: `imported`, no assistant consent.
+     *
+     * # Errors
+     * `InvalidMemory`: empty, too long, or an unknown kind.
+     */
+open func keepCarried(text: String, kind: String, deviceOnly: Bool)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_keep_carried(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(kind),
+        FfiConverterBool.lower(deviceOnly),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * RFC 3339 time of the last complete sync.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func lastSyncAt()throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_last_sync_at(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Live memories, newest first, drafts included.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func memories()throws  -> [Memory]  {
+    return try  FfiConverterSequenceTypeMemory.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_memories(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Memories waiting for "still true?".
+     *
+     * # Errors
+     * A store failure.
+     */
+open func memoriesDueForReview()throws  -> [Memory]  {
+    return try  FfiConverterSequenceTypeMemory.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_memories_due_for_review(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * One live memory.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+open func memory(id: String)throws  -> Memory  {
+    return try  FfiConverterTypeMemory_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Hides a publisher's headlines (through the server).
+     *
+     * # Errors
+     * `Rejected` (`source_required`), the online errors.
+     */
+open func muteNewsSource(source: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_mute_news_source(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(source),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Headlines for Today (`symbol` empty) or one holding, as of `now`
+     * (RFC 3339 with the holder's offset; empty for the device's clock).
+     * `expanded` shows a holding's rows past the first ones.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+open func news(symbol: String, now: String, expanded: Bool)throws  -> News  {
+    return try  FfiConverterTypeNews_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_news(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(symbol),
+        FfiConverterString.lower(now),
+        FfiConverterBool.lower(expanded),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What changed overnight, in `lang` (`en` or `fr`), at most five.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func overnight(lang: String)throws  -> [OvernightItem]  {
+    return try  FfiConverterSequenceTypeOvernightItem.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_overnight(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The person's own model, if one is kept.
+     *
+     * # Errors
+     * A product without an assistant; a vault read.
+     */
+open func ownModel()throws  -> OwnModel?  {
+    return try  FfiConverterOptionTypeOwnModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The models an address serves.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+     */
+open func ownModelProbe(url: String, key: String?)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_own_model_probe(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The book marked at the last prices the device read.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func portfolio()throws  -> Portfolio  {
+    return try  FfiConverterTypePortfolio_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_portfolio(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * This year's realized gains on sales, as CSV text, in `now`'s
+     * calendar year (RFC 3339 with the device's offset).
+     *
+     * # Errors
+     * A bad time; a store failure.
+     */
+open func realizedCsv(now: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_realized_csv(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Words in a reason, as the server counts them.
+     */
+open func reasonWords(text: String) -> UInt32  {
+    return try!  FfiConverterUInt32.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_reason_words(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(text),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Records a deposit or withdrawal on the device; pending until the
+     * next sync. Returns the entry's id.
+     *
+     * # Errors
+     * `InvalidAmount`, `Overdraft`, `AccountNotFound`.
+     */
+open func recordCash(accountId: String, kind: CashMove, amount: String, note: String?)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_record_cash(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),
+        FfiConverterTypeCashMove_lower(kind),
+        FfiConverterString.lower(amount),
+        FfiConverterOptionString.lower(note),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A dividend paid on a holding.
+     *
+     * # Errors
+     * `InvalidAmount`; `Rejected` (`position_not_found`), the online
+     * errors.
+     */
+open func recordDividend(accountId: String, symbol: String, amount: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_record_dividend(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),
+        FfiConverterString.lower(symbol),
+        FfiConverterString.lower(amount),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Records a trade already made elsewhere.
+     *
+     * # Errors
+     * `Rejected` (as a draft, `invalid_date`, the server's own), the
+     * online errors.
+     */
+open func recordPastTrade(trade: NewPastTrade)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_record_past_trade(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeNewPastTrade_lower(trade),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * A split on a holding: `ratio` new units for each one held.
+     *
+     * # Errors
+     * `Rejected` (`invalid_ratio`, `position_not_found`), the online
+     * errors.
+     */
+open func recordSplit(accountId: String, symbol: String, ratio: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_record_split(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),
+        FfiConverterString.lower(symbol),
+        FfiConverterString.lower(ratio),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * "I made this trade", through the server and its Charter.
+     *
+     * # Errors
+     * `Rejected` (`order_not_open`, `invalid_price`, the server's own),
+     * the online errors.
+     */
+open func recordTrade(id: String, record: RecordTrade)throws  -> TradeOutcome  {
+    return try  FfiConverterTypeTradeOutcome_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_record_trade(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterTypeRecordTrade_lower(record),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Writes a memory the member typed or carried in; returns its id.
+     *
+     * # Errors
+     * `InvalidMemory`.
+     */
+open func remember(new: NewMemory)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_remember(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeNewMemory_lower(new),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Removes a question; one that was reached needs a reason.
+     *
+     * # Errors
+     * `Rejected` (`rewrite_reason_required`, `check_not_found`), the
+     * online errors.
+     */
+open func removeCheck(thesisId: String, checkId: String, reason: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_remove_check(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(thesisId),
+        FfiConverterString.lower(checkId),
+        FfiConverterOptionString.lower(reason),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Renames an account.
+     *
+     * # Errors
+     * `Rejected("account_name")`, `AccountNotFound`, the online errors.
+     */
+open func renameAccount(id: String, name: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_rename_account(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Emails a sign-in code (invite-only).
+     *
+     * # Errors
+     * `Offline`, `Rejected`.
+     */
+open func requestCode(email: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_request_code(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Asks Tally to research ideas now (internal tier only).
+     *
+     * # Errors
+     * A network, refusal or store failure.
+     */
+open func requestInvestIdeas()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_request_invest_ideas(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Marks a topic as looked at today.
+     *
+     * # Errors
+     * `Rejected("topic_not_found")`, the online errors.
+     */
+open func reviewTopic(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_review_topic(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Withdraws the assistant's access to every memory.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func revokeAllMemoryConsent()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_revoke_all_memory_consent(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Sends the draft's unsent changes.
+     *
+     * # Errors
+     * The online errors; the changes stay for the next try.
+     */
+open func saveCharterDraft()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_save_charter_draft(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Writes a business check with how it is measured: a new one, or a
+     * change (a reached one loosened needs a reason).
+     *
+     * # Errors
+     * `Rejected` (`check_question`, `check_bucket`, `check_driver`,
+     * `check_operator`, `check_source`, `check_max`, `check_not_found`,
+     * `rewrite_reason_required`, …), the online errors.
+     */
+open func saveCheck(thesisId: String, check: CheckInput, reason: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_save_check(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(thesisId),
+        FfiConverterTypeCheckInput_lower(check),
+        FfiConverterOptionString.lower(reason),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Writes a check-up: a new one for a holding, or a change to its
+     * reason or role; its id. One that is off track needs a reason.
+     *
+     * # Errors
+     * `Rejected` (`checkup_text`, `invalid_intent`, `invalid_symbol`,
+     * `invalid_asset_class`, `checkup_exists`, `thesis_not_found`,
+     * `rewrite_reason_required`), the online errors.
+     */
+open func saveCheckup(checkup: CheckupInput)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_save_checkup(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeCheckupInput_lower(checkup),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Writes a goal; its id.
+     *
+     * # Errors
+     * `Rejected` (`goal_title`, `goal_metric`, `goal_op`, `goal_target`,
+     * `invalid_date`, `goal_not_found`), the online errors.
+     */
+open func saveGoal(goal: GoalInput)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_save_goal(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeGoalInput_lower(goal),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Replaces the themes Tally researches (internal tier only).
+     *
+     * # Errors
+     * A network, refusal or store failure.
+     */
+open func saveInvestIdeaThemes(themes: [String])throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_save_invest_idea_themes(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceString.lower(themes),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Adds or changes a recurring contribution.
+     *
+     * # Errors
+     * `InvalidAmount`; `Rejected` (`invalid_cadence`, `invalid_date`,
+     * `account_not_found`), the online errors.
+     */
+open func saveRecurring(recurring: RecurringInput)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_save_recurring(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeRecurringInput_lower(recurring),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Writes an alert rule: a new one, or a change to an editable one.
+     *
+     * # Errors
+     * `Rejected` (`rule_name`, `invalid_cadence`, `rule_conditions`,
+     * `rule_metric`, `rule_op`, `rule_value`, `rule_title`,
+     * `invalid_symbol`, `rule_scope`, `rule_not_found`,
+     * `rule_not_editable`), the online errors.
+     */
+open func saveRule(rule: RuleInput)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_save_rule(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeRuleInput_lower(rule),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Keeps a "what if" by name.
+     *
+     * # Errors
+     * `Rejected` (`scenario_name`, `invalid_shock`), the online errors.
+     */
+open func saveScenario(name: String, shocks: [StressShock])throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_save_scenario(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),
+        FfiConverterSequenceTypeStressShock.lower(shocks),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Writes a topic; its id.
+     *
+     * # Errors
+     * `Rejected` (`topic_theme`, `topic_direction`, `invalid_symbol`,
+     * `topic_symbols`, `topic_note`, `topic_not_found`), the online
+     * errors.
+     */
+open func saveTopic(topic: TopicInput)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_save_topic(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeTopicInput_lower(topic),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * An alert's triage: `new`, `acknowledged` or `dismissed`.
+     *
+     * # Errors
+     * `Rejected("invalid_status")`, the online errors.
+     */
+open func setAlertStatus(id: String, status: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_set_alert_status(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(status),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Chooses where the assistant thinks.
+     *
+     * # Errors
+     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+     */
+open func setAssistantBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_set_assistant_brain(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(brain),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Lets the assistant read a memory, or stops it.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+open func setMemoryConsent(id: String, allow: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_set_memory_consent(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(allow),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Moves a memory to this device only, or back; returns its id afterwards.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+open func setMemoryDeviceOnly(id: String, deviceOnly: Bool)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_set_memory_device_only(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(deviceOnly),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * How the holder feels about money today: `settled`, `uneasy`, `anxious`,
+     * or `skipped`. Stays on this device.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day, an unknown feeling or another
+     * product.
+     */
+open func setMoneyFeeling(day: String, feeling: String)throws  -> Steady  {
+    return try  FfiConverterTypeSteady_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_set_money_feeling(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(day),
+        FfiConverterString.lower(feeling),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Keeps the person's own model and key or token (`Some("")` forgets
+     * it, `None` keeps the one kept for the same address).
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+     * empty model name; a vault write.
+     */
+open func setOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_set_own_model(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterString.lower(model),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Turns an alert rule on or off.
+     *
+     * # Errors
+     * `Rejected("rule_not_found")`, the online errors.
+     */
+open func setRuleEnabled(id: String, enabled: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_set_rule_enabled(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(enabled),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Shows or hides hard-paywalled sources, on this device only.
+     *
+     * # Errors
+     * Another product; a store failure.
+     */
+open func setShowPaywalled(show: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_set_show_paywalled(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(show),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The daily check-in on or off, and "Hide dollar amounts".
+     *
+     * # Errors
+     * `InvalidCheckin` for another product.
+     */
+open func setSteadySettings(checkinOn: Bool, hideAmounts: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_set_steady_settings(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(checkinOn),
+        FfiConverterBool.lower(hideAmounts),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The person's say on one proposal: keeping a fact writes the memory;
+     * keeping a symbol only marks it (the app watches it).
+     *
+     * # Errors
+     * `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
+     * refusals.
+     */
+open func settleAssistantProposal(messageId: String, index: UInt32, keep: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_settle_assistant_proposal(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(messageId),
+        FfiConverterUInt32.lower(index),
+        FfiConverterBool.lower(keep),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * "Show amounts anyway", for this day only.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or another product.
+     */
+open func showAmountsToday(day: String)throws  -> Steady  {
+    return try  FfiConverterTypeSteady_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_show_amounts_today(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(day),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Signs the draft with the holder's name (a reason from version 2).
+     *
+     * # Errors
+     * `Rejected` (`draft_not_found`, `name_required`, `reason_required`,
+     * the server's own), the online errors.
+     */
+open func signCharter(draftId: String, name: String, reason: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_sign_charter(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(draftId),
+        FfiConverterString.lower(name),
+        FfiConverterOptionString.lower(reason),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Signs the draft as the annual review: every test answered.
+     *
+     * # Errors
+     * `Rejected` (`review_incomplete`, `name_required`,
+     * `reason_required`, the server's own), the online errors.
+     */
+open func signCharterReview(draftId: String, name: String, reason: String?, answers: [ReviewAnswer])throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_sign_charter_review(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(draftId),
+        FfiConverterString.lower(name),
+        FfiConverterOptionString.lower(reason),
+        FfiConverterSequenceTypeReviewAnswer.lower(answers),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Signs out and erases this device's copy, unsynced entries included.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func signOut()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_sign_out(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The signed-in email, if any. Works offline.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func signedInEmail()throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_signed_in_email(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Starts a draft on the server, from the Charter in force or blank.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func startCharterDraft(now: String)throws  -> CharterDraft  {
+    return try  FfiConverterTypeCharterDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_start_charter_draft(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or another product.
+     */
+open func steady(day: String)throws  -> Steady  {
+    return try  FfiConverterTypeSteady_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_steady(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(day),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The book under `shocks`, beside the book as it is.
+     *
+     * # Errors
+     * `Rejected("invalid_shock")`; a store failure.
+     */
+open func stress(shocks: [StressShock])throws  -> Stress  {
+    return try  FfiConverterTypeStress_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_stress(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceTypeStressShock.lower(shocks),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sends queued entries in order, then refreshes the device's copy.
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`.
+     */
+open func sync()throws  -> SyncResult  {
+    return try  FfiConverterTypeSyncResult_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_sync(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Tally's tab in `lang`: conversations and the review inbox.
+     *
+     * # Errors
+     * Another product or language; a store failure.
+     */
+open func tally(lang: String)throws  -> Tally  {
+    return try  FfiConverterTypeTally_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_tally(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether Tally can answer now.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func tallyAvailable()throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_tally_available(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Tally interviews the holder on one article of the draft.
+     *
+     * # Errors
+     * `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`)
+     * and `tally_send`'s.
+     */
+open func tallyInterview(threadId: String?, text: String, lang: String, article: String)throws  -> TallySent  {
+    return try  FfiConverterTypeTallySent_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_tally_interview(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),
+        FfiConverterString.lower(article),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * One conversation's messages, oldest first, in `lang`.
+     *
+     * # Errors
+     * Another product or language; a store failure.
+     */
+open func tallyMessages(threadId: String, lang: String)throws  -> [TallyMessage]  {
+    return try  FfiConverterSequenceTypeTallyMessage.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_tally_messages(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * `helpful`, `incorrect`, `unclear` or `risky` on one answer.
+     *
+     * # Errors
+     * `Rejected` (`unknown_reaction`, `message_not_found`), the online
+     * errors.
+     */
+open func tallyReact(threadId: String, messageId: String, event: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_tally_react(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(messageId),
+        FfiConverterString.lower(event),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Sends a message to Tally; a crisis turn is never sent.
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`, the server's own),
+     * the online errors.
+     */
+open func tallySend(threadId: String?, text: String, lang: String)throws  -> TallySent  {
+    return try  FfiConverterTypeTallySent_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_tally_send(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes back the proposals one answer filed.
+     *
+     * # Errors
+     * `Rejected` (`already_undone`), the online errors.
+     */
+open func tallyUndo(threadId: String, messageId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_tally_undo(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(messageId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Every kind of bet with its starting points.
+     */
+open func thesisArchetypes() -> [ThesisArchetype]  {
+    return try!  FfiConverterSequenceTypeThesisArchetype.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_thesis_archetypes(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Everything the Trades screen shows, as of `now` (RFC 3339; empty
+     * for the device's clock).
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+open func trades(now: String)throws  -> Trades  {
+    return try  FfiConverterTypeTrades_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_trades(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Shows a muted publisher's headlines again (through the server).
+     *
+     * # Errors
+     * The online errors.
+     */
+open func unmuteNewsSource(source: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_unmute_news_source(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(source),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Takes an instrument off the watchlist.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func unwatch(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_unwatch(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The whole book's value over the last `days` daily checks (2 to
+     * 400), with the market index over the same days.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func valueTrend(days: UInt32)throws  -> ValueTrend  {
+    return try  FfiConverterTypeValueTrend_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_value_trend(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(days),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Signs in with the emailed code.
+     *
+     * # Errors
+     * `Rejected` for a wrong or expired code.
+     */
+open func verifyCode(email: String, code: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_verify_code(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),
+        FfiConverterString.lower(code),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Adds an instrument to the watchlist.
+     *
+     * # Errors
+     * `Rejected` (`invalid_symbol`, `already_watched`), the online errors.
+     */
+open func watch(symbol: String, assetClass: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_watch(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(symbol),
+        FfiConverterString.lower(assetClass),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Drops a risk edit still waiting.
+     *
+     * # Errors
+     * `Rejected` (`nothing_waiting`), the online errors.
+     */
+open func withdrawCharter(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_withdraw_charter(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeInvestCore: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = InvestCore
+
+    public static func lift(_ handle: UInt64) throws -> InvestCore {
+        return InvestCore(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: InvestCore) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> InvestCore {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: InvestCore, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeInvestCore_lift(_ handle: UInt64) throws -> InvestCore {
+    return try FfiConverterTypeInvestCore.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeInvestCore_lower(_ value: InvestCore) -> UInt64 {
+    return FfiConverterTypeInvestCore.lower(value)
+}
+
+
+
+
+
+
+/**
  * Library's product core (ADR-0031). Thread-safe; hold one for the app's
  * lifetime. This is Library's owned facade; the monolithic [`DutivaCore`]
  * remains while the other products and compatibility surface move.
@@ -12843,7 +16216,7 @@ public protocol LocalVoiceProtocol: AnyObject, Sendable {
      * ([`dutiva_speech::SpeechError::code`]).
      */
     func speak(sentence: String, lang: String, index: UInt32, safety: Bool) throws  -> SpeechPart
-
+    
     /**
      * Tune the ending for listening tests — the extra frames, the
      * sound threshold, the fade and the pad — without rebuilding.
@@ -12855,8 +16228,8 @@ public protocol LocalVoiceProtocol: AnyObject, Sendable {
      * [`DutivaError::LocalVoice`] — `bad_tune` for a value outside
      * its bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
      */
-    func tune(framesAfterEos: UInt32, soundLevel: UInt8, fadeMs: Double, padMs: Double) throws
-
+    func tune(framesAfterEos: UInt32, soundLevel: UInt8, fadeMs: Double, padMs: Double) throws 
+    
     /**
      * The speed the device check reports: audio seconds per generation
      * second on a fixed short line (not a member's).
@@ -12865,7 +16238,7 @@ public protocol LocalVoiceProtocol: AnyObject, Sendable {
      * [`DutivaError::LocalVoice`], as [`Self::speak`].
      */
     func warmup() throws  -> Double
-
+    
 }
 /**
  * June on the device (Pocket TTS, `june-pocket@1`), behind `local-voice`:
@@ -12924,7 +16297,7 @@ open class LocalVoice: LocalVoiceProtocol, @unchecked Sendable {
         try! rustCall { uniffi_dutiva_uniffi_fn_free_localvoice(handle, $0) }
     }
 
-
+    
     /**
      * Load the checked assets and prime the voice.
      *
@@ -12940,9 +16313,9 @@ public static func load(assets: LocalVoiceAssets)throws  -> LocalVoice  {
     )
 })
 }
+    
 
-
-
+    
     /**
      * End the running line and every sentence queued behind it: the
      * epoch moves, so a `speak` still waiting on the lock fails
@@ -12956,7 +16329,7 @@ open func cancel()  {try! rustCall() {
     )
 }
 }
-
+    
     /**
      * Whether the sentence fits the session's primed KV budget — the
      * engine's own check, before the model runs, through the gate
@@ -12974,7 +16347,7 @@ open func fits(sentence: String) -> Bool  {
     )
 })
 }
-
+    
     /**
      * One sentence in, one part out, in `june-pocket@1`. `safety` is the
      * server's mark: a marked line is refused before the model runs.
@@ -12995,7 +16368,7 @@ open func speak(sentence: String, lang: String, index: UInt32, safety: Bool)thro
     )
 })
 }
-
+    
     /**
      * Tune the ending for listening tests — the extra frames, the
      * sound threshold, the fade and the pad — without rebuilding.
@@ -13018,7 +16391,7 @@ open func tune(framesAfterEos: UInt32, soundLevel: UInt8, fadeMs: Double, padMs:
     )
 }
 }
-
+    
     /**
      * The speed the device check reports: audio seconds per generation
      * second on a fixed short line (not a member's).
@@ -13034,9 +16407,9 @@ open func warmup()throws  -> Double  {
     )
 })
 }
+    
 
-
-
+    
 }
 
 
@@ -13089,12 +16462,12 @@ public func FfiConverterTypeLocalVoice_lower(_ value: LocalVoice) -> UInt64 {
  * Receives Mira's answer as it streams. Return false to stop reading.
  */
 public protocol MiraListener: AnyObject, Sendable {
-
+    
     /**
      * One event; false stops the stream.
      */
     func onEvent(event: MiraEvent)  -> Bool
-
+    
 }
 /**
  * Receives Mira's answer as it streams. Return false to stop reading.
@@ -13149,9 +16522,9 @@ open class MiraListenerImpl: MiraListener, @unchecked Sendable {
         try! rustCall { uniffi_dutiva_uniffi_fn_free_miralistener(handle, $0) }
     }
 
+    
 
-
-
+    
     /**
      * One event; false stops the stream.
      */
@@ -13164,9 +16537,9 @@ open func onEvent(event: MiraEvent) -> Bool  {
     )
 })
 }
+    
 
-
-
+    
 }
 
 
@@ -13209,7 +16582,7 @@ fileprivate struct UniffiCallbackInterfaceMiraListener {
                 )
             }
 
-
+            
             let writeReturn = { uniffiOutReturn.pointee = FfiConverterBool.lower($0) }
             uniffiTraitInterfaceCall(
                 callStatus: uniffiCallStatus,
@@ -13302,7 +16675,7 @@ public func FfiConverterTypeMiraListener_lower(_ value: MiraListener) -> UInt64 
  * remains while the other products and compatibility surface move.
  */
 public protocol OpsCoreProtocol: AnyObject, Sendable {
-
+    
     /**
      * Signs in from the emailed link's landing URL — its fragment carries
      * the session tokens.
@@ -13311,798 +16684,798 @@ public protocol OpsCoreProtocol: AnyObject, Sendable {
      * `Rejected` when the URL has no usable tokens, `SignedOut` when the
      * server refuses them.
      */
-    func acceptLink(url: String) throws
-
+    func acceptLink(url: String) throws 
+    
     /**
      * Applies a pending proposal, as the person. `rejected` (`not_found`,
      * `not_pending`); a refusal from the product's rules comes back on
      * the proposal (`failed`, with its code).
      */
     func agentApprove(id: String) throws  -> AgentProposal
-
+    
     /**
      * Looks now, because the person asked: proposals only, at `suggest`
      * or above; nothing acts on its own.
      */
     func agentAsk() throws  -> AgentRun
-
+    
     /**
      * Declines a pending proposal: nothing changes, and it isn't made
      * again. `rejected` (`not_found`, `not_pending`).
      */
     func agentDecline(id: String) throws  -> AgentProposal
-
+    
     /**
      * Puts a pending proposal off ("Later"): out of sight for `days` (3
      * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
      * `out_of_range`).
      */
     func agentLater(id: String, days: UInt32) throws  -> AgentProposal
-
+    
     /**
      * What became of every decided proposal, newest first.
      */
     func agentLog(limit: UInt32) throws  -> [AgentProposal]
-
+    
     /**
      * "Fewer like this": declines it and stops that kind of suggestion on
      * this device. `rejected` (`not_found`, `not_pending`).
      */
     func agentMute(id: String) throws  -> AgentSettings
-
+    
     /**
      * What waits for the person, oldest first.
      */
     func agentProposals() throws  -> [AgentProposal]
-
+    
     /**
      * Works through what the assistant can prepare: expires what waited
      * too long, makes proposals, applies those whose kind may act.
      */
     func agentRun() throws  -> AgentRun
-
+    
     /**
      * Lets a kind of action run on its own, or stops it.
      * `rejected` (`unknown_kind`, `above_ceiling`).
      */
     func agentSetAct(kind: String, on: Bool) throws  -> AgentSettings
-
+    
     /**
      * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
      * withdraws what is pending. `rejected` (`unknown_level`).
      */
     func agentSetLevel(level: String) throws  -> AgentSettings
-
+    
     /**
      * Pauses the assistant, or picks up again.
      */
     func agentSetPaused(paused: Bool) throws  -> AgentSettings
-
+    
     /**
      * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
      * (`out_of_range`).
      */
     func agentSetWeekly(day: UInt32?) throws  -> AgentSettings
-
+    
     /**
      * The person's choices for this app's assistant.
      */
     func agentSettings() throws  -> AgentSettings
-
+    
     /**
      * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
      * `cannot_undo`).
      */
     func agentUndo(id: String) throws  -> AgentProposal
-
+    
     /**
      * Suggests that kind (an action) again.
      */
     func agentUnmute(action: String) throws  -> AgentSettings
-
+    
     /**
      * Forgets the member's own model and its key.
      */
-    func clearOpsHelmOwnModel() throws
-
+    func clearOpsHelmOwnModel() throws 
+    
     /**
      * An account's balance: the exact sum of its stored movements, in its currency (offline). A record, not a ledger: what was booked here.
      */
     func opsAccountBalance(accountId: String) throws  -> String
-
+    
     /**
      * Every account's balance at once (offline): the exact sum of each one's stored movements, in its currency, for each account the member reaches.
      */
     func opsAccountBalances() throws  -> [OpsAccountBalance]
-
+    
     /**
      * The accounts, by name (offline).
      */
     func opsAccounts() throws  -> [OpsAccount]
-
+    
     /**
      * Activates a draft or proposed plan starting on `start` (`YYYY-MM-DD`): each step becomes a task, due `offset_days` after the start, assigned to its default, sourced to the step. Its id.
      */
     func opsActivatePlan(id: String, start: String) throws  -> [String]
-
+    
     /**
      * The organization the member works in: the one chosen, else the first.
      */
     func opsActiveMembership() throws  -> OpsMembership?
-
+    
     /**
      * The organization's activities, latest first (offline).
      */
     func opsActivities() throws  -> [OpsActivity]
-
+    
     /**
      * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), its text kept with it (at most 1 MiB) and its hash computed here; it becomes the document's current version. Its id.
      */
     func opsAddDocumentVersion(documentId: String, storagePath: String, content: String) throws  -> String
-
+    
     /**
      * OPS: how far the organization lets Helm go, kind by kind
      * (only the kinds it lowers).
      */
     func opsAgentCeiling() throws  -> [AgentCap]
-
+    
     /**
      * The approvals, pending first, then newest (offline).
      */
     func opsApprovals() throws  -> [OpsApproval]
-
+    
     /**
      * The organization's audit trail, newest first (owners and admins; the latest 200 as the last sync read them).
      */
     func opsAuditEvents() throws  -> [OpsAuditEvent]
-
+    
     /**
      * Takes back the active organization's closing (an owner, before its purge; online).
      */
     func opsCancelCloseOrganization() throws  -> OpsDoor
-
+    
     /**
      * The capital calls, by due day (offline).
      */
     func opsCapitalCalls() throws  -> [OpsCapitalCall]
-
+    
     /**
      * Closes the active organization (its owner, typing its name; online): purged in 30 days unless cancelled.
      */
     func opsCloseOrganization(confirmName: String) throws  -> OpsDoor
-
+    
     /**
      * The commitments, each with `called` the exact sum of its received calls (offline).
      */
     func opsCommitments() throws  -> [OpsCommitment]
-
+    
     /**
      * The organization's comms drafts, newest first (offline).
      */
     func opsCommsDrafts() throws  -> [OpsCommsDraft]
-
+    
     /**
      * The organization's comms log, latest first (offline).
      */
     func opsCommsLog() throws  -> [OpsCommsLog]
-
+    
     /**
      * The `mailto:` that hands a draft to the member's own mail, to its `to_address` (blank: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
      */
     func opsCommsMailto(id: String, lang: String) throws  -> String
-
+    
     /**
      * The organization's companies, by name (offline).
      */
     func opsCompanies() throws  -> [OpsCompany]
-
+    
     /**
      * The organization's contacts, by name (offline); merged ones are kept as history, not listed.
      */
     func opsContacts() throws  -> [OpsContact]
-
+    
     /**
      * Creates the member's organization (self-serve); they are its owner and work in it.
      */
     func opsCreateOrganization(name: String) throws  -> OpsDoor
-
+    
     /**
      * The deals, newest first (offline).
      */
     func opsDeals() throws  -> [OpsDeal]
-
+    
     /**
      * Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
      */
-    func opsDecideApproval(id: String, approve: Bool, note: String) throws
-
+    func opsDecideApproval(id: String, approve: Bool, note: String) throws 
+    
     /**
      * Deletes the member's Ops account (online), then forgets this device's copy; the organizations it leaves closing.
      */
     func opsDeleteAccount() throws  -> [String]
-
+    
     /**
      * The member's organizations that keep their account (offline): those they alone own while others still belong, open ones only, as the door last read each team. After a `last_owner` refusal the door has just been read again, so these are the ones the server named.
      */
     func opsDeleteAccountBlockers() throws  -> [OpsMembership]
-
+    
     /**
      * Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
      */
-    func opsDeleteRecord(kind: String, id: String) throws
-
+    func opsDeleteRecord(kind: String, id: String) throws 
+    
     /**
      * Other documents with the same content as this one (a warning; never merged).
      */
     func opsDocumentDuplicates(id: String) throws  -> [String]
-
+    
     /**
      * The links from documents to records (offline).
      */
     func opsDocumentLinks() throws  -> [OpsDocumentLink]
-
+    
     /**
      * A document's versions, by number (offline).
      */
     func opsDocumentVersions(documentId: String) throws  -> [OpsDocumentVersion]
-
+    
     /**
      * The documents, the latest changed first (offline).
      */
     func opsDocuments() throws  -> [OpsDocument]
-
+    
     /**
      * The documents linked to a record (offline): records surface their documents by link.
      */
     func opsDocumentsFor(entityType: String, entityId: String) throws  -> [OpsDocument]
-
+    
     /**
      * The door (online): claims any invitation waiting for this email, then reads the member's organizations and each one's team.
      */
     func opsDoor() throws  -> OpsDoor
-
+    
     /**
      * The entities, by legal name (offline).
      */
     func opsEntities() throws  -> [OpsEntity]
-
+    
     /**
      * Everything the member reaches in the active organization, from the device's copy as of the last sync and what waits to be sent, as one JSON document (offline): the organization's profile, the member, the team, each module's records by table (money as exact decimal text beside its currency, dates as stored), their notifications, and the trail for owners and admins. No other organization's rows, no key or token. The trail's `export` row goes on the next sync. `lang` (`fr`, else English) words the note.
      */
     func opsExport(lang: String) throws  -> String
-
+    
     /**
      * Each table the member reaches that holds a record, as one CSV file (`crm_companies.csv`; offline; RFC 4180, a header of every column, `id` first; a list or an object as its JSON): the same rows as [`Core::ops_export`], one export for the trail.
      */
     func opsExportCsv() throws  -> [OpsExportFile]
-
+    
     /**
      * The filings, by due day (offline).
      */
     func opsFilings() throws  -> [OpsFiling]
-
+    
     /**
      * The decision journal, latest first (offline).
      */
     func opsFinanceDecisions() throws  -> [OpsFinanceDecision]
-
+    
     /**
      * The governance decisions, latest first (offline).
      */
     func opsGovDecisions() throws  -> [OpsGovDecision]
-
+    
     /**
      * The minute book, latest first (offline).
      */
     func opsGovRecords() throws  -> [OpsGovRecord]
-
+    
     /**
      * Where Helm thinks on this device: `dutiva`, `device` or `own`.
      */
     func opsHelmBrain() throws  -> String
-
+    
     /**
      * Clears a conversation's messages and keeps it (a server one online).
      */
-    func opsHelmClearThread(threadId: String) throws
-
+    func opsHelmClearThread(threadId: String) throws 
+    
     /**
      * Confirms one of Helm's proposals (online): the server runs it under the confirmer's session.
      */
     func opsHelmConfirm(proposalId: String) throws  -> OpsHelmSettled
-
+    
     /**
      * Deletes a conversation (a server one online; one kept here is forgotten).
      */
-    func opsHelmDeleteThread(threadId: String) throws
-
+    func opsHelmDeleteThread(threadId: String) throws 
+    
     /**
      * Dismisses one of Helm's proposals (online); nothing runs.
      */
     func opsHelmDismiss(proposalId: String) throws  -> OpsHelmSettled
-
+    
     /**
      * A comms draft from what it is for (online), handed to the member's own mail; nothing transmits.
      */
     func opsHelmDraftComms(purpose: String, contactId: String?, toAddress: String?, channel: String?, lang: String) throws  -> OpsHelmDraft
-
+    
     /**
      * A document draft from its title and a brief (online).
      */
     func opsHelmDraftDocument(title: String, brief: String, documentKind: String?, folderPath: String?, lang: String) throws  -> OpsHelmDraft
-
+    
     /**
      * A proposed plan with its steps from a goal (online).
      */
     func opsHelmDraftPlan(goal: String, title: String?, lang: String) throws  -> OpsHelmDraft
-
+    
     /**
      * The member's rating of an assistant turn: 1, -1 (with a reason) or 0 (online).
      */
-    func opsHelmFeedback(threadId: String, messageId: String, rating: Int32, reason: String?) throws
-
+    func opsHelmFeedback(threadId: String, messageId: String, rating: Int32, reason: String?) throws 
+    
     /**
      * Forgets a memory Helm proposed (online).
      */
-    func opsHelmForgetMemory(id: String) throws
-
+    func opsHelmForgetMemory(id: String) throws 
+    
     /**
      * Reads a server conversation's history again (online).
      */
     func opsHelmHistory(threadId: String) throws  -> [OpsHelmMessage]
-
+    
     /**
      * The proposals waiting for a person, newest first (offline).
      */
     func opsHelmInbox() throws  -> [OpsHelmProposal]
-
+    
     /**
      * Keeps a memory Helm proposed (online).
      */
-    func opsHelmKeepMemory(id: String) throws
-
+    func opsHelmKeepMemory(id: String) throws 
+    
     /**
      * Files a reply from this device's model in the conversation kept here.
      */
     func opsHelmLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String]) throws  -> OpsHelmReply
-
+    
     /**
      * The turn for a model on this device (or the fixed reply for a crisis turn).
      */
     func opsHelmLocalTurn(threadId: String?, text: String, lang: String, files: [OpsAttachment]) throws  -> OpsHelmTurn
-
+    
     /**
      * A conversation's messages as kept here (offline).
      */
     func opsHelmMessages(threadId: String) throws  -> [OpsHelmMessage]
-
+    
     /**
      * The member's own model for Helm, if set.
      */
     func opsHelmOwnModel() throws  -> OpsOwnModel?
-
+    
     /**
      * The models an own address offers ("Find it for me").
      */
     func opsHelmOwnProbe(url: String, key: String?) throws  -> [String]
-
+    
     /**
      * Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
      */
     func opsHelmProposals() throws  -> [OpsHelmProposal]
-
+    
     /**
      * Reads the member's server conversations again (online).
      */
     func opsHelmRefreshThreads() throws  -> [OpsHelmThread]
-
+    
     /**
      * Asks Helm again for a server conversation's last answer (online).
      */
     func opsHelmRegenerate(threadId: String, lang: String) throws  -> OpsHelmReply
-
+    
     /**
      * Renames a conversation (a server one online).
      */
-    func opsHelmRenameThread(threadId: String, title: String) throws
-
+    func opsHelmRenameThread(threadId: String, title: String) throws 
+    
     /**
      * Up to three memories Helm proposes from a conversation (online); drafts until kept.
      */
     func opsHelmReviewMemories(threadId: String, lang: String) throws  -> [OpsHelmMemory]
-
+    
     /**
      * Sends the member's words to Helm where he thinks (`dutiva` or `own`), with any files; a crisis turn goes nowhere.
      */
     func opsHelmSend(threadId: String?, text: String, lang: String, files: [OpsAttachment]) throws  -> OpsHelmReply
-
+    
     /**
      * The organization's or a module's summary: the server's counts, worded (online).
      */
     func opsHelmSummary(scope: String, lang: String) throws  -> OpsHelmSummary
-
+    
     /**
      * The member's conversations with Helm, newest first (offline).
      */
     func opsHelmThreads() throws  -> [OpsHelmThread]
-
+    
     /**
      * What this member's Helm is told of: role, tier and tools (online).
      */
     func opsHelmTools() throws  -> OpsHelmTools
-
+    
     /**
      * Undoes the drafts of an assistant turn while each is as written (online); how many went back.
      */
     func opsHelmUndo(threadId: String, messageId: String) throws  -> UInt32
-
+    
     /**
      * The holdings (offline).
      */
     func opsHoldings() throws  -> [OpsHolding]
-
+    
     /**
      * Home as of `now` (RFC 3339 with the member's offset; blank for this moment in UTC): the member's tasks due that day and those late, approvals they may decide, open opportunities, the records changed last, filings due within 30 days or late, unread notifications. From stored rows only, within the member's reach.
      */
     func opsHome(now: String) throws  -> OpsHome
-
+    
     /**
      * The note that invites `email` into the active organization as `role`, as a `mailto:` for the inviter's own mail, in `lang`'s words (`fr`, else English): the organization, the role, where to sign in ([`OPS_SIGN_IN_URL`]) and with which address. Offline; Ops sends nothing.
      */
     func opsInvitationMailto(email: String, role: String, lang: String) throws  -> String
-
+    
     /**
      * The active organization's open invitations (online; owners and admins).
      */
     func opsInvitations() throws  -> [OpsInvitation]
-
+    
     /**
      * Invites an address into the active organization (online; owners and admins; `ops_invite`): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the note ([`Core::ops_invitation_mailto`]) to the inviter's own mail. The invitation's id.
      */
     func opsInvite(email: String, role: String, modules: [String], accessExpiresAt: String?) throws  -> String
-
+    
     /**
      * The knowledge entries, by title (offline).
      */
     func opsKnowledge() throws  -> [OpsKnowledgeEntry]
-
+    
     /**
      * Leaves the active organization (online; an expired member may too); its records leave this device.
      */
     func opsLeaveOrganization() throws  -> OpsDoor
-
+    
     /**
      * Records a filing filed, on `on` (today when blank): a member's record that it was filed, not a certification. Final.
      */
-    func opsMarkFilingFiled(id: String, on: String?) throws
-
+    func opsMarkFilingFiled(id: String, on: String?) throws 
+    
     /**
      * Marks a knowledge entry reviewed now (offline, queued).
      */
-    func opsMarkKnowledgeReviewed(id: String) throws
-
+    func opsMarkKnowledgeReviewed(id: String) throws 
+    
     /**
      * Marks a notification read (offline, queued).
      */
-    func opsMarkNotificationRead(id: String) throws
-
+    func opsMarkNotificationRead(id: String) throws 
+    
     /**
      * The organizations this member belongs to, as last read (offline); an expired one included, flagged.
      */
     func opsMemberships() throws  -> [OpsMembership]
-
+    
     /**
      * Merges a contact into another (offline, queued): `from` points at `into` and its activities move there. Nothing is deleted.
      */
-    func opsMergeContact(from: String, into: String) throws
-
+    func opsMergeContact(from: String, into: String) throws 
+    
     /**
      * Moves a step to `position` (from 1; past the end is the end) and renumbers its plan 1, 2, 3… (offline, queued).
      */
-    func opsMovePlanStep(id: String, position: UInt32) throws
-
+    func opsMovePlanStep(id: String, position: UInt32) throws 
+    
     /**
      * The movements, latest booked first (offline).
      */
     func opsMovements() throws  -> [OpsMovement]
-
+    
     /**
      * The member's own id in the active organization (what an assignee or an author names), as the last sync read the team.
      */
     func opsMyMemberId() throws  -> String?
-
+    
     /**
      * The member's notifications, newest first (offline).
      */
     func opsNotifications() throws  -> [OpsNotification]
-
+    
     /**
      * The directors and officers (offline): serving ones first.
      */
     func opsOfficers() throws  -> [OpsOfficer]
-
+    
     /**
      * The organization's opportunities, newest first (offline).
      */
     func opsOpportunities() throws  -> [OpsOpportunity]
-
+    
     /**
      * The parties, by name (offline).
      */
     func opsParties() throws  -> [OpsParty]
-
+    
     /**
      * A plan's steps, in order (offline).
      */
     func opsPlanSteps(planId: String) throws  -> [OpsPlanStep]
-
+    
     /**
      * The plans, newest first (offline).
      */
     func opsPlans() throws  -> [OpsPlan]
-
+    
     /**
      * Records that a draft went out, as the member attests (now, or the time given): `sent_recorded`, final.
      */
-    func opsRecordCommsSent(id: String, at: String?) throws
-
+    func opsRecordCommsSent(id: String, at: String?) throws 
+    
     /**
      * Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
      */
     func opsRecordKinds() throws  -> [OpsRecordKind]
-
+    
     /**
      * What a person would call a stored record of `table`, if it is here and the member reaches it (offline): an approval's subject, a link.
      */
     func opsRecordTitle(table: String, id: String) throws  -> String?
-
+    
     /**
      * The stored records of a table the member reaches, each with what a person would call it, by that title (offline): what a link or an approval offers. A merged contact is left out.
      */
     func opsRecordsOf(table: String) throws  -> [OpsRecordRef]
-
+    
     /**
      * Removes someone from the active organization (online; owners and admins; the last owner stays).
      */
-    func opsRemoveMember(userId: String) throws
-
+    func opsRemoveMember(userId: String) throws 
+    
     /**
      * Asks for an approval of a record (offline, queued): pending, the member its requester. A subject the member reaches must be stored here. Its id.
      */
     func opsRequestApproval(subjectType: String, subjectId: String, note: String) throws  -> String
-
+    
     /**
      * Saves an account (offline, queued); its currency is fixed once it has movements.
      */
     func opsSaveAccount(a: OpsAccount) throws  -> String
-
+    
     /**
      * Logs an activity (offline, queued); its links must be stored here.
      */
     func opsSaveActivity(a: OpsActivity) throws  -> String
-
+    
     /**
      * Saves a capital call (offline, queued) in its commitment's currency; received, it is dated and counts toward `called`, which may not pass `committed`.
      */
     func opsSaveCapitalCall(c: OpsCapitalCall) throws  -> String
-
+    
     /**
      * Saves a commitment (offline, queued). `called` is never sent; the commitment can't drop below what has been received, nor change currency once called.
      */
     func opsSaveCommitment(c: OpsCommitment) throws  -> String
-
+    
     /**
      * Saves a comms draft (offline, queued): `draft ⇄ approved`, or `dismissed`. A recorded or dismissed draft is final; `sent_recorded` comes only from [`Core::ops_record_comms_sent`].
      */
     func opsSaveCommsDraft(d: OpsCommsDraft) throws  -> String
-
+    
     /**
      * Logs a correspondence (offline, queued).
      */
     func opsSaveCommsLog(l: OpsCommsLog) throws  -> String
-
+    
     /**
      * Saves a company (offline, queued).
      */
     func opsSaveCompany(c: OpsCompany) throws  -> String
-
+    
     /**
      * Saves a contact (offline, queued); its dedupe key is made here and another unmerged contact with the same one is refused.
      */
     func opsSaveContact(c: OpsContact) throws  -> String
-
+    
     /**
      * Saves a deal (offline, queued): its stage moves among the open ones or to `closed` or `passed`, which stay.
      */
     func opsSaveDeal(d: OpsDeal) throws  -> String
-
+    
     /**
      * Saves a document's details (offline, queued); its versions come from [`Core::ops_add_document_version`].
      */
     func opsSaveDocument(d: OpsDocument) throws  -> String
-
+    
     /**
      * Links a document to a record (offline, queued), once.
      */
     func opsSaveDocumentLink(l: OpsDocumentLink) throws  -> String
-
+    
     /**
      * Saves an entity (offline, queued); its parent never makes a cycle.
      */
     func opsSaveEntity(e: OpsEntity) throws  -> String
-
+    
     /**
      * Saves a filing (offline, queued). A new one is `upcoming` (blank) or `filed` (on `filed_at`, today when blank); a held one keeps its status, which only the sweep moves by date ([`Core::ops_mark_filing_filed`] records it filed, [`Core::ops_unfile_filing`] takes that back); a filed one is edited only once taken back.
      */
     func opsSaveFiling(f: OpsFiling) throws  -> String
-
+    
     /**
      * Writes a decision journal entry (offline, queued), in the member's own words.
      */
     func opsSaveFinanceDecision(d: OpsFinanceDecision) throws  -> String
-
+    
     /**
      * Saves a governance decision (offline, queued).
      */
     func opsSaveGovDecision(d: OpsGovDecision) throws  -> String
-
+    
     /**
      * Saves a minute-book record (offline, queued): `draft → final → archived`; a final one never returns to draft.
      */
     func opsSaveGovRecord(r: OpsGovRecord) throws  -> String
-
+    
     /**
      * Saves a holding (offline, queued); its position's amounts exact.
      */
     func opsSaveHolding(h: OpsHolding) throws  -> String
-
+    
     /**
      * Saves a knowledge entry (offline, queued); nothing returns to draft.
      */
     func opsSaveKnowledge(k: OpsKnowledgeEntry) throws  -> String
-
+    
     /**
      * Books a movement (offline, queued): signed, never zero, in its account's currency.
      */
     func opsSaveMovement(m: OpsMovement) throws  -> String
-
+    
     /**
      * Saves a director or officer (offline, queued); a resignation is not before the appointment.
      */
     func opsSaveOfficer(o: OpsOfficer) throws  -> String
-
+    
     /**
      * Saves an opportunity (offline, queued). Its stage moves among `lead`, `qualified` and `proposal`, then to `won` or `lost`, which stay; `closed_at` is stamped on closing; a reason only when lost.
      */
     func opsSaveOpportunity(o: OpsOpportunity) throws  -> String
-
+    
     /**
      * Saves a party (offline, queued). Its CRM company, when the member reaches relationships, must be stored here.
      */
     func opsSaveParty(p: OpsParty) throws  -> String
-
+    
     /**
      * Saves a plan (offline, queued): `draft ⇄ proposed`, `active → completed`, anything but archived to `archived`. Activating is [`Core::ops_activate_plan`].
      */
     func opsSavePlan(p: OpsPlan) throws  -> String
-
+    
     /**
      * Saves a plan's step (offline, queued); a new one at position 0 goes after the last. Two steps never share a place.
      */
     func opsSavePlanStep(s: OpsPlanStep) throws  -> String
-
+    
     /**
      * Saves a shareholding (offline, queued); the count is exact.
      */
     func opsSaveShareholder(h: OpsShareholder) throws  -> String
-
+    
     /**
      * Saves a task (offline, queued). A new one is open, in progress or blocked; done and cancelled are final.
      */
     func opsSaveTask(t: OpsTask) throws  -> String
-
+    
     /**
      * Saves a workflow (offline, queued): its steps in order, its recurrence, whether it fires.
      */
     func opsSaveWorkflow(w: OpsWorkflow) throws  -> String
-
+    
     /**
      * OPS: sets the organization's ceiling (an admin's). `rejected`
      * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
      */
     func opsSetAgentCeiling(caps: [AgentCap]) throws  -> [AgentCap]
-
+    
     /**
      * Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
      */
-    func opsSetDisplayName(name: String) throws
-
+    func opsSetDisplayName(name: String) throws 
+    
     /**
      * Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
      */
-    func opsSetRole(userId: String, role: String, modules: [String], accessExpiresAt: String?) throws
-
+    func opsSetRole(userId: String, role: String, modules: [String], accessExpiresAt: String?) throws 
+    
     /**
      * Moves a task to another status (offline, queued), as a save would.
      */
-    func opsSetTaskStatus(id: String, status: String) throws
-
+    func opsSetTaskStatus(id: String, status: String) throws 
+    
     /**
      * The shareholders, largest holding first (offline).
      */
     func opsShareholders() throws  -> [OpsShareholder]
-
+    
     /**
      * Fires an active workflow by hand (online; Work's write; `ops_start_workflow`), about one linkable record or none: what waits is sent first, then the server writes the run and an open task per step, sourced to the run, which are read back. The run's id.
      */
     func opsStartWorkflow(workflowId: String, subjectType: String?, subjectId: String?) throws  -> String
-
+    
     /**
      * The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
      */
     func opsTasks() throws  -> [OpsTask]
-
+    
     /**
      * The active organization's team, by role then joining (offline).
      */
     func opsTeam() throws  -> [OpsTeamMember]
-
+    
     /**
      * Takes back a filing's filed mark (offline, queued): `upcoming` again, its filed day cleared; the sweep re-dates it on its next pass.
      */
-    func opsUnfileFiling(id: String) throws
-
+    func opsUnfileFiling(id: String) throws 
+    
     /**
      * Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
      */
-    func opsUpdateOrganization(name: String?, legalName: String?, country: String?, defaultLocale: String?) throws
-
+    func opsUpdateOrganization(name: String?, legalName: String?, country: String?, defaultLocale: String?) throws 
+    
     /**
      * Withdraws an open invitation (online; owners and admins).
      */
-    func opsWithdrawInvitation(id: String) throws
-
+    func opsWithdrawInvitation(id: String) throws 
+    
     /**
      * The workflows' latest runs, newest first, as the server wrote them.
      */
     func opsWorkflowRuns() throws  -> [OpsWorkflowRun]
-
+    
     /**
      * The workflows, by title (offline).
      */
     func opsWorkflows() throws  -> [OpsWorkflow]
-
+    
     /**
      * Emails a sign-in code.
      *
      * # Errors
      * `Offline`, `Rejected`.
      */
-    func requestCode(email: String) throws
-
+    func requestCode(email: String) throws 
+    
     /**
      * Works in another of the member's organizations.
      */
-    func setOpsActiveOrganization(organizationId: String) throws
-
+    func setOpsActiveOrganization(organizationId: String) throws 
+    
     /**
      * Chooses where Helm thinks on this device; never synced.
      */
-    func setOpsHelmBrain(brain: String) throws
-
+    func setOpsHelmBrain(brain: String) throws 
+    
     /**
      * Keeps the member's own model for Helm (its key, if typed, stays in the vault).
      */
-    func setOpsHelmOwnModel(url: String, model: String, key: String?) throws
-
+    func setOpsHelmOwnModel(url: String, model: String, key: String?) throws 
+    
     /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
      * A store failure.
      */
-    func signOut() throws
-
+    func signOut() throws 
+    
     /**
      * The signed-in email, if any. Works offline.
      *
@@ -14110,7 +17483,7 @@ public protocol OpsCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func signedInEmail() throws  -> String?
-
+    
     /**
      * Sends queued entries in order, then refreshes the device's copy.
      *
@@ -14118,15 +17491,15 @@ public protocol OpsCoreProtocol: AnyObject, Sendable {
      * `SignedOut`, `Offline`, `Server`.
      */
     func sync() throws  -> SyncResult
-
+    
     /**
      * Signs in with the emailed code.
      *
      * # Errors
      * `Rejected` for a wrong or expired code.
      */
-    func verifyCode(email: String, code: String) throws
-
+    func verifyCode(email: String, code: String) throws 
+    
 }
 /**
  * Ops's product core (ADR-0031). Thread-safe; hold one for the app's
@@ -14183,7 +17556,7 @@ open class OpsCore: OpsCoreProtocol, @unchecked Sendable {
         try! rustCall { uniffi_dutiva_uniffi_fn_free_opscore(handle, $0) }
     }
 
-
+    
     /**
      * Opens Dutiva Ops: the member's organizations and their records.
      *
@@ -14201,9 +17574,9 @@ public static func `open`(dbPath: String, key: Data, supabaseUrl: String, anonKe
     )
 })
 }
+    
 
-
-
+    
     /**
      * Signs in from the emailed link's landing URL — its fragment carries
      * the session tokens.
@@ -14220,7 +17593,7 @@ open func acceptLink(url: String)throws   {try rustCallWithError(FfiConverterTyp
     )
 }
 }
-
+    
     /**
      * Applies a pending proposal, as the person. `rejected` (`not_found`,
      * `not_pending`); a refusal from the product's rules comes back on
@@ -14235,7 +17608,7 @@ open func agentApprove(id: String)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * Looks now, because the person asked: proposals only, at `suggest`
      * or above; nothing acts on its own.
@@ -14248,7 +17621,7 @@ open func agentAsk()throws  -> AgentRun  {
     )
 })
 }
-
+    
     /**
      * Declines a pending proposal: nothing changes, and it isn't made
      * again. `rejected` (`not_found`, `not_pending`).
@@ -14262,7 +17635,7 @@ open func agentDecline(id: String)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * Puts a pending proposal off ("Later"): out of sight for `days` (3
      * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
@@ -14278,7 +17651,7 @@ open func agentLater(id: String, days: UInt32)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * What became of every decided proposal, newest first.
      */
@@ -14291,7 +17664,7 @@ open func agentLog(limit: UInt32)throws  -> [AgentProposal]  {
     )
 })
 }
-
+    
     /**
      * "Fewer like this": declines it and stops that kind of suggestion on
      * this device. `rejected` (`not_found`, `not_pending`).
@@ -14305,7 +17678,7 @@ open func agentMute(id: String)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * What waits for the person, oldest first.
      */
@@ -14317,7 +17690,7 @@ open func agentProposals()throws  -> [AgentProposal]  {
     )
 })
 }
-
+    
     /**
      * Works through what the assistant can prepare: expires what waited
      * too long, makes proposals, applies those whose kind may act.
@@ -14330,7 +17703,7 @@ open func agentRun()throws  -> AgentRun  {
     )
 })
 }
-
+    
     /**
      * Lets a kind of action run on its own, or stops it.
      * `rejected` (`unknown_kind`, `above_ceiling`).
@@ -14345,7 +17718,7 @@ open func agentSetAct(kind: String, on: Bool)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
      * withdraws what is pending. `rejected` (`unknown_level`).
@@ -14359,7 +17732,7 @@ open func agentSetLevel(level: String)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Pauses the assistant, or picks up again.
      */
@@ -14372,7 +17745,7 @@ open func agentSetPaused(paused: Bool)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
      * (`out_of_range`).
@@ -14386,7 +17759,7 @@ open func agentSetWeekly(day: UInt32?)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * The person's choices for this app's assistant.
      */
@@ -14398,7 +17771,7 @@ open func agentSettings()throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
      * `cannot_undo`).
@@ -14412,7 +17785,7 @@ open func agentUndo(id: String)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * Suggests that kind (an action) again.
      */
@@ -14425,7 +17798,7 @@ open func agentUnmute(action: String)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Forgets the member's own model and its key.
      */
@@ -14436,7 +17809,7 @@ open func clearOpsHelmOwnModel()throws   {try rustCallWithError(FfiConverterType
     )
 }
 }
-
+    
     /**
      * An account's balance: the exact sum of its stored movements, in its currency (offline). A record, not a ledger: what was booked here.
      */
@@ -14449,7 +17822,7 @@ open func opsAccountBalance(accountId: String)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Every account's balance at once (offline): the exact sum of each one's stored movements, in its currency, for each account the member reaches.
      */
@@ -14461,7 +17834,7 @@ open func opsAccountBalances()throws  -> [OpsAccountBalance]  {
     )
 })
 }
-
+    
     /**
      * The accounts, by name (offline).
      */
@@ -14473,7 +17846,7 @@ open func opsAccounts()throws  -> [OpsAccount]  {
     )
 })
 }
-
+    
     /**
      * Activates a draft or proposed plan starting on `start` (`YYYY-MM-DD`): each step becomes a task, due `offset_days` after the start, assigned to its default, sourced to the step. Its id.
      */
@@ -14487,7 +17860,7 @@ open func opsActivatePlan(id: String, start: String)throws  -> [String]  {
     )
 })
 }
-
+    
     /**
      * The organization the member works in: the one chosen, else the first.
      */
@@ -14499,7 +17872,7 @@ open func opsActiveMembership()throws  -> OpsMembership?  {
     )
 })
 }
-
+    
     /**
      * The organization's activities, latest first (offline).
      */
@@ -14511,7 +17884,7 @@ open func opsActivities()throws  -> [OpsActivity]  {
     )
 })
 }
-
+    
     /**
      * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), its text kept with it (at most 1 MiB) and its hash computed here; it becomes the document's current version. Its id.
      */
@@ -14526,7 +17899,7 @@ open func opsAddDocumentVersion(documentId: String, storagePath: String, content
     )
 })
 }
-
+    
     /**
      * OPS: how far the organization lets Helm go, kind by kind
      * (only the kinds it lowers).
@@ -14539,7 +17912,7 @@ open func opsAgentCeiling()throws  -> [AgentCap]  {
     )
 })
 }
-
+    
     /**
      * The approvals, pending first, then newest (offline).
      */
@@ -14551,7 +17924,7 @@ open func opsApprovals()throws  -> [OpsApproval]  {
     )
 })
 }
-
+    
     /**
      * The organization's audit trail, newest first (owners and admins; the latest 200 as the last sync read them).
      */
@@ -14563,7 +17936,7 @@ open func opsAuditEvents()throws  -> [OpsAuditEvent]  {
     )
 })
 }
-
+    
     /**
      * Takes back the active organization's closing (an owner, before its purge; online).
      */
@@ -14575,7 +17948,7 @@ open func opsCancelCloseOrganization()throws  -> OpsDoor  {
     )
 })
 }
-
+    
     /**
      * The capital calls, by due day (offline).
      */
@@ -14587,7 +17960,7 @@ open func opsCapitalCalls()throws  -> [OpsCapitalCall]  {
     )
 })
 }
-
+    
     /**
      * Closes the active organization (its owner, typing its name; online): purged in 30 days unless cancelled.
      */
@@ -14600,7 +17973,7 @@ open func opsCloseOrganization(confirmName: String)throws  -> OpsDoor  {
     )
 })
 }
-
+    
     /**
      * The commitments, each with `called` the exact sum of its received calls (offline).
      */
@@ -14612,7 +17985,7 @@ open func opsCommitments()throws  -> [OpsCommitment]  {
     )
 })
 }
-
+    
     /**
      * The organization's comms drafts, newest first (offline).
      */
@@ -14624,7 +17997,7 @@ open func opsCommsDrafts()throws  -> [OpsCommsDraft]  {
     )
 })
 }
-
+    
     /**
      * The organization's comms log, latest first (offline).
      */
@@ -14636,7 +18009,7 @@ open func opsCommsLog()throws  -> [OpsCommsLog]  {
     )
 })
 }
-
+    
     /**
      * The `mailto:` that hands a draft to the member's own mail, to its `to_address` (blank: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
      */
@@ -14650,7 +18023,7 @@ open func opsCommsMailto(id: String, lang: String)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * The organization's companies, by name (offline).
      */
@@ -14662,7 +18035,7 @@ open func opsCompanies()throws  -> [OpsCompany]  {
     )
 })
 }
-
+    
     /**
      * The organization's contacts, by name (offline); merged ones are kept as history, not listed.
      */
@@ -14674,7 +18047,7 @@ open func opsContacts()throws  -> [OpsContact]  {
     )
 })
 }
-
+    
     /**
      * Creates the member's organization (self-serve); they are its owner and work in it.
      */
@@ -14687,7 +18060,7 @@ open func opsCreateOrganization(name: String)throws  -> OpsDoor  {
     )
 })
 }
-
+    
     /**
      * The deals, newest first (offline).
      */
@@ -14699,7 +18072,7 @@ open func opsDeals()throws  -> [OpsDeal]  {
     )
 })
 }
-
+    
     /**
      * Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
      */
@@ -14713,7 +18086,7 @@ open func opsDecideApproval(id: String, approve: Bool, note: String)throws   {tr
     )
 }
 }
-
+    
     /**
      * Deletes the member's Ops account (online), then forgets this device's copy; the organizations it leaves closing.
      */
@@ -14725,7 +18098,7 @@ open func opsDeleteAccount()throws  -> [String]  {
     )
 })
 }
-
+    
     /**
      * The member's organizations that keep their account (offline): those they alone own while others still belong, open ones only, as the door last read each team. After a `last_owner` refusal the door has just been read again, so these are the ones the server named.
      */
@@ -14737,7 +18110,7 @@ open func opsDeleteAccountBlockers()throws  -> [OpsMembership]  {
     )
 })
 }
-
+    
     /**
      * Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
      */
@@ -14750,7 +18123,7 @@ open func opsDeleteRecord(kind: String, id: String)throws   {try rustCallWithErr
     )
 }
 }
-
+    
     /**
      * Other documents with the same content as this one (a warning; never merged).
      */
@@ -14763,7 +18136,7 @@ open func opsDocumentDuplicates(id: String)throws  -> [String]  {
     )
 })
 }
-
+    
     /**
      * The links from documents to records (offline).
      */
@@ -14775,7 +18148,7 @@ open func opsDocumentLinks()throws  -> [OpsDocumentLink]  {
     )
 })
 }
-
+    
     /**
      * A document's versions, by number (offline).
      */
@@ -14788,7 +18161,7 @@ open func opsDocumentVersions(documentId: String)throws  -> [OpsDocumentVersion]
     )
 })
 }
-
+    
     /**
      * The documents, the latest changed first (offline).
      */
@@ -14800,7 +18173,7 @@ open func opsDocuments()throws  -> [OpsDocument]  {
     )
 })
 }
-
+    
     /**
      * The documents linked to a record (offline): records surface their documents by link.
      */
@@ -14814,7 +18187,7 @@ open func opsDocumentsFor(entityType: String, entityId: String)throws  -> [OpsDo
     )
 })
 }
-
+    
     /**
      * The door (online): claims any invitation waiting for this email, then reads the member's organizations and each one's team.
      */
@@ -14826,7 +18199,7 @@ open func opsDoor()throws  -> OpsDoor  {
     )
 })
 }
-
+    
     /**
      * The entities, by legal name (offline).
      */
@@ -14838,7 +18211,7 @@ open func opsEntities()throws  -> [OpsEntity]  {
     )
 })
 }
-
+    
     /**
      * Everything the member reaches in the active organization, from the device's copy as of the last sync and what waits to be sent, as one JSON document (offline): the organization's profile, the member, the team, each module's records by table (money as exact decimal text beside its currency, dates as stored), their notifications, and the trail for owners and admins. No other organization's rows, no key or token. The trail's `export` row goes on the next sync. `lang` (`fr`, else English) words the note.
      */
@@ -14851,7 +18224,7 @@ open func opsExport(lang: String)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Each table the member reaches that holds a record, as one CSV file (`crm_companies.csv`; offline; RFC 4180, a header of every column, `id` first; a list or an object as its JSON): the same rows as [`Core::ops_export`], one export for the trail.
      */
@@ -14863,7 +18236,7 @@ open func opsExportCsv()throws  -> [OpsExportFile]  {
     )
 })
 }
-
+    
     /**
      * The filings, by due day (offline).
      */
@@ -14875,7 +18248,7 @@ open func opsFilings()throws  -> [OpsFiling]  {
     )
 })
 }
-
+    
     /**
      * The decision journal, latest first (offline).
      */
@@ -14887,7 +18260,7 @@ open func opsFinanceDecisions()throws  -> [OpsFinanceDecision]  {
     )
 })
 }
-
+    
     /**
      * The governance decisions, latest first (offline).
      */
@@ -14899,7 +18272,7 @@ open func opsGovDecisions()throws  -> [OpsGovDecision]  {
     )
 })
 }
-
+    
     /**
      * The minute book, latest first (offline).
      */
@@ -14911,7 +18284,7 @@ open func opsGovRecords()throws  -> [OpsGovRecord]  {
     )
 })
 }
-
+    
     /**
      * Where Helm thinks on this device: `dutiva`, `device` or `own`.
      */
@@ -14923,7 +18296,7 @@ open func opsHelmBrain()throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Clears a conversation's messages and keeps it (a server one online).
      */
@@ -14935,7 +18308,7 @@ open func opsHelmClearThread(threadId: String)throws   {try rustCallWithError(Ff
     )
 }
 }
-
+    
     /**
      * Confirms one of Helm's proposals (online): the server runs it under the confirmer's session.
      */
@@ -14948,7 +18321,7 @@ open func opsHelmConfirm(proposalId: String)throws  -> OpsHelmSettled  {
     )
 })
 }
-
+    
     /**
      * Deletes a conversation (a server one online; one kept here is forgotten).
      */
@@ -14960,7 +18333,7 @@ open func opsHelmDeleteThread(threadId: String)throws   {try rustCallWithError(F
     )
 }
 }
-
+    
     /**
      * Dismisses one of Helm's proposals (online); nothing runs.
      */
@@ -14973,7 +18346,7 @@ open func opsHelmDismiss(proposalId: String)throws  -> OpsHelmSettled  {
     )
 })
 }
-
+    
     /**
      * A comms draft from what it is for (online), handed to the member's own mail; nothing transmits.
      */
@@ -14990,7 +18363,7 @@ open func opsHelmDraftComms(purpose: String, contactId: String?, toAddress: Stri
     )
 })
 }
-
+    
     /**
      * A document draft from its title and a brief (online).
      */
@@ -15007,7 +18380,7 @@ open func opsHelmDraftDocument(title: String, brief: String, documentKind: Strin
     )
 })
 }
-
+    
     /**
      * A proposed plan with its steps from a goal (online).
      */
@@ -15022,7 +18395,7 @@ open func opsHelmDraftPlan(goal: String, title: String?, lang: String)throws  ->
     )
 })
 }
-
+    
     /**
      * The member's rating of an assistant turn: 1, -1 (with a reason) or 0 (online).
      */
@@ -15037,7 +18410,7 @@ open func opsHelmFeedback(threadId: String, messageId: String, rating: Int32, re
     )
 }
 }
-
+    
     /**
      * Forgets a memory Helm proposed (online).
      */
@@ -15049,7 +18422,7 @@ open func opsHelmForgetMemory(id: String)throws   {try rustCallWithError(FfiConv
     )
 }
 }
-
+    
     /**
      * Reads a server conversation's history again (online).
      */
@@ -15062,7 +18435,7 @@ open func opsHelmHistory(threadId: String)throws  -> [OpsHelmMessage]  {
     )
 })
 }
-
+    
     /**
      * The proposals waiting for a person, newest first (offline).
      */
@@ -15074,7 +18447,7 @@ open func opsHelmInbox()throws  -> [OpsHelmProposal]  {
     )
 })
 }
-
+    
     /**
      * Keeps a memory Helm proposed (online).
      */
@@ -15086,7 +18459,7 @@ open func opsHelmKeepMemory(id: String)throws   {try rustCallWithError(FfiConver
     )
 }
 }
-
+    
     /**
      * Files a reply from this device's model in the conversation kept here.
      */
@@ -15102,7 +18475,7 @@ open func opsHelmLocalAnswer(threadId: String?, text: String, reply: String, fil
     )
 })
 }
-
+    
     /**
      * The turn for a model on this device (or the fixed reply for a crisis turn).
      */
@@ -15118,7 +18491,7 @@ open func opsHelmLocalTurn(threadId: String?, text: String, lang: String, files:
     )
 })
 }
-
+    
     /**
      * A conversation's messages as kept here (offline).
      */
@@ -15131,7 +18504,7 @@ open func opsHelmMessages(threadId: String)throws  -> [OpsHelmMessage]  {
     )
 })
 }
-
+    
     /**
      * The member's own model for Helm, if set.
      */
@@ -15143,7 +18516,7 @@ open func opsHelmOwnModel()throws  -> OpsOwnModel?  {
     )
 })
 }
-
+    
     /**
      * The models an own address offers ("Find it for me").
      */
@@ -15157,7 +18530,7 @@ open func opsHelmOwnProbe(url: String, key: String?)throws  -> [String]  {
     )
 })
 }
-
+    
     /**
      * Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
      */
@@ -15169,7 +18542,7 @@ open func opsHelmProposals()throws  -> [OpsHelmProposal]  {
     )
 })
 }
-
+    
     /**
      * Reads the member's server conversations again (online).
      */
@@ -15181,7 +18554,7 @@ open func opsHelmRefreshThreads()throws  -> [OpsHelmThread]  {
     )
 })
 }
-
+    
     /**
      * Asks Helm again for a server conversation's last answer (online).
      */
@@ -15195,7 +18568,7 @@ open func opsHelmRegenerate(threadId: String, lang: String)throws  -> OpsHelmRep
     )
 })
 }
-
+    
     /**
      * Renames a conversation (a server one online).
      */
@@ -15208,7 +18581,7 @@ open func opsHelmRenameThread(threadId: String, title: String)throws   {try rust
     )
 }
 }
-
+    
     /**
      * Up to three memories Helm proposes from a conversation (online); drafts until kept.
      */
@@ -15222,7 +18595,7 @@ open func opsHelmReviewMemories(threadId: String, lang: String)throws  -> [OpsHe
     )
 })
 }
-
+    
     /**
      * Sends the member's words to Helm where he thinks (`dutiva` or `own`), with any files; a crisis turn goes nowhere.
      */
@@ -15238,7 +18611,7 @@ open func opsHelmSend(threadId: String?, text: String, lang: String, files: [Ops
     )
 })
 }
-
+    
     /**
      * The organization's or a module's summary: the server's counts, worded (online).
      */
@@ -15252,7 +18625,7 @@ open func opsHelmSummary(scope: String, lang: String)throws  -> OpsHelmSummary  
     )
 })
 }
-
+    
     /**
      * The member's conversations with Helm, newest first (offline).
      */
@@ -15264,7 +18637,7 @@ open func opsHelmThreads()throws  -> [OpsHelmThread]  {
     )
 })
 }
-
+    
     /**
      * What this member's Helm is told of: role, tier and tools (online).
      */
@@ -15276,7 +18649,7 @@ open func opsHelmTools()throws  -> OpsHelmTools  {
     )
 })
 }
-
+    
     /**
      * Undoes the drafts of an assistant turn while each is as written (online); how many went back.
      */
@@ -15290,7 +18663,7 @@ open func opsHelmUndo(threadId: String, messageId: String)throws  -> UInt32  {
     )
 })
 }
-
+    
     /**
      * The holdings (offline).
      */
@@ -15302,7 +18675,7 @@ open func opsHoldings()throws  -> [OpsHolding]  {
     )
 })
 }
-
+    
     /**
      * Home as of `now` (RFC 3339 with the member's offset; blank for this moment in UTC): the member's tasks due that day and those late, approvals they may decide, open opportunities, the records changed last, filings due within 30 days or late, unread notifications. From stored rows only, within the member's reach.
      */
@@ -15315,7 +18688,7 @@ open func opsHome(now: String)throws  -> OpsHome  {
     )
 })
 }
-
+    
     /**
      * The note that invites `email` into the active organization as `role`, as a `mailto:` for the inviter's own mail, in `lang`'s words (`fr`, else English): the organization, the role, where to sign in ([`OPS_SIGN_IN_URL`]) and with which address. Offline; Ops sends nothing.
      */
@@ -15330,7 +18703,7 @@ open func opsInvitationMailto(email: String, role: String, lang: String)throws  
     )
 })
 }
-
+    
     /**
      * The active organization's open invitations (online; owners and admins).
      */
@@ -15342,7 +18715,7 @@ open func opsInvitations()throws  -> [OpsInvitation]  {
     )
 })
 }
-
+    
     /**
      * Invites an address into the active organization (online; owners and admins; `ops_invite`): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the note ([`Core::ops_invitation_mailto`]) to the inviter's own mail. The invitation's id.
      */
@@ -15358,7 +18731,7 @@ open func opsInvite(email: String, role: String, modules: [String], accessExpire
     )
 })
 }
-
+    
     /**
      * The knowledge entries, by title (offline).
      */
@@ -15370,7 +18743,7 @@ open func opsKnowledge()throws  -> [OpsKnowledgeEntry]  {
     )
 })
 }
-
+    
     /**
      * Leaves the active organization (online; an expired member may too); its records leave this device.
      */
@@ -15382,7 +18755,7 @@ open func opsLeaveOrganization()throws  -> OpsDoor  {
     )
 })
 }
-
+    
     /**
      * Records a filing filed, on `on` (today when blank): a member's record that it was filed, not a certification. Final.
      */
@@ -15395,7 +18768,7 @@ open func opsMarkFilingFiled(id: String, on: String?)throws   {try rustCallWithE
     )
 }
 }
-
+    
     /**
      * Marks a knowledge entry reviewed now (offline, queued).
      */
@@ -15407,7 +18780,7 @@ open func opsMarkKnowledgeReviewed(id: String)throws   {try rustCallWithError(Ff
     )
 }
 }
-
+    
     /**
      * Marks a notification read (offline, queued).
      */
@@ -15419,7 +18792,7 @@ open func opsMarkNotificationRead(id: String)throws   {try rustCallWithError(Ffi
     )
 }
 }
-
+    
     /**
      * The organizations this member belongs to, as last read (offline); an expired one included, flagged.
      */
@@ -15431,7 +18804,7 @@ open func opsMemberships()throws  -> [OpsMembership]  {
     )
 })
 }
-
+    
     /**
      * Merges a contact into another (offline, queued): `from` points at `into` and its activities move there. Nothing is deleted.
      */
@@ -15444,7 +18817,7 @@ open func opsMergeContact(from: String, into: String)throws   {try rustCallWithE
     )
 }
 }
-
+    
     /**
      * Moves a step to `position` (from 1; past the end is the end) and renumbers its plan 1, 2, 3… (offline, queued).
      */
@@ -15457,7 +18830,7 @@ open func opsMovePlanStep(id: String, position: UInt32)throws   {try rustCallWit
     )
 }
 }
-
+    
     /**
      * The movements, latest booked first (offline).
      */
@@ -15469,7 +18842,7 @@ open func opsMovements()throws  -> [OpsMovement]  {
     )
 })
 }
-
+    
     /**
      * The member's own id in the active organization (what an assignee or an author names), as the last sync read the team.
      */
@@ -15481,7 +18854,7 @@ open func opsMyMemberId()throws  -> String?  {
     )
 })
 }
-
+    
     /**
      * The member's notifications, newest first (offline).
      */
@@ -15493,7 +18866,7 @@ open func opsNotifications()throws  -> [OpsNotification]  {
     )
 })
 }
-
+    
     /**
      * The directors and officers (offline): serving ones first.
      */
@@ -15505,7 +18878,7 @@ open func opsOfficers()throws  -> [OpsOfficer]  {
     )
 })
 }
-
+    
     /**
      * The organization's opportunities, newest first (offline).
      */
@@ -15517,7 +18890,7 @@ open func opsOpportunities()throws  -> [OpsOpportunity]  {
     )
 })
 }
-
+    
     /**
      * The parties, by name (offline).
      */
@@ -15529,7 +18902,7 @@ open func opsParties()throws  -> [OpsParty]  {
     )
 })
 }
-
+    
     /**
      * A plan's steps, in order (offline).
      */
@@ -15542,7 +18915,7 @@ open func opsPlanSteps(planId: String)throws  -> [OpsPlanStep]  {
     )
 })
 }
-
+    
     /**
      * The plans, newest first (offline).
      */
@@ -15554,7 +18927,7 @@ open func opsPlans()throws  -> [OpsPlan]  {
     )
 })
 }
-
+    
     /**
      * Records that a draft went out, as the member attests (now, or the time given): `sent_recorded`, final.
      */
@@ -15567,7 +18940,7 @@ open func opsRecordCommsSent(id: String, at: String?)throws   {try rustCallWithE
     )
 }
 }
-
+    
     /**
      * Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
      */
@@ -15579,7 +18952,7 @@ open func opsRecordKinds()throws  -> [OpsRecordKind]  {
     )
 })
 }
-
+    
     /**
      * What a person would call a stored record of `table`, if it is here and the member reaches it (offline): an approval's subject, a link.
      */
@@ -15593,7 +18966,7 @@ open func opsRecordTitle(table: String, id: String)throws  -> String?  {
     )
 })
 }
-
+    
     /**
      * The stored records of a table the member reaches, each with what a person would call it, by that title (offline): what a link or an approval offers. A merged contact is left out.
      */
@@ -15606,7 +18979,7 @@ open func opsRecordsOf(table: String)throws  -> [OpsRecordRef]  {
     )
 })
 }
-
+    
     /**
      * Removes someone from the active organization (online; owners and admins; the last owner stays).
      */
@@ -15618,7 +18991,7 @@ open func opsRemoveMember(userId: String)throws   {try rustCallWithError(FfiConv
     )
 }
 }
-
+    
     /**
      * Asks for an approval of a record (offline, queued): pending, the member its requester. A subject the member reaches must be stored here. Its id.
      */
@@ -15633,7 +19006,7 @@ open func opsRequestApproval(subjectType: String, subjectId: String, note: Strin
     )
 })
 }
-
+    
     /**
      * Saves an account (offline, queued); its currency is fixed once it has movements.
      */
@@ -15646,7 +19019,7 @@ open func opsSaveAccount(a: OpsAccount)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Logs an activity (offline, queued); its links must be stored here.
      */
@@ -15659,7 +19032,7 @@ open func opsSaveActivity(a: OpsActivity)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a capital call (offline, queued) in its commitment's currency; received, it is dated and counts toward `called`, which may not pass `committed`.
      */
@@ -15672,7 +19045,7 @@ open func opsSaveCapitalCall(c: OpsCapitalCall)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a commitment (offline, queued). `called` is never sent; the commitment can't drop below what has been received, nor change currency once called.
      */
@@ -15685,7 +19058,7 @@ open func opsSaveCommitment(c: OpsCommitment)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a comms draft (offline, queued): `draft ⇄ approved`, or `dismissed`. A recorded or dismissed draft is final; `sent_recorded` comes only from [`Core::ops_record_comms_sent`].
      */
@@ -15698,7 +19071,7 @@ open func opsSaveCommsDraft(d: OpsCommsDraft)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Logs a correspondence (offline, queued).
      */
@@ -15711,7 +19084,7 @@ open func opsSaveCommsLog(l: OpsCommsLog)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a company (offline, queued).
      */
@@ -15724,7 +19097,7 @@ open func opsSaveCompany(c: OpsCompany)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a contact (offline, queued); its dedupe key is made here and another unmerged contact with the same one is refused.
      */
@@ -15737,7 +19110,7 @@ open func opsSaveContact(c: OpsContact)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a deal (offline, queued): its stage moves among the open ones or to `closed` or `passed`, which stay.
      */
@@ -15750,7 +19123,7 @@ open func opsSaveDeal(d: OpsDeal)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a document's details (offline, queued); its versions come from [`Core::ops_add_document_version`].
      */
@@ -15763,7 +19136,7 @@ open func opsSaveDocument(d: OpsDocument)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Links a document to a record (offline, queued), once.
      */
@@ -15776,7 +19149,7 @@ open func opsSaveDocumentLink(l: OpsDocumentLink)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves an entity (offline, queued); its parent never makes a cycle.
      */
@@ -15789,7 +19162,7 @@ open func opsSaveEntity(e: OpsEntity)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a filing (offline, queued). A new one is `upcoming` (blank) or `filed` (on `filed_at`, today when blank); a held one keeps its status, which only the sweep moves by date ([`Core::ops_mark_filing_filed`] records it filed, [`Core::ops_unfile_filing`] takes that back); a filed one is edited only once taken back.
      */
@@ -15802,7 +19175,7 @@ open func opsSaveFiling(f: OpsFiling)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Writes a decision journal entry (offline, queued), in the member's own words.
      */
@@ -15815,7 +19188,7 @@ open func opsSaveFinanceDecision(d: OpsFinanceDecision)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a governance decision (offline, queued).
      */
@@ -15828,7 +19201,7 @@ open func opsSaveGovDecision(d: OpsGovDecision)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a minute-book record (offline, queued): `draft → final → archived`; a final one never returns to draft.
      */
@@ -15841,7 +19214,7 @@ open func opsSaveGovRecord(r: OpsGovRecord)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a holding (offline, queued); its position's amounts exact.
      */
@@ -15854,7 +19227,7 @@ open func opsSaveHolding(h: OpsHolding)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a knowledge entry (offline, queued); nothing returns to draft.
      */
@@ -15867,7 +19240,7 @@ open func opsSaveKnowledge(k: OpsKnowledgeEntry)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Books a movement (offline, queued): signed, never zero, in its account's currency.
      */
@@ -15880,7 +19253,7 @@ open func opsSaveMovement(m: OpsMovement)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a director or officer (offline, queued); a resignation is not before the appointment.
      */
@@ -15893,7 +19266,7 @@ open func opsSaveOfficer(o: OpsOfficer)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves an opportunity (offline, queued). Its stage moves among `lead`, `qualified` and `proposal`, then to `won` or `lost`, which stay; `closed_at` is stamped on closing; a reason only when lost.
      */
@@ -15906,7 +19279,7 @@ open func opsSaveOpportunity(o: OpsOpportunity)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a party (offline, queued). Its CRM company, when the member reaches relationships, must be stored here.
      */
@@ -15919,7 +19292,7 @@ open func opsSaveParty(p: OpsParty)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a plan (offline, queued): `draft ⇄ proposed`, `active → completed`, anything but archived to `archived`. Activating is [`Core::ops_activate_plan`].
      */
@@ -15932,7 +19305,7 @@ open func opsSavePlan(p: OpsPlan)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a plan's step (offline, queued); a new one at position 0 goes after the last. Two steps never share a place.
      */
@@ -15945,7 +19318,7 @@ open func opsSavePlanStep(s: OpsPlanStep)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a shareholding (offline, queued); the count is exact.
      */
@@ -15958,7 +19331,7 @@ open func opsSaveShareholder(h: OpsShareholder)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a task (offline, queued). A new one is open, in progress or blocked; done and cancelled are final.
      */
@@ -15971,7 +19344,7 @@ open func opsSaveTask(t: OpsTask)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Saves a workflow (offline, queued): its steps in order, its recurrence, whether it fires.
      */
@@ -15984,7 +19357,7 @@ open func opsSaveWorkflow(w: OpsWorkflow)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * OPS: sets the organization's ceiling (an admin's). `rejected`
      * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
@@ -15998,7 +19371,7 @@ open func opsSetAgentCeiling(caps: [AgentCap])throws  -> [AgentCap]  {
     )
 })
 }
-
+    
     /**
      * Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
      */
@@ -16010,7 +19383,7 @@ open func opsSetDisplayName(name: String)throws   {try rustCallWithError(FfiConv
     )
 }
 }
-
+    
     /**
      * Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
      */
@@ -16025,7 +19398,7 @@ open func opsSetRole(userId: String, role: String, modules: [String], accessExpi
     )
 }
 }
-
+    
     /**
      * Moves a task to another status (offline, queued), as a save would.
      */
@@ -16038,7 +19411,7 @@ open func opsSetTaskStatus(id: String, status: String)throws   {try rustCallWith
     )
 }
 }
-
+    
     /**
      * The shareholders, largest holding first (offline).
      */
@@ -16050,7 +19423,7 @@ open func opsShareholders()throws  -> [OpsShareholder]  {
     )
 })
 }
-
+    
     /**
      * Fires an active workflow by hand (online; Work's write; `ops_start_workflow`), about one linkable record or none: what waits is sent first, then the server writes the run and an open task per step, sourced to the run, which are read back. The run's id.
      */
@@ -16065,7 +19438,7 @@ open func opsStartWorkflow(workflowId: String, subjectType: String?, subjectId: 
     )
 })
 }
-
+    
     /**
      * The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
      */
@@ -16077,7 +19450,7 @@ open func opsTasks()throws  -> [OpsTask]  {
     )
 })
 }
-
+    
     /**
      * The active organization's team, by role then joining (offline).
      */
@@ -16089,7 +19462,7 @@ open func opsTeam()throws  -> [OpsTeamMember]  {
     )
 })
 }
-
+    
     /**
      * Takes back a filing's filed mark (offline, queued): `upcoming` again, its filed day cleared; the sweep re-dates it on its next pass.
      */
@@ -16101,7 +19474,7 @@ open func opsUnfileFiling(id: String)throws   {try rustCallWithError(FfiConverte
     )
 }
 }
-
+    
     /**
      * Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
      */
@@ -16116,7 +19489,7 @@ open func opsUpdateOrganization(name: String?, legalName: String?, country: Stri
     )
 }
 }
-
+    
     /**
      * Withdraws an open invitation (online; owners and admins).
      */
@@ -16128,7 +19501,7 @@ open func opsWithdrawInvitation(id: String)throws   {try rustCallWithError(FfiCo
     )
 }
 }
-
+    
     /**
      * The workflows' latest runs, newest first, as the server wrote them.
      */
@@ -16140,7 +19513,7 @@ open func opsWorkflowRuns()throws  -> [OpsWorkflowRun]  {
     )
 })
 }
-
+    
     /**
      * The workflows, by title (offline).
      */
@@ -16152,7 +19525,7 @@ open func opsWorkflows()throws  -> [OpsWorkflow]  {
     )
 })
 }
-
+    
     /**
      * Emails a sign-in code.
      *
@@ -16167,7 +19540,7 @@ open func requestCode(email: String)throws   {try rustCallWithError(FfiConverter
     )
 }
 }
-
+    
     /**
      * Works in another of the member's organizations.
      */
@@ -16179,7 +19552,7 @@ open func setOpsActiveOrganization(organizationId: String)throws   {try rustCall
     )
 }
 }
-
+    
     /**
      * Chooses where Helm thinks on this device; never synced.
      */
@@ -16191,7 +19564,7 @@ open func setOpsHelmBrain(brain: String)throws   {try rustCallWithError(FfiConve
     )
 }
 }
-
+    
     /**
      * Keeps the member's own model for Helm (its key, if typed, stays in the vault).
      */
@@ -16205,7 +19578,7 @@ open func setOpsHelmOwnModel(url: String, model: String, key: String?)throws   {
     )
 }
 }
-
+    
     /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
@@ -16219,7 +19592,7 @@ open func signOut()throws   {try rustCallWithError(FfiConverterTypeDutivaError_l
     )
 }
 }
-
+    
     /**
      * The signed-in email, if any. Works offline.
      *
@@ -16234,7 +19607,7 @@ open func signedInEmail()throws  -> String?  {
     )
 })
 }
-
+    
     /**
      * Sends queued entries in order, then refreshes the device's copy.
      *
@@ -16249,7 +19622,7 @@ open func sync()throws  -> SyncResult  {
     )
 })
 }
-
+    
     /**
      * Signs in with the emailed code.
      *
@@ -16265,9 +19638,9 @@ open func verifyCode(email: String, code: String)throws   {try rustCallWithError
     )
 }
 }
+    
 
-
-
+    
 }
 
 
@@ -16322,7 +19695,7 @@ public func FfiConverterTypeOpsCore_lower(_ value: OpsCore) -> UInt64 {
  * remains while the other products and compatibility surface move.
  */
 public protocol PressCoreProtocol: AnyObject, Sendable {
-
+    
     /**
      * Signs in from the emailed link's landing URL — its fragment carries
      * the session tokens.
@@ -16331,265 +19704,265 @@ public protocol PressCoreProtocol: AnyObject, Sendable {
      * `Rejected` when the URL has no usable tokens, `SignedOut` when the
      * server refuses them.
      */
-    func acceptLink(url: String) throws
-
+    func acceptLink(url: String) throws 
+    
     /**
      * Applies a pending proposal, as the person. `rejected` (`not_found`,
      * `not_pending`); a refusal from the product's rules comes back on
      * the proposal (`failed`, with its code).
      */
     func agentApprove(id: String) throws  -> AgentProposal
-
+    
     /**
      * Looks now, because the person asked: proposals only, at `suggest`
      * or above; nothing acts on its own.
      */
     func agentAsk() throws  -> AgentRun
-
+    
     /**
      * Declines a pending proposal: nothing changes, and it isn't made
      * again. `rejected` (`not_found`, `not_pending`).
      */
     func agentDecline(id: String) throws  -> AgentProposal
-
+    
     /**
      * Puts a pending proposal off ("Later"): out of sight for `days` (3
      * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
      * `out_of_range`).
      */
     func agentLater(id: String, days: UInt32) throws  -> AgentProposal
-
+    
     /**
      * What became of every decided proposal, newest first.
      */
     func agentLog(limit: UInt32) throws  -> [AgentProposal]
-
+    
     /**
      * "Fewer like this": declines it and stops that kind of suggestion on
      * this device. `rejected` (`not_found`, `not_pending`).
      */
     func agentMute(id: String) throws  -> AgentSettings
-
+    
     /**
      * What waits for the person, oldest first.
      */
     func agentProposals() throws  -> [AgentProposal]
-
+    
     /**
      * Works through what the assistant can prepare: expires what waited
      * too long, makes proposals, applies those whose kind may act.
      */
     func agentRun() throws  -> AgentRun
-
+    
     /**
      * Lets a kind of action run on its own, or stops it.
      * `rejected` (`unknown_kind`, `above_ceiling`).
      */
     func agentSetAct(kind: String, on: Bool) throws  -> AgentSettings
-
+    
     /**
      * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
      * withdraws what is pending. `rejected` (`unknown_level`).
      */
     func agentSetLevel(level: String) throws  -> AgentSettings
-
+    
     /**
      * Pauses the assistant, or picks up again.
      */
     func agentSetPaused(paused: Bool) throws  -> AgentSettings
-
+    
     /**
      * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
      * (`out_of_range`).
      */
     func agentSetWeekly(day: UInt32?) throws  -> AgentSettings
-
+    
     /**
      * The person's choices for this app's assistant.
      */
     func agentSettings() throws  -> AgentSettings
-
+    
     /**
      * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
      * `cannot_undo`).
      */
     func agentUndo(id: String) throws  -> AgentProposal
-
+    
     /**
      * Suggests that kind (an action) again.
      */
     func agentUnmute(action: String) throws  -> AgentSettings
-
-    func clearPressPaigeOwnModel() throws
-
-    func forgetPressPaigeThread(threadId: String) throws
-
+    
+    func clearPressPaigeOwnModel() throws 
+    
+    func forgetPressPaigeThread(threadId: String) throws 
+    
     func pressActiveMembership() throws  -> PressMembership?
-
+    
     func pressAddToList(listId: String, contactId: String) throws  -> String
-
+    
     func pressAgentCeiling() throws  -> [AgentCap]
-
+    
     func pressAssets() throws  -> [PressAsset]
-
+    
     func pressBriefs() throws  -> [PressBrief]
-
+    
     func pressCalendar(from: String, to: String, lang: String) throws  -> [PressCalendarItem]
-
+    
     func pressCampaigns() throws  -> [PressCampaign]
-
-    func pressCheckGeoPrompt(id: String, result: String, note: String) throws
-
-    func pressCheckKeyword(id: String, position: UInt8?) throws
-
+    
+    func pressCheckGeoPrompt(id: String, result: String, note: String) throws 
+    
+    func pressCheckKeyword(id: String, position: UInt8?) throws 
+    
     func pressContacts() throws  -> [PressContact]
-
+    
     func pressContent() throws  -> [PressContent]
-
+    
     func pressCreateOrganization(name: String) throws  -> PressDoor
-
-    func pressDeleteRecord(kind: String, id: String) throws
-
+    
+    func pressDeleteRecord(kind: String, id: String) throws 
+    
     func pressDeskCounts(today: String) throws  -> PressDeskCounts
-
+    
     func pressDeskRuns() throws  -> [PressDeskRun]
-
+    
     func pressDoor() throws  -> PressDoor
-
+    
     func pressDraftContent(kind: String, channel: String, title: String, notes: String) throws  -> PressDraft
-
+    
     func pressFeeds() throws  -> [PressFeed]
-
+    
     func pressFetchMeta(url: String) throws  -> PressLinkMeta
-
+    
     func pressGeoPrompts() throws  -> [PressGeoPrompt]
-
+    
     func pressKeywords() throws  -> [PressKeyword]
-
+    
     func pressLeaveOrganization() throws  -> PressDoor
-
+    
     func pressListMembers(listId: String) throws  -> [PressListMember]
-
+    
     func pressLists() throws  -> [PressList]
-
-    func pressMarkPitchSent(id: String, at: String?) throws
-
+    
+    func pressMarkPitchSent(id: String, at: String?) throws 
+    
     func pressMemberships() throws  -> [PressMembership]
-
+    
     func pressMentions() throws  -> [PressMention]
-
+    
     func pressMonthSummary(month: String, today: String, lang: String) throws  -> String
-
+    
     func pressNewsroomEmail() throws  -> String
-
+    
     func pressNewsroomUrl(lang: String, releaseId: String?) throws  -> String?
-
+    
     func pressOutlets() throws  -> [PressOutlet]
-
+    
     func pressPaigeBrain() throws  -> String
-
+    
     func pressPaigeLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String]) throws  -> PressPaigeReply
-
+    
     func pressPaigeLocalTurn(threadId: String?, text: String, lang: String, files: [PressAttachment]) throws  -> PressPaigeTurn
-
+    
     func pressPaigeMessages(threadId: String) throws  -> [PressPaigeMessage]
-
+    
     func pressPaigeOwnModel() throws  -> PressOwnModel?
-
+    
     func pressPaigeOwnProbe(url: String, key: String?) throws  -> [String]
-
+    
     func pressPaigeSend(threadId: String?, text: String, lang: String, files: [PressAttachment]) throws  -> PressPaigeReply
-
+    
     func pressPaigeThreads() throws  -> [PressPaigeThread]
-
-    func pressPaigeUndo(threadId: String, messageId: String) throws
-
+    
+    func pressPaigeUndo(threadId: String, messageId: String) throws 
+    
     func pressPitchMailto(id: String, lang: String) throws  -> String
-
-    func pressPitchOutcome(id: String, outcome: String, note: String) throws
-
+    
+    func pressPitchOutcome(id: String, outcome: String, note: String) throws 
+    
     func pressPitches() throws  -> [PressPitch]
-
-    func pressProposeBrief(kind: String, subject: String, contactId: String?) throws
-
-    func pressProposeMediaList(story: String, listId: String?, listName: String, lang: String) throws
-
-    func pressProposePitch(contactId: String, angle: String, lang: String) throws
-
-    func pressProposePrompts(lang: String) throws
-
-    func pressPublishRelease(id: String) throws
-
+    
+    func pressProposeBrief(kind: String, subject: String, contactId: String?) throws 
+    
+    func pressProposeMediaList(story: String, listId: String?, listName: String, lang: String) throws 
+    
+    func pressProposePitch(contactId: String, angle: String, lang: String) throws 
+    
+    func pressProposePrompts(lang: String) throws 
+    
+    func pressPublishRelease(id: String) throws 
+    
     func pressReleases() throws  -> [PressRelease]
-
+    
     func pressReport(month: String, today: String) throws  -> PressReport
-
+    
     func pressResolveSuggestion(id: String, accept: Bool) throws  -> String?
-
-    func pressRunSweep(what: String) throws
-
+    
+    func pressRunSweep(what: String) throws 
+    
     func pressSaveAsset(asset: PressAsset) throws  -> String
-
+    
     func pressSaveBrief(brief: PressBrief) throws  -> String
-
+    
     func pressSaveCampaign(campaign: PressCampaign) throws  -> String
-
+    
     func pressSaveContact(contact: PressContact) throws  -> String
-
+    
     func pressSaveContent(content: PressContent) throws  -> String
-
+    
     func pressSaveFeed(feed: PressFeed) throws  -> String
-
+    
     func pressSaveGeoPrompt(geoPrompt: PressGeoPrompt) throws  -> String
-
+    
     func pressSaveKeyword(keyword: PressKeyword) throws  -> String
-
+    
     func pressSaveList(list: PressList) throws  -> String
-
+    
     func pressSaveMention(mention: PressMention) throws  -> String
-
+    
     func pressSaveOutlet(outlet: PressOutlet) throws  -> String
-
+    
     func pressSavePitch(pitch: PressPitch) throws  -> String
-
+    
     func pressSaveRelease(release: PressRelease) throws  -> String
-
+    
     func pressSetAgentCeiling(caps: [AgentCap]) throws  -> [AgentCap]
-
-    func pressSetAssetVisible(id: String, visible: Bool) throws
-
-    func pressSetNewsroomEmail(email: String) throws
-
+    
+    func pressSetAssetVisible(id: String, visible: Bool) throws 
+    
+    func pressSetNewsroomEmail(email: String) throws 
+    
     func pressSuggestTone(title: String, source: String, mentionId: String?) throws  -> String
-
+    
     func pressSuggestions() throws  -> [PressSuggestion]
-
-    func pressUnpublishRelease(id: String) throws
-
+    
+    func pressUnpublishRelease(id: String) throws 
+    
     func pressWriteRelease(angle: String, facts: String) throws  -> PressDraft
-
+    
     /**
      * Emails a sign-in code.
      *
      * # Errors
      * `Offline`, `Rejected`.
      */
-    func requestCode(email: String) throws
-
-    func setPressActiveOrganization(organizationId: String) throws
-
-    func setPressPaigeBrain(brain: String) throws
-
-    func setPressPaigeOwnModel(url: String, model: String, key: String?) throws
-
+    func requestCode(email: String) throws 
+    
+    func setPressActiveOrganization(organizationId: String) throws 
+    
+    func setPressPaigeBrain(brain: String) throws 
+    
+    func setPressPaigeOwnModel(url: String, model: String, key: String?) throws 
+    
     /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
      * A store failure.
      */
-    func signOut() throws
-
+    func signOut() throws 
+    
     /**
      * The signed-in email, if any. Works offline.
      *
@@ -16597,7 +19970,7 @@ public protocol PressCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func signedInEmail() throws  -> String?
-
+    
     /**
      * Sends queued entries in order, then refreshes the device's copy.
      *
@@ -16605,15 +19978,15 @@ public protocol PressCoreProtocol: AnyObject, Sendable {
      * `SignedOut`, `Offline`, `Server`.
      */
     func sync() throws  -> SyncResult
-
+    
     /**
      * Signs in with the emailed code.
      *
      * # Errors
      * `Rejected` for a wrong or expired code.
      */
-    func verifyCode(email: String, code: String) throws
-
+    func verifyCode(email: String, code: String) throws 
+    
 }
 /**
  * Press's product core (ADR-0031). Thread-safe; hold one for the app's
@@ -16670,7 +20043,7 @@ open class PressCore: PressCoreProtocol, @unchecked Sendable {
         try! rustCall { uniffi_dutiva_uniffi_fn_free_presscore(handle, $0) }
     }
 
-
+    
     /**
      * Opens Dutiva Press: the member's organizations and their desks.
      *
@@ -16688,9 +20061,9 @@ public static func `open`(dbPath: String, key: Data, supabaseUrl: String, anonKe
     )
 })
 }
+    
 
-
-
+    
     /**
      * Signs in from the emailed link's landing URL — its fragment carries
      * the session tokens.
@@ -16707,7 +20080,7 @@ open func acceptLink(url: String)throws   {try rustCallWithError(FfiConverterTyp
     )
 }
 }
-
+    
     /**
      * Applies a pending proposal, as the person. `rejected` (`not_found`,
      * `not_pending`); a refusal from the product's rules comes back on
@@ -16722,7 +20095,7 @@ open func agentApprove(id: String)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * Looks now, because the person asked: proposals only, at `suggest`
      * or above; nothing acts on its own.
@@ -16735,7 +20108,7 @@ open func agentAsk()throws  -> AgentRun  {
     )
 })
 }
-
+    
     /**
      * Declines a pending proposal: nothing changes, and it isn't made
      * again. `rejected` (`not_found`, `not_pending`).
@@ -16749,7 +20122,7 @@ open func agentDecline(id: String)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * Puts a pending proposal off ("Later"): out of sight for `days` (3
      * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
@@ -16765,7 +20138,7 @@ open func agentLater(id: String, days: UInt32)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * What became of every decided proposal, newest first.
      */
@@ -16778,7 +20151,7 @@ open func agentLog(limit: UInt32)throws  -> [AgentProposal]  {
     )
 })
 }
-
+    
     /**
      * "Fewer like this": declines it and stops that kind of suggestion on
      * this device. `rejected` (`not_found`, `not_pending`).
@@ -16792,7 +20165,7 @@ open func agentMute(id: String)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * What waits for the person, oldest first.
      */
@@ -16804,7 +20177,7 @@ open func agentProposals()throws  -> [AgentProposal]  {
     )
 })
 }
-
+    
     /**
      * Works through what the assistant can prepare: expires what waited
      * too long, makes proposals, applies those whose kind may act.
@@ -16817,7 +20190,7 @@ open func agentRun()throws  -> AgentRun  {
     )
 })
 }
-
+    
     /**
      * Lets a kind of action run on its own, or stops it.
      * `rejected` (`unknown_kind`, `above_ceiling`).
@@ -16832,7 +20205,7 @@ open func agentSetAct(kind: String, on: Bool)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
      * withdraws what is pending. `rejected` (`unknown_level`).
@@ -16846,7 +20219,7 @@ open func agentSetLevel(level: String)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Pauses the assistant, or picks up again.
      */
@@ -16859,7 +20232,7 @@ open func agentSetPaused(paused: Bool)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
      * (`out_of_range`).
@@ -16873,7 +20246,7 @@ open func agentSetWeekly(day: UInt32?)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * The person's choices for this app's assistant.
      */
@@ -16885,7 +20258,7 @@ open func agentSettings()throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
      * `cannot_undo`).
@@ -16899,7 +20272,7 @@ open func agentUndo(id: String)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * Suggests that kind (an action) again.
      */
@@ -16912,7 +20285,7 @@ open func agentUnmute(action: String)throws  -> AgentSettings  {
     )
 })
 }
-
+    
 open func clearPressPaigeOwnModel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_clear_press_paige_own_model(
@@ -16920,7 +20293,7 @@ open func clearPressPaigeOwnModel()throws   {try rustCallWithError(FfiConverterT
     )
 }
 }
-
+    
 open func forgetPressPaigeThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_forget_press_paige_thread(
@@ -16929,7 +20302,7 @@ open func forgetPressPaigeThread(threadId: String)throws   {try rustCallWithErro
     )
 }
 }
-
+    
 open func pressActiveMembership()throws  -> PressMembership?  {
     return try  FfiConverterOptionTypePressMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -16938,7 +20311,7 @@ open func pressActiveMembership()throws  -> PressMembership?  {
     )
 })
 }
-
+    
 open func pressAddToList(listId: String, contactId: String)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -16949,7 +20322,7 @@ open func pressAddToList(listId: String, contactId: String)throws  -> String  {
     )
 })
 }
-
+    
 open func pressAgentCeiling()throws  -> [AgentCap]  {
     return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -16958,7 +20331,7 @@ open func pressAgentCeiling()throws  -> [AgentCap]  {
     )
 })
 }
-
+    
 open func pressAssets()throws  -> [PressAsset]  {
     return try  FfiConverterSequenceTypePressAsset.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -16967,7 +20340,7 @@ open func pressAssets()throws  -> [PressAsset]  {
     )
 })
 }
-
+    
 open func pressBriefs()throws  -> [PressBrief]  {
     return try  FfiConverterSequenceTypePressBrief.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -16976,7 +20349,7 @@ open func pressBriefs()throws  -> [PressBrief]  {
     )
 })
 }
-
+    
 open func pressCalendar(from: String, to: String, lang: String)throws  -> [PressCalendarItem]  {
     return try  FfiConverterSequenceTypePressCalendarItem.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -16988,7 +20361,7 @@ open func pressCalendar(from: String, to: String, lang: String)throws  -> [Press
     )
 })
 }
-
+    
 open func pressCampaigns()throws  -> [PressCampaign]  {
     return try  FfiConverterSequenceTypePressCampaign.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -16997,7 +20370,7 @@ open func pressCampaigns()throws  -> [PressCampaign]  {
     )
 })
 }
-
+    
 open func pressCheckGeoPrompt(id: String, result: String, note: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_check_geo_prompt(
@@ -17008,7 +20381,7 @@ open func pressCheckGeoPrompt(id: String, result: String, note: String)throws   
     )
 }
 }
-
+    
 open func pressCheckKeyword(id: String, position: UInt8?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_check_keyword(
@@ -17018,7 +20391,7 @@ open func pressCheckKeyword(id: String, position: UInt8?)throws   {try rustCallW
     )
 }
 }
-
+    
 open func pressContacts()throws  -> [PressContact]  {
     return try  FfiConverterSequenceTypePressContact.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17027,7 +20400,7 @@ open func pressContacts()throws  -> [PressContact]  {
     )
 })
 }
-
+    
 open func pressContent()throws  -> [PressContent]  {
     return try  FfiConverterSequenceTypePressContent.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17036,7 +20409,7 @@ open func pressContent()throws  -> [PressContent]  {
     )
 })
 }
-
+    
 open func pressCreateOrganization(name: String)throws  -> PressDoor  {
     return try  FfiConverterTypePressDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17046,7 +20419,7 @@ open func pressCreateOrganization(name: String)throws  -> PressDoor  {
     )
 })
 }
-
+    
 open func pressDeleteRecord(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_delete_record(
@@ -17056,7 +20429,7 @@ open func pressDeleteRecord(kind: String, id: String)throws   {try rustCallWithE
     )
 }
 }
-
+    
 open func pressDeskCounts(today: String)throws  -> PressDeskCounts  {
     return try  FfiConverterTypePressDeskCounts_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17066,7 +20439,7 @@ open func pressDeskCounts(today: String)throws  -> PressDeskCounts  {
     )
 })
 }
-
+    
 open func pressDeskRuns()throws  -> [PressDeskRun]  {
     return try  FfiConverterSequenceTypePressDeskRun.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17075,7 +20448,7 @@ open func pressDeskRuns()throws  -> [PressDeskRun]  {
     )
 })
 }
-
+    
 open func pressDoor()throws  -> PressDoor  {
     return try  FfiConverterTypePressDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17084,7 +20457,7 @@ open func pressDoor()throws  -> PressDoor  {
     )
 })
 }
-
+    
 open func pressDraftContent(kind: String, channel: String, title: String, notes: String)throws  -> PressDraft  {
     return try  FfiConverterTypePressDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17097,7 +20470,7 @@ open func pressDraftContent(kind: String, channel: String, title: String, notes:
     )
 })
 }
-
+    
 open func pressFeeds()throws  -> [PressFeed]  {
     return try  FfiConverterSequenceTypePressFeed.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17106,7 +20479,7 @@ open func pressFeeds()throws  -> [PressFeed]  {
     )
 })
 }
-
+    
 open func pressFetchMeta(url: String)throws  -> PressLinkMeta  {
     return try  FfiConverterTypePressLinkMeta_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17116,7 +20489,7 @@ open func pressFetchMeta(url: String)throws  -> PressLinkMeta  {
     )
 })
 }
-
+    
 open func pressGeoPrompts()throws  -> [PressGeoPrompt]  {
     return try  FfiConverterSequenceTypePressGeoPrompt.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17125,7 +20498,7 @@ open func pressGeoPrompts()throws  -> [PressGeoPrompt]  {
     )
 })
 }
-
+    
 open func pressKeywords()throws  -> [PressKeyword]  {
     return try  FfiConverterSequenceTypePressKeyword.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17134,7 +20507,7 @@ open func pressKeywords()throws  -> [PressKeyword]  {
     )
 })
 }
-
+    
 open func pressLeaveOrganization()throws  -> PressDoor  {
     return try  FfiConverterTypePressDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17143,7 +20516,7 @@ open func pressLeaveOrganization()throws  -> PressDoor  {
     )
 })
 }
-
+    
 open func pressListMembers(listId: String)throws  -> [PressListMember]  {
     return try  FfiConverterSequenceTypePressListMember.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17153,7 +20526,7 @@ open func pressListMembers(listId: String)throws  -> [PressListMember]  {
     )
 })
 }
-
+    
 open func pressLists()throws  -> [PressList]  {
     return try  FfiConverterSequenceTypePressList.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17162,7 +20535,7 @@ open func pressLists()throws  -> [PressList]  {
     )
 })
 }
-
+    
 open func pressMarkPitchSent(id: String, at: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_mark_pitch_sent(
@@ -17172,7 +20545,7 @@ open func pressMarkPitchSent(id: String, at: String?)throws   {try rustCallWithE
     )
 }
 }
-
+    
 open func pressMemberships()throws  -> [PressMembership]  {
     return try  FfiConverterSequenceTypePressMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17181,7 +20554,7 @@ open func pressMemberships()throws  -> [PressMembership]  {
     )
 })
 }
-
+    
 open func pressMentions()throws  -> [PressMention]  {
     return try  FfiConverterSequenceTypePressMention.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17190,7 +20563,7 @@ open func pressMentions()throws  -> [PressMention]  {
     )
 })
 }
-
+    
 open func pressMonthSummary(month: String, today: String, lang: String)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17202,7 +20575,7 @@ open func pressMonthSummary(month: String, today: String, lang: String)throws  -
     )
 })
 }
-
+    
 open func pressNewsroomEmail()throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17211,7 +20584,7 @@ open func pressNewsroomEmail()throws  -> String  {
     )
 })
 }
-
+    
 open func pressNewsroomUrl(lang: String, releaseId: String?)throws  -> String?  {
     return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17222,7 +20595,7 @@ open func pressNewsroomUrl(lang: String, releaseId: String?)throws  -> String?  
     )
 })
 }
-
+    
 open func pressOutlets()throws  -> [PressOutlet]  {
     return try  FfiConverterSequenceTypePressOutlet.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17231,7 +20604,7 @@ open func pressOutlets()throws  -> [PressOutlet]  {
     )
 })
 }
-
+    
 open func pressPaigeBrain()throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17240,7 +20613,7 @@ open func pressPaigeBrain()throws  -> String  {
     )
 })
 }
-
+    
 open func pressPaigeLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String])throws  -> PressPaigeReply  {
     return try  FfiConverterTypePressPaigeReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17253,7 +20626,7 @@ open func pressPaigeLocalAnswer(threadId: String?, text: String, reply: String, 
     )
 })
 }
-
+    
 open func pressPaigeLocalTurn(threadId: String?, text: String, lang: String, files: [PressAttachment])throws  -> PressPaigeTurn  {
     return try  FfiConverterTypePressPaigeTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17266,7 +20639,7 @@ open func pressPaigeLocalTurn(threadId: String?, text: String, lang: String, fil
     )
 })
 }
-
+    
 open func pressPaigeMessages(threadId: String)throws  -> [PressPaigeMessage]  {
     return try  FfiConverterSequenceTypePressPaigeMessage.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17276,7 +20649,7 @@ open func pressPaigeMessages(threadId: String)throws  -> [PressPaigeMessage]  {
     )
 })
 }
-
+    
 open func pressPaigeOwnModel()throws  -> PressOwnModel?  {
     return try  FfiConverterOptionTypePressOwnModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17285,7 +20658,7 @@ open func pressPaigeOwnModel()throws  -> PressOwnModel?  {
     )
 })
 }
-
+    
 open func pressPaigeOwnProbe(url: String, key: String?)throws  -> [String]  {
     return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17296,7 +20669,7 @@ open func pressPaigeOwnProbe(url: String, key: String?)throws  -> [String]  {
     )
 })
 }
-
+    
 open func pressPaigeSend(threadId: String?, text: String, lang: String, files: [PressAttachment])throws  -> PressPaigeReply  {
     return try  FfiConverterTypePressPaigeReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17309,7 +20682,7 @@ open func pressPaigeSend(threadId: String?, text: String, lang: String, files: [
     )
 })
 }
-
+    
 open func pressPaigeThreads()throws  -> [PressPaigeThread]  {
     return try  FfiConverterSequenceTypePressPaigeThread.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17318,7 +20691,7 @@ open func pressPaigeThreads()throws  -> [PressPaigeThread]  {
     )
 })
 }
-
+    
 open func pressPaigeUndo(threadId: String, messageId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_paige_undo(
@@ -17328,7 +20701,7 @@ open func pressPaigeUndo(threadId: String, messageId: String)throws   {try rustC
     )
 }
 }
-
+    
 open func pressPitchMailto(id: String, lang: String)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17339,7 +20712,7 @@ open func pressPitchMailto(id: String, lang: String)throws  -> String  {
     )
 })
 }
-
+    
 open func pressPitchOutcome(id: String, outcome: String, note: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_pitch_outcome(
@@ -17350,7 +20723,7 @@ open func pressPitchOutcome(id: String, outcome: String, note: String)throws   {
     )
 }
 }
-
+    
 open func pressPitches()throws  -> [PressPitch]  {
     return try  FfiConverterSequenceTypePressPitch.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17359,7 +20732,7 @@ open func pressPitches()throws  -> [PressPitch]  {
     )
 })
 }
-
+    
 open func pressProposeBrief(kind: String, subject: String, contactId: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_propose_brief(
@@ -17370,7 +20743,7 @@ open func pressProposeBrief(kind: String, subject: String, contactId: String?)th
     )
 }
 }
-
+    
 open func pressProposeMediaList(story: String, listId: String?, listName: String, lang: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_propose_media_list(
@@ -17382,7 +20755,7 @@ open func pressProposeMediaList(story: String, listId: String?, listName: String
     )
 }
 }
-
+    
 open func pressProposePitch(contactId: String, angle: String, lang: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_propose_pitch(
@@ -17393,7 +20766,7 @@ open func pressProposePitch(contactId: String, angle: String, lang: String)throw
     )
 }
 }
-
+    
 open func pressProposePrompts(lang: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_propose_prompts(
@@ -17402,7 +20775,7 @@ open func pressProposePrompts(lang: String)throws   {try rustCallWithError(FfiCo
     )
 }
 }
-
+    
 open func pressPublishRelease(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_publish_release(
@@ -17411,7 +20784,7 @@ open func pressPublishRelease(id: String)throws   {try rustCallWithError(FfiConv
     )
 }
 }
-
+    
 open func pressReleases()throws  -> [PressRelease]  {
     return try  FfiConverterSequenceTypePressRelease.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17420,7 +20793,7 @@ open func pressReleases()throws  -> [PressRelease]  {
     )
 })
 }
-
+    
 open func pressReport(month: String, today: String)throws  -> PressReport  {
     return try  FfiConverterTypePressReport_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17431,7 +20804,7 @@ open func pressReport(month: String, today: String)throws  -> PressReport  {
     )
 })
 }
-
+    
 open func pressResolveSuggestion(id: String, accept: Bool)throws  -> String?  {
     return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17442,7 +20815,7 @@ open func pressResolveSuggestion(id: String, accept: Bool)throws  -> String?  {
     )
 })
 }
-
+    
 open func pressRunSweep(what: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_run_sweep(
@@ -17451,7 +20824,7 @@ open func pressRunSweep(what: String)throws   {try rustCallWithError(FfiConverte
     )
 }
 }
-
+    
 open func pressSaveAsset(asset: PressAsset)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17461,7 +20834,7 @@ open func pressSaveAsset(asset: PressAsset)throws  -> String  {
     )
 })
 }
-
+    
 open func pressSaveBrief(brief: PressBrief)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17471,7 +20844,7 @@ open func pressSaveBrief(brief: PressBrief)throws  -> String  {
     )
 })
 }
-
+    
 open func pressSaveCampaign(campaign: PressCampaign)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17481,7 +20854,7 @@ open func pressSaveCampaign(campaign: PressCampaign)throws  -> String  {
     )
 })
 }
-
+    
 open func pressSaveContact(contact: PressContact)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17491,7 +20864,7 @@ open func pressSaveContact(contact: PressContact)throws  -> String  {
     )
 })
 }
-
+    
 open func pressSaveContent(content: PressContent)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17501,7 +20874,7 @@ open func pressSaveContent(content: PressContent)throws  -> String  {
     )
 })
 }
-
+    
 open func pressSaveFeed(feed: PressFeed)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17511,7 +20884,7 @@ open func pressSaveFeed(feed: PressFeed)throws  -> String  {
     )
 })
 }
-
+    
 open func pressSaveGeoPrompt(geoPrompt: PressGeoPrompt)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17521,7 +20894,7 @@ open func pressSaveGeoPrompt(geoPrompt: PressGeoPrompt)throws  -> String  {
     )
 })
 }
-
+    
 open func pressSaveKeyword(keyword: PressKeyword)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17531,7 +20904,7 @@ open func pressSaveKeyword(keyword: PressKeyword)throws  -> String  {
     )
 })
 }
-
+    
 open func pressSaveList(list: PressList)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17541,7 +20914,7 @@ open func pressSaveList(list: PressList)throws  -> String  {
     )
 })
 }
-
+    
 open func pressSaveMention(mention: PressMention)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17551,7 +20924,7 @@ open func pressSaveMention(mention: PressMention)throws  -> String  {
     )
 })
 }
-
+    
 open func pressSaveOutlet(outlet: PressOutlet)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17561,7 +20934,7 @@ open func pressSaveOutlet(outlet: PressOutlet)throws  -> String  {
     )
 })
 }
-
+    
 open func pressSavePitch(pitch: PressPitch)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17571,7 +20944,7 @@ open func pressSavePitch(pitch: PressPitch)throws  -> String  {
     )
 })
 }
-
+    
 open func pressSaveRelease(release: PressRelease)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17581,7 +20954,7 @@ open func pressSaveRelease(release: PressRelease)throws  -> String  {
     )
 })
 }
-
+    
 open func pressSetAgentCeiling(caps: [AgentCap])throws  -> [AgentCap]  {
     return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17591,7 +20964,7 @@ open func pressSetAgentCeiling(caps: [AgentCap])throws  -> [AgentCap]  {
     )
 })
 }
-
+    
 open func pressSetAssetVisible(id: String, visible: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_set_asset_visible(
@@ -17601,7 +20974,7 @@ open func pressSetAssetVisible(id: String, visible: Bool)throws   {try rustCallW
     )
 }
 }
-
+    
 open func pressSetNewsroomEmail(email: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_set_newsroom_email(
@@ -17610,7 +20983,7 @@ open func pressSetNewsroomEmail(email: String)throws   {try rustCallWithError(Ff
     )
 }
 }
-
+    
 open func pressSuggestTone(title: String, source: String, mentionId: String?)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17622,7 +20995,7 @@ open func pressSuggestTone(title: String, source: String, mentionId: String?)thr
     )
 })
 }
-
+    
 open func pressSuggestions()throws  -> [PressSuggestion]  {
     return try  FfiConverterSequenceTypePressSuggestion.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17631,7 +21004,7 @@ open func pressSuggestions()throws  -> [PressSuggestion]  {
     )
 })
 }
-
+    
 open func pressUnpublishRelease(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_press_unpublish_release(
@@ -17640,7 +21013,7 @@ open func pressUnpublishRelease(id: String)throws   {try rustCallWithError(FfiCo
     )
 }
 }
-
+    
 open func pressWriteRelease(angle: String, facts: String)throws  -> PressDraft  {
     return try  FfiConverterTypePressDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -17651,7 +21024,7 @@ open func pressWriteRelease(angle: String, facts: String)throws  -> PressDraft  
     )
 })
 }
-
+    
     /**
      * Emails a sign-in code.
      *
@@ -17666,7 +21039,7 @@ open func requestCode(email: String)throws   {try rustCallWithError(FfiConverter
     )
 }
 }
-
+    
 open func setPressActiveOrganization(organizationId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_set_press_active_organization(
@@ -17675,7 +21048,7 @@ open func setPressActiveOrganization(organizationId: String)throws   {try rustCa
     )
 }
 }
-
+    
 open func setPressPaigeBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_set_press_paige_brain(
@@ -17684,7 +21057,7 @@ open func setPressPaigeBrain(brain: String)throws   {try rustCallWithError(FfiCo
     )
 }
 }
-
+    
 open func setPressPaigeOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_presscore_set_press_paige_own_model(
@@ -17812,7 +21185,7 @@ public func FfiConverterTypePressCore_lower(_ value: PressCore) -> UInt64 {
  * remains while the other products and compatibility surface move.
  */
 public protocol SentinelCoreProtocol: AnyObject, Sendable {
-
+    
     /**
      * Signs in from the emailed link's landing URL — its fragment carries
      * the session tokens.
@@ -17821,488 +21194,488 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
      * `Rejected` when the URL has no usable tokens, `SignedOut` when the
      * server refuses them.
      */
-    func acceptLink(url: String) throws
-
+    func acceptLink(url: String) throws 
+    
     /**
      * Applies a pending proposal, as the person. `rejected` (`not_found`,
      * `not_pending`); a refusal from the product's rules comes back on
      * the proposal (`failed`, with its code).
      */
     func agentApprove(id: String) throws  -> AgentProposal
-
+    
     /**
      * Looks now, because the person asked: proposals only, at `suggest`
      * or above; nothing acts on its own.
      */
     func agentAsk() throws  -> AgentRun
-
+    
     /**
      * Declines a pending proposal: nothing changes, and it isn't made
      * again. `rejected` (`not_found`, `not_pending`).
      */
     func agentDecline(id: String) throws  -> AgentProposal
-
+    
     /**
      * Puts a pending proposal off ("Later"): out of sight for `days` (3
      * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
      * `out_of_range`).
      */
     func agentLater(id: String, days: UInt32) throws  -> AgentProposal
-
+    
     /**
      * What became of every decided proposal, newest first.
      */
     func agentLog(limit: UInt32) throws  -> [AgentProposal]
-
+    
     /**
      * "Fewer like this": declines it and stops that kind of suggestion on
      * this device. `rejected` (`not_found`, `not_pending`).
      */
     func agentMute(id: String) throws  -> AgentSettings
-
+    
     /**
      * What waits for the person, oldest first.
      */
     func agentProposals() throws  -> [AgentProposal]
-
+    
     /**
      * Works through what the assistant can prepare: expires what waited
      * too long, makes proposals, applies those whose kind may act.
      */
     func agentRun() throws  -> AgentRun
-
+    
     /**
      * Lets a kind of action run on its own, or stops it.
      * `rejected` (`unknown_kind`, `above_ceiling`).
      */
     func agentSetAct(kind: String, on: Bool) throws  -> AgentSettings
-
+    
     /**
      * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
      * withdraws what is pending. `rejected` (`unknown_level`).
      */
     func agentSetLevel(level: String) throws  -> AgentSettings
-
+    
     /**
      * Pauses the assistant, or picks up again.
      */
     func agentSetPaused(paused: Bool) throws  -> AgentSettings
-
+    
     /**
      * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
      * (`out_of_range`).
      */
     func agentSetWeekly(day: UInt32?) throws  -> AgentSettings
-
+    
     /**
      * The person's choices for this app's assistant.
      */
     func agentSettings() throws  -> AgentSettings
-
+    
     /**
      * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
      * `cannot_undo`).
      */
     func agentUndo(id: String) throws  -> AgentProposal
-
+    
     /**
      * Suggests that kind (an action) again.
      */
     func agentUnmute(action: String) throws  -> AgentSettings
-
+    
     /**
      * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
      */
-    func clearSentinelVigilOwnModel() throws
-
+    func clearSentinelVigilOwnModel() throws 
+    
     /**
      * Forgets a conversation kept on this device only.
      */
-    func forgetSentinelVigilThread(threadId: String) throws
-
+    func forgetSentinelVigilThread(threadId: String) throws 
+    
     /**
      * Emails a sign-in code.
      *
      * # Errors
      * `Offline`, `Rejected`.
      */
-    func requestCode(email: String) throws
-
+    func requestCode(email: String) throws 
+    
     /**
      * Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
      */
     func sentinelAcceptRisk(findingId: String, reason: String, expiresAt: String) throws  -> String
-
+    
     /**
      * Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
      */
     func sentinelAcceptSuggestion(id: String) throws  -> String?
-
+    
     /**
      * The organization the member works in: the one chosen, else the first.
      */
     func sentinelActiveMembership() throws  -> SentinelMembership?
-
+    
     /**
      * An asset's address proofs (offline).
      */
     func sentinelAddressProofs(assetId: String) throws  -> [SentinelAddressProof]
-
+    
     /**
      * Sentinel: how far the organization lets Vigil go, kind by kind
      * (only the kinds it lowers).
      */
     func sentinelAgentCeiling() throws  -> [AgentCap]
-
+    
     /**
      * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
      */
-    func sentinelArchiveAsset(id: String, archived: Bool) throws
-
+    func sentinelArchiveAsset(id: String, archived: Bool) throws 
+    
     /**
      * Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
      */
-    func sentinelAssessControl(controlId: String, status: String, note: String) throws
-
+    func sentinelAssessControl(controlId: String, status: String, note: String) throws 
+    
     /**
      * One asset (offline).
      */
     func sentinelAsset(id: String) throws  -> SentinelAsset
-
+    
     /**
      * The register (offline): by kind, then identifier; archived assets only when asked for.
      */
     func sentinelAssets(includeArchived: Bool) throws  -> [SentinelAsset]
-
+    
     /**
      * The attestations (offline): soonest to lapse first.
      */
     func sentinelAttestations() throws  -> [SentinelAttestation]
-
+    
     /**
      * Takes back a deletion request (online).
      */
-    func sentinelCancelDeletion() throws
-
+    func sentinelCancelDeletion() throws 
+    
     /**
      * The assets a check reaches now (offline).
      */
     func sentinelCheckTargets(checkId: String) throws  -> [SentinelAsset]
-
+    
     /**
      * Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
      */
     func sentinelCheckVerification(assetId: String) throws  -> SentinelVerifyOutcome
-
+    
     /**
      * The checks (offline): by kind, then title.
      */
     func sentinelChecks() throws  -> [SentinelCheck]
-
+    
     /**
      * A framework's controls with the organization's state (offline), in the catalogue's order.
      */
     func sentinelControls(framework: String) throws  -> [SentinelControl]
-
+    
     /**
      * Creates the member's organization (self-serve); they are its owner and work in it.
      */
     func sentinelCreateOrganization(name: String) throws  -> SentinelDoor
-
+    
     /**
      * Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
      */
-    func sentinelDeleteAccount() throws
-
+    func sentinelDeleteAccount() throws 
+    
     /**
      * Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
      */
-    func sentinelDeleteAsset(id: String) throws
-
+    func sentinelDeleteAsset(id: String) throws 
+    
     /**
      * Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
      */
-    func sentinelDeleteAttestation(id: String) throws
-
+    func sentinelDeleteAttestation(id: String) throws 
+    
     /**
      * Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
      */
-    func sentinelDeleteCheck(id: String) throws
-
+    func sentinelDeleteCheck(id: String) throws 
+    
     /**
      * Forgets a memory (offline, queued).
      */
-    func sentinelDeleteMemory(id: String) throws
-
+    func sentinelDeleteMemory(id: String) throws 
+    
     /**
      * Removes a watch item (offline, queued).
      */
-    func sentinelDeleteWatchItem(id: String) throws
-
+    func sentinelDeleteWatchItem(id: String) throws 
+    
     /**
      * Dismisses a suggestion (offline, queued).
      */
-    func sentinelDismissSuggestion(id: String) throws
-
+    func sentinelDismissSuggestion(id: String) throws 
+    
     /**
      * The door (online): claims any invitation waiting for this email, then reads the member's organizations.
      */
     func sentinelDoor() throws  -> SentinelDoor
-
+    
     /**
      * The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
      */
     func sentinelExportJson() throws  -> String
-
+    
     /**
      * One finding (offline).
      */
     func sentinelFinding(id: String) throws  -> SentinelFinding
-
+    
     /**
      * A finding's history, oldest first (offline).
      */
     func sentinelFindingEvents(findingId: String) throws  -> [SentinelFindingEvent]
-
+    
     /**
      * The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
      */
     func sentinelFindings() throws  -> [SentinelFinding]
-
+    
     /**
      * Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
      */
     func sentinelGate(assetId: String, checkKind: String) throws  -> SentinelGate
-
+    
     /**
      * Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
      */
     func sentinelImportReport(fileName: String, content: String) throws  -> SentinelImport
-
+    
     /**
      * The imported reports, newest first (offline).
      */
     func sentinelImports() throws  -> [SentinelImport]
-
+    
     /**
      * The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
      */
     func sentinelIntel() throws  -> [SentinelIntelItem]
-
+    
     /**
      * Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
      */
-    func sentinelInvite(email: String, role: String) throws
-
+    func sentinelInvite(email: String, role: String) throws 
+    
     /**
      * The invitations waiting to be claimed (online): an owner's or admin's view.
      */
     func sentinelInvites() throws  -> [SentinelInvite]
-
+    
     /**
      * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
      */
     func sentinelLeaveOrganization() throws  -> SentinelDoor
-
+    
     /**
      * The organizations this member belongs to, as last read (offline).
      */
     func sentinelMemberships() throws  -> [SentinelMembership]
-
+    
     /**
      * What the member asked Vigil to remember in this organization, newest first (offline). Only their own: no one else's is on this device.
      */
     func sentinelMemories() throws  -> [SentinelMemory]
-
+    
     /**
      * The posture marks, newest first (offline): the Standing curve.
      */
     func sentinelPostureMarks() throws  -> [SentinelPostureMark]
-
+    
     /**
      * The probe log, newest first (offline): an asset's, or all.
      */
     func sentinelProbeRuns(assetId: String?) throws  -> [SentinelProbeRun]
-
+    
     /**
      * Removes a member (online).
      */
-    func sentinelRemoveMember(userId: String) throws
-
+    func sentinelRemoveMember(userId: String) throws 
+    
     /**
      * Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
      */
-    func sentinelRequestDeletion(typedName: String) throws
-
+    func sentinelRequestDeletion(typedName: String) throws 
+    
     /**
      * Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
      */
-    func sentinelRevokeRiskAccept(id: String) throws
-
+    func sentinelRevokeRiskAccept(id: String) throws 
+    
     /**
      * The organization's risk-accepts, newest first (offline).
      */
     func sentinelRiskAccepts() throws  -> [SentinelRiskAccept]
-
+    
     /**
      * Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
      */
     func sentinelRunChecks() throws  -> String?
-
+    
     /**
      * Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
      */
     func sentinelSaveAsset(a: SentinelAsset) throws  -> String
-
+    
     /**
      * Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
      */
     func sentinelSaveAttestation(a: SentinelAttestation) throws  -> String
-
+    
     /**
      * Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
      */
     func sentinelSaveCheck(c: SentinelCheck) throws  -> String
-
+    
     /**
      * Keeps something for Vigil to remember (offline, queued): a preference, context, decision or exception, about an asset or the whole estate. It shapes Vigil's words; it never suppresses a finding (that is a dismissal or a risk-accept).
      */
     func sentinelSaveMemory(m: SentinelMemory) throws  -> String
-
+    
     /**
      * Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
      */
     func sentinelSaveWatchItem(w: SentinelWatchItem) throws  -> String
-
+    
     /**
      * Sentinel: sets the organization's ceiling (an admin's). `rejected`
      * (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`admin_only`).
      */
     func sentinelSetAgentCeiling(caps: [AgentCap]) throws  -> [AgentCap]
-
+    
     /**
      * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
      */
-    func sentinelSetRole(userId: String, role: String) throws
-
+    func sentinelSetRole(userId: String, role: String) throws 
+    
     /**
      * Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
      */
-    func sentinelSetScanCeiling(tier: UInt32) throws
-
+    func sentinelSetScanCeiling(tier: UInt32) throws 
+    
     /**
      * Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
      */
     func sentinelStartVerification(assetId: String, method: String) throws  -> SentinelChallenge
-
+    
     /**
      * The review queue, newest first (offline): pending items only.
      */
     func sentinelSuggestions() throws  -> [SentinelSuggestion]
-
+    
     /**
      * The sweep's runs, newest first (offline).
      */
     func sentinelSweepRuns() throws  -> [SentinelSweepRun]
-
+    
     /**
      * The team (online): every member with their email and role.
      */
     func sentinelTeam() throws  -> [SentinelTeamMember]
-
+    
     /**
      * Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
      */
-    func sentinelTriage(id: String, status: String, note: String) throws
-
+    func sentinelTriage(id: String, status: String, note: String) throws 
+    
     /**
      * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
      */
     func sentinelTriageQueue() throws  -> [SentinelFinding]
-
+    
     /**
      * An asset's verification challenges, newest first (offline).
      */
     func sentinelVerifications(assetId: String) throws  -> [SentinelVerification]
-
+    
     /**
      * Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
      */
     func sentinelVigilBrain() throws  -> String
-
+    
     /**
      * Files a reply from this device's model (or the member's own) in the conversation kept here.
      */
     func sentinelVigilLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String]) throws  -> SentinelVigilReply
-
+    
     /**
      * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
      */
     func sentinelVigilLocalTurn(threadId: String?, text: String, lang: String, files: [SentinelAttachment]) throws  -> SentinelVigilTurn
-
+    
     /**
      * A conversation's messages (offline).
      */
     func sentinelVigilMessages(threadId: String) throws  -> [SentinelVigilMessage]
-
+    
     /**
      * The member's own model, if set.
      */
     func sentinelVigilOwnModel() throws  -> SentinelOwnModel?
-
+    
     /**
      * The models an own address offers (for "Find it for me").
      */
     func sentinelVigilOwnProbe(url: String, key: String?) throws  -> [String]
-
+    
     /**
      * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
      */
     func sentinelVigilSend(threadId: String?, text: String, lang: String, files: [SentinelAttachment]) throws  -> SentinelVigilReply
-
+    
     /**
      * The member's conversations with Vigil in the active organization, newest first (offline).
      */
     func sentinelVigilThreads() throws  -> [SentinelVigilThread]
-
+    
     /**
      * The watch list (offline): by kind, then value.
      */
     func sentinelWatchItems() throws  -> [SentinelWatchItem]
-
+    
     /**
      * What Watch shows at `now` (RFC 3339), from the stored rows only.
      */
     func sentinelWatchSummary(now: String) throws  -> SentinelWatchSummary
-
+    
     /**
      * Withdraws an invitation (online).
      */
-    func sentinelWithdrawInvite(id: String) throws
-
+    func sentinelWithdrawInvite(id: String) throws 
+    
     /**
      * Works in another of the member's organizations.
      */
-    func setSentinelActiveOrganization(organizationId: String) throws
-
+    func setSentinelActiveOrganization(organizationId: String) throws 
+    
     /**
      * Chooses where Vigil thinks on this device; never synced. `own` needs the member's model first.
      */
-    func setSentinelVigilBrain(brain: String) throws
-
+    func setSentinelVigilBrain(brain: String) throws 
+    
     /**
      * Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
      */
-    func setSentinelVigilOwnModel(url: String, model: String, key: String?) throws
-
+    func setSentinelVigilOwnModel(url: String, model: String, key: String?) throws 
+    
     /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
      * A store failure.
      */
-    func signOut() throws
-
+    func signOut() throws 
+    
     /**
      * The signed-in email, if any. Works offline.
      *
@@ -18310,7 +21683,7 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func signedInEmail() throws  -> String?
-
+    
     /**
      * Sends queued entries in order, then refreshes the device's copy.
      *
@@ -18318,15 +21691,15 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
      * `SignedOut`, `Offline`, `Server`.
      */
     func sync() throws  -> SyncResult
-
+    
     /**
      * Signs in with the emailed code.
      *
      * # Errors
      * `Rejected` for a wrong or expired code.
      */
-    func verifyCode(email: String, code: String) throws
-
+    func verifyCode(email: String, code: String) throws 
+    
 }
 /**
  * Sentinel's product core (ADR-0031). Thread-safe; hold one for the app's
@@ -18383,7 +21756,7 @@ open class SentinelCore: SentinelCoreProtocol, @unchecked Sendable {
         try! rustCall { uniffi_dutiva_uniffi_fn_free_sentinelcore(handle, $0) }
     }
 
-
+    
     /**
      * Opens Dutiva Sentinel: the member's organizations and their estate.
      *
@@ -18401,9 +21774,9 @@ public static func `open`(dbPath: String, key: Data, supabaseUrl: String, anonKe
     )
 })
 }
+    
 
-
-
+    
     /**
      * Signs in from the emailed link's landing URL — its fragment carries
      * the session tokens.
@@ -18420,7 +21793,7 @@ open func acceptLink(url: String)throws   {try rustCallWithError(FfiConverterTyp
     )
 }
 }
-
+    
     /**
      * Applies a pending proposal, as the person. `rejected` (`not_found`,
      * `not_pending`); a refusal from the product's rules comes back on
@@ -18435,7 +21808,7 @@ open func agentApprove(id: String)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * Looks now, because the person asked: proposals only, at `suggest`
      * or above; nothing acts on its own.
@@ -18448,7 +21821,7 @@ open func agentAsk()throws  -> AgentRun  {
     )
 })
 }
-
+    
     /**
      * Declines a pending proposal: nothing changes, and it isn't made
      * again. `rejected` (`not_found`, `not_pending`).
@@ -18462,7 +21835,7 @@ open func agentDecline(id: String)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * Puts a pending proposal off ("Later"): out of sight for `days` (3
      * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
@@ -18478,7 +21851,7 @@ open func agentLater(id: String, days: UInt32)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * What became of every decided proposal, newest first.
      */
@@ -18491,7 +21864,7 @@ open func agentLog(limit: UInt32)throws  -> [AgentProposal]  {
     )
 })
 }
-
+    
     /**
      * "Fewer like this": declines it and stops that kind of suggestion on
      * this device. `rejected` (`not_found`, `not_pending`).
@@ -18505,7 +21878,7 @@ open func agentMute(id: String)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * What waits for the person, oldest first.
      */
@@ -18517,7 +21890,7 @@ open func agentProposals()throws  -> [AgentProposal]  {
     )
 })
 }
-
+    
     /**
      * Works through what the assistant can prepare: expires what waited
      * too long, makes proposals, applies those whose kind may act.
@@ -18530,7 +21903,7 @@ open func agentRun()throws  -> AgentRun  {
     )
 })
 }
-
+    
     /**
      * Lets a kind of action run on its own, or stops it.
      * `rejected` (`unknown_kind`, `above_ceiling`).
@@ -18545,7 +21918,7 @@ open func agentSetAct(kind: String, on: Bool)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
      * withdraws what is pending. `rejected` (`unknown_level`).
@@ -18559,7 +21932,7 @@ open func agentSetLevel(level: String)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Pauses the assistant, or picks up again.
      */
@@ -18572,7 +21945,7 @@ open func agentSetPaused(paused: Bool)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
      * (`out_of_range`).
@@ -18586,7 +21959,7 @@ open func agentSetWeekly(day: UInt32?)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * The person's choices for this app's assistant.
      */
@@ -18598,7 +21971,7 @@ open func agentSettings()throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
      * `cannot_undo`).
@@ -18612,7 +21985,7 @@ open func agentUndo(id: String)throws  -> AgentProposal  {
     )
 })
 }
-
+    
     /**
      * Suggests that kind (an action) again.
      */
@@ -18625,7 +21998,7 @@ open func agentUnmute(action: String)throws  -> AgentSettings  {
     )
 })
 }
-
+    
     /**
      * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
      */
@@ -18636,7 +22009,7 @@ open func clearSentinelVigilOwnModel()throws   {try rustCallWithError(FfiConvert
     )
 }
 }
-
+    
     /**
      * Forgets a conversation kept on this device only.
      */
@@ -18648,7 +22021,7 @@ open func forgetSentinelVigilThread(threadId: String)throws   {try rustCallWithE
     )
 }
 }
-
+    
     /**
      * Emails a sign-in code.
      *
@@ -18663,7 +22036,7 @@ open func requestCode(email: String)throws   {try rustCallWithError(FfiConverter
     )
 }
 }
-
+    
     /**
      * Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
      */
@@ -18678,7 +22051,7 @@ open func sentinelAcceptRisk(findingId: String, reason: String, expiresAt: Strin
     )
 })
 }
-
+    
     /**
      * Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
      */
@@ -18691,7 +22064,7 @@ open func sentinelAcceptSuggestion(id: String)throws  -> String?  {
     )
 })
 }
-
+    
     /**
      * The organization the member works in: the one chosen, else the first.
      */
@@ -18703,7 +22076,7 @@ open func sentinelActiveMembership()throws  -> SentinelMembership?  {
     )
 })
 }
-
+    
     /**
      * An asset's address proofs (offline).
      */
@@ -18716,7 +22089,7 @@ open func sentinelAddressProofs(assetId: String)throws  -> [SentinelAddressProof
     )
 })
 }
-
+    
     /**
      * Sentinel: how far the organization lets Vigil go, kind by kind
      * (only the kinds it lowers).
@@ -18729,7 +22102,7 @@ open func sentinelAgentCeiling()throws  -> [AgentCap]  {
     )
 })
 }
-
+    
     /**
      * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
      */
@@ -18742,7 +22115,7 @@ open func sentinelArchiveAsset(id: String, archived: Bool)throws   {try rustCall
     )
 }
 }
-
+    
     /**
      * Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
      */
@@ -18756,7 +22129,7 @@ open func sentinelAssessControl(controlId: String, status: String, note: String)
     )
 }
 }
-
+    
     /**
      * One asset (offline).
      */
@@ -18769,7 +22142,7 @@ open func sentinelAsset(id: String)throws  -> SentinelAsset  {
     )
 })
 }
-
+    
     /**
      * The register (offline): by kind, then identifier; archived assets only when asked for.
      */
@@ -18782,7 +22155,7 @@ open func sentinelAssets(includeArchived: Bool)throws  -> [SentinelAsset]  {
     )
 })
 }
-
+    
     /**
      * The attestations (offline): soonest to lapse first.
      */
@@ -18794,7 +22167,7 @@ open func sentinelAttestations()throws  -> [SentinelAttestation]  {
     )
 })
 }
-
+    
     /**
      * Takes back a deletion request (online).
      */
@@ -18805,7 +22178,7 @@ open func sentinelCancelDeletion()throws   {try rustCallWithError(FfiConverterTy
     )
 }
 }
-
+    
     /**
      * The assets a check reaches now (offline).
      */
@@ -18818,7 +22191,7 @@ open func sentinelCheckTargets(checkId: String)throws  -> [SentinelAsset]  {
     )
 })
 }
-
+    
     /**
      * Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
      */
@@ -18831,7 +22204,7 @@ open func sentinelCheckVerification(assetId: String)throws  -> SentinelVerifyOut
     )
 })
 }
-
+    
     /**
      * The checks (offline): by kind, then title.
      */
@@ -18843,7 +22216,7 @@ open func sentinelChecks()throws  -> [SentinelCheck]  {
     )
 })
 }
-
+    
     /**
      * A framework's controls with the organization's state (offline), in the catalogue's order.
      */
@@ -18856,7 +22229,7 @@ open func sentinelControls(framework: String)throws  -> [SentinelControl]  {
     )
 })
 }
-
+    
     /**
      * Creates the member's organization (self-serve); they are its owner and work in it.
      */
@@ -18869,7 +22242,7 @@ open func sentinelCreateOrganization(name: String)throws  -> SentinelDoor  {
     )
 })
 }
-
+    
     /**
      * Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
      */
@@ -18880,7 +22253,7 @@ open func sentinelDeleteAccount()throws   {try rustCallWithError(FfiConverterTyp
     )
 }
 }
-
+    
     /**
      * Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
      */
@@ -18892,7 +22265,7 @@ open func sentinelDeleteAsset(id: String)throws   {try rustCallWithError(FfiConv
     )
 }
 }
-
+    
     /**
      * Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
      */
@@ -18904,7 +22277,7 @@ open func sentinelDeleteAttestation(id: String)throws   {try rustCallWithError(F
     )
 }
 }
-
+    
     /**
      * Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
      */
@@ -18916,7 +22289,7 @@ open func sentinelDeleteCheck(id: String)throws   {try rustCallWithError(FfiConv
     )
 }
 }
-
+    
     /**
      * Forgets a memory (offline, queued).
      */
@@ -18928,7 +22301,7 @@ open func sentinelDeleteMemory(id: String)throws   {try rustCallWithError(FfiCon
     )
 }
 }
-
+    
     /**
      * Removes a watch item (offline, queued).
      */
@@ -18940,7 +22313,7 @@ open func sentinelDeleteWatchItem(id: String)throws   {try rustCallWithError(Ffi
     )
 }
 }
-
+    
     /**
      * Dismisses a suggestion (offline, queued).
      */
@@ -18952,7 +22325,7 @@ open func sentinelDismissSuggestion(id: String)throws   {try rustCallWithError(F
     )
 }
 }
-
+    
     /**
      * The door (online): claims any invitation waiting for this email, then reads the member's organizations.
      */
@@ -18964,7 +22337,7 @@ open func sentinelDoor()throws  -> SentinelDoor  {
     )
 })
 }
-
+    
     /**
      * The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
      */
@@ -18976,7 +22349,7 @@ open func sentinelExportJson()throws  -> String  {
     )
 })
 }
-
+    
     /**
      * One finding (offline).
      */
@@ -18989,7 +22362,7 @@ open func sentinelFinding(id: String)throws  -> SentinelFinding  {
     )
 })
 }
-
+    
     /**
      * A finding's history, oldest first (offline).
      */
@@ -19002,7 +22375,7 @@ open func sentinelFindingEvents(findingId: String)throws  -> [SentinelFindingEve
     )
 })
 }
-
+    
     /**
      * The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
      */
@@ -19014,7 +22387,7 @@ open func sentinelFindings()throws  -> [SentinelFinding]  {
     )
 })
 }
-
+    
     /**
      * Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
      */
@@ -19028,7 +22401,7 @@ open func sentinelGate(assetId: String, checkKind: String)throws  -> SentinelGat
     )
 })
 }
-
+    
     /**
      * Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
      */
@@ -19042,7 +22415,7 @@ open func sentinelImportReport(fileName: String, content: String)throws  -> Sent
     )
 })
 }
-
+    
     /**
      * The imported reports, newest first (offline).
      */
@@ -19054,7 +22427,7 @@ open func sentinelImports()throws  -> [SentinelImport]  {
     )
 })
 }
-
+    
     /**
      * The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
      */
@@ -19066,7 +22439,7 @@ open func sentinelIntel()throws  -> [SentinelIntelItem]  {
     )
 })
 }
-
+    
     /**
      * Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
      */
@@ -19079,7 +22452,7 @@ open func sentinelInvite(email: String, role: String)throws   {try rustCallWithE
     )
 }
 }
-
+    
     /**
      * The invitations waiting to be claimed (online): an owner's or admin's view.
      */
@@ -19091,7 +22464,7 @@ open func sentinelInvites()throws  -> [SentinelInvite]  {
     )
 })
 }
-
+    
     /**
      * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
      */
@@ -19103,7 +22476,7 @@ open func sentinelLeaveOrganization()throws  -> SentinelDoor  {
     )
 })
 }
-
+    
     /**
      * The organizations this member belongs to, as last read (offline).
      */
@@ -19115,7 +22488,7 @@ open func sentinelMemberships()throws  -> [SentinelMembership]  {
     )
 })
 }
-
+    
     /**
      * What the member asked Vigil to remember in this organization, newest first (offline). Only their own: no one else's is on this device.
      */
@@ -19127,7 +22500,7 @@ open func sentinelMemories()throws  -> [SentinelMemory]  {
     )
 })
 }
-
+    
     /**
      * The posture marks, newest first (offline): the Standing curve.
      */
@@ -19139,7 +22512,7 @@ open func sentinelPostureMarks()throws  -> [SentinelPostureMark]  {
     )
 })
 }
-
+    
     /**
      * The probe log, newest first (offline): an asset's, or all.
      */
@@ -19152,7 +22525,7 @@ open func sentinelProbeRuns(assetId: String?)throws  -> [SentinelProbeRun]  {
     )
 })
 }
-
+    
     /**
      * Removes a member (online).
      */
@@ -19164,7 +22537,7 @@ open func sentinelRemoveMember(userId: String)throws   {try rustCallWithError(Ff
     )
 }
 }
-
+    
     /**
      * Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
      */
@@ -19176,7 +22549,7 @@ open func sentinelRequestDeletion(typedName: String)throws   {try rustCallWithEr
     )
 }
 }
-
+    
     /**
      * Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
      */
@@ -19188,7 +22561,7 @@ open func sentinelRevokeRiskAccept(id: String)throws   {try rustCallWithError(Ff
     )
 }
 }
-
+    
     /**
      * The organization's risk-accepts, newest first (offline).
      */
@@ -19200,7 +22573,7 @@ open func sentinelRiskAccepts()throws  -> [SentinelRiskAccept]  {
     )
 })
 }
-
+    
     /**
      * Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
      */
@@ -19212,7 +22585,7 @@ open func sentinelRunChecks()throws  -> String?  {
     )
 })
 }
-
+    
     /**
      * Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
      */
@@ -19225,7 +22598,7 @@ open func sentinelSaveAsset(a: SentinelAsset)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
      */
@@ -19238,7 +22611,7 @@ open func sentinelSaveAttestation(a: SentinelAttestation)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
      */
@@ -19251,7 +22624,7 @@ open func sentinelSaveCheck(c: SentinelCheck)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Keeps something for Vigil to remember (offline, queued): a preference, context, decision or exception, about an asset or the whole estate. It shapes Vigil's words; it never suppresses a finding (that is a dismissal or a risk-accept).
      */
@@ -19264,7 +22637,7 @@ open func sentinelSaveMemory(m: SentinelMemory)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
      */
@@ -19277,7 +22650,7 @@ open func sentinelSaveWatchItem(w: SentinelWatchItem)throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Sentinel: sets the organization's ceiling (an admin's). `rejected`
      * (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`admin_only`).
@@ -19291,7 +22664,7 @@ open func sentinelSetAgentCeiling(caps: [AgentCap])throws  -> [AgentCap]  {
     )
 })
 }
-
+    
     /**
      * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
      */
@@ -19304,7 +22677,7 @@ open func sentinelSetRole(userId: String, role: String)throws   {try rustCallWit
     )
 }
 }
-
+    
     /**
      * Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
      */
@@ -19316,7 +22689,7 @@ open func sentinelSetScanCeiling(tier: UInt32)throws   {try rustCallWithError(Ff
     )
 }
 }
-
+    
     /**
      * Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
      */
@@ -19330,7 +22703,7 @@ open func sentinelStartVerification(assetId: String, method: String)throws  -> S
     )
 })
 }
-
+    
     /**
      * The review queue, newest first (offline): pending items only.
      */
@@ -19342,7 +22715,7 @@ open func sentinelSuggestions()throws  -> [SentinelSuggestion]  {
     )
 })
 }
-
+    
     /**
      * The sweep's runs, newest first (offline).
      */
@@ -19354,7 +22727,7 @@ open func sentinelSweepRuns()throws  -> [SentinelSweepRun]  {
     )
 })
 }
-
+    
     /**
      * The team (online): every member with their email and role.
      */
@@ -19366,7 +22739,7 @@ open func sentinelTeam()throws  -> [SentinelTeamMember]  {
     )
 })
 }
-
+    
     /**
      * Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
      */
@@ -19380,7 +22753,7 @@ open func sentinelTriage(id: String, status: String, note: String)throws   {try 
     )
 }
 }
-
+    
     /**
      * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
      */
@@ -19392,7 +22765,7 @@ open func sentinelTriageQueue()throws  -> [SentinelFinding]  {
     )
 })
 }
-
+    
     /**
      * An asset's verification challenges, newest first (offline).
      */
@@ -19405,7 +22778,7 @@ open func sentinelVerifications(assetId: String)throws  -> [SentinelVerification
     )
 })
 }
-
+    
     /**
      * Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
      */
@@ -19417,7 +22790,7 @@ open func sentinelVigilBrain()throws  -> String  {
     )
 })
 }
-
+    
     /**
      * Files a reply from this device's model (or the member's own) in the conversation kept here.
      */
@@ -19433,7 +22806,7 @@ open func sentinelVigilLocalAnswer(threadId: String?, text: String, reply: Strin
     )
 })
 }
-
+    
     /**
      * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
      */
@@ -19449,7 +22822,7 @@ open func sentinelVigilLocalTurn(threadId: String?, text: String, lang: String, 
     )
 })
 }
-
+    
     /**
      * A conversation's messages (offline).
      */
@@ -19462,7 +22835,7 @@ open func sentinelVigilMessages(threadId: String)throws  -> [SentinelVigilMessag
     )
 })
 }
-
+    
     /**
      * The member's own model, if set.
      */
@@ -19474,7 +22847,7 @@ open func sentinelVigilOwnModel()throws  -> SentinelOwnModel?  {
     )
 })
 }
-
+    
     /**
      * The models an own address offers (for "Find it for me").
      */
@@ -19488,7 +22861,7 @@ open func sentinelVigilOwnProbe(url: String, key: String?)throws  -> [String]  {
     )
 })
 }
-
+    
     /**
      * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
      */
@@ -19504,7 +22877,7 @@ open func sentinelVigilSend(threadId: String?, text: String, lang: String, files
     )
 })
 }
-
+    
     /**
      * The member's conversations with Vigil in the active organization, newest first (offline).
      */
@@ -19516,7 +22889,7 @@ open func sentinelVigilThreads()throws  -> [SentinelVigilThread]  {
     )
 })
 }
-
+    
     /**
      * The watch list (offline): by kind, then value.
      */
@@ -19528,7 +22901,7 @@ open func sentinelWatchItems()throws  -> [SentinelWatchItem]  {
     )
 })
 }
-
+    
     /**
      * What Watch shows at `now` (RFC 3339), from the stored rows only.
      */
@@ -19541,7 +22914,7 @@ open func sentinelWatchSummary(now: String)throws  -> SentinelWatchSummary  {
     )
 })
 }
-
+    
     /**
      * Withdraws an invitation (online).
      */
@@ -19553,7 +22926,7 @@ open func sentinelWithdrawInvite(id: String)throws   {try rustCallWithError(FfiC
     )
 }
 }
-
+    
     /**
      * Works in another of the member's organizations.
      */
@@ -19565,7 +22938,7 @@ open func setSentinelActiveOrganization(organizationId: String)throws   {try rus
     )
 }
 }
-
+    
     /**
      * Chooses where Vigil thinks on this device; never synced. `own` needs the member's model first.
      */
@@ -19577,7 +22950,7 @@ open func setSentinelVigilBrain(brain: String)throws   {try rustCallWithError(Ff
     )
 }
 }
-
+    
     /**
      * Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
      */
@@ -19591,7 +22964,7 @@ open func setSentinelVigilOwnModel(url: String, model: String, key: String?)thro
     )
 }
 }
-
+    
     /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
@@ -19605,7 +22978,7 @@ open func signOut()throws   {try rustCallWithError(FfiConverterTypeDutivaError_l
     )
 }
 }
-
+    
     /**
      * The signed-in email, if any. Works offline.
      *
@@ -19620,7 +22993,7 @@ open func signedInEmail()throws  -> String?  {
     )
 })
 }
-
+    
     /**
      * Sends queued entries in order, then refreshes the device's copy.
      *
@@ -19635,7 +23008,7 @@ open func sync()throws  -> SyncResult  {
     )
 })
 }
-
+    
     /**
      * Signs in with the emailed code.
      *
@@ -19651,9 +23024,9 @@ open func verifyCode(email: String, code: String)throws   {try rustCallWithError
     )
 }
 }
+    
 
-
-
+    
 }
 
 
@@ -21512,7 +24885,7 @@ public struct BlockedMember: Equatable, Hashable {
     public init(
         /**
          * Opaque: what `unblock` takes. Not shown.
-         */key: String,
+         */key: String, 
         /**
          * Their handle, if known.
          */handle: String?) {
@@ -25500,34 +28873,34 @@ public struct CheckInput: Equatable, Hashable {
     public init(
         /**
          * The check being changed; `None` for a new one.
-         */id: String?,
+         */id: String?, 
         /**
          * `break` (a deal-breaker) or `drift` (an early warning).
-         */bucket: String,
+         */bucket: String, 
         /**
          * The question (yes means the reason still holds).
-         */question: String,
+         */question: String, 
         /**
          * The condition in the holder's own words, when they give some.
-         */label: String?,
+         */label: String?, 
         /**
          * The driver it tests.
-         */driverId: String?,
+         */driverId: String?, 
         /**
          * What it measures ("Gross margin").
-         */metric: String?,
+         */metric: String?, 
         /**
          * One of `TRIGGER_OPERATORS`.
-         */`operator`: String?,
+         */`operator`: String?, 
         /**
          * The level, as typed (a number, or a few words).
-         */threshold: String?,
+         */threshold: String?, 
         /**
          * Its unit ("%").
-         */unit: String?,
+         */unit: String?, 
         /**
          * One of `TRIGGER_PERSISTENCE`.
-         */persistence: String?,
+         */persistence: String?, 
         /**
          * One of `TRIGGER_SOURCES`.
          */source: String?) {
@@ -26317,19 +29690,19 @@ public struct CheckupReason: Equatable, Hashable {
          * checked yet), `ok_waiting` (nothing reached, but questions are
          * waiting), `reached` (a check was reached) or `healing` (nothing
          * reached now; it heals after more clean checks).
-         */kind: String,
+         */kind: String, 
         /**
          * Questions waiting for an answer.
-         */waiting: UInt32,
+         */waiting: UInt32, 
         /**
          * For `reached`: `break` or `drift`.
-         */bucket: String?,
+         */bucket: String?, 
         /**
          * For `reached`: `no`, or `unsure` (twice).
-         */answer: String?,
+         */answer: String?, 
         /**
          * For `reached`: the question.
-         */question: String?,
+         */question: String?, 
         /**
          * For `healing`: clean checks still to come.
          */healLeft: UInt32) {
@@ -26507,19 +29880,19 @@ public struct CommunityMe: Equatable, Hashable {
     public init(
         /**
          * Their handle, if they chose one.
-         */handle: String?,
+         */handle: String?, 
         /**
          * `active`, `held` or `rejected`.
-         */handleStatus: String?,
+         */handleStatus: String?, 
         /**
          * `new`, `established` or `restricted`.
-         */tier: String,
+         */tier: String, 
         /**
          * Posting is paused until this time (RFC 3339).
-         */mutedUntil: String?,
+         */mutedUntil: String?, 
         /**
          * The account cannot post.
-         */suspended: Bool,
+         */suspended: Bool, 
         /**
          * The rooms they joined.
          */joined: [String]) {
@@ -27150,13 +30523,13 @@ public struct CommunityTopic: Equatable, Hashable {
     public init(
         /**
          * Stable key (`sleep`, `grief`…).
-         */key: String,
+         */key: String, 
         /**
          * Its name, English.
-         */nameEn: String,
+         */nameEn: String, 
         /**
          * Its name, French.
-         */nameFr: String,
+         */nameFr: String, 
         /**
          * Its place in the list.
          */position: Int64) {
@@ -27237,10 +30610,10 @@ public struct CompiledLine: Equatable, Hashable {
     public init(
         /**
          * `number`, `rule` or `reason`.
-         */kind: String,
+         */kind: String, 
         /**
          * What it says, e.g. `runway`, `sleeve_band`, `reason`.
-         */key: String,
+         */key: String, 
         /**
          * What fills it, in order.
          */args: [String]) {
@@ -27403,22 +30776,22 @@ public struct DayCard: Equatable, Hashable {
     public init(
         /**
          * `YYYY-MM-DD`.
-         */day: String,
+         */day: String, 
         /**
          * Its mood, if given.
-         */mood: UInt8?,
+         */mood: UInt8?, 
         /**
          * Its energy, if given.
-         */energy: UInt8?,
+         */energy: UInt8?, 
         /**
          * Its note, if written.
-         */note: String?,
+         */note: String?, 
         /**
          * Its day mode, if picked.
-         */dayMode: String?,
+         */dayMode: String?, 
         /**
          * The habits kept that day, by name.
-         */kept: [String],
+         */kept: [String], 
         /**
          * The journal entries written that day (the member's own day), newest
          * first.
@@ -27511,13 +30884,13 @@ public struct DriverInput: Equatable, Hashable {
     public init(
         /**
          * The driver being kept; `None` for a new one.
-         */id: String?,
+         */id: String?, 
         /**
          * In the holder's words (240 characters at most).
-         */text: String,
+         */text: String, 
         /**
          * One of `DRIVER_CATEGORIES`.
-         */category: String,
+         */category: String, 
         /**
          * A milestone's date to check it by (`YYYY-MM-DD`).
          */checkpointDate: String?) {
@@ -27861,7 +31234,7 @@ public struct ExerciseAnswer: Equatable, Hashable {
     public init(
         /**
          * The step as shown.
-         */step: String,
+         */step: String, 
         /**
          * What the member wrote (blank is no answer).
          */note: String) {
@@ -28244,7 +31617,7 @@ public struct GlanceDay: Equatable, Hashable {
     public init(
         /**
          * `YYYY-MM-DD`.
-         */day: String,
+         */day: String, 
         /**
          * The day's mood, if a check-in gave one.
          */mood: UInt8?) {
@@ -28330,20 +31703,20 @@ public struct GoalInput: Equatable, Hashable {
     public init(
         /**
          * The goal being changed; `None` for a new one.
-         */id: String?,
+         */id: String?, 
         /**
          * The holder's name for it.
-         */title: String,
+         */title: String, 
         /**
          * What it measures: `book_value`, `cash_pct`, `max_weight_pct`,
          * `unrealized_gain_pct`, `thesis_coverage` or `position_count`.
-         */metric: String,
+         */metric: String, 
         /**
          * `gte` (at least) or `lte` (at most).
-         */op: String,
+         */op: String, 
         /**
          * The target, as typed.
-         */target: String,
+         */target: String, 
         /**
          * By when (`YYYY-MM-DD`), when there is a day.
          */deadline: String?) {
@@ -28685,16 +32058,16 @@ public struct GuideLine: Equatable, Hashable {
     public init(
         /**
          * The device's id, kept by the server.
-         */id: String,
+         */id: String, 
         /**
          * `s1`..`s9`.
          */section: String, 
         /**
          * `sign`, `move`, `reason`, `note` or `letter`.
-         */kind: String,
+         */kind: String, 
         /**
          * The member's words.
-         */body: String,
+         */body: String, 
         /**
          * For a day-modes line: `full`, `steady` or `low`.
          */mode: String?, 
@@ -28703,17 +32076,17 @@ public struct GuideLine: Equatable, Hashable {
          */source: String, 
         /**
          * Not affirmed for [`STILL_TRUE_DAYS`]: ask "Still true?".
-         */stillTrueDue: Bool,
+         */stillTrueDue: Bool, 
         /**
          * Saved here; the server does not have this version yet.
-         */pendingSync: Bool,
+         */pendingSync: Bool, 
         /**
          * What it points at: `practice`, `exercise`, `path`, `read`, `habit`
          * or `record`, with [`GuideLine::link_ref`].
-         */linkType: String?,
+         */linkType: String?, 
         /**
          * The linked thing's id or slug.
-         */linkRef: String?,
+         */linkRef: String?, 
         /**
          * For a move in s5: the sign it answers (a live sign only).
          */pairId: String?, 
@@ -28823,13 +32196,13 @@ public struct GuideVersion: Equatable, Hashable {
     public init(
         /**
          * Its id.
-         */id: String,
+         */id: String, 
         /**
          * When it was kept (RFC 3339).
-         */createdAt: String,
+         */createdAt: String, 
         /**
          * `restore` for a version made by bringing one back; else none.
-         */reason: String?,
+         */reason: String?, 
         /**
          * How many lines it holds.
          */lineCount: UInt32) {
@@ -28916,16 +32289,16 @@ public struct Habit: Equatable, Hashable {
     public init(
         /**
          * The device's id, kept by the server.
-         */id: String,
+         */id: String, 
         /**
          * Its name.
-         */name: String,
+         */name: String, 
         /**
          * Its low-battery version, if the member gave one.
          */smallVersion: String?, 
         /**
          * Ticked on the day asked for.
-         */done: Bool,
+         */done: Bool, 
         /**
          * Saved here; the server does not have this version yet.
          */pendingSync: Bool) {
@@ -29234,13 +32607,13 @@ public struct HeldState: Equatable, Hashable {
     public init(
         /**
          * Ticker.
-         */symbol: String,
+         */symbol: String, 
         /**
          * As on the server.
-         */assetClass: String,
+         */assetClass: String, 
         /**
          * Its check-up's shown status; `unscanned` without one.
-         */state: String,
+         */state: String, 
         /**
          * Its check-up, when there is one.
          */checkupId: String?) {
@@ -39680,16 +43053,16 @@ public struct JournalEntry: Equatable, Hashable {
     public init(
         /**
          * The device's id, kept by the server.
-         */id: String,
+         */id: String, 
         /**
          * The member's words.
-         */body: String,
+         */body: String, 
         /**
          * Mira may read it.
-         */sharedWithMira: Bool,
+         */sharedWithMira: Bool, 
         /**
          * RFC 3339.
-         */createdAt: String,
+         */createdAt: String, 
         /**
          * Saved here; the server does not have this version yet.
          */pendingSync: Bool) {
@@ -40070,10 +43443,10 @@ public struct Letter: Equatable, Hashable {
     public init(
         /**
          * `2026-W45`.
-         */weekKey: String,
+         */weekKey: String, 
         /**
          * Mira's words.
-         */body: String,
+         */body: String, 
         /**
          * The language it was written in.
          */lang: String) {
@@ -40236,10 +43609,10 @@ public struct LinkCandidate: Equatable, Hashable {
     public init(
         /**
          * `habit`, `exercise` or `practice`.
-         */linkType: String,
+         */linkType: String, 
         /**
          * The habit's id, the exercise's slug or the pause's id.
-         */linkRef: String,
+         */linkRef: String, 
         /**
          * What it is called (a habit's name, an exercise's title; a pause's id).
          */label: String) {
@@ -40949,16 +44322,16 @@ public struct MilestoneView: Equatable, Hashable {
     public init(
         /**
          * The device's id.
-         */id: String,
+         */id: String, 
         /**
          * The member's words ("Back at work, three days a week").
-         */text: String,
+         */text: String, 
         /**
          * The day they chose, `YYYY-MM-DD`.
-         */day: String,
+         */day: String, 
         /**
          * RFC 3339.
-         */createdAt: String,
+         */createdAt: String, 
         /**
          * The post it became, once shared — set by the core when the
          * member shares it themselves.
@@ -41204,19 +44577,19 @@ public struct MiraMessage: Equatable, Hashable {
     public init(
         /**
          * The server's id.
-         */id: String,
+         */id: String, 
         /**
          * `member` or `mira`.
-         */role: String,
+         */role: String, 
         /**
          * The words, as stored (Mira's are the guarded, final text).
-         */content: String,
+         */content: String, 
         /**
          * RFC 3339.
-         */createdAt: String,
+         */createdAt: String, 
         /**
          * What Mira proposed in this reply, with the member's answer.
-         */proposals: [MiraProposal],
+         */proposals: [MiraProposal], 
         /**
          * Photos the member's message carried (the server keeps the count,
          * never the photos).
@@ -41305,7 +44678,7 @@ public struct MiraPage: Equatable, Hashable {
     public init(
         /**
          * The messages, oldest first.
-         */messages: [MiraMessage],
+         */messages: [MiraMessage], 
         /**
          * Earlier messages exist: ask again with `before` = the first one's time.
          */hasMore: Bool) {
@@ -41406,10 +44779,10 @@ public struct MiraProposal: Equatable, Hashable {
          */index: UInt32, 
         /**
          * `memory`, `guide_line`, `exercise`, `screening` or `path`.
-         */kind: String,
+         */kind: String, 
         /**
          * The proposed words (a memory or a guide line).
-         */content: String?,
+         */content: String?, 
         /**
          * For a guide line: the section (`s1`..`s9`, never `s6`).
          */guideSection: String?, 
@@ -41632,7 +45005,7 @@ public struct MiraThreadSummary: Equatable, Hashable {
     public init(
         /**
          * The server's id.
-         */id: String,
+         */id: String, 
         /**
          * Its title, when it has one of its own (not the default).
          */title: String?, 
@@ -41641,10 +45014,10 @@ public struct MiraThreadSummary: Equatable, Hashable {
          */preview: String?, 
         /**
          * Who wrote that message (`member` or `mira`).
-         */previewRole: String?,
+         */previewRole: String?, 
         /**
          * That message carried a photo.
-         */hasPhoto: Bool,
+         */hasPhoto: Bool, 
         /**
          * When it was last active (RFC 3339).
          */lastAt: String) {
@@ -41892,28 +45265,28 @@ public struct NewMemory: Equatable, Hashable {
     public init(
         /**
          * The memory, 1 to 4,000 characters.
-         */text: String,
+         */text: String, 
         /**
          * One of `KINDS` in `dutiva-core`.
-         */kind: String,
+         */kind: String, 
         /**
          * What it is about; set both or neither.
-         */subjectKind: String?,
+         */subjectKind: String?, 
         /**
          * The thing itself.
-         */subjectRef: String?,
+         */subjectRef: String?, 
         /**
          * Keep it on this device only.
-         */deviceOnly: Bool,
+         */deviceOnly: Bool, 
         /**
          * Let the assistant read it. Ignored for a carried copy.
-         */assistantMayRead: Bool,
+         */assistantMayRead: Bool, 
         /**
          * When to ask again (RFC 3339).
-         */reviewAt: String?,
+         */reviewAt: String?, 
         /**
          * When it lapses (RFC 3339).
-         */expiresAt: String?,
+         */expiresAt: String?, 
         /**
          * Carried from another Dutiva app or an export (ADR-0002): stored as
          * `imported`, with no provenance and no assistant consent.
@@ -42024,22 +45397,22 @@ public struct NewPastTrade: Equatable, Hashable {
     public init(
         /**
          * An active account.
-         */accountId: String,
+         */accountId: String, 
         /**
          * Ticker.
-         */symbol: String,
+         */symbol: String, 
         /**
          * As on the server.
-         */assetClass: String,
+         */assetClass: String, 
         /**
          * `buy` or `sell`.
-         */side: String,
+         */side: String, 
         /**
          * Units.
-         */quantity: String,
+         */quantity: String, 
         /**
          * The price per unit it went through at.
-         */price: String,
+         */price: String, 
         /**
          * The day, `YYYY-MM-DD`, never in the future; today when none.
          */filledOn: String?) {
@@ -42155,31 +45528,31 @@ public struct NewTrade: Equatable, Hashable {
     public init(
         /**
          * An active account.
-         */accountId: String,
+         */accountId: String, 
         /**
          * Ticker.
-         */symbol: String,
+         */symbol: String, 
         /**
          * As on the server.
-         */assetClass: String,
+         */assetClass: String, 
         /**
          * `buy` or `sell`.
-         */side: String,
+         */side: String, 
         /**
          * Units.
-         */quantity: String,
+         */quantity: String, 
         /**
          * `paper` (practice) or `live` (real).
-         */mode: String,
+         */mode: String, 
         /**
          * `market` or `limit`.
-         */orderType: String,
+         */orderType: String, 
         /**
          * Needed for a limit order.
-         */limitPrice: String?,
+         */limitPrice: String?, 
         /**
          * The price the holder expects.
-         */requestedPrice: String?,
+         */requestedPrice: String?, 
         /**
          * The holder's own words.
          */note: String?) {
@@ -42545,25 +45918,25 @@ public struct NoteMessage: Equatable, Hashable {
     public init(
         /**
          * The note's id.
-         */id: String,
+         */id: String, 
         /**
          * Its author's handle.
-         */handleText: String,
+         */handleText: String, 
         /**
          * The words.
-         */body: String,
+         */body: String, 
         /**
          * `published`, or the member's own `held`, `removed`, `rejected`…
-         */status: String,
+         */status: String, 
         /**
          * Why, for the member's own unpublished note.
-         */statusReason: String?,
+         */statusReason: String?, 
         /**
          * The member wrote it.
-         */mine: Bool,
+         */mine: Bool, 
         /**
          * RFC 3339.
-         */createdAt: String,
+         */createdAt: String, 
         /**
          * A photo with it, if any.
          */mediaPath: String?) {
@@ -42666,19 +46039,19 @@ public struct NoteRequest: Equatable, Hashable {
     public init(
         /**
          * The request's id.
-         */id: String,
+         */id: String, 
         /**
          * Who asked.
-         */senderHandle: String,
+         */senderHandle: String, 
         /**
          * Why they are reaching out.
-         */body: String,
+         */body: String, 
         /**
          * `pending` (incoming), or `rejected` / `expired` (the member's own).
-         */status: String,
+         */status: String, 
         /**
          * When it was sent (RFC 3339).
-         */createdAt: String,
+         */createdAt: String, 
         /**
          * A photo with it, if any.
          */mediaPath: String?) {
@@ -42829,13 +46202,13 @@ public struct NoteThread: Equatable, Hashable {
     public init(
         /**
          * The thread's id.
-         */id: String,
+         */id: String, 
         /**
          * The other member's handle.
-         */otherHandle: String,
+         */otherHandle: String, 
         /**
          * The newest message's time, if any.
-         */lastAt: String?,
+         */lastAt: String?, 
         /**
          * The newest message is from the other member (the app compares it
          * with when the member last looked).
@@ -42919,13 +46292,13 @@ public struct NoteThreadView: Equatable, Hashable {
     public init(
         /**
          * The other member's handle.
-         */otherHandle: String,
+         */otherHandle: String, 
         /**
          * The member blocked them.
-         */blocked: Bool,
+         */blocked: Bool, 
         /**
          * The notes, oldest first.
-         */messages: [NoteMessage],
+         */messages: [NoteMessage], 
         /**
          * Older notes exist (ask with `before` = the first one's time).
          */hasMore: Bool) {
@@ -43008,13 +46381,13 @@ public struct NotesInbox: Equatable, Hashable {
     public init(
         /**
          * Requests waiting for the member's answer.
-         */incoming: [NoteRequest],
+         */incoming: [NoteRequest], 
         /**
          * The member's own requests that were refused or expired.
-         */sent: [NoteRequest],
+         */sent: [NoteRequest], 
         /**
          * Conversations, newest first.
-         */threads: [NoteThread],
+         */threads: [NoteThread], 
         /**
          * People the member blocked.
          */blocked: [BlockedMember]) {
@@ -50905,7 +54278,7 @@ public struct OvernightItem: Equatable, Hashable {
     public init(
         /**
          * Server id.
-         */id: String,
+         */id: String, 
         /**
          * The server's words.
          */text: String) {
@@ -51383,22 +54756,22 @@ public struct OwnVoice: Equatable, Hashable {
     public init(
         /**
          * The API's base, as kept (`https://openrouter.ai/api/v1`).
-         */url: String,
+         */url: String, 
         /**
          * Its host, for the screen's plain words ("goes to openrouter.ai").
-         */host: String,
+         */host: String, 
         /**
          * A key is kept (never shown again).
-         */hasKey: Bool,
+         */hasKey: Bool, 
         /**
          * The speaking model (`openai/gpt-4o-mini-tts`).
-         */ttsModel: String,
+         */ttsModel: String, 
         /**
          * The voice's name at that provider (`alloy`).
-         */voice: String,
+         */voice: String, 
         /**
          * The listening model (`openai/whisper-1`).
-         */sttModel: String,
+         */sttModel: String, 
         /**
          * Her voice is the member's provider.
          */speak: Bool, 
@@ -51508,19 +54881,19 @@ public struct PathEnrollment: Equatable, Hashable {
     public init(
         /**
          * The enrolment's id.
-         */id: String,
+         */id: String, 
         /**
          * The path.
-         */pathId: String,
+         */pathId: String, 
         /**
          * `active` or `finished` (`dropped` ones are not shown).
-         */status: String,
+         */status: String, 
         /**
          * The steps checked so far.
-         */donePositions: [UInt32],
+         */donePositions: [UInt32], 
         /**
          * RFC 3339.
-         */startedAt: String,
+         */startedAt: String, 
         /**
          * RFC 3339, when the last step was checked; `None` while the path
          * is active. The server writes it when a path finishes (and clears
@@ -56090,25 +59463,25 @@ public struct RecordItem: Equatable, Hashable {
     public init(
         /**
          * The device's id, kept by the server.
-         */id: String,
+         */id: String, 
         /**
          * One of the record kinds (`KINDS` in `dutiva-core`).
-         */kind: String,
+         */kind: String, 
         /**
          * Its name.
-         */title: String,
+         */title: String, 
         /**
          * The member's note, if any.
-         */note: String?,
+         */note: String?, 
         /**
          * `YYYY-MM-DD`, if given.
-         */occurredOn: String?,
+         */occurredOn: String?, 
         /**
          * Mira may read it.
-         */miraShared: Bool,
+         */miraShared: Bool, 
         /**
          * RFC 3339.
-         */createdAt: String,
+         */createdAt: String, 
         /**
          * Saved here; the server does not have this version yet.
          */pendingSync: Bool) {
@@ -56203,13 +59576,13 @@ public struct RecordLine: Equatable, Hashable {
     public init(
         /**
          * `condition`, `medication`, `provider`, `treatment` or `event`.
-         */kind: String,
+         */kind: String, 
         /**
          * Its name.
-         */title: String,
+         */title: String, 
         /**
          * `YYYY-MM-DD`, if given.
-         */occurredOn: String?,
+         */occurredOn: String?, 
         /**
          * The member's note, if any.
          */note: String?) {
@@ -56296,16 +59669,16 @@ public struct RecordTrade: Equatable, Hashable {
     public init(
         /**
          * The price they got; the price asked when none.
-         */price: String?,
+         */price: String?, 
         /**
          * Their reason, for a trade outside the plan.
-         */reason: String?,
+         */reason: String?, 
         /**
          * What they expect to happen (optional).
-         */expected: String?,
+         */expected: String?, 
         /**
          * Their reason for going past a rule they set.
-         */glassReason: String?,
+         */glassReason: String?, 
         /**
          * The rules that reason is for (the outcome's `needs`).
          */glass: [String]) {
@@ -56487,20 +59860,20 @@ public struct RecurringInput: Equatable, Hashable {
     public init(
         /**
          * The one to change; none to add one.
-         */id: String?,
+         */id: String?, 
         /**
          * An active account.
-         */accountId: String,
+         */accountId: String, 
         /**
          * In the account's currency.
-         */amount: String,
+         */amount: String, 
         /**
          * `weekly` or `monthly`.
-         */cadence: String,
+         */cadence: String, 
         /**
          * The first (or next) day, `YYYY-MM-DD`; unchanged when none, today
          * for a new one. Its day of the month anchors the schedule.
-         */nextRunOn: String?,
+         */nextRunOn: String?, 
         /**
          * Paused when false.
          */enabled: Bool) {
@@ -57272,19 +60645,19 @@ public struct RuleCondition: Equatable, Hashable {
         /**
          * Its id within the rule (alerts follow it, so a renamed condition
          * doesn't fire again).
-         */id: String,
+         */id: String, 
         /**
          * One of `RULE_METRICS`.
-         */metric: String,
+         */metric: String, 
         /**
          * `lt` (below), `gt` (above) or `between`.
-         */op: String,
+         */op: String, 
         /**
          * The threshold, as a plain number (`5.5`, `-3`).
-         */value: String,
+         */value: String, 
         /**
          * The other end, for `between`.
-         */value2: String?,
+         */value2: String?, 
         /**
          * What the alert says when it fires.
          */title: String) {
@@ -57381,19 +60754,19 @@ public struct RuleConditionInput: Equatable, Hashable {
     public init(
         /**
          * The condition being changed; `None` for a new one.
-         */id: String?,
+         */id: String?, 
         /**
          * One of `RULE_METRICS`.
-         */metric: String,
+         */metric: String, 
         /**
          * `lt`, `gt` or `between`.
-         */op: String,
+         */op: String, 
         /**
          * The threshold, as typed (`5,5` reads as 5.5).
-         */value: String,
+         */value: String, 
         /**
          * The other end, for `between`.
-         */value2: String?,
+         */value2: String?, 
         /**
          * What the alert says when it fires.
          */title: String) {
@@ -57494,22 +60867,22 @@ public struct RuleInput: Equatable, Hashable {
     public init(
         /**
          * The rule being changed; `None` for a new one.
-         */id: String?,
+         */id: String?, 
         /**
          * The holder's name for it.
-         */name: String,
+         */name: String, 
         /**
          * `manual`, `daily`, `weekly` or `monthly`.
-         */cadence: String,
+         */cadence: String, 
         /**
          * Whether it runs.
-         */enabled: Bool,
+         */enabled: Bool, 
         /**
          * Everything held and watched.
-         */watchlist: Bool,
+         */watchlist: Bool, 
         /**
          * Tickers it watches by name.
-         */symbols: [String],
+         */symbols: [String], 
         /**
          * Its conditions, one to six.
          */conditions: [RuleConditionInput]) {
@@ -64402,16 +67775,16 @@ public struct StressLeg: Equatable, Hashable {
     public init(
         /**
          * Ticker.
-         */symbol: String,
+         */symbol: String, 
         /**
          * The company or fund's name.
-         */name: String,
+         */name: String, 
         /**
          * Its value now, in the base currency.
-         */before: String?,
+         */before: String?, 
         /**
          * Its value under the shocks.
-         */after: String?,
+         */after: String?, 
         /**
          * After less before, signed.
          */change: String?) {
@@ -64787,11 +68160,11 @@ public struct TallySent: Equatable, Hashable {
          * `reply` (Tally answered; the thread is read again) or `crisis`
          * (the message carried a crisis signal: it was not sent, or the
          * server answered with its fixed words).
-         */kind: String,
+         */kind: String, 
         /**
          * The thread it landed in; none for a crisis turn kept on the
          * device.
-         */threadId: String?,
+         */threadId: String?, 
         /**
          * A crisis turn about someone else being hurt: 911 first.
          */others: Bool) {
@@ -65154,17 +68527,17 @@ public struct TopicInput: Equatable, Hashable {
     public init(
         /**
          * The topic being changed; `None` for a new one.
-         */id: String?,
+         */id: String?, 
         /**
          * `economy`, `policy`, `sector`, `currency`, `geopolitical` or
          * `company`.
-         */theme: String,
+         */theme: String, 
         /**
          * `tailwind`, `headwind` or `monitor`.
-         */direction: String,
+         */direction: String, 
         /**
          * The holdings it touches; none for the whole portfolio.
-         */symbols: [String],
+         */symbols: [String], 
         /**
          * What to keep an eye on, in the holder's words.
          */note: String?) {
@@ -65246,10 +68619,10 @@ public struct TopicView: Equatable, Hashable {
     public init(
         /**
          * A key from the server's fixed list (`sleep`, `grief`…).
-         */key: String,
+         */key: String, 
         /**
          * `member` or `mira` (a suggestion they confirmed).
-         */source: String,
+         */source: String, 
         /**
          * RFC 3339.
          */createdAt: String) {
@@ -65574,38 +68947,38 @@ public struct TradeBreak: Equatable, Hashable {
         /**
          * `tier_cap`, `unchecked`, `drawdown_sell`, `monthly_limit`,
          * `momentum`, `momentum_unknown`, `headline` or `quiet_hours`.
-         */key: String,
+         */key: String, 
         /**
          * The instrument.
-         */symbol: String?,
+         */symbol: String?, 
         /**
          * Its share of the portfolio after the trade (`tier_cap`).
-         */afterPct: String?,
+         */afterPct: String?, 
         /**
          * The share the Charter allows new money to take it to (`tier_cap`).
-         */limitPct: String?,
+         */limitPct: String?, 
         /**
          * How far the portfolio is below its high (`drawdown_sell`).
-         */drawdownPct: String?,
+         */drawdownPct: String?, 
         /**
          * Out-of-plan trades passed this month, and the cap
          * (`monthly_limit`).
-         */used: UInt32?,
+         */used: UInt32?, 
         /**
          * The cap.
-         */limit: UInt32?,
+         */limit: UInt32?, 
         /**
          * The run's length in days (`momentum`, `momentum_unknown`).
-         */days: UInt32?,
+         */days: UInt32?, 
         /**
          * How much it rose (`momentum`).
-         */rosePct: String?,
+         */rosePct: String?, 
         /**
          * How fresh the headline is (`headline`).
-         */hours: UInt32?,
+         */hours: UInt32?, 
         /**
          * Quiet hours, `HH:MM` (`quiet_hours`).
-         */from: String?,
+         */from: String?, 
         /**
          * Quiet hours' end.
          */to: String?) {
@@ -65793,22 +69166,22 @@ public struct TradeOutcome: Equatable, Hashable {
          * say why), `reason_short` (fewer than `min_words`), `waiting` (the
          * wait isn't over), `guardrail` (it goes past a rule the holder set:
          * say why, for each of `needs`).
-         */kind: String,
+         */kind: String, 
         /**
          * The end of the cooling-off.
-         */coolingUntil: String?,
+         */coolingUntil: String?, 
         /**
          * The fewest words a reason takes.
-         */minWords: UInt32,
+         */minWords: UInt32, 
         /**
          * What the holder wrote in their Charter about these, to read again.
-         */words: [String],
+         */words: [String], 
         /**
          * How it is outside the plan.
-         */breaks: [TradeBreak],
+         */breaks: [TradeBreak], 
         /**
          * The rules it goes past.
-         */glass: [TradeBreak],
+         */glass: [TradeBreak], 
         /**
          * The rules still needing a reason.
          */needs: [String]) {
@@ -65977,7 +69350,7 @@ public struct TrendPoint: Equatable, Hashable {
     public init(
         /**
          * `YYYY-MM-DD`.
-         */day: String,
+         */day: String, 
         /**
          * The book's value that day, exact.
          */value: String) {
@@ -77426,6 +80799,405 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_your_days() != 33016) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_accept_link() != 10042) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_accept_suggestion() != 7436) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_accounts() != 24527) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_add_account() != 50093) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_add_check() != 18715) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_approve() != 46210) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_ask() != 2346) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_decline() != 49159) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_later() != 60344) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_log() != 61218) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_mute() != 36273) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_proposals() != 53213) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_run() != 45697) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_set_act() != 48607) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_set_level() != 35315) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_set_paused() != 20894) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_set_weekly() != 54863) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_settings() != 39312) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_undo() != 692) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_agent_unmute() != 15263) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_answer_check() != 46307) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_answer_decision() != 43485) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_answer_memory_review() != 58614) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_approve_trade() != 37156) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_assistant_answer() != 49602) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_assistant_ask() != 52034) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_assistant_asked() != 6254) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_assistant_brain() != 60741) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_assistant_context() != 13635) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_assistant_own_send() != 42715) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_assistant_proposals() != 45036) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_assistant_take_back() != 35518) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_assistant_turn() != 40759) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_cancel_pending() != 4303) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_cancel_trade() != 9450) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_carry_text() != 13396) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_cash_totals() != 52099) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_charter() != 17120) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_charter_draft() != 5059) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_checkup_history() != 24738) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_checkups() != 52201) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_clear_own_model() != 1215) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_cloud_ai_on() != 29324) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_confirm_charter() != 23289) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_confirm_memory() != 16093) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_decline_memory() != 41164) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_delete_account() != 47786) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_delete_checkup() != 42350) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_delete_goal() != 28721) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_delete_recurring() != 11182) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_delete_rule() != 50151) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_delete_scenario() != 36355) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_delete_topic() != 30625) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_discard_charter_draft() != 35746) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_dismiss_rejected() != 55855) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_dismiss_suggestion() != 2616) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_draft_trade() != 37154) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_edit_charter_draft() != 28712) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_edit_memory() != 58351) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_entries() != 45752) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_export_data() != 18366) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_forget_assistant_thread() != 24759) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_forget_memory() != 25559) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_forget_money_feelings() != 51482) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_invest_calls() != 57936) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_keep_carried() != 51934) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_last_sync_at() != 36749) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_memories() != 60772) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_memories_due_for_review() != 2004) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_memory() != 4782) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_mute_news_source() != 35001) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_news() != 37551) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_overnight() != 41378) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_own_model() != 31130) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_own_model_probe() != 9289) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_portfolio() != 7493) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_realized_csv() != 28692) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_reason_words() != 17116) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_record_cash() != 58163) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_record_dividend() != 40950) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_record_past_trade() != 55813) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_record_split() != 4822) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_record_trade() != 14035) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_remember() != 721) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_remove_check() != 43502) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_rename_account() != 39294) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_request_code() != 10119) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_request_invest_ideas() != 13351) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_review_topic() != 29239) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_revoke_all_memory_consent() != 56283) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_save_charter_draft() != 17447) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_save_check() != 50765) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_save_checkup() != 62053) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_save_goal() != 8016) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_save_invest_idea_themes() != 19294) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_save_recurring() != 44117) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_save_rule() != 15740) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_save_scenario() != 14818) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_save_topic() != 24615) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_set_alert_status() != 33544) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_set_assistant_brain() != 21722) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_set_memory_consent() != 10633) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_set_memory_device_only() != 32291) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_set_money_feeling() != 49918) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_set_own_model() != 41391) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_set_rule_enabled() != 50469) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_set_show_paywalled() != 24534) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_set_steady_settings() != 28143) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_settle_assistant_proposal() != 7817) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_show_amounts_today() != 15751) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_sign_charter() != 62380) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_sign_charter_review() != 5447) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_sign_out() != 43982) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_signed_in_email() != 34579) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_start_charter_draft() != 21346) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_steady() != 2125) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_stress() != 48154) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_sync() != 2602) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_tally() != 7391) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_tally_available() != 5232) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_tally_interview() != 13548) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_tally_messages() != 8407) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_tally_react() != 37584) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_tally_send() != 62377) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_tally_undo() != 44376) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_thesis_archetypes() != 41548) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_trades() != 33980) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_unmute_news_source() != 20183) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_unwatch() != 39766) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_value_trend() != 40850) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_verify_code() != 14007) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_watch() != 19745) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_withdraw_charter() != 60055) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_agent_approve() != 12190) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -78804,6 +82576,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_wellness_preview() != 27555) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_investcore_open() != 63162) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_investcore_preview() != 39410) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_librarycore_open() != 7121) {

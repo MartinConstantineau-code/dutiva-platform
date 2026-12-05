@@ -683,6 +683,10 @@ and the preview constructor remains debug-only. Invest WebAssembly is
 5,612,697 bytes (2,065,296 gzip), 1,567,125 bytes below the typed-stub
 7,179,822-byte build.
 
+2026-12-05 — Invest has a UniFFI product object. Kotlin and Swift expose
+`InvestCore` with Invest's account, memory, ledger, portfolio, assistant
+and shared sync methods; the monolithic object remains during migration.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
