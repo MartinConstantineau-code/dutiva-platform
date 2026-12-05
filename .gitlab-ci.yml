@@ -1,7 +1,8 @@
 # AGENTS.md's gates. Two kinds of job:
 #
-# - The light checks below (voice-builds, core-exports, build-tool) run on
-#   every pipeline, on GitLab's shared runners: seconds to a few minutes.
+# - The light checks below run on GitLab's shared runners: seconds to a few
+#   minutes. Most run on every pipeline; browser-vault runs only when its
+#   vault/passkey inputs change.
 # - The full gates (`gates-rust`, `gates-dart`) run `tool/gates.sh`, the
 #   same script a developer runs before pushing. They run on the project's
 #   own runner (a GitLab Runner on the WSL machine, tag `dutiva-local`), so
@@ -41,6 +42,25 @@ wording:
   image: dart:3.14.0
   script:
   - dart tool/check_wording.dart
+
+# ADR-0032's browser-vault regression with a virtual WebAuthn
+# authenticator. The pinned image carries the matching browser binaries;
+# only the small Python package is installed in the job. Scoped to the
+# vault/passkey surface because the image is large.
+browser-vault:
+  stage: test
+  image: mcr.microsoft.com/playwright/python:v1.65.3-noble
+  rules:
+  - changes:
+    - .gitlab-ci.yml
+    - apps/invest/test/browser_vault.py
+    - apps/invest/web/index.html
+    - apps/invest/web/passkey_lock.js
+    - apps/invest/web/vault_passkey.js
+    - apps/invest/web/vault_store.js
+  script:
+  - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore playwright==1.65.3
+  - python3 apps/invest/test/browser_vault.py
 
 # The core's exported data: what the products' servers are checked
 # against. A stale export means the server and the core disagree, so the

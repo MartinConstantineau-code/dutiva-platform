@@ -74,6 +74,7 @@ Always the latest stable release of each tool. Verified 2026-11-27:
 | Compose for Wear OS / JNA | 1.7.1 / 5.19.1 |
 | Swift (Linux checks; Apple builds use Xcode's) | 6.4.2 |
 | Xcode / CocoaPods (iOS) | 26.6 / 1.17.0 |
+| Python Playwright (Invest browser-vault regression) | 1.65.3; CI image `mcr.microsoft.com/playwright/python:v1.65.3-noble` |
 
 ## Machine setup
 

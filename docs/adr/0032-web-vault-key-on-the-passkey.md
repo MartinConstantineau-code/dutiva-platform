@@ -84,11 +84,16 @@ so don't use `DUTIVA_PREVIEW`, which opens a sample portfolio in memory.
 On a browser that returns a WebAuthn PRF result, the first successful
 unlock stages a second wrapping alongside the IndexedDB wrapping. A later
 unlock must open the staged wrapping before the IndexedDB key is removed
-in the same transaction. A cancelled unlock leaves the previous wrapping
-and the encrypted portfolio intact. A passkey enrolled without PRF may
-need to be re-enrolled. Without PRF, the browser keeps its device wrapping
-and the settings describe the display-only lock. Turning off a protected
-vault's lock requires its passkey and restores the device wrapping.
+in the same transaction. A staged wrapping that cannot open is restaged
+from the still-authoritative IndexedDB wrapping rather than trapping the
+migration. Concurrent unlocks may stage or promote the same wrapping; an
+identical concurrent write completes both gestures, while an erased or
+re-created vault still fails closed. A cancelled unlock leaves the
+previous wrapping and the encrypted portfolio intact. A passkey enrolled
+without PRF may need to be re-enrolled. Without PRF, the browser keeps
+its device wrapping and the settings describe the display-only lock.
+Turning off a protected vault's lock requires its passkey and restores
+the device wrapping.
 
 On a cold start the protected vault waits for the passkey before opening
 the core. The display lock on return to a live tab still covers the
@@ -96,5 +101,6 @@ already-open in-memory core. Physical platform authenticators and
 security keys across browsers are still part of rollout validation.
 
 Run `python3 apps/invest/test/browser_vault.py` with Python Playwright and
-Chrome installed to exercise migration, cancellation, cold starts, turning
-off the lock, and the fallback with a virtual authenticator.
+Chrome installed to exercise migration, cancellation, rollback, damaged
+staged wrappings, concurrent unlocks, cold-start key exposure, turning off
+the lock, and the fallback with a virtual authenticator.
