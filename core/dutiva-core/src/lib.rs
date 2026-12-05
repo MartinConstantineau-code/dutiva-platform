@@ -124,6 +124,8 @@ pub mod hr_docx;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_export;
 #[cfg(feature = "hr_workspace")]
+pub mod hr_facade;
+#[cfg(feature = "hr_workspace")]
 pub mod hr_flows;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_hiring;
@@ -297,6 +299,8 @@ pub use checkups::{
 };
 #[cfg(all(feature = "guide", feature = "sync"))]
 pub use guide::{GuideLine, GuideView};
+#[cfg(feature = "hr_workspace")]
+pub use hr_facade::HrCore;
 #[cfg(feature = "invest")]
 pub use invest_facade::InvestCore;
 #[cfg(feature = "store")]

@@ -709,6 +709,11 @@ journey, guide, Mira, voice-settings, reminder, habit and shared-assistant
 methods; browser-only vault snapshot/change calls stay Flutter-only, and the
 monolithic object remains during migration.
 
+2026-12-05 — HR has an owned core facade. `HrCore` opens HR's vault and
+exposes account, sync, vault, shared assistant-autonomy, organization,
+records, documents, hiring, analytics, compliance, export/delete, support
+and Hart methods. It delegates to `Core` internally while adapters migrate.
+
 2026-12-05 — Invest and Wellness leave the monolithic compatibility surface.
 Their product behavior is only on `InvestCore` and `WellnessCore` in Flutter
 and UniFFI; the matching `Core` methods are crate-private implementation
