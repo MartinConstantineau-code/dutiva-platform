@@ -27859,7 +27859,8 @@ public struct HrAdvisorMessage: Equatable, Hashable {
      */
     public var at: String?
     /**
-     * The jurisdiction the server read for this reply.
+     * The jurisdiction the server read for this reply, as shown when it
+     * came (Dutiva's server only).
      */
     public var jurisdiction: String?
     /**
@@ -27871,11 +27872,12 @@ public struct HrAdvisorMessage: Equatable, Hashable {
      */
     public var notes: [String]
     /**
-     * A professional should review this reply.
+     * The server said a professional should review this reply.
      */
     public var professionalReview: Bool
     /**
-     * The reply stopped before it was finished.
+     * The reply stopped before it was finished (the model's length
+     * limit, or it ends mid-sentence): the app offers to continue.
      */
     public var cutShort: Bool
 
@@ -27892,7 +27894,8 @@ public struct HrAdvisorMessage: Equatable, Hashable {
          * When (RFC 3339), if known.
          */at: String?, 
         /**
-         * The jurisdiction the server read for this reply.
+         * The jurisdiction the server read for this reply, as shown when it
+         * came (Dutiva's server only).
          */jurisdiction: String?, 
         /**
          * The legal basis the server named for this reply.
@@ -27901,10 +27904,11 @@ public struct HrAdvisorMessage: Equatable, Hashable {
          * The server's warnings and notices for this reply.
          */notes: [String], 
         /**
-         * A professional should review this reply.
+         * The server said a professional should review this reply.
          */professionalReview: Bool, 
         /**
-         * The reply stopped before it was finished.
+         * The reply stopped before it was finished (the model's length
+         * limit, or it ends mid-sentence): the app offers to continue.
          */cutShort: Bool) {
         self.role = role
         self.content = content
@@ -28147,7 +28151,7 @@ public struct HrAdvisorThread: Equatable, Hashable {
      */
     public var updatedAt: String?
     /**
-     * Kept on this device only.
+     * Kept on this device only (a `device` or `own` conversation).
      */
     public var local: Bool
 
@@ -28164,7 +28168,7 @@ public struct HrAdvisorThread: Equatable, Hashable {
          * When it last changed (RFC 3339).
          */updatedAt: String?, 
         /**
-         * Kept on this device only.
+         * Kept on this device only (a `device` or `own` conversation).
          */local: Bool) {
         self.id = id
         self.title = title
@@ -28224,7 +28228,8 @@ public func FfiConverterTypeHrAdvisorThread_lower(_ value: HrAdvisorThread) -> R
  */
 public struct HrAdvisorTurn: Equatable, Hashable {
     /**
-     * `turn` (run the model on `lines`) or `crisis` (no model runs).
+     * `turn` (run the model on `lines`) or `crisis` (show the fixed
+     * reply and the 988 card; no model runs, nothing is kept).
      */
     public var kind: String
     /**
@@ -28244,7 +28249,8 @@ public struct HrAdvisorTurn: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `turn` (run the model on `lines`) or `crisis` (no model runs).
+         * `turn` (run the model on `lines`) or `crisis` (show the fixed
+         * reply and the 988 card; no model runs, nothing is kept).
          */kind: String, 
         /**
          * A crisis turn about someone else: 911 first.
@@ -34634,7 +34640,8 @@ public func FfiConverterTypeHrOvertimePay_lower(_ value: HrOvertimePay) -> RustB
 
 
 /**
- * The member's own model, as kept (the key never shows).
+ * The member's own model, as kept (the key never leaves the vault
+ * through this view).
  */
 public struct HrOwnModel: Equatable, Hashable {
     /**
@@ -34650,7 +34657,7 @@ public struct HrOwnModel: Equatable, Hashable {
      */
     public var hasKey: Bool
     /**
-     * A cloud provider: what the member types goes to it.
+     * A cloud provider: what the member types goes to it, under its terms.
      */
     public var cloud: Bool
 
@@ -34667,7 +34674,7 @@ public struct HrOwnModel: Equatable, Hashable {
          * Whether a key is kept for it.
          */hasKey: Bool, 
         /**
-         * A cloud provider: what the member types goes to it.
+         * A cloud provider: what the member types goes to it, under its terms.
          */cloud: Bool) {
         self.url = url
         self.model = model

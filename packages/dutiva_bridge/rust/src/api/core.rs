@@ -9150,7 +9150,7 @@ impl DutivaCore {
     /// The member's own model, if one is kept.
     #[cfg(feature = "hr")]
     pub fn hr_advisor_own_model(&self) -> Result<Option<HrOwnModel>, Failure> {
-        Ok(self.0.hr_advisor_own_model()?.map(hr_own_model_out))
+        Ok(self.0.hr_advisor_own_model()?)
     }
 
     #[cfg(not(feature = "hr"))]
@@ -9216,12 +9216,7 @@ impl DutivaCore {
     /// The member's conversations, newest first.
     #[cfg(feature = "hr")]
     pub fn hr_advisor_threads(&self) -> Result<Vec<HrAdvisorThread>, Failure> {
-        Ok(self
-            .0
-            .hr_advisor_threads()?
-            .into_iter()
-            .map(hr_advisor_thread_out)
-            .collect())
+        Ok(self.0.hr_advisor_threads()?)
     }
 
     #[cfg(not(feature = "hr"))]
@@ -9238,12 +9233,7 @@ impl DutivaCore {
         thread_id: String,
         lang: String,
     ) -> Result<Vec<HrAdvisorMessage>, Failure> {
-        Ok(self
-            .0
-            .hr_advisor_messages(&thread_id, &lang)?
-            .into_iter()
-            .map(hr_advisor_message_out)
-            .collect())
+        Ok(self.0.hr_advisor_messages(&thread_id, &lang)?)
     }
 
     #[cfg(not(feature = "hr"))]
@@ -9291,11 +9281,9 @@ impl DutivaCore {
         text: String,
         lang: String,
     ) -> Result<HrAdvisorTurn, Failure> {
-        Ok(hr_advisor_turn_out(self.0.hr_advisor_local_turn(
-            thread_id.as_deref(),
-            &text,
-            &lang,
-        )?))
+        Ok(self
+            .0
+            .hr_advisor_local_turn(thread_id.as_deref(), &text, &lang)?)
     }
 
     #[cfg(not(feature = "hr"))]
@@ -17246,53 +17234,6 @@ fn hr_obligation_in(x: HrObligation) -> dutiva_core::hr_compliance::HrObligation
 
 // ------------------------------------------- The Advisor (ADR-0021)
 
-/// The member's own model, as kept (the key never shows).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrOwnModel {
-    /// The `OpenAI`-style base address.
-    pub url: String,
-    /// The model's name there.
-    pub model: String,
-    /// Whether a key is kept for it.
-    pub has_key: bool,
-    /// A cloud provider: what the member types goes to it.
-    pub cloud: bool,
-}
-
-/// One conversation with the Advisor.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrAdvisorThread {
-    /// Its id (`local-…` for one kept on this device).
-    pub id: String,
-    /// Its first words, as a title.
-    pub title: String,
-    /// When it last changed (RFC 3339).
-    pub updated_at: Option<String>,
-    /// Kept on this device only.
-    pub local: bool,
-}
-
-/// One message in a conversation.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrAdvisorMessage {
-    /// `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-    /// When (RFC 3339), if known.
-    pub at: Option<String>,
-    /// The jurisdiction the server read for this reply.
-    pub jurisdiction: Option<String>,
-    /// The legal basis the server named for this reply.
-    pub legal_basis: Vec<String>,
-    /// The server's warnings and notices for this reply.
-    pub notes: Vec<String>,
-    /// A professional should review this reply.
-    pub professional_review: bool,
-    /// The reply stopped before it was finished.
-    pub cut_short: bool,
-}
-
 /// What a send gave back.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HrAdvisorReply {
@@ -17320,62 +17261,6 @@ pub struct HrAdvisorReply {
     pub cut_short: bool,
 }
 
-/// One line of a turn for a device model.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrChatLine {
-    /// `system`, `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-}
-
-/// A turn built for a model on this device.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrAdvisorTurn {
-    /// `turn` (run the model on `lines`) or `crisis` (no model runs).
-    pub kind: String,
-    /// A crisis turn about someone else: 911 first.
-    pub others: bool,
-    /// The fixed reply for a crisis turn, in the member's language.
-    pub crisis_reply: Option<String>,
-    /// The Advisor's rules, then the conversation, then the words.
-    pub lines: Vec<HrChatLine>,
-}
-
-#[cfg(feature = "hr")]
-fn hr_own_model_out(x: dutiva_core::hr_advisor::HrOwnModel) -> HrOwnModel {
-    HrOwnModel {
-        url: x.url,
-        model: x.model,
-        has_key: x.has_key,
-        cloud: x.cloud,
-    }
-}
-
-#[cfg(feature = "hr")]
-fn hr_advisor_thread_out(x: dutiva_core::hr_advisor::HrAdvisorThread) -> HrAdvisorThread {
-    HrAdvisorThread {
-        id: x.id,
-        title: x.title,
-        updated_at: x.updated_at,
-        local: x.local,
-    }
-}
-
-#[cfg(feature = "hr")]
-fn hr_advisor_message_out(x: dutiva_core::hr_advisor::HrAdvisorMessage) -> HrAdvisorMessage {
-    HrAdvisorMessage {
-        role: x.role,
-        content: x.content,
-        at: x.at,
-        jurisdiction: x.jurisdiction,
-        legal_basis: x.legal_basis,
-        notes: x.notes,
-        professional_review: x.professional_review,
-        cut_short: x.cut_short,
-    }
-}
-
 #[cfg(feature = "hr")]
 fn hr_advisor_reply_out(x: dutiva_core::hr_advisor::HrAdvisorReply) -> HrAdvisorReply {
     HrAdvisorReply {
@@ -17390,24 +17275,6 @@ fn hr_advisor_reply_out(x: dutiva_core::hr_advisor::HrAdvisorReply) -> HrAdvisor
         professional_review: x.professional_review,
         actions: x.actions,
         cut_short: x.cut_short,
-    }
-}
-
-#[cfg(feature = "hr")]
-fn hr_chat_line_out(x: dutiva_core::hr_advisor::HrChatLine) -> HrChatLine {
-    HrChatLine {
-        role: x.role,
-        content: x.content,
-    }
-}
-
-#[cfg(feature = "hr")]
-fn hr_advisor_turn_out(x: dutiva_core::hr_advisor::HrAdvisorTurn) -> HrAdvisorTurn {
-    HrAdvisorTurn {
-        kind: x.kind,
-        others: x.others,
-        crisis_reply: x.crisis_reply,
-        lines: x.lines.into_iter().map(hr_chat_line_out).collect(),
     }
 }
 
@@ -18693,9 +18560,10 @@ fn hr_analytics_out(x: dutiva_core::hr_analytics::HrAnalytics) -> HrAnalytics {
 }
 
 pub use dutiva_types::hr::{
-    HrActionItem, HrActionOutcome, HrCount, HrExpiries, HrExpiry, HrInvitation, HrLeaveNow,
-    HrModelProvider, HrModelRoute, HrMonthPoint, HrNotification, HrOrganization, HrProposedAction,
-    HrScore, HrScoreComponent, HrScoreSnapshot, HrTeamMember,
+    HrActionItem, HrActionOutcome, HrAdvisorMessage, HrAdvisorThread, HrAdvisorTurn, HrChatLine,
+    HrCount, HrExpiries, HrExpiry, HrInvitation, HrLeaveNow, HrModelProvider, HrModelRoute,
+    HrMonthPoint, HrNotification, HrOrganization, HrOwnModel, HrProposedAction, HrScore,
+    HrScoreComponent, HrScoreSnapshot, HrTeamMember,
 };
 
 /// One month's value.
@@ -18980,6 +18848,79 @@ pub struct _HrInvitation {
     pub role: String,
     /// When it expires (RFC 3339).
     pub expires_at: Option<String>,
+}
+
+/// The member's own model, as kept (the key never leaves the vault
+/// through this view).
+#[frb(mirror(HrOwnModel))]
+pub struct _HrOwnModel {
+    /// The `OpenAI`-style base address.
+    pub url: String,
+    /// The model's name there.
+    pub model: String,
+    /// Whether a key is kept for it.
+    pub has_key: bool,
+    /// A cloud provider: what the member types goes to it, under its terms.
+    pub cloud: bool,
+}
+
+/// One conversation with the Advisor.
+#[frb(mirror(HrAdvisorThread))]
+pub struct _HrAdvisorThread {
+    /// Its id (`local-…` for one kept on this device).
+    pub id: String,
+    /// Its first words, as a title.
+    pub title: String,
+    /// When it last changed (RFC 3339).
+    pub updated_at: Option<String>,
+    /// Kept on this device only (a `device` or `own` conversation).
+    pub local: bool,
+}
+
+/// One message in a conversation.
+#[frb(mirror(HrAdvisorMessage))]
+pub struct _HrAdvisorMessage {
+    /// `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+    /// When (RFC 3339), if known.
+    pub at: Option<String>,
+    /// The jurisdiction the server read for this reply, as shown when it
+    /// came (Dutiva's server only).
+    pub jurisdiction: Option<String>,
+    /// The legal basis the server named for this reply.
+    pub legal_basis: Vec<String>,
+    /// The server's warnings and notices for this reply.
+    pub notes: Vec<String>,
+    /// The server said a professional should review this reply.
+    pub professional_review: bool,
+    /// The reply stopped before it was finished (the model's length
+    /// limit, or it ends mid-sentence): the app offers to continue.
+    pub cut_short: bool,
+}
+
+/// One line of a turn for a device model.
+#[frb(mirror(HrChatLine))]
+pub struct _HrChatLine {
+    /// `system`, `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+}
+
+/// A turn built for a model on this device.
+#[frb(mirror(HrAdvisorTurn))]
+pub struct _HrAdvisorTurn {
+    /// `turn` (run the model on `lines`) or `crisis` (show the fixed
+    /// reply and the 988 card; no model runs, nothing is kept).
+    pub kind: String,
+    /// A crisis turn about someone else: 911 first.
+    pub others: bool,
+    /// The fixed reply for a crisis turn, in the member's language.
+    pub crisis_reply: Option<String>,
+    /// The Advisor's rules, then the conversation, then the words.
+    pub lines: Vec<HrChatLine>,
 }
 
 // ------------------------------------------------- HR candidate assessments (ADR-0020)

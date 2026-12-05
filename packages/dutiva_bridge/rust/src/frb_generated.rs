@@ -43759,6 +43759,36 @@ const _: fn() = || {
         let _: Vec<crate::api::core::HrActionItem> = HrActionOutcome.items;
     }
     {
+        let HrAdvisorMessage = None::<crate::api::core::HrAdvisorMessage>.unwrap();
+        let _: String = HrAdvisorMessage.role;
+        let _: String = HrAdvisorMessage.content;
+        let _: Option<String> = HrAdvisorMessage.at;
+        let _: Option<String> = HrAdvisorMessage.jurisdiction;
+        let _: Vec<String> = HrAdvisorMessage.legal_basis;
+        let _: Vec<String> = HrAdvisorMessage.notes;
+        let _: bool = HrAdvisorMessage.professional_review;
+        let _: bool = HrAdvisorMessage.cut_short;
+    }
+    {
+        let HrAdvisorThread = None::<crate::api::core::HrAdvisorThread>.unwrap();
+        let _: String = HrAdvisorThread.id;
+        let _: String = HrAdvisorThread.title;
+        let _: Option<String> = HrAdvisorThread.updated_at;
+        let _: bool = HrAdvisorThread.local;
+    }
+    {
+        let HrAdvisorTurn = None::<crate::api::core::HrAdvisorTurn>.unwrap();
+        let _: String = HrAdvisorTurn.kind;
+        let _: bool = HrAdvisorTurn.others;
+        let _: Option<String> = HrAdvisorTurn.crisis_reply;
+        let _: Vec<crate::api::core::HrChatLine> = HrAdvisorTurn.lines;
+    }
+    {
+        let HrChatLine = None::<crate::api::core::HrChatLine>.unwrap();
+        let _: String = HrChatLine.role;
+        let _: String = HrChatLine.content;
+    }
+    {
         let HrCount = None::<crate::api::core::HrCount>.unwrap();
         let _: String = HrCount.key;
         let _: u32 = HrCount.value;
@@ -43853,6 +43883,13 @@ const _: fn() = || {
         let _: String = HrOrganization.billing_period;
         let _: bool = HrOrganization.pending_sync;
         let _: Option<String> = HrOrganization.sync_error;
+    }
+    {
+        let HrOwnModel = None::<crate::api::core::HrOwnModel>.unwrap();
+        let _: String = HrOwnModel.url;
+        let _: String = HrOwnModel.model;
+        let _: bool = HrOwnModel.has_key;
+        let _: bool = HrOwnModel.cloud;
     }
     {
         let HrProposedAction = None::<crate::api::core::HrProposedAction>.unwrap();
@@ -64174,30 +64211,30 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrActionOutc
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrAdvisorMessage {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrAdvisorMessage> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.role.into_into_dart().into_dart(),
-            self.content.into_into_dart().into_dart(),
-            self.at.into_into_dart().into_dart(),
-            self.jurisdiction.into_into_dart().into_dart(),
-            self.legal_basis.into_into_dart().into_dart(),
-            self.notes.into_into_dart().into_dart(),
-            self.professional_review.into_into_dart().into_dart(),
-            self.cut_short.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.content.into_into_dart().into_dart(),
+            self.0.at.into_into_dart().into_dart(),
+            self.0.jurisdiction.into_into_dart().into_dart(),
+            self.0.legal_basis.into_into_dart().into_dart(),
+            self.0.notes.into_into_dart().into_dart(),
+            self.0.professional_review.into_into_dart().into_dart(),
+            self.0.cut_short.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrAdvisorMessage
+    for FrbWrapper<crate::api::core::HrAdvisorMessage>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrAdvisorMessage>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrAdvisorMessage>>
     for crate::api::core::HrAdvisorMessage
 {
-    fn into_into_dart(self) -> crate::api::core::HrAdvisorMessage {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrAdvisorMessage> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -64231,49 +64268,49 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrAdvisorReply>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrAdvisorThread {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrAdvisorThread> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.updated_at.into_into_dart().into_dart(),
-            self.local.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.updated_at.into_into_dart().into_dart(),
+            self.0.local.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrAdvisorThread
+    for FrbWrapper<crate::api::core::HrAdvisorThread>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrAdvisorThread>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrAdvisorThread>>
     for crate::api::core::HrAdvisorThread
 {
-    fn into_into_dart(self) -> crate::api::core::HrAdvisorThread {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrAdvisorThread> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrAdvisorTurn {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrAdvisorTurn> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.others.into_into_dart().into_dart(),
-            self.crisis_reply.into_into_dart().into_dart(),
-            self.lines.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.others.into_into_dart().into_dart(),
+            self.0.crisis_reply.into_into_dart().into_dart(),
+            self.0.lines.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrAdvisorTurn
+    for FrbWrapper<crate::api::core::HrAdvisorTurn>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrAdvisorTurn>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrAdvisorTurn>>
     for crate::api::core::HrAdvisorTurn
 {
-    fn into_into_dart(self) -> crate::api::core::HrAdvisorTurn {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrAdvisorTurn> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -64526,21 +64563,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrCaseNote>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrChatLine {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrChatLine> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.role.into_into_dart().into_dart(),
-            self.content.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.content.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::HrChatLine {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrChatLine>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::HrChatLine>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrChatLine>>
     for crate::api::core::HrChatLine
 {
-    fn into_into_dart(self) -> crate::api::core::HrChatLine {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrChatLine> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -65622,23 +65662,26 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrOvertimePay>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrOwnModel {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrOwnModel> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.url.into_into_dart().into_dart(),
-            self.model.into_into_dart().into_dart(),
-            self.has_key.into_into_dart().into_dart(),
-            self.cloud.into_into_dart().into_dart(),
+            self.0.url.into_into_dart().into_dart(),
+            self.0.model.into_into_dart().into_dart(),
+            self.0.has_key.into_into_dart().into_dart(),
+            self.0.cloud.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::HrOwnModel {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrOwnModel>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::HrOwnModel>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrOwnModel>>
     for crate::api::core::HrOwnModel
 {
-    fn into_into_dart(self) -> crate::api::core::HrOwnModel {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrOwnModel> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs

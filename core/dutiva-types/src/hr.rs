@@ -293,3 +293,76 @@ pub struct HrInvitation {
     /// When it expires (RFC 3339).
     pub expires_at: Option<String>,
 }
+
+/// The member's own model, as kept (the key never leaves the vault
+/// through this view).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrOwnModel {
+    /// The `OpenAI`-style base address.
+    pub url: String,
+    /// The model's name there.
+    pub model: String,
+    /// Whether a key is kept for it.
+    pub has_key: bool,
+    /// A cloud provider: what the member types goes to it, under its terms.
+    pub cloud: bool,
+}
+
+/// One conversation with the Advisor.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrAdvisorThread {
+    /// Its id (`local-…` for one kept on this device).
+    pub id: String,
+    /// Its first words, as a title.
+    pub title: String,
+    /// When it last changed (RFC 3339).
+    pub updated_at: Option<String>,
+    /// Kept on this device only (a `device` or `own` conversation).
+    pub local: bool,
+}
+
+/// One message in a conversation.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct HrAdvisorMessage {
+    /// `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+    /// When (RFC 3339), if known.
+    pub at: Option<String>,
+    /// The jurisdiction the server read for this reply, as shown when it
+    /// came (Dutiva's server only).
+    pub jurisdiction: Option<String>,
+    /// The legal basis the server named for this reply.
+    pub legal_basis: Vec<String>,
+    /// The server's warnings and notices for this reply.
+    pub notes: Vec<String>,
+    /// The server said a professional should review this reply.
+    pub professional_review: bool,
+    /// The reply stopped before it was finished (the model's length
+    /// limit, or it ends mid-sentence): the app offers to continue.
+    pub cut_short: bool,
+}
+
+/// One line of a turn for a device model.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrChatLine {
+    /// `system`, `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+}
+
+/// A turn built for a model on this device.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrAdvisorTurn {
+    /// `turn` (run the model on `lines`) or `crisis` (show the fixed
+    /// reply and the 988 card; no model runs, nothing is kept).
+    pub kind: String,
+    /// A crisis turn about someone else: 911 first.
+    pub others: bool,
+    /// The fixed reply for a crisis turn, in the member's language.
+    pub crisis_reply: Option<String>,
+    /// The Advisor's rules, then the conversation, then the words.
+    pub lines: Vec<HrChatLine>,
+}
