@@ -6,9 +6,8 @@ rule; each converts types and errors. Most of the surface still calls the
 monolithic `dutiva_core::Core`. In Flutter, Library, Careers and Press use
 product objects over the owned `dutiva_core::LibraryCore`,
 `dutiva_core::CareersCore` and `dutiva_core::PressCore` facades (ADR-0031).
-In UniFFI, Library and Careers have product objects; Press's native product
-object is still ahead. Careers' stateless résumé helpers remain free
-functions.
+In UniFFI, Library, Careers and Press have product objects. Careers'
+stateless résumé helpers remain free functions.
 
 ## The parity rule
 
@@ -155,7 +154,9 @@ width 80, and the repo's format check is at 100.
 - **It is still the monolithic native slice** for the other products while
   ADR-0031 moves product by product. Library's shelf/own surface is only on
   its owned `LibraryCore` product object. Careers' product surface is only on
-  its owned `CareersCore` object too; the crate itself still depends on
+  its owned `CareersCore` object. Press's product surface is also on its
+  owned `PressCore` object while its monolithic compatibility methods remain;
+  the crate itself still depends on
   `all-products` and `preview`.
 - **Library's facade records, Wellness's extracted exact-shape records, HR's
   extracted exact-shape records, Careers', Press', Sentinel's, Ops' and
