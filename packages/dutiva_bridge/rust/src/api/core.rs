@@ -38,12 +38,7 @@ pub struct PersonalTypeCodecSeam {
     pub memory: Option<Memory>,
     pub new_memory: Option<NewMemory>,
     pub own_model: Option<OwnModel>,
-    pub steady: Option<Steady>,
     pub sync_result: Option<SyncResult>,
-    pub tally: Option<Tally>,
-    pub tally_message: Option<TallyMessage>,
-    pub tally_suggestion: Option<TallySuggestion>,
-    pub tally_thread: Option<TallyThread>,
     pub bi_text: Option<BiText>,
     pub blocked_member: Option<BlockedMember>,
     pub checkin: Option<Checkin>,
@@ -1698,54 +1693,8 @@ pub(crate) fn checkin(c: dutiva_core::CheckinView) -> Checkin {
     }
 }
 
-/// Today, as Invest's steadying rules see it (ADR-0013): how the holder
-/// feels about money today, whether to ask, and whether amounts are
-/// hidden. On this device only; never synced.
-#[derive(Debug, Clone)]
-pub struct Steady {
-    /// `YYYY-MM-DD`, the holder's own calendar day.
-    pub day: String,
-    /// `settled`, `uneasy`, `anxious` or `skipped`; none before an answer.
-    pub feeling: Option<String>,
-    /// Show the question on Today.
-    pub ask: bool,
-    /// Show states and percentages instead of amounts.
-    pub amounts_hidden: bool,
-    /// The holder chose to see amounts anyway, today only.
-    pub amounts_shown_today: bool,
-    /// The daily check-in is on (the default).
-    pub checkin_on: bool,
-    /// "Hide dollar amounts", every day.
-    pub hide_amounts: bool,
-}
-
-#[cfg(feature = "invest")]
-pub(crate) fn steady(v: dutiva_core::SteadyView) -> Steady {
-    Steady {
-        day: v.day,
-        feeling: v.feeling,
-        ask: v.ask,
-        amounts_hidden: v.amounts_hidden,
-        amounts_shown_today: v.amounts_shown_today,
-        checkin_on: v.checkin_on,
-        hide_amounts: v.hide_amounts,
-    }
-}
-
 // flutter_rust_bridge's mirrors compile-check these shared Invest records
 // and let the monolithic surface pass the core's own types.
-
-/// One conversation with Tally (Invest).
-#[derive(Debug, Clone)]
-pub struct TallyThread {
-    pub id: String,
-    pub title: String,
-    pub updated_at: String,
-    pub closed: bool,
-    /// Kept on this device only: a device model's or the holder's own
-    /// (ADR-0015).
-    pub on_device: bool,
-}
 
 pub use dutiva_types::memory::NewMemory;
 
@@ -1837,42 +1786,6 @@ pub(crate) fn assistant_event(e: dutiva_core::AssistantEvent) -> AssistantEvent 
         turn,
         reply,
     }
-}
-
-/// One message in a conversation, in the holder's language (Invest).
-#[derive(Debug, Clone)]
-pub struct TallyMessage {
-    pub id: String,
-    /// `user` or `assistant`.
-    pub role: String,
-    pub text: String,
-    pub proposed: u32,
-    pub warnings: Vec<String>,
-    pub undone: bool,
-    pub can_undo: bool,
-    pub feedback: Option<String>,
-    /// A crisis turn's fixed reply: show the 9-8-8 card with it.
-    pub crisis: bool,
-    pub created_at: String,
-}
-
-/// One proposal in the review inbox (Invest).
-#[derive(Debug, Clone)]
-pub struct TallySuggestion {
-    pub id: String,
-    pub kind: String,
-    pub title: String,
-    /// The server's JSON payload, for review-card evidence.
-    pub payload: String,
-    pub created_at: String,
-}
-
-/// Tally's tab (Invest).
-#[derive(Debug, Clone)]
-pub struct Tally {
-    pub threads: Vec<TallyThread>,
-    pub suggestions: Vec<TallySuggestion>,
-    pub read_at: Option<String>,
 }
 
 /// One memory (docs/specs/memory-record.md). Tombstones are never shown.

@@ -8,8 +8,8 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `business_check`, `checkup`, `checkups_of`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `headline`, `holding`, `invest_call`, `invest_calls`, `invest_score`, `portfolio`, `shock_of`, `shocks_in`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `business_check`, `checkup`, `checkups_of`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `headline`, `holding`, `invest_call`, `invest_calls`, `invest_score`, `portfolio`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// The memory words carried in from another Dutiva app, or none when what
 /// was pasted is not one carried item.
@@ -3853,6 +3853,65 @@ class Scenario {
           shocks == other.shocks;
 }
 
+/// Today, as Invest's steadying rules see it (ADR-0013): how the holder
+/// feels about money today, whether to ask, and whether amounts are
+/// hidden. On this device only; never synced.
+class Steady {
+  /// `YYYY-MM-DD`, the holder's own calendar day.
+  final String day;
+
+  /// `settled`, `uneasy`, `anxious` or `skipped`; none before an answer.
+  final String? feeling;
+
+  /// Show the question on Today.
+  final bool ask;
+
+  /// Show states and percentages instead of amounts.
+  final bool amountsHidden;
+
+  /// The holder chose to see amounts anyway, today only.
+  final bool amountsShownToday;
+
+  /// The daily check-in is on (the default).
+  final bool checkinOn;
+
+  /// "Hide dollar amounts", every day.
+  final bool hideAmounts;
+
+  const Steady({
+    required this.day,
+    this.feeling,
+    required this.ask,
+    required this.amountsHidden,
+    required this.amountsShownToday,
+    required this.checkinOn,
+    required this.hideAmounts,
+  });
+
+  @override
+  int get hashCode =>
+      day.hashCode ^
+      feeling.hashCode ^
+      ask.hashCode ^
+      amountsHidden.hashCode ^
+      amountsShownToday.hashCode ^
+      checkinOn.hashCode ^
+      hideAmounts.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Steady &&
+          runtimeType == other.runtimeType &&
+          day == other.day &&
+          feeling == other.feeling &&
+          ask == other.ask &&
+          amountsHidden == other.amountsHidden &&
+          amountsShownToday == other.amountsShownToday &&
+          checkinOn == other.checkinOn &&
+          hideAmounts == other.hideAmounts;
+}
+
 /// The book under a "what if" (Invest).
 class Stress {
   final String baseCurrency;
@@ -3950,6 +4009,87 @@ class StressShock {
           fx == other.fx;
 }
 
+/// Tally's tab (Invest).
+class Tally {
+  final List<TallyThread> threads;
+  final List<TallySuggestion> suggestions;
+  final String? readAt;
+
+  const Tally({required this.threads, required this.suggestions, this.readAt});
+
+  @override
+  int get hashCode => threads.hashCode ^ suggestions.hashCode ^ readAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Tally &&
+          runtimeType == other.runtimeType &&
+          threads == other.threads &&
+          suggestions == other.suggestions &&
+          readAt == other.readAt;
+}
+
+/// One message in a conversation, in the holder's language (Invest).
+class TallyMessage {
+  final String id;
+
+  /// `user` or `assistant`.
+  final String role;
+  final String text;
+  final int proposed;
+  final List<String> warnings;
+  final bool undone;
+  final bool canUndo;
+  final String? feedback;
+
+  /// A crisis turn's fixed reply: show the 9-8-8 card with it.
+  final bool crisis;
+  final String createdAt;
+
+  const TallyMessage({
+    required this.id,
+    required this.role,
+    required this.text,
+    required this.proposed,
+    required this.warnings,
+    required this.undone,
+    required this.canUndo,
+    this.feedback,
+    required this.crisis,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      role.hashCode ^
+      text.hashCode ^
+      proposed.hashCode ^
+      warnings.hashCode ^
+      undone.hashCode ^
+      canUndo.hashCode ^
+      feedback.hashCode ^
+      crisis.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallyMessage &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          role == other.role &&
+          text == other.text &&
+          proposed == other.proposed &&
+          warnings == other.warnings &&
+          undone == other.undone &&
+          canUndo == other.canUndo &&
+          feedback == other.feedback &&
+          crisis == other.crisis &&
+          createdAt == other.createdAt;
+}
+
 /// How sending a message went.
 class TallySent {
   /// `reply` (Tally answered; the thread is read again) or `crisis`
@@ -3977,6 +4117,75 @@ class TallySent {
           kind == other.kind &&
           threadId == other.threadId &&
           others == other.others;
+}
+
+/// One proposal in the review inbox (Invest).
+class TallySuggestion {
+  final String id;
+  final String kind;
+  final String title;
+
+  /// The server's JSON payload, for review-card evidence.
+  final String payload;
+  final String createdAt;
+
+  const TallySuggestion({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.payload,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ kind.hashCode ^ title.hashCode ^ payload.hashCode ^ createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallySuggestion &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          title == other.title &&
+          payload == other.payload &&
+          createdAt == other.createdAt;
+}
+
+/// One conversation with Tally (Invest).
+class TallyThread {
+  final String id;
+  final String title;
+  final String updatedAt;
+  final bool closed;
+
+  /// Kept on this device only: a device model's or the holder's own
+  /// (ADR-0015).
+  final bool onDevice;
+
+  const TallyThread({
+    required this.id,
+    required this.title,
+    required this.updatedAt,
+    required this.closed,
+    required this.onDevice,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ closed.hashCode ^ onDevice.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallyThread &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          updatedAt == other.updatedAt &&
+          closed == other.closed &&
+          onDevice == other.onDevice;
 }
 
 /// A kind of bet's starting points: its normal drop and usual role.

@@ -804,39 +804,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Steady dco_decode_box_autoadd_steady(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_steady(raw);
-  }
-
-  @protected
   SyncResult dco_decode_box_autoadd_sync_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_sync_result(raw);
-  }
-
-  @protected
-  Tally dco_decode_box_autoadd_tally(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_tally(raw);
-  }
-
-  @protected
-  TallyMessage dco_decode_box_autoadd_tally_message(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_tally_message(raw);
-  }
-
-  @protected
-  TallySuggestion dco_decode_box_autoadd_tally_suggestion(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_tally_suggestion(raw);
-  }
-
-  @protected
-  TallyThread dco_decode_box_autoadd_tally_thread(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_tally_thread(raw);
   }
 
   @protected
@@ -1599,18 +1569,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<ReviewTopic> dco_decode_list_review_topic(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_review_topic).toList();
-  }
-
-  @protected
-  List<TallySuggestion> dco_decode_list_tally_suggestion(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_tally_suggestion).toList();
-  }
-
-  @protected
-  List<TallyThread> dco_decode_list_tally_thread(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_tally_thread).toList();
   }
 
   @protected
@@ -2474,39 +2432,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Steady? dco_decode_opt_box_autoadd_steady(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_steady(raw);
-  }
-
-  @protected
   SyncResult? dco_decode_opt_box_autoadd_sync_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_sync_result(raw);
-  }
-
-  @protected
-  Tally? dco_decode_opt_box_autoadd_tally(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_tally(raw);
-  }
-
-  @protected
-  TallyMessage? dco_decode_opt_box_autoadd_tally_message(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_tally_message(raw);
-  }
-
-  @protected
-  TallySuggestion? dco_decode_opt_box_autoadd_tally_suggestion(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_tally_suggestion(raw);
-  }
-
-  @protected
-  TallyThread? dco_decode_opt_box_autoadd_tally_thread(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_tally_thread(raw);
   }
 
   @protected
@@ -2619,8 +2547,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PersonalTypeCodecSeam dco_decode_personal_type_codec_seam(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 92)
-      throw Exception('unexpected arr length: expect 92 but see ${arr.length}');
+    if (arr.length != 87)
+      throw Exception('unexpected arr length: expect 87 but see ${arr.length}');
     return PersonalTypeCodecSeam(
       agentCap: dco_decode_opt_box_autoadd_agent_cap(arr[0]),
       agentProposal: dco_decode_opt_box_autoadd_agent_proposal(arr[1]),
@@ -2637,91 +2565,86 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       memory: dco_decode_opt_box_autoadd_memory(arr[12]),
       newMemory: dco_decode_opt_box_autoadd_new_memory(arr[13]),
       ownModel: dco_decode_opt_box_autoadd_own_model(arr[14]),
-      steady: dco_decode_opt_box_autoadd_steady(arr[15]),
-      syncResult: dco_decode_opt_box_autoadd_sync_result(arr[16]),
-      tally: dco_decode_opt_box_autoadd_tally(arr[17]),
-      tallyMessage: dco_decode_opt_box_autoadd_tally_message(arr[18]),
-      tallySuggestion: dco_decode_opt_box_autoadd_tally_suggestion(arr[19]),
-      tallyThread: dco_decode_opt_box_autoadd_tally_thread(arr[20]),
-      biText: dco_decode_opt_box_autoadd_bi_text(arr[21]),
-      blockedMember: dco_decode_opt_box_autoadd_blocked_member(arr[22]),
-      checkin: dco_decode_opt_box_autoadd_checkin(arr[23]),
-      communityMe: dco_decode_opt_box_autoadd_community_me(arr[24]),
-      communityPost: dco_decode_opt_box_autoadd_community_post(arr[25]),
-      communityProfile: dco_decode_opt_box_autoadd_community_profile(arr[26]),
-      communityPulse: dco_decode_opt_box_autoadd_community_pulse(arr[27]),
+      syncResult: dco_decode_opt_box_autoadd_sync_result(arr[15]),
+      biText: dco_decode_opt_box_autoadd_bi_text(arr[16]),
+      blockedMember: dco_decode_opt_box_autoadd_blocked_member(arr[17]),
+      checkin: dco_decode_opt_box_autoadd_checkin(arr[18]),
+      communityMe: dco_decode_opt_box_autoadd_community_me(arr[19]),
+      communityPost: dco_decode_opt_box_autoadd_community_post(arr[20]),
+      communityProfile: dco_decode_opt_box_autoadd_community_profile(arr[21]),
+      communityPulse: dco_decode_opt_box_autoadd_community_pulse(arr[22]),
       communityRoomPulse: dco_decode_opt_box_autoadd_community_room_pulse(
-        arr[28],
+        arr[23],
       ),
-      communitySpace: dco_decode_opt_box_autoadd_community_space(arr[29]),
-      communityThread: dco_decode_opt_box_autoadd_community_thread(arr[30]),
-      communityTopic: dco_decode_opt_box_autoadd_community_topic(arr[31]),
-      dayCard: dco_decode_opt_box_autoadd_day_card(arr[32]),
-      exercise: dco_decode_opt_box_autoadd_exercise(arr[33]),
-      exerciseAnswer: dco_decode_opt_box_autoadd_exercise_answer(arr[34]),
-      exerciseRun: dco_decode_opt_box_autoadd_exercise_run(arr[35]),
-      feedItemView: dco_decode_opt_box_autoadd_feed_item_view(arr[36]),
-      gentleChecks: dco_decode_opt_box_autoadd_gentle_checks(arr[37]),
-      glance: dco_decode_opt_box_autoadd_glance(arr[38]),
-      glanceDay: dco_decode_opt_box_autoadd_glance_day(arr[39]),
-      growthPath: dco_decode_opt_box_autoadd_growth_path(arr[40]),
-      guide: dco_decode_opt_box_autoadd_guide(arr[41]),
-      guideLine: dco_decode_opt_box_autoadd_guide_line(arr[42]),
-      guideVersion: dco_decode_opt_box_autoadd_guide_version(arr[43]),
-      habit: dco_decode_opt_box_autoadd_habit(arr[44]),
-      habitItem: dco_decode_opt_box_autoadd_habit_item(arr[45]),
-      habitKeep: dco_decode_opt_box_autoadd_habit_keep(arr[46]),
-      journalEntry: dco_decode_opt_box_autoadd_journal_entry(arr[47]),
-      journeyPrivacy: dco_decode_opt_box_autoadd_journey_privacy(arr[48]),
-      knowledgeSource: dco_decode_opt_box_autoadd_knowledge_source(arr[49]),
-      knowledgeTopic: dco_decode_opt_box_autoadd_knowledge_topic(arr[50]),
-      letter: dco_decode_opt_box_autoadd_letter(arr[51]),
-      libraryRead: dco_decode_opt_box_autoadd_library_read(arr[52]),
-      linkCandidate: dco_decode_opt_box_autoadd_link_candidate(arr[53]),
-      liveEvent: dco_decode_opt_box_autoadd_live_event(arr[54]),
-      milestoneView: dco_decode_opt_box_autoadd_milestone_view(arr[55]),
-      miraEvent: dco_decode_opt_box_autoadd_mira_event(arr[56]),
-      miraEventKind: dco_decode_opt_box_autoadd_mira_event_kind(arr[57]),
-      miraFeedback: dco_decode_opt_box_autoadd_mira_feedback(arr[58]),
-      miraMessage: dco_decode_opt_box_autoadd_mira_message(arr[59]),
-      miraPage: dco_decode_opt_box_autoadd_mira_page(arr[60]),
-      miraProposal: dco_decode_opt_box_autoadd_mira_proposal(arr[61]),
-      miraRetry: dco_decode_opt_box_autoadd_mira_retry(arr[62]),
-      miraSource: dco_decode_opt_box_autoadd_mira_source(arr[63]),
+      communitySpace: dco_decode_opt_box_autoadd_community_space(arr[24]),
+      communityThread: dco_decode_opt_box_autoadd_community_thread(arr[25]),
+      communityTopic: dco_decode_opt_box_autoadd_community_topic(arr[26]),
+      dayCard: dco_decode_opt_box_autoadd_day_card(arr[27]),
+      exercise: dco_decode_opt_box_autoadd_exercise(arr[28]),
+      exerciseAnswer: dco_decode_opt_box_autoadd_exercise_answer(arr[29]),
+      exerciseRun: dco_decode_opt_box_autoadd_exercise_run(arr[30]),
+      feedItemView: dco_decode_opt_box_autoadd_feed_item_view(arr[31]),
+      gentleChecks: dco_decode_opt_box_autoadd_gentle_checks(arr[32]),
+      glance: dco_decode_opt_box_autoadd_glance(arr[33]),
+      glanceDay: dco_decode_opt_box_autoadd_glance_day(arr[34]),
+      growthPath: dco_decode_opt_box_autoadd_growth_path(arr[35]),
+      guide: dco_decode_opt_box_autoadd_guide(arr[36]),
+      guideLine: dco_decode_opt_box_autoadd_guide_line(arr[37]),
+      guideVersion: dco_decode_opt_box_autoadd_guide_version(arr[38]),
+      habit: dco_decode_opt_box_autoadd_habit(arr[39]),
+      habitItem: dco_decode_opt_box_autoadd_habit_item(arr[40]),
+      habitKeep: dco_decode_opt_box_autoadd_habit_keep(arr[41]),
+      journalEntry: dco_decode_opt_box_autoadd_journal_entry(arr[42]),
+      journeyPrivacy: dco_decode_opt_box_autoadd_journey_privacy(arr[43]),
+      knowledgeSource: dco_decode_opt_box_autoadd_knowledge_source(arr[44]),
+      knowledgeTopic: dco_decode_opt_box_autoadd_knowledge_topic(arr[45]),
+      letter: dco_decode_opt_box_autoadd_letter(arr[46]),
+      libraryRead: dco_decode_opt_box_autoadd_library_read(arr[47]),
+      linkCandidate: dco_decode_opt_box_autoadd_link_candidate(arr[48]),
+      liveEvent: dco_decode_opt_box_autoadd_live_event(arr[49]),
+      milestoneView: dco_decode_opt_box_autoadd_milestone_view(arr[50]),
+      miraEvent: dco_decode_opt_box_autoadd_mira_event(arr[51]),
+      miraEventKind: dco_decode_opt_box_autoadd_mira_event_kind(arr[52]),
+      miraFeedback: dco_decode_opt_box_autoadd_mira_feedback(arr[53]),
+      miraMessage: dco_decode_opt_box_autoadd_mira_message(arr[54]),
+      miraPage: dco_decode_opt_box_autoadd_mira_page(arr[55]),
+      miraProposal: dco_decode_opt_box_autoadd_mira_proposal(arr[56]),
+      miraRetry: dco_decode_opt_box_autoadd_mira_retry(arr[57]),
+      miraSource: dco_decode_opt_box_autoadd_mira_source(arr[58]),
       miraThreadSummary: dco_decode_opt_box_autoadd_mira_thread_summary(
+        arr[59],
+      ),
+      miraUnsent: dco_decode_opt_box_autoadd_mira_unsent(arr[60]),
+      noteLine: dco_decode_opt_box_autoadd_note_line(arr[61]),
+      noteMessage: dco_decode_opt_box_autoadd_note_message(arr[62]),
+      noteRequest: dco_decode_opt_box_autoadd_note_request(arr[63]),
+      noteRequestOutcome: dco_decode_opt_box_autoadd_note_request_outcome(
         arr[64],
       ),
-      miraUnsent: dco_decode_opt_box_autoadd_mira_unsent(arr[65]),
-      noteLine: dco_decode_opt_box_autoadd_note_line(arr[66]),
-      noteMessage: dco_decode_opt_box_autoadd_note_message(arr[67]),
-      noteRequest: dco_decode_opt_box_autoadd_note_request(arr[68]),
-      noteRequestOutcome: dco_decode_opt_box_autoadd_note_request_outcome(
-        arr[69],
-      ),
-      noteThread: dco_decode_opt_box_autoadd_note_thread(arr[70]),
-      noteThreadView: dco_decode_opt_box_autoadd_note_thread_view(arr[71]),
-      notesInbox: dco_decode_opt_box_autoadd_notes_inbox(arr[72]),
-      ownSpeechPart: dco_decode_opt_box_autoadd_own_speech_part(arr[73]),
-      ownVoice: dco_decode_opt_box_autoadd_own_voice(arr[74]),
-      pathEnrollment: dco_decode_opt_box_autoadd_path_enrollment(arr[75]),
-      pathStep: dco_decode_opt_box_autoadd_path_step(arr[76]),
-      paths: dco_decode_opt_box_autoadd_paths(arr[77]),
-      postOutcome: dco_decode_opt_box_autoadd_post_outcome(arr[78]),
+      noteThread: dco_decode_opt_box_autoadd_note_thread(arr[65]),
+      noteThreadView: dco_decode_opt_box_autoadd_note_thread_view(arr[66]),
+      notesInbox: dco_decode_opt_box_autoadd_notes_inbox(arr[67]),
+      ownSpeechPart: dco_decode_opt_box_autoadd_own_speech_part(arr[68]),
+      ownVoice: dco_decode_opt_box_autoadd_own_voice(arr[69]),
+      pathEnrollment: dco_decode_opt_box_autoadd_path_enrollment(arr[70]),
+      pathStep: dco_decode_opt_box_autoadd_path_step(arr[71]),
+      paths: dco_decode_opt_box_autoadd_paths(arr[72]),
+      postOutcome: dco_decode_opt_box_autoadd_post_outcome(arr[73]),
       privateMomentView: dco_decode_opt_box_autoadd_private_moment_view(
-        arr[79],
+        arr[74],
       ),
-      providerNote: dco_decode_opt_box_autoadd_provider_note(arr[80]),
-      rankedPost: dco_decode_opt_box_autoadd_ranked_post(arr[81]),
-      recordItem: dco_decode_opt_box_autoadd_record_item(arr[82]),
-      recordLine: dco_decode_opt_box_autoadd_record_line(arr[83]),
-      reminderPrefs: dco_decode_opt_box_autoadd_reminder_prefs(arr[84]),
-      reviewAppraisal: dco_decode_opt_box_autoadd_review_appraisal(arr[85]),
-      reviewDesk: dco_decode_opt_box_autoadd_review_desk(arr[86]),
-      reviewEvidence: dco_decode_opt_box_autoadd_review_evidence(arr[87]),
-      reviewSource: dco_decode_opt_box_autoadd_review_source(arr[88]),
-      reviewTopic: dco_decode_opt_box_autoadd_review_topic(arr[89]),
-      sharedCheckin: dco_decode_opt_box_autoadd_shared_checkin(arr[90]),
-      topicView: dco_decode_opt_box_autoadd_topic_view(arr[91]),
+      providerNote: dco_decode_opt_box_autoadd_provider_note(arr[75]),
+      rankedPost: dco_decode_opt_box_autoadd_ranked_post(arr[76]),
+      recordItem: dco_decode_opt_box_autoadd_record_item(arr[77]),
+      recordLine: dco_decode_opt_box_autoadd_record_line(arr[78]),
+      reminderPrefs: dco_decode_opt_box_autoadd_reminder_prefs(arr[79]),
+      reviewAppraisal: dco_decode_opt_box_autoadd_review_appraisal(arr[80]),
+      reviewDesk: dco_decode_opt_box_autoadd_review_desk(arr[81]),
+      reviewEvidence: dco_decode_opt_box_autoadd_review_evidence(arr[82]),
+      reviewSource: dco_decode_opt_box_autoadd_review_source(arr[83]),
+      reviewTopic: dco_decode_opt_box_autoadd_review_topic(arr[84]),
+      sharedCheckin: dco_decode_opt_box_autoadd_shared_checkin(arr[85]),
+      topicView: dco_decode_opt_box_autoadd_topic_view(arr[86]),
     );
   }
 
@@ -2939,23 +2862,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Steady dco_decode_steady(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
-    return Steady(
-      day: dco_decode_String(arr[0]),
-      feeling: dco_decode_opt_String(arr[1]),
-      ask: dco_decode_bool(arr[2]),
-      amountsHidden: dco_decode_bool(arr[3]),
-      amountsShownToday: dco_decode_bool(arr[4]),
-      checkinOn: dco_decode_bool(arr[5]),
-      hideAmounts: dco_decode_bool(arr[6]),
-    );
-  }
-
-  @protected
   SyncResult dco_decode_sync_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -2966,69 +2872,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       rejected: dco_decode_u_32(arr[1]),
       accounts: dco_decode_u_32(arr[2]),
       events: dco_decode_u_32(arr[3]),
-    );
-  }
-
-  @protected
-  Tally dco_decode_tally(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return Tally(
-      threads: dco_decode_list_tally_thread(arr[0]),
-      suggestions: dco_decode_list_tally_suggestion(arr[1]),
-      readAt: dco_decode_opt_String(arr[2]),
-    );
-  }
-
-  @protected
-  TallyMessage dco_decode_tally_message(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
-    return TallyMessage(
-      id: dco_decode_String(arr[0]),
-      role: dco_decode_String(arr[1]),
-      text: dco_decode_String(arr[2]),
-      proposed: dco_decode_u_32(arr[3]),
-      warnings: dco_decode_list_String(arr[4]),
-      undone: dco_decode_bool(arr[5]),
-      canUndo: dco_decode_bool(arr[6]),
-      feedback: dco_decode_opt_String(arr[7]),
-      crisis: dco_decode_bool(arr[8]),
-      createdAt: dco_decode_String(arr[9]),
-    );
-  }
-
-  @protected
-  TallySuggestion dco_decode_tally_suggestion(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
-    return TallySuggestion(
-      id: dco_decode_String(arr[0]),
-      kind: dco_decode_String(arr[1]),
-      title: dco_decode_String(arr[2]),
-      payload: dco_decode_String(arr[3]),
-      createdAt: dco_decode_String(arr[4]),
-    );
-  }
-
-  @protected
-  TallyThread dco_decode_tally_thread(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
-    return TallyThread(
-      id: dco_decode_String(arr[0]),
-      title: dco_decode_String(arr[1]),
-      updatedAt: dco_decode_String(arr[2]),
-      closed: dco_decode_bool(arr[3]),
-      onDevice: dco_decode_bool(arr[4]),
     );
   }
 
@@ -3859,45 +3702,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Steady sse_decode_box_autoadd_steady(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_steady(deserializer));
-  }
-
-  @protected
   SyncResult sse_decode_box_autoadd_sync_result(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_sync_result(deserializer));
-  }
-
-  @protected
-  Tally sse_decode_box_autoadd_tally(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_tally(deserializer));
-  }
-
-  @protected
-  TallyMessage sse_decode_box_autoadd_tally_message(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_tally_message(deserializer));
-  }
-
-  @protected
-  TallySuggestion sse_decode_box_autoadd_tally_suggestion(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_tally_suggestion(deserializer));
-  }
-
-  @protected
-  TallyThread sse_decode_box_autoadd_tally_thread(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_tally_thread(deserializer));
   }
 
   @protected
@@ -4943,32 +4750,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <ReviewTopic>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_review_topic(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<TallySuggestion> sse_decode_list_tally_suggestion(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <TallySuggestion>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_tally_suggestion(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<TallyThread> sse_decode_list_tally_thread(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <TallyThread>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_tally_thread(deserializer));
     }
     return ans_;
   }
@@ -6441,17 +6222,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Steady? sse_decode_opt_box_autoadd_steady(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_steady(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   SyncResult? sse_decode_opt_box_autoadd_sync_result(
     SseDeserializer deserializer,
   ) {
@@ -6459,56 +6229,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_sync_result(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  Tally? sse_decode_opt_box_autoadd_tally(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_tally(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  TallyMessage? sse_decode_opt_box_autoadd_tally_message(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_tally_message(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  TallySuggestion? sse_decode_opt_box_autoadd_tally_suggestion(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_tally_suggestion(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  TallyThread? sse_decode_opt_box_autoadd_tally_thread(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_tally_thread(deserializer));
     } else {
       return null;
     }
@@ -6673,16 +6393,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_memory = sse_decode_opt_box_autoadd_memory(deserializer);
     var var_newMemory = sse_decode_opt_box_autoadd_new_memory(deserializer);
     var var_ownModel = sse_decode_opt_box_autoadd_own_model(deserializer);
-    var var_steady = sse_decode_opt_box_autoadd_steady(deserializer);
     var var_syncResult = sse_decode_opt_box_autoadd_sync_result(deserializer);
-    var var_tally = sse_decode_opt_box_autoadd_tally(deserializer);
-    var var_tallyMessage = sse_decode_opt_box_autoadd_tally_message(
-      deserializer,
-    );
-    var var_tallySuggestion = sse_decode_opt_box_autoadd_tally_suggestion(
-      deserializer,
-    );
-    var var_tallyThread = sse_decode_opt_box_autoadd_tally_thread(deserializer);
     var var_biText = sse_decode_opt_box_autoadd_bi_text(deserializer);
     var var_blockedMember = sse_decode_opt_box_autoadd_blocked_member(
       deserializer,
@@ -6834,12 +6545,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       memory: var_memory,
       newMemory: var_newMemory,
       ownModel: var_ownModel,
-      steady: var_steady,
       syncResult: var_syncResult,
-      tally: var_tally,
-      tallyMessage: var_tallyMessage,
-      tallySuggestion: var_tallySuggestion,
-      tallyThread: var_tallyThread,
       biText: var_biText,
       blockedMember: var_blockedMember,
       checkin: var_checkin,
@@ -7168,27 +6874,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Steady sse_decode_steady(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_day = sse_decode_String(deserializer);
-    var var_feeling = sse_decode_opt_String(deserializer);
-    var var_ask = sse_decode_bool(deserializer);
-    var var_amountsHidden = sse_decode_bool(deserializer);
-    var var_amountsShownToday = sse_decode_bool(deserializer);
-    var var_checkinOn = sse_decode_bool(deserializer);
-    var var_hideAmounts = sse_decode_bool(deserializer);
-    return Steady(
-      day: var_day,
-      feeling: var_feeling,
-      ask: var_ask,
-      amountsHidden: var_amountsHidden,
-      amountsShownToday: var_amountsShownToday,
-      checkinOn: var_checkinOn,
-      hideAmounts: var_hideAmounts,
-    );
-  }
-
-  @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_pushed = sse_decode_u_32(deserializer);
@@ -7200,80 +6885,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       rejected: var_rejected,
       accounts: var_accounts,
       events: var_events,
-    );
-  }
-
-  @protected
-  Tally sse_decode_tally(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_threads = sse_decode_list_tally_thread(deserializer);
-    var var_suggestions = sse_decode_list_tally_suggestion(deserializer);
-    var var_readAt = sse_decode_opt_String(deserializer);
-    return Tally(
-      threads: var_threads,
-      suggestions: var_suggestions,
-      readAt: var_readAt,
-    );
-  }
-
-  @protected
-  TallyMessage sse_decode_tally_message(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_role = sse_decode_String(deserializer);
-    var var_text = sse_decode_String(deserializer);
-    var var_proposed = sse_decode_u_32(deserializer);
-    var var_warnings = sse_decode_list_String(deserializer);
-    var var_undone = sse_decode_bool(deserializer);
-    var var_canUndo = sse_decode_bool(deserializer);
-    var var_feedback = sse_decode_opt_String(deserializer);
-    var var_crisis = sse_decode_bool(deserializer);
-    var var_createdAt = sse_decode_String(deserializer);
-    return TallyMessage(
-      id: var_id,
-      role: var_role,
-      text: var_text,
-      proposed: var_proposed,
-      warnings: var_warnings,
-      undone: var_undone,
-      canUndo: var_canUndo,
-      feedback: var_feedback,
-      crisis: var_crisis,
-      createdAt: var_createdAt,
-    );
-  }
-
-  @protected
-  TallySuggestion sse_decode_tally_suggestion(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_payload = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_String(deserializer);
-    return TallySuggestion(
-      id: var_id,
-      kind: var_kind,
-      title: var_title,
-      payload: var_payload,
-      createdAt: var_createdAt,
-    );
-  }
-
-  @protected
-  TallyThread sse_decode_tally_thread(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_updatedAt = sse_decode_String(deserializer);
-    var var_closed = sse_decode_bool(deserializer);
-    var var_onDevice = sse_decode_bool(deserializer);
-    return TallyThread(
-      id: var_id,
-      title: var_title,
-      updatedAt: var_updatedAt,
-      closed: var_closed,
-      onDevice: var_onDevice,
     );
   }
 
@@ -8181,51 +7792,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_steady(Steady self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_steady(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_sync_result(
     SyncResult self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_sync_result(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_tally(Tally self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_tally(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_tally_message(
-    TallyMessage self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_tally_message(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_tally_suggestion(
-    TallySuggestion self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_tally_suggestion(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_tally_thread(
-    TallyThread self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_tally_thread(self, serializer);
   }
 
   @protected
@@ -9043,30 +8615,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_review_topic(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_tally_suggestion(
-    List<TallySuggestion> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_tally_suggestion(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_tally_thread(
-    List<TallyThread> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_tally_thread(item, serializer);
     }
   }
 
@@ -10436,19 +9984,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_steady(
-    Steady? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_steady(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_sync_result(
     SyncResult? self,
     SseSerializer serializer,
@@ -10458,55 +9993,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_sync_result(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_tally(Tally? self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_tally(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_tally_message(
-    TallyMessage? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_tally_message(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_tally_suggestion(
-    TallySuggestion? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_tally_suggestion(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_tally_thread(
-    TallyThread? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_tally_thread(self, serializer);
     }
   }
 
@@ -10628,15 +10114,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_memory(self.memory, serializer);
     sse_encode_opt_box_autoadd_new_memory(self.newMemory, serializer);
     sse_encode_opt_box_autoadd_own_model(self.ownModel, serializer);
-    sse_encode_opt_box_autoadd_steady(self.steady, serializer);
     sse_encode_opt_box_autoadd_sync_result(self.syncResult, serializer);
-    sse_encode_opt_box_autoadd_tally(self.tally, serializer);
-    sse_encode_opt_box_autoadd_tally_message(self.tallyMessage, serializer);
-    sse_encode_opt_box_autoadd_tally_suggestion(
-      self.tallySuggestion,
-      serializer,
-    );
-    sse_encode_opt_box_autoadd_tally_thread(self.tallyThread, serializer);
     sse_encode_opt_box_autoadd_bi_text(self.biText, serializer);
     sse_encode_opt_box_autoadd_blocked_member(self.blockedMember, serializer);
     sse_encode_opt_box_autoadd_checkin(self.checkin, serializer);
@@ -10895,70 +10373,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_steady(Steady self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.day, serializer);
-    sse_encode_opt_String(self.feeling, serializer);
-    sse_encode_bool(self.ask, serializer);
-    sse_encode_bool(self.amountsHidden, serializer);
-    sse_encode_bool(self.amountsShownToday, serializer);
-    sse_encode_bool(self.checkinOn, serializer);
-    sse_encode_bool(self.hideAmounts, serializer);
-  }
-
-  @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self.pushed, serializer);
     sse_encode_u_32(self.rejected, serializer);
     sse_encode_u_32(self.accounts, serializer);
     sse_encode_u_32(self.events, serializer);
-  }
-
-  @protected
-  void sse_encode_tally(Tally self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_list_tally_thread(self.threads, serializer);
-    sse_encode_list_tally_suggestion(self.suggestions, serializer);
-    sse_encode_opt_String(self.readAt, serializer);
-  }
-
-  @protected
-  void sse_encode_tally_message(TallyMessage self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.role, serializer);
-    sse_encode_String(self.text, serializer);
-    sse_encode_u_32(self.proposed, serializer);
-    sse_encode_list_String(self.warnings, serializer);
-    sse_encode_bool(self.undone, serializer);
-    sse_encode_bool(self.canUndo, serializer);
-    sse_encode_opt_String(self.feedback, serializer);
-    sse_encode_bool(self.crisis, serializer);
-    sse_encode_String(self.createdAt, serializer);
-  }
-
-  @protected
-  void sse_encode_tally_suggestion(
-    TallySuggestion self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_String(self.payload, serializer);
-    sse_encode_String(self.createdAt, serializer);
-  }
-
-  @protected
-  void sse_encode_tally_thread(TallyThread self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_String(self.updatedAt, serializer);
-    sse_encode_bool(self.closed, serializer);
-    sse_encode_bool(self.onDevice, serializer);
   }
 
   @protected
