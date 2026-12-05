@@ -593,6 +593,10 @@ impl<'a> InvestCoreRef<'a> {
         self.core.sync()
     }
 
+    pub(crate) fn sending_now(&self) -> Option<String> {
+        self.core.sending_now()
+    }
+
     #[cfg(feature = "tally")]
     pub(crate) fn assistant_brain(&self) -> Result<String> {
         self.core.assistant_brain()
@@ -633,6 +637,65 @@ impl InvestCoreRef<'_> {
             }
             other => other,
         }
+    }
+
+    /// Accounts with synced and projected balances.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub(crate) fn accounts(&self) -> Result<Vec<AccountView>> {
+        self.db().accounts()
+    }
+
+    /// One account's ledger, newest first.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub(crate) fn entries(&self, account_id: &str) -> Result<Vec<EntryView>> {
+        self.db().entries(account_id, crate::api::EVENTS_KEPT)
+    }
+
+    /// Records a deposit or withdrawal; it is pending until the next sync.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidAmount`], [`CoreError::Overdraft`], [`CoreError::AccountNotFound`].
+    pub(crate) fn record_cash(
+        &self,
+        account_id: &str,
+        kind: CashKind,
+        amount: &str,
+        note: Option<&str>,
+    ) -> Result<String> {
+        self.db().record_cash(account_id, kind, amount, note)
+    }
+
+    /// Cash per currency across every account; currencies never mix.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub(crate) fn cash_totals(&self) -> Result<Vec<CashTotal>> {
+        self.db().cash_totals()
+    }
+
+    /// Takes back an entry that has never left the device.
+    ///
+    /// # Errors
+    /// [`CoreError::AlreadySent`] while a sync is sending it, or once a
+    /// send has been tried: the server may already hold it.
+    pub(crate) fn cancel_pending(&self, op_id: &str) -> Result<()> {
+        let db = self.db();
+        if self.sending_now().as_deref() == Some(op_id) {
+            return Err(CoreError::AlreadySent);
+        }
+        db.cancel_pending(op_id)
+    }
+
+    /// Clears a refused entry after the member has seen why.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub(crate) fn dismiss_rejected(&self, op_id: &str) -> Result<()> {
+        self.db().dismiss_rejected(op_id)
     }
 
     /// Adds an account (Invest): one kept at a broker (`external`), whose
