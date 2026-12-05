@@ -241,7 +241,9 @@ Canada-only, managed and pairwise-correct today; the hard choice is
 between strict Canadian control (Keycloak), managed cost/pairwise fit
 (Microsoft, cross-border legal approval required), operational simplicity
 (Supabase, pairwise relaxation required), and Ory as a technically strong
-fallback with no documented Canada region.
+fallback with no documented Canada region. The synthetic account-link
+lifecycle rehearsal is drafted in
+[docs/drafts/adr0035-linking-rehearsal.md](../drafts/adr0035-linking-rehearsal.md).
 
 ## Provider candidates to rehearse
 
