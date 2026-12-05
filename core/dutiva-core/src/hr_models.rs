@@ -108,7 +108,7 @@ fn uuid(id: &str) -> Result<Uuid> {
     Uuid::parse_str(id).map_err(|_| invalid("not_found"))
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     fn staff_call<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
         let mut session = self.fresh_session()?;

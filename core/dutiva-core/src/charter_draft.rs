@@ -2822,7 +2822,7 @@ impl Store {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl InvestCoreRef<'_> {
     fn draft_only(&self) -> Result<()> {
         if self.remote.domain() == "invest" {

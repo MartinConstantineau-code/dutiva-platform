@@ -1340,14 +1340,14 @@ impl<'a> OpsCoreRef<'a> {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core seam
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // product-context seam
 impl Core {
     pub(crate) fn ops(&self) -> OpsCoreRef<'_> {
         OpsCoreRef::new(self)
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl OpsCoreRef<'_> {
     pub(crate) fn ops_product(&self) -> Result<()> {
         if self.remote.domain() == "ops" {
@@ -2578,7 +2578,7 @@ impl OpsCoreRef<'_> {
 
 // ----------------------------------------------- kinds, titles and export
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl OpsCoreRef<'_> {
     /// Every kind of record the organization keeps (the team aside), with
     /// its table, the modules that reach it, whether a document may be

@@ -194,7 +194,7 @@ fn record_moves(from: &str, to: &str) -> bool {
     from == to || to != "draft"
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl OpsCoreRef<'_> {
     /// The documents, the latest changed first (offline).
     ///

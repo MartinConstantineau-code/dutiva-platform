@@ -880,7 +880,7 @@ impl<'a> PressCoreRef<'a> {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core seam
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // product-context seam
 impl Core {
     pub(crate) fn press(&self) -> PressCoreRef<'_> {
         PressCoreRef::new(self)

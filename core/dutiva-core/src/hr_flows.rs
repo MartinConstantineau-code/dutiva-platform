@@ -478,7 +478,7 @@ fn run_view(
     })
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     fn flow_run(&self, id: &str) -> Result<(String, Value)> {
         let m = self
@@ -813,7 +813,7 @@ pub fn hr_guide(slug: &str, lang: &str) -> Result<HrGuide> {
 
 pub use dutiva_types::hr::HrLawUpdate;
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     /// The law changes Dutiva noticed, newest first (as last synced).
     ///

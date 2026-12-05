@@ -48,7 +48,7 @@ fn names(typed: &str, name: &str) -> bool {
     !typed.is_empty() && typed.to_lowercase() == name.trim().to_lowercase()
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     fn close_call(&self, name: &str, args: &Value) -> Result<Value> {
         let mut session = self.fresh_session()?;
@@ -141,7 +141,7 @@ impl HrCoreRef<'_> {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     /// Leaves the active organization (online): the member's own
     /// membership goes, and its copy leaves this device; the door as it now

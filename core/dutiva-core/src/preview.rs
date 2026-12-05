@@ -13,7 +13,7 @@ use crate::offline::Offline;
 
 use crate::store::Store;
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
     /// The preview book: two CAD accounts (RRSP 250.00, TFSA 1 000.00) with
     /// a short history, nobody signed in, no network.

@@ -139,7 +139,7 @@ fn lang_of(lang: &str) -> Result<&str> {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl PressCoreRef<'_> {
     // ----------------------------------------------------------- prefills
 

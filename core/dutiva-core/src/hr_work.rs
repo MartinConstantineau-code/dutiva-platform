@@ -1086,14 +1086,14 @@ impl<'a> HrCoreRef<'a> {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core seam
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // product-context seam
 impl Core {
     pub(crate) fn hr(&self) -> HrCoreRef<'_> {
         HrCoreRef::new(self)
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     pub(crate) fn hr_product(&self) -> Result<()> {
         if self.remote.domain() == "hr" {

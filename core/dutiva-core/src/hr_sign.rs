@@ -134,7 +134,7 @@ pub(crate) fn base64(bytes: &[u8]) -> String {
     out
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     /// What a signing link opens: the document and the signer's part.
     /// No session is needed or used.

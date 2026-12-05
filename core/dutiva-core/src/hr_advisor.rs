@@ -312,7 +312,7 @@ fn read_response(
     (mode, jurisdiction, legal, notes, review)
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     pub(crate) fn advisor_here(&self) -> Result<crate::hr_work::HrMembership> {
         let m = self.hr_active_pub()?;
