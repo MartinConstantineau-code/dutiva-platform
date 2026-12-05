@@ -33,12 +33,12 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::brain::BrainSlot;
 use crate::error::{CoreError, Result};
 use crate::http::{Client, Method, Request};
 use crate::model_api::{chat_base, model_names, strip_thinking, turn_signal};
-use crate::sentinel::{Kind, invalid};
+use crate::sentinel::{Kind, SentinelCoreRef, invalid};
 
 pub use dutiva_types::sentinel::{
     SentinelAttachment, SentinelChatLine, SentinelOwnModel, SentinelVigilMessage,
@@ -283,7 +283,7 @@ fn kind_of(thread_id: &str) -> Kind {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl SentinelCoreRef<'_> {
     // ------------------------------------------------- where Vigil thinks
 
     /// Where Vigil thinks on this device: `dutiva` (the default), `device`

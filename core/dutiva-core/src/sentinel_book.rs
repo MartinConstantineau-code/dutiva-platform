@@ -16,19 +16,19 @@ use serde_json::{Value, json};
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::error::Result;
 use crate::sentinel::{
     DELETED, Kind, SENTINEL_ASSET_KINDS, SENTINEL_ATTESTATION_DAYS, SENTINEL_CHECK_KINDS,
     SENTINEL_CLAIMS, SENTINEL_MAX_PORTS, SENTINEL_RISK_ACCEPT_MAX_DAYS, SENTINEL_SEVERITIES,
     SENTINEL_STALE_RUN_HOURS, SentinelAddressProof, SentinelAsset, SentinelAttestation,
-    SentinelCheck, SentinelCheckParams, SentinelControl, SentinelFinding, SentinelFindingEvent,
-    SentinelGate, SentinelImport, SentinelIntelItem, SentinelMemory, SentinelPostureMark,
-    SentinelProbeRun, SentinelRiskAccept, SentinelScope, SentinelStackItem, SentinelSuggestion,
-    SentinelSweepRun, SentinelSyncState, SentinelVerification, SentinelWatchItem, invalid,
-    is_deleted, one_of, or_default, parse_time, required, rfc3339, sentinel_canonical_identifier,
-    sentinel_check_tier, sentinel_expiry_state, sentinel_probe_gate, sentinel_severity_rank,
-    sentinel_triage_allowed, text,
+    SentinelCheck, SentinelCheckParams, SentinelControl, SentinelCoreRef, SentinelFinding,
+    SentinelFindingEvent, SentinelGate, SentinelImport, SentinelIntelItem, SentinelMemory,
+    SentinelPostureMark, SentinelProbeRun, SentinelRiskAccept, SentinelScope, SentinelStackItem,
+    SentinelSuggestion, SentinelSweepRun, SentinelSyncState, SentinelVerification,
+    SentinelWatchItem, invalid, is_deleted, one_of, or_default, parse_time, required, rfc3339,
+    sentinel_canonical_identifier, sentinel_check_tier, sentinel_expiry_state, sentinel_probe_gate,
+    sentinel_severity_rank, sentinel_triage_allowed, text,
 };
 
 pub use dutiva_types::sentinel::{
@@ -176,7 +176,7 @@ fn is_open(status: &str) -> bool {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl SentinelCoreRef<'_> {
     fn sentinel_list<T: serde::de::DeserializeOwned>(
         &self,
         kind: Kind,
@@ -1838,7 +1838,7 @@ fn suggestion_kind(kind: &str) -> &'static str {
 
 #[cfg(feature = "agent")]
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl SentinelCoreRef<'_> {
     /// Vigil's proposals (ADR-0034), from the estate on the device at `now`:
     ///
     /// - **A risk-accept lapsing** within [`SENTINEL_AGENT_LAPSE_DAYS`] (not
