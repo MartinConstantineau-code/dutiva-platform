@@ -18,8 +18,8 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::{CommunityMe, CommunityTopic};
 
@@ -367,8 +367,7 @@ impl PostOutcome {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     /// Wellness only; for the notes module too.
     pub(crate) fn community_ready(&self) -> Result<()> {
         self.community_product()

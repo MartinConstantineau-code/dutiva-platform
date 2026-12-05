@@ -29,9 +29,9 @@ use serde::Deserialize;
 use time::format_description::well_known::Rfc3339;
 use time::{Date, OffsetDateTime};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::store::Store;
+use crate::wellness_work::WellnessCoreRef;
 
 /// Check-ins the device keeps (twelve weeks, what the mood chart reads).
 pub(crate) const KEPT: u32 = 84;
@@ -346,8 +346,7 @@ impl Store {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     /// The check-in for `day` (`YYYY-MM-DD`), if the member made one.
     ///
     /// # Errors

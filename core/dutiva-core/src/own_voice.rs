@@ -26,11 +26,11 @@
 
 use std::time::Duration;
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::http::{Client, Method, Request};
 use crate::lipsync::{estimate_track, next_sentence, spoken_text, track_json};
 use crate::model_api::private_endpoint;
+use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::OwnVoice;
 
@@ -170,8 +170,7 @@ fn upstream(status: u16) -> CoreError {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     fn own_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
             Ok(())

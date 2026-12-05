@@ -953,7 +953,7 @@ impl Core {
             }
             #[cfg(feature = "journal")]
             "letter" if self.remote.domain() == "wellness" => {
-                self.keep_local_letter(today, lang, reply)
+                self.wellness().keep_local_letter(today, lang, reply)
             }
             _ => {
                 let _ = (lang, today);
@@ -971,7 +971,9 @@ impl Core {
                 Ok(Some(crate::mira::greeting_ask(lang).to_owned()))
             }
             #[cfg(feature = "journal")]
-            "letter" if self.remote.domain() == "wellness" => self.letter_ask(today, lang),
+            "letter" if self.remote.domain() == "wellness" => {
+                self.wellness().letter_ask(today, lang)
+            }
             _ => {
                 let _ = (lang, today);
                 Err(CoreError::InvalidMessage)

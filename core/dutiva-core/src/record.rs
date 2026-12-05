@@ -19,9 +19,9 @@ use serde_json::Value;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::store::Store;
+use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::RecordItem;
 
@@ -231,8 +231,7 @@ impl Store {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     /// Your record, newest first.
     ///
     /// # Errors

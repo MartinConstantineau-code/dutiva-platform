@@ -13,9 +13,9 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::practice::Bilingual;
+use crate::wellness_work::WellnessCoreRef;
 
 /// One read on the shelf.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -348,8 +348,7 @@ pub fn read_minutes(body: &str) -> u32 {
     (words.saturating_add(100) / 200).max(1)
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     /// The Knowledge Centre's topics, in the order the server keeps them.
     ///
     /// # Errors

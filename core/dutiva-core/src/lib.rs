@@ -256,6 +256,24 @@ pub mod topics;
 pub mod trades;
 #[cfg(feature = "voice")]
 pub mod voice;
+#[cfg(all(
+    feature = "sync",
+    any(
+        feature = "checkin",
+        feature = "mira",
+        feature = "guide",
+        feature = "practice",
+        feature = "community",
+        feature = "photo",
+        feature = "live",
+        feature = "habits",
+        feature = "journal",
+        feature = "voice",
+        feature = "reminders"
+    )
+))]
+pub(crate) mod wellness_work;
+
 #[cfg(feature = "wellness")]
 pub mod wellness_facade;
 

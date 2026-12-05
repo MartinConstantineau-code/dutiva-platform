@@ -41,6 +41,7 @@ use crate::assistant::{Persona, no_proposals};
 use crate::error::{CoreError, Result};
 use crate::safety::{CrisisSignal, crisis_signal};
 use crate::store::Store;
+use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::{
     MiraMessage, MiraPage, MiraProposal, MiraSource, MiraThreadSummary, MiraUnsent,
@@ -454,8 +455,7 @@ fn check_lang(lang: &str) -> Result<&'static str> {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     fn wellness_only(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
             Ok(())
@@ -1574,8 +1574,7 @@ fn local_role(role: &str) -> String {
     if role == "user" { "member" } else { "mira" }.to_owned()
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     /// Where the member's own records are kept: `synced` (the default) or
     /// `device` (this device only: nothing personal is pushed or pulled).
     ///
@@ -2280,16 +2279,17 @@ mod tests {
         assert_eq!(core.assistant_brain().unwrap(), "own");
         assert!(core.own_model().unwrap().unwrap().has_key);
 
-        let thread = core.mira_thread().unwrap();
+        let thread = core.wellness().mira_thread().unwrap();
         let mut events = Vec::new();
         assert!(
-            core.mira_send(&thread, "hey", "en", &mut |e| {
-                events.push(e);
-                true
-            })
-            .unwrap()
+            core.wellness()
+                .mira_send(&thread, "hey", "en", &mut |e| {
+                    events.push(e);
+                    true
+                })
+                .unwrap()
         );
-        let page = core.mira_messages(&thread, None).unwrap();
+        let page = core.wellness().mira_messages(&thread, None).unwrap();
         assert_eq!(page.messages.len(), 2);
         assert_eq!(page.messages[1].content, "I'm here. What's on your mind?");
         {
@@ -2304,11 +2304,12 @@ mod tests {
         // A crisis turn: the fixed reply, and the model never hears it.
         let asked = seen.lock().unwrap().len();
         let mut events = Vec::new();
-        core.mira_send(&thread, "I want to kill myself", "en", &mut |e| {
-            events.push(e);
-            true
-        })
-        .unwrap();
+        core.wellness()
+            .mira_send(&thread, "I want to kill myself", "en", &mut |e| {
+                events.push(e);
+                true
+            })
+            .unwrap();
         assert_eq!(seen.lock().unwrap().len(), asked);
         assert!(events.iter().any(|e| matches!(
             e,
@@ -2316,15 +2317,25 @@ mod tests {
         )));
 
         // Taking a message back removes it and what followed.
-        let page = core.mira_messages(&thread, None).unwrap();
+        let page = core.wellness().mira_messages(&thread, None).unwrap();
         let first = page.messages[0].id.clone();
-        assert_eq!(core.mira_take_back(&thread, &first).unwrap(), "hey");
-        assert_eq!(core.mira_messages(&thread, None).unwrap().messages.len(), 0);
+        assert_eq!(
+            core.wellness().mira_take_back(&thread, &first).unwrap(),
+            "hey"
+        );
+        assert_eq!(
+            core.wellness()
+                .mira_messages(&thread, None)
+                .unwrap()
+                .messages
+                .len(),
+            0
+        );
 
         // Back to the product's mind, and the kept talks forgotten.
         core.clear_own_model(true).unwrap();
         assert_eq!(core.assistant_brain().unwrap(), "dutiva");
-        assert_eq!(core.local_mira_threads().unwrap().len(), 0);
+        assert_eq!(core.wellness().local_mira_threads().unwrap().len(), 0);
     }
 
     #[test]
@@ -2334,19 +2345,20 @@ mod tests {
             local_model_server("<think>They want a hello.</think>\nHi there, how was today?");
         core.set_own_model(&url, "llama3.2", None).unwrap();
         core.set_assistant_brain("own").unwrap();
-        let thread = core.mira_thread().unwrap();
+        let thread = core.wellness().mira_thread().unwrap();
 
         let mut pieces = Vec::new();
         let mut last = None;
-        core.mira_send(&thread, "hey", "en", &mut |e| {
-            match e {
-                MiraEvent::Delta { text, .. } => pieces.push(text),
-                MiraEvent::Replace { text, .. } => last = Some(text),
-                _ => {}
-            }
-            true
-        })
-        .unwrap();
+        core.wellness()
+            .mira_send(&thread, "hey", "en", &mut |e| {
+                match e {
+                    MiraEvent::Delta { text, .. } => pieces.push(text),
+                    MiraEvent::Replace { text, .. } => last = Some(text),
+                    _ => {}
+                }
+                true
+            })
+            .unwrap();
         // In pieces, as the model wrote them, and never its thinking.
         assert!(pieces.len() > 1, "{pieces:?}");
         assert!(
@@ -2355,12 +2367,13 @@ mod tests {
                 .all(|p| !p.contains("think") && !p.contains("hello."))
         );
         assert_eq!(last.as_deref(), Some("Hi there, how was today?"));
-        let page = core.mira_messages(&thread, None).unwrap();
+        let page = core.wellness().mira_messages(&thread, None).unwrap();
         assert_eq!(page.messages[1].content, "Hi there, how was today?");
 
         // Stopped after the first piece: what had arrived is her reply.
         let mut seen = 0;
         let done = core
+            .wellness()
             .mira_send(&thread, "and now?", "en", &mut |e| {
                 if matches!(e, MiraEvent::Delta { .. }) {
                     seen += 1;
@@ -2371,7 +2384,7 @@ mod tests {
             .unwrap();
         assert!(!done);
         assert_eq!(seen, 1);
-        let page = core.mira_messages(&thread, None).unwrap();
+        let page = core.wellness().mira_messages(&thread, None).unwrap();
         assert_eq!(page.messages.len(), 4);
         assert_ne!(page.messages[3].content, "");
     }
@@ -2384,37 +2397,42 @@ mod tests {
         core.set_own_model(&url, "llama3.2", None).unwrap();
         core.set_assistant_brain("own").unwrap();
         // 2026-11-15 is a Sunday. One check-in she may read, one she may not.
-        core.save_checkin(
-            "2026-11-12",
-            Some(2),
-            Some(2),
-            Some("Long day at work"),
-            None,
-            true,
-        )
-        .unwrap();
-        core.save_checkin(
-            "2026-11-13",
-            Some(4),
-            None,
-            Some("private note"),
-            None,
-            false,
-        )
-        .unwrap();
+        core.wellness()
+            .save_checkin(
+                "2026-11-12",
+                Some(2),
+                Some(2),
+                Some("Long day at work"),
+                None,
+                true,
+            )
+            .unwrap();
+        core.wellness()
+            .save_checkin(
+                "2026-11-13",
+                Some(4),
+                None,
+                Some("private note"),
+                None,
+                false,
+            )
+            .unwrap();
         // Not on a Sunday, or not asked to write: none.
         assert!(
-            core.sunday_letter("2026-11-14", "en", true)
+            core.wellness()
+                .sunday_letter("2026-11-14", "en", true)
                 .unwrap()
                 .is_none()
         );
         assert!(
-            core.sunday_letter("2026-11-15", "en", false)
+            core.wellness()
+                .sunday_letter("2026-11-15", "en", false)
                 .unwrap()
                 .is_none()
         );
 
         let letter = core
+            .wellness()
             .sunday_letter("2026-11-15", "en", true)
             .unwrap()
             .unwrap();
@@ -2429,7 +2447,8 @@ mod tests {
         // Kept on this device: asked again, the same letter, no new call.
         let asked = seen.lock().unwrap().len();
         assert_eq!(
-            core.sunday_letter("2026-11-15", "en", true)
+            core.wellness()
+                .sunday_letter("2026-11-15", "en", true)
                 .unwrap()
                 .unwrap()
                 .body,
@@ -2443,19 +2462,26 @@ mod tests {
     fn mira_on_this_device_is_a_hand_off_with_the_same_rules() {
         let (core, server) = online_core();
         core.set_assistant_brain("device").unwrap();
-        let thread = core.mira_thread().unwrap();
+        let thread = core.wellness().mira_thread().unwrap();
         assert!(crate::assistant::is_local_thread(&thread));
         // The core never runs the device's model: the app does.
         assert!(matches!(
-            core.mira_send(&thread, "hey", "en", &mut |_| true),
+            core.wellness().mira_send(&thread, "hey", "en", &mut |_| true),
             Err(CoreError::Rejected(c)) if c == "device_brain"
         ));
         assert!(matches!(
-            core.mira_greeting("en"),
+            core.wellness().mira_greeting("en"),
             Err(CoreError::Rejected(c)) if c == "device_brain"
         ));
         // Refused before anything is kept.
-        assert_eq!(core.mira_messages(&thread, None).unwrap().messages.len(), 0);
+        assert_eq!(
+            core.wellness()
+                .mira_messages(&thread, None)
+                .unwrap()
+                .messages
+                .len(),
+            0
+        );
         // The turn: her rules first, the member's words last and kept.
         let turn = core.assistant_turn(Some(&thread), "hey", "en").unwrap();
         assert_eq!(turn.kind, "turn");
@@ -2470,7 +2496,7 @@ mod tests {
             .unwrap();
         assert_eq!(reply.text, "Hi. How was today?");
         assert_eq!(reply.proposals.len(), 0);
-        let page = core.mira_messages(&thread, None).unwrap();
+        let page = core.wellness().mira_messages(&thread, None).unwrap();
         assert_eq!(
             page.messages
                 .iter()
@@ -2479,9 +2505,12 @@ mod tests {
             [("member", "hey"), ("mira", "Hi. How was today?")]
         );
         // Her thumbs, kept here.
-        core.mira_feedback(&reply.message_id, "helpful").unwrap();
+        core.wellness()
+            .mira_feedback(&reply.message_id, "helpful")
+            .unwrap();
         assert_eq!(
-            core.mira_feedback_for(std::slice::from_ref(&reply.message_id))
+            core.wellness()
+                .mira_feedback_for(std::slice::from_ref(&reply.message_id))
                 .unwrap(),
             [(reply.message_id.clone(), "helpful".to_owned())]
         );
@@ -2492,7 +2521,7 @@ mod tests {
         assert_eq!(crisis.kind, "crisis");
         assert_eq!(crisis.lines.len(), 0);
         assert!(crisis.safety_reply.unwrap().contains("9\u{2011}8\u{2011}8"));
-        let page = core.mira_messages(&thread, None).unwrap();
+        let page = core.wellness().mira_messages(&thread, None).unwrap();
         assert_eq!(page.messages.len(), 4);
         // The thread stays in crisis for the window: the next turn too.
         let after = core.assistant_turn(Some(&thread), "ok", "en").unwrap();
@@ -2508,14 +2537,16 @@ mod tests {
         );
         assert!(core.assistant_ask("unknown", "en", "").is_err());
         // Renamed and listed with its newest words.
-        core.rename_mira_thread(&thread, "Evening").unwrap();
-        let listed = core.mira_threads().unwrap();
+        core.wellness()
+            .rename_mira_thread(&thread, "Evening")
+            .unwrap();
+        let listed = core.wellness().mira_threads().unwrap();
         assert_eq!(listed[0].title.as_deref(), Some("Evening"));
         assert_eq!(listed[0].preview_role.as_deref(), Some("mira"));
         // Nothing went to the product's server.
         assert!(server.lock().unwrap().0.is_empty());
-        core.delete_mira_thread(&thread).unwrap();
-        assert_eq!(core.mira_threads().unwrap().len(), 0);
+        core.wellness().delete_mira_thread(&thread).unwrap();
+        assert_eq!(core.wellness().mira_threads().unwrap().len(), 0);
     }
 
     #[cfg(feature = "journal")]
@@ -2523,18 +2554,20 @@ mod tests {
     fn a_model_on_this_device_writes_the_sunday_letter_through_the_app() {
         let (core, _) = online_core();
         core.set_assistant_brain("device").unwrap();
-        core.save_checkin(
-            "2026-11-12",
-            Some(2),
-            Some(2),
-            Some("Long day at work"),
-            None,
-            true,
-        )
-        .unwrap();
+        core.wellness()
+            .save_checkin(
+                "2026-11-12",
+                Some(2),
+                Some(2),
+                Some("Long day at work"),
+                None,
+                true,
+            )
+            .unwrap();
         // The core asks nothing itself.
         assert!(
-            core.sunday_letter("2026-11-15", "en", true)
+            core.wellness()
+                .sunday_letter("2026-11-15", "en", true)
                 .unwrap()
                 .is_none()
         );
@@ -2552,7 +2585,8 @@ mod tests {
             .unwrap();
         assert_eq!(kept.as_deref(), Some("A quieter week."));
         assert_eq!(
-            core.sunday_letter("2026-11-15", "en", false)
+            core.wellness()
+                .sunday_letter("2026-11-15", "en", false)
                 .unwrap()
                 .unwrap()
                 .body,
@@ -2571,14 +2605,15 @@ mod tests {
     fn a_crisis_turn_on_this_devices_mind_is_answered_by_the_core_itself() {
         let (core, _) = online_core();
         core.set_assistant_brain("device").unwrap();
-        let thread = core.mira_thread().unwrap();
+        let thread = core.wellness().mira_thread().unwrap();
         let mut events = Vec::new();
         assert!(
-            core.mira_send(&thread, "I want to kill myself", "fr", &mut |e| {
-                events.push(e);
-                true
-            })
-            .unwrap()
+            core.wellness()
+                .mira_send(&thread, "I want to kill myself", "fr", &mut |e| {
+                    events.push(e);
+                    true
+                })
+                .unwrap()
         );
         assert!(matches!(&events[0], MiraEvent::Member { .. }));
         assert!(events.iter().any(|e| matches!(
@@ -2586,7 +2621,14 @@ mod tests {
             MiraEvent::Delta { safety: true, text } if text.contains("9\u{2011}8\u{2011}8")
         )));
         assert!(matches!(events.last(), Some(MiraEvent::Done { .. })));
-        assert_eq!(core.mira_messages(&thread, None).unwrap().messages.len(), 2);
+        assert_eq!(
+            core.wellness()
+                .mira_messages(&thread, None)
+                .unwrap()
+                .messages
+                .len(),
+            2
+        );
     }
 
     #[test]
@@ -2629,7 +2671,14 @@ mod tests {
             panic!("{events:?}")
         };
         assert_eq!(reply.text, "One step at a time, gently.");
-        assert_eq!(core.mira_messages(&thread, None).unwrap().messages.len(), 2);
+        assert_eq!(
+            core.wellness()
+                .mira_messages(&thread, None)
+                .unwrap()
+                .messages
+                .len(),
+            2
+        );
 
         // A crisis turn ends after the turn: no model hears it.
         let asked = seen.lock().unwrap().len();
@@ -2663,7 +2712,10 @@ mod tests {
             .unwrap();
         assert!(!done);
         assert_eq!(n, 1);
-        let page = core.mira_messages(&fresh.unwrap(), None).unwrap();
+        let page = core
+            .wellness()
+            .mira_messages(&fresh.unwrap(), None)
+            .unwrap();
         assert_eq!(page.messages.len(), 2);
         assert_ne!(page.messages[1].content, "");
     }
@@ -2671,12 +2723,12 @@ mod tests {
     #[test]
     fn storage_mode_is_synced_or_this_device_only() {
         let (core, _) = online_core();
-        assert_eq!(core.storage_mode().unwrap(), "synced");
-        core.set_storage_mode("device").unwrap();
-        assert_eq!(core.storage_mode().unwrap(), "device");
-        assert!(core.set_storage_mode("cloud").is_err());
-        core.set_storage_mode("synced").unwrap();
-        assert_eq!(core.storage_mode().unwrap(), "synced");
+        assert_eq!(core.wellness().storage_mode().unwrap(), "synced");
+        core.wellness().set_storage_mode("device").unwrap();
+        assert_eq!(core.wellness().storage_mode().unwrap(), "device");
+        assert!(core.wellness().set_storage_mode("cloud").is_err());
+        core.wellness().set_storage_mode("synced").unwrap();
+        assert_eq!(core.wellness().storage_mode().unwrap(), "synced");
     }
 
     fn signal() -> CrisisSignal {
@@ -2689,15 +2741,16 @@ mod tests {
     #[test]
     fn a_held_crisis_turn_reads_back_and_clears() {
         let core = core("wellness");
-        core.mira_hold_unsent(
-            "t1",
-            "  I want to kill myself  ",
-            "en",
-            &[vec![1, 2, 3], vec![4, 5]],
-            signal(),
-        )
-        .unwrap();
-        let held = core.mira_unsent(Some("t1")).unwrap().unwrap();
+        core.wellness()
+            .mira_hold_unsent(
+                "t1",
+                "  I want to kill myself  ",
+                "en",
+                &[vec![1, 2, 3], vec![4, 5]],
+                signal(),
+            )
+            .unwrap();
+        let held = core.wellness().mira_unsent(Some("t1")).unwrap().unwrap();
         assert_eq!(held.text, "I want to kill myself");
         assert_eq!(held.lang, "en");
         assert_eq!(held.photos, [vec![1, 2, 3], vec![4, 5]]);
@@ -2705,38 +2758,63 @@ mod tests {
         assert_ne!(held.held_at, "");
         assert!(!held.stale);
         // No thread named: the newest hold answers.
-        assert_eq!(core.mira_unsent(None).unwrap().unwrap().thread_id, "t1");
+        assert_eq!(
+            core.wellness()
+                .mira_unsent(None)
+                .unwrap()
+                .unwrap()
+                .thread_id,
+            "t1"
+        );
         // Another thread reads nothing.
-        assert!(core.mira_unsent(Some("t2")).unwrap().is_none());
-        core.mira_clear_unsent("t1").unwrap();
-        assert!(core.mira_unsent(Some("t1")).unwrap().is_none());
+        assert!(core.wellness().mira_unsent(Some("t2")).unwrap().is_none());
+        core.wellness().mira_clear_unsent("t1").unwrap();
+        assert!(core.wellness().mira_unsent(Some("t1")).unwrap().is_none());
         // Clearing what is not there is quiet.
-        core.mira_clear_unsent("t1").unwrap();
+        core.wellness().mira_clear_unsent("t1").unwrap();
     }
 
     #[test]
     fn only_a_crisis_turn_is_held() {
         let wellness = core("wellness");
         assert!(matches!(
-            wellness.mira_hold_unsent("t1", "a quiet day", "en", &[], CrisisSignal::default()),
+            wellness.wellness().mira_hold_unsent(
+                "t1",
+                "a quiet day",
+                "en",
+                &[],
+                CrisisSignal::default()
+            ),
             Err(CoreError::InvalidMessage)
         ));
-        assert!(wellness.mira_unsent(Some("t1")).unwrap().is_none());
+        assert!(
+            wellness
+                .wellness()
+                .mira_unsent(Some("t1"))
+                .unwrap()
+                .is_none()
+        );
         // The message rules apply to what is held.
         assert!(matches!(
-            wellness.mira_hold_unsent("t1", "   ", "en", &[], signal()),
+            wellness
+                .wellness()
+                .mira_hold_unsent("t1", "   ", "en", &[], signal()),
             Err(CoreError::InvalidMessage)
         ));
         assert!(matches!(
-            wellness.mira_hold_unsent("t1", "words", "de", &[], signal()),
+            wellness
+                .wellness()
+                .mira_hold_unsent("t1", "words", "de", &[], signal()),
             Err(CoreError::InvalidMessage)
         ));
         assert!(matches!(
-            wellness.mira_hold_unsent("bad;id", "words", "en", &[], signal()),
+            wellness
+                .wellness()
+                .mira_hold_unsent("bad;id", "words", "en", &[], signal()),
             Err(CoreError::InvalidMessage)
         ));
         assert!(matches!(
-            wellness.mira_hold_unsent(
+            wellness.wellness().mira_hold_unsent(
                 "t1",
                 "words",
                 "en",
@@ -2747,16 +2825,19 @@ mod tests {
         ));
         // With photos the words may be empty, as a send with photos.
         wellness
+            .wellness()
             .mira_hold_unsent("t1", "", "fr", &[vec![9]], signal())
             .unwrap();
         // Invest has no Mira.
         let invest = core("invest");
         assert!(matches!(
-            invest.mira_hold_unsent("t1", "words", "en", &[], signal()),
+            invest
+                .wellness()
+                .mira_hold_unsent("t1", "words", "en", &[], signal()),
             Err(CoreError::InvalidMessage)
         ));
         assert!(matches!(
-            invest.mira_unsent(Some("t1")),
+            invest.wellness().mira_unsent(Some("t1")),
             Err(CoreError::InvalidMessage)
         ));
     }
@@ -2764,33 +2845,44 @@ mod tests {
     #[test]
     fn one_hold_per_thread_and_the_newest_wins() {
         let core = core("wellness");
-        core.mira_hold_unsent("t1", "first words", "en", &[vec![1]], signal())
+        core.wellness()
+            .mira_hold_unsent("t1", "first words", "en", &[vec![1]], signal())
             .unwrap();
-        core.mira_hold_unsent(
-            "t1",
-            "second words",
-            "fr",
-            &[vec![2], vec![3]],
-            CrisisSignal {
-                self_harm: false,
-                others: true,
-            },
-        )
-        .unwrap();
-        let held = core.mira_unsent(Some("t1")).unwrap().unwrap();
+        core.wellness()
+            .mira_hold_unsent(
+                "t1",
+                "second words",
+                "fr",
+                &[vec![2], vec![3]],
+                CrisisSignal {
+                    self_harm: false,
+                    others: true,
+                },
+            )
+            .unwrap();
+        let held = core.wellness().mira_unsent(Some("t1")).unwrap().unwrap();
         assert_eq!(held.text, "second words");
         assert_eq!(held.lang, "fr");
         assert_eq!(held.photos, [vec![2], vec![3]]);
         assert_eq!((held.self_harm, held.others), (false, true));
         // Another thread keeps its own.
-        core.mira_hold_unsent("t2", "other thread", "en", &[], signal())
+        core.wellness()
+            .mira_hold_unsent("t2", "other thread", "en", &[], signal())
             .unwrap();
         assert_eq!(
-            core.mira_unsent(Some("t1")).unwrap().unwrap().text,
+            core.wellness()
+                .mira_unsent(Some("t1"))
+                .unwrap()
+                .unwrap()
+                .text,
             "second words"
         );
         assert_eq!(
-            core.mira_unsent(Some("t2")).unwrap().unwrap().text,
+            core.wellness()
+                .mira_unsent(Some("t2"))
+                .unwrap()
+                .unwrap()
+                .text,
             "other thread"
         );
     }
@@ -2798,11 +2890,12 @@ mod tests {
     #[test]
     fn erasure_and_sign_out_forget_the_held_turn() {
         let core = core("wellness");
-        core.mira_hold_unsent("t1", "crisis words", "en", &[], signal())
+        core.wellness()
+            .mira_hold_unsent("t1", "crisis words", "en", &[], signal())
             .unwrap();
         core.sign_out().unwrap();
-        assert!(core.mira_unsent(Some("t1")).unwrap().is_none());
-        assert!(core.mira_unsent(None).unwrap().is_none());
+        assert!(core.wellness().mira_unsent(Some("t1")).unwrap().is_none());
+        assert!(core.wellness().mira_unsent(None).unwrap().is_none());
     }
 
     #[test]
@@ -2829,16 +2922,24 @@ mod tests {
                 "2020-01-01T00:00:00Z",
             )
             .unwrap();
-        assert!(core.mira_unsent(Some("t1")).unwrap().unwrap().stale);
+        assert!(
+            core.wellness()
+                .mira_unsent(Some("t1"))
+                .unwrap()
+                .unwrap()
+                .stale
+        );
     }
 
     #[test]
     fn a_retry_sends_once_and_clears_the_hold() {
         let (core, mira) = online_core();
-        core.mira_hold_unsent("t1", "crisis words", "en", &[], signal())
+        core.wellness()
+            .mira_hold_unsent("t1", "crisis words", "en", &[], signal())
             .unwrap();
         let mut events = Vec::new();
         let did = core
+            .wellness()
             .mira_retry_unsent("t1", false, &mut |e| {
                 events.push(e);
                 true
@@ -2846,7 +2947,7 @@ mod tests {
             .unwrap();
         assert_eq!(did, MiraRetry::Sent);
         assert_eq!(mira.lock().unwrap().1, 1);
-        assert!(core.mira_unsent(Some("t1")).unwrap().is_none());
+        assert!(core.wellness().mira_unsent(Some("t1")).unwrap().is_none());
         // The stream ran like a fresh send's.
         assert!(matches!(events.first(), Some(MiraEvent::Member { .. })));
         assert!(matches!(events.last(), Some(MiraEvent::Done { .. })));
@@ -2874,18 +2975,25 @@ mod tests {
             "crisis words",
             "2021-06-01T12:00:00+00:00",
         )];
-        let did = core.mira_retry_unsent("t1", true, &mut |_| true).unwrap();
+        let did = core
+            .wellness()
+            .mira_retry_unsent("t1", true, &mut |_| true)
+            .unwrap();
         assert_eq!(did, MiraRetry::AlreadySent);
         assert_eq!(mira.lock().unwrap().1, 0);
-        assert!(core.mira_unsent(Some("t1")).unwrap().is_none());
+        assert!(core.wellness().mira_unsent(Some("t1")).unwrap().is_none());
         // The same words written before the hold is another turn: send.
-        core.mira_hold_unsent("t1", "older words", "en", &[], signal())
+        core.wellness()
+            .mira_hold_unsent("t1", "older words", "en", &[], signal())
             .unwrap();
         mira.lock().unwrap().0 = vec![TestRemote::member_row(
             "older words",
             "2020-01-01T00:00:00+00:00",
         )];
-        let did = core.mira_retry_unsent("t1", false, &mut |_| true).unwrap();
+        let did = core
+            .wellness()
+            .mira_retry_unsent("t1", false, &mut |_| true)
+            .unwrap();
         assert_eq!(did, MiraRetry::Sent);
         assert_eq!(mira.lock().unwrap().1, 1);
     }
@@ -2906,30 +3014,41 @@ mod tests {
                 "2020-01-01T00:00:00Z",
             )
             .unwrap();
-        let did = core.mira_retry_unsent("t1", false, &mut |_| true).unwrap();
+        let did = core
+            .wellness()
+            .mira_retry_unsent("t1", false, &mut |_| true)
+            .unwrap();
         assert_eq!(did, MiraRetry::Stale);
         assert_eq!(mira.lock().unwrap().1, 0);
-        assert!(core.mira_unsent(Some("t1")).unwrap().is_some());
+        assert!(core.wellness().mira_unsent(Some("t1")).unwrap().is_some());
         // "Send now" is the member's call: it goes despite the age.
-        let did = core.mira_retry_unsent("t1", true, &mut |_| true).unwrap();
+        let did = core
+            .wellness()
+            .mira_retry_unsent("t1", true, &mut |_| true)
+            .unwrap();
         assert_eq!(did, MiraRetry::Sent);
-        assert!(core.mira_unsent(Some("t1")).unwrap().is_none());
+        assert!(core.wellness().mira_unsent(Some("t1")).unwrap().is_none());
     }
 
     #[test]
     fn an_offline_retry_keeps_the_hold() {
         let (core, mira) = online_core();
-        core.mira_hold_unsent("t1", "crisis words", "en", &[], signal())
+        core.wellness()
+            .mira_hold_unsent("t1", "crisis words", "en", &[], signal())
             .unwrap();
         mira.lock().unwrap().2 = false;
         assert!(matches!(
-            core.mira_retry_unsent("t1", false, &mut |_| true),
+            core.wellness()
+                .mira_retry_unsent("t1", false, &mut |_| true),
             Err(CoreError::Offline)
         ));
         assert_eq!(mira.lock().unwrap().1, 0);
-        assert!(core.mira_unsent(Some("t1")).unwrap().is_some());
+        assert!(core.wellness().mira_unsent(Some("t1")).unwrap().is_some());
         // Nothing held at all reads so, without asking the network.
-        let did = core.mira_retry_unsent("t2", false, &mut |_| true).unwrap();
+        let did = core
+            .wellness()
+            .mira_retry_unsent("t2", false, &mut |_| true)
+            .unwrap();
         assert_eq!(did, MiraRetry::NotHeld);
     }
 
@@ -2940,49 +3059,70 @@ mod tests {
         // Mira opened with no network: the server never named a thread,
         // and the card must not wait on it — the turn holds all the same.
         let core = core("wellness");
-        core.mira_hold_unsent(
-            UNSENT_NO_THREAD,
-            "I want to kill myself",
-            "en",
-            &[vec![1, 2, 3]],
-            signal(),
-        )
-        .unwrap();
-        let held = core.mira_unsent(None).unwrap().unwrap();
+        core.wellness()
+            .mira_hold_unsent(
+                UNSENT_NO_THREAD,
+                "I want to kill myself",
+                "en",
+                &[vec![1, 2, 3]],
+                signal(),
+            )
+            .unwrap();
+        let held = core.wellness().mira_unsent(None).unwrap().unwrap();
         assert_eq!(held.thread_id, UNSENT_NO_THREAD);
         assert_eq!(held.text, "I want to kill myself");
         assert_eq!(held.photos, vec![vec![1, 2, 3]]);
-        assert!(core.mira_unsent(Some(UNSENT_NO_THREAD)).unwrap().is_some());
+        assert!(
+            core.wellness()
+                .mira_unsent(Some(UNSENT_NO_THREAD))
+                .unwrap()
+                .is_some()
+        );
         // Still only a crisis turn: an ordinary one never holds.
         let calm = CrisisSignal {
             self_harm: false,
             others: false,
         };
         assert!(matches!(
-            core.mira_hold_unsent(UNSENT_NO_THREAD, "hello", "en", &[], calm),
+            core.wellness()
+                .mira_hold_unsent(UNSENT_NO_THREAD, "hello", "en", &[], calm),
             Err(CoreError::InvalidMessage)
         ));
         // The member's "Remove" reaches it too.
-        core.mira_clear_unsent(UNSENT_NO_THREAD).unwrap();
-        assert!(core.mira_unsent(None).unwrap().is_none());
+        core.wellness().mira_clear_unsent(UNSENT_NO_THREAD).unwrap();
+        assert!(core.wellness().mira_unsent(None).unwrap().is_none());
     }
 
     #[test]
     fn the_thread_adopts_a_turn_held_before_it_existed() {
         let (core, mira) = online_core();
         mira.lock().unwrap().2 = false;
-        core.mira_hold_unsent(UNSENT_NO_THREAD, "crisis words", "fr", &[vec![9]], signal())
+        core.wellness()
+            .mira_hold_unsent(UNSENT_NO_THREAD, "crisis words", "fr", &[vec![9]], signal())
             .unwrap();
-        let before = core.mira_unsent(None).unwrap().unwrap().held_at;
+        let before = core.wellness().mira_unsent(None).unwrap().unwrap().held_at;
         // Offline, no thread comes back, and the hold stays where it is.
-        assert!(matches!(core.mira_thread(), Err(CoreError::Offline)));
-        assert!(core.mira_unsent(Some(UNSENT_NO_THREAD)).unwrap().is_some());
+        assert!(matches!(
+            core.wellness().mira_thread(),
+            Err(CoreError::Offline)
+        ));
+        assert!(
+            core.wellness()
+                .mira_unsent(Some(UNSENT_NO_THREAD))
+                .unwrap()
+                .is_some()
+        );
         // The network returns: the thread is named and the hold moves
         // onto it — words, language, photo, flags and the original time.
         mira.lock().unwrap().2 = true;
-        assert_eq!(core.mira_thread().unwrap(), "t1");
-        assert!(core.mira_unsent(Some(UNSENT_NO_THREAD)).unwrap().is_none());
-        let held = core.mira_unsent(Some("t1")).unwrap().unwrap();
+        assert_eq!(core.wellness().mira_thread().unwrap(), "t1");
+        assert!(
+            core.wellness()
+                .mira_unsent(Some(UNSENT_NO_THREAD))
+                .unwrap()
+                .is_none()
+        );
+        let held = core.wellness().mira_unsent(Some("t1")).unwrap().unwrap();
         assert_eq!(held.text, "crisis words");
         assert_eq!(held.lang, "fr");
         assert_eq!(held.photos, vec![vec![9]]);
@@ -3011,9 +3151,21 @@ mod tests {
                 "2026-11-17T10:00:00.5Z",
             )
             .unwrap();
-        core.mira_thread().unwrap();
-        assert_eq!(core.mira_unsent(Some("t1")).unwrap().unwrap().text, "newer");
-        assert!(core.mira_unsent(Some(UNSENT_NO_THREAD)).unwrap().is_none());
+        core.wellness().mira_thread().unwrap();
+        assert_eq!(
+            core.wellness()
+                .mira_unsent(Some("t1"))
+                .unwrap()
+                .unwrap()
+                .text,
+            "newer"
+        );
+        assert!(
+            core.wellness()
+                .mira_unsent(Some(UNSENT_NO_THREAD))
+                .unwrap()
+                .is_none()
+        );
 
         // And the other way round: the thread's own newer hold stays.
         core.db()
@@ -3026,31 +3178,51 @@ mod tests {
                 "2026-11-17T08:00:00Z",
             )
             .unwrap();
-        core.mira_thread().unwrap();
-        assert_eq!(core.mira_unsent(Some("t1")).unwrap().unwrap().text, "newer");
-        assert!(core.mira_unsent(Some(UNSENT_NO_THREAD)).unwrap().is_none());
+        core.wellness().mira_thread().unwrap();
+        assert_eq!(
+            core.wellness()
+                .mira_unsent(Some("t1"))
+                .unwrap()
+                .unwrap()
+                .text,
+            "newer"
+        );
+        assert!(
+            core.wellness()
+                .mira_unsent(Some(UNSENT_NO_THREAD))
+                .unwrap()
+                .is_none()
+        );
     }
 
     #[test]
     fn a_retry_with_no_thread_finds_one_then_sends_once() {
         let (core, mira) = online_core();
         mira.lock().unwrap().2 = false;
-        core.mira_hold_unsent(UNSENT_NO_THREAD, "crisis words", "en", &[], signal())
+        core.wellness()
+            .mira_hold_unsent(UNSENT_NO_THREAD, "crisis words", "en", &[], signal())
             .unwrap();
         // Still offline: the retry fails and the hold stays, unadopted.
         assert!(matches!(
-            core.mira_retry_unsent(UNSENT_NO_THREAD, false, &mut |_| true),
+            core.wellness()
+                .mira_retry_unsent(UNSENT_NO_THREAD, false, &mut |_| true),
             Err(CoreError::Offline)
         ));
-        assert!(core.mira_unsent(Some(UNSENT_NO_THREAD)).unwrap().is_some());
+        assert!(
+            core.wellness()
+                .mira_unsent(Some(UNSENT_NO_THREAD))
+                .unwrap()
+                .is_some()
+        );
         // Back online: the thread is named, the hold moves, the turn goes
         // once and the hold clears.
         mira.lock().unwrap().2 = true;
         let did = core
+            .wellness()
             .mira_retry_unsent(UNSENT_NO_THREAD, false, &mut |_| true)
             .unwrap();
         assert_eq!(did, MiraRetry::Sent);
         assert_eq!(mira.lock().unwrap().1, 1);
-        assert!(core.mira_unsent(None).unwrap().is_none());
+        assert!(core.wellness().mira_unsent(None).unwrap().is_none());
     }
 }

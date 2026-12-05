@@ -20,8 +20,8 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::{ExerciseAnswer, PathEnrollment};
 
@@ -152,8 +152,7 @@ fn now() -> String {
         .unwrap_or_default()
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     fn practice_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
             Ok(())

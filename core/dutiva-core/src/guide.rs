@@ -24,9 +24,9 @@ use time::format_description::well_known::Rfc3339;
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::store::Store;
+use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::{GentleChecks, LinkCandidate, RecordLine};
 
@@ -864,8 +864,7 @@ impl Store {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     fn guide_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
             Ok(())

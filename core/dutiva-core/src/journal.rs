@@ -25,10 +25,10 @@ use serde::Deserialize;
 use time::{Date, OffsetDateTime, Weekday};
 use uuid::Uuid;
 
-use crate::api::Core;
 use crate::days::JournalEntry;
 use crate::error::{CoreError, Result};
 use crate::store::Store;
+use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::Letter;
 
@@ -241,8 +241,7 @@ impl Store {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     fn journal_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
             Ok(())
@@ -420,8 +419,7 @@ impl Core {
 
 /// Mira's Sunday letter written by a model on this device or the member's
 /// own (assistant.rs).
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     /// What a local Mira is asked for this week's letter on `today`: the
     /// last seven days as this device keeps them, only what the member
     /// lets Mira read (a check-in Mira may read, while the mood chart is
@@ -627,8 +625,7 @@ fn missed_reminders(
 }
 
 #[cfg(all(feature = "agent", feature = "reminders"))]
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     /// Mira's proposals (ADR-0034), each finished by the member in the app
     /// (approving only opens it), none ever sent anywhere:
     ///
@@ -767,6 +764,7 @@ mod tests {
             Date::parse(s, time::macros::format_description!("[year]-[month]-[day]")).unwrap()
         }
 
+        use crate::Core;
         fn wellness() -> Core {
             Core::with_store(
                 Store::open_in_memory(&[3; 32]).unwrap(),
@@ -791,14 +789,16 @@ mod tests {
         #[test]
         fn a_low_week_suggests_a_small_version_once_and_never_sends_anything() {
             let core = wellness();
-            let walk = core.add_habit("Walk after lunch").unwrap();
-            let tea = core.add_habit("Tea outside").unwrap();
-            core.set_habit_small_version(&tea, "Tea by the window")
+            let walk = core.wellness().add_habit("Walk after lunch").unwrap();
+            let tea = core.wellness().add_habit("Tea outside").unwrap();
+            core.wellness()
+                .set_habit_small_version(&tea, "Tea by the window")
                 .unwrap();
             let today = time::OffsetDateTime::now_utc().date();
             for i in 0..2 {
                 let at = (today - time::Duration::days(i)).to_string();
-                core.save_checkin(&at, Some(3), Some(1), None, None, false)
+                core.wellness()
+                    .save_checkin(&at, Some(3), Some(1), None, None, false)
                     .unwrap();
             }
             core.agent_set_level("prepare").unwrap();
@@ -816,7 +816,7 @@ mod tests {
             // Approving changes nothing here: the app opens the habit.
             assert_eq!(core.agent_approve(&ps[0].id).unwrap().state, "done");
             assert_eq!(
-                core.habits(&today.to_string()).unwrap()[0].small_version,
+                core.wellness().habits(&today.to_string()).unwrap()[0].small_version,
                 None
             );
             // Once.

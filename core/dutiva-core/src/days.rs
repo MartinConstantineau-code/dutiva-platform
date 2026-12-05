@@ -16,8 +16,8 @@
 
 use time::{Date, Duration};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::{DayCard, GlanceDay, JournalEntry};
 
@@ -97,8 +97,7 @@ fn tenths(values: &[u8]) -> Option<u32> {
     Some((sum * 10 * 2 + n) / (2 * n))
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl WellnessCoreRef<'_> {
     /// The glance for the seven days ending `today` (the member's own day).
     ///
     /// # Errors

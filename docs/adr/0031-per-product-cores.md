@@ -904,6 +904,18 @@ that context; shared account/sync/vault and assistant-autonomy methods still
 use the shared core, and assistant/sync orchestration enters HR through the
 narrow seam.
 
+
+2026-12-05 — Wellness moves behind its borrowing implementation context.
+Check-ins, the guide, habits, journal and record, community, notes, media,
+practice, live updates, reminders, Mira, voice and the Knowledge Centre now
+implement `WellnessCoreRef`; the context exposes only shared store/session,
+memory/account, model/assistant and sync services plus Wellness's remote.
+`WellnessCore` delegates product methods to that context. The shared
+assistant still owns the persona/system-message seam and enters Wellness's
+letter rules through the narrow context; sync and assistant-agent
+orchestration do the same. Invest ledger sync tests are now feature-gated
+so a Wellness-only test build no longer requires Invest's context.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
