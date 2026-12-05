@@ -8,11 +8,15 @@
 use std::path::Path;
 
 use crate::api::{Core, SyncReport};
+use crate::assistant::{
+    AssistantEvent, AssistantReply, AssistantTurn, ChatLine, LocalProposal, OwnModel,
+};
 use crate::charter::CharterView;
 use crate::charter_draft::CharterDraftView;
 use crate::checkups::{CheckupInput, CheckupsView, GoalInput, HistoryEntry, RuleInput, TopicInput};
 use crate::error::Result;
 use crate::ledger::{AccountView, CashKind, CashTotal, EntryView};
+use crate::memory::{MemoryView, NewMemory};
 use crate::news::NewsView;
 use crate::portfolio::{OvernightItem, PortfolioView, ValueTrend};
 use crate::steady::SteadyView;
@@ -52,6 +56,15 @@ impl InvestCore {
         Core::open_supabase(db_path, key, url, anon_key).map(|core| Self { core })
     }
 
+    /// Invest's preview book: seeded local rows, nobody signed in, no network.
+    ///
+    /// # Errors
+    /// Any store failure.
+    #[cfg(feature = "preview")]
+    pub fn open_preview() -> Result<Self> {
+        Core::open_preview().map(|core| Self { core })
+    }
+
     /// How many changes the vault has taken since it opened.
     #[must_use]
     pub fn vault_changes(&self) -> u64 {
@@ -87,6 +100,273 @@ delegate! {
     ///
     /// # Errors
     /// Any store failure.
+    /// Live memories the member can see, newest first; drafts included,
+    /// lapsed ones left out. A lapsed device-only memory is deleted here,
+    /// since no server will do it.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn memories(&self) -> Result<Vec<MemoryView>>;
+    /// One live memory.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`].
+    pub fn memory(&self, id: &str) -> Result<MemoryView>;
+    /// Writes a memory the member typed, or carried in (`imported`).
+    /// It is confirmed by being written; a carried copy arrives with no
+    /// assistant consent (ADR-0002).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMemory`] for blank or long text, an unknown kind,
+    /// half a subject or a bad date.
+    pub fn remember(&self, new: &NewMemory) -> Result<String>;
+    /// Changes a memory's words and kind. Source and provenance stay.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`], [`CoreError::InvalidMemory`].
+    pub fn edit_memory(&self, id: &str, text: &str, kind: &str) -> Result<()>;
+    /// The words to carry to another Dutiva app: the memory's text and
+    /// nothing else (no id, kind, source or account). Only a confirmed
+    /// memory can be sent, and never one kept on this device only, which
+    /// was promised never to leave it (ADR-0002).
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`]; [`CoreError::InvalidMemory`] for a
+    /// draft or a device-only memory.
+    pub fn carry_text(&self, id: &str) -> Result<String>;
+    /// Keeps what the member carried in, after they read it in full and
+    /// said so: a new memory, confirmed by that act, `imported`, with no
+    /// provenance and no assistant consent until they allow it here
+    /// (ADR-0002). `kind` is theirs to pick; `device_only` keeps it here.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMemory`]: nothing left after cleaning, over
+    /// 4,000 characters, or an unknown kind.
+    pub fn keep_carried(&self, text: &str, kind: &str, device_only: bool) -> Result<String>;
+    /// Confirms a draft the model proposed, and lets the assistant read it
+    /// in the same act. Confirming twice is fine. A pattern confirmed
+    /// while the patterns journey switch is closed gains no consent:
+    /// the member closed that part, and confirming is not reopening it.
+    /// The server is told the same, in case its confirm grants consent
+    /// on its side.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`].
+    pub fn confirm_memory(&self, id: &str) -> Result<()>;
+    /// Declines a draft the model proposed: it is deleted.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`]; [`CoreError::InvalidMemory`] for a
+    /// memory that is not a draft.
+    pub fn decline_memory(&self, id: &str) -> Result<()>;
+    /// Lets the assistant read a confirmed, synced memory, or stops it.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`]; [`CoreError::InvalidMemory`] for a
+    /// draft, a device-only memory (which reaches the assistant only
+    /// when the member shares it in a turn), or letting the assistant
+    /// read a pattern while the patterns journey switch is closed.
+    pub fn set_memory_consent(&self, id: &str, allow: bool) -> Result<()>;
+    /// Withdraws the assistant's access to every memory at once.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn revoke_all_memory_consent(&self) -> Result<()>;
+    /// Moves a memory to this device only, or back to syncing. Moving it to
+    /// the device gives it a new id and deletes the server's copy, so the
+    /// server's tombstone can never remove the device's. Returns the
+    /// memory's id afterwards.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`]; [`CoreError::InvalidMemory`] for a draft.
+    pub fn set_memory_device_only(&self, id: &str, device_only: bool) -> Result<String>;
+    /// Deletes a memory: gone from this device now, and from the server and
+    /// every other device on the next sync. A memory the server never saw
+    /// is simply removed.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`].
+    pub fn forget_memory(&self, id: &str) -> Result<()>;
+    /// Confirmed memories whose review date has passed: the app asks the
+    /// member whether each is still true.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn memories_due_for_review(&self) -> Result<Vec<MemoryView>>;
+    /// The member's answer to "still true?": yes asks again in 90 days, no
+    /// deletes it.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`].
+    pub fn answer_memory_review(&self, id: &str, still_true: bool) -> Result<()>;
+    /// What the assistant may read (spec section 5): confirmed, consented,
+    /// synced, not lapsed and not waiting for review; the newest `limit`.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn assistant_context(&self, limit: u32) -> Result<Vec<MemoryView>>;
+    /// Where the assistant thinks on this device: `dutiva` (the default),
+    /// `device` or `own`.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for a product without an assistant;
+    /// a vault read.
+    pub fn assistant_brain(&self) -> Result<String>;
+    /// Chooses where the assistant thinks: one of [`BRAINS`]. `own` needs
+    /// the person's model kept first ([`Core::set_own_model`]). Whether a
+    /// device has a model is the app's to know (its engines).
+    ///
+    /// # Errors
+    /// [`CoreError::Rejected`] `unknown_brain`, or `no_own_model` for
+    /// `own` without one; a vault write.
+    pub fn set_assistant_brain(&self, brain: &str) -> Result<()>;
+    /// The person's own model, if one is kept.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for a product without an assistant;
+    /// a vault read.
+    pub fn own_model(&self) -> Result<Option<OwnModel>>;
+    /// Keeps the person's own model: its address ([`chat_base`]), its
+    /// name, and their key or token (`Some("")` forgets it; `None` keeps
+    /// the one kept for the same address). A new address forgets the old
+    /// key.
+    ///
+    /// # Errors
+    /// The address's refusals; [`CoreError::InvalidMessage`] for an empty
+    /// or overlong model name; a vault write.
+    pub fn set_own_model(&self, url: &str, model: &str, key: Option<String>) -> Result<()>;
+    /// Forgets the person's own model and its key; the assistant goes back
+    /// to the product's server if it was on it. The conversations kept
+    /// here stay unless `forget_talks`.
+    ///
+    /// # Errors
+    /// A vault write.
+    pub fn clear_own_model(&self, forget_talks: bool) -> Result<()>;
+    /// The models an address serves, sorted: the `OpenAI` listing
+    /// (`{base}/models`), then, at a private address, Ollama's own
+    /// (`/api/tags`). `key` is used as given (`None`: the one kept for
+    /// that address).
+    ///
+    /// # Errors
+    /// The address's refusals; `Rejected` `needs_key` when it refuses
+    /// without one; [`CoreError::Offline`] when nothing answers.
+    pub fn own_model_probe(&self, url: &str, key: Option<String>) -> Result<Vec<String>>;
+    /// Builds a turn for a model on this device or the person's own, in
+    /// `thread_id` (a new conversation when none). The crisis rule runs
+    /// first, over the words and the thread's recent turns: a crisis turn
+    /// is `crisis` with no lines, and the product's fixed reply (when it
+    /// has one) is filed with the words. Otherwise the person's words are
+    /// filed, and the lines are the assistant's rules and context, the
+    /// conversation's last turns, then the words; the app runs the model
+    /// and files its reply ([`Core::assistant_answer`]), or takes the
+    /// words back ([`Core::assistant_take_back`]) when it can't.
+    ///
+    /// # Errors
+    /// `Rejected`: `empty_message`, `message_too_long`,
+    /// `thread_not_found`, `dutiva_brain` (the assistant thinks on the
+    /// product's server); [`CoreError::InvalidMessage`] for another
+    /// language or a product without an assistant; a vault write.
+    pub fn assistant_turn(
+        &self,
+        thread_id: Option<&str>,
+        text: &str,
+        lang: &str,
+    ) -> Result<AssistantTurn>;
+    /// Files a model's reply to the person's words `message_id` in
+    /// `thread_id`, kept on this device only: a reasoning model's working
+    /// dropped, its proposals lifted out (each open until the person says).
+    /// An empty reply takes the words back.
+    ///
+    /// # Errors
+    /// `Rejected` `thread_not_found` for words not in that thread;
+    /// [`CoreError::Server`] `local_empty` for an empty reply; a vault
+    /// write.
+    pub fn assistant_answer(
+        &self,
+        thread_id: &str,
+        message_id: &str,
+        reply: &str,
+    ) -> Result<AssistantReply>;
+    /// One turn with the person's own model, streamed (ADR-0018: words show
+    /// as they come, on every local mind). The events, in order: `Turn`
+    /// (the turn as built, the person's words filed; a crisis turn ends
+    /// there and reaches no model), then `Piece`s of the reply as the model
+    /// writes them (its thinking held back; in the browser the reply comes
+    /// as one piece), then `Done` with the whole reply as filed (proposals
+    /// lifted out then). `on_event` returning false stops it: what had
+    /// arrived is the reply, filed, and no `Done` follows. Returns whether
+    /// it ran to the end.
+    ///
+    /// # Errors
+    /// [`Core::assistant_turn`]'s; `Rejected` `not_own_brain` when the
+    /// assistant doesn't think on the person's own model; [`Core::call_own`]'s
+    /// (the words are taken back).
+    pub fn assistant_own_send(
+        &self,
+        thread_id: Option<&str>,
+        text: &str,
+        lang: &str,
+        on_event: &mut dyn FnMut(AssistantEvent) -> bool,
+    ) -> Result<bool>;
+    /// Takes back the person's words `message_id` and everything after
+    /// them (a model that could not answer, or the person's own say);
+    /// returns the words, for the composer.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for words not in that thread; a vault
+    /// write.
+    pub fn assistant_take_back(&self, thread_id: &str, message_id: &str) -> Result<String>;
+    /// What a local model proposed in one conversation, oldest first
+    /// (none for a thread not kept here).
+    ///
+    /// # Errors
+    /// A vault read.
+    pub fn assistant_proposals(&self, thread_id: &str) -> Result<Vec<LocalProposal>>;
+    /// A one-off ask of the assistant that isn't a turn of a conversation
+    /// (Mira's `greeting` on Today, her Sunday `letter` on `today`), for a
+    /// model on this device: its lines, or none when there is nothing to
+    /// ask (no letter due, or a week with nothing she may read).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for an unknown ask, language or day,
+    /// or a product whose assistant has no such ask; a vault read.
+    pub fn assistant_ask(&self, kind: &str, lang: &str, today: &str) -> Result<Vec<ChatLine>>;
+    /// Files what a model on this device answered to [`Core::assistant_ask`]:
+    /// a greeting comes back as one short line (`None` when empty); a
+    /// letter is kept as this week's and comes back.
+    ///
+    /// # Errors
+    /// As [`Core::assistant_ask`]; a vault write.
+    pub fn assistant_asked(
+        &self,
+        kind: &str,
+        lang: &str,
+        today: &str,
+        reply: &str,
+    ) -> Result<Option<String>>;
+    /// A copy of everything the member owns, as one JSON document: each
+    /// table's own rows (a table the server does not have yet is empty),
+    /// and what lives only on this device. Syncs first, so what was saved
+    /// here is in it.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] for another product; the online errors.
+    pub fn export_data(&self) -> Result<String>;
+    /// Erases the account: the server removes the member's media, every
+    /// row and the account itself (`portal-account`); then this device
+    /// forgets everything, as signing out does. Cannot be undone.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] for another product; the online
+    /// errors, and then nothing here is forgotten.
+    pub fn delete_account(&self) -> Result<()>;
+    /// RFC 3339 time of the last complete sync, if any.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn last_sync_at(&self) -> Result<Option<String>>;
+    pub fn cloud_ai_on(&self) -> bool;
+
     pub fn accounts(&self) -> Result<Vec<AccountView>>;
     /// One account's ledger, newest first.
     ///

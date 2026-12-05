@@ -8,7 +8,7 @@
 // back. An unanswered check never reads as fine (D15), and "Not sure yet"
 // is a fine answer. Answers need a connection: they are never queued.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';

@@ -2,7 +2,7 @@
 // yet) and renamed; offline, the form stays open and says why; the
 // preview book adds none. Phone and laptop, English and French.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_invest/account_form.dart';
 import 'package:dutiva_invest/strings.dart';
 import 'package:flutter_test/flutter_test.dart';

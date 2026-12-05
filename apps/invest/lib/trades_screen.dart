@@ -7,7 +7,7 @@
 // and the screen says what it said. "Sleep on it" sits beside every yes.
 // Every write needs a connection: none is queued.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';

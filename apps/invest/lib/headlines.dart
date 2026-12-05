@@ -3,7 +3,7 @@
 // choice, when Today hides them); these widgets only draw it. Finite:
 // Today shows five at most, a holding twelve, and each list ends.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart';

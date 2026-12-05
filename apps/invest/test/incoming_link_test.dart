@@ -5,7 +5,7 @@
 
 import 'dart:async';
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_invest/book.dart';
 import 'package:dutiva_invest/home_shell.dart';
 import 'package:dutiva_invest/incoming_links.dart';

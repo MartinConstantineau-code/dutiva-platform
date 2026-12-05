@@ -4,7 +4,7 @@
 // account starts with no cash (the server keeps every balance); a
 // deposit brings its balance in. Both need a connection.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:material_ui/material_ui.dart';

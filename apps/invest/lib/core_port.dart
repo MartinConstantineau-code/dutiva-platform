@@ -2,7 +2,7 @@
 // flutter_rust_bridge; tests use an in-memory fake, so every screen can be
 // checked in both languages and themes without the native library.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 
 abstract interface class CorePort {
   Future<String?> signedInEmail();
@@ -193,7 +193,7 @@ abstract interface class CorePort {
 /// The Rust core.
 class RustCore implements CorePort {
   RustCore(this._core);
-  final DutivaCore _core;
+  final InvestCore _core;
 
   @override
   Future<AgentSettings> agentSettings() => _core.agentSettings();

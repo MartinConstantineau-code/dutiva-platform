@@ -2,7 +2,7 @@
 // device and shows the 9-8-8 route, reactions and undo, and the review
 // inbox. Phone and laptop, English and French, light and dark.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_invest/strings.dart';
 import 'package:dutiva_invest/tally_screen.dart';
 import 'package:dutiva_l10n/invest.dart';

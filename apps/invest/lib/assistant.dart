@@ -6,7 +6,7 @@
 // makes at their broker, and that each suggestion waits for them.
 
 import 'package:dutiva_assistant/dutiva_assistant.dart';
-import 'package:dutiva_bridge/dutiva_bridge.dart' show AgentProposal, Failure;
+import 'package:dutiva_bridge/invest.dart' show AgentProposal, Failure;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart';
 import 'package:material_ui/material_ui.dart';

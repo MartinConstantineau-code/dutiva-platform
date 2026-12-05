@@ -3,7 +3,7 @@
 // used or ran out says so. Phone and laptop, English and French, light
 // and dark.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_invest/book.dart';
 import 'package:dutiva_invest/main.dart';
 import 'package:dutiva_invest/settings.dart';

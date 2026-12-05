@@ -4,7 +4,7 @@
 import 'dart:async';
 
 import 'package:dutiva_assistant/dutiva_assistant.dart' show AssistantHost;
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart';
 import 'package:flutter/foundation.dart';
 

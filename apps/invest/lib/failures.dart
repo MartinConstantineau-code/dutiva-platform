@@ -1,6 +1,6 @@
 // One sentence per failure, in the member's language.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_l10n/invest.dart';
 
 import 'strings.dart';
