@@ -214,12 +214,14 @@ replay rejection, scope-creep rejection, explicit unlink/relink, product-scoped
 erasure, central-erasure containment and stopped federated sign-in after
 central-user deletion.
 
-The remaining check did **not** pass: Keycloak exposed zero manageable consent
-records for the direct-grant automation. This does not prove Keycloak cannot
-support revocation; it proves the automation has not yet demonstrated the
-browser authorization-code/consent lifecycle. The next rehearsal must use a
-real browser PKCE flow and prove provider-side revocation before the lifecycle
-can be marked passed.
+The remaining direct-grant check did **not** pass: Keycloak exposed zero
+manageable consent records for that automation. A follow-up browser-like
+authorization-code/PKCE rehearsal in
+`tool/rehearse_keycloak_pkce_consent.py` then passed all four checks: sign-in
+issued tokens, consent created a manageable provider link record, revocation
+deleted that record, and a later sign-in recreated it only through a fresh
+flow. This closes the local proof-of-mechanism gap, but it is still not a
+product implementation or a Supabase validation.
 
 ## Remaining provider-specific gates
 
