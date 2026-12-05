@@ -10,10 +10,10 @@ publish.workspace = true
 crate-type = ["cdylib", "staticlib"]
 
 [features]
-# The generated Dart surface still names every product (ADR-0031). The
-# product features below choose which methods are real and which are typed
-# stubs; `all-products` keeps the existing monolithic build working.
-default = ["all-products", "preview"]
+# Product builds name their feature explicitly (ADR-0031). The empty default
+# is the shared codec surface only; `all-products` remains an explicit
+# aggregate check surface while implementation ownership finishes moving.
+default = []
 all-products = [
   "invest",
   "wellness",

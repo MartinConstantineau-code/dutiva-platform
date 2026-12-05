@@ -3,62 +3,47 @@
 Back to [Home](Home.md). Two adapters expose the same core: one for the
 Flutter apps, one for native Swift and Kotlin clients. Neither holds a
 rule; each converts types and errors. Product facades still delegate
-internally to the monolithic `dutiva_core::Core` during ADR-0031. In Flutter,
-every product uses a product object over its owned core facade. In UniFFI,
-every product has a product object. The monolithic object is retired; shared generated types and transitional
-free functions remain while implementation ownership moves off `Core`. Careers' stateless
-résumé helpers remain free functions.
+internally to the crate-private `dutiva_core::Core` implementation seam
+during ADR-0031. In Flutter and UniFFI, every product uses a product object
+over its owned core facade; the monolithic object is retired. Shared
+generated types remain while implementation ownership moves off `Core`.
+Stateless product helpers may be free functions in their owning product
+surface; in UniFFI they are feature-gated globals because UniFFI has no
+product namespaces.
 
 ## The parity rule
 
-A change to the core's public API lands in **both** adapters in the same
-commit, with both sets of generated code regenerated
-([`AGENTS.md`](../../AGENTS.md), Two binding surfaces).
-`tool/check_docs.dart` fails if a public `Core` method is missing from
-either adapter ([Testing](Testing.md)).
+A change to a product facade's public API lands in **both** adapters in the
+same commit, with both sets of generated code regenerated
+([`AGENTS.md`](../../AGENTS.md), Two binding surfaces). Neither adapter
+holds a rule. Browser-only vault snapshot/change/restore calls are the one
+exception: no UniFFI client runs in a browser, so they are Flutter-only
+([ADR-0008](../adr/0008-web-apps.md)).
 
-| Core (`api.rs`) | Flutter (`DutivaCore` in Dart) | UniFFI (`DutivaCore` in Kotlin / Swift) |
+| Product | Flutter object | Kotlin / Swift object |
 |---|---|---|
-| `open_supabase` | `DutivaCore.open(dbPath:, key:, supabaseUrl:, anonKey:)` | `DutivaCore.open(dbPath, key, supabaseUrl, anonKey)`; the key is `ByteArray` in Kotlin, `Data` in Swift |
-| `open_preview` | `DutivaCore.preview()` | `DutivaCore.preview()` |
-| `open_wellness` | `DutivaCore.openWellness(dbPath:, key:, supabaseUrl:, anonKey:)` | `DutivaCore.openWellness(dbPath, key, supabaseUrl, anonKey)` |
-| `open_wellness_preview` | `DutivaCore.wellnessPreview()` | `DutivaCore.wellnessPreview()` |
-| `request_code` | `requestCode(email:)` | `requestCode(email)` |
-| `verify_code` | `verifyCode(email:, code:)` | `verifyCode(email, code)` |
-| `signed_in_email` | `signedInEmail()` | `signedInEmail()` |
-| `sign_out` | `signOut()` | `signOut()` |
-| `accounts` | `accounts()` | `accounts()` |
-| `entries` | `entries(accountId:)` | `entries(accountId)` |
-| `record_cash` | `recordCash(accountId:, kind:, amount:, note:)` | `recordCash(accountId, kind, amount, note)` |
-| `cash_totals` | `cashTotals()` | `cashTotals()` |
-| `cancel_pending` | `cancelPending(opId:)` | `cancelPending(opId)` |
-| `dismiss_rejected` | `dismissRejected(opId:)` | `dismissRejected(opId)` |
-| `last_sync_at` | `lastSyncAt()` | `lastSyncAt()` |
-| `sync` | `sync_()` (`sync` is reserved in Dart) | `sync()` |
-| `memories`, `memory` | `memories()`, `memory(id:)` | `memories()`, `memory(id)` |
-| `remember` | `remember(new: NewMemory(...))` | `remember(NewMemory(...))` |
-| `edit_memory` | `editMemory(id:, text:, kind:)` | `editMemory(id, text, kind)` |
-| `confirm_memory`, `decline_memory` | `confirmMemory(id:)`, `declineMemory(id:)` | `confirmMemory(id)`, `declineMemory(id)` |
-| `set_memory_consent`, `revoke_all_memory_consent` | `setMemoryConsent(id:, allow:)`, `revokeAllMemoryConsent()` | `setMemoryConsent(id, allow)`, `revokeAllMemoryConsent()` |
-| `set_memory_device_only` | `setMemoryDeviceOnly(id:, deviceOnly:)` | `setMemoryDeviceOnly(id, deviceOnly)` |
-| `forget_memory` | `forgetMemory(id:)` | `forgetMemory(id)` |
-| `memories_due_for_review`, `answer_memory_review` | `memoriesDueForReview()`, `answerMemoryReview(id:, stillTrue:)` | `memoriesDueForReview()`, `answerMemoryReview(id, stillTrue)` |
-| `assistant_context` | `assistantContext(limit:)` | `assistantContext(limit)` |
-| `dutiva_core::version` | `coreVersion()` (synchronous) | `coreVersion()` |
+| Invest | `RustLibInvest` / `InvestCore` | `InvestCore` |
+| Wellness | `RustLibWellness` / `WellnessCore` | `WellnessCore` |
+| HR | `RustLibHr` / `HrCore` | `HrCore` |
+| Careers | `RustLibCareers` / `CareersCore` | `CareersCore` |
+| Press | `RustLibPress` / `PressCore` | `PressCore` |
+| Ops | `RustLibOps` / `OpsCore` | `OpsCore` |
+| Sentinel | `RustLibSentinel` / `SentinelCore` | `SentinelCore` |
+| Library | `RustLibLibrary` / `LibraryCore` | `LibraryCore` |
 
-Both adapters take the key as bytes and refuse anything but 32 of them
+Both adapters take vault keys as bytes and refuse anything but 32 of them
 with `StoreLocked`.
 
 ## Shared types
 
-Both adapters define the same plain data:
-
-- **`Account`**, **`CashTotal`**, **`Entry`**, **`SyncResult`**: the
-  core's views with the same fields ([Core](Core.md#ledger-views)).
-  Amounts stay strings.
-- **`Memory`** and **`NewMemory`**: the core's `MemoryView` and
-  `NewMemory` ([Core](Core.md#memory)).
-- **`CashMove`**: `Deposit`, `Withdrawal` (the core's `CashKind`).
+Both adapters expose the same conceptual records. Exact-shape shared and
+product facade records live in the data-only `core/dutiva-types` crate and
+are mirrored compile-checked by the adapters; records whose sync or FFI shape
+is intentionally narrowed stay in the owning product adapter. Amounts stay
+strings. Shared failure, sync, memory, assistant-autonomy and
+local-assistant records keep one Dart type identity through the shared
+generated codec surface so packages such as `dutiva_assistant` can work
+with any product core.
 
 Errors differ in shape, not in content:
 
@@ -102,26 +87,22 @@ code generator.
 ## Flutter: `packages/dutiva_bridge`
 
 - **`rust/`** is the adapter crate `dutiva_bridge` (`cdylib` and
-  `staticlib`). `src/api/core.rs` is the monolithic compatibility surface;
-  `DutivaCore` is an opaque handle (`#[frb(opaque)]`). Library, Careers,
-  Press, Sentinel, Ops, Invest, Wellness and HR also have product adapter
-  modules (`src/api/<product>.rs`), whose opaque product objects adapt the
-  owned core facades. Wellness's voice, lipsync, guide-link and crisis
-  helpers live in the sibling `src/api/wellness_voice.rs`; only Wellness's
-  product codegen uses that module now. The product scripts generate only
-  those surfaces into `lib/src/rust_<product>/`. Library's
-  shelf/own records are flutter_rust_bridge mirrors of the facade's own
-  Rust records, so no field-by-field conversion glue lives in that adapter.
-  Shared assistant-autonomy, local-assistant, bridge and still-overlapping
-  product types keep the monolithic Dart type identity through
-  `tool/frb_<product>_types.py`; a hidden data-only codec seam keeps those
-  records in the monolithic generated types without exposing product
-  behavior. Those product surfaces also keep the monolith's
-  `PlatformInt64` shape. Shelf and already-extracted product types are
-  product types in their own generated modules. Library alone uses
-  `--type-64bit-int`: its product-owned file sizes and offsets are bounded
-  far below the web integer range, so Dart sees plain `int` rather than
-  `PlatformInt64`/`BigInt`.
+  `staticlib`). `src/api/core.rs` is now only the shared data/codec surface:
+  failure, sync, memory, assistant-autonomy and local-assistant records plus
+  the hidden data-only seam that keeps those generated Dart types identical
+  across product surfaces. It exposes no product behavior. Every product has
+  a product adapter module (`src/api/<product>.rs`), whose opaque product
+  object adapts the owned core facade. Wellness's voice, lipsync, guide-link
+  and crisis helpers live in the sibling `src/api/wellness_voice.rs`; only
+  Wellness's product codegen uses that module. The product scripts generate
+  only those surfaces into `lib/src/rust_<product>/`. Exact-shape facade
+  records are flutter_rust_bridge mirrors of `dutiva-types`, so no
+  field-by-field conversion glue lives for them. Product-owned records are
+  product types in their own generated modules; only the genuinely shared
+  records canonicalize to `lib/src/rust/api/core.dart` through
+  `tool/frb_<product>_types.py`. Library alone uses `--type-64bit-int`: its
+  product-owned file sizes and offsets are bounded far below the web integer
+  range, so Dart sees plain `int` rather than `PlatformInt64`/`BigInt`.
 - **`lib/src/rust/`** is generated by flutter_rust_bridge 2.13.0. Never
   edit it by hand. The crate, the Dart package and the codegen are
   pinned to the same version, because they must match.
@@ -131,17 +112,17 @@ code generator.
   `run_build_tool.cmd` exits with the build tool's code (upstream ended
   on an `If` and returned 0), so on Windows a failed Rust build fails
   the Android build instead of packaging the last library it had.
-- **Use:** the monolithic compatibility app calls `RustLib.init()` once at
-  start, then `DutivaCore.open(...)` or `DutivaCore.preview()`. Product apps
-  use their own entry points: `RustLibLibrary`/`LibraryCore.openLibrary(...)`,
+- **Use:** every app calls its own entry point once at start and then opens
+  its product object: `RustLibLibrary`/`LibraryCore.openLibrary(...)`,
   `RustLibCareers`/`CareersCore.openCareers(...)`,
   `RustLibPress`/`PressCore.openPress(...)`,
   `RustLibSentinel`/`SentinelCore.openSentinel(...)`,
   `RustLibOps`/`OpsCore.openOps(...)`,
   `RustLibInvest`/`InvestCore.openInvest(...)`,
   `RustLibWellness`/`WellnessCore.openWellness(...)`, and
-  `RustLibHr`/`HrCore.openHr(...)`. Every call runs off
-  the UI thread and returns a `Future`.
+  `RustLibHr`/`HrCore.openHr(...)`. Every call runs off the UI thread and
+  returns a `Future`. The shared `lib/src/rust/` generated surface is type
+  glue, not an application surface.
 
 Regenerate after changing `rust/src/api`:
 
@@ -160,10 +141,11 @@ width 80, and the repo's format check is at 100.
   `cdylib` (Android, Wear OS, Android XR, the JVM check), a `staticlib`
   (Apple platforms link it into the app) and an `rlib` for the
   generator.
-- **It keeps the monolithic native slice transitionally** while ADR-0031
-  finishes moving implementation ownership off `Core`. Every product surface
-  is on its owned product object. The crate itself still depends on
-  `all-products` and `preview`.
+- **Every product surface is on its owned product object.** The crate has
+  one Cargo feature per product; a native client names only its product plus
+  `preview` when it opens a seeded offline book. The committed Kotlin/Swift
+  sources remain the explicit `all-products,preview` check surface, and the
+  crate's default features match that check surface.
 - **Library's facade records, Wellness's extracted exact-shape records, HR's
   extracted exact-shape records, Careers', Press', Sentinel's, Ops' and
   Invest's exact-shape facade records, the shared assistant-autonomy records and the

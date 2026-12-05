@@ -44,16 +44,16 @@ table, not this page, when a version moves.
 - **Core product features (ADR-0031):** `dutiva-core`'s default is only
   `store,sync`. Each product has one umbrella feature (`invest`,
   `wellness`, `hr`, `careers`, `press`, `ops`, `sentinel`, `library`) that
-  composes its granular features; `all-products` names them all. Library
-  now has owned product objects in the core, Flutter and UniFFI, and its
-  compatibility methods are removed from the monolithic surfaces; the other
-  Flutter products keep monolithic generated surfaces, and the UniFFI crate
-  still depends on every product while its split remains ahead. `preview` is separate and carries Invest and Wellness
-  because its seeded book exercises both. `tool/check_product_features.sh`
+  composes its granular features; `all-products` names them all. Every
+  product now has an owned core facade and product objects in Flutter and
+  UniFFI; their behavior is off the monolithic compatibility surfaces.
+  `preview` is separate and composes with the product whose seeded book a
+  debug or binding-check build opens. `tool/check_product_features.sh`
   proves each umbrella composes without another product, natively and for
-  the browser target when wasm32 is installed. The Flutter bridge explicitly
-  defaults to `all-products,preview` for the monolithic fallback, while each
-  app's web and native build names its own product feature.
+  the browser target when wasm32 is installed. The Flutter bridge has an
+  empty default feature set: each app's web and native build names its own
+  product feature, and `all-products` is only an explicit aggregate check
+  surface while implementation ownership finishes moving.
 
 - **The web (ADR-0008):** `rustup target add wasm32-unknown-unknown`.
   The core's check (`cargo clippy -p dutiva-core --target
@@ -79,13 +79,12 @@ table, not this page, when a version moves.
   `build/web/index.html` (so each build changes the page).
   Every app is a per-product bridge build ([ADR-0031](../adr/0031-per-product-cores.md)):
   `tool/build_web_core.sh <app>` passes `--no-default-features --features
-  <product>`. Library uses its own generated product surface
-  (`package:dutiva_bridge/library.dart`); the other products still use the
-  monolithic generated surface, where other products' methods are typed stubs
-  and their conversion helpers compile out. Invest and Wellness add
-  `preview` in `--dev` builds only; release builds leave it out. Android
-  reads them through cargokit's Gradle plugin; iOS's pod build and Linux's
-  CMake integration read the same per-app `cargokit.properties`.
+  <product>`. Each app imports only its generated product surface
+  (`package:dutiva_bridge/<product>.dart`); product behavior and records do
+  not compile in from another product. Invest and Wellness add `preview` in
+  `--dev` builds only; release builds leave it out. Android reads the same
+  flags through cargokit's Gradle plugin; iOS's pod build and Linux's CMake
+  integration read the same per-app `cargokit.properties`.
   Every web surface is served from one Vercel project, `dutiva-website`
   ([ADR-0027](../adr/0027-one-project-app-subdomains.md)): the site
   (`site/`) on dutiva.ca, HR's React build for the shell routes still
