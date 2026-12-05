@@ -23,7 +23,6 @@ use dutiva_core::CoreError;
 /// data-only: the monolith no longer exposes Invest or Wellness behavior.
 #[doc(hidden)]
 pub struct PersonalTypeCodecSeam {
-    pub account: Option<Account>,
     pub agent_cap: Option<AgentCap>,
     pub agent_proposal: Option<AgentProposal>,
     pub agent_run: Option<AgentRun>,
@@ -41,8 +40,6 @@ pub struct PersonalTypeCodecSeam {
     pub call_tax_estimate: Option<CallTaxEstimate>,
     pub call_tranche: Option<CallTranche>,
     pub capacity_factor: Option<CapacityFactor>,
-    pub cash_move: Option<CashMove>,
-    pub cash_total: Option<CashTotal>,
     pub charter: Option<Charter>,
     pub charter_article: Option<CharterArticle>,
     pub charter_decision: Option<CharterDecision>,
@@ -64,7 +61,6 @@ pub struct PersonalTypeCodecSeam {
     pub compiled_line: Option<CompiledLine>,
     pub driver_input: Option<DriverInput>,
     pub drop_line: Option<DropLine>,
-    pub entry: Option<Entry>,
     pub failure: Option<Failure>,
     pub failure_kind: Option<FailureKind>,
     pub goal_input: Option<GoalInput>,
@@ -362,56 +358,6 @@ impl From<CoreError> for Failure {
             },
         }
     }
-}
-
-/// Deposit or withdrawal.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CashMove {
-    /// Money in.
-    Deposit,
-    /// Money out.
-    Withdrawal,
-}
-
-/// One account on the ledger screen.
-#[derive(Debug, Clone)]
-pub struct Account {
-    pub id: String,
-    pub name: String,
-    pub kind: String,
-    pub currency: String,
-    /// What the server last confirmed.
-    pub synced_balance: String,
-    /// Synced plus pending entries; shown as "after pending entries".
-    pub projected_balance: String,
-    pub pending_count: u32,
-}
-
-/// Cash in one currency across every account. Currencies never mix.
-#[derive(Debug, Clone)]
-pub struct CashTotal {
-    pub currency: String,
-    pub synced: String,
-    pub projected: String,
-    pub pending_count: u32,
-    pub accounts: u32,
-}
-
-/// One ledger line.
-#[derive(Debug, Clone)]
-pub struct Entry {
-    pub id: String,
-    pub kind: String,
-    pub amount: String,
-    pub currency: String,
-    pub balance_after: Option<String>,
-    pub note: Option<String>,
-    pub created_at: String,
-    /// `synced`, `pending` or `rejected`.
-    pub state: String,
-    pub error: Option<String>,
-    /// Pending and never sent: the app may offer to cancel it.
-    pub cancellable: bool,
 }
 
 /// What kind of [`MiraEvent`]: a plain enum, so every language gets one.

@@ -8,6 +8,8 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`
+
 /// The memory words carried in from another Dutiva app, or none when what
 /// was pasted is not one carried item.
 String? carriedText({required String raw}) =>
@@ -797,4 +799,157 @@ abstract class InvestCore implements RustOpaqueInterface {
   /// # Errors
   /// `Rejected` (`nothing_waiting`), the online errors.
   Future<void> withdrawCharter({required String id});
+}
+
+/// One account on the ledger screen.
+class Account {
+  final String id;
+  final String name;
+  final String kind;
+  final String currency;
+
+  /// What the server last confirmed.
+  final String syncedBalance;
+
+  /// Synced plus pending entries; shown as "after pending entries".
+  final String projectedBalance;
+  final int pendingCount;
+
+  const Account({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.currency,
+    required this.syncedBalance,
+    required this.projectedBalance,
+    required this.pendingCount,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      kind.hashCode ^
+      currency.hashCode ^
+      syncedBalance.hashCode ^
+      projectedBalance.hashCode ^
+      pendingCount.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Account &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          kind == other.kind &&
+          currency == other.currency &&
+          syncedBalance == other.syncedBalance &&
+          projectedBalance == other.projectedBalance &&
+          pendingCount == other.pendingCount;
+}
+
+/// Deposit or withdrawal.
+enum CashMove {
+  /// Money in.
+  deposit,
+
+  /// Money out.
+  withdrawal,
+}
+
+/// Cash in one currency across every account. Currencies never mix.
+class CashTotal {
+  final String currency;
+  final String synced;
+  final String projected;
+  final int pendingCount;
+  final int accounts;
+
+  const CashTotal({
+    required this.currency,
+    required this.synced,
+    required this.projected,
+    required this.pendingCount,
+    required this.accounts,
+  });
+
+  @override
+  int get hashCode =>
+      currency.hashCode ^
+      synced.hashCode ^
+      projected.hashCode ^
+      pendingCount.hashCode ^
+      accounts.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CashTotal &&
+          runtimeType == other.runtimeType &&
+          currency == other.currency &&
+          synced == other.synced &&
+          projected == other.projected &&
+          pendingCount == other.pendingCount &&
+          accounts == other.accounts;
+}
+
+/// One ledger line.
+class Entry {
+  final String id;
+  final String kind;
+  final String amount;
+  final String currency;
+  final String? balanceAfter;
+  final String? note;
+  final String createdAt;
+
+  /// `synced`, `pending` or `rejected`.
+  final String state;
+  final String? error;
+
+  /// Pending and never sent: the app may offer to cancel it.
+  final bool cancellable;
+
+  const Entry({
+    required this.id,
+    required this.kind,
+    required this.amount,
+    required this.currency,
+    this.balanceAfter,
+    this.note,
+    required this.createdAt,
+    required this.state,
+    this.error,
+    required this.cancellable,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      amount.hashCode ^
+      currency.hashCode ^
+      balanceAfter.hashCode ^
+      note.hashCode ^
+      createdAt.hashCode ^
+      state.hashCode ^
+      error.hashCode ^
+      cancellable.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Entry &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          amount == other.amount &&
+          currency == other.currency &&
+          balanceAfter == other.balanceAfter &&
+          note == other.note &&
+          createdAt == other.createdAt &&
+          state == other.state &&
+          error == other.error &&
+          cancellable == other.cancellable;
 }

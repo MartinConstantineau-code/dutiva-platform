@@ -125,23 +125,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Account dco_decode_account(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
-    return Account(
-      id: dco_decode_String(arr[0]),
-      name: dco_decode_String(arr[1]),
-      kind: dco_decode_String(arr[2]),
-      currency: dco_decode_String(arr[3]),
-      syncedBalance: dco_decode_String(arr[4]),
-      projectedBalance: dco_decode_String(arr[5]),
-      pendingCount: dco_decode_u_32(arr[6]),
-    );
-  }
-
-  @protected
   AgentCap dco_decode_agent_cap(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -317,12 +300,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Account dco_decode_box_autoadd_account(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_account(raw);
-  }
-
-  @protected
   AgentCap dco_decode_box_autoadd_agent_cap(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_agent_cap(raw);
@@ -434,18 +411,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   CapacityFactor dco_decode_box_autoadd_capacity_factor(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_capacity_factor(raw);
-  }
-
-  @protected
-  CashMove dco_decode_box_autoadd_cash_move(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_cash_move(raw);
-  }
-
-  @protected
-  CashTotal dco_decode_box_autoadd_cash_total(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_cash_total(raw);
   }
 
   @protected
@@ -634,12 +599,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   DropLine dco_decode_box_autoadd_drop_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_drop_line(raw);
-  }
-
-  @protected
-  Entry dco_decode_box_autoadd_entry(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_entry(raw);
   }
 
   @protected
@@ -1503,27 +1462,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  CashMove dco_decode_cash_move(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return CashMove.values[raw as int];
-  }
-
-  @protected
-  CashTotal dco_decode_cash_total(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
-    return CashTotal(
-      currency: dco_decode_String(arr[0]),
-      synced: dco_decode_String(arr[1]),
-      projected: dco_decode_String(arr[2]),
-      pendingCount: dco_decode_u_32(arr[3]),
-      accounts: dco_decode_u_32(arr[4]),
-    );
-  }
-
-  @protected
   Charter dco_decode_charter(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -2081,26 +2019,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return DropLine(
       drawdownPct: dco_decode_String(arr[0]),
       words: dco_decode_String(arr[1]),
-    );
-  }
-
-  @protected
-  Entry dco_decode_entry(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
-    return Entry(
-      id: dco_decode_String(arr[0]),
-      kind: dco_decode_String(arr[1]),
-      amount: dco_decode_String(arr[2]),
-      currency: dco_decode_String(arr[3]),
-      balanceAfter: dco_decode_opt_String(arr[4]),
-      note: dco_decode_opt_String(arr[5]),
-      createdAt: dco_decode_String(arr[6]),
-      state: dco_decode_String(arr[7]),
-      error: dco_decode_opt_String(arr[8]),
-      cancellable: dco_decode_bool(arr[9]),
     );
   }
 
@@ -3498,12 +3416,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Account? dco_decode_opt_box_autoadd_account(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_account(raw);
-  }
-
-  @protected
   AgentCap? dco_decode_opt_box_autoadd_agent_cap(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_agent_cap(raw);
@@ -3615,18 +3527,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   CapacityFactor? dco_decode_opt_box_autoadd_capacity_factor(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_capacity_factor(raw);
-  }
-
-  @protected
-  CashMove? dco_decode_opt_box_autoadd_cash_move(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_cash_move(raw);
-  }
-
-  @protected
-  CashTotal? dco_decode_opt_box_autoadd_cash_total(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_cash_total(raw);
   }
 
   @protected
@@ -3825,12 +3725,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   DropLine? dco_decode_opt_box_autoadd_drop_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_drop_line(raw);
-  }
-
-  @protected
-  Entry? dco_decode_opt_box_autoadd_entry(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_entry(raw);
   }
 
   @protected
@@ -4685,195 +4579,191 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PersonalTypeCodecSeam dco_decode_personal_type_codec_seam(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 170)
+    if (arr.length != 166)
       throw Exception(
-        'unexpected arr length: expect 170 but see ${arr.length}',
+        'unexpected arr length: expect 166 but see ${arr.length}',
       );
     return PersonalTypeCodecSeam(
-      account: dco_decode_opt_box_autoadd_account(arr[0]),
-      agentCap: dco_decode_opt_box_autoadd_agent_cap(arr[1]),
-      agentProposal: dco_decode_opt_box_autoadd_agent_proposal(arr[2]),
-      agentRun: dco_decode_opt_box_autoadd_agent_run(arr[3]),
-      agentSettings: dco_decode_opt_box_autoadd_agent_settings(arr[4]),
-      agentStep: dco_decode_opt_box_autoadd_agent_step(arr[5]),
-      alertRule: dco_decode_opt_box_autoadd_alert_rule(arr[6]),
-      assistantEvent: dco_decode_opt_box_autoadd_assistant_event(arr[7]),
-      assistantReply: dco_decode_opt_box_autoadd_assistant_reply(arr[8]),
-      assistantTurn: dco_decode_opt_box_autoadd_assistant_turn(arr[9]),
-      businessCheck: dco_decode_opt_box_autoadd_business_check(arr[10]),
-      callExit: dco_decode_opt_box_autoadd_call_exit(arr[11]),
-      callPlacement: dco_decode_opt_box_autoadd_call_placement(arr[12]),
-      callReason: dco_decode_opt_box_autoadd_call_reason(arr[13]),
-      callSize: dco_decode_opt_box_autoadd_call_size(arr[14]),
-      callTaxEstimate: dco_decode_opt_box_autoadd_call_tax_estimate(arr[15]),
-      callTranche: dco_decode_opt_box_autoadd_call_tranche(arr[16]),
-      capacityFactor: dco_decode_opt_box_autoadd_capacity_factor(arr[17]),
-      cashMove: dco_decode_opt_box_autoadd_cash_move(arr[18]),
-      cashTotal: dco_decode_opt_box_autoadd_cash_total(arr[19]),
-      charter: dco_decode_opt_box_autoadd_charter(arr[20]),
-      charterArticle: dco_decode_opt_box_autoadd_charter_article(arr[21]),
-      charterDecision: dco_decode_opt_box_autoadd_charter_decision(arr[22]),
-      charterDraft: dco_decode_opt_box_autoadd_charter_draft(arr[23]),
-      charterFinding: dco_decode_opt_box_autoadd_charter_finding(arr[24]),
-      charterGoalRead: dco_decode_opt_box_autoadd_charter_goal_read(arr[25]),
-      charterMath: dco_decode_opt_box_autoadd_charter_math(arr[26]),
-      charterRule: dco_decode_opt_box_autoadd_charter_rule(arr[27]),
-      charterWaiting: dco_decode_opt_box_autoadd_charter_waiting(arr[28]),
-      chatLine: dco_decode_opt_box_autoadd_chat_line(arr[29]),
-      checkInput: dco_decode_opt_box_autoadd_check_input(arr[30]),
-      checkup: dco_decode_opt_box_autoadd_checkup(arr[31]),
-      checkupDriver: dco_decode_opt_box_autoadd_checkup_driver(arr[32]),
+      agentCap: dco_decode_opt_box_autoadd_agent_cap(arr[0]),
+      agentProposal: dco_decode_opt_box_autoadd_agent_proposal(arr[1]),
+      agentRun: dco_decode_opt_box_autoadd_agent_run(arr[2]),
+      agentSettings: dco_decode_opt_box_autoadd_agent_settings(arr[3]),
+      agentStep: dco_decode_opt_box_autoadd_agent_step(arr[4]),
+      alertRule: dco_decode_opt_box_autoadd_alert_rule(arr[5]),
+      assistantEvent: dco_decode_opt_box_autoadd_assistant_event(arr[6]),
+      assistantReply: dco_decode_opt_box_autoadd_assistant_reply(arr[7]),
+      assistantTurn: dco_decode_opt_box_autoadd_assistant_turn(arr[8]),
+      businessCheck: dco_decode_opt_box_autoadd_business_check(arr[9]),
+      callExit: dco_decode_opt_box_autoadd_call_exit(arr[10]),
+      callPlacement: dco_decode_opt_box_autoadd_call_placement(arr[11]),
+      callReason: dco_decode_opt_box_autoadd_call_reason(arr[12]),
+      callSize: dco_decode_opt_box_autoadd_call_size(arr[13]),
+      callTaxEstimate: dco_decode_opt_box_autoadd_call_tax_estimate(arr[14]),
+      callTranche: dco_decode_opt_box_autoadd_call_tranche(arr[15]),
+      capacityFactor: dco_decode_opt_box_autoadd_capacity_factor(arr[16]),
+      charter: dco_decode_opt_box_autoadd_charter(arr[17]),
+      charterArticle: dco_decode_opt_box_autoadd_charter_article(arr[18]),
+      charterDecision: dco_decode_opt_box_autoadd_charter_decision(arr[19]),
+      charterDraft: dco_decode_opt_box_autoadd_charter_draft(arr[20]),
+      charterFinding: dco_decode_opt_box_autoadd_charter_finding(arr[21]),
+      charterGoalRead: dco_decode_opt_box_autoadd_charter_goal_read(arr[22]),
+      charterMath: dco_decode_opt_box_autoadd_charter_math(arr[23]),
+      charterRule: dco_decode_opt_box_autoadd_charter_rule(arr[24]),
+      charterWaiting: dco_decode_opt_box_autoadd_charter_waiting(arr[25]),
+      chatLine: dco_decode_opt_box_autoadd_chat_line(arr[26]),
+      checkInput: dco_decode_opt_box_autoadd_check_input(arr[27]),
+      checkup: dco_decode_opt_box_autoadd_checkup(arr[28]),
+      checkupDriver: dco_decode_opt_box_autoadd_checkup_driver(arr[29]),
       checkupHistoryDiff: dco_decode_opt_box_autoadd_checkup_history_diff(
-        arr[33],
+        arr[30],
       ),
       checkupHistoryEntry: dco_decode_opt_box_autoadd_checkup_history_entry(
-        arr[34],
+        arr[31],
       ),
-      checkupInput: dco_decode_opt_box_autoadd_checkup_input(arr[35]),
-      checkupReason: dco_decode_opt_box_autoadd_checkup_reason(arr[36]),
-      checkups: dco_decode_opt_box_autoadd_checkups(arr[37]),
-      compiledLine: dco_decode_opt_box_autoadd_compiled_line(arr[38]),
-      driverInput: dco_decode_opt_box_autoadd_driver_input(arr[39]),
-      dropLine: dco_decode_opt_box_autoadd_drop_line(arr[40]),
-      entry: dco_decode_opt_box_autoadd_entry(arr[41]),
-      failure: dco_decode_opt_box_autoadd_failure(arr[42]),
-      failureKind: dco_decode_opt_box_autoadd_failure_kind(arr[43]),
-      goalInput: dco_decode_opt_box_autoadd_goal_input(arr[44]),
-      goalMath: dco_decode_opt_box_autoadd_goal_math(arr[45]),
-      headline: dco_decode_opt_box_autoadd_headline(arr[46]),
-      heldState: dco_decode_opt_box_autoadd_held_state(arr[47]),
-      holding: dco_decode_opt_box_autoadd_holding(arr[48]),
-      investAlert: dco_decode_opt_box_autoadd_invest_alert(arr[49]),
-      investCall: dco_decode_opt_box_autoadd_invest_call(arr[50]),
-      investCallScore: dco_decode_opt_box_autoadd_invest_call_score(arr[51]),
-      investCalls: dco_decode_opt_box_autoadd_invest_calls(arr[52]),
-      investGoal: dco_decode_opt_box_autoadd_invest_goal(arr[53]),
-      localProposal: dco_decode_opt_box_autoadd_local_proposal(arr[54]),
-      memory: dco_decode_opt_box_autoadd_memory(arr[55]),
-      newMemory: dco_decode_opt_box_autoadd_new_memory(arr[56]),
-      newPastTrade: dco_decode_opt_box_autoadd_new_past_trade(arr[57]),
-      newTrade: dco_decode_opt_box_autoadd_new_trade(arr[58]),
-      news: dco_decode_opt_box_autoadd_news(arr[59]),
-      newsDay: dco_decode_opt_box_autoadd_news_day(arr[60]),
-      overnightItem: dco_decode_opt_box_autoadd_overnight_item(arr[61]),
-      ownModel: dco_decode_opt_box_autoadd_own_model(arr[62]),
-      ownRule: dco_decode_opt_box_autoadd_own_rule(arr[63]),
-      portfolio: dco_decode_opt_box_autoadd_portfolio(arr[64]),
-      recordTrade: dco_decode_opt_box_autoadd_record_trade(arr[65]),
-      recurring: dco_decode_opt_box_autoadd_recurring(arr[66]),
-      recurringInput: dco_decode_opt_box_autoadd_recurring_input(arr[67]),
-      rehearsalDrop: dco_decode_opt_box_autoadd_rehearsal_drop(arr[68]),
-      reviewAnswer: dco_decode_opt_box_autoadd_review_answer(arr[69]),
-      riskRead: dco_decode_opt_box_autoadd_risk_read(arr[70]),
-      ruleCondition: dco_decode_opt_box_autoadd_rule_condition(arr[71]),
+      checkupInput: dco_decode_opt_box_autoadd_checkup_input(arr[32]),
+      checkupReason: dco_decode_opt_box_autoadd_checkup_reason(arr[33]),
+      checkups: dco_decode_opt_box_autoadd_checkups(arr[34]),
+      compiledLine: dco_decode_opt_box_autoadd_compiled_line(arr[35]),
+      driverInput: dco_decode_opt_box_autoadd_driver_input(arr[36]),
+      dropLine: dco_decode_opt_box_autoadd_drop_line(arr[37]),
+      failure: dco_decode_opt_box_autoadd_failure(arr[38]),
+      failureKind: dco_decode_opt_box_autoadd_failure_kind(arr[39]),
+      goalInput: dco_decode_opt_box_autoadd_goal_input(arr[40]),
+      goalMath: dco_decode_opt_box_autoadd_goal_math(arr[41]),
+      headline: dco_decode_opt_box_autoadd_headline(arr[42]),
+      heldState: dco_decode_opt_box_autoadd_held_state(arr[43]),
+      holding: dco_decode_opt_box_autoadd_holding(arr[44]),
+      investAlert: dco_decode_opt_box_autoadd_invest_alert(arr[45]),
+      investCall: dco_decode_opt_box_autoadd_invest_call(arr[46]),
+      investCallScore: dco_decode_opt_box_autoadd_invest_call_score(arr[47]),
+      investCalls: dco_decode_opt_box_autoadd_invest_calls(arr[48]),
+      investGoal: dco_decode_opt_box_autoadd_invest_goal(arr[49]),
+      localProposal: dco_decode_opt_box_autoadd_local_proposal(arr[50]),
+      memory: dco_decode_opt_box_autoadd_memory(arr[51]),
+      newMemory: dco_decode_opt_box_autoadd_new_memory(arr[52]),
+      newPastTrade: dco_decode_opt_box_autoadd_new_past_trade(arr[53]),
+      newTrade: dco_decode_opt_box_autoadd_new_trade(arr[54]),
+      news: dco_decode_opt_box_autoadd_news(arr[55]),
+      newsDay: dco_decode_opt_box_autoadd_news_day(arr[56]),
+      overnightItem: dco_decode_opt_box_autoadd_overnight_item(arr[57]),
+      ownModel: dco_decode_opt_box_autoadd_own_model(arr[58]),
+      ownRule: dco_decode_opt_box_autoadd_own_rule(arr[59]),
+      portfolio: dco_decode_opt_box_autoadd_portfolio(arr[60]),
+      recordTrade: dco_decode_opt_box_autoadd_record_trade(arr[61]),
+      recurring: dco_decode_opt_box_autoadd_recurring(arr[62]),
+      recurringInput: dco_decode_opt_box_autoadd_recurring_input(arr[63]),
+      rehearsalDrop: dco_decode_opt_box_autoadd_rehearsal_drop(arr[64]),
+      reviewAnswer: dco_decode_opt_box_autoadd_review_answer(arr[65]),
+      riskRead: dco_decode_opt_box_autoadd_risk_read(arr[66]),
+      ruleCondition: dco_decode_opt_box_autoadd_rule_condition(arr[67]),
       ruleConditionInput: dco_decode_opt_box_autoadd_rule_condition_input(
-        arr[72],
+        arr[68],
       ),
-      ruleInput: dco_decode_opt_box_autoadd_rule_input(arr[73]),
-      rulesPack: dco_decode_opt_box_autoadd_rules_pack(arr[74]),
-      scanTopic: dco_decode_opt_box_autoadd_scan_topic(arr[75]),
-      scenario: dco_decode_opt_box_autoadd_scenario(arr[76]),
-      steady: dco_decode_opt_box_autoadd_steady(arr[77]),
-      stress: dco_decode_opt_box_autoadd_stress(arr[78]),
-      stressLeg: dco_decode_opt_box_autoadd_stress_leg(arr[79]),
-      stressShock: dco_decode_opt_box_autoadd_stress_shock(arr[80]),
-      syncResult: dco_decode_opt_box_autoadd_sync_result(arr[81]),
-      tally: dco_decode_opt_box_autoadd_tally(arr[82]),
-      tallyMessage: dco_decode_opt_box_autoadd_tally_message(arr[83]),
-      tallySent: dco_decode_opt_box_autoadd_tally_sent(arr[84]),
-      tallySuggestion: dco_decode_opt_box_autoadd_tally_suggestion(arr[85]),
-      tallyThread: dco_decode_opt_box_autoadd_tally_thread(arr[86]),
-      thesisArchetype: dco_decode_opt_box_autoadd_thesis_archetype(arr[87]),
-      thesisFinding: dco_decode_opt_box_autoadd_thesis_finding(arr[88]),
-      topicInput: dco_decode_opt_box_autoadd_topic_input(arr[89]),
-      trade: dco_decode_opt_box_autoadd_trade(arr[90]),
-      tradeBreak: dco_decode_opt_box_autoadd_trade_break(arr[91]),
-      tradeFill: dco_decode_opt_box_autoadd_trade_fill(arr[92]),
-      tradeOutcome: dco_decode_opt_box_autoadd_trade_outcome(arr[93]),
-      trades: dco_decode_opt_box_autoadd_trades(arr[94]),
-      trendPoint: dco_decode_opt_box_autoadd_trend_point(arr[95]),
-      valueChange: dco_decode_opt_box_autoadd_value_change(arr[96]),
-      valueTrend: dco_decode_opt_box_autoadd_value_trend(arr[97]),
-      watchItem: dco_decode_opt_box_autoadd_watch_item(arr[98]),
-      biText: dco_decode_opt_box_autoadd_bi_text(arr[99]),
-      blockedMember: dco_decode_opt_box_autoadd_blocked_member(arr[100]),
-      checkin: dco_decode_opt_box_autoadd_checkin(arr[101]),
-      communityMe: dco_decode_opt_box_autoadd_community_me(arr[102]),
-      communityPost: dco_decode_opt_box_autoadd_community_post(arr[103]),
-      communityProfile: dco_decode_opt_box_autoadd_community_profile(arr[104]),
-      communityPulse: dco_decode_opt_box_autoadd_community_pulse(arr[105]),
+      ruleInput: dco_decode_opt_box_autoadd_rule_input(arr[69]),
+      rulesPack: dco_decode_opt_box_autoadd_rules_pack(arr[70]),
+      scanTopic: dco_decode_opt_box_autoadd_scan_topic(arr[71]),
+      scenario: dco_decode_opt_box_autoadd_scenario(arr[72]),
+      steady: dco_decode_opt_box_autoadd_steady(arr[73]),
+      stress: dco_decode_opt_box_autoadd_stress(arr[74]),
+      stressLeg: dco_decode_opt_box_autoadd_stress_leg(arr[75]),
+      stressShock: dco_decode_opt_box_autoadd_stress_shock(arr[76]),
+      syncResult: dco_decode_opt_box_autoadd_sync_result(arr[77]),
+      tally: dco_decode_opt_box_autoadd_tally(arr[78]),
+      tallyMessage: dco_decode_opt_box_autoadd_tally_message(arr[79]),
+      tallySent: dco_decode_opt_box_autoadd_tally_sent(arr[80]),
+      tallySuggestion: dco_decode_opt_box_autoadd_tally_suggestion(arr[81]),
+      tallyThread: dco_decode_opt_box_autoadd_tally_thread(arr[82]),
+      thesisArchetype: dco_decode_opt_box_autoadd_thesis_archetype(arr[83]),
+      thesisFinding: dco_decode_opt_box_autoadd_thesis_finding(arr[84]),
+      topicInput: dco_decode_opt_box_autoadd_topic_input(arr[85]),
+      trade: dco_decode_opt_box_autoadd_trade(arr[86]),
+      tradeBreak: dco_decode_opt_box_autoadd_trade_break(arr[87]),
+      tradeFill: dco_decode_opt_box_autoadd_trade_fill(arr[88]),
+      tradeOutcome: dco_decode_opt_box_autoadd_trade_outcome(arr[89]),
+      trades: dco_decode_opt_box_autoadd_trades(arr[90]),
+      trendPoint: dco_decode_opt_box_autoadd_trend_point(arr[91]),
+      valueChange: dco_decode_opt_box_autoadd_value_change(arr[92]),
+      valueTrend: dco_decode_opt_box_autoadd_value_trend(arr[93]),
+      watchItem: dco_decode_opt_box_autoadd_watch_item(arr[94]),
+      biText: dco_decode_opt_box_autoadd_bi_text(arr[95]),
+      blockedMember: dco_decode_opt_box_autoadd_blocked_member(arr[96]),
+      checkin: dco_decode_opt_box_autoadd_checkin(arr[97]),
+      communityMe: dco_decode_opt_box_autoadd_community_me(arr[98]),
+      communityPost: dco_decode_opt_box_autoadd_community_post(arr[99]),
+      communityProfile: dco_decode_opt_box_autoadd_community_profile(arr[100]),
+      communityPulse: dco_decode_opt_box_autoadd_community_pulse(arr[101]),
       communityRoomPulse: dco_decode_opt_box_autoadd_community_room_pulse(
-        arr[106],
+        arr[102],
       ),
-      communitySpace: dco_decode_opt_box_autoadd_community_space(arr[107]),
-      communityThread: dco_decode_opt_box_autoadd_community_thread(arr[108]),
-      communityTopic: dco_decode_opt_box_autoadd_community_topic(arr[109]),
-      dayCard: dco_decode_opt_box_autoadd_day_card(arr[110]),
-      exercise: dco_decode_opt_box_autoadd_exercise(arr[111]),
-      exerciseAnswer: dco_decode_opt_box_autoadd_exercise_answer(arr[112]),
-      exerciseRun: dco_decode_opt_box_autoadd_exercise_run(arr[113]),
-      feedItemView: dco_decode_opt_box_autoadd_feed_item_view(arr[114]),
-      gentleChecks: dco_decode_opt_box_autoadd_gentle_checks(arr[115]),
-      glance: dco_decode_opt_box_autoadd_glance(arr[116]),
-      glanceDay: dco_decode_opt_box_autoadd_glance_day(arr[117]),
-      growthPath: dco_decode_opt_box_autoadd_growth_path(arr[118]),
-      guide: dco_decode_opt_box_autoadd_guide(arr[119]),
-      guideLine: dco_decode_opt_box_autoadd_guide_line(arr[120]),
-      guideVersion: dco_decode_opt_box_autoadd_guide_version(arr[121]),
-      habit: dco_decode_opt_box_autoadd_habit(arr[122]),
-      habitItem: dco_decode_opt_box_autoadd_habit_item(arr[123]),
-      habitKeep: dco_decode_opt_box_autoadd_habit_keep(arr[124]),
-      journalEntry: dco_decode_opt_box_autoadd_journal_entry(arr[125]),
-      journeyPrivacy: dco_decode_opt_box_autoadd_journey_privacy(arr[126]),
-      knowledgeSource: dco_decode_opt_box_autoadd_knowledge_source(arr[127]),
-      knowledgeTopic: dco_decode_opt_box_autoadd_knowledge_topic(arr[128]),
-      letter: dco_decode_opt_box_autoadd_letter(arr[129]),
-      libraryRead: dco_decode_opt_box_autoadd_library_read(arr[130]),
-      linkCandidate: dco_decode_opt_box_autoadd_link_candidate(arr[131]),
-      liveEvent: dco_decode_opt_box_autoadd_live_event(arr[132]),
-      milestoneView: dco_decode_opt_box_autoadd_milestone_view(arr[133]),
-      miraEvent: dco_decode_opt_box_autoadd_mira_event(arr[134]),
-      miraEventKind: dco_decode_opt_box_autoadd_mira_event_kind(arr[135]),
-      miraFeedback: dco_decode_opt_box_autoadd_mira_feedback(arr[136]),
-      miraMessage: dco_decode_opt_box_autoadd_mira_message(arr[137]),
-      miraPage: dco_decode_opt_box_autoadd_mira_page(arr[138]),
-      miraProposal: dco_decode_opt_box_autoadd_mira_proposal(arr[139]),
-      miraRetry: dco_decode_opt_box_autoadd_mira_retry(arr[140]),
-      miraSource: dco_decode_opt_box_autoadd_mira_source(arr[141]),
+      communitySpace: dco_decode_opt_box_autoadd_community_space(arr[103]),
+      communityThread: dco_decode_opt_box_autoadd_community_thread(arr[104]),
+      communityTopic: dco_decode_opt_box_autoadd_community_topic(arr[105]),
+      dayCard: dco_decode_opt_box_autoadd_day_card(arr[106]),
+      exercise: dco_decode_opt_box_autoadd_exercise(arr[107]),
+      exerciseAnswer: dco_decode_opt_box_autoadd_exercise_answer(arr[108]),
+      exerciseRun: dco_decode_opt_box_autoadd_exercise_run(arr[109]),
+      feedItemView: dco_decode_opt_box_autoadd_feed_item_view(arr[110]),
+      gentleChecks: dco_decode_opt_box_autoadd_gentle_checks(arr[111]),
+      glance: dco_decode_opt_box_autoadd_glance(arr[112]),
+      glanceDay: dco_decode_opt_box_autoadd_glance_day(arr[113]),
+      growthPath: dco_decode_opt_box_autoadd_growth_path(arr[114]),
+      guide: dco_decode_opt_box_autoadd_guide(arr[115]),
+      guideLine: dco_decode_opt_box_autoadd_guide_line(arr[116]),
+      guideVersion: dco_decode_opt_box_autoadd_guide_version(arr[117]),
+      habit: dco_decode_opt_box_autoadd_habit(arr[118]),
+      habitItem: dco_decode_opt_box_autoadd_habit_item(arr[119]),
+      habitKeep: dco_decode_opt_box_autoadd_habit_keep(arr[120]),
+      journalEntry: dco_decode_opt_box_autoadd_journal_entry(arr[121]),
+      journeyPrivacy: dco_decode_opt_box_autoadd_journey_privacy(arr[122]),
+      knowledgeSource: dco_decode_opt_box_autoadd_knowledge_source(arr[123]),
+      knowledgeTopic: dco_decode_opt_box_autoadd_knowledge_topic(arr[124]),
+      letter: dco_decode_opt_box_autoadd_letter(arr[125]),
+      libraryRead: dco_decode_opt_box_autoadd_library_read(arr[126]),
+      linkCandidate: dco_decode_opt_box_autoadd_link_candidate(arr[127]),
+      liveEvent: dco_decode_opt_box_autoadd_live_event(arr[128]),
+      milestoneView: dco_decode_opt_box_autoadd_milestone_view(arr[129]),
+      miraEvent: dco_decode_opt_box_autoadd_mira_event(arr[130]),
+      miraEventKind: dco_decode_opt_box_autoadd_mira_event_kind(arr[131]),
+      miraFeedback: dco_decode_opt_box_autoadd_mira_feedback(arr[132]),
+      miraMessage: dco_decode_opt_box_autoadd_mira_message(arr[133]),
+      miraPage: dco_decode_opt_box_autoadd_mira_page(arr[134]),
+      miraProposal: dco_decode_opt_box_autoadd_mira_proposal(arr[135]),
+      miraRetry: dco_decode_opt_box_autoadd_mira_retry(arr[136]),
+      miraSource: dco_decode_opt_box_autoadd_mira_source(arr[137]),
       miraThreadSummary: dco_decode_opt_box_autoadd_mira_thread_summary(
-        arr[142],
+        arr[138],
       ),
-      miraUnsent: dco_decode_opt_box_autoadd_mira_unsent(arr[143]),
-      noteLine: dco_decode_opt_box_autoadd_note_line(arr[144]),
-      noteMessage: dco_decode_opt_box_autoadd_note_message(arr[145]),
-      noteRequest: dco_decode_opt_box_autoadd_note_request(arr[146]),
+      miraUnsent: dco_decode_opt_box_autoadd_mira_unsent(arr[139]),
+      noteLine: dco_decode_opt_box_autoadd_note_line(arr[140]),
+      noteMessage: dco_decode_opt_box_autoadd_note_message(arr[141]),
+      noteRequest: dco_decode_opt_box_autoadd_note_request(arr[142]),
       noteRequestOutcome: dco_decode_opt_box_autoadd_note_request_outcome(
-        arr[147],
+        arr[143],
       ),
-      noteThread: dco_decode_opt_box_autoadd_note_thread(arr[148]),
-      noteThreadView: dco_decode_opt_box_autoadd_note_thread_view(arr[149]),
-      notesInbox: dco_decode_opt_box_autoadd_notes_inbox(arr[150]),
-      ownSpeechPart: dco_decode_opt_box_autoadd_own_speech_part(arr[151]),
-      ownVoice: dco_decode_opt_box_autoadd_own_voice(arr[152]),
-      pathEnrollment: dco_decode_opt_box_autoadd_path_enrollment(arr[153]),
-      pathStep: dco_decode_opt_box_autoadd_path_step(arr[154]),
-      paths: dco_decode_opt_box_autoadd_paths(arr[155]),
-      postOutcome: dco_decode_opt_box_autoadd_post_outcome(arr[156]),
+      noteThread: dco_decode_opt_box_autoadd_note_thread(arr[144]),
+      noteThreadView: dco_decode_opt_box_autoadd_note_thread_view(arr[145]),
+      notesInbox: dco_decode_opt_box_autoadd_notes_inbox(arr[146]),
+      ownSpeechPart: dco_decode_opt_box_autoadd_own_speech_part(arr[147]),
+      ownVoice: dco_decode_opt_box_autoadd_own_voice(arr[148]),
+      pathEnrollment: dco_decode_opt_box_autoadd_path_enrollment(arr[149]),
+      pathStep: dco_decode_opt_box_autoadd_path_step(arr[150]),
+      paths: dco_decode_opt_box_autoadd_paths(arr[151]),
+      postOutcome: dco_decode_opt_box_autoadd_post_outcome(arr[152]),
       privateMomentView: dco_decode_opt_box_autoadd_private_moment_view(
-        arr[157],
+        arr[153],
       ),
-      providerNote: dco_decode_opt_box_autoadd_provider_note(arr[158]),
-      rankedPost: dco_decode_opt_box_autoadd_ranked_post(arr[159]),
-      recordItem: dco_decode_opt_box_autoadd_record_item(arr[160]),
-      recordLine: dco_decode_opt_box_autoadd_record_line(arr[161]),
-      reminderPrefs: dco_decode_opt_box_autoadd_reminder_prefs(arr[162]),
-      reviewAppraisal: dco_decode_opt_box_autoadd_review_appraisal(arr[163]),
-      reviewDesk: dco_decode_opt_box_autoadd_review_desk(arr[164]),
-      reviewEvidence: dco_decode_opt_box_autoadd_review_evidence(arr[165]),
-      reviewSource: dco_decode_opt_box_autoadd_review_source(arr[166]),
-      reviewTopic: dco_decode_opt_box_autoadd_review_topic(arr[167]),
-      sharedCheckin: dco_decode_opt_box_autoadd_shared_checkin(arr[168]),
-      topicView: dco_decode_opt_box_autoadd_topic_view(arr[169]),
+      providerNote: dco_decode_opt_box_autoadd_provider_note(arr[154]),
+      rankedPost: dco_decode_opt_box_autoadd_ranked_post(arr[155]),
+      recordItem: dco_decode_opt_box_autoadd_record_item(arr[156]),
+      recordLine: dco_decode_opt_box_autoadd_record_line(arr[157]),
+      reminderPrefs: dco_decode_opt_box_autoadd_reminder_prefs(arr[158]),
+      reviewAppraisal: dco_decode_opt_box_autoadd_review_appraisal(arr[159]),
+      reviewDesk: dco_decode_opt_box_autoadd_review_desk(arr[160]),
+      reviewEvidence: dco_decode_opt_box_autoadd_review_evidence(arr[161]),
+      reviewSource: dco_decode_opt_box_autoadd_review_source(arr[162]),
+      reviewTopic: dco_decode_opt_box_autoadd_review_topic(arr[163]),
+      sharedCheckin: dco_decode_opt_box_autoadd_shared_checkin(arr[164]),
+      topicView: dco_decode_opt_box_autoadd_topic_view(arr[165]),
     );
   }
 
@@ -5704,27 +5594,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Account sse_decode_account(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_currency = sse_decode_String(deserializer);
-    var var_syncedBalance = sse_decode_String(deserializer);
-    var var_projectedBalance = sse_decode_String(deserializer);
-    var var_pendingCount = sse_decode_u_32(deserializer);
-    return Account(
-      id: var_id,
-      name: var_name,
-      kind: var_kind,
-      currency: var_currency,
-      syncedBalance: var_syncedBalance,
-      projectedBalance: var_projectedBalance,
-      pendingCount: var_pendingCount,
-    );
-  }
-
-  @protected
   AgentCap sse_decode_agent_cap(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_kind = sse_decode_String(deserializer);
@@ -5920,12 +5789,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Account sse_decode_box_autoadd_account(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_account(deserializer));
-  }
-
-  @protected
   AgentCap sse_decode_box_autoadd_agent_cap(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_agent_cap(deserializer));
@@ -6059,18 +5922,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_capacity_factor(deserializer));
-  }
-
-  @protected
-  CashMove sse_decode_box_autoadd_cash_move(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_cash_move(deserializer));
-  }
-
-  @protected
-  CashTotal sse_decode_box_autoadd_cash_total(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_cash_total(deserializer));
   }
 
   @protected
@@ -6303,12 +6154,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   DropLine sse_decode_box_autoadd_drop_line(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_drop_line(deserializer));
-  }
-
-  @protected
-  Entry sse_decode_box_autoadd_entry(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_entry(deserializer));
   }
 
   @protected
@@ -7304,30 +7149,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  CashMove sse_decode_cash_move(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_i_32(deserializer);
-    return CashMove.values[inner];
-  }
-
-  @protected
-  CashTotal sse_decode_cash_total(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_currency = sse_decode_String(deserializer);
-    var var_synced = sse_decode_String(deserializer);
-    var var_projected = sse_decode_String(deserializer);
-    var var_pendingCount = sse_decode_u_32(deserializer);
-    var var_accounts = sse_decode_u_32(deserializer);
-    return CashTotal(
-      currency: var_currency,
-      synced: var_synced,
-      projected: var_projected,
-      pendingCount: var_pendingCount,
-      accounts: var_accounts,
-    );
-  }
-
-  @protected
   Charter sse_decode_charter(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_state = sse_decode_String(deserializer);
@@ -8034,33 +7855,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_drawdownPct = sse_decode_String(deserializer);
     var var_words = sse_decode_String(deserializer);
     return DropLine(drawdownPct: var_drawdownPct, words: var_words);
-  }
-
-  @protected
-  Entry sse_decode_entry(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_amount = sse_decode_String(deserializer);
-    var var_currency = sse_decode_String(deserializer);
-    var var_balanceAfter = sse_decode_opt_String(deserializer);
-    var var_note = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_String(deserializer);
-    var var_state = sse_decode_String(deserializer);
-    var var_error = sse_decode_opt_String(deserializer);
-    var var_cancellable = sse_decode_bool(deserializer);
-    return Entry(
-      id: var_id,
-      kind: var_kind,
-      amount: var_amount,
-      currency: var_currency,
-      balanceAfter: var_balanceAfter,
-      note: var_note,
-      createdAt: var_createdAt,
-      state: var_state,
-      error: var_error,
-      cancellable: var_cancellable,
-    );
   }
 
   @protected
@@ -10117,17 +9911,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Account? sse_decode_opt_box_autoadd_account(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_account(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   AgentCap? sse_decode_opt_box_autoadd_agent_cap(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -10359,30 +10142,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_capacity_factor(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  CashMove? sse_decode_opt_box_autoadd_cash_move(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_cash_move(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  CashTotal? sse_decode_opt_box_autoadd_cash_total(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_cash_total(deserializer));
     } else {
       return null;
     }
@@ -10772,17 +10531,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_drop_line(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  Entry? sse_decode_opt_box_autoadd_entry(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_entry(deserializer));
     } else {
       return null;
     }
@@ -12401,7 +12149,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_account = sse_decode_opt_box_autoadd_account(deserializer);
     var var_agentCap = sse_decode_opt_box_autoadd_agent_cap(deserializer);
     var var_agentProposal = sse_decode_opt_box_autoadd_agent_proposal(
       deserializer,
@@ -12437,8 +12184,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_capacityFactor = sse_decode_opt_box_autoadd_capacity_factor(
       deserializer,
     );
-    var var_cashMove = sse_decode_opt_box_autoadd_cash_move(deserializer);
-    var var_cashTotal = sse_decode_opt_box_autoadd_cash_total(deserializer);
     var var_charter = sse_decode_opt_box_autoadd_charter(deserializer);
     var var_charterArticle = sse_decode_opt_box_autoadd_charter_article(
       deserializer,
@@ -12482,7 +12227,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     );
     var var_driverInput = sse_decode_opt_box_autoadd_driver_input(deserializer);
     var var_dropLine = sse_decode_opt_box_autoadd_drop_line(deserializer);
-    var var_entry = sse_decode_opt_box_autoadd_entry(deserializer);
     var var_failure = sse_decode_opt_box_autoadd_failure(deserializer);
     var var_failureKind = sse_decode_opt_box_autoadd_failure_kind(deserializer);
     var var_goalInput = sse_decode_opt_box_autoadd_goal_input(deserializer);
@@ -12703,7 +12447,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     );
     var var_topicView = sse_decode_opt_box_autoadd_topic_view(deserializer);
     return PersonalTypeCodecSeam(
-      account: var_account,
       agentCap: var_agentCap,
       agentProposal: var_agentProposal,
       agentRun: var_agentRun,
@@ -12721,8 +12464,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       callTaxEstimate: var_callTaxEstimate,
       callTranche: var_callTranche,
       capacityFactor: var_capacityFactor,
-      cashMove: var_cashMove,
-      cashTotal: var_cashTotal,
       charter: var_charter,
       charterArticle: var_charterArticle,
       charterDecision: var_charterDecision,
@@ -12744,7 +12485,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       compiledLine: var_compiledLine,
       driverInput: var_driverInput,
       dropLine: var_dropLine,
-      entry: var_entry,
       failure: var_failure,
       failureKind: var_failureKind,
       goalInput: var_goalInput,
@@ -13842,18 +13582,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_account(Account self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.currency, serializer);
-    sse_encode_String(self.syncedBalance, serializer);
-    sse_encode_String(self.projectedBalance, serializer);
-    sse_encode_u_32(self.pendingCount, serializer);
-  }
-
-  @protected
   void sse_encode_agent_cap(AgentCap self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.kind, serializer);
@@ -13980,12 +13708,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_bool(bool self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint8(self ? 1 : 0);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_account(Account self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_account(self, serializer);
   }
 
   @protected
@@ -14154,24 +13876,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_capacity_factor(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_cash_move(
-    CashMove self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_cash_move(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_cash_total(
-    CashTotal self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_cash_total(self, serializer);
   }
 
   @protected
@@ -14439,12 +14143,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_drop_line(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_entry(Entry self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_entry(self, serializer);
   }
 
   @protected
@@ -15578,22 +15276,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_cash_move(CashMove self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.index, serializer);
-  }
-
-  @protected
-  void sse_encode_cash_total(CashTotal self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.currency, serializer);
-    sse_encode_String(self.synced, serializer);
-    sse_encode_String(self.projected, serializer);
-    sse_encode_u_32(self.pendingCount, serializer);
-    sse_encode_u_32(self.accounts, serializer);
-  }
-
-  @protected
   void sse_encode_charter(Charter self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.state, serializer);
@@ -16036,21 +15718,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.drawdownPct, serializer);
     sse_encode_String(self.words, serializer);
-  }
-
-  @protected
-  void sse_encode_entry(Entry self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.amount, serializer);
-    sse_encode_String(self.currency, serializer);
-    sse_encode_opt_String(self.balanceAfter, serializer);
-    sse_encode_opt_String(self.note, serializer);
-    sse_encode_String(self.createdAt, serializer);
-    sse_encode_String(self.state, serializer);
-    sse_encode_opt_String(self.error, serializer);
-    sse_encode_bool(self.cancellable, serializer);
   }
 
   @protected
@@ -17622,19 +17289,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_account(
-    Account? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_account(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_agent_cap(
     AgentCap? self,
     SseSerializer serializer,
@@ -17878,32 +17532,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_capacity_factor(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_cash_move(
-    CashMove? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_cash_move(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_cash_total(
-    CashTotal? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_cash_total(self, serializer);
     }
   }
 
@@ -18307,16 +17935,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_drop_line(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_entry(Entry? self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_entry(self, serializer);
     }
   }
 
@@ -19940,7 +19558,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_box_autoadd_account(self.account, serializer);
     sse_encode_opt_box_autoadd_agent_cap(self.agentCap, serializer);
     sse_encode_opt_box_autoadd_agent_proposal(self.agentProposal, serializer);
     sse_encode_opt_box_autoadd_agent_run(self.agentRun, serializer);
@@ -19961,8 +19578,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     );
     sse_encode_opt_box_autoadd_call_tranche(self.callTranche, serializer);
     sse_encode_opt_box_autoadd_capacity_factor(self.capacityFactor, serializer);
-    sse_encode_opt_box_autoadd_cash_move(self.cashMove, serializer);
-    sse_encode_opt_box_autoadd_cash_total(self.cashTotal, serializer);
     sse_encode_opt_box_autoadd_charter(self.charter, serializer);
     sse_encode_opt_box_autoadd_charter_article(self.charterArticle, serializer);
     sse_encode_opt_box_autoadd_charter_decision(
@@ -19996,7 +19611,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_compiled_line(self.compiledLine, serializer);
     sse_encode_opt_box_autoadd_driver_input(self.driverInput, serializer);
     sse_encode_opt_box_autoadd_drop_line(self.dropLine, serializer);
-    sse_encode_opt_box_autoadd_entry(self.entry, serializer);
     sse_encode_opt_box_autoadd_failure(self.failure, serializer);
     sse_encode_opt_box_autoadd_failure_kind(self.failureKind, serializer);
     sse_encode_opt_box_autoadd_goal_input(self.goalInput, serializer);

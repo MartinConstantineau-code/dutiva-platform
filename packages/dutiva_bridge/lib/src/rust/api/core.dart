@@ -8,58 +8,10 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `business_check`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_profile`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `exercise`, `feed_item`, `guide_view`, `headline`, `holding`, `invest_call`, `invest_calls`, `invest_score`, `journey_privacy`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `of`, `paths_view`, `portfolio`, `private_moment`, `review_desk`, `review_evidence`, `shared_checkin`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 Future<PersonalTypeCodecSeam?> personalTypeCodecSeam() =>
     RustLib.instance.api.crateApiCorePersonalTypeCodecSeam();
-
-/// One account on the ledger screen.
-class Account {
-  final String id;
-  final String name;
-  final String kind;
-  final String currency;
-
-  /// What the server last confirmed.
-  final String syncedBalance;
-
-  /// Synced plus pending entries; shown as "after pending entries".
-  final String projectedBalance;
-  final int pendingCount;
-
-  const Account({
-    required this.id,
-    required this.name,
-    required this.kind,
-    required this.currency,
-    required this.syncedBalance,
-    required this.projectedBalance,
-    required this.pendingCount,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      name.hashCode ^
-      kind.hashCode ^
-      currency.hashCode ^
-      syncedBalance.hashCode ^
-      projectedBalance.hashCode ^
-      pendingCount.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Account &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          name == other.name &&
-          kind == other.kind &&
-          currency == other.currency &&
-          syncedBalance == other.syncedBalance &&
-          projectedBalance == other.projectedBalance &&
-          pendingCount == other.pendingCount;
-}
 
 /// How far an organization lets one kind of action go for its members:
 /// `off`, `suggest`, `prepare` or `act`. Only a kind it lowers below the
@@ -916,51 +868,6 @@ class CapacityFactor {
           id == other.id &&
           points == other.points &&
           max == other.max;
-}
-
-/// Deposit or withdrawal.
-enum CashMove {
-  /// Money in.
-  deposit,
-
-  /// Money out.
-  withdrawal,
-}
-
-/// Cash in one currency across every account. Currencies never mix.
-class CashTotal {
-  final String currency;
-  final String synced;
-  final String projected;
-  final int pendingCount;
-  final int accounts;
-
-  const CashTotal({
-    required this.currency,
-    required this.synced,
-    required this.projected,
-    required this.pendingCount,
-    required this.accounts,
-  });
-
-  @override
-  int get hashCode =>
-      currency.hashCode ^
-      synced.hashCode ^
-      projected.hashCode ^
-      pendingCount.hashCode ^
-      accounts.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CashTotal &&
-          runtimeType == other.runtimeType &&
-          currency == other.currency &&
-          synced == other.synced &&
-          projected == other.projected &&
-          pendingCount == other.pendingCount &&
-          accounts == other.accounts;
 }
 
 /// The Charter, as the screens show it (Invest).
@@ -2576,66 +2483,6 @@ class DropLine {
           runtimeType == other.runtimeType &&
           drawdownPct == other.drawdownPct &&
           words == other.words;
-}
-
-/// One ledger line.
-class Entry {
-  final String id;
-  final String kind;
-  final String amount;
-  final String currency;
-  final String? balanceAfter;
-  final String? note;
-  final String createdAt;
-
-  /// `synced`, `pending` or `rejected`.
-  final String state;
-  final String? error;
-
-  /// Pending and never sent: the app may offer to cancel it.
-  final bool cancellable;
-
-  const Entry({
-    required this.id,
-    required this.kind,
-    required this.amount,
-    required this.currency,
-    this.balanceAfter,
-    this.note,
-    required this.createdAt,
-    required this.state,
-    this.error,
-    required this.cancellable,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      kind.hashCode ^
-      amount.hashCode ^
-      currency.hashCode ^
-      balanceAfter.hashCode ^
-      note.hashCode ^
-      createdAt.hashCode ^
-      state.hashCode ^
-      error.hashCode ^
-      cancellable.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Entry &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          kind == other.kind &&
-          amount == other.amount &&
-          currency == other.currency &&
-          balanceAfter == other.balanceAfter &&
-          note == other.note &&
-          createdAt == other.createdAt &&
-          state == other.state &&
-          error == other.error &&
-          cancellable == other.cancellable;
 }
 
 /// A guided exercise from the catalogue, in both languages.
@@ -5606,7 +5453,6 @@ class Paths {
 /// glue while product surfaces still share their Dart type identity. This is
 /// data-only: the monolith no longer exposes Invest or Wellness behavior.
 class PersonalTypeCodecSeam {
-  final Account? account;
   final AgentCap? agentCap;
   final AgentProposal? agentProposal;
   final AgentRun? agentRun;
@@ -5624,8 +5470,6 @@ class PersonalTypeCodecSeam {
   final CallTaxEstimate? callTaxEstimate;
   final CallTranche? callTranche;
   final CapacityFactor? capacityFactor;
-  final CashMove? cashMove;
-  final CashTotal? cashTotal;
   final Charter? charter;
   final CharterArticle? charterArticle;
   final CharterDecision? charterDecision;
@@ -5647,7 +5491,6 @@ class PersonalTypeCodecSeam {
   final CompiledLine? compiledLine;
   final DriverInput? driverInput;
   final DropLine? dropLine;
-  final Entry? entry;
   final Failure? failure;
   final FailureKind? failureKind;
   final GoalInput? goalInput;
@@ -5778,7 +5621,6 @@ class PersonalTypeCodecSeam {
   final TopicView? topicView;
 
   const PersonalTypeCodecSeam({
-    this.account,
     this.agentCap,
     this.agentProposal,
     this.agentRun,
@@ -5796,8 +5638,6 @@ class PersonalTypeCodecSeam {
     this.callTaxEstimate,
     this.callTranche,
     this.capacityFactor,
-    this.cashMove,
-    this.cashTotal,
     this.charter,
     this.charterArticle,
     this.charterDecision,
@@ -5819,7 +5659,6 @@ class PersonalTypeCodecSeam {
     this.compiledLine,
     this.driverInput,
     this.dropLine,
-    this.entry,
     this.failure,
     this.failureKind,
     this.goalInput,
@@ -5952,7 +5791,6 @@ class PersonalTypeCodecSeam {
 
   @override
   int get hashCode =>
-      account.hashCode ^
       agentCap.hashCode ^
       agentProposal.hashCode ^
       agentRun.hashCode ^
@@ -5970,8 +5808,6 @@ class PersonalTypeCodecSeam {
       callTaxEstimate.hashCode ^
       callTranche.hashCode ^
       capacityFactor.hashCode ^
-      cashMove.hashCode ^
-      cashTotal.hashCode ^
       charter.hashCode ^
       charterArticle.hashCode ^
       charterDecision.hashCode ^
@@ -5993,7 +5829,6 @@ class PersonalTypeCodecSeam {
       compiledLine.hashCode ^
       driverInput.hashCode ^
       dropLine.hashCode ^
-      entry.hashCode ^
       failure.hashCode ^
       failureKind.hashCode ^
       goalInput.hashCode ^
@@ -6128,7 +5963,6 @@ class PersonalTypeCodecSeam {
       identical(this, other) ||
       other is PersonalTypeCodecSeam &&
           runtimeType == other.runtimeType &&
-          account == other.account &&
           agentCap == other.agentCap &&
           agentProposal == other.agentProposal &&
           agentRun == other.agentRun &&
@@ -6146,8 +5980,6 @@ class PersonalTypeCodecSeam {
           callTaxEstimate == other.callTaxEstimate &&
           callTranche == other.callTranche &&
           capacityFactor == other.capacityFactor &&
-          cashMove == other.cashMove &&
-          cashTotal == other.cashTotal &&
           charter == other.charter &&
           charterArticle == other.charterArticle &&
           charterDecision == other.charterDecision &&
@@ -6169,7 +6001,6 @@ class PersonalTypeCodecSeam {
           compiledLine == other.compiledLine &&
           driverInput == other.driverInput &&
           dropLine == other.dropLine &&
-          entry == other.entry &&
           failure == other.failure &&
           failureKind == other.failureKind &&
           goalInput == other.goalInput &&
