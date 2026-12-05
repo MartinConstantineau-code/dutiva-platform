@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 9815481;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 652200713;
 
 // Section: executor
 
@@ -3669,7 +3669,7 @@ fn wire__crate__api__ops__OpsCore_ops_helm_local_turn_impl(
             let api_thread_id = <Option<String>>::sse_decode(&mut deserializer);
             let api_text = <String>::sse_decode(&mut deserializer);
             let api_lang = <String>::sse_decode(&mut deserializer);
-            let api_files = <Vec<crate::api::core::OpsAttachment>>::sse_decode(&mut deserializer);
+            let api_files = <Vec<crate::api::ops::OpsAttachment>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4149,7 +4149,7 @@ fn wire__crate__api__ops__OpsCore_ops_helm_send_impl(
             let api_thread_id = <Option<String>>::sse_decode(&mut deserializer);
             let api_text = <String>::sse_decode(&mut deserializer);
             let api_lang = <String>::sse_decode(&mut deserializer);
-            let api_files = <Vec<crate::api::core::OpsAttachment>>::sse_decode(&mut deserializer);
+            let api_files = <Vec<crate::api::ops::OpsAttachment>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -5808,7 +5808,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_account_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_a = <crate::api::core::OpsAccount>::sse_decode(&mut deserializer);
+            let api_a = <crate::api::ops::OpsAccount>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -5859,7 +5859,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_activity_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_a = <crate::api::core::OpsActivity>::sse_decode(&mut deserializer);
+            let api_a = <crate::api::ops::OpsActivity>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -5910,7 +5910,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_capital_call_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_c = <crate::api::core::OpsCapitalCall>::sse_decode(&mut deserializer);
+            let api_c = <crate::api::ops::OpsCapitalCall>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -5961,7 +5961,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_commitment_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_c = <crate::api::core::OpsCommitment>::sse_decode(&mut deserializer);
+            let api_c = <crate::api::ops::OpsCommitment>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6012,7 +6012,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_comms_draft_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_d = <crate::api::core::OpsCommsDraft>::sse_decode(&mut deserializer);
+            let api_d = <crate::api::ops::OpsCommsDraft>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6063,7 +6063,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_comms_log_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_l = <crate::api::core::OpsCommsLog>::sse_decode(&mut deserializer);
+            let api_l = <crate::api::ops::OpsCommsLog>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6114,7 +6114,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_company_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_c = <crate::api::core::OpsCompany>::sse_decode(&mut deserializer);
+            let api_c = <crate::api::ops::OpsCompany>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6165,7 +6165,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_contact_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_c = <crate::api::core::OpsContact>::sse_decode(&mut deserializer);
+            let api_c = <crate::api::ops::OpsContact>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6216,7 +6216,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_deal_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_d = <crate::api::core::OpsDeal>::sse_decode(&mut deserializer);
+            let api_d = <crate::api::ops::OpsDeal>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6267,7 +6267,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_document_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_d = <crate::api::core::OpsDocument>::sse_decode(&mut deserializer);
+            let api_d = <crate::api::ops::OpsDocument>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6318,7 +6318,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_document_link_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_l = <crate::api::core::OpsDocumentLink>::sse_decode(&mut deserializer);
+            let api_l = <crate::api::ops::OpsDocumentLink>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6369,7 +6369,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_entity_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_e = <crate::api::core::OpsEntity>::sse_decode(&mut deserializer);
+            let api_e = <crate::api::ops::OpsEntity>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6420,7 +6420,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_filing_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_f = <crate::api::core::OpsFiling>::sse_decode(&mut deserializer);
+            let api_f = <crate::api::ops::OpsFiling>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6471,7 +6471,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_finance_decision_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_d = <crate::api::core::OpsFinanceDecision>::sse_decode(&mut deserializer);
+            let api_d = <crate::api::ops::OpsFinanceDecision>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6524,7 +6524,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_gov_decision_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_d = <crate::api::core::OpsGovDecision>::sse_decode(&mut deserializer);
+            let api_d = <crate::api::ops::OpsGovDecision>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6575,7 +6575,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_gov_record_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_r = <crate::api::core::OpsGovRecord>::sse_decode(&mut deserializer);
+            let api_r = <crate::api::ops::OpsGovRecord>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6626,7 +6626,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_holding_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_h = <crate::api::core::OpsHolding>::sse_decode(&mut deserializer);
+            let api_h = <crate::api::ops::OpsHolding>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6677,7 +6677,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_knowledge_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_k = <crate::api::core::OpsKnowledgeEntry>::sse_decode(&mut deserializer);
+            let api_k = <crate::api::ops::OpsKnowledgeEntry>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6728,7 +6728,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_movement_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_m = <crate::api::core::OpsMovement>::sse_decode(&mut deserializer);
+            let api_m = <crate::api::ops::OpsMovement>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6779,7 +6779,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_officer_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_o = <crate::api::core::OpsOfficer>::sse_decode(&mut deserializer);
+            let api_o = <crate::api::ops::OpsOfficer>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6830,7 +6830,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_opportunity_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_o = <crate::api::core::OpsOpportunity>::sse_decode(&mut deserializer);
+            let api_o = <crate::api::ops::OpsOpportunity>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6881,7 +6881,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_party_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_p = <crate::api::core::OpsParty>::sse_decode(&mut deserializer);
+            let api_p = <crate::api::ops::OpsParty>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6932,7 +6932,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_plan_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_p = <crate::api::core::OpsPlan>::sse_decode(&mut deserializer);
+            let api_p = <crate::api::ops::OpsPlan>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6983,7 +6983,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_plan_step_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_s = <crate::api::core::OpsPlanStep>::sse_decode(&mut deserializer);
+            let api_s = <crate::api::ops::OpsPlanStep>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -7034,7 +7034,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_shareholder_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_h = <crate::api::core::OpsShareholder>::sse_decode(&mut deserializer);
+            let api_h = <crate::api::ops::OpsShareholder>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -7085,7 +7085,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_task_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_t = <crate::api::core::OpsTask>::sse_decode(&mut deserializer);
+            let api_t = <crate::api::ops::OpsTask>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -7136,7 +7136,7 @@ fn wire__crate__api__ops__OpsCore_ops_save_workflow_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<OpsCore>,
             >>::sse_decode(&mut deserializer);
-            let api_w = <crate::api::core::OpsWorkflow>::sse_decode(&mut deserializer);
+            let api_w = <crate::api::ops::OpsWorkflow>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -8393,6 +8393,870 @@ fn wire__crate__api__ops__OpsCore_verify_code_impl(
         },
     )
 }
+fn wire__crate__api__ops__ops_account_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_account_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsAccount::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_activity_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_activity_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsActivity::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_capital_call_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_capital_call_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsCapitalCall::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_commitment_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_commitment_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsCommitment::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_comms_draft_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_comms_draft_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsCommsDraft::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_comms_log_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_comms_log_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsCommsLog::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_company_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_company_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsCompany::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_contact_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_contact_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsContact::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_deal_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_deal_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsDeal::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_document_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_document_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsDocument::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_document_link_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_document_link_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsDocumentLink::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_entity_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_entity_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsEntity::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_filing_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_filing_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsFiling::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_finance_decision_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_finance_decision_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsFinanceDecision::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_gov_decision_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_gov_decision_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsGovDecision::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_gov_record_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_gov_record_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsGovRecord::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_holding_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_holding_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsHolding::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_knowledge_entry_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_knowledge_entry_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsKnowledgeEntry::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_movement_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_movement_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsMovement::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_officer_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_officer_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsOfficer::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_opportunity_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_opportunity_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsOpportunity::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_party_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_party_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsParty::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_plan_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_plan_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsPlan::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_plan_step_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_plan_step_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsPlanStep::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_shareholder_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_shareholder_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsShareholder::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_task_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_task_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsTask::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ops__ops_workflow_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ops_workflow_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ops::OpsWorkflow::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 
 // Section: static_checks
 
@@ -8447,18 +9311,18 @@ const _: fn() = || {
         let _: Vec<String> = AgentStep.args;
     }
     {
-        let OpsAccountBalance = None::<crate::api::core::OpsAccountBalance>.unwrap();
+        let OpsAccountBalance = None::<crate::api::ops::OpsAccountBalance>.unwrap();
         let _: String = OpsAccountBalance.account_id;
         let _: String = OpsAccountBalance.balance;
         let _: String = OpsAccountBalance.currency;
     }
     {
-        let OpsAttachment = None::<crate::api::core::OpsAttachment>.unwrap();
+        let OpsAttachment = None::<crate::api::ops::OpsAttachment>.unwrap();
         let _: String = OpsAttachment.name;
         let _: Vec<u8> = OpsAttachment.bytes;
     }
     {
-        let OpsAuditEvent = None::<crate::api::core::OpsAuditEvent>.unwrap();
+        let OpsAuditEvent = None::<crate::api::ops::OpsAuditEvent>.unwrap();
         let _: String = OpsAuditEvent.id;
         let _: Option<String> = OpsAuditEvent.actor_user_id;
         let _: String = OpsAuditEvent.action;
@@ -8468,18 +9332,18 @@ const _: fn() = || {
         let _: Option<String> = OpsAuditEvent.created_at;
     }
     {
-        let OpsChatLine = None::<crate::api::core::OpsChatLine>.unwrap();
+        let OpsChatLine = None::<crate::api::ops::OpsChatLine>.unwrap();
         let _: String = OpsChatLine.role;
         let _: String = OpsChatLine.content;
     }
     {
-        let OpsExportFile = None::<crate::api::core::OpsExportFile>.unwrap();
+        let OpsExportFile = None::<crate::api::ops::OpsExportFile>.unwrap();
         let _: String = OpsExportFile.name;
         let _: String = OpsExportFile.mime;
         let _: String = OpsExportFile.text;
     }
     {
-        let OpsHelmDraft = None::<crate::api::core::OpsHelmDraft>.unwrap();
+        let OpsHelmDraft = None::<crate::api::ops::OpsHelmDraft>.unwrap();
         let _: String = OpsHelmDraft.kind;
         let _: Option<String> = OpsHelmDraft.id;
         let _: String = OpsHelmDraft.title;
@@ -8489,12 +9353,12 @@ const _: fn() = || {
         let _: String = OpsHelmDraft.channel;
         let _: Option<String> = OpsHelmDraft.mailto;
         let _: Option<String> = OpsHelmDraft.version_id;
-        let _: Vec<crate::api::core::OpsHelmPlanStep> = OpsHelmDraft.steps;
+        let _: Vec<crate::api::ops::OpsHelmPlanStep> = OpsHelmDraft.steps;
         let _: Option<String> = OpsHelmDraft.crisis_reply;
         let _: bool = OpsHelmDraft.others;
     }
     {
-        let OpsHelmMemory = None::<crate::api::core::OpsHelmMemory>.unwrap();
+        let OpsHelmMemory = None::<crate::api::ops::OpsHelmMemory>.unwrap();
         let _: String = OpsHelmMemory.id;
         let _: String = OpsHelmMemory.kind;
         let _: String = OpsHelmMemory.key;
@@ -8502,17 +9366,17 @@ const _: fn() = || {
         let _: String = OpsHelmMemory.scope;
     }
     {
-        let OpsHelmMessage = None::<crate::api::core::OpsHelmMessage>.unwrap();
+        let OpsHelmMessage = None::<crate::api::ops::OpsHelmMessage>.unwrap();
         let _: String = OpsHelmMessage.role;
         let _: String = OpsHelmMessage.content;
         let _: Option<String> = OpsHelmMessage.at;
         let _: Option<String> = OpsHelmMessage.message_id;
-        let _: Vec<crate::api::core::OpsHelmOutcome> = OpsHelmMessage.outcomes;
-        let _: Vec<crate::api::core::OpsHelmSource> = OpsHelmMessage.sources;
+        let _: Vec<crate::api::ops::OpsHelmOutcome> = OpsHelmMessage.outcomes;
+        let _: Vec<crate::api::ops::OpsHelmSource> = OpsHelmMessage.sources;
         let _: Option<i32> = OpsHelmMessage.feedback;
     }
     {
-        let OpsHelmOutcome = None::<crate::api::core::OpsHelmOutcome>.unwrap();
+        let OpsHelmOutcome = None::<crate::api::ops::OpsHelmOutcome>.unwrap();
         let _: String = OpsHelmOutcome.kind;
         let _: String = OpsHelmOutcome.tool_id;
         let _: bool = OpsHelmOutcome.ok;
@@ -8526,12 +9390,12 @@ const _: fn() = || {
         let _: bool = OpsHelmOutcome.undone;
     }
     {
-        let OpsHelmPlanStep = None::<crate::api::core::OpsHelmPlanStep>.unwrap();
+        let OpsHelmPlanStep = None::<crate::api::ops::OpsHelmPlanStep>.unwrap();
         let _: String = OpsHelmPlanStep.title;
         let _: i32 = OpsHelmPlanStep.offset_days;
     }
     {
-        let OpsHelmProposal = None::<crate::api::core::OpsHelmProposal>.unwrap();
+        let OpsHelmProposal = None::<crate::api::ops::OpsHelmProposal>.unwrap();
         let _: String = OpsHelmProposal.id;
         let _: Option<String> = OpsHelmProposal.member_id;
         let _: String = OpsHelmProposal.tool_id;
@@ -8546,24 +9410,24 @@ const _: fn() = || {
         let _: bool = OpsHelmProposal.may_dismiss;
     }
     {
-        let OpsHelmReply = None::<crate::api::core::OpsHelmReply>.unwrap();
+        let OpsHelmReply = None::<crate::api::ops::OpsHelmReply>.unwrap();
         let _: String = OpsHelmReply.kind;
         let _: Option<String> = OpsHelmReply.thread_id;
         let _: String = OpsHelmReply.reply;
         let _: bool = OpsHelmReply.others;
         let _: Option<String> = OpsHelmReply.message_id;
-        let _: Vec<crate::api::core::OpsHelmOutcome> = OpsHelmReply.outcomes;
-        let _: Vec<crate::api::core::OpsHelmSource> = OpsHelmReply.sources;
+        let _: Vec<crate::api::ops::OpsHelmOutcome> = OpsHelmReply.outcomes;
+        let _: Vec<crate::api::ops::OpsHelmSource> = OpsHelmReply.sources;
         let _: Vec<String> = OpsHelmReply.suggests;
     }
     {
-        let OpsHelmSettled = None::<crate::api::core::OpsHelmSettled>.unwrap();
+        let OpsHelmSettled = None::<crate::api::ops::OpsHelmSettled>.unwrap();
         let _: String = OpsHelmSettled.proposal_id;
         let _: String = OpsHelmSettled.status;
         let _: Option<String> = OpsHelmSettled.error;
     }
     {
-        let OpsHelmSource = None::<crate::api::core::OpsHelmSource>.unwrap();
+        let OpsHelmSource = None::<crate::api::ops::OpsHelmSource>.unwrap();
         let _: String = OpsHelmSource.kind;
         let _: String = OpsHelmSource.tool_id;
         let _: u32 = OpsHelmSource.count;
@@ -8572,40 +9436,40 @@ const _: fn() = || {
         let _: String = OpsHelmSource.label;
     }
     {
-        let OpsHelmSummary = None::<crate::api::core::OpsHelmSummary>.unwrap();
+        let OpsHelmSummary = None::<crate::api::ops::OpsHelmSummary>.unwrap();
         let _: String = OpsHelmSummary.scope;
         let _: String = OpsHelmSummary.stats;
         let _: String = OpsHelmSummary.intro;
         let _: String = OpsHelmSummary.source;
     }
     {
-        let OpsHelmThread = None::<crate::api::core::OpsHelmThread>.unwrap();
+        let OpsHelmThread = None::<crate::api::ops::OpsHelmThread>.unwrap();
         let _: String = OpsHelmThread.id;
         let _: String = OpsHelmThread.title;
         let _: Option<String> = OpsHelmThread.updated_at;
         let _: bool = OpsHelmThread.local;
     }
     {
-        let OpsHelmTool = None::<crate::api::core::OpsHelmTool>.unwrap();
+        let OpsHelmTool = None::<crate::api::ops::OpsHelmTool>.unwrap();
         let _: String = OpsHelmTool.id;
         let _: String = OpsHelmTool.risk;
         let _: Option<String> = OpsHelmTool.module;
     }
     {
-        let OpsHelmTools = None::<crate::api::core::OpsHelmTools>.unwrap();
+        let OpsHelmTools = None::<crate::api::ops::OpsHelmTools>.unwrap();
         let _: String = OpsHelmTools.role;
         let _: String = OpsHelmTools.tier;
-        let _: Vec<crate::api::core::OpsHelmTool> = OpsHelmTools.tools;
+        let _: Vec<crate::api::ops::OpsHelmTool> = OpsHelmTools.tools;
     }
     {
-        let OpsHelmTurn = None::<crate::api::core::OpsHelmTurn>.unwrap();
+        let OpsHelmTurn = None::<crate::api::ops::OpsHelmTurn>.unwrap();
         let _: String = OpsHelmTurn.kind;
         let _: bool = OpsHelmTurn.others;
         let _: Option<String> = OpsHelmTurn.crisis_reply;
-        let _: Vec<crate::api::core::OpsChatLine> = OpsHelmTurn.lines;
+        let _: Vec<crate::api::ops::OpsChatLine> = OpsHelmTurn.lines;
     }
     {
-        let OpsInvitation = None::<crate::api::core::OpsInvitation>.unwrap();
+        let OpsInvitation = None::<crate::api::ops::OpsInvitation>.unwrap();
         let _: String = OpsInvitation.id;
         let _: String = OpsInvitation.email;
         let _: String = OpsInvitation.role;
@@ -8615,21 +9479,21 @@ const _: fn() = || {
         let _: Option<String> = OpsInvitation.created_at;
     }
     {
-        let OpsOwnModel = None::<crate::api::core::OpsOwnModel>.unwrap();
+        let OpsOwnModel = None::<crate::api::ops::OpsOwnModel>.unwrap();
         let _: String = OpsOwnModel.url;
         let _: String = OpsOwnModel.model;
         let _: bool = OpsOwnModel.has_key;
         let _: bool = OpsOwnModel.cloud;
     }
     {
-        let OpsRecentItem = None::<crate::api::core::OpsRecentItem>.unwrap();
+        let OpsRecentItem = None::<crate::api::ops::OpsRecentItem>.unwrap();
         let _: String = OpsRecentItem.kind;
         let _: String = OpsRecentItem.id;
         let _: String = OpsRecentItem.title;
         let _: String = OpsRecentItem.at;
     }
     {
-        let OpsRecordKind = None::<crate::api::core::OpsRecordKind>.unwrap();
+        let OpsRecordKind = None::<crate::api::ops::OpsRecordKind>.unwrap();
         let _: String = OpsRecordKind.kind;
         let _: String = OpsRecordKind.table;
         let _: Vec<String> = OpsRecordKind.modules;
@@ -8638,12 +9502,12 @@ const _: fn() = || {
         let _: Vec<String> = OpsRecordKind.reach;
     }
     {
-        let OpsRecordRef = None::<crate::api::core::OpsRecordRef>.unwrap();
+        let OpsRecordRef = None::<crate::api::ops::OpsRecordRef>.unwrap();
         let _: String = OpsRecordRef.id;
         let _: String = OpsRecordRef.title;
     }
     {
-        let OpsTeamMember = None::<crate::api::core::OpsTeamMember>.unwrap();
+        let OpsTeamMember = None::<crate::api::ops::OpsTeamMember>.unwrap();
         let _: String = OpsTeamMember.id;
         let _: String = OpsTeamMember.user_id;
         let _: String = OpsTeamMember.email;
@@ -8654,7 +9518,7 @@ const _: fn() = || {
         let _: Option<String> = OpsTeamMember.joined_at;
     }
     {
-        let OpsWorkflowRun = None::<crate::api::core::OpsWorkflowRun>.unwrap();
+        let OpsWorkflowRun = None::<crate::api::ops::OpsWorkflowRun>.unwrap();
         let _: String = OpsWorkflowRun.id;
         let _: String = OpsWorkflowRun.workflow_id;
         let _: Option<String> = OpsWorkflowRun.fired_at;
@@ -8917,25 +9781,25 @@ impl SseDecode for Vec<crate::api::core::AgentStep> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsAccount> {
+impl SseDecode for Vec<crate::api::ops::OpsAccount> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsAccount>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsAccount>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsAccountBalance> {
+impl SseDecode for Vec<crate::api::ops::OpsAccountBalance> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsAccountBalance>::sse_decode(
+            ans_.push(<crate::api::ops::OpsAccountBalance>::sse_decode(
                 deserializer,
             ));
         }
@@ -8943,169 +9807,181 @@ impl SseDecode for Vec<crate::api::core::OpsAccountBalance> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsActivity> {
+impl SseDecode for Vec<crate::api::ops::OpsActivity> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsActivity>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsActivity>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsApproval> {
+impl SseDecode for Vec<crate::api::ops::OpsApproval> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsApproval>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsApproval>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsAttachment> {
+impl SseDecode for Vec<crate::api::ops::OpsAttachment> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsAttachment>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsAttachment>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsAuditEvent> {
+impl SseDecode for Vec<crate::api::ops::OpsAuditEvent> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsAuditEvent>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsAuditEvent>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsCapitalCall> {
+impl SseDecode for Vec<crate::api::ops::OpsCapitalCall> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsCapitalCall>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsCapitalCall>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsChatLine> {
+impl SseDecode for Vec<crate::api::ops::OpsChatLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsChatLine>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsChatLine>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsCommitment> {
+impl SseDecode for Vec<crate::api::ops::OpsCommitment> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsCommitment>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsCommitment>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsCommsDraft> {
+impl SseDecode for Vec<crate::api::ops::OpsCommsDraft> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsCommsDraft>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsCommsDraft>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsCommsLog> {
+impl SseDecode for Vec<crate::api::ops::OpsCommsLog> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsCommsLog>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsCommsLog>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsCompany> {
+impl SseDecode for Vec<crate::api::ops::OpsCompany> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsCompany>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsCompany>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsContact> {
+impl SseDecode for Vec<crate::api::ops::OpsContact> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsContact>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsContact>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsDeal> {
+impl SseDecode for Vec<crate::api::ops::OpsDeal> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsDeal>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsDeal>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsDocument> {
+impl SseDecode for Vec<crate::api::ops::OpsDocument> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsDocument>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsDocument>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsDocumentLink> {
+impl SseDecode for Vec<crate::api::ops::OpsDocumentLink> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsDocumentLink>::sse_decode(
+            ans_.push(<crate::api::ops::OpsDocumentLink>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::ops::OpsDocumentVersion> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::ops::OpsDocumentVersion>::sse_decode(
                 deserializer,
             ));
         }
@@ -9113,13 +9989,49 @@ impl SseDecode for Vec<crate::api::core::OpsDocumentLink> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsDocumentVersion> {
+impl SseDecode for Vec<crate::api::ops::OpsEntity> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsDocumentVersion>::sse_decode(
+            ans_.push(<crate::api::ops::OpsEntity>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::ops::OpsExportFile> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::ops::OpsExportFile>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::ops::OpsFiling> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::ops::OpsFiling>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::ops::OpsFinanceDecision> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::ops::OpsFinanceDecision>::sse_decode(
                 deserializer,
             ));
         }
@@ -9127,49 +10039,157 @@ impl SseDecode for Vec<crate::api::core::OpsDocumentVersion> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsEntity> {
+impl SseDecode for Vec<crate::api::ops::OpsGovDecision> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsEntity>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsGovDecision>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsExportFile> {
+impl SseDecode for Vec<crate::api::ops::OpsGovRecord> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsExportFile>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsGovRecord>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsFiling> {
+impl SseDecode for Vec<crate::api::ops::OpsHelmMemory> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsFiling>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsHelmMemory>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsFinanceDecision> {
+impl SseDecode for Vec<crate::api::ops::OpsHelmMessage> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsFinanceDecision>::sse_decode(
+            ans_.push(<crate::api::ops::OpsHelmMessage>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::ops::OpsHelmOutcome> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::ops::OpsHelmOutcome>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::ops::OpsHelmPlanStep> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::ops::OpsHelmPlanStep>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::ops::OpsHelmProposal> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::ops::OpsHelmProposal>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::ops::OpsHelmSource> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::ops::OpsHelmSource>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::ops::OpsHelmThread> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::ops::OpsHelmThread>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::ops::OpsHelmTool> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::ops::OpsHelmTool>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::ops::OpsHolding> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::ops::OpsHolding>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::ops::OpsInvitation> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::ops::OpsInvitation>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::ops::OpsKnowledgeEntry> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::ops::OpsKnowledgeEntry>::sse_decode(
                 deserializer,
             ));
         }
@@ -9177,357 +10197,193 @@ impl SseDecode for Vec<crate::api::core::OpsFinanceDecision> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsGovDecision> {
+impl SseDecode for Vec<crate::api::ops::OpsMembership> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsGovDecision>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsMembership>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsGovRecord> {
+impl SseDecode for Vec<crate::api::ops::OpsMovement> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsGovRecord>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsMovement>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsHelmMemory> {
+impl SseDecode for Vec<crate::api::ops::OpsNotification> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsHelmMemory>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsNotification>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsHelmMessage> {
+impl SseDecode for Vec<crate::api::ops::OpsOfficer> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsHelmMessage>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsOfficer>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsHelmOutcome> {
+impl SseDecode for Vec<crate::api::ops::OpsOpportunity> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsHelmOutcome>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsOpportunity>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsHelmPlanStep> {
+impl SseDecode for Vec<crate::api::ops::OpsParty> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsHelmPlanStep>::sse_decode(
-                deserializer,
-            ));
+            ans_.push(<crate::api::ops::OpsParty>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsHelmProposal> {
+impl SseDecode for Vec<crate::api::ops::OpsPlan> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsHelmProposal>::sse_decode(
-                deserializer,
-            ));
+            ans_.push(<crate::api::ops::OpsPlan>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsHelmSource> {
+impl SseDecode for Vec<crate::api::ops::OpsPlanStep> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsHelmSource>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsPlanStep>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsHelmThread> {
+impl SseDecode for Vec<crate::api::ops::OpsRecentItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsHelmThread>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsRecentItem>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsHelmTool> {
+impl SseDecode for Vec<crate::api::ops::OpsRecordKind> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsHelmTool>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsRecordKind>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsHolding> {
+impl SseDecode for Vec<crate::api::ops::OpsRecordRef> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsHolding>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsRecordRef>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsInvitation> {
+impl SseDecode for Vec<crate::api::ops::OpsShareholder> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsInvitation>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsShareholder>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsKnowledgeEntry> {
+impl SseDecode for Vec<crate::api::ops::OpsTask> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsKnowledgeEntry>::sse_decode(
-                deserializer,
-            ));
+            ans_.push(<crate::api::ops::OpsTask>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsMembership> {
+impl SseDecode for Vec<crate::api::ops::OpsTeamMember> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsMembership>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsTeamMember>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsMovement> {
+impl SseDecode for Vec<crate::api::ops::OpsWorkflow> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsMovement>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsWorkflow>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OpsNotification> {
+impl SseDecode for Vec<crate::api::ops::OpsWorkflowRun> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsNotification>::sse_decode(
-                deserializer,
-            ));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::OpsOfficer> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsOfficer>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::OpsOpportunity> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsOpportunity>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::OpsParty> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsParty>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::OpsPlan> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsPlan>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::OpsPlanStep> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsPlanStep>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::OpsRecentItem> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsRecentItem>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::OpsRecordKind> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsRecordKind>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::OpsRecordRef> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsRecordRef>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::OpsShareholder> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsShareholder>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::OpsTask> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsTask>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::OpsTeamMember> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsTeamMember>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::OpsWorkflow> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsWorkflow>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::OpsWorkflowRun> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OpsWorkflowRun>::sse_decode(deserializer));
+            ans_.push(<crate::api::ops::OpsWorkflowRun>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -9545,7 +10401,7 @@ impl SseDecode for Vec<u8> {
     }
 }
 
-impl SseDecode for crate::api::core::OpsAccount {
+impl SseDecode for crate::api::ops::OpsAccount {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9557,7 +10413,7 @@ impl SseDecode for crate::api::core::OpsAccount {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsAccount {
+        return crate::api::ops::OpsAccount {
             id: var_id,
             entity_id: var_entityId,
             name: var_name,
@@ -9571,13 +10427,13 @@ impl SseDecode for crate::api::core::OpsAccount {
     }
 }
 
-impl SseDecode for crate::api::core::OpsAccountBalance {
+impl SseDecode for crate::api::ops::OpsAccountBalance {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_accountId = <String>::sse_decode(deserializer);
         let mut var_balance = <String>::sse_decode(deserializer);
         let mut var_currency = <String>::sse_decode(deserializer);
-        return crate::api::core::OpsAccountBalance {
+        return crate::api::ops::OpsAccountBalance {
             account_id: var_accountId,
             balance: var_balance,
             currency: var_currency,
@@ -9585,7 +10441,7 @@ impl SseDecode for crate::api::core::OpsAccountBalance {
     }
 }
 
-impl SseDecode for crate::api::core::OpsActivity {
+impl SseDecode for crate::api::ops::OpsActivity {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9600,7 +10456,7 @@ impl SseDecode for crate::api::core::OpsActivity {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsActivity {
+        return crate::api::ops::OpsActivity {
             id: var_id,
             contact_id: var_contactId,
             company_id: var_companyId,
@@ -9617,7 +10473,7 @@ impl SseDecode for crate::api::core::OpsActivity {
     }
 }
 
-impl SseDecode for crate::api::core::OpsApproval {
+impl SseDecode for crate::api::ops::OpsApproval {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9631,7 +10487,7 @@ impl SseDecode for crate::api::core::OpsApproval {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsApproval {
+        return crate::api::ops::OpsApproval {
             id: var_id,
             subject_type: var_subjectType,
             subject_id: var_subjectId,
@@ -9647,19 +10503,19 @@ impl SseDecode for crate::api::core::OpsApproval {
     }
 }
 
-impl SseDecode for crate::api::core::OpsAttachment {
+impl SseDecode for crate::api::ops::OpsAttachment {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_bytes = <Vec<u8>>::sse_decode(deserializer);
-        return crate::api::core::OpsAttachment {
+        return crate::api::ops::OpsAttachment {
             name: var_name,
             bytes: var_bytes,
         };
     }
 }
 
-impl SseDecode for crate::api::core::OpsAuditEvent {
+impl SseDecode for crate::api::ops::OpsAuditEvent {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9669,7 +10525,7 @@ impl SseDecode for crate::api::core::OpsAuditEvent {
         let mut var_entityId = <Option<String>>::sse_decode(deserializer);
         let mut var_detail = <String>::sse_decode(deserializer);
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsAuditEvent {
+        return crate::api::ops::OpsAuditEvent {
             id: var_id,
             actor_user_id: var_actorUserId,
             action: var_action,
@@ -9681,7 +10537,7 @@ impl SseDecode for crate::api::core::OpsAuditEvent {
     }
 }
 
-impl SseDecode for crate::api::core::OpsCapitalCall {
+impl SseDecode for crate::api::ops::OpsCapitalCall {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9695,7 +10551,7 @@ impl SseDecode for crate::api::core::OpsCapitalCall {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsCapitalCall {
+        return crate::api::ops::OpsCapitalCall {
             id: var_id,
             commitment_id: var_commitmentId,
             status: var_status,
@@ -9711,19 +10567,19 @@ impl SseDecode for crate::api::core::OpsCapitalCall {
     }
 }
 
-impl SseDecode for crate::api::core::OpsChatLine {
+impl SseDecode for crate::api::ops::OpsChatLine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_role = <String>::sse_decode(deserializer);
         let mut var_content = <String>::sse_decode(deserializer);
-        return crate::api::core::OpsChatLine {
+        return crate::api::ops::OpsChatLine {
             role: var_role,
             content: var_content,
         };
     }
 }
 
-impl SseDecode for crate::api::core::OpsCommitment {
+impl SseDecode for crate::api::ops::OpsCommitment {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9736,7 +10592,7 @@ impl SseDecode for crate::api::core::OpsCommitment {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsCommitment {
+        return crate::api::ops::OpsCommitment {
             id: var_id,
             party_id: var_partyId,
             entity_id: var_entityId,
@@ -9751,7 +10607,7 @@ impl SseDecode for crate::api::core::OpsCommitment {
     }
 }
 
-impl SseDecode for crate::api::core::OpsCommsDraft {
+impl SseDecode for crate::api::ops::OpsCommsDraft {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9767,7 +10623,7 @@ impl SseDecode for crate::api::core::OpsCommsDraft {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsCommsDraft {
+        return crate::api::ops::OpsCommsDraft {
             id: var_id,
             channel: var_channel,
             subject: var_subject,
@@ -9785,7 +10641,7 @@ impl SseDecode for crate::api::core::OpsCommsDraft {
     }
 }
 
-impl SseDecode for crate::api::core::OpsCommsLog {
+impl SseDecode for crate::api::ops::OpsCommsLog {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9799,7 +10655,7 @@ impl SseDecode for crate::api::core::OpsCommsLog {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsCommsLog {
+        return crate::api::ops::OpsCommsLog {
             id: var_id,
             channel: var_channel,
             direction: var_direction,
@@ -9815,7 +10671,7 @@ impl SseDecode for crate::api::core::OpsCommsLog {
     }
 }
 
-impl SseDecode for crate::api::core::OpsCompany {
+impl SseDecode for crate::api::ops::OpsCompany {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9827,7 +10683,7 @@ impl SseDecode for crate::api::core::OpsCompany {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsCompany {
+        return crate::api::ops::OpsCompany {
             id: var_id,
             name: var_name,
             domain: var_domain,
@@ -9841,7 +10697,7 @@ impl SseDecode for crate::api::core::OpsCompany {
     }
 }
 
-impl SseDecode for crate::api::core::OpsContact {
+impl SseDecode for crate::api::ops::OpsContact {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9855,7 +10711,7 @@ impl SseDecode for crate::api::core::OpsContact {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsContact {
+        return crate::api::ops::OpsContact {
             id: var_id,
             company_id: var_companyId,
             name: var_name,
@@ -9871,7 +10727,7 @@ impl SseDecode for crate::api::core::OpsContact {
     }
 }
 
-impl SseDecode for crate::api::core::OpsDeal {
+impl SseDecode for crate::api::ops::OpsDeal {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9890,7 +10746,7 @@ impl SseDecode for crate::api::core::OpsDeal {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsDeal {
+        return crate::api::ops::OpsDeal {
             id: var_id,
             entity_id: var_entityId,
             title: var_title,
@@ -9911,7 +10767,7 @@ impl SseDecode for crate::api::core::OpsDeal {
     }
 }
 
-impl SseDecode for crate::api::core::OpsDocument {
+impl SseDecode for crate::api::ops::OpsDocument {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9926,7 +10782,7 @@ impl SseDecode for crate::api::core::OpsDocument {
         let mut var_updatedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsDocument {
+        return crate::api::ops::OpsDocument {
             id: var_id,
             title: var_title,
             folder_path: var_folderPath,
@@ -9943,7 +10799,7 @@ impl SseDecode for crate::api::core::OpsDocument {
     }
 }
 
-impl SseDecode for crate::api::core::OpsDocumentLink {
+impl SseDecode for crate::api::ops::OpsDocumentLink {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9953,7 +10809,7 @@ impl SseDecode for crate::api::core::OpsDocumentLink {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsDocumentLink {
+        return crate::api::ops::OpsDocumentLink {
             id: var_id,
             document_id: var_documentId,
             entity_type: var_entityType,
@@ -9965,7 +10821,7 @@ impl SseDecode for crate::api::core::OpsDocumentLink {
     }
 }
 
-impl SseDecode for crate::api::core::OpsDocumentVersion {
+impl SseDecode for crate::api::ops::OpsDocumentVersion {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9978,7 +10834,7 @@ impl SseDecode for crate::api::core::OpsDocumentVersion {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsDocumentVersion {
+        return crate::api::ops::OpsDocumentVersion {
             id: var_id,
             document_id: var_documentId,
             version_no: var_versionNo,
@@ -9993,19 +10849,19 @@ impl SseDecode for crate::api::core::OpsDocumentVersion {
     }
 }
 
-impl SseDecode for crate::api::core::OpsDoor {
+impl SseDecode for crate::api::ops::OpsDoor {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_needsOrganization = <bool>::sse_decode(deserializer);
-        let mut var_memberships = <Vec<crate::api::core::OpsMembership>>::sse_decode(deserializer);
-        return crate::api::core::OpsDoor {
+        let mut var_memberships = <Vec<crate::api::ops::OpsMembership>>::sse_decode(deserializer);
+        return crate::api::ops::OpsDoor {
             needs_organization: var_needsOrganization,
             memberships: var_memberships,
         };
     }
 }
 
-impl SseDecode for crate::api::core::OpsEntity {
+impl SseDecode for crate::api::ops::OpsEntity {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10017,7 +10873,7 @@ impl SseDecode for crate::api::core::OpsEntity {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsEntity {
+        return crate::api::ops::OpsEntity {
             id: var_id,
             legal_name: var_legalName,
             legal_form: var_legalForm,
@@ -10031,13 +10887,13 @@ impl SseDecode for crate::api::core::OpsEntity {
     }
 }
 
-impl SseDecode for crate::api::core::OpsExportFile {
+impl SseDecode for crate::api::ops::OpsExportFile {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_mime = <String>::sse_decode(deserializer);
         let mut var_text = <String>::sse_decode(deserializer);
-        return crate::api::core::OpsExportFile {
+        return crate::api::ops::OpsExportFile {
             name: var_name,
             mime: var_mime,
             text: var_text,
@@ -10045,7 +10901,7 @@ impl SseDecode for crate::api::core::OpsExportFile {
     }
 }
 
-impl SseDecode for crate::api::core::OpsFiling {
+impl SseDecode for crate::api::ops::OpsFiling {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10059,7 +10915,7 @@ impl SseDecode for crate::api::core::OpsFiling {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsFiling {
+        return crate::api::ops::OpsFiling {
             id: var_id,
             entity_id: var_entityId,
             kind: var_kind,
@@ -10075,7 +10931,7 @@ impl SseDecode for crate::api::core::OpsFiling {
     }
 }
 
-impl SseDecode for crate::api::core::OpsFinanceDecision {
+impl SseDecode for crate::api::ops::OpsFinanceDecision {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10089,7 +10945,7 @@ impl SseDecode for crate::api::core::OpsFinanceDecision {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsFinanceDecision {
+        return crate::api::ops::OpsFinanceDecision {
             id: var_id,
             entity_id: var_entityId,
             deal_id: var_dealId,
@@ -10105,7 +10961,7 @@ impl SseDecode for crate::api::core::OpsFinanceDecision {
     }
 }
 
-impl SseDecode for crate::api::core::OpsGovDecision {
+impl SseDecode for crate::api::ops::OpsGovDecision {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10118,7 +10974,7 @@ impl SseDecode for crate::api::core::OpsGovDecision {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsGovDecision {
+        return crate::api::ops::OpsGovDecision {
             id: var_id,
             entity_id: var_entityId,
             title: var_title,
@@ -10133,7 +10989,7 @@ impl SseDecode for crate::api::core::OpsGovDecision {
     }
 }
 
-impl SseDecode for crate::api::core::OpsGovRecord {
+impl SseDecode for crate::api::ops::OpsGovRecord {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10146,7 +11002,7 @@ impl SseDecode for crate::api::core::OpsGovRecord {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsGovRecord {
+        return crate::api::ops::OpsGovRecord {
             id: var_id,
             entity_id: var_entityId,
             kind: var_kind,
@@ -10161,7 +11017,7 @@ impl SseDecode for crate::api::core::OpsGovRecord {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmDraft {
+impl SseDecode for crate::api::ops::OpsHelmDraft {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
@@ -10173,10 +11029,10 @@ impl SseDecode for crate::api::core::OpsHelmDraft {
         let mut var_channel = <String>::sse_decode(deserializer);
         let mut var_mailto = <Option<String>>::sse_decode(deserializer);
         let mut var_versionId = <Option<String>>::sse_decode(deserializer);
-        let mut var_steps = <Vec<crate::api::core::OpsHelmPlanStep>>::sse_decode(deserializer);
+        let mut var_steps = <Vec<crate::api::ops::OpsHelmPlanStep>>::sse_decode(deserializer);
         let mut var_crisisReply = <Option<String>>::sse_decode(deserializer);
         let mut var_others = <bool>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmDraft {
+        return crate::api::ops::OpsHelmDraft {
             kind: var_kind,
             id: var_id,
             title: var_title,
@@ -10193,7 +11049,7 @@ impl SseDecode for crate::api::core::OpsHelmDraft {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmMemory {
+impl SseDecode for crate::api::ops::OpsHelmMemory {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10201,7 +11057,7 @@ impl SseDecode for crate::api::core::OpsHelmMemory {
         let mut var_key = <String>::sse_decode(deserializer);
         let mut var_value = <String>::sse_decode(deserializer);
         let mut var_scope = <String>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmMemory {
+        return crate::api::ops::OpsHelmMemory {
             id: var_id,
             kind: var_kind,
             key: var_key,
@@ -10211,17 +11067,17 @@ impl SseDecode for crate::api::core::OpsHelmMemory {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmMessage {
+impl SseDecode for crate::api::ops::OpsHelmMessage {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_role = <String>::sse_decode(deserializer);
         let mut var_content = <String>::sse_decode(deserializer);
         let mut var_at = <Option<String>>::sse_decode(deserializer);
         let mut var_messageId = <Option<String>>::sse_decode(deserializer);
-        let mut var_outcomes = <Vec<crate::api::core::OpsHelmOutcome>>::sse_decode(deserializer);
-        let mut var_sources = <Vec<crate::api::core::OpsHelmSource>>::sse_decode(deserializer);
+        let mut var_outcomes = <Vec<crate::api::ops::OpsHelmOutcome>>::sse_decode(deserializer);
+        let mut var_sources = <Vec<crate::api::ops::OpsHelmSource>>::sse_decode(deserializer);
         let mut var_feedback = <Option<i32>>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmMessage {
+        return crate::api::ops::OpsHelmMessage {
             role: var_role,
             content: var_content,
             at: var_at,
@@ -10233,7 +11089,7 @@ impl SseDecode for crate::api::core::OpsHelmMessage {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmOutcome {
+impl SseDecode for crate::api::ops::OpsHelmOutcome {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
@@ -10247,7 +11103,7 @@ impl SseDecode for crate::api::core::OpsHelmOutcome {
         let mut var_status = <String>::sse_decode(deserializer);
         let mut var_error = <Option<String>>::sse_decode(deserializer);
         let mut var_undone = <bool>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmOutcome {
+        return crate::api::ops::OpsHelmOutcome {
             kind: var_kind,
             tool_id: var_toolId,
             ok: var_ok,
@@ -10263,19 +11119,19 @@ impl SseDecode for crate::api::core::OpsHelmOutcome {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmPlanStep {
+impl SseDecode for crate::api::ops::OpsHelmPlanStep {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_offsetDays = <i32>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmPlanStep {
+        return crate::api::ops::OpsHelmPlanStep {
             title: var_title,
             offset_days: var_offsetDays,
         };
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmProposal {
+impl SseDecode for crate::api::ops::OpsHelmProposal {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10290,7 +11146,7 @@ impl SseDecode for crate::api::core::OpsHelmProposal {
         let mut var_error = <Option<String>>::sse_decode(deserializer);
         let mut var_mayConfirm = <bool>::sse_decode(deserializer);
         let mut var_mayDismiss = <bool>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmProposal {
+        return crate::api::ops::OpsHelmProposal {
             id: var_id,
             member_id: var_memberId,
             tool_id: var_toolId,
@@ -10307,7 +11163,7 @@ impl SseDecode for crate::api::core::OpsHelmProposal {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmReply {
+impl SseDecode for crate::api::ops::OpsHelmReply {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
@@ -10315,10 +11171,10 @@ impl SseDecode for crate::api::core::OpsHelmReply {
         let mut var_reply = <String>::sse_decode(deserializer);
         let mut var_others = <bool>::sse_decode(deserializer);
         let mut var_messageId = <Option<String>>::sse_decode(deserializer);
-        let mut var_outcomes = <Vec<crate::api::core::OpsHelmOutcome>>::sse_decode(deserializer);
-        let mut var_sources = <Vec<crate::api::core::OpsHelmSource>>::sse_decode(deserializer);
+        let mut var_outcomes = <Vec<crate::api::ops::OpsHelmOutcome>>::sse_decode(deserializer);
+        let mut var_sources = <Vec<crate::api::ops::OpsHelmSource>>::sse_decode(deserializer);
         let mut var_suggests = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmReply {
+        return crate::api::ops::OpsHelmReply {
             kind: var_kind,
             thread_id: var_threadId,
             reply: var_reply,
@@ -10331,13 +11187,13 @@ impl SseDecode for crate::api::core::OpsHelmReply {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmSettled {
+impl SseDecode for crate::api::ops::OpsHelmSettled {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_proposalId = <String>::sse_decode(deserializer);
         let mut var_status = <String>::sse_decode(deserializer);
         let mut var_error = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmSettled {
+        return crate::api::ops::OpsHelmSettled {
             proposal_id: var_proposalId,
             status: var_status,
             error: var_error,
@@ -10345,7 +11201,7 @@ impl SseDecode for crate::api::core::OpsHelmSettled {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmSource {
+impl SseDecode for crate::api::ops::OpsHelmSource {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
@@ -10354,7 +11210,7 @@ impl SseDecode for crate::api::core::OpsHelmSource {
         let mut var_table = <String>::sse_decode(deserializer);
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_label = <String>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmSource {
+        return crate::api::ops::OpsHelmSource {
             kind: var_kind,
             tool_id: var_toolId,
             count: var_count,
@@ -10365,14 +11221,14 @@ impl SseDecode for crate::api::core::OpsHelmSource {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmSummary {
+impl SseDecode for crate::api::ops::OpsHelmSummary {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_scope = <String>::sse_decode(deserializer);
         let mut var_stats = <String>::sse_decode(deserializer);
         let mut var_intro = <String>::sse_decode(deserializer);
         let mut var_source = <String>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmSummary {
+        return crate::api::ops::OpsHelmSummary {
             scope: var_scope,
             stats: var_stats,
             intro: var_intro,
@@ -10381,14 +11237,14 @@ impl SseDecode for crate::api::core::OpsHelmSummary {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmThread {
+impl SseDecode for crate::api::ops::OpsHelmThread {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_updatedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_local = <bool>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmThread {
+        return crate::api::ops::OpsHelmThread {
             id: var_id,
             title: var_title,
             updated_at: var_updatedAt,
@@ -10397,13 +11253,13 @@ impl SseDecode for crate::api::core::OpsHelmThread {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmTool {
+impl SseDecode for crate::api::ops::OpsHelmTool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_risk = <String>::sse_decode(deserializer);
         let mut var_module = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmTool {
+        return crate::api::ops::OpsHelmTool {
             id: var_id,
             risk: var_risk,
             module: var_module,
@@ -10411,13 +11267,13 @@ impl SseDecode for crate::api::core::OpsHelmTool {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmTools {
+impl SseDecode for crate::api::ops::OpsHelmTools {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_role = <String>::sse_decode(deserializer);
         let mut var_tier = <String>::sse_decode(deserializer);
-        let mut var_tools = <Vec<crate::api::core::OpsHelmTool>>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmTools {
+        let mut var_tools = <Vec<crate::api::ops::OpsHelmTool>>::sse_decode(deserializer);
+        return crate::api::ops::OpsHelmTools {
             role: var_role,
             tier: var_tier,
             tools: var_tools,
@@ -10425,14 +11281,14 @@ impl SseDecode for crate::api::core::OpsHelmTools {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHelmTurn {
+impl SseDecode for crate::api::ops::OpsHelmTurn {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
         let mut var_others = <bool>::sse_decode(deserializer);
         let mut var_crisisReply = <Option<String>>::sse_decode(deserializer);
-        let mut var_lines = <Vec<crate::api::core::OpsChatLine>>::sse_decode(deserializer);
-        return crate::api::core::OpsHelmTurn {
+        let mut var_lines = <Vec<crate::api::ops::OpsChatLine>>::sse_decode(deserializer);
+        return crate::api::ops::OpsHelmTurn {
             kind: var_kind,
             others: var_others,
             crisis_reply: var_crisisReply,
@@ -10441,7 +11297,7 @@ impl SseDecode for crate::api::core::OpsHelmTurn {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHolding {
+impl SseDecode for crate::api::ops::OpsHolding {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10457,7 +11313,7 @@ impl SseDecode for crate::api::core::OpsHolding {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsHolding {
+        return crate::api::ops::OpsHolding {
             id: var_id,
             entity_id: var_entityId,
             party_id: var_partyId,
@@ -10475,20 +11331,19 @@ impl SseDecode for crate::api::core::OpsHolding {
     }
 }
 
-impl SseDecode for crate::api::core::OpsHome {
+impl SseDecode for crate::api::ops::OpsHome {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_tasksDueToday = <Vec<crate::api::core::OpsTask>>::sse_decode(deserializer);
-        let mut var_tasksOverdue = <Vec<crate::api::core::OpsTask>>::sse_decode(deserializer);
+        let mut var_tasksDueToday = <Vec<crate::api::ops::OpsTask>>::sse_decode(deserializer);
+        let mut var_tasksOverdue = <Vec<crate::api::ops::OpsTask>>::sse_decode(deserializer);
         let mut var_approvalsWaiting =
-            <Vec<crate::api::core::OpsApproval>>::sse_decode(deserializer);
+            <Vec<crate::api::ops::OpsApproval>>::sse_decode(deserializer);
         let mut var_openOpportunities =
-            <Vec<crate::api::core::OpsOpportunity>>::sse_decode(deserializer);
-        let mut var_recentRecords =
-            <Vec<crate::api::core::OpsRecentItem>>::sse_decode(deserializer);
-        let mut var_upcomingFilings = <Vec<crate::api::core::OpsFiling>>::sse_decode(deserializer);
+            <Vec<crate::api::ops::OpsOpportunity>>::sse_decode(deserializer);
+        let mut var_recentRecords = <Vec<crate::api::ops::OpsRecentItem>>::sse_decode(deserializer);
+        let mut var_upcomingFilings = <Vec<crate::api::ops::OpsFiling>>::sse_decode(deserializer);
         let mut var_unreadNotifications = <u32>::sse_decode(deserializer);
-        return crate::api::core::OpsHome {
+        return crate::api::ops::OpsHome {
             tasks_due_today: var_tasksDueToday,
             tasks_overdue: var_tasksOverdue,
             approvals_waiting: var_approvalsWaiting,
@@ -10500,7 +11355,7 @@ impl SseDecode for crate::api::core::OpsHome {
     }
 }
 
-impl SseDecode for crate::api::core::OpsInvitation {
+impl SseDecode for crate::api::ops::OpsInvitation {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10510,7 +11365,7 @@ impl SseDecode for crate::api::core::OpsInvitation {
         let mut var_accessExpiresAt = <Option<String>>::sse_decode(deserializer);
         let mut var_expiresAt = <Option<String>>::sse_decode(deserializer);
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsInvitation {
+        return crate::api::ops::OpsInvitation {
             id: var_id,
             email: var_email,
             role: var_role,
@@ -10522,7 +11377,7 @@ impl SseDecode for crate::api::core::OpsInvitation {
     }
 }
 
-impl SseDecode for crate::api::core::OpsKnowledgeEntry {
+impl SseDecode for crate::api::ops::OpsKnowledgeEntry {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10537,7 +11392,7 @@ impl SseDecode for crate::api::core::OpsKnowledgeEntry {
         let mut var_updatedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsKnowledgeEntry {
+        return crate::api::ops::OpsKnowledgeEntry {
             id: var_id,
             title: var_title,
             kind: var_kind,
@@ -10554,7 +11409,7 @@ impl SseDecode for crate::api::core::OpsKnowledgeEntry {
     }
 }
 
-impl SseDecode for crate::api::core::OpsMembership {
+impl SseDecode for crate::api::ops::OpsMembership {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_organizationId = <String>::sse_decode(deserializer);
@@ -10573,7 +11428,7 @@ impl SseDecode for crate::api::core::OpsMembership {
         let mut var_modulesRead = <Vec<String>>::sse_decode(deserializer);
         let mut var_modulesWritten = <Vec<String>>::sse_decode(deserializer);
         let mut var_modulesDeleted = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsMembership {
+        return crate::api::ops::OpsMembership {
             organization_id: var_organizationId,
             member_id: var_memberId,
             name: var_name,
@@ -10594,7 +11449,7 @@ impl SseDecode for crate::api::core::OpsMembership {
     }
 }
 
-impl SseDecode for crate::api::core::OpsMovement {
+impl SseDecode for crate::api::ops::OpsMovement {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10607,7 +11462,7 @@ impl SseDecode for crate::api::core::OpsMovement {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsMovement {
+        return crate::api::ops::OpsMovement {
             id: var_id,
             account_id: var_accountId,
             amount: var_amount,
@@ -10622,7 +11477,7 @@ impl SseDecode for crate::api::core::OpsMovement {
     }
 }
 
-impl SseDecode for crate::api::core::OpsNotification {
+impl SseDecode for crate::api::ops::OpsNotification {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10636,7 +11491,7 @@ impl SseDecode for crate::api::core::OpsNotification {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsNotification {
+        return crate::api::ops::OpsNotification {
             id: var_id,
             kind: var_kind,
             title_en: var_titleEn,
@@ -10652,7 +11507,7 @@ impl SseDecode for crate::api::core::OpsNotification {
     }
 }
 
-impl SseDecode for crate::api::core::OpsOfficer {
+impl SseDecode for crate::api::ops::OpsOfficer {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10665,7 +11520,7 @@ impl SseDecode for crate::api::core::OpsOfficer {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsOfficer {
+        return crate::api::ops::OpsOfficer {
             id: var_id,
             entity_id: var_entityId,
             party_id: var_partyId,
@@ -10680,7 +11535,7 @@ impl SseDecode for crate::api::core::OpsOfficer {
     }
 }
 
-impl SseDecode for crate::api::core::OpsOpportunity {
+impl SseDecode for crate::api::ops::OpsOpportunity {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10696,7 +11551,7 @@ impl SseDecode for crate::api::core::OpsOpportunity {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsOpportunity {
+        return crate::api::ops::OpsOpportunity {
             id: var_id,
             company_id: var_companyId,
             title: var_title,
@@ -10714,14 +11569,14 @@ impl SseDecode for crate::api::core::OpsOpportunity {
     }
 }
 
-impl SseDecode for crate::api::core::OpsOwnModel {
+impl SseDecode for crate::api::ops::OpsOwnModel {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_url = <String>::sse_decode(deserializer);
         let mut var_model = <String>::sse_decode(deserializer);
         let mut var_hasKey = <bool>::sse_decode(deserializer);
         let mut var_cloud = <bool>::sse_decode(deserializer);
-        return crate::api::core::OpsOwnModel {
+        return crate::api::ops::OpsOwnModel {
             url: var_url,
             model: var_model,
             has_key: var_hasKey,
@@ -10730,7 +11585,7 @@ impl SseDecode for crate::api::core::OpsOwnModel {
     }
 }
 
-impl SseDecode for crate::api::core::OpsParty {
+impl SseDecode for crate::api::ops::OpsParty {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10743,7 +11598,7 @@ impl SseDecode for crate::api::core::OpsParty {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsParty {
+        return crate::api::ops::OpsParty {
             id: var_id,
             name: var_name,
             party_type: var_partyType,
@@ -10758,7 +11613,7 @@ impl SseDecode for crate::api::core::OpsParty {
     }
 }
 
-impl SseDecode for crate::api::core::OpsPlan {
+impl SseDecode for crate::api::ops::OpsPlan {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10769,7 +11624,7 @@ impl SseDecode for crate::api::core::OpsPlan {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsPlan {
+        return crate::api::ops::OpsPlan {
             id: var_id,
             title: var_title,
             status: var_status,
@@ -10782,7 +11637,7 @@ impl SseDecode for crate::api::core::OpsPlan {
     }
 }
 
-impl SseDecode for crate::api::core::OpsPlanStep {
+impl SseDecode for crate::api::ops::OpsPlanStep {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10794,7 +11649,7 @@ impl SseDecode for crate::api::core::OpsPlanStep {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsPlanStep {
+        return crate::api::ops::OpsPlanStep {
             id: var_id,
             plan_id: var_planId,
             position: var_position,
@@ -10808,14 +11663,14 @@ impl SseDecode for crate::api::core::OpsPlanStep {
     }
 }
 
-impl SseDecode for crate::api::core::OpsRecentItem {
+impl SseDecode for crate::api::ops::OpsRecentItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_at = <String>::sse_decode(deserializer);
-        return crate::api::core::OpsRecentItem {
+        return crate::api::ops::OpsRecentItem {
             kind: var_kind,
             id: var_id,
             title: var_title,
@@ -10824,7 +11679,7 @@ impl SseDecode for crate::api::core::OpsRecentItem {
     }
 }
 
-impl SseDecode for crate::api::core::OpsRecordKind {
+impl SseDecode for crate::api::ops::OpsRecordKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
@@ -10833,7 +11688,7 @@ impl SseDecode for crate::api::core::OpsRecordKind {
         let mut var_linkable = <bool>::sse_decode(deserializer);
         let mut var_approvable = <bool>::sse_decode(deserializer);
         let mut var_reach = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsRecordKind {
+        return crate::api::ops::OpsRecordKind {
             kind: var_kind,
             table: var_table,
             modules: var_modules,
@@ -10844,19 +11699,19 @@ impl SseDecode for crate::api::core::OpsRecordKind {
     }
 }
 
-impl SseDecode for crate::api::core::OpsRecordRef {
+impl SseDecode for crate::api::ops::OpsRecordRef {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
-        return crate::api::core::OpsRecordRef {
+        return crate::api::ops::OpsRecordRef {
             id: var_id,
             title: var_title,
         };
     }
 }
 
-impl SseDecode for crate::api::core::OpsShareholder {
+impl SseDecode for crate::api::ops::OpsShareholder {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10869,7 +11724,7 @@ impl SseDecode for crate::api::core::OpsShareholder {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsShareholder {
+        return crate::api::ops::OpsShareholder {
             id: var_id,
             entity_id: var_entityId,
             party_id: var_partyId,
@@ -10884,7 +11739,7 @@ impl SseDecode for crate::api::core::OpsShareholder {
     }
 }
 
-impl SseDecode for crate::api::core::OpsTask {
+impl SseDecode for crate::api::ops::OpsTask {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10902,7 +11757,7 @@ impl SseDecode for crate::api::core::OpsTask {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsTask {
+        return crate::api::ops::OpsTask {
             id: var_id,
             title: var_title,
             assignee_member_id: var_assigneeMemberId,
@@ -10922,7 +11777,7 @@ impl SseDecode for crate::api::core::OpsTask {
     }
 }
 
-impl SseDecode for crate::api::core::OpsTeamMember {
+impl SseDecode for crate::api::ops::OpsTeamMember {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10933,7 +11788,7 @@ impl SseDecode for crate::api::core::OpsTeamMember {
         let mut var_grantedModules = <Vec<String>>::sse_decode(deserializer);
         let mut var_accessExpiresAt = <Option<String>>::sse_decode(deserializer);
         let mut var_joinedAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsTeamMember {
+        return crate::api::ops::OpsTeamMember {
             id: var_id,
             user_id: var_userId,
             email: var_email,
@@ -10946,7 +11801,7 @@ impl SseDecode for crate::api::core::OpsTeamMember {
     }
 }
 
-impl SseDecode for crate::api::core::OpsWorkflow {
+impl SseDecode for crate::api::ops::OpsWorkflow {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10959,7 +11814,7 @@ impl SseDecode for crate::api::core::OpsWorkflow {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsWorkflow {
+        return crate::api::ops::OpsWorkflow {
             id: var_id,
             title: var_title,
             steps: var_steps,
@@ -10974,7 +11829,7 @@ impl SseDecode for crate::api::core::OpsWorkflow {
     }
 }
 
-impl SseDecode for crate::api::core::OpsWorkflowRun {
+impl SseDecode for crate::api::ops::OpsWorkflowRun {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10985,7 +11840,7 @@ impl SseDecode for crate::api::core::OpsWorkflowRun {
         let mut var_subjectType = <Option<String>>::sse_decode(deserializer);
         let mut var_subjectId = <Option<String>>::sse_decode(deserializer);
         let mut var_createdBy = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::OpsWorkflowRun {
+        return crate::api::ops::OpsWorkflowRun {
             id: var_id,
             workflow_id: var_workflowId,
             fired_at: var_firedAt,
@@ -11020,22 +11875,22 @@ impl SseDecode for Option<i32> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::OpsMembership> {
+impl SseDecode for Option<crate::api::ops::OpsMembership> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::OpsMembership>::sse_decode(deserializer));
+            return Some(<crate::api::ops::OpsMembership>::sse_decode(deserializer));
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::core::OpsOwnModel> {
+impl SseDecode for Option<crate::api::ops::OpsOwnModel> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::OpsOwnModel>::sse_decode(deserializer));
+            return Some(<crate::api::ops::OpsOwnModel>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -11676,6 +12531,59 @@ fn pde_ffi_dispatcher_primary_impl(
             wire__crate__api__ops__OpsCore_vault_snapshot_impl(port, ptr, rust_vec_len, data_len)
         }
         162 => wire__crate__api__ops__OpsCore_verify_code_impl(port, ptr, rust_vec_len, data_len),
+        163 => wire__crate__api__ops__ops_account_default_impl(port, ptr, rust_vec_len, data_len),
+        164 => wire__crate__api__ops__ops_activity_default_impl(port, ptr, rust_vec_len, data_len),
+        165 => {
+            wire__crate__api__ops__ops_capital_call_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        166 => {
+            wire__crate__api__ops__ops_commitment_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        167 => {
+            wire__crate__api__ops__ops_comms_draft_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        168 => wire__crate__api__ops__ops_comms_log_default_impl(port, ptr, rust_vec_len, data_len),
+        169 => wire__crate__api__ops__ops_company_default_impl(port, ptr, rust_vec_len, data_len),
+        170 => wire__crate__api__ops__ops_contact_default_impl(port, ptr, rust_vec_len, data_len),
+        171 => wire__crate__api__ops__ops_deal_default_impl(port, ptr, rust_vec_len, data_len),
+        172 => wire__crate__api__ops__ops_document_default_impl(port, ptr, rust_vec_len, data_len),
+        173 => {
+            wire__crate__api__ops__ops_document_link_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        174 => wire__crate__api__ops__ops_entity_default_impl(port, ptr, rust_vec_len, data_len),
+        175 => wire__crate__api__ops__ops_filing_default_impl(port, ptr, rust_vec_len, data_len),
+        176 => wire__crate__api__ops__ops_finance_decision_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        177 => {
+            wire__crate__api__ops__ops_gov_decision_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        178 => {
+            wire__crate__api__ops__ops_gov_record_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        179 => wire__crate__api__ops__ops_holding_default_impl(port, ptr, rust_vec_len, data_len),
+        180 => wire__crate__api__ops__ops_knowledge_entry_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        181 => wire__crate__api__ops__ops_movement_default_impl(port, ptr, rust_vec_len, data_len),
+        182 => wire__crate__api__ops__ops_officer_default_impl(port, ptr, rust_vec_len, data_len),
+        183 => {
+            wire__crate__api__ops__ops_opportunity_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        184 => wire__crate__api__ops__ops_party_default_impl(port, ptr, rust_vec_len, data_len),
+        185 => wire__crate__api__ops__ops_plan_default_impl(port, ptr, rust_vec_len, data_len),
+        186 => wire__crate__api__ops__ops_plan_step_default_impl(port, ptr, rust_vec_len, data_len),
+        187 => {
+            wire__crate__api__ops__ops_shareholder_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        188 => wire__crate__api__ops__ops_task_default_impl(port, ptr, rust_vec_len, data_len),
+        189 => wire__crate__api__ops__ops_workflow_default_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -11897,7 +12805,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::FailureKind>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsAccount {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsAccount {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -11913,16 +12821,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsAccount {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsAccount {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsAccount>
-    for crate::api::core::OpsAccount
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsAccount {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsAccount>
+    for crate::api::ops::OpsAccount
 {
-    fn into_into_dart(self) -> crate::api::core::OpsAccount {
+    fn into_into_dart(self) -> crate::api::ops::OpsAccount {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsAccountBalance> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsAccountBalance> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.account_id.into_into_dart().into_dart(),
@@ -11933,18 +12841,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsAccountBa
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsAccountBalance>
+    for FrbWrapper<crate::api::ops::OpsAccountBalance>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsAccountBalance>>
-    for crate::api::core::OpsAccountBalance
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsAccountBalance>>
+    for crate::api::ops::OpsAccountBalance
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsAccountBalance> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsAccountBalance> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsActivity {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsActivity {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -11963,16 +12871,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsActivity {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsActivity {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsActivity>
-    for crate::api::core::OpsActivity
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsActivity {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsActivity>
+    for crate::api::ops::OpsActivity
 {
-    fn into_into_dart(self) -> crate::api::core::OpsActivity {
+    fn into_into_dart(self) -> crate::api::ops::OpsActivity {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsApproval {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsApproval {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -11990,16 +12898,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsApproval {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsApproval {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsApproval>
-    for crate::api::core::OpsApproval
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsApproval {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsApproval>
+    for crate::api::ops::OpsApproval
 {
-    fn into_into_dart(self) -> crate::api::core::OpsApproval {
+    fn into_into_dart(self) -> crate::api::ops::OpsApproval {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsAttachment> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsAttachment> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.name.into_into_dart().into_dart(),
@@ -12009,18 +12917,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsAttachmen
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsAttachment>
+    for FrbWrapper<crate::api::ops::OpsAttachment>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsAttachment>>
-    for crate::api::core::OpsAttachment
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsAttachment>>
+    for crate::api::ops::OpsAttachment
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsAttachment> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsAttachment> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsAuditEvent> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsAuditEvent> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -12035,18 +12943,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsAuditEven
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsAuditEvent>
+    for FrbWrapper<crate::api::ops::OpsAuditEvent>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsAuditEvent>>
-    for crate::api::core::OpsAuditEvent
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsAuditEvent>>
+    for crate::api::ops::OpsAuditEvent
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsAuditEvent> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsAuditEvent> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsCapitalCall {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsCapitalCall {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12065,18 +12973,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsCapitalCall {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsCapitalCall
+    for crate::api::ops::OpsCapitalCall
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsCapitalCall>
-    for crate::api::core::OpsCapitalCall
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsCapitalCall>
+    for crate::api::ops::OpsCapitalCall
 {
-    fn into_into_dart(self) -> crate::api::core::OpsCapitalCall {
+    fn into_into_dart(self) -> crate::api::ops::OpsCapitalCall {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsChatLine> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsChatLine> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.role.into_into_dart().into_dart(),
@@ -12086,18 +12994,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsChatLine>
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsChatLine>
+    for FrbWrapper<crate::api::ops::OpsChatLine>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsChatLine>>
-    for crate::api::core::OpsChatLine
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsChatLine>>
+    for crate::api::ops::OpsChatLine
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsChatLine> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsChatLine> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsCommitment {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsCommitment {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12115,18 +13023,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsCommitment {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsCommitment
+    for crate::api::ops::OpsCommitment
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsCommitment>
-    for crate::api::core::OpsCommitment
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsCommitment>
+    for crate::api::ops::OpsCommitment
 {
-    fn into_into_dart(self) -> crate::api::core::OpsCommitment {
+    fn into_into_dart(self) -> crate::api::ops::OpsCommitment {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsCommsDraft {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsCommsDraft {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12147,18 +13055,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsCommsDraft {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsCommsDraft
+    for crate::api::ops::OpsCommsDraft
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsCommsDraft>
-    for crate::api::core::OpsCommsDraft
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsCommsDraft>
+    for crate::api::ops::OpsCommsDraft
 {
-    fn into_into_dart(self) -> crate::api::core::OpsCommsDraft {
+    fn into_into_dart(self) -> crate::api::ops::OpsCommsDraft {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsCommsLog {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsCommsLog {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12176,16 +13084,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsCommsLog {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsCommsLog {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsCommsLog>
-    for crate::api::core::OpsCommsLog
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsCommsLog {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsCommsLog>
+    for crate::api::ops::OpsCommsLog
 {
-    fn into_into_dart(self) -> crate::api::core::OpsCommsLog {
+    fn into_into_dart(self) -> crate::api::ops::OpsCommsLog {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsCompany {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsCompany {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12201,16 +13109,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsCompany {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsCompany {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsCompany>
-    for crate::api::core::OpsCompany
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsCompany {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsCompany>
+    for crate::api::ops::OpsCompany
 {
-    fn into_into_dart(self) -> crate::api::core::OpsCompany {
+    fn into_into_dart(self) -> crate::api::ops::OpsCompany {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsContact {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsContact {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12228,16 +13136,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsContact {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsContact {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsContact>
-    for crate::api::core::OpsContact
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsContact {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsContact>
+    for crate::api::ops::OpsContact
 {
-    fn into_into_dart(self) -> crate::api::core::OpsContact {
+    fn into_into_dart(self) -> crate::api::ops::OpsContact {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsDeal {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsDeal {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12260,14 +13168,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsDeal {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsDeal {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsDeal> for crate::api::core::OpsDeal {
-    fn into_into_dart(self) -> crate::api::core::OpsDeal {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsDeal {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsDeal> for crate::api::ops::OpsDeal {
+    fn into_into_dart(self) -> crate::api::ops::OpsDeal {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsDocument {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsDocument {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12286,16 +13194,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsDocument {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsDocument {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsDocument>
-    for crate::api::core::OpsDocument
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsDocument {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsDocument>
+    for crate::api::ops::OpsDocument
 {
-    fn into_into_dart(self) -> crate::api::core::OpsDocument {
+    fn into_into_dart(self) -> crate::api::ops::OpsDocument {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsDocumentLink {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsDocumentLink {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12310,18 +13218,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsDocumentLink {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsDocumentLink
+    for crate::api::ops::OpsDocumentLink
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsDocumentLink>
-    for crate::api::core::OpsDocumentLink
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsDocumentLink>
+    for crate::api::ops::OpsDocumentLink
 {
-    fn into_into_dart(self) -> crate::api::core::OpsDocumentLink {
+    fn into_into_dart(self) -> crate::api::ops::OpsDocumentLink {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsDocumentVersion {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsDocumentVersion {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12339,18 +13247,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsDocumentVersion {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsDocumentVersion
+    for crate::api::ops::OpsDocumentVersion
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsDocumentVersion>
-    for crate::api::core::OpsDocumentVersion
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsDocumentVersion>
+    for crate::api::ops::OpsDocumentVersion
 {
-    fn into_into_dart(self) -> crate::api::core::OpsDocumentVersion {
+    fn into_into_dart(self) -> crate::api::ops::OpsDocumentVersion {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsDoor {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsDoor {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.needs_organization.into_into_dart().into_dart(),
@@ -12359,14 +13267,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsDoor {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsDoor {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsDoor> for crate::api::core::OpsDoor {
-    fn into_into_dart(self) -> crate::api::core::OpsDoor {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsDoor {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsDoor> for crate::api::ops::OpsDoor {
+    fn into_into_dart(self) -> crate::api::ops::OpsDoor {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsEntity {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsEntity {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12382,16 +13290,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsEntity {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsEntity {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsEntity>
-    for crate::api::core::OpsEntity
-{
-    fn into_into_dart(self) -> crate::api::core::OpsEntity {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsEntity {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsEntity> for crate::api::ops::OpsEntity {
+    fn into_into_dart(self) -> crate::api::ops::OpsEntity {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsExportFile> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsExportFile> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.name.into_into_dart().into_dart(),
@@ -12402,18 +13308,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsExportFil
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsExportFile>
+    for FrbWrapper<crate::api::ops::OpsExportFile>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsExportFile>>
-    for crate::api::core::OpsExportFile
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsExportFile>>
+    for crate::api::ops::OpsExportFile
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsExportFile> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsExportFile> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsFiling {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsFiling {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12431,16 +13337,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsFiling {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsFiling {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsFiling>
-    for crate::api::core::OpsFiling
-{
-    fn into_into_dart(self) -> crate::api::core::OpsFiling {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsFiling {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsFiling> for crate::api::ops::OpsFiling {
+    fn into_into_dart(self) -> crate::api::ops::OpsFiling {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsFinanceDecision {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsFinanceDecision {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12459,18 +13363,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsFinanceDecision {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsFinanceDecision
+    for crate::api::ops::OpsFinanceDecision
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsFinanceDecision>
-    for crate::api::core::OpsFinanceDecision
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsFinanceDecision>
+    for crate::api::ops::OpsFinanceDecision
 {
-    fn into_into_dart(self) -> crate::api::core::OpsFinanceDecision {
+    fn into_into_dart(self) -> crate::api::ops::OpsFinanceDecision {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsGovDecision {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsGovDecision {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12488,18 +13392,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsGovDecision {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsGovDecision
+    for crate::api::ops::OpsGovDecision
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsGovDecision>
-    for crate::api::core::OpsGovDecision
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsGovDecision>
+    for crate::api::ops::OpsGovDecision
 {
-    fn into_into_dart(self) -> crate::api::core::OpsGovDecision {
+    fn into_into_dart(self) -> crate::api::ops::OpsGovDecision {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsGovRecord {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsGovRecord {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12516,19 +13420,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsGovRecord {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsGovRecord
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsGovRecord {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsGovRecord>
+    for crate::api::ops::OpsGovRecord
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsGovRecord>
-    for crate::api::core::OpsGovRecord
-{
-    fn into_into_dart(self) -> crate::api::core::OpsGovRecord {
+    fn into_into_dart(self) -> crate::api::ops::OpsGovRecord {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmDraft> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmDraft> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -12548,18 +13449,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmDraft
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmDraft>
+    for FrbWrapper<crate::api::ops::OpsHelmDraft>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmDraft>>
-    for crate::api::core::OpsHelmDraft
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmDraft>>
+    for crate::api::ops::OpsHelmDraft
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmDraft> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmDraft> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmMemory> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmMemory> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -12572,18 +13473,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmMemor
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmMemory>
+    for FrbWrapper<crate::api::ops::OpsHelmMemory>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmMemory>>
-    for crate::api::core::OpsHelmMemory
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmMemory>>
+    for crate::api::ops::OpsHelmMemory
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmMemory> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmMemory> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmMessage> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmMessage> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.role.into_into_dart().into_dart(),
@@ -12598,18 +13499,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmMessa
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmMessage>
+    for FrbWrapper<crate::api::ops::OpsHelmMessage>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmMessage>>
-    for crate::api::core::OpsHelmMessage
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmMessage>>
+    for crate::api::ops::OpsHelmMessage
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmMessage> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmMessage> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmOutcome> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmOutcome> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -12628,18 +13529,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmOutco
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmOutcome>
+    for FrbWrapper<crate::api::ops::OpsHelmOutcome>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmOutcome>>
-    for crate::api::core::OpsHelmOutcome
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmOutcome>>
+    for crate::api::ops::OpsHelmOutcome
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmOutcome> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmOutcome> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmPlanStep> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmPlanStep> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.title.into_into_dart().into_dart(),
@@ -12649,18 +13550,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmPlanS
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmPlanStep>
+    for FrbWrapper<crate::api::ops::OpsHelmPlanStep>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmPlanStep>>
-    for crate::api::core::OpsHelmPlanStep
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmPlanStep>>
+    for crate::api::ops::OpsHelmPlanStep
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmPlanStep> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmPlanStep> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmProposal> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmProposal> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -12680,18 +13581,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmPropo
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmProposal>
+    for FrbWrapper<crate::api::ops::OpsHelmProposal>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmProposal>>
-    for crate::api::core::OpsHelmProposal
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmProposal>>
+    for crate::api::ops::OpsHelmProposal
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmProposal> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmProposal> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmReply> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmReply> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -12707,18 +13608,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmReply
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmReply>
+    for FrbWrapper<crate::api::ops::OpsHelmReply>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmReply>>
-    for crate::api::core::OpsHelmReply
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmReply>>
+    for crate::api::ops::OpsHelmReply
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmReply> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmReply> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmSettled> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmSettled> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.proposal_id.into_into_dart().into_dart(),
@@ -12729,18 +13630,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmSettl
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmSettled>
+    for FrbWrapper<crate::api::ops::OpsHelmSettled>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmSettled>>
-    for crate::api::core::OpsHelmSettled
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmSettled>>
+    for crate::api::ops::OpsHelmSettled
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmSettled> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmSettled> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmSource> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmSource> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -12754,18 +13655,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmSourc
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmSource>
+    for FrbWrapper<crate::api::ops::OpsHelmSource>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmSource>>
-    for crate::api::core::OpsHelmSource
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmSource>>
+    for crate::api::ops::OpsHelmSource
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmSource> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmSource> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmSummary> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmSummary> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.scope.into_into_dart().into_dart(),
@@ -12777,18 +13678,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmSumma
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmSummary>
+    for FrbWrapper<crate::api::ops::OpsHelmSummary>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmSummary>>
-    for crate::api::core::OpsHelmSummary
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmSummary>>
+    for crate::api::ops::OpsHelmSummary
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmSummary> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmSummary> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmThread> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmThread> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -12800,18 +13701,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmThrea
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmThread>
+    for FrbWrapper<crate::api::ops::OpsHelmThread>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmThread>>
-    for crate::api::core::OpsHelmThread
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmThread>>
+    for crate::api::ops::OpsHelmThread
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmThread> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmThread> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmTool> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmTool> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -12822,18 +13723,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmTool>
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmTool>
+    for FrbWrapper<crate::api::ops::OpsHelmTool>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmTool>>
-    for crate::api::core::OpsHelmTool
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmTool>>
+    for crate::api::ops::OpsHelmTool
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmTool> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmTool> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmTools> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmTools> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.role.into_into_dart().into_dart(),
@@ -12844,18 +13745,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmTools
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmTools>
+    for FrbWrapper<crate::api::ops::OpsHelmTools>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmTools>>
-    for crate::api::core::OpsHelmTools
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmTools>>
+    for crate::api::ops::OpsHelmTools
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmTools> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmTools> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmTurn> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsHelmTurn> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -12867,18 +13768,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmTurn>
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsHelmTurn>
+    for FrbWrapper<crate::api::ops::OpsHelmTurn>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmTurn>>
-    for crate::api::core::OpsHelmTurn
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsHelmTurn>>
+    for crate::api::ops::OpsHelmTurn
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmTurn> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsHelmTurn> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHolding {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsHolding {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12898,16 +13799,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHolding {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsHolding {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHolding>
-    for crate::api::core::OpsHolding
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsHolding {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsHolding>
+    for crate::api::ops::OpsHolding
 {
-    fn into_into_dart(self) -> crate::api::core::OpsHolding {
+    fn into_into_dart(self) -> crate::api::ops::OpsHolding {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHome {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsHome {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.tasks_due_today.into_into_dart().into_dart(),
@@ -12921,14 +13822,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHome {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsHome {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHome> for crate::api::core::OpsHome {
-    fn into_into_dart(self) -> crate::api::core::OpsHome {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsHome {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsHome> for crate::api::ops::OpsHome {
+    fn into_into_dart(self) -> crate::api::ops::OpsHome {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsInvitation> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsInvitation> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -12943,18 +13844,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsInvitatio
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsInvitation>
+    for FrbWrapper<crate::api::ops::OpsInvitation>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsInvitation>>
-    for crate::api::core::OpsInvitation
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsInvitation>>
+    for crate::api::ops::OpsInvitation
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsInvitation> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsInvitation> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsKnowledgeEntry {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsKnowledgeEntry {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12974,18 +13875,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsKnowledgeEntry {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsKnowledgeEntry
+    for crate::api::ops::OpsKnowledgeEntry
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsKnowledgeEntry>
-    for crate::api::core::OpsKnowledgeEntry
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsKnowledgeEntry>
+    for crate::api::ops::OpsKnowledgeEntry
 {
-    fn into_into_dart(self) -> crate::api::core::OpsKnowledgeEntry {
+    fn into_into_dart(self) -> crate::api::ops::OpsKnowledgeEntry {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsMembership {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsMembership {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.organization_id.into_into_dart().into_dart(),
@@ -13009,18 +13910,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsMembership {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsMembership
+    for crate::api::ops::OpsMembership
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsMembership>
-    for crate::api::core::OpsMembership
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsMembership>
+    for crate::api::ops::OpsMembership
 {
-    fn into_into_dart(self) -> crate::api::core::OpsMembership {
+    fn into_into_dart(self) -> crate::api::ops::OpsMembership {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsMovement {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsMovement {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13037,16 +13938,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsMovement {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsMovement {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsMovement>
-    for crate::api::core::OpsMovement
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsMovement {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsMovement>
+    for crate::api::ops::OpsMovement
 {
-    fn into_into_dart(self) -> crate::api::core::OpsMovement {
+    fn into_into_dart(self) -> crate::api::ops::OpsMovement {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsNotification {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsNotification {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13065,18 +13966,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsNotification {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsNotification
+    for crate::api::ops::OpsNotification
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsNotification>
-    for crate::api::core::OpsNotification
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsNotification>
+    for crate::api::ops::OpsNotification
 {
-    fn into_into_dart(self) -> crate::api::core::OpsNotification {
+    fn into_into_dart(self) -> crate::api::ops::OpsNotification {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsOfficer {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsOfficer {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13093,16 +13994,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsOfficer {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsOfficer {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsOfficer>
-    for crate::api::core::OpsOfficer
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsOfficer {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsOfficer>
+    for crate::api::ops::OpsOfficer
 {
-    fn into_into_dart(self) -> crate::api::core::OpsOfficer {
+    fn into_into_dart(self) -> crate::api::ops::OpsOfficer {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsOpportunity {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsOpportunity {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13123,18 +14024,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsOpportunity {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsOpportunity
+    for crate::api::ops::OpsOpportunity
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsOpportunity>
-    for crate::api::core::OpsOpportunity
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsOpportunity>
+    for crate::api::ops::OpsOpportunity
 {
-    fn into_into_dart(self) -> crate::api::core::OpsOpportunity {
+    fn into_into_dart(self) -> crate::api::ops::OpsOpportunity {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsOwnModel> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsOwnModel> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.url.into_into_dart().into_dart(),
@@ -13146,18 +14047,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsOwnModel>
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsOwnModel>
+    for FrbWrapper<crate::api::ops::OpsOwnModel>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsOwnModel>>
-    for crate::api::core::OpsOwnModel
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsOwnModel>>
+    for crate::api::ops::OpsOwnModel
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsOwnModel> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsOwnModel> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsParty {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsParty {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13174,14 +14075,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsParty {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsParty {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsParty> for crate::api::core::OpsParty {
-    fn into_into_dart(self) -> crate::api::core::OpsParty {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsParty {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsParty> for crate::api::ops::OpsParty {
+    fn into_into_dart(self) -> crate::api::ops::OpsParty {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsPlan {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsPlan {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13196,14 +14097,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsPlan {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsPlan {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsPlan> for crate::api::core::OpsPlan {
-    fn into_into_dart(self) -> crate::api::core::OpsPlan {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsPlan {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsPlan> for crate::api::ops::OpsPlan {
+    fn into_into_dart(self) -> crate::api::ops::OpsPlan {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsPlanStep {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsPlanStep {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13219,16 +14120,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsPlanStep {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsPlanStep {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsPlanStep>
-    for crate::api::core::OpsPlanStep
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsPlanStep {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsPlanStep>
+    for crate::api::ops::OpsPlanStep
 {
-    fn into_into_dart(self) -> crate::api::core::OpsPlanStep {
+    fn into_into_dart(self) -> crate::api::ops::OpsPlanStep {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsRecentItem> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsRecentItem> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -13240,18 +14141,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsRecentIte
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsRecentItem>
+    for FrbWrapper<crate::api::ops::OpsRecentItem>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsRecentItem>>
-    for crate::api::core::OpsRecentItem
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsRecentItem>>
+    for crate::api::ops::OpsRecentItem
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsRecentItem> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsRecentItem> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsRecordKind> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsRecordKind> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -13265,18 +14166,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsRecordKin
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsRecordKind>
+    for FrbWrapper<crate::api::ops::OpsRecordKind>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsRecordKind>>
-    for crate::api::core::OpsRecordKind
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsRecordKind>>
+    for crate::api::ops::OpsRecordKind
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsRecordKind> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsRecordKind> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsRecordRef> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsRecordRef> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -13286,18 +14187,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsRecordRef
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsRecordRef>
+    for FrbWrapper<crate::api::ops::OpsRecordRef>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsRecordRef>>
-    for crate::api::core::OpsRecordRef
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsRecordRef>>
+    for crate::api::ops::OpsRecordRef
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsRecordRef> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsRecordRef> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsShareholder {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsShareholder {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13315,18 +14216,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsShareholder {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsShareholder
+    for crate::api::ops::OpsShareholder
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsShareholder>
-    for crate::api::core::OpsShareholder
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsShareholder>
+    for crate::api::ops::OpsShareholder
 {
-    fn into_into_dart(self) -> crate::api::core::OpsShareholder {
+    fn into_into_dart(self) -> crate::api::ops::OpsShareholder {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsTask {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsTask {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13348,14 +14249,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsTask {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsTask {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsTask> for crate::api::core::OpsTask {
-    fn into_into_dart(self) -> crate::api::core::OpsTask {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsTask {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsTask> for crate::api::ops::OpsTask {
+    fn into_into_dart(self) -> crate::api::ops::OpsTask {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsTeamMember> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsTeamMember> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -13371,18 +14272,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsTeamMembe
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsTeamMember>
+    for FrbWrapper<crate::api::ops::OpsTeamMember>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsTeamMember>>
-    for crate::api::core::OpsTeamMember
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsTeamMember>>
+    for crate::api::ops::OpsTeamMember
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsTeamMember> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsTeamMember> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsWorkflow {
+impl flutter_rust_bridge::IntoDart for crate::api::ops::OpsWorkflow {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13399,16 +14300,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::OpsWorkflow {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsWorkflow {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsWorkflow>
-    for crate::api::core::OpsWorkflow
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ops::OpsWorkflow {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ops::OpsWorkflow>
+    for crate::api::ops::OpsWorkflow
 {
-    fn into_into_dart(self) -> crate::api::core::OpsWorkflow {
+    fn into_into_dart(self) -> crate::api::ops::OpsWorkflow {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsWorkflowRun> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::ops::OpsWorkflowRun> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -13424,13 +14325,13 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsWorkflowR
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OpsWorkflowRun>
+    for FrbWrapper<crate::api::ops::OpsWorkflowRun>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsWorkflowRun>>
-    for crate::api::core::OpsWorkflowRun
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::ops::OpsWorkflowRun>>
+    for crate::api::ops::OpsWorkflowRun
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsWorkflowRun> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::ops::OpsWorkflowRun> {
         self.into()
     }
 }
@@ -13644,502 +14545,502 @@ impl SseEncode for Vec<crate::api::core::AgentStep> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsAccount> {
+impl SseEncode for Vec<crate::api::ops::OpsAccount> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsAccount>::sse_encode(item, serializer);
+            <crate::api::ops::OpsAccount>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsAccountBalance> {
+impl SseEncode for Vec<crate::api::ops::OpsAccountBalance> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsAccountBalance>::sse_encode(item, serializer);
+            <crate::api::ops::OpsAccountBalance>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsActivity> {
+impl SseEncode for Vec<crate::api::ops::OpsActivity> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsActivity>::sse_encode(item, serializer);
+            <crate::api::ops::OpsActivity>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsApproval> {
+impl SseEncode for Vec<crate::api::ops::OpsApproval> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsApproval>::sse_encode(item, serializer);
+            <crate::api::ops::OpsApproval>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsAttachment> {
+impl SseEncode for Vec<crate::api::ops::OpsAttachment> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsAttachment>::sse_encode(item, serializer);
+            <crate::api::ops::OpsAttachment>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsAuditEvent> {
+impl SseEncode for Vec<crate::api::ops::OpsAuditEvent> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsAuditEvent>::sse_encode(item, serializer);
+            <crate::api::ops::OpsAuditEvent>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsCapitalCall> {
+impl SseEncode for Vec<crate::api::ops::OpsCapitalCall> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsCapitalCall>::sse_encode(item, serializer);
+            <crate::api::ops::OpsCapitalCall>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsChatLine> {
+impl SseEncode for Vec<crate::api::ops::OpsChatLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsChatLine>::sse_encode(item, serializer);
+            <crate::api::ops::OpsChatLine>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsCommitment> {
+impl SseEncode for Vec<crate::api::ops::OpsCommitment> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsCommitment>::sse_encode(item, serializer);
+            <crate::api::ops::OpsCommitment>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsCommsDraft> {
+impl SseEncode for Vec<crate::api::ops::OpsCommsDraft> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsCommsDraft>::sse_encode(item, serializer);
+            <crate::api::ops::OpsCommsDraft>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsCommsLog> {
+impl SseEncode for Vec<crate::api::ops::OpsCommsLog> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsCommsLog>::sse_encode(item, serializer);
+            <crate::api::ops::OpsCommsLog>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsCompany> {
+impl SseEncode for Vec<crate::api::ops::OpsCompany> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsCompany>::sse_encode(item, serializer);
+            <crate::api::ops::OpsCompany>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsContact> {
+impl SseEncode for Vec<crate::api::ops::OpsContact> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsContact>::sse_encode(item, serializer);
+            <crate::api::ops::OpsContact>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsDeal> {
+impl SseEncode for Vec<crate::api::ops::OpsDeal> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsDeal>::sse_encode(item, serializer);
+            <crate::api::ops::OpsDeal>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsDocument> {
+impl SseEncode for Vec<crate::api::ops::OpsDocument> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsDocument>::sse_encode(item, serializer);
+            <crate::api::ops::OpsDocument>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsDocumentLink> {
+impl SseEncode for Vec<crate::api::ops::OpsDocumentLink> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsDocumentLink>::sse_encode(item, serializer);
+            <crate::api::ops::OpsDocumentLink>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsDocumentVersion> {
+impl SseEncode for Vec<crate::api::ops::OpsDocumentVersion> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsDocumentVersion>::sse_encode(item, serializer);
+            <crate::api::ops::OpsDocumentVersion>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsEntity> {
+impl SseEncode for Vec<crate::api::ops::OpsEntity> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsEntity>::sse_encode(item, serializer);
+            <crate::api::ops::OpsEntity>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsExportFile> {
+impl SseEncode for Vec<crate::api::ops::OpsExportFile> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsExportFile>::sse_encode(item, serializer);
+            <crate::api::ops::OpsExportFile>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsFiling> {
+impl SseEncode for Vec<crate::api::ops::OpsFiling> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsFiling>::sse_encode(item, serializer);
+            <crate::api::ops::OpsFiling>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsFinanceDecision> {
+impl SseEncode for Vec<crate::api::ops::OpsFinanceDecision> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsFinanceDecision>::sse_encode(item, serializer);
+            <crate::api::ops::OpsFinanceDecision>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsGovDecision> {
+impl SseEncode for Vec<crate::api::ops::OpsGovDecision> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsGovDecision>::sse_encode(item, serializer);
+            <crate::api::ops::OpsGovDecision>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsGovRecord> {
+impl SseEncode for Vec<crate::api::ops::OpsGovRecord> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsGovRecord>::sse_encode(item, serializer);
+            <crate::api::ops::OpsGovRecord>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsHelmMemory> {
+impl SseEncode for Vec<crate::api::ops::OpsHelmMemory> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsHelmMemory>::sse_encode(item, serializer);
+            <crate::api::ops::OpsHelmMemory>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsHelmMessage> {
+impl SseEncode for Vec<crate::api::ops::OpsHelmMessage> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsHelmMessage>::sse_encode(item, serializer);
+            <crate::api::ops::OpsHelmMessage>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsHelmOutcome> {
+impl SseEncode for Vec<crate::api::ops::OpsHelmOutcome> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsHelmOutcome>::sse_encode(item, serializer);
+            <crate::api::ops::OpsHelmOutcome>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsHelmPlanStep> {
+impl SseEncode for Vec<crate::api::ops::OpsHelmPlanStep> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsHelmPlanStep>::sse_encode(item, serializer);
+            <crate::api::ops::OpsHelmPlanStep>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsHelmProposal> {
+impl SseEncode for Vec<crate::api::ops::OpsHelmProposal> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsHelmProposal>::sse_encode(item, serializer);
+            <crate::api::ops::OpsHelmProposal>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsHelmSource> {
+impl SseEncode for Vec<crate::api::ops::OpsHelmSource> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsHelmSource>::sse_encode(item, serializer);
+            <crate::api::ops::OpsHelmSource>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsHelmThread> {
+impl SseEncode for Vec<crate::api::ops::OpsHelmThread> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsHelmThread>::sse_encode(item, serializer);
+            <crate::api::ops::OpsHelmThread>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsHelmTool> {
+impl SseEncode for Vec<crate::api::ops::OpsHelmTool> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsHelmTool>::sse_encode(item, serializer);
+            <crate::api::ops::OpsHelmTool>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsHolding> {
+impl SseEncode for Vec<crate::api::ops::OpsHolding> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsHolding>::sse_encode(item, serializer);
+            <crate::api::ops::OpsHolding>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsInvitation> {
+impl SseEncode for Vec<crate::api::ops::OpsInvitation> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsInvitation>::sse_encode(item, serializer);
+            <crate::api::ops::OpsInvitation>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsKnowledgeEntry> {
+impl SseEncode for Vec<crate::api::ops::OpsKnowledgeEntry> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsKnowledgeEntry>::sse_encode(item, serializer);
+            <crate::api::ops::OpsKnowledgeEntry>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsMembership> {
+impl SseEncode for Vec<crate::api::ops::OpsMembership> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsMembership>::sse_encode(item, serializer);
+            <crate::api::ops::OpsMembership>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsMovement> {
+impl SseEncode for Vec<crate::api::ops::OpsMovement> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsMovement>::sse_encode(item, serializer);
+            <crate::api::ops::OpsMovement>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsNotification> {
+impl SseEncode for Vec<crate::api::ops::OpsNotification> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsNotification>::sse_encode(item, serializer);
+            <crate::api::ops::OpsNotification>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsOfficer> {
+impl SseEncode for Vec<crate::api::ops::OpsOfficer> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsOfficer>::sse_encode(item, serializer);
+            <crate::api::ops::OpsOfficer>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsOpportunity> {
+impl SseEncode for Vec<crate::api::ops::OpsOpportunity> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsOpportunity>::sse_encode(item, serializer);
+            <crate::api::ops::OpsOpportunity>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsParty> {
+impl SseEncode for Vec<crate::api::ops::OpsParty> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsParty>::sse_encode(item, serializer);
+            <crate::api::ops::OpsParty>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsPlan> {
+impl SseEncode for Vec<crate::api::ops::OpsPlan> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsPlan>::sse_encode(item, serializer);
+            <crate::api::ops::OpsPlan>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsPlanStep> {
+impl SseEncode for Vec<crate::api::ops::OpsPlanStep> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsPlanStep>::sse_encode(item, serializer);
+            <crate::api::ops::OpsPlanStep>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsRecentItem> {
+impl SseEncode for Vec<crate::api::ops::OpsRecentItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsRecentItem>::sse_encode(item, serializer);
+            <crate::api::ops::OpsRecentItem>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsRecordKind> {
+impl SseEncode for Vec<crate::api::ops::OpsRecordKind> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsRecordKind>::sse_encode(item, serializer);
+            <crate::api::ops::OpsRecordKind>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsRecordRef> {
+impl SseEncode for Vec<crate::api::ops::OpsRecordRef> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsRecordRef>::sse_encode(item, serializer);
+            <crate::api::ops::OpsRecordRef>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsShareholder> {
+impl SseEncode for Vec<crate::api::ops::OpsShareholder> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsShareholder>::sse_encode(item, serializer);
+            <crate::api::ops::OpsShareholder>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsTask> {
+impl SseEncode for Vec<crate::api::ops::OpsTask> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsTask>::sse_encode(item, serializer);
+            <crate::api::ops::OpsTask>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsTeamMember> {
+impl SseEncode for Vec<crate::api::ops::OpsTeamMember> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsTeamMember>::sse_encode(item, serializer);
+            <crate::api::ops::OpsTeamMember>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsWorkflow> {
+impl SseEncode for Vec<crate::api::ops::OpsWorkflow> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsWorkflow>::sse_encode(item, serializer);
+            <crate::api::ops::OpsWorkflow>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OpsWorkflowRun> {
+impl SseEncode for Vec<crate::api::ops::OpsWorkflowRun> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OpsWorkflowRun>::sse_encode(item, serializer);
+            <crate::api::ops::OpsWorkflowRun>::sse_encode(item, serializer);
         }
     }
 }
@@ -14154,7 +15055,7 @@ impl SseEncode for Vec<u8> {
     }
 }
 
-impl SseEncode for crate::api::core::OpsAccount {
+impl SseEncode for crate::api::ops::OpsAccount {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14169,7 +15070,7 @@ impl SseEncode for crate::api::core::OpsAccount {
     }
 }
 
-impl SseEncode for crate::api::core::OpsAccountBalance {
+impl SseEncode for crate::api::ops::OpsAccountBalance {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.account_id, serializer);
@@ -14178,7 +15079,7 @@ impl SseEncode for crate::api::core::OpsAccountBalance {
     }
 }
 
-impl SseEncode for crate::api::core::OpsActivity {
+impl SseEncode for crate::api::ops::OpsActivity {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14196,7 +15097,7 @@ impl SseEncode for crate::api::core::OpsActivity {
     }
 }
 
-impl SseEncode for crate::api::core::OpsApproval {
+impl SseEncode for crate::api::ops::OpsApproval {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14213,7 +15114,7 @@ impl SseEncode for crate::api::core::OpsApproval {
     }
 }
 
-impl SseEncode for crate::api::core::OpsAttachment {
+impl SseEncode for crate::api::ops::OpsAttachment {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.name, serializer);
@@ -14221,7 +15122,7 @@ impl SseEncode for crate::api::core::OpsAttachment {
     }
 }
 
-impl SseEncode for crate::api::core::OpsAuditEvent {
+impl SseEncode for crate::api::ops::OpsAuditEvent {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14234,7 +15135,7 @@ impl SseEncode for crate::api::core::OpsAuditEvent {
     }
 }
 
-impl SseEncode for crate::api::core::OpsCapitalCall {
+impl SseEncode for crate::api::ops::OpsCapitalCall {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14251,7 +15152,7 @@ impl SseEncode for crate::api::core::OpsCapitalCall {
     }
 }
 
-impl SseEncode for crate::api::core::OpsChatLine {
+impl SseEncode for crate::api::ops::OpsChatLine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.role, serializer);
@@ -14259,7 +15160,7 @@ impl SseEncode for crate::api::core::OpsChatLine {
     }
 }
 
-impl SseEncode for crate::api::core::OpsCommitment {
+impl SseEncode for crate::api::ops::OpsCommitment {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14275,7 +15176,7 @@ impl SseEncode for crate::api::core::OpsCommitment {
     }
 }
 
-impl SseEncode for crate::api::core::OpsCommsDraft {
+impl SseEncode for crate::api::ops::OpsCommsDraft {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14294,7 +15195,7 @@ impl SseEncode for crate::api::core::OpsCommsDraft {
     }
 }
 
-impl SseEncode for crate::api::core::OpsCommsLog {
+impl SseEncode for crate::api::ops::OpsCommsLog {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14311,7 +15212,7 @@ impl SseEncode for crate::api::core::OpsCommsLog {
     }
 }
 
-impl SseEncode for crate::api::core::OpsCompany {
+impl SseEncode for crate::api::ops::OpsCompany {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14326,7 +15227,7 @@ impl SseEncode for crate::api::core::OpsCompany {
     }
 }
 
-impl SseEncode for crate::api::core::OpsContact {
+impl SseEncode for crate::api::ops::OpsContact {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14343,7 +15244,7 @@ impl SseEncode for crate::api::core::OpsContact {
     }
 }
 
-impl SseEncode for crate::api::core::OpsDeal {
+impl SseEncode for crate::api::ops::OpsDeal {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14365,7 +15266,7 @@ impl SseEncode for crate::api::core::OpsDeal {
     }
 }
 
-impl SseEncode for crate::api::core::OpsDocument {
+impl SseEncode for crate::api::ops::OpsDocument {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14383,7 +15284,7 @@ impl SseEncode for crate::api::core::OpsDocument {
     }
 }
 
-impl SseEncode for crate::api::core::OpsDocumentLink {
+impl SseEncode for crate::api::ops::OpsDocumentLink {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14396,7 +15297,7 @@ impl SseEncode for crate::api::core::OpsDocumentLink {
     }
 }
 
-impl SseEncode for crate::api::core::OpsDocumentVersion {
+impl SseEncode for crate::api::ops::OpsDocumentVersion {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14412,15 +15313,15 @@ impl SseEncode for crate::api::core::OpsDocumentVersion {
     }
 }
 
-impl SseEncode for crate::api::core::OpsDoor {
+impl SseEncode for crate::api::ops::OpsDoor {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.needs_organization, serializer);
-        <Vec<crate::api::core::OpsMembership>>::sse_encode(self.memberships, serializer);
+        <Vec<crate::api::ops::OpsMembership>>::sse_encode(self.memberships, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::OpsEntity {
+impl SseEncode for crate::api::ops::OpsEntity {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14435,7 +15336,7 @@ impl SseEncode for crate::api::core::OpsEntity {
     }
 }
 
-impl SseEncode for crate::api::core::OpsExportFile {
+impl SseEncode for crate::api::ops::OpsExportFile {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.name, serializer);
@@ -14444,7 +15345,7 @@ impl SseEncode for crate::api::core::OpsExportFile {
     }
 }
 
-impl SseEncode for crate::api::core::OpsFiling {
+impl SseEncode for crate::api::ops::OpsFiling {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14461,7 +15362,7 @@ impl SseEncode for crate::api::core::OpsFiling {
     }
 }
 
-impl SseEncode for crate::api::core::OpsFinanceDecision {
+impl SseEncode for crate::api::ops::OpsFinanceDecision {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14478,7 +15379,7 @@ impl SseEncode for crate::api::core::OpsFinanceDecision {
     }
 }
 
-impl SseEncode for crate::api::core::OpsGovDecision {
+impl SseEncode for crate::api::ops::OpsGovDecision {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14494,7 +15395,7 @@ impl SseEncode for crate::api::core::OpsGovDecision {
     }
 }
 
-impl SseEncode for crate::api::core::OpsGovRecord {
+impl SseEncode for crate::api::ops::OpsGovRecord {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14510,7 +15411,7 @@ impl SseEncode for crate::api::core::OpsGovRecord {
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmDraft {
+impl SseEncode for crate::api::ops::OpsHelmDraft {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
@@ -14522,13 +15423,13 @@ impl SseEncode for crate::api::core::OpsHelmDraft {
         <String>::sse_encode(self.channel, serializer);
         <Option<String>>::sse_encode(self.mailto, serializer);
         <Option<String>>::sse_encode(self.version_id, serializer);
-        <Vec<crate::api::core::OpsHelmPlanStep>>::sse_encode(self.steps, serializer);
+        <Vec<crate::api::ops::OpsHelmPlanStep>>::sse_encode(self.steps, serializer);
         <Option<String>>::sse_encode(self.crisis_reply, serializer);
         <bool>::sse_encode(self.others, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmMemory {
+impl SseEncode for crate::api::ops::OpsHelmMemory {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14539,20 +15440,20 @@ impl SseEncode for crate::api::core::OpsHelmMemory {
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmMessage {
+impl SseEncode for crate::api::ops::OpsHelmMessage {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.role, serializer);
         <String>::sse_encode(self.content, serializer);
         <Option<String>>::sse_encode(self.at, serializer);
         <Option<String>>::sse_encode(self.message_id, serializer);
-        <Vec<crate::api::core::OpsHelmOutcome>>::sse_encode(self.outcomes, serializer);
-        <Vec<crate::api::core::OpsHelmSource>>::sse_encode(self.sources, serializer);
+        <Vec<crate::api::ops::OpsHelmOutcome>>::sse_encode(self.outcomes, serializer);
+        <Vec<crate::api::ops::OpsHelmSource>>::sse_encode(self.sources, serializer);
         <Option<i32>>::sse_encode(self.feedback, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmOutcome {
+impl SseEncode for crate::api::ops::OpsHelmOutcome {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
@@ -14569,7 +15470,7 @@ impl SseEncode for crate::api::core::OpsHelmOutcome {
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmPlanStep {
+impl SseEncode for crate::api::ops::OpsHelmPlanStep {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.title, serializer);
@@ -14577,7 +15478,7 @@ impl SseEncode for crate::api::core::OpsHelmPlanStep {
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmProposal {
+impl SseEncode for crate::api::ops::OpsHelmProposal {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14595,7 +15496,7 @@ impl SseEncode for crate::api::core::OpsHelmProposal {
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmReply {
+impl SseEncode for crate::api::ops::OpsHelmReply {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
@@ -14603,13 +15504,13 @@ impl SseEncode for crate::api::core::OpsHelmReply {
         <String>::sse_encode(self.reply, serializer);
         <bool>::sse_encode(self.others, serializer);
         <Option<String>>::sse_encode(self.message_id, serializer);
-        <Vec<crate::api::core::OpsHelmOutcome>>::sse_encode(self.outcomes, serializer);
-        <Vec<crate::api::core::OpsHelmSource>>::sse_encode(self.sources, serializer);
+        <Vec<crate::api::ops::OpsHelmOutcome>>::sse_encode(self.outcomes, serializer);
+        <Vec<crate::api::ops::OpsHelmSource>>::sse_encode(self.sources, serializer);
         <Vec<String>>::sse_encode(self.suggests, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmSettled {
+impl SseEncode for crate::api::ops::OpsHelmSettled {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.proposal_id, serializer);
@@ -14618,7 +15519,7 @@ impl SseEncode for crate::api::core::OpsHelmSettled {
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmSource {
+impl SseEncode for crate::api::ops::OpsHelmSource {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
@@ -14630,7 +15531,7 @@ impl SseEncode for crate::api::core::OpsHelmSource {
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmSummary {
+impl SseEncode for crate::api::ops::OpsHelmSummary {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.scope, serializer);
@@ -14640,7 +15541,7 @@ impl SseEncode for crate::api::core::OpsHelmSummary {
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmThread {
+impl SseEncode for crate::api::ops::OpsHelmThread {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14650,7 +15551,7 @@ impl SseEncode for crate::api::core::OpsHelmThread {
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmTool {
+impl SseEncode for crate::api::ops::OpsHelmTool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14659,26 +15560,26 @@ impl SseEncode for crate::api::core::OpsHelmTool {
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmTools {
+impl SseEncode for crate::api::ops::OpsHelmTools {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.role, serializer);
         <String>::sse_encode(self.tier, serializer);
-        <Vec<crate::api::core::OpsHelmTool>>::sse_encode(self.tools, serializer);
+        <Vec<crate::api::ops::OpsHelmTool>>::sse_encode(self.tools, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::OpsHelmTurn {
+impl SseEncode for crate::api::ops::OpsHelmTurn {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
         <bool>::sse_encode(self.others, serializer);
         <Option<String>>::sse_encode(self.crisis_reply, serializer);
-        <Vec<crate::api::core::OpsChatLine>>::sse_encode(self.lines, serializer);
+        <Vec<crate::api::ops::OpsChatLine>>::sse_encode(self.lines, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::OpsHolding {
+impl SseEncode for crate::api::ops::OpsHolding {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14697,20 +15598,20 @@ impl SseEncode for crate::api::core::OpsHolding {
     }
 }
 
-impl SseEncode for crate::api::core::OpsHome {
+impl SseEncode for crate::api::ops::OpsHome {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::core::OpsTask>>::sse_encode(self.tasks_due_today, serializer);
-        <Vec<crate::api::core::OpsTask>>::sse_encode(self.tasks_overdue, serializer);
-        <Vec<crate::api::core::OpsApproval>>::sse_encode(self.approvals_waiting, serializer);
-        <Vec<crate::api::core::OpsOpportunity>>::sse_encode(self.open_opportunities, serializer);
-        <Vec<crate::api::core::OpsRecentItem>>::sse_encode(self.recent_records, serializer);
-        <Vec<crate::api::core::OpsFiling>>::sse_encode(self.upcoming_filings, serializer);
+        <Vec<crate::api::ops::OpsTask>>::sse_encode(self.tasks_due_today, serializer);
+        <Vec<crate::api::ops::OpsTask>>::sse_encode(self.tasks_overdue, serializer);
+        <Vec<crate::api::ops::OpsApproval>>::sse_encode(self.approvals_waiting, serializer);
+        <Vec<crate::api::ops::OpsOpportunity>>::sse_encode(self.open_opportunities, serializer);
+        <Vec<crate::api::ops::OpsRecentItem>>::sse_encode(self.recent_records, serializer);
+        <Vec<crate::api::ops::OpsFiling>>::sse_encode(self.upcoming_filings, serializer);
         <u32>::sse_encode(self.unread_notifications, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::OpsInvitation {
+impl SseEncode for crate::api::ops::OpsInvitation {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14723,7 +15624,7 @@ impl SseEncode for crate::api::core::OpsInvitation {
     }
 }
 
-impl SseEncode for crate::api::core::OpsKnowledgeEntry {
+impl SseEncode for crate::api::ops::OpsKnowledgeEntry {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14741,7 +15642,7 @@ impl SseEncode for crate::api::core::OpsKnowledgeEntry {
     }
 }
 
-impl SseEncode for crate::api::core::OpsMembership {
+impl SseEncode for crate::api::ops::OpsMembership {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.organization_id, serializer);
@@ -14763,7 +15664,7 @@ impl SseEncode for crate::api::core::OpsMembership {
     }
 }
 
-impl SseEncode for crate::api::core::OpsMovement {
+impl SseEncode for crate::api::ops::OpsMovement {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14779,7 +15680,7 @@ impl SseEncode for crate::api::core::OpsMovement {
     }
 }
 
-impl SseEncode for crate::api::core::OpsNotification {
+impl SseEncode for crate::api::ops::OpsNotification {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14796,7 +15697,7 @@ impl SseEncode for crate::api::core::OpsNotification {
     }
 }
 
-impl SseEncode for crate::api::core::OpsOfficer {
+impl SseEncode for crate::api::ops::OpsOfficer {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14812,7 +15713,7 @@ impl SseEncode for crate::api::core::OpsOfficer {
     }
 }
 
-impl SseEncode for crate::api::core::OpsOpportunity {
+impl SseEncode for crate::api::ops::OpsOpportunity {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14831,7 +15732,7 @@ impl SseEncode for crate::api::core::OpsOpportunity {
     }
 }
 
-impl SseEncode for crate::api::core::OpsOwnModel {
+impl SseEncode for crate::api::ops::OpsOwnModel {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.url, serializer);
@@ -14841,7 +15742,7 @@ impl SseEncode for crate::api::core::OpsOwnModel {
     }
 }
 
-impl SseEncode for crate::api::core::OpsParty {
+impl SseEncode for crate::api::ops::OpsParty {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14857,7 +15758,7 @@ impl SseEncode for crate::api::core::OpsParty {
     }
 }
 
-impl SseEncode for crate::api::core::OpsPlan {
+impl SseEncode for crate::api::ops::OpsPlan {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14871,7 +15772,7 @@ impl SseEncode for crate::api::core::OpsPlan {
     }
 }
 
-impl SseEncode for crate::api::core::OpsPlanStep {
+impl SseEncode for crate::api::ops::OpsPlanStep {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14886,7 +15787,7 @@ impl SseEncode for crate::api::core::OpsPlanStep {
     }
 }
 
-impl SseEncode for crate::api::core::OpsRecentItem {
+impl SseEncode for crate::api::ops::OpsRecentItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
@@ -14896,7 +15797,7 @@ impl SseEncode for crate::api::core::OpsRecentItem {
     }
 }
 
-impl SseEncode for crate::api::core::OpsRecordKind {
+impl SseEncode for crate::api::ops::OpsRecordKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
@@ -14908,7 +15809,7 @@ impl SseEncode for crate::api::core::OpsRecordKind {
     }
 }
 
-impl SseEncode for crate::api::core::OpsRecordRef {
+impl SseEncode for crate::api::ops::OpsRecordRef {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14916,7 +15817,7 @@ impl SseEncode for crate::api::core::OpsRecordRef {
     }
 }
 
-impl SseEncode for crate::api::core::OpsShareholder {
+impl SseEncode for crate::api::ops::OpsShareholder {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14932,7 +15833,7 @@ impl SseEncode for crate::api::core::OpsShareholder {
     }
 }
 
-impl SseEncode for crate::api::core::OpsTask {
+impl SseEncode for crate::api::ops::OpsTask {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14953,7 +15854,7 @@ impl SseEncode for crate::api::core::OpsTask {
     }
 }
 
-impl SseEncode for crate::api::core::OpsTeamMember {
+impl SseEncode for crate::api::ops::OpsTeamMember {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14967,7 +15868,7 @@ impl SseEncode for crate::api::core::OpsTeamMember {
     }
 }
 
-impl SseEncode for crate::api::core::OpsWorkflow {
+impl SseEncode for crate::api::ops::OpsWorkflow {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14983,7 +15884,7 @@ impl SseEncode for crate::api::core::OpsWorkflow {
     }
 }
 
-impl SseEncode for crate::api::core::OpsWorkflowRun {
+impl SseEncode for crate::api::ops::OpsWorkflowRun {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -15017,22 +15918,22 @@ impl SseEncode for Option<i32> {
     }
 }
 
-impl SseEncode for Option<crate::api::core::OpsMembership> {
+impl SseEncode for Option<crate::api::ops::OpsMembership> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::OpsMembership>::sse_encode(value, serializer);
+            <crate::api::ops::OpsMembership>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::core::OpsOwnModel> {
+impl SseEncode for Option<crate::api::ops::OpsOwnModel> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::OpsOwnModel>::sse_encode(value, serializer);
+            <crate::api::ops::OpsOwnModel>::sse_encode(value, serializer);
         }
     }
 }

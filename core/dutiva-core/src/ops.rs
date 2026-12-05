@@ -1313,7 +1313,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps("not_ops")` outside Ops; a store failure.
-    pub fn ops_memberships(&self) -> Result<Vec<OpsMembership>> {
+    pub(crate) fn ops_memberships(&self) -> Result<Vec<OpsMembership>> {
         self.ops_product()?;
         self.db().ops_memberships()
     }
@@ -1322,7 +1322,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::ops_memberships`].
-    pub fn ops_active_membership(&self) -> Result<Option<OpsMembership>> {
+    pub(crate) fn ops_active_membership(&self) -> Result<Option<OpsMembership>> {
         let all = self.ops_memberships()?;
         let chosen = self.db().meta_get(ACTIVE_ORG)?;
         Ok(chosen
@@ -1334,7 +1334,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps("not_a_member")` for an organization not theirs.
-    pub fn set_ops_active_organization(&self, organization_id: &str) -> Result<()> {
+    pub(crate) fn set_ops_active_organization(&self, organization_id: &str) -> Result<()> {
         if !self
             .ops_memberships()?
             .iter()
@@ -1355,7 +1355,7 @@ impl Core {
     ///
     /// # Errors
     /// `SignedOut`, `Offline`, `Server`; `InvalidOps("not_ops")`.
-    pub fn ops_door(&self) -> Result<OpsDoor> {
+    pub(crate) fn ops_door(&self) -> Result<OpsDoor> {
         self.ops_product()?;
         let mut session = self.fresh_session()?;
         self.ops_read_memberships(&mut session)
@@ -1468,7 +1468,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`blank_name`, `too_long`, `not_signed_in`); the
     /// remote's errors.
-    pub fn ops_create_organization(&self, name: &str) -> Result<OpsDoor> {
+    pub(crate) fn ops_create_organization(&self, name: &str) -> Result<OpsDoor> {
         self.ops_product()?;
         let name = required(name, 200, "blank_name")?;
         let answer = self.ops_rpc("ops_create_org", &json!({ "p_name": name }))?;
@@ -1484,7 +1484,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`no_organization`, `not_a_member`, `last_owner`); the
     /// remote's errors.
-    pub fn ops_leave_organization(&self) -> Result<OpsDoor> {
+    pub(crate) fn ops_leave_organization(&self) -> Result<OpsDoor> {
         let m = self.ops_active()?;
         self.ops_rpc("ops_leave_org", &json!({ "p_org": m.organization_id }))?;
         self.db().meta_set(ACTIVE_ORG, None)?;
@@ -1498,7 +1498,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_my_member_id(&self) -> Result<Option<String>> {
+    pub(crate) fn ops_my_member_id(&self) -> Result<Option<String>> {
         Ok(self
             .ops_active_membership()?
             .map(|m| m.member_id)
@@ -1509,7 +1509,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_team(&self) -> Result<Vec<OpsTeamMember>> {
+    pub(crate) fn ops_team(&self) -> Result<Vec<OpsTeamMember>> {
         let mut out = self.ops_list(Kind::Member, |_: &mut OpsTeamMember, _| {})?;
         out.sort_by(|a, b| {
             ops_role_rank(&b.role)
@@ -1529,7 +1529,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps("not_ops")` outside Ops; a store failure.
-    pub fn ops_delete_account_blockers(&self) -> Result<Vec<OpsMembership>> {
+    pub(crate) fn ops_delete_account_blockers(&self) -> Result<Vec<OpsMembership>> {
         let mut out = Vec::new();
         for m in self.ops_memberships()? {
             if m.role != "owner" || m.closing {
@@ -1584,7 +1584,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `bad_role`, `bad_modules`,
     /// `bad_expiry`, `not_found`, `last_owner`); the remote's errors.
-    pub fn ops_set_role(
+    pub(crate) fn ops_set_role(
         &self,
         user_id: &str,
         role: &str,
@@ -1611,7 +1611,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `not_found`, `last_owner`); the
     /// remote's errors.
-    pub fn ops_remove_member(&self, user_id: &str) -> Result<()> {
+    pub(crate) fn ops_remove_member(&self, user_id: &str) -> Result<()> {
         let m = self.ops_active()?;
         if !m.manages() {
             return Err(invalid("not_allowed"));
@@ -1634,7 +1634,7 @@ impl Core {
     /// `InvalidOps` (`not_allowed`, `bad_email`, `bad_role`, `bad_modules`,
     /// `bad_expiry`, `already_member`, `already_invited`); the remote's
     /// errors.
-    pub fn ops_invite(
+    pub(crate) fn ops_invite(
         &self,
         email: &str,
         role: &str,
@@ -1676,7 +1676,12 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps` (`bad_email`, `bad_role`, `no_organization`).
-    pub fn ops_invitation_mailto(&self, email: &str, role: &str, lang: &str) -> Result<String> {
+    pub(crate) fn ops_invitation_mailto(
+        &self,
+        email: &str,
+        role: &str,
+        lang: &str,
+    ) -> Result<String> {
         let m = self.ops_active()?;
         let email = email.trim().to_lowercase();
         if !plausible_email(&email) {
@@ -1716,7 +1721,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_agent_ceiling(&self) -> Result<Vec<crate::agent::AgentCap>> {
+    pub(crate) fn ops_agent_ceiling(&self) -> Result<Vec<crate::agent::AgentCap>> {
         let Some(m) = self.ops_active_membership()? else {
             return Ok(Vec::new());
         };
@@ -1729,7 +1734,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps`: `no_organization`, `not_allowed`; `Rejected`:
     /// `unknown_kind`, `unknown_level`; the remote's errors.
-    pub fn ops_set_agent_ceiling(
+    pub(crate) fn ops_set_agent_ceiling(
         &self,
         caps: &[crate::agent::AgentCap],
     ) -> Result<Vec<crate::agent::AgentCap>> {
@@ -1758,7 +1763,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `blank_name`, `too_long`,
     /// `bad_country`, `bad_locale`); the remote's errors.
-    pub fn ops_update_organization(
+    pub(crate) fn ops_update_organization(
         &self,
         name: Option<&str>,
         legal_name: Option<&str>,
@@ -1797,7 +1802,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps("too_long")` past 120 characters; the remote's errors.
-    pub fn ops_set_display_name(&self, name: &str) -> Result<()> {
+    pub(crate) fn ops_set_display_name(&self, name: &str) -> Result<()> {
         self.ops_product()?;
         let name = text(name, 120)?;
         let mut session = self.fresh_session()?;
@@ -1814,7 +1819,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps("not_allowed")`; the remote's errors.
-    pub fn ops_invitations(&self) -> Result<Vec<OpsInvitation>> {
+    pub(crate) fn ops_invitations(&self) -> Result<Vec<OpsInvitation>> {
         let m = self.ops_active()?;
         if !m.manages() {
             return Err(invalid("not_allowed"));
@@ -1840,7 +1845,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `not_found`); the remote's errors.
-    pub fn ops_withdraw_invitation(&self, id: &str) -> Result<()> {
+    pub(crate) fn ops_withdraw_invitation(&self, id: &str) -> Result<()> {
         let m = self.ops_active()?;
         if !m.manages() {
             return Err(invalid("not_allowed"));
@@ -2044,7 +2049,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `immutable`, `not_found`,
     /// `no_organization`).
-    pub fn ops_delete_record(&self, kind: &str, id: &str) -> Result<()> {
+    pub(crate) fn ops_delete_record(&self, kind: &str, id: &str) -> Result<()> {
         let k = Kind::from_code(kind.trim()).ok_or_else(|| invalid("not_found"))?;
         match k.access() {
             Access::InsertOnly => Err(invalid("immutable")),
@@ -2059,7 +2064,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_notifications(&self) -> Result<Vec<OpsNotification>> {
+    pub(crate) fn ops_notifications(&self) -> Result<Vec<OpsNotification>> {
         let mut out = self.ops_list(Kind::Notification, |n: &mut OpsNotification, s| n.sync = s)?;
         out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
         Ok(out)
@@ -2069,7 +2074,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps` (`not_found`, `no_organization`).
-    pub fn ops_mark_notification_read(&self, id: &str) -> Result<()> {
+    pub(crate) fn ops_mark_notification_read(&self, id: &str) -> Result<()> {
         let n: OpsNotification = self.ops_get(Kind::Notification, id)?;
         if n.read_at.is_some() {
             return Ok(());
@@ -2087,7 +2092,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_audit_events(&self) -> Result<Vec<OpsAuditEvent>> {
+    pub(crate) fn ops_audit_events(&self) -> Result<Vec<OpsAuditEvent>> {
         let Some(m) = self.ops_active_membership()? else {
             return Ok(Vec::new());
         };
@@ -2121,7 +2126,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_helm_proposals(&self) -> Result<Vec<OpsHelmProposal>> {
+    pub(crate) fn ops_helm_proposals(&self) -> Result<Vec<OpsHelmProposal>> {
         let mut out = self.ops_helm_proposal_rows()?;
         out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
         Ok(out)
@@ -2137,7 +2142,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps("bad_date")`; a store failure.
-    pub fn ops_home(&self, now: &str) -> Result<OpsHome> {
+    pub(crate) fn ops_home(&self, now: &str) -> Result<OpsHome> {
         let now = if now.trim().is_empty() {
             OffsetDateTime::now_utc()
         } else {
@@ -2495,7 +2500,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_record_kinds(&self) -> Result<Vec<OpsRecordKind>> {
+    pub(crate) fn ops_record_kinds(&self) -> Result<Vec<OpsRecordKind>> {
         let m = self.ops_active_membership()?;
         Ok(Kind::ALL
             .into_iter()
@@ -2529,7 +2534,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps("bad_entity")` for a table Ops doesn't keep.
-    pub fn ops_records_of(&self, table: &str) -> Result<Vec<OpsRecordRef>> {
+    pub(crate) fn ops_records_of(&self, table: &str) -> Result<Vec<OpsRecordRef>> {
         let kind = Kind::from_table(table.trim())
             .filter(|k| *k != Kind::Member)
             .ok_or_else(|| invalid("bad_entity"))?;
@@ -2611,7 +2616,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_record_title(&self, table: &str, id: &str) -> Result<Option<String>> {
+    pub(crate) fn ops_record_title(&self, table: &str, id: &str) -> Result<Option<String>> {
         if table.trim() == "approvals" || Kind::from_table(table.trim()).is_none() {
             // An approval names its subject; it is never its own subject.
             return Ok(None);
@@ -2635,7 +2640,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`no_organization`, `not_allowed` past the window); a
     /// store failure.
-    pub fn ops_export(&self, lang: &str) -> Result<String> {
+    pub(crate) fn ops_export(&self, lang: &str) -> Result<String> {
         let m = self.ops_active()?;
         if m.is_shut() {
             return Err(invalid("not_allowed"));
@@ -2718,7 +2723,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`no_organization`, `not_allowed` past the window); a
     /// store failure.
-    pub fn ops_export_csv(&self) -> Result<Vec<OpsExportFile>> {
+    pub(crate) fn ops_export_csv(&self) -> Result<Vec<OpsExportFile>> {
         let m = self.ops_active()?;
         if m.is_shut() {
             return Err(invalid("not_allowed"));

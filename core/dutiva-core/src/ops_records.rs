@@ -197,7 +197,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_documents(&self) -> Result<Vec<OpsDocument>> {
+    pub(crate) fn ops_documents(&self) -> Result<Vec<OpsDocument>> {
         let mut out = self.ops_list(Kind::Document, |d: &mut OpsDocument, s| d.sync = s)?;
         out.sort_by(|a, b| {
             b.updated_at
@@ -214,7 +214,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `blank_title`, `too_long`,
     /// `bad_folder`, `bad_tag`, `bad_status`, `no_version`, `not_found`).
-    pub fn ops_save_document(&self, d: &OpsDocument) -> Result<String> {
+    pub(crate) fn ops_save_document(&self, d: &OpsDocument) -> Result<String> {
         self.ops_writes(Kind::Document)?;
         let status = one_of_or(
             &d.status,
@@ -259,7 +259,10 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_document_versions(&self, document_id: &str) -> Result<Vec<OpsDocumentVersion>> {
+    pub(crate) fn ops_document_versions(
+        &self,
+        document_id: &str,
+    ) -> Result<Vec<OpsDocumentVersion>> {
         let mut out: Vec<OpsDocumentVersion> = self
             .ops_list(Kind::DocumentVersion, |v: &mut OpsDocumentVersion, s| {
                 v.sync = s;
@@ -278,7 +281,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `too_long`, `not_found`).
-    pub fn ops_add_document_version(
+    pub(crate) fn ops_add_document_version(
         &self,
         document_id: &str,
         storage_path: &str,
@@ -326,7 +329,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps("not_found")`; a store failure.
-    pub fn ops_document_duplicates(&self, id: &str) -> Result<Vec<String>> {
+    pub(crate) fn ops_document_duplicates(&self, id: &str) -> Result<Vec<String>> {
         let d: OpsDocument = self.ops_get(Kind::Document, id)?;
         let Some(hash) = d.content_hash else {
             return Ok(Vec::new());
@@ -343,7 +346,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_document_links(&self) -> Result<Vec<OpsDocumentLink>> {
+    pub(crate) fn ops_document_links(&self) -> Result<Vec<OpsDocumentLink>> {
         self.ops_list(Kind::DocumentLink, |l: &mut OpsDocumentLink, s| l.sync = s)
     }
 
@@ -352,7 +355,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_documents_for(
+    pub(crate) fn ops_documents_for(
         &self,
         entity_type: &str,
         entity_id: &str,
@@ -375,7 +378,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `bad_entity`, `duplicate`,
     /// `not_found`).
-    pub fn ops_save_document_link(&self, l: &OpsDocumentLink) -> Result<String> {
+    pub(crate) fn ops_save_document_link(&self, l: &OpsDocumentLink) -> Result<String> {
         self.ops_writes(Kind::DocumentLink)?;
         let doc = self.ops_ref_required(Kind::Document, &l.document_id, "not_found")?;
         let entity_type = one_of(l.entity_type.trim(), &OPS_LINKABLE, "bad_entity")?;
@@ -401,7 +404,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_knowledge(&self) -> Result<Vec<OpsKnowledgeEntry>> {
+    pub(crate) fn ops_knowledge(&self) -> Result<Vec<OpsKnowledgeEntry>> {
         let mut out = self.ops_list(Kind::Knowledge, |k: &mut OpsKnowledgeEntry, s| k.sync = s)?;
         out.sort_by_key(|k| k.title.to_lowercase());
         Ok(out)
@@ -412,7 +415,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `blank_title`, `too_long`, `bad_kind`,
     /// `bad_tag`, `bad_status`, `not_found`).
-    pub fn ops_save_knowledge(&self, k: &OpsKnowledgeEntry) -> Result<String> {
+    pub(crate) fn ops_save_knowledge(&self, k: &OpsKnowledgeEntry) -> Result<String> {
         self.ops_writes(Kind::Knowledge)?;
         let status = one_of_or(
             &k.status,
@@ -442,7 +445,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `not_found`).
-    pub fn ops_mark_knowledge_reviewed(&self, id: &str) -> Result<()> {
+    pub(crate) fn ops_mark_knowledge_reviewed(&self, id: &str) -> Result<()> {
         self.ops_writes(Kind::Knowledge)?;
         let k: OpsKnowledgeEntry = self.ops_get(Kind::Knowledge, id)?;
         self.ops_save(
