@@ -322,7 +322,7 @@ fn bare(needle: &str) -> Option<&str> {
     .map(|n| needle[n.len()..].trim())
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     fn area_kind(area: Area) -> Result<Kind> {
         Ok(match area {
@@ -734,7 +734,7 @@ fn advisor_plan_key(actions: &[&HrProposedAction]) -> String {
 }
 
 #[cfg(feature = "agent")]
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     /// Files each action the Advisor proposed that writes and that this
     /// member may run as a suggestion (`record`), once, unless their level

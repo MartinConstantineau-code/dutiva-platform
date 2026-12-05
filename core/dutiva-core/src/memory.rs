@@ -1141,7 +1141,7 @@ fn apply_patch(tx: &Transaction<'_>, id: &str, fields: &Map<String, Value>) -> R
 
 // ── the Core's memory calls ──────────────────────────────────────────────
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl crate::Core {
     /// Live memories, newest first, drafts included.
     ///

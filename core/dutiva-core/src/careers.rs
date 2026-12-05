@@ -672,7 +672,7 @@ impl<'a> CareersCoreRef<'a> {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core seam
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // product-context seam
 impl Core {
     #[cfg(feature = "careers_core")]
     pub(crate) fn careers(&self) -> CareersCoreRef<'_> {

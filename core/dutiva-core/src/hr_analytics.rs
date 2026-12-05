@@ -592,7 +592,7 @@ fn value<'a>(r: &'a HrGenericRecord, key: &str) -> Option<&'a str> {
         .filter(|v| !v.is_empty())
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     /// Every analytics figure for the active organization as of `today`
     /// (the member's local day, `YYYY-MM-DD`), from the device's copy

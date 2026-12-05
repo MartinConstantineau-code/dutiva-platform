@@ -345,7 +345,7 @@ fn stamp_when(done: bool, before: Option<&str>, was_done: bool) -> Option<String
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     fn hr_list<T>(
         &self,

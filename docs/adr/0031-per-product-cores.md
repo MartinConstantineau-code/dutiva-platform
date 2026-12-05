@@ -916,6 +916,19 @@ letter rules through the narrow context; sync and assistant-agent
 orchestration do the same. Invest ledger sync tests are now feature-gated
 so a Wellness-only test build no longer requires Invest's context.
 
+
+2026-12-05 — the shared assistant's last whole-core seam is closed. A
+`Persona` no longer carries a system callback taking `Core`; the shared
+assistant dispatches the prompt build by domain, and Mira's and Tally's
+system prompts receive `WellnessCoreRef` or `InvestCoreRef`. Mira's prompt
+uses only the memory context her rules may read; Tally's uses only Invest's
+portfolio, Charter and memory context. The shared assistant still owns the
+conversation, crisis, brain/model and proposal machinery. Stale
+"transitional Core" implementation comments are renamed: the remaining
+crate-private `Core` methods are shared store/sync/account/memory/assistant
+services or product-context constructors, not a compatibility behavior
+surface.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

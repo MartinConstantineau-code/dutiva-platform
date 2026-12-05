@@ -242,7 +242,7 @@ fn plan_moves(from: &str, to: &str) -> bool {
         )
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl OpsCoreRef<'_> {
     /// The tasks, with `overdue` as of now (offline): open ones by due
     /// date, then the closed.
@@ -704,7 +704,7 @@ pub const OPS_DECIDE_APPROVAL: &str = "ops.decide_approval";
 pub const OPS_APPROVAL_DAYS: i64 = 2;
 
 #[cfg(feature = "agent")]
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl OpsCoreRef<'_> {
     /// Helm's proposals, from the organization's work on the device at
     /// `now`: each task of the member's (theirs, or no one's) open and past

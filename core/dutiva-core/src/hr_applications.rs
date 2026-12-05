@@ -137,7 +137,7 @@ fn application(v: Value, sync: HrSyncState) -> Option<HrApplication> {
     })
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     /// The applications to the organization's postings, newest first, from
     /// the device's copy (offline). Empty for a member who may not open

@@ -36,7 +36,7 @@ use serde_json::{Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::assistant::{Persona, no_proposals};
 use crate::error::{CoreError, Result};
 use crate::safety::{CrisisSignal, crisis_signal};
@@ -1515,13 +1515,12 @@ pub(crate) static MIRA: Persona = Persona {
     domain: "wellness",
     history: 24,
     temperature: 0.7,
-    system: mira_system,
     safety_reply: mira_safety_reply,
     grammar: no_proposals,
 };
 
 /// Her rules, then only the memories the member lets her read.
-fn mira_system(core: &Core, lang: &str) -> String {
+pub(crate) fn mira_system(core: &WellnessCoreRef<'_>, lang: &str) -> String {
     let mut system = String::from(if lang == "fr" {
         LOCAL_PROMPT_FR
     } else {
@@ -2178,6 +2177,7 @@ mod tests {
         }
     }
 
+    use crate::Core;
     fn core(domain: &'static str) -> Core {
         Core::with_store(
             Store::open_in_memory(&[7; 32]).unwrap(),

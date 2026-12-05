@@ -167,7 +167,7 @@ fn read(name: &str, bytes: &[u8], room: usize) -> Result<Staged> {
     })
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     /// Attaches a file to the next Advisor message: an image (PNG, JPEG,
     /// WebP, GIF) or a document (PDF, DOCX, XLSX, TXT, MD, CSV, TSV,

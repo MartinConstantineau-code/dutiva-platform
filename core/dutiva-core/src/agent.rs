@@ -263,7 +263,7 @@ fn list(v: &str) -> Vec<String> {
     serde_json::from_str(v).unwrap_or_default()
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
     /// The person's choices.
     ///

@@ -29,7 +29,7 @@ use time::format_description::well_known::Rfc3339;
 
 use std::fmt::Write as _;
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::assistant::{Persona, is_local_thread, lift_proposals};
 use crate::error::{CoreError, Result};
 use crate::ledger::InvestCoreRef;
@@ -829,7 +829,6 @@ pub(crate) static TALLY: Persona = Persona {
     domain: "invest",
     history: LOCAL_HISTORY,
     temperature: 0.4,
-    system: tally_system,
     safety_reply: no_safety_reply,
     grammar: lift_proposals,
 };
@@ -863,14 +862,14 @@ impl InvestCoreRef<'_> {
     }
 }
 
-fn tally_system(core: &Core, lang: &str) -> String {
+pub(crate) fn tally_system(core: &InvestCoreRef<'_>, lang: &str) -> String {
     let fr = lang == "fr";
     let mut s = String::from(if fr {
         TALLY_LOCAL_PROMPT_FR
     } else {
         TALLY_LOCAL_PROMPT_EN
     });
-    if let Ok(p) = core.invest().portfolio() {
+    if let Ok(p) = core.portfolio() {
         let _ = write!(
             s,
             "{} {}, {}) :",
@@ -906,7 +905,7 @@ fn tally_system(core: &Core, lang: &str) -> String {
         }
     }
     #[cfg(feature = "charter")]
-    if let Ok(c) = core.invest().charter(&now_rfc3339())
+    if let Ok(c) = core.charter(&now_rfc3339())
         && c.state != "none"
     {
         let _ = write!(

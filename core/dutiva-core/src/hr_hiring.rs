@@ -176,7 +176,7 @@ fn scores(v: &Value) -> HrAuthenticity {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     /// Everything assessed about a candidate, from the device's copy
     /// (offline). Empty for a member who is not an owner or admin, or who

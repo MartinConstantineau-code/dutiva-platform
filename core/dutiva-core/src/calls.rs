@@ -549,7 +549,7 @@ impl Store {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl InvestCoreRef<'_> {
     /// Reads Invest's calls through `invest-ai`; a failed read keeps the
     /// device's last copy. The server refuses external holders itself.

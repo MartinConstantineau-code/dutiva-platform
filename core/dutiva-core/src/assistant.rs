@@ -128,8 +128,6 @@ pub(crate) struct Persona {
     pub history: usize,
     /// The sampling temperature asked of the person's own model.
     pub temperature: f64,
-    /// The assistant's rules, then what it may know, in `lang`.
-    pub system: fn(&Core, &str) -> String,
     /// The fixed reply to a crisis turn, filed and shown with the card;
     /// `None`: nothing is kept and the app shows the card alone.
     pub safety_reply: fn(&str, CrisisSignal) -> Option<String>,
@@ -519,7 +517,7 @@ impl Store {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
     /// The product's assistant.
     pub(crate) fn persona(&self) -> Result<&'static Persona> {
@@ -532,6 +530,16 @@ impl Core {
         };
         debug_assert_eq!(p.domain, self.remote.domain());
         Ok(p)
+    }
+
+    fn persona_system(&self, p: &Persona, lang: &str) -> String {
+        match p.domain {
+            #[cfg(feature = "mira")]
+            "wellness" => crate::mira::mira_system(&self.wellness(), lang),
+            #[cfg(feature = "tally")]
+            "invest" => crate::tally::tally_system(&self.invest(), lang),
+            _ => String::new(),
+        }
     }
 
     /// Where the assistant thinks on this device: `dutiva` (the default),
@@ -742,7 +750,7 @@ impl Core {
         // Built with no lock held: the context reads the vault itself.
         let mut lines = vec![ChatLine {
             role: "system".into(),
-            content: (p.system)(self, lang),
+            content: self.persona_system(p, lang),
         }];
         let skip = history.len().saturating_sub(p.history);
         for m in &history[skip..] {
@@ -915,7 +923,7 @@ impl Core {
             Some(ask) => vec![
                 ChatLine {
                     role: "system".into(),
-                    content: (p.system)(self, lang),
+                    content: self.persona_system(p, lang),
                 },
                 ChatLine {
                     role: "user".into(),
@@ -1152,7 +1160,7 @@ pub const CHAT_KEEP_MEMORY: &str = "chat.keep_memory";
 pub const CHAT_WATCH: &str = "chat.watch";
 
 #[cfg(feature = "agent")]
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
     /// Every open proposal the assistant made in a conversation kept on
     /// this device, as a suggestion in the one queue (`organize`): the

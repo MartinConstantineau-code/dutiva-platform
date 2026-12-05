@@ -44,7 +44,7 @@ const TICKET_CATEGORIES: [&str; 10] = [
     "other",
 ];
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     /// Everything the member may read in the active organization, as one
     /// JSON document (offline: the device's copy).

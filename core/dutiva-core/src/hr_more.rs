@@ -466,7 +466,7 @@ fn checked(f: &FieldSpec, raw: Option<&str>) -> Result<Value> {
     })
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     /// The records of `kind`, newest first (by its date where it has one),
     /// for one person when `person_id` is given (offline). Empty when the

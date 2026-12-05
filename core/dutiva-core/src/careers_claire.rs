@@ -160,7 +160,7 @@ fn crisis(text: &str, history: &[CareersClaireMessage], lang: &str) -> Option<(b
     })
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl CareersCoreRef<'_> {
     fn claire_kind(thread: &str) -> Kind {
         if thread.starts_with(CLAIRE_LOCAL_PREFIX) {

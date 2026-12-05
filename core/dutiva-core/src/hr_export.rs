@@ -773,7 +773,7 @@ fn st(v: &Value, key: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     /// The device's velocity guard over its own trail: `export_limit`
     /// when 12 exports in five minutes or 100 in a day have left it.

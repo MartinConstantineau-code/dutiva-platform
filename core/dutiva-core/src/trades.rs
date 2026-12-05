@@ -1217,7 +1217,7 @@ fn words(s: Option<&String>) -> Option<String> {
     s.map(|r| r.trim().to_string()).filter(|r| !r.is_empty())
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl InvestCoreRef<'_> {
     fn trades_only(&self) -> Result<()> {
         if self.remote.domain() == "invest" {
@@ -1753,7 +1753,7 @@ pub const INVEST_CANCEL_DRAFT: &str = "invest.cancel_draft";
 pub const INVEST_REBALANCE_DRAFT: &str = "invest.rebalance_draft";
 
 #[cfg(all(feature = "agent", feature = "checkups", feature = "charter"))]
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl InvestCoreRef<'_> {
     /// Tally's proposals (ADR-0034), from the book on the device at `now`.
     /// Nothing here places a trade: a sale is only ever a draft order, which

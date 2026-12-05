@@ -726,7 +726,7 @@ fn content_hash(content: &Value) -> String {
     })
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     fn actor(&self) -> String {
         self.signed_in_email()

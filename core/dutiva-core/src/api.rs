@@ -61,7 +61,7 @@ impl Drop for Sending<'_> {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
     /// Whether Dutiva's cloud AI answers on this build. While it does not,
     /// every "where it thinks" page shows Dutiva's own choice off. No
@@ -6924,7 +6924,7 @@ mod tests {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
     /// Keeps Mira's line of the day when a reflection arrives, so the
     /// feed's moment can draw it without any further call (moments.rs).

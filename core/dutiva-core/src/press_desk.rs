@@ -300,7 +300,7 @@ fn top_outlets(covered: &[&PressMention], outlets: &[PressOutlet]) -> Vec<PressR
 
 // -------------------------------------------------------------------- core
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl PressCoreRef<'_> {
     // ------------------------------------------------------------ lists
 
@@ -935,7 +935,7 @@ pub const PRESS_CLOSE_CAMPAIGN: &str = "press.close_campaign";
 pub const PRESS_SERVER_SUGGESTION: &str = "press.server_suggestion";
 
 #[cfg(feature = "agent")]
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl PressCoreRef<'_> {
     /// Paige's proposals, from the desk on the device at `now`: each pitch
     /// sent with no outcome yet whose follow-up day has come (`remind`;

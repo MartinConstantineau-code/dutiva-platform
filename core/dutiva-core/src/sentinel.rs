@@ -1308,14 +1308,14 @@ impl<'a> SentinelCoreRef<'a> {
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core seam
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // product-context seam
 impl Core {
     pub(crate) fn sentinel(&self) -> SentinelCoreRef<'_> {
         SentinelCoreRef::new(self)
     }
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl SentinelCoreRef<'_> {
     pub(crate) fn sentinel_product(&self) -> Result<()> {
         if self.remote.domain() == "sentinel" {

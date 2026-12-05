@@ -22,7 +22,7 @@ fn day(due: &str) -> Option<String> {
     ok.then(|| d.to_owned())
 }
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     /// The open cases' and tasks' due dates, soonest first (offline). Only
     /// what the member may open: a scope without cases shows no cases.
