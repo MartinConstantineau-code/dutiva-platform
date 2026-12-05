@@ -66,7 +66,7 @@ class RustLibHr extends BaseEntrypoint<RustLibHrApi, RustLibHrApiImpl, RustLibHr
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1929426361;
+  int get rustContentHash => -1370241687;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -574,6 +574,8 @@ abstract class RustLibHrApi extends BaseApi {
 
   List<String> crateApiHrHrApplicationStatusChoices({required String status});
 
+  Future<HrCase> crateApiHrHrCaseDefault();
+
   List<HrTemplateCategory> crateApiHrHrDocumentCategories({required String lang});
 
   List<HrTemplateQuestion> crateApiHrHrDocumentQuestions({
@@ -587,6 +589,8 @@ abstract class RustLibHrApi extends BaseApi {
     required bool unionized,
   });
 
+  Future<HrFinding> crateApiHrHrFindingDefault();
+
   List<HrFlowSummary> crateApiHrHrFlows({required String lang});
 
   HrGuide crateApiHrHrGuide({required String slug, required String lang});
@@ -595,11 +599,17 @@ abstract class RustLibHrApi extends BaseApi {
 
   int? crateApiHrHrNoticeWeeks({required String jurisdiction, required int completedMonths});
 
+  Future<HrObligation> crateApiHrHrObligationDefault();
+
   HrOvertimePay? crateApiHrHrOvertimePay({
     required String jurisdiction,
     required String hoursWorked,
     required String hourlyRate,
   });
+
+  Future<HrPerson> crateApiHrHrPersonDefault();
+
+  Future<HrPolicy> crateApiHrHrPolicyDefault();
 
   List<HrRecordSpec> crateApiHrHrRecordSpecs();
 
@@ -608,6 +618,8 @@ abstract class RustLibHrApi extends BaseApi {
     required List<HrAnswer> answers,
     required HrDocContext ctx,
   });
+
+  Future<HrTask> crateApiHrHrTaskDefault();
 
   HrTerminationPay? crateApiHrHrTerminationPay({
     required String jurisdiction,
@@ -4313,13 +4325,32 @@ class RustLibHrApiImpl extends RustLibHrApiImplPlatform implements RustLibHrApi 
       const TaskConstMeta(debugName: "hr_application_status_choices", argNames: ["status"]);
 
   @override
+  Future<HrCase> crateApiHrHrCaseDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 132, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_hr_case, decodeErrorData: null),
+        constMeta: kCrateApiHrHrCaseDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiHrHrCaseDefaultConstMeta =>
+      const TaskConstMeta(debugName: "hr_case_default", argNames: []);
+
+  @override
   List<HrTemplateCategory> crateApiHrHrDocumentCategories({required String lang}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(lang, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 132)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 133)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_hr_template_category,
@@ -4346,7 +4377,7 @@ class RustLibHrApiImpl extends RustLibHrApiImplPlatform implements RustLibHrApi 
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(tid, serializer);
           sse_encode_String(lang, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 133)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 134)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_hr_template_question,
@@ -4375,7 +4406,7 @@ class RustLibHrApiImpl extends RustLibHrApiImplPlatform implements RustLibHrApi 
           sse_encode_String(lang, serializer);
           sse_encode_u_32(headcount, serializer);
           sse_encode_bool(unionized, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 134)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 135)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_hr_template_summary,
@@ -4394,13 +4425,32 @@ class RustLibHrApiImpl extends RustLibHrApiImplPlatform implements RustLibHrApi 
   );
 
   @override
+  Future<HrFinding> crateApiHrHrFindingDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 136, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_hr_finding, decodeErrorData: null),
+        constMeta: kCrateApiHrHrFindingDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiHrHrFindingDefaultConstMeta =>
+      const TaskConstMeta(debugName: "hr_finding_default", argNames: []);
+
+  @override
   List<HrFlowSummary> crateApiHrHrFlows({required String lang}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(lang, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 135)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 137)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_hr_flow_summary, decodeErrorData: null),
         constMeta: kCrateApiHrHrFlowsConstMeta,
@@ -4421,7 +4471,7 @@ class RustLibHrApiImpl extends RustLibHrApiImplPlatform implements RustLibHrApi 
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(slug, serializer);
           sse_encode_String(lang, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 136)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 138)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_hr_guide,
@@ -4444,7 +4494,7 @@ class RustLibHrApiImpl extends RustLibHrApiImplPlatform implements RustLibHrApi 
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(lang, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 137)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 139)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_hr_guide_summary, decodeErrorData: null),
         constMeta: kCrateApiHrHrGuidesConstMeta,
@@ -4465,7 +4515,7 @@ class RustLibHrApiImpl extends RustLibHrApiImplPlatform implements RustLibHrApi 
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(jurisdiction, serializer);
           sse_encode_u_32(completedMonths, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 138)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 140)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_opt_box_autoadd_u_32, decodeErrorData: null),
         constMeta: kCrateApiHrHrNoticeWeeksConstMeta,
@@ -4481,6 +4531,25 @@ class RustLibHrApiImpl extends RustLibHrApiImplPlatform implements RustLibHrApi 
   );
 
   @override
+  Future<HrObligation> crateApiHrHrObligationDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 141, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_hr_obligation, decodeErrorData: null),
+        constMeta: kCrateApiHrHrObligationDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiHrHrObligationDefaultConstMeta =>
+      const TaskConstMeta(debugName: "hr_obligation_default", argNames: []);
+
+  @override
   HrOvertimePay? crateApiHrHrOvertimePay({
     required String jurisdiction,
     required String hoursWorked,
@@ -4493,7 +4562,7 @@ class RustLibHrApiImpl extends RustLibHrApiImplPlatform implements RustLibHrApi 
           sse_encode_String(jurisdiction, serializer);
           sse_encode_String(hoursWorked, serializer);
           sse_encode_String(hourlyRate, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 139)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 142)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_hr_overtime_pay,
@@ -4512,12 +4581,50 @@ class RustLibHrApiImpl extends RustLibHrApiImplPlatform implements RustLibHrApi 
   );
 
   @override
+  Future<HrPerson> crateApiHrHrPersonDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 143, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_hr_person, decodeErrorData: null),
+        constMeta: kCrateApiHrHrPersonDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiHrHrPersonDefaultConstMeta =>
+      const TaskConstMeta(debugName: "hr_person_default", argNames: []);
+
+  @override
+  Future<HrPolicy> crateApiHrHrPolicyDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 144, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_hr_policy, decodeErrorData: null),
+        constMeta: kCrateApiHrHrPolicyDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiHrHrPolicyDefaultConstMeta =>
+      const TaskConstMeta(debugName: "hr_policy_default", argNames: []);
+
+  @override
   List<HrRecordSpec> crateApiHrHrRecordSpecs() {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 140)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 145)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_hr_record_spec, decodeErrorData: null),
         constMeta: kCrateApiHrHrRecordSpecsConstMeta,
@@ -4543,7 +4650,7 @@ class RustLibHrApiImpl extends RustLibHrApiImplPlatform implements RustLibHrApi 
           sse_encode_String(tid, serializer);
           sse_encode_list_hr_answer(answers, serializer);
           sse_encode_box_autoadd_hr_doc_context(ctx, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 141)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 146)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_hr_rendered,
@@ -4560,6 +4667,25 @@ class RustLibHrApiImpl extends RustLibHrApiImplPlatform implements RustLibHrApi 
       const TaskConstMeta(debugName: "hr_render_document", argNames: ["tid", "answers", "ctx"]);
 
   @override
+  Future<HrTask> crateApiHrHrTaskDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 147, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_hr_task, decodeErrorData: null),
+        constMeta: kCrateApiHrHrTaskDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiHrHrTaskDefaultConstMeta =>
+      const TaskConstMeta(debugName: "hr_task_default", argNames: []);
+
+  @override
   HrTerminationPay? crateApiHrHrTerminationPay({
     required String jurisdiction,
     required int completedMonths,
@@ -4572,7 +4698,7 @@ class RustLibHrApiImpl extends RustLibHrApiImplPlatform implements RustLibHrApi 
           sse_encode_String(jurisdiction, serializer);
           sse_encode_u_32(completedMonths, serializer);
           sse_encode_String(annualSalary, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 142)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 148)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_hr_termination_pay,

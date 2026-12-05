@@ -779,24 +779,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Holding dco_decode_holding(dynamic raw);
 
   @protected
-  HrCase dco_decode_hr_case(dynamic raw);
-
-  @protected
-  HrFinding dco_decode_hr_finding(dynamic raw);
-
-  @protected
-  HrObligation dco_decode_hr_obligation(dynamic raw);
-
-  @protected
-  HrPerson dco_decode_hr_person(dynamic raw);
-
-  @protected
-  HrPolicy dco_decode_hr_policy(dynamic raw);
-
-  @protected
-  HrTask dco_decode_hr_task(dynamic raw);
-
-  @protected
   int dco_decode_i_32(dynamic raw);
 
   @protected
@@ -2761,24 +2743,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Holding sse_decode_holding(SseDeserializer deserializer);
-
-  @protected
-  HrCase sse_decode_hr_case(SseDeserializer deserializer);
-
-  @protected
-  HrFinding sse_decode_hr_finding(SseDeserializer deserializer);
-
-  @protected
-  HrObligation sse_decode_hr_obligation(SseDeserializer deserializer);
-
-  @protected
-  HrPerson sse_decode_hr_person(SseDeserializer deserializer);
-
-  @protected
-  HrPolicy sse_decode_hr_policy(SseDeserializer deserializer);
-
-  @protected
-  HrTask sse_decode_hr_task(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -5392,24 +5356,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_holding(Holding self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_hr_case(HrCase self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_hr_finding(HrFinding self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_hr_obligation(HrObligation self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_hr_person(HrPerson self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_hr_policy(HrPolicy self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_hr_task(HrTask self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);

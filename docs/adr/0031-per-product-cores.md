@@ -770,6 +770,13 @@ UniFFI, feature-gated global functions because UniFFI has no product
 namespaces. Shared browser-vault and background-look helpers now take
 product-core callbacks; their monolithic conveniences are gone.
 
+2026-12-05 — HR's adapter records move out of the transitional Flutter
+monolith into `api/hr.rs`. Their generated Dart records now live in HR's
+product `hr.dart` rather than the shared `core.dart`; only the eight shared
+assistant/bridge records still canonicalize to the monolithic Dart identity.
+This is the product-specific type-ownership pattern the other product
+surfaces follow next.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
