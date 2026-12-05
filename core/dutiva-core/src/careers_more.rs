@@ -13,8 +13,9 @@
 
 use serde_json::{Value, json};
 
-use crate::api::Core;
-use crate::careers::{CareersSync, Kind, MAX_RESUME, bounded, invalid, opt, s, strings};
+use crate::careers::{
+    CareersCoreRef, CareersSync, Kind, MAX_RESUME, bounded, invalid, opt, s, strings,
+};
 use crate::error::{CoreError, Result};
 
 pub use dutiva_types::careers::{CareersAgentScan, CareersToolResult};
@@ -272,7 +273,7 @@ fn tool_result(tool: &str, v: &Value) -> CareersToolResult {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl CareersCoreRef<'_> {
     fn careers_call(&self, name: &str, body: &Value) -> Result<Value> {
         let mut session = self.fresh_session()?;
         let out = std::cell::RefCell::new(Value::Null);
@@ -640,7 +641,7 @@ pub const CAREERS_AUTO_SUBMIT_WITHDRAWN: &str = "careers.auto_submit_withdrawn";
 
 #[cfg(feature = "agent")]
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl CareersCoreRef<'_> {
     /// Claire's proposals: each package the server's agent prepared that
     /// waits for the candidate, as one suggestion (`send`, so never alone).
     /// Approving sends it (online); declining skips it.

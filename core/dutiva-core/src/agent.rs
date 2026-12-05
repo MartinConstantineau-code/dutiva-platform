@@ -1068,8 +1068,8 @@ impl Core {
             return self.sentinel_agent_candidates(now);
         }
         #[cfg(feature = "careers_core")]
-        if self.careers_product().is_ok() {
-            return self.careers_agent_candidates();
+        if self.careers().careers_product().is_ok() {
+            return self.careers().careers_agent_candidates();
         }
         #[cfg(feature = "reminders")]
         if self.remote.domain() == "wellness" {
@@ -1114,7 +1114,7 @@ impl Core {
             #[cfg(feature = "sentinel_workspace")]
             a if a.starts_with("sentinel.") => self.sentinel_agent_do(a, payload),
             #[cfg(feature = "careers_core")]
-            a if a.starts_with("careers.") => self.careers_agent_do(a, payload),
+            a if a.starts_with("careers.") => self.careers().careers_agent_do(a, payload),
             #[cfg(feature = "reminders")]
             a if a.starts_with("wellness.") => self.wellness_agent_do(a, payload),
             #[cfg(feature = "ops_workspace")]
@@ -1180,7 +1180,7 @@ impl Core {
             #[cfg(feature = "sentinel_workspace")]
             a if a.starts_with("sentinel.") => self.sentinel_agent_declined(a, payload),
             #[cfg(feature = "careers_core")]
-            a if a.starts_with("careers.") => self.careers_agent_declined(a, payload),
+            a if a.starts_with("careers.") => self.careers().careers_agent_declined(a, payload),
             #[cfg(feature = "press_workspace")]
             a if a.starts_with("press.") => self.press_agent_declined(a, payload),
             #[cfg(any(feature = "mira", feature = "tally"))]

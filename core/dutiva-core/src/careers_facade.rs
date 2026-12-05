@@ -9,7 +9,8 @@ use std::path::Path;
 
 use crate::api::{Core, SyncReport};
 use crate::careers::{
-    CareersApplication, CareersBoardFilter, CareersFacets, CareersPosting, CareersProfile,
+    CareersApplication, CareersBoardFilter, CareersCoreRef, CareersFacets, CareersPosting,
+    CareersProfile,
 };
 use crate::careers_claire::{
     CareersClaireMessage, CareersClaireReply, CareersClaireThread, CareersClaireTurn,
@@ -42,6 +43,21 @@ macro_rules! delegate {
     };
 }
 
+macro_rules! delegate_product {
+    ($($(#[$meta:meta])* pub fn $name:ident(&self $(, $arg:ident : $ty:ty)* $(,)?) -> $ret:ty;)*) => {
+        impl CareersCore {
+            $(
+                $(#[$meta])*
+                /// # Errors
+                /// As the corresponding crate-private implementation method.
+                pub fn $name(&self $(, $arg: $ty)*) -> $ret {
+                    self.borrow().$name($($arg),*)
+                }
+            )*
+        }
+    };
+}
+
 impl CareersCore {
     /// Opens Dutiva Careers against HR's Supabase project: a candidate's own
     /// records and the public board in a vault of its own.
@@ -64,6 +80,10 @@ impl CareersCore {
     /// As [`Core::restore_vault_snapshot`].
     pub fn restore_vault_snapshot(db_path: &Path, bytes: &[u8]) -> Result<()> {
         Core::restore_vault_snapshot(db_path, bytes)
+    }
+
+    pub(crate) fn borrow(&self) -> CareersCoreRef<'_> {
+        CareersCoreRef::new(&self.core)
     }
 
     /// Reads a résumé's words on the device.
@@ -98,7 +118,9 @@ delegate! {
     pub fn sign_out(&self) -> Result<()>;
     /// Sends queued changes and reads the candidate's records again.
     pub fn sync(&self) -> Result<SyncReport>;
+}
 
+delegate_product! {
     /// The candidate's profile from the device's copy.
     pub fn careers_profile(&self) -> Result<Option<CareersProfile>>;
     /// Saves the candidate's profile and queues it.
