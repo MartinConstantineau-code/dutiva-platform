@@ -820,6 +820,13 @@ builds, not in the aggregate `all-products` adapter check: that aggregate
 keeps only one generated codec and cannot encode product-owned event types
 without reintroducing duplicate implementations.
 
+2026-12-05 — the Flutter bridge no longer defaults to the aggregate product
+build. Its default feature set is empty: apps already name their product
+feature explicitly for web and native builds, while `all-products` remains
+only an explicit aggregate check surface. The binding wiki now describes the
+shared generated surface as type glue rather than a compatibility application
+surface.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
