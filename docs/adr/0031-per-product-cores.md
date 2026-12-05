@@ -481,6 +481,26 @@ typed-stub measurement. HR's larger document, flow and hiring blocks, UniFFI's
 `all-products` dependency, the remaining borrowing seam and product facades
 beyond Library remain ahead.
 
+2026-12-05 — HR's smaller exact-shape support, attachment, organization-close
+and calendar records move into `dutiva-types`. Both adapters pass them straight
+through. HR's rebuilt release WebAssembly is 8,937,286 bytes (2,900,223 after
+gzip), 117,377 below the typed-stub measurement.
+
+2026-12-05 — HR's candidate-assessment exact-shape records move into
+`dutiva-types`: data lines, claims, skills, screenings, work samples,
+interviews, authenticity scores and the assembled assessment. Both adapters
+pass them straight through. HR's rebuilt release WebAssembly is 8,930,249
+bytes (2,898,561 after gzip), 124,414 below the typed-stub measurement.
+
+2026-12-05 — HR's document, signing, workflow, knowledge, schema-driven
+record and memory-fact exact-shape records move into `dutiva-types`, with the
+Advisor reply and document export file. Both adapters pass them straight
+through in both directions. HR's rebuilt release WebAssembly is 8,912,187
+bytes (2,889,463 after gzip), 142,476 below the typed-stub measurement. The
+HR records still copied in the adapters are the deliberate exceptions:
+sync-state reshapes, narrowed integer fields, analytics' narrowed parent and
+adapter-shaped door/pay results.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

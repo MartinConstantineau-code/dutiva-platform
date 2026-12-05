@@ -42,18 +42,7 @@ const BURST_LIMIT: usize = 12;
 const DAILY_LIMIT: usize = 100;
 const TRAIL_KEPT: usize = 300;
 
-/// A file an export made, ready to share.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrExportFile {
-    /// Its file name (`dutiva-offer-letter-20261122.pdf`).
-    pub name: String,
-    /// Its media type.
-    pub mime: String,
-    /// Its bytes.
-    pub bytes: Vec<u8>,
-    /// The export's id, as the watermark gives it.
-    pub export_id: String,
-}
+pub use dutiva_types::hr::HrExportFile;
 
 /// A stored copy of an exported document.
 #[derive(Debug, Clone, PartialEq, Eq)]

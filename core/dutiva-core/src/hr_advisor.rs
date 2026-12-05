@@ -87,37 +87,7 @@ pub const HR_CRISIS_OTHERS_EN: &str = "If someone is in danger right now, call 9
 /// The same, in French.
 pub const HR_CRISIS_OTHERS_FR: &str = "Si quelqu’un est en danger en ce moment, appelez le 911. Pour du soutien, au Canada, vous pouvez appeler ou texter le 9‑8‑8 en tout temps.";
 
-/// What a send gave back.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct HrAdvisorReply {
-    /// `reply`, or `crisis` (show the fixed reply and the 988 card;
-    /// nothing was sent or kept).
-    pub kind: String,
-    /// The conversation it went into (none for a crisis turn).
-    pub thread_id: Option<String>,
-    /// The Advisor's words (the fixed reply for a crisis turn).
-    pub reply: String,
-    /// A crisis turn about someone else being in danger: 911 first.
-    pub others: bool,
-    /// The server's response mode (`hr`, `escalation`, `supportive`), if
-    /// it said.
-    pub mode: Option<String>,
-    /// The jurisdiction the server read, or its note when unknown.
-    pub jurisdiction: Option<String>,
-    /// The legal basis the server named, in the member's language.
-    pub legal_basis: Vec<String>,
-    /// The server's warnings and notices, in the member's language.
-    pub notes: Vec<String>,
-    /// The server says a professional should review this.
-    pub professional_review: bool,
-    /// Actions the server proposes this turn, for the member to confirm
-    /// (`hr_actions`); never on a crisis turn or in support mode, never
-    /// kept with the conversation.
-    pub actions: Vec<crate::hr_actions::HrProposedAction>,
-    /// The reply stopped before it was finished: the app offers to
-    /// continue.
-    pub cut_short: bool,
-}
+pub use dutiva_types::hr::HrAdvisorReply;
 
 #[derive(Deserialize)]
 struct StoredMessage {

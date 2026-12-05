@@ -27980,7 +27980,8 @@ public func FfiConverterTypeHrAdvisorMessage_lower(_ value: HrAdvisorMessage) ->
  */
 public struct HrAdvisorReply: Equatable, Hashable {
     /**
-     * `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent or kept).
+     * `reply`, or `crisis` (show the fixed reply and the 988 card;
+     * nothing was sent or kept).
      */
     public var kind: String
     /**
@@ -27992,15 +27993,16 @@ public struct HrAdvisorReply: Equatable, Hashable {
      */
     public var reply: String
     /**
-     * A crisis turn about someone else: 911 first.
+     * A crisis turn about someone else being in danger: 911 first.
      */
     public var others: Bool
     /**
-     * The server's response mode, if it said.
+     * The server's response mode (`hr`, `escalation`, `supportive`), if
+     * it said.
      */
     public var mode: String?
     /**
-     * The jurisdiction the server read, or its note.
+     * The jurisdiction the server read, or its note when unknown.
      */
     public var jurisdiction: String?
     /**
@@ -28016,11 +28018,14 @@ public struct HrAdvisorReply: Equatable, Hashable {
      */
     public var professionalReview: Bool
     /**
-     * Actions the server proposes this turn, for the member to confirm.
+     * Actions the server proposes this turn, for the member to confirm
+     * (`hr_actions`); never on a crisis turn or in support mode, never
+     * kept with the conversation.
      */
     public var actions: [HrProposedAction]
     /**
-     * The reply stopped before it was finished.
+     * The reply stopped before it was finished: the app offers to
+     * continue.
      */
     public var cutShort: Bool
 
@@ -28028,7 +28033,8 @@ public struct HrAdvisorReply: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent or kept).
+         * `reply`, or `crisis` (show the fixed reply and the 988 card;
+         * nothing was sent or kept).
          */kind: String, 
         /**
          * The conversation it went into (none for a crisis turn).
@@ -28037,13 +28043,14 @@ public struct HrAdvisorReply: Equatable, Hashable {
          * The Advisor's words (the fixed reply for a crisis turn).
          */reply: String, 
         /**
-         * A crisis turn about someone else: 911 first.
+         * A crisis turn about someone else being in danger: 911 first.
          */others: Bool, 
         /**
-         * The server's response mode, if it said.
+         * The server's response mode (`hr`, `escalation`, `supportive`), if
+         * it said.
          */mode: String?, 
         /**
-         * The jurisdiction the server read, or its note.
+         * The jurisdiction the server read, or its note when unknown.
          */jurisdiction: String?, 
         /**
          * The legal basis the server named, in the member's language.
@@ -28055,10 +28062,13 @@ public struct HrAdvisorReply: Equatable, Hashable {
          * The server says a professional should review this.
          */professionalReview: Bool, 
         /**
-         * Actions the server proposes this turn, for the member to confirm.
+         * Actions the server proposes this turn, for the member to confirm
+         * (`hr_actions`); never on a crisis turn or in support mode, never
+         * kept with the conversation.
          */actions: [HrProposedAction], 
         /**
-         * The reply stopped before it was finished.
+         * The reply stopped before it was finished: the app offers to
+         * continue.
          */cutShort: Bool) {
         self.kind = kind
         self.threadId = threadId
@@ -28631,7 +28641,7 @@ public struct HrAnswer: Equatable, Hashable {
      */
     public var id: String
     /**
-     * The answer.
+     * The answer (an option's value, a date as `YYYY-MM-DD`).
      */
     public var value: String
 
@@ -28642,7 +28652,7 @@ public struct HrAnswer: Equatable, Hashable {
          * The question's id.
          */id: String, 
         /**
-         * The answer.
+         * The answer (an option's value, a date as `YYYY-MM-DD`).
          */value: String) {
         self.id = id
         self.value = value
@@ -28893,7 +28903,8 @@ public func FfiConverterTypeHrApplication_lower(_ value: HrApplication) -> RustB
 
 
 /**
- * Everything assessed about one candidate.
+ * Everything assessed about one candidate; each part `None` until the
+ * server has it.
  */
 public struct HrAssessment: Equatable, Hashable {
     /**
@@ -29224,35 +29235,35 @@ public func FfiConverterTypeHrAttention_lower(_ value: HrAttention) -> RustBuffe
  */
 public struct HrAuthenticity: Equatable, Hashable {
     /**
-     * Qualification.
+     * `high`, `medium`, `low` or `insufficient`.
      */
     public var qualification: String
     /**
-     * Evidence.
+     * The same scale.
      */
     public var evidence: String
     /**
-     * Capability.
+     * The same scale.
      */
     public var capability: String
     /**
-     * Reasoning.
+     * The same scale.
      */
     public var reasoning: String
     /**
-     * Motivation.
+     * The same scale.
      */
     public var motivation: String
     /**
-     * Overall.
+     * `high`, `medium` or `low`.
      */
     public var overall: String
     /**
-     * Why.
+     * Why, line by line.
      */
     public var explanations: [HrDataLine]
     /**
-     * When they last changed.
+     * When the scores last changed (RFC 3339).
      */
     public var updated: String?
 
@@ -29260,28 +29271,28 @@ public struct HrAuthenticity: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Qualification.
+         * `high`, `medium`, `low` or `insufficient`.
          */qualification: String, 
         /**
-         * Evidence.
+         * The same scale.
          */evidence: String, 
         /**
-         * Capability.
+         * The same scale.
          */capability: String, 
         /**
-         * Reasoning.
+         * The same scale.
          */reasoning: String, 
         /**
-         * Motivation.
+         * The same scale.
          */motivation: String, 
         /**
-         * Overall.
+         * `high`, `medium` or `low`.
          */overall: String, 
         /**
-         * Why.
+         * Why, line by line.
          */explanations: [HrDataLine], 
         /**
-         * When they last changed.
+         * When the scores last changed (RFC 3339).
          */updated: String?) {
         self.qualification = qualification
         self.evidence = evidence
@@ -29702,7 +29713,8 @@ public struct HrClaim: Equatable, Hashable {
      */
     public var confidence: String
     /**
-     * Specificity, or contribution clarity.
+     * An experience's specificity (`specific`, `moderate`, `generic`) or an
+     * outcome's contribution clarity (`clear`, `unclear`, `mixed`).
      */
     public var quality: String
     /**
@@ -29710,7 +29722,7 @@ public struct HrClaim: Equatable, Hashable {
      */
     public var metrics: [String]
     /**
-     * What is missing.
+     * What is missing, if the screening says.
      */
     public var missing: String?
 
@@ -29727,13 +29739,14 @@ public struct HrClaim: Equatable, Hashable {
          * `high`, `medium` or `low`.
          */confidence: String, 
         /**
-         * Specificity, or contribution clarity.
+         * An experience's specificity (`specific`, `moderate`, `generic`) or an
+         * outcome's contribution clarity (`clear`, `unclear`, `mixed`).
          */quality: String, 
         /**
          * The figures an outcome names.
          */metrics: [String], 
         /**
-         * What is missing.
+         * What is missing, if the screening says.
          */missing: String?) {
         self.claim = claim
         self.evidence = evidence
@@ -29795,7 +29808,7 @@ public func FfiConverterTypeHrClaim_lower(_ value: HrClaim) -> RustBuffer {
 
 
 /**
- * An organization its owner asked to delete, still theirs to keep.
+ * An organization its owner has asked to delete, still theirs to keep.
  */
 public struct HrClosingOrganization: Equatable, Hashable {
     /**
@@ -29811,7 +29824,7 @@ public struct HrClosingOrganization: Equatable, Hashable {
      */
     public var requestedAt: String
     /**
-     * When it is purged (RFC 3339); it may be kept until then.
+     * When it is purged (RFC 3339); cancelling is possible until then.
      */
     public var purgeAfter: String
 
@@ -29828,7 +29841,7 @@ public struct HrClosingOrganization: Equatable, Hashable {
          * When deletion was asked (RFC 3339).
          */requestedAt: String, 
         /**
-         * When it is purged (RFC 3339); it may be kept until then.
+         * When it is purged (RFC 3339); cancelling is possible until then.
          */purgeAfter: String) {
         self.organizationId = organizationId
         self.name = name
@@ -29957,7 +29970,7 @@ public func FfiConverterTypeHrCount_lower(_ value: HrCount) -> RustBuffer {
  */
 public struct HrDataLine: Equatable, Hashable {
     /**
-     * The key, dotted for nesting.
+     * The key, dotted for nesting (`criteria.0.score`).
      */
     public var key: String
     /**
@@ -29969,7 +29982,7 @@ public struct HrDataLine: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The key, dotted for nesting.
+         * The key, dotted for nesting (`criteria.0.score`).
          */key: String, 
         /**
          * The value, as text.
@@ -30115,11 +30128,12 @@ public func FfiConverterTypeHrDeadline_lower(_ value: HrDeadline) -> RustBuffer 
  */
 public struct HrDocBlock: Equatable, Hashable {
     /**
-     * The block type.
+     * `title`, `meta`, `letterhead`, `address`, `para`, `clause`, `sig`,
+     * `ack`, `note` or `fill`.
      */
     public var kind: String
     /**
-     * Its language.
+     * The language it is in (`en` or `fr`).
      */
     public var lang: String
     /**
@@ -30135,19 +30149,19 @@ public struct HrDocBlock: Equatable, Hashable {
      */
     public var segments: [HrSegment]
     /**
-     * The date line.
+     * The date line opposite a letterhead.
      */
     public var date: String?
     /**
-     * Signature roles.
+     * The signature lines' roles.
      */
     public var roles: [String]
     /**
-     * A note's tone.
+     * A note's tone: `info` or `risk`.
      */
     public var tone: String?
     /**
-     * Ruled lines.
+     * Ruled lines for a handwritten answer.
      */
     public var lines: UInt32?
     /**
@@ -30159,10 +30173,11 @@ public struct HrDocBlock: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The block type.
+         * `title`, `meta`, `letterhead`, `address`, `para`, `clause`, `sig`,
+         * `ack`, `note` or `fill`.
          */kind: String, 
         /**
-         * Its language.
+         * The language it is in (`en` or `fr`).
          */lang: String, 
         /**
          * A clause's number.
@@ -30174,16 +30189,16 @@ public struct HrDocBlock: Equatable, Hashable {
          * The words.
          */segments: [HrSegment], 
         /**
-         * The date line.
+         * The date line opposite a letterhead.
          */date: String?, 
         /**
-         * Signature roles.
+         * The signature lines' roles.
          */roles: [String], 
         /**
-         * A note's tone.
+         * A note's tone: `info` or `risk`.
          */tone: String?, 
         /**
-         * Ruled lines.
+         * Ruled lines for a handwritten answer.
          */lines: UInt32?, 
         /**
          * `left` or `right`.
@@ -30260,7 +30275,7 @@ public func FfiConverterTypeHrDocBlock_lower(_ value: HrDocBlock) -> RustBuffer 
 
 
 /**
- * Where, in what language, for whom a document is drawn.
+ * What a document context is: where, how big, unionized.
  */
 public struct HrDocContext: Equatable, Hashable {
     /**
@@ -30268,7 +30283,7 @@ public struct HrDocContext: Equatable, Hashable {
      */
     public var jurisdiction: String
     /**
-     * `en` or `fr`.
+     * The document's language, `en` or `fr`.
      */
     public var lang: String
     /**
@@ -30276,11 +30291,11 @@ public struct HrDocContext: Equatable, Hashable {
      */
     public var today: String
     /**
-     * The organization's name.
+     * The organization's name (fills `{{org}}`).
      */
     public var orgName: String
     /**
-     * Its headcount.
+     * The organization's headcount.
      */
     public var headcount: UInt32
     /**
@@ -30295,16 +30310,16 @@ public struct HrDocContext: Equatable, Hashable {
          * `ON`, `QC` or `FED`.
          */jurisdiction: String, 
         /**
-         * `en` or `fr`.
+         * The document's language, `en` or `fr`.
          */lang: String, 
         /**
          * Today, `YYYY-MM-DD`.
          */today: String, 
         /**
-         * The organization's name.
+         * The organization's name (fills `{{org}}`).
          */orgName: String, 
         /**
-         * Its headcount.
+         * The organization's headcount.
          */headcount: UInt32, 
         /**
          * Under a collective agreement.
@@ -30373,19 +30388,20 @@ public func FfiConverterTypeHrDocContext_lower(_ value: HrDocContext) -> RustBuf
  */
 public struct HrDocEvent: Equatable, Hashable {
     /**
-     * What happened.
+     * What happened (`document_created`, `review_approved`,
+     * `sent_for_signature`…).
      */
     public var event: String
     /**
-     * Who.
+     * Who did it, as recorded.
      */
     public var actor: String
     /**
-     * More.
+     * More, as recorded.
      */
     public var meta: String?
     /**
-     * When.
+     * When (RFC 3339).
      */
     public var at: String?
 
@@ -30393,16 +30409,17 @@ public struct HrDocEvent: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * What happened.
+         * What happened (`document_created`, `review_approved`,
+         * `sent_for_signature`…).
          */event: String, 
         /**
-         * Who.
+         * Who did it, as recorded.
          */actor: String, 
         /**
-         * More.
+         * More, as recorded.
          */meta: String?, 
         /**
-         * When.
+         * When (RFC 3339).
          */at: String?) {
         self.event = event
         self.actor = actor
@@ -30458,7 +30475,7 @@ public func FfiConverterTypeHrDocEvent_lower(_ value: HrDocEvent) -> RustBuffer 
 
 
 /**
- * A generated document.
+ * A generated document (`hr_generated_documents`).
  */
 public struct HrDocument: Equatable, Hashable {
     /**
@@ -30466,63 +30483,64 @@ public struct HrDocument: Equatable, Hashable {
      */
     public var id: String
     /**
-     * Its reference.
+     * Its reference (`DOC-2026-1122-143005`).
      */
     public var reference: String
     /**
-     * Its title.
+     * Its title, in the member's language.
      */
     public var title: String
     /**
-     * Its template.
+     * The template it came from.
      */
     public var templateTid: String
     /**
-     * The person.
+     * The person it is about, if any.
      */
     public var employeeId: String?
     /**
-     * The case.
+     * The case it belongs to, if any.
      */
     public var caseId: String?
     /**
-     * Its jurisdiction.
+     * `ON`, `QC` or `FED`.
      */
     public var jurisdiction: String
     /**
-     * Its language.
+     * `en` or `fr`.
      */
     public var language: String
     /**
-     * Its status.
+     * `draft`, `approved`, `sent_for_signature`, `partially_signed`,
+     * `signed`, `archived`…
      */
     public var status: String
     /**
-     * Its signature's status.
+     * The signature's status (`not_sent`, `sent`, `signed`, `declined`…).
      */
     public var signatureStatus: String
     /**
-     * Its risk.
+     * `low`, `medium` or `high`.
      */
     public var risk: String
     /**
-     * The review asked for.
+     * The review the template asks for.
      */
     public var reviewStatus: String
     /**
-     * The current version.
+     * The current version's number.
      */
     public var currentVersion: UInt32
     /**
-     * When it was made.
+     * When it was made (RFC 3339).
      */
     public var createdAt: String?
     /**
-     * Not yet on the server.
+     * Changed here and not yet accepted by the server.
      */
     public var pendingSync: Bool
     /**
-     * The server's refusal.
+     * The server's refusal, if any.
      */
     public var syncError: String?
 
@@ -30533,49 +30551,50 @@ public struct HrDocument: Equatable, Hashable {
          * Its id.
          */id: String, 
         /**
-         * Its reference.
+         * Its reference (`DOC-2026-1122-143005`).
          */reference: String, 
         /**
-         * Its title.
+         * Its title, in the member's language.
          */title: String, 
         /**
-         * Its template.
+         * The template it came from.
          */templateTid: String, 
         /**
-         * The person.
+         * The person it is about, if any.
          */employeeId: String?, 
         /**
-         * The case.
+         * The case it belongs to, if any.
          */caseId: String?, 
         /**
-         * Its jurisdiction.
+         * `ON`, `QC` or `FED`.
          */jurisdiction: String, 
         /**
-         * Its language.
+         * `en` or `fr`.
          */language: String, 
         /**
-         * Its status.
+         * `draft`, `approved`, `sent_for_signature`, `partially_signed`,
+         * `signed`, `archived`…
          */status: String, 
         /**
-         * Its signature's status.
+         * The signature's status (`not_sent`, `sent`, `signed`, `declined`…).
          */signatureStatus: String, 
         /**
-         * Its risk.
+         * `low`, `medium` or `high`.
          */risk: String, 
         /**
-         * The review asked for.
+         * The review the template asks for.
          */reviewStatus: String, 
         /**
-         * The current version.
+         * The current version's number.
          */currentVersion: UInt32, 
         /**
-         * When it was made.
+         * When it was made (RFC 3339).
          */createdAt: String?, 
         /**
-         * Not yet on the server.
+         * Changed here and not yet accepted by the server.
          */pendingSync: Bool, 
         /**
-         * The server's refusal.
+         * The server's refusal, if any.
          */syncError: String?) {
         self.id = id
         self.reference = reference
@@ -30667,7 +30686,8 @@ public func FfiConverterTypeHrDocument_lower(_ value: HrDocument) -> RustBuffer 
 
 
 /**
- * A document opened.
+ * A document opened: its record, its current content drawn, its trail
+ * and who signs.
  */
 public struct HrDocumentDetail: Equatable, Hashable {
     /**
@@ -30679,11 +30699,11 @@ public struct HrDocumentDetail: Equatable, Hashable {
      */
     public var blocks: [HrDocBlock]
     /**
-     * Its audit trail.
+     * Its audit trail, oldest first.
      */
     public var events: [HrDocEvent]
     /**
-     * Who signs.
+     * Who signs, in order.
      */
     public var signers: [HrSigner]
 
@@ -30697,10 +30717,10 @@ public struct HrDocumentDetail: Equatable, Hashable {
          * Its current version, drawn.
          */blocks: [HrDocBlock], 
         /**
-         * Its audit trail.
+         * Its audit trail, oldest first.
          */events: [HrDocEvent], 
         /**
-         * Who signs.
+         * Who signs, in order.
          */signers: [HrSigner]) {
         self.document = document
         self.blocks = blocks
@@ -31058,7 +31078,7 @@ public func FfiConverterTypeHrExpiry_lower(_ value: HrExpiry) -> RustBuffer {
  */
 public struct HrExportFile: Equatable, Hashable {
     /**
-     * Its file name.
+     * Its file name (`dutiva-offer-letter-20261122.pdf`).
      */
     public var name: String
     /**
@@ -31070,7 +31090,7 @@ public struct HrExportFile: Equatable, Hashable {
      */
     public var bytes: Data
     /**
-     * The export's id.
+     * The export's id, as the watermark gives it.
      */
     public var exportId: String
 
@@ -31078,7 +31098,7 @@ public struct HrExportFile: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its file name.
+         * Its file name (`dutiva-offer-letter-20261122.pdf`).
          */name: String, 
         /**
          * Its media type.
@@ -31087,7 +31107,7 @@ public struct HrExportFile: Equatable, Hashable {
          * Its bytes.
          */bytes: Data, 
         /**
-         * The export's id.
+         * The export's id, as the watermark gives it.
          */exportId: String) {
         self.name = name
         self.mime = mime
@@ -31151,7 +31171,8 @@ public struct HrFieldSpec: Equatable, Hashable {
      */
     public var key: String
     /**
-     * `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines` or `person`.
+     * `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines`
+     * or `person`.
      */
     public var kind: String
     /**
@@ -31159,11 +31180,11 @@ public struct HrFieldSpec: Equatable, Hashable {
      */
     public var required: Bool
     /**
-     * The server's words, for `choice`.
+     * The server's words, for `choice` (labels: `<kind>.<key>.<value>`).
      */
     public var options: [String]
     /**
-     * The most characters.
+     * The most characters, for words.
      */
     public var max: UInt32?
 
@@ -31174,16 +31195,17 @@ public struct HrFieldSpec: Equatable, Hashable {
          * Its key (the server's column).
          */key: String, 
         /**
-         * `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines` or `person`.
+         * `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines`
+         * or `person`.
          */kind: String, 
         /**
          * It must be filled.
          */required: Bool, 
         /**
-         * The server's words, for `choice`.
+         * The server's words, for `choice` (labels: `<kind>.<key>.<value>`).
          */options: [String], 
         /**
-         * The most characters.
+         * The most characters, for words.
          */max: UInt32?) {
         self.key = key
         self.kind = kind
@@ -31242,7 +31264,7 @@ public func FfiConverterTypeHrFieldSpec_lower(_ value: HrFieldSpec) -> RustBuffe
 
 
 /**
- * One field's value, as words.
+ * One field's value, as words (a flag `true`/`false`, lines one per line).
  */
 public struct HrFieldValue: Equatable, Hashable {
     /**
@@ -31630,7 +31652,7 @@ public struct HrFlowOption: Equatable, Hashable {
      */
     public var label: String
     /**
-     * Why pick it.
+     * Why one would pick it.
      */
     public var detail: String?
 
@@ -31644,7 +31666,7 @@ public struct HrFlowOption: Equatable, Hashable {
          * What it says.
          */label: String, 
         /**
-         * Why pick it.
+         * Why one would pick it.
          */detail: String?) {
         self.id = id
         self.label = label
@@ -31701,7 +31723,7 @@ public func FfiConverterTypeHrFlowOption_lower(_ value: HrFlowOption) -> RustBuf
  */
 public struct HrFlowRun: Equatable, Hashable {
     /**
-     * The run's id.
+     * The run's id (on this device).
      */
     public var id: String
     /**
@@ -31733,7 +31755,7 @@ public struct HrFlowRun: Equatable, Hashable {
      */
     public var answered: [HrFlowAnswered]
     /**
-     * When it changed.
+     * When it last changed (RFC 3339).
      */
     public var updatedAt: String?
 
@@ -31741,7 +31763,7 @@ public struct HrFlowRun: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The run's id.
+         * The run's id (on this device).
          */id: String, 
         /**
          * The flow's slug.
@@ -31765,7 +31787,7 @@ public struct HrFlowRun: Equatable, Hashable {
          * The path so far.
          */answered: [HrFlowAnswered], 
         /**
-         * When it changed.
+         * When it last changed (RFC 3339).
          */updatedAt: String?) {
         self.id = id
         self.slug = slug
@@ -31836,7 +31858,7 @@ public func FfiConverterTypeHrFlowRun_lower(_ value: HrFlowRun) -> RustBuffer {
 
 
 /**
- * The step a run is at.
+ * The step a run is at, ready to draw.
  */
 public struct HrFlowStep: Equatable, Hashable {
     /**
@@ -31844,7 +31866,7 @@ public struct HrFlowStep: Equatable, Hashable {
      */
     public var id: String
     /**
-     * Its kind.
+     * `choice`, `task`, `input`, `outcome`, `formula` or `result`.
      */
     public var kind: String
     /**
@@ -31860,47 +31882,47 @@ public struct HrFlowStep: Equatable, Hashable {
      */
     public var caution: String?
     /**
-     * The choices.
+     * The choices (`choice`).
      */
     public var options: [HrFlowOption]
     /**
-     * What to do.
+     * What to do (`task`).
      */
     public var points: [String]
     /**
-     * The field's label.
+     * The field's label (`input`).
      */
     public var label: String?
     /**
-     * The field's unit.
+     * The field's unit (`input`).
      */
     public var unit: String?
     /**
-     * The field takes decimals.
+     * The field takes decimals (`input`).
      */
     public var decimal: Bool
     /**
-     * An ending's tone.
+     * `ok`, `caution` or `risk` (an ending).
      */
     public var tone: String?
     /**
-     * Templates to make it official.
+     * The templates to make it official, in order (an ending).
      */
     public var documents: [String]
     /**
-     * Why no document.
+     * Why no document (an ending).
      */
     public var noDocument: String?
     /**
-     * The figures.
+     * The figures (`formula`).
      */
     public var lines: [HrFormulaLine]
     /**
-     * The score.
+     * The score, out of 100 (`result`).
      */
     public var percent: UInt32?
     /**
-     * The score's parts.
+     * The score's parts (`result`).
      */
     public var domains: [HrFlowDomain]
 
@@ -31911,7 +31933,7 @@ public struct HrFlowStep: Equatable, Hashable {
          * Its id.
          */id: String, 
         /**
-         * Its kind.
+         * `choice`, `task`, `input`, `outcome`, `formula` or `result`.
          */kind: String, 
         /**
          * Its title.
@@ -31923,37 +31945,37 @@ public struct HrFlowStep: Equatable, Hashable {
          * What goes wrong here.
          */caution: String?, 
         /**
-         * The choices.
+         * The choices (`choice`).
          */options: [HrFlowOption], 
         /**
-         * What to do.
+         * What to do (`task`).
          */points: [String], 
         /**
-         * The field's label.
+         * The field's label (`input`).
          */label: String?, 
         /**
-         * The field's unit.
+         * The field's unit (`input`).
          */unit: String?, 
         /**
-         * The field takes decimals.
+         * The field takes decimals (`input`).
          */decimal: Bool, 
         /**
-         * An ending's tone.
+         * `ok`, `caution` or `risk` (an ending).
          */tone: String?, 
         /**
-         * Templates to make it official.
+         * The templates to make it official, in order (an ending).
          */documents: [String], 
         /**
-         * Why no document.
+         * Why no document (an ending).
          */noDocument: String?, 
         /**
-         * The figures.
+         * The figures (`formula`).
          */lines: [HrFormulaLine], 
         /**
-         * The score.
+         * The score, out of 100 (`result`).
          */percent: UInt32?, 
         /**
-         * The score's parts.
+         * The score's parts (`result`).
          */domains: [HrFlowDomain]) {
         self.id = id
         self.kind = kind
@@ -32049,7 +32071,7 @@ public func FfiConverterTypeHrFlowStep_lower(_ value: HrFlowStep) -> RustBuffer 
  */
 public struct HrFlowSummary: Equatable, Hashable {
     /**
-     * Its slug.
+     * Its stable slug.
      */
     public var slug: String
     /**
@@ -32065,11 +32087,11 @@ public struct HrFlowSummary: Equatable, Hashable {
      */
     public var jurisdictions: [String]
     /**
-     * Minutes a run takes.
+     * About how long a run takes, in minutes.
      */
     public var estMinutes: UInt32
     /**
-     * It computes a figure.
+     * It computes a figure (it takes numbers).
      */
     public var calculator: Bool
 
@@ -32077,7 +32099,7 @@ public struct HrFlowSummary: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its slug.
+         * Its stable slug.
          */slug: String, 
         /**
          * Its title.
@@ -32089,10 +32111,10 @@ public struct HrFlowSummary: Equatable, Hashable {
          * The jurisdictions it covers.
          */jurisdictions: [String], 
         /**
-         * Minutes a run takes.
+         * About how long a run takes, in minutes.
          */estMinutes: UInt32, 
         /**
-         * It computes a figure.
+         * It computes a figure (it takes numbers).
          */calculator: Bool) {
         self.slug = slug
         self.title = title
@@ -32158,15 +32180,15 @@ public func FfiConverterTypeHrFlowSummary_lower(_ value: HrFlowSummary) -> RustB
  */
 public struct HrFormulaLine: Equatable, Hashable {
     /**
-     * What it is.
+     * What it is, in the member's language.
      */
     public var label: String
     /**
-     * The figure in words.
+     * The figure in words (weeks), or empty for an amount.
      */
     public var value: String
     /**
-     * An amount in dollars, to format as money.
+     * An amount in dollars (decimal), for the app to format as money.
      */
     public var amount: String?
 
@@ -32174,13 +32196,13 @@ public struct HrFormulaLine: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * What it is.
+         * What it is, in the member's language.
          */label: String, 
         /**
-         * The figure in words.
+         * The figure in words (weeks), or empty for an amount.
          */value: String, 
         /**
-         * An amount in dollars, to format as money.
+         * An amount in dollars (decimal), for the app to format as money.
          */amount: String?) {
         self.label = label
         self.value = value
@@ -32241,23 +32263,23 @@ public struct HrGenericRecord: Equatable, Hashable {
      */
     public var id: String
     /**
-     * The person it belongs to.
+     * The person it belongs to, if its kind does.
      */
     public var personId: String?
     /**
-     * Its fields' values.
+     * Its fields' values (blank ones left out).
      */
     public var values: [HrFieldValue]
     /**
-     * When it was made.
+     * When it was made (RFC 3339).
      */
     public var createdAt: String?
     /**
-     * Not yet on the server.
+     * Changed here and not yet accepted by the server.
      */
     public var pendingSync: Bool
     /**
-     * The server's refusal.
+     * The server's refusal, if any.
      */
     public var syncError: String?
 
@@ -32268,19 +32290,19 @@ public struct HrGenericRecord: Equatable, Hashable {
          * Its id.
          */id: String, 
         /**
-         * The person it belongs to.
+         * The person it belongs to, if its kind does.
          */personId: String?, 
         /**
-         * Its fields' values.
+         * Its fields' values (blank ones left out).
          */values: [HrFieldValue], 
         /**
-         * When it was made.
+         * When it was made (RFC 3339).
          */createdAt: String?, 
         /**
-         * Not yet on the server.
+         * Changed here and not yet accepted by the server.
          */pendingSync: Bool, 
         /**
-         * The server's refusal.
+         * The server's refusal, if any.
          */syncError: String?) {
         self.id = id
         self.personId = personId
@@ -32358,11 +32380,11 @@ public struct HrGuide: Equatable, Hashable {
      */
     public var notes: [HrGuideNote]
     /**
-     * Templates.
+     * Templates to use with it.
      */
     public var relatedTemplates: [String]
     /**
-     * Workflows.
+     * Workflows to run with it.
      */
     public var relatedFlows: [String]
 
@@ -32379,10 +32401,10 @@ public struct HrGuide: Equatable, Hashable {
          * Per-jurisdiction notes.
          */notes: [HrGuideNote], 
         /**
-         * Templates.
+         * Templates to use with it.
          */relatedTemplates: [String], 
         /**
-         * Workflows.
+         * Workflows to run with it.
          */relatedFlows: [String]) {
         self.summary = summary
         self.sections = sections
@@ -32441,7 +32463,7 @@ public func FfiConverterTypeHrGuide_lower(_ value: HrGuide) -> RustBuffer {
 
 
 /**
- * A paragraph, list or contrast of a guide.
+ * One paragraph, list, or "instead of this, say that" of a guide.
  */
 public struct HrGuideBlock: Equatable, Hashable {
     /**
@@ -32449,7 +32471,7 @@ public struct HrGuideBlock: Equatable, Hashable {
      */
     public var kind: String
     /**
-     * A paragraph.
+     * A paragraph's words.
      */
     public var text: String?
     /**
@@ -32457,11 +32479,11 @@ public struct HrGuideBlock: Equatable, Hashable {
      */
     public var items: [String]
     /**
-     * What to do instead.
+     * What to do instead (`contrast`).
      */
     public var instead: String?
     /**
-     * What not to do.
+     * What not to do (`contrast`).
      */
     public var notThis: String?
 
@@ -32472,16 +32494,16 @@ public struct HrGuideBlock: Equatable, Hashable {
          * `p`, `list` or `contrast`.
          */kind: String, 
         /**
-         * A paragraph.
+         * A paragraph's words.
          */text: String?, 
         /**
          * A list's items.
          */items: [String], 
         /**
-         * What to do instead.
+         * What to do instead (`contrast`).
          */instead: String?, 
         /**
-         * What not to do.
+         * What not to do (`contrast`).
          */notThis: String?) {
         self.kind = kind
         self.text = text
@@ -32544,7 +32566,7 @@ public func FfiConverterTypeHrGuideBlock_lower(_ value: HrGuideBlock) -> RustBuf
  */
 public struct HrGuideNote: Equatable, Hashable {
     /**
-     * The jurisdiction.
+     * `ON`, `QC` or `FED`.
      */
     public var jurisdiction: String
     /**
@@ -32556,7 +32578,7 @@ public struct HrGuideNote: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The jurisdiction.
+         * `ON`, `QC` or `FED`.
          */jurisdiction: String, 
         /**
          * The note.
@@ -32617,7 +32639,7 @@ public struct HrGuideSection: Equatable, Hashable {
      */
     public var heading: String
     /**
-     * Its blocks.
+     * Its blocks, lists grouped.
      */
     public var blocks: [HrGuideBlock]
 
@@ -32628,7 +32650,7 @@ public struct HrGuideSection: Equatable, Hashable {
          * Its heading.
          */heading: String, 
         /**
-         * Its blocks.
+         * Its blocks, lists grouped.
          */blocks: [HrGuideBlock]) {
         self.heading = heading
         self.blocks = blocks
@@ -32678,11 +32700,11 @@ public func FfiConverterTypeHrGuideSection_lower(_ value: HrGuideSection) -> Rus
 
 
 /**
- * A guide or article, as the list shows it.
+ * A reference guide or knowledge article, as the list shows it.
  */
 public struct HrGuideSummary: Equatable, Hashable {
     /**
-     * Its slug or id.
+     * Its slug (a guide) or id (an article).
      */
     public var slug: String
     /**
@@ -32698,15 +32720,15 @@ public struct HrGuideSummary: Equatable, Hashable {
      */
     public var tag: String
     /**
-     * Its jurisdictions.
+     * The jurisdictions it covers.
      */
     public var jurisdictions: [String]
     /**
-     * Minutes to read.
+     * Minutes to read; none for a short article.
      */
     public var readingMinutes: UInt32?
     /**
-     * A full guide.
+     * A full guide (else a short article: its summary is all of it).
      */
     public var guide: Bool
 
@@ -32714,7 +32736,7 @@ public struct HrGuideSummary: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its slug or id.
+         * Its slug (a guide) or id (an article).
          */slug: String, 
         /**
          * Its title.
@@ -32726,13 +32748,13 @@ public struct HrGuideSummary: Equatable, Hashable {
          * Its tag.
          */tag: String, 
         /**
-         * Its jurisdictions.
+         * The jurisdictions it covers.
          */jurisdictions: [String], 
         /**
-         * Minutes to read.
+         * Minutes to read; none for a short article.
          */readingMinutes: UInt32?, 
         /**
-         * A full guide.
+         * A full guide (else a short article: its summary is all of it).
          */guide: Bool) {
         self.slug = slug
         self.title = title
@@ -32797,15 +32819,15 @@ public func FfiConverterTypeHrGuideSummary_lower(_ value: HrGuideSummary) -> Rus
 
 
 /**
- * A candidate's defense interview.
+ * A candidate's defense interview (the latest).
  */
 public struct HrInterview: Equatable, Hashable {
     /**
-     * Its format.
+     * `defend_work`, `technical_deep_dive` or `behavioral`.
      */
     public var format: String
     /**
-     * When.
+     * When (RFC 3339).
      */
     public var scheduled: String
     /**
@@ -32813,15 +32835,15 @@ public struct HrInterview: Equatable, Hashable {
      */
     public var interviewers: [String]
     /**
-     * Its status.
+     * `scheduled`, `completed` or `cancelled`.
      */
     public var status: String
     /**
-     * The conversation.
+     * The conversation, line by line.
      */
     public var conversation: [HrDataLine]
     /**
-     * The assessment.
+     * The assessment, line by line.
      */
     public var assessment: [HrDataLine]
 
@@ -32829,22 +32851,22 @@ public struct HrInterview: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its format.
+         * `defend_work`, `technical_deep_dive` or `behavioral`.
          */format: String, 
         /**
-         * When.
+         * When (RFC 3339).
          */scheduled: String, 
         /**
          * Who interviews.
          */interviewers: [String], 
         /**
-         * Its status.
+         * `scheduled`, `completed` or `cancelled`.
          */status: String, 
         /**
-         * The conversation.
+         * The conversation, line by line.
          */conversation: [HrDataLine], 
         /**
-         * The assessment.
+         * The assessment, line by line.
          */assessment: [HrDataLine]) {
         self.format = format
         self.scheduled = scheduled
@@ -32995,7 +33017,7 @@ public func FfiConverterTypeHrInvitation_lower(_ value: HrInvitation) -> RustBuf
 
 
 /**
- * A change in a watched law.
+ * A change in a law Dutiva watches (`law_updates`).
  */
 public struct HrLawUpdate: Equatable, Hashable {
     /**
@@ -33003,7 +33025,7 @@ public struct HrLawUpdate: Equatable, Hashable {
      */
     public var id: String
     /**
-     * The jurisdiction.
+     * `Ontario`, `Quebec` or `Federal`.
      */
     public var jurisdiction: String
     /**
@@ -33015,15 +33037,15 @@ public struct HrLawUpdate: Equatable, Hashable {
      */
     public var url: String
     /**
-     * What changed.
+     * What changed, in the member's language where Dutiva wrote it.
      */
     public var summary: String?
     /**
-     * A machine's analysis, not yet reviewed.
+     * The analysis was a machine's, not yet reviewed by a person.
      */
     public var machine: Bool
     /**
-     * When noticed.
+     * When Dutiva noticed it (RFC 3339).
      */
     public var detectedAt: String?
 
@@ -33034,7 +33056,7 @@ public struct HrLawUpdate: Equatable, Hashable {
          * Its id.
          */id: String, 
         /**
-         * The jurisdiction.
+         * `Ontario`, `Quebec` or `Federal`.
          */jurisdiction: String, 
         /**
          * The law.
@@ -33043,13 +33065,13 @@ public struct HrLawUpdate: Equatable, Hashable {
          * Where it is published.
          */url: String, 
         /**
-         * What changed.
+         * What changed, in the member's language where Dutiva wrote it.
          */summary: String?, 
         /**
-         * A machine's analysis, not yet reviewed.
+         * The analysis was a machine's, not yet reviewed by a person.
          */machine: Bool, 
         /**
-         * When noticed.
+         * When Dutiva noticed it (RFC 3339).
          */detectedAt: String?) {
         self.id = id
         self.jurisdiction = jurisdiction
@@ -33366,31 +33388,31 @@ public struct HrMemoryFact: Equatable, Hashable {
      */
     public var scope: String
     /**
-     * Whose.
+     * The person's, case's or conversation's id.
      */
     public var entityId: String
     /**
-     * Its category.
+     * Its category (`employment`, `compensation`, `matter`…).
      */
     public var category: String
     /**
-     * The fact.
+     * The fact, in the member's language.
      */
     public var statement: String
     /**
-     * A person confirmed it.
+     * A person confirmed it (else the Advisor inferred it).
      */
     public var confirmed: Bool
     /**
-     * Its status.
+     * `proposed`, `needs_review`, `confirmed`…
      */
     public var status: String?
     /**
-     * Where it came from.
+     * Where it came from (`chat`, `document`, `manual`…).
      */
     public var source: String
     /**
-     * When it was learned.
+     * When it was learned (RFC 3339).
      */
     public var learnedAt: String?
     /**
@@ -33398,15 +33420,16 @@ public struct HrMemoryFact: Equatable, Hashable {
      */
     public var sensitive: Bool
     /**
-     * When a legal hold was placed on it.
+     * When a legal hold was placed on it (RFC 3339): held, it cannot be
+     * forgotten.
      */
     public var legalHoldSince: String?
     /**
-     * Not yet on the server.
+     * Changed here and not yet accepted by the server.
      */
     public var pendingSync: Bool
     /**
-     * The server's refusal.
+     * The server's refusal, if any.
      */
     public var syncError: String?
 
@@ -33420,37 +33443,38 @@ public struct HrMemoryFact: Equatable, Hashable {
          * `person`, `case` or `thread`.
          */scope: String, 
         /**
-         * Whose.
+         * The person's, case's or conversation's id.
          */entityId: String, 
         /**
-         * Its category.
+         * Its category (`employment`, `compensation`, `matter`…).
          */category: String, 
         /**
-         * The fact.
+         * The fact, in the member's language.
          */statement: String, 
         /**
-         * A person confirmed it.
+         * A person confirmed it (else the Advisor inferred it).
          */confirmed: Bool, 
         /**
-         * Its status.
+         * `proposed`, `needs_review`, `confirmed`…
          */status: String?, 
         /**
-         * Where it came from.
+         * Where it came from (`chat`, `document`, `manual`…).
          */source: String, 
         /**
-         * When it was learned.
+         * When it was learned (RFC 3339).
          */learnedAt: String?, 
         /**
          * It is sensitive.
          */sensitive: Bool, 
         /**
-         * When a legal hold was placed on it.
+         * When a legal hold was placed on it (RFC 3339): held, it cannot be
+         * forgotten.
          */legalHoldSince: String?, 
         /**
-         * Not yet on the server.
+         * Changed here and not yet accepted by the server.
          */pendingSync: Bool, 
         /**
-         * The server's refusal.
+         * The server's refusal, if any.
          */syncError: String?) {
         self.id = id
         self.scope = scope
@@ -33979,11 +34003,11 @@ public struct HrNewDocument: Equatable, Hashable {
      */
     public var language: String
     /**
-     * The person.
+     * The person it is about.
      */
     public var employeeId: String?
     /**
-     * The case.
+     * The case it belongs to.
      */
     public var caseId: String?
 
@@ -34003,10 +34027,10 @@ public struct HrNewDocument: Equatable, Hashable {
          * `en` or `fr`.
          */language: String, 
         /**
-         * The person.
+         * The person it is about.
          */employeeId: String?, 
         /**
-         * The case.
+         * The case it belongs to.
          */caseId: String?) {
         self.tid = tid
         self.answers = answers
@@ -35234,11 +35258,11 @@ public func FfiConverterTypeHrQuestionOption_lower(_ value: HrQuestionOption) ->
  */
 public struct HrRecordSpec: Equatable, Hashable {
     /**
-     * Its name.
+     * Its name (`leave`, `candidate`…).
      */
     public var kind: String
     /**
-     * Its module.
+     * The module it belongs to.
      */
     public var module: String
     /**
@@ -35254,7 +35278,7 @@ public struct HrRecordSpec: Equatable, Hashable {
      */
     public var insertOnly: Bool
     /**
-     * Its fields.
+     * Its fields, in order.
      */
     public var fields: [HrFieldSpec]
 
@@ -35262,10 +35286,10 @@ public struct HrRecordSpec: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its name.
+         * Its name (`leave`, `candidate`…).
          */kind: String, 
         /**
-         * Its module.
+         * The module it belongs to.
          */module: String, 
         /**
          * It belongs to a person.
@@ -35277,7 +35301,7 @@ public struct HrRecordSpec: Equatable, Hashable {
          * It cannot be changed once saved.
          */insertOnly: Bool, 
         /**
-         * Its fields.
+         * Its fields, in order.
          */fields: [HrFieldSpec]) {
         self.kind = kind
         self.module = module
@@ -35343,7 +35367,7 @@ public func FfiConverterTypeHrRecordSpec_lower(_ value: HrRecordSpec) -> RustBuf
  */
 public struct HrRendered: Equatable, Hashable {
     /**
-     * The blocks.
+     * The blocks, in order.
      */
     public var blocks: [HrDocBlock]
     /**
@@ -35359,7 +35383,7 @@ public struct HrRendered: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The blocks.
+         * The blocks, in order.
          */blocks: [HrDocBlock], 
         /**
          * Merge fields filled.
@@ -35679,15 +35703,15 @@ public func FfiConverterTypeHrScoreSnapshot_lower(_ value: HrScoreSnapshot) -> R
  */
 public struct HrScreening: Equatable, Hashable {
     /**
-     * The quality of the evidence.
+     * `high`, `medium`, `low` or `generic`.
      */
     public var evidenceQuality: String
     /**
-     * The confidence.
+     * `high`, `medium` or `low`.
      */
     public var confidence: String
     /**
-     * What could not be found.
+     * What the screening could not find.
      */
     public var missingInfo: [String]
     /**
@@ -35703,15 +35727,15 @@ public struct HrScreening: Equatable, Hashable {
      */
     public var skills: [HrSkill]
     /**
-     * Scope: team size.
+     * The scope: team size.
      */
     public var teamSize: String
     /**
-     * Scope: scale.
+     * The scope: scale.
      */
     public var scale: String
     /**
-     * Scope: complexity.
+     * The scope: complexity.
      */
     public var complexity: String
     /**
@@ -35719,15 +35743,15 @@ public struct HrScreening: Equatable, Hashable {
      */
     public var scopeConfidence: String
     /**
-     * The trajectory.
+     * `strong`, `moderate`, `flat` or `declining`.
      */
     public var progression: String
     /**
-     * What shows it.
+     * What shows the trajectory.
      */
     public var trajectoryEvidence: String
     /**
-     * What was learned.
+     * What the candidate learned along it.
      */
     public var learning: String
     /**
@@ -35739,7 +35763,7 @@ public struct HrScreening: Equatable, Hashable {
      */
     public var domain: String
     /**
-     * Its level.
+     * `expert`, `advanced`, `intermediate` or `beginner`.
      */
     public var domainLevel: String
     /**
@@ -35755,13 +35779,13 @@ public struct HrScreening: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The quality of the evidence.
+         * `high`, `medium`, `low` or `generic`.
          */evidenceQuality: String, 
         /**
-         * The confidence.
+         * `high`, `medium` or `low`.
          */confidence: String, 
         /**
-         * What could not be found.
+         * What the screening could not find.
          */missingInfo: [String], 
         /**
          * Relevant experience.
@@ -35773,25 +35797,25 @@ public struct HrScreening: Equatable, Hashable {
          * Skills.
          */skills: [HrSkill], 
         /**
-         * Scope: team size.
+         * The scope: team size.
          */teamSize: String, 
         /**
-         * Scope: scale.
+         * The scope: scale.
          */scale: String, 
         /**
-         * Scope: complexity.
+         * The scope: complexity.
          */complexity: String, 
         /**
          * The scope's confidence.
          */scopeConfidence: String, 
         /**
-         * The trajectory.
+         * `strong`, `moderate`, `flat` or `declining`.
          */progression: String, 
         /**
-         * What shows it.
+         * What shows the trajectory.
          */trajectoryEvidence: String, 
         /**
-         * What was learned.
+         * What the candidate learned along it.
          */learning: String, 
         /**
          * The trajectory's confidence.
@@ -35800,7 +35824,7 @@ public struct HrScreening: Equatable, Hashable {
          * The domain.
          */domain: String, 
         /**
-         * Its level.
+         * `expert`, `advanced`, `intermediate` or `beginner`.
          */domainLevel: String, 
         /**
          * What shows it.
@@ -35904,7 +35928,8 @@ public func FfiConverterTypeHrScreening_lower(_ value: HrScreening) -> RustBuffe
 
 
 /**
- * A run of a block's words.
+ * A run of a block's words: plain, a filled merge field, or one not yet
+ * filled (its name, spaced).
  */
 public struct HrSegment: Equatable, Hashable {
     /**
@@ -35989,15 +36014,15 @@ public struct HrSigner: Equatable, Hashable {
      */
     public var kind: String
     /**
-     * Their place in the order.
+     * Their place in the order (1 first).
      */
     public var order: UInt32
     /**
-     * Their status.
+     * `pending`, `sent`, `viewed`, `signed` or `declined`.
      */
     public var status: String
     /**
-     * When they signed.
+     * When they signed (RFC 3339).
      */
     public var signedAt: String?
 
@@ -36014,13 +36039,13 @@ public struct HrSigner: Equatable, Hashable {
          * `employer`, `employee`, `manager`, `hr` or `external`.
          */kind: String, 
         /**
-         * Their place in the order.
+         * Their place in the order (1 first).
          */order: UInt32, 
         /**
-         * Their status.
+         * `pending`, `sent`, `viewed`, `signed` or `declined`.
          */status: String, 
         /**
-         * When they signed.
+         * When they signed (RFC 3339).
          */signedAt: String?) {
         self.name = name
         self.email = email
@@ -36086,7 +36111,7 @@ public func FfiConverterTypeHrSigner_lower(_ value: HrSigner) -> RustBuffer {
  */
 public struct HrSigningPackage: Equatable, Hashable {
     /**
-     * The document's reference.
+     * The document's reference (`DOC-…`).
      */
     public var reference: String
     /**
@@ -36114,7 +36139,7 @@ public struct HrSigningPackage: Equatable, Hashable {
      */
     public var status: String
     /**
-     * Whether they may sign now.
+     * Whether they may sign now: their turn, and not yet done.
      */
     public var canSign: Bool
     /**
@@ -36134,7 +36159,7 @@ public struct HrSigningPackage: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The document's reference.
+         * The document's reference (`DOC-…`).
          */reference: String, 
         /**
          * Its title, in the document's language.
@@ -36155,7 +36180,7 @@ public struct HrSigningPackage: Equatable, Hashable {
          * Their part: `pending`, `viewed`, `signed` or `declined`.
          */status: String, 
         /**
-         * Whether they may sign now.
+         * Whether they may sign now: their turn, and not yet done.
          */canSign: Bool, 
         /**
          * The signer whose turn it is, when it is someone else's.
@@ -36257,7 +36282,7 @@ public struct HrSkill: Equatable, Hashable {
      */
     public var evidence: String
     /**
-     * Its level.
+     * `expert`, `advanced`, `intermediate` or `beginner`.
      */
     public var proficiency: String
 
@@ -36274,7 +36299,7 @@ public struct HrSkill: Equatable, Hashable {
          * What shows it.
          */evidence: String, 
         /**
-         * Its level.
+         * `expert`, `advanced`, `intermediate` or `beginner`.
          */proficiency: String) {
         self.skill = skill
         self.demonstrated = demonstrated
@@ -36745,7 +36770,7 @@ public struct HrTemplateCategory: Equatable, Hashable {
      */
     public var id: String
     /**
-     * Its name.
+     * Its name, in the member's language.
      */
     public var name: String
     /**
@@ -36760,7 +36785,7 @@ public struct HrTemplateCategory: Equatable, Hashable {
          * Its id.
          */id: String, 
         /**
-         * Its name.
+         * Its name, in the member's language.
          */name: String, 
         /**
          * What it holds.
@@ -36820,11 +36845,11 @@ public func FfiConverterTypeHrTemplateCategory_lower(_ value: HrTemplateCategory
  */
 public struct HrTemplateQuestion: Equatable, Hashable {
     /**
-     * Its id.
+     * Its id (the merge field it fills).
      */
     public var id: String
     /**
-     * Its section.
+     * The section it sits in.
      */
     public var section: String
     /**
@@ -36844,11 +36869,11 @@ public struct HrTemplateQuestion: Equatable, Hashable {
      */
     public var placeholder: String?
     /**
-     * A hint.
+     * A hint under it.
      */
     public var hint: String?
     /**
-     * The choices.
+     * The choices, for `select` and `radio`.
      */
     public var options: [HrQuestionOption]
 
@@ -36856,10 +36881,10 @@ public struct HrTemplateQuestion: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its id.
+         * Its id (the merge field it fills).
          */id: String, 
         /**
-         * Its section.
+         * The section it sits in.
          */section: String, 
         /**
          * The question.
@@ -36874,10 +36899,10 @@ public struct HrTemplateQuestion: Equatable, Hashable {
          * A placeholder.
          */placeholder: String?, 
         /**
-         * A hint.
+         * A hint under it.
          */hint: String?, 
         /**
-         * The choices.
+         * The choices, for `select` and `radio`.
          */options: [HrQuestionOption]) {
         self.id = id
         self.section = section
@@ -36969,7 +36994,7 @@ public struct HrTemplateSummary: Equatable, Hashable {
      */
     public var description: String
     /**
-     * The jurisdictions it covers.
+     * The jurisdictions it covers (`ON`, `QC`, `FED`).
      */
     public var jurisdictions: [String]
     /**
@@ -36981,11 +37006,11 @@ public struct HrTemplateSummary: Equatable, Hashable {
      */
     public var requiresLawyerReview: Bool
     /**
-     * About how long the questions take.
+     * About how long the questions take, in minutes.
      */
     public var estMinutes: UInt32?
     /**
-     * Who it is about.
+     * Who it is about: `candidate`, `employee`, `org` or `external`.
      */
     public var subject: String?
     /**
@@ -36993,7 +37018,7 @@ public struct HrTemplateSummary: Equatable, Hashable {
      */
     public var bilingual: Bool
     /**
-     * `required`, `applies`, `below` or `union`.
+     * `required`, `applies`, `below` or `union`, for this organization.
      */
     public var applicability: String
     /**
@@ -37020,7 +37045,7 @@ public struct HrTemplateSummary: Equatable, Hashable {
          * What it is for.
          */description: String, 
         /**
-         * The jurisdictions it covers.
+         * The jurisdictions it covers (`ON`, `QC`, `FED`).
          */jurisdictions: [String], 
         /**
          * `low`, `medium` or `high`.
@@ -37029,16 +37054,16 @@ public struct HrTemplateSummary: Equatable, Hashable {
          * A lawyer should review a document made from it.
          */requiresLawyerReview: Bool, 
         /**
-         * About how long the questions take.
+         * About how long the questions take, in minutes.
          */estMinutes: UInt32?, 
         /**
-         * Who it is about.
+         * Who it is about: `candidate`, `employee`, `org` or `external`.
          */subject: String?, 
         /**
          * It delivers English and French in one document.
          */bilingual: Bool, 
         /**
-         * `required`, `applies`, `below` or `union`.
+         * `required`, `applies`, `below` or `union`, for this organization.
          */applicability: String, 
         /**
          * Why, in the member's language.
@@ -37190,7 +37215,7 @@ public func FfiConverterTypeHrTerminationPay_lower(_ value: HrTerminationPay) ->
  */
 public struct HrTicket: Equatable, Hashable {
     /**
-     * Its reference.
+     * Its reference, to quote.
      */
     public var reference: String
     /**
@@ -37202,7 +37227,7 @@ public struct HrTicket: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its reference.
+         * Its reference, to quote.
          */reference: String, 
         /**
          * Its status.
@@ -37259,15 +37284,15 @@ public func FfiConverterTypeHrTicket_lower(_ value: HrTicket) -> RustBuffer {
  */
 public struct HrWorkSample: Equatable, Hashable {
     /**
-     * Its type.
+     * `product_manager`, `sales`, `engineer`, `marketer` or `general`.
      */
     public var assessmentType: String
     /**
-     * The scenario.
+     * The scenario set.
      */
     public var scenario: String
     /**
-     * What was handed in.
+     * What the candidate handed in.
      */
     public var submission: String
     /**
@@ -37279,11 +37304,11 @@ public struct HrWorkSample: Equatable, Hashable {
      */
     public var aiDetected: Bool
     /**
-     * How long it took.
+     * How long it took, as written.
      */
     public var timeTaken: String?
     /**
-     * Its status.
+     * `pending`, `in_progress`, `completed` or `skipped`.
      */
     public var status: String
     /**
@@ -37291,15 +37316,15 @@ public struct HrWorkSample: Equatable, Hashable {
      */
     public var evaluator: String?
     /**
-     * The evaluation.
+     * The evaluation, line by line.
      */
     public var evaluation: [HrDataLine]
     /**
-     * When assigned.
+     * When it was assigned (RFC 3339).
      */
     public var assigned: String?
     /**
-     * When completed.
+     * When it was completed (RFC 3339).
      */
     public var completed: String?
 
@@ -37307,13 +37332,13 @@ public struct HrWorkSample: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its type.
+         * `product_manager`, `sales`, `engineer`, `marketer` or `general`.
          */assessmentType: String, 
         /**
-         * The scenario.
+         * The scenario set.
          */scenario: String, 
         /**
-         * What was handed in.
+         * What the candidate handed in.
          */submission: String, 
         /**
          * AI help was allowed.
@@ -37322,22 +37347,22 @@ public struct HrWorkSample: Equatable, Hashable {
          * AI use was detected.
          */aiDetected: Bool, 
         /**
-         * How long it took.
+         * How long it took, as written.
          */timeTaken: String?, 
         /**
-         * Its status.
+         * `pending`, `in_progress`, `completed` or `skipped`.
          */status: String, 
         /**
          * Who evaluated it.
          */evaluator: String?, 
         /**
-         * The evaluation.
+         * The evaluation, line by line.
          */evaluation: [HrDataLine], 
         /**
-         * When assigned.
+         * When it was assigned (RFC 3339).
          */assigned: String?, 
         /**
-         * When completed.
+         * When it was completed (RFC 3339).
          */completed: String?) {
         self.assessmentType = assessmentType
         self.scenario = scenario
