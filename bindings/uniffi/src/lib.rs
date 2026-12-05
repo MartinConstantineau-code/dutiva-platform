@@ -19514,6 +19514,2080 @@ impl InvestCore {
     }
 }
 
+/// Wellness's product core (ADR-0031). Thread-safe; hold one for the app's
+/// lifetime. This is Wellness's owned facade; the monolithic [`DutivaCore`]
+/// remains while the compatibility surface moves.
+#[derive(uniffi::Object)]
+pub struct WellnessCore(dutiva_core::WellnessCore);
+
+#[uniffi::export]
+impl WellnessCore {
+    /// Opens Dutiva Wellness: the member's account, memory vault and Mira.
+    ///
+    /// # Errors
+    /// `StoreLocked` for a wrong or malformed key.
+    #[uniffi::constructor]
+    pub fn open(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<Arc<Self>> {
+        let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
+        let core =
+            dutiva_core::WellnessCore::open(Path::new(&db_path), &key, &supabase_url, &anon_key)?;
+        Ok(Arc::new(Self(core)))
+    }
+
+    /// Wellness's seeded, always-offline preview. For previews, demos and checks.
+    ///
+    /// # Errors
+    /// A store failure.
+    #[uniffi::constructor]
+    pub fn preview() -> Result<Arc<Self>> {
+        Ok(Arc::new(Self(
+            dutiva_core::WellnessCore::open_wellness_preview()?,
+        )))
+    }
+
+    /// Emails a sign-in code.
+    ///
+    /// # Errors
+    /// `Offline`, `Rejected`.
+    pub fn request_code(&self, email: String) -> Result<()> {
+        Ok(self.0.request_code(&email)?)
+    }
+
+    /// Signs in with the emailed code.
+    ///
+    /// # Errors
+    /// `Rejected` for a wrong or expired code.
+    pub fn verify_code(&self, email: String, code: String) -> Result<()> {
+        Ok(self.0.verify_code(&email, &code)?)
+    }
+
+    /// Signs in from the emailed link's landing URL — its fragment carries
+    /// the session tokens.
+    ///
+    /// # Errors
+    /// `Rejected` when the URL has no usable tokens, `SignedOut` when the
+    /// server refuses them.
+    pub fn accept_link(&self, url: String) -> Result<()> {
+        Ok(self.0.accept_link(&url)?)
+    }
+
+    /// The signed-in email, if any. Works offline.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn signed_in_email(&self) -> Result<Option<String>> {
+        Ok(self.0.signed_in_email()?)
+    }
+
+    /// Signs out and erases this device's copy, unsynced entries included.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn sign_out(&self) -> Result<()> {
+        Ok(self.0.sign_out()?)
+    }
+
+    /// Sends queued entries in order, then refreshes the device's copy.
+    ///
+    /// # Errors
+    /// `SignedOut`, `Offline`, `Server`.
+    pub fn sync(&self) -> Result<SyncResult> {
+        let r = self.0.sync()?;
+        Ok(SyncResult {
+            pushed: r.pushed,
+            rejected: r.rejected,
+            accounts: r.accounts,
+            events: r.events,
+        })
+    }
+
+    /// The person's choices for this app's assistant.
+    pub fn agent_settings(&self) -> Result<AgentSettings> {
+        Ok(self.0.agent_settings()?)
+    }
+
+    /// Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+    /// withdraws what is pending. `rejected` (`unknown_level`).
+    pub fn agent_set_level(&self, level: String) -> Result<AgentSettings> {
+        Ok(self.0.agent_set_level(&level)?)
+    }
+
+    /// Pauses the assistant, or picks up again.
+    pub fn agent_set_paused(&self, paused: bool) -> Result<AgentSettings> {
+        Ok(self.0.agent_set_paused(paused)?)
+    }
+
+    /// Lets a kind of action run on its own, or stops it.
+    /// `rejected` (`unknown_kind`, `above_ceiling`).
+    pub fn agent_set_act(&self, kind: String, on: bool) -> Result<AgentSettings> {
+        Ok(self.0.agent_set_act(&kind, on)?)
+    }
+
+    /// Works through what the assistant can prepare: expires what waited
+    /// too long, makes proposals, applies those whose kind may act.
+    pub fn agent_run(&self) -> Result<AgentRun> {
+        Ok(self.0.agent_run()?)
+    }
+
+    /// Looks now, because the person asked: proposals only, at `suggest`
+    /// or above; nothing acts on its own.
+    pub fn agent_ask(&self) -> Result<AgentRun> {
+        Ok(self.0.agent_ask()?)
+    }
+
+    /// What waits for the person, oldest first.
+    pub fn agent_proposals(&self) -> Result<Vec<AgentProposal>> {
+        Ok(self.0.agent_proposals()?)
+    }
+
+    /// What became of every decided proposal, newest first.
+    pub fn agent_log(&self, limit: u32) -> Result<Vec<AgentProposal>> {
+        Ok(self.0.agent_log(limit)?)
+    }
+
+    /// Applies a pending proposal, as the person. `rejected` (`not_found`,
+    /// `not_pending`); a refusal from the product's rules comes back on
+    /// the proposal (`failed`, with its code).
+    pub fn agent_approve(&self, id: String) -> Result<AgentProposal> {
+        Ok(self.0.agent_approve(&id)?)
+    }
+
+    /// Declines a pending proposal: nothing changes, and it isn't made
+    /// again. `rejected` (`not_found`, `not_pending`).
+    pub fn agent_decline(&self, id: String) -> Result<AgentProposal> {
+        Ok(self.0.agent_decline(&id)?)
+    }
+
+    /// Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+    /// `cannot_undo`).
+    pub fn agent_undo(&self, id: String) -> Result<AgentProposal> {
+        Ok(self.0.agent_undo(&id)?)
+    }
+
+    /// Puts a pending proposal off ("Later"): out of sight for `days` (3
+    /// when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+    /// `out_of_range`).
+    pub fn agent_later(&self, id: String, days: u32) -> Result<AgentProposal> {
+        Ok(self.0.agent_later(&id, days)?)
+    }
+
+    /// "Fewer like this": declines it and stops that kind of suggestion on
+    /// this device. `rejected` (`not_found`, `not_pending`).
+    pub fn agent_mute(&self, id: String) -> Result<AgentSettings> {
+        Ok(self.0.agent_mute(&id)?)
+    }
+
+    /// Suggests that kind (an action) again.
+    pub fn agent_unmute(&self, action: String) -> Result<AgentSettings> {
+        Ok(self.0.agent_unmute(&action)?)
+    }
+
+    /// The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+    /// (`out_of_range`).
+    pub fn agent_set_weekly(&self, day: Option<u32>) -> Result<AgentSettings> {
+        Ok(self.0.agent_set_weekly(day)?)
+    }
+
+    /// Live memories, newest first, drafts included.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn memories(&self) -> Result<Vec<Memory>> {
+        Ok(self.0.memories()?.into_iter().map(memory).collect())
+    }
+
+    /// One live memory.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`.
+    pub fn memory(&self, id: String) -> Result<Memory> {
+        Ok(memory(self.0.memory(&id)?))
+    }
+
+    /// Writes a memory the member typed or carried in; returns its id.
+    ///
+    /// # Errors
+    /// `InvalidMemory`.
+    pub fn remember(&self, new: NewMemory) -> Result<String> {
+        Ok(self.0.remember(&new)?)
+    }
+
+    /// Changes a memory's words and kind.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`, `InvalidMemory`.
+    pub fn edit_memory(&self, id: String, text: String, kind: String) -> Result<()> {
+        Ok(self.0.edit_memory(&id, &text, &kind)?)
+    }
+
+    /// The words to carry to another Dutiva app (a confirmed memory, not
+    /// one kept on this device only).
+    ///
+    /// # Errors
+    /// `MemoryNotFound`; `InvalidMemory` for a draft or a device-only one.
+    pub fn carry_text(&self, id: String) -> Result<String> {
+        Ok(self.0.carry_text(&id)?)
+    }
+
+    /// Keeps what the member carried in: `imported`, no assistant consent.
+    ///
+    /// # Errors
+    /// `InvalidMemory`: empty, too long, or an unknown kind.
+    pub fn keep_carried(&self, text: String, kind: String, device_only: bool) -> Result<String> {
+        Ok(self.0.keep_carried(&text, &kind, device_only)?)
+    }
+
+    /// Confirms a draft the model proposed, with consent.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`.
+    pub fn confirm_memory(&self, id: String) -> Result<()> {
+        Ok(self.0.confirm_memory(&id)?)
+    }
+
+    /// Declines a draft: it is deleted.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`, `InvalidMemory`.
+    pub fn decline_memory(&self, id: String) -> Result<()> {
+        Ok(self.0.decline_memory(&id)?)
+    }
+
+    /// Lets the assistant read a memory, or stops it.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`, `InvalidMemory`.
+    pub fn set_memory_consent(&self, id: String, allow: bool) -> Result<()> {
+        Ok(self.0.set_memory_consent(&id, allow)?)
+    }
+
+    /// Withdraws the assistant's access to every memory.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn revoke_all_memory_consent(&self) -> Result<()> {
+        Ok(self.0.revoke_all_memory_consent()?)
+    }
+
+    /// Moves a memory to this device only, or back; returns its id afterwards.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`, `InvalidMemory`.
+    pub fn set_memory_device_only(&self, id: String, device_only: bool) -> Result<String> {
+        Ok(self.0.set_memory_device_only(&id, device_only)?)
+    }
+
+    /// Deletes a memory everywhere.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`.
+    pub fn forget_memory(&self, id: String) -> Result<()> {
+        Ok(self.0.forget_memory(&id)?)
+    }
+
+    /// Memories waiting for "still true?".
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn memories_due_for_review(&self) -> Result<Vec<Memory>> {
+        Ok(self
+            .0
+            .memories_due_for_review()?
+            .into_iter()
+            .map(memory)
+            .collect())
+    }
+
+    /// The member's answer to "still true?".
+    ///
+    /// # Errors
+    /// `MemoryNotFound`.
+    pub fn answer_memory_review(&self, id: String, still_true: bool) -> Result<()> {
+        Ok(self.0.answer_memory_review(&id, still_true)?)
+    }
+
+    /// What the assistant may read, newest first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn assistant_context(&self, limit: u32) -> Result<Vec<Memory>> {
+        Ok(self
+            .0
+            .assistant_context(limit)?
+            .into_iter()
+            .map(memory)
+            .collect())
+    }
+
+    /// Where the assistant thinks on this device: `dutiva`, `device` or
+    /// `own`.
+    ///
+    /// # Errors
+    /// A product without an assistant; a vault read.
+    pub fn assistant_brain(&self) -> Result<String> {
+        Ok(self.0.assistant_brain()?)
+    }
+
+    /// Chooses where the assistant thinks.
+    ///
+    /// # Errors
+    /// `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+    pub fn set_assistant_brain(&self, brain: String) -> Result<()> {
+        Ok(self.0.set_assistant_brain(&brain)?)
+    }
+
+    /// The person's own model, if one is kept.
+    ///
+    /// # Errors
+    /// A product without an assistant; a vault read.
+    pub fn own_model(&self) -> Result<Option<OwnModel>> {
+        Ok(self.0.own_model()?)
+    }
+
+    /// Keeps the person's own model and key or token (`Some("")` forgets
+    /// it, `None` keeps the one kept for the same address).
+    ///
+    /// # Errors
+    /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+    /// empty model name; a vault write.
+    pub fn set_own_model(&self, url: String, model: String, key: Option<String>) -> Result<()> {
+        Ok(self.0.set_own_model(&url, &model, key)?)
+    }
+
+    /// Forgets the person's own model and its key; the conversations kept
+    /// here go too when `forget_talks`.
+    ///
+    /// # Errors
+    /// A vault write.
+    pub fn clear_own_model(&self, forget_talks: bool) -> Result<()> {
+        Ok(self.0.clear_own_model(forget_talks)?)
+    }
+
+    /// The models an address serves.
+    ///
+    /// # Errors
+    /// `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+    pub fn own_model_probe(&self, url: String, key: Option<String>) -> Result<Vec<String>> {
+        Ok(self.0.own_model_probe(&url, key)?)
+    }
+
+    /// Builds a turn for a model on this device, after the crisis check;
+    /// the person's words are filed (a crisis turn files the fixed reply,
+    /// or nothing).
+    ///
+    /// # Errors
+    /// `Rejected` (`empty_message`, `message_too_long`,
+    /// `thread_not_found`, `dutiva_brain`); another product or language.
+    pub fn assistant_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<AssistantTurn> {
+        Ok(self.0.assistant_turn(thread_id.as_deref(), &text, &lang)?)
+    }
+
+    /// Files a device model's whole reply, kept on this device only.
+    ///
+    /// # Errors
+    /// `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+    /// write.
+    pub fn assistant_answer(
+        &self,
+        thread_id: String,
+        message_id: String,
+        reply: String,
+    ) -> Result<AssistantReply> {
+        Ok(self.0.assistant_answer(&thread_id, &message_id, &reply)?)
+    }
+
+    /// A turn with the person's own model, streamed: `turn`, the reply's
+    /// pieces as the model writes them, then `done` with the reply as
+    /// filed. A crisis turn ends after `turn` and reaches no model.
+    ///
+    /// # Errors
+    /// `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
+    /// `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
+    pub fn assistant_own_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        listener: Arc<dyn AssistantListener>,
+    ) -> Result<bool> {
+        Ok(self
+            .0
+            .assistant_own_send(thread_id.as_deref(), &text, &lang, &mut |e| {
+                listener.on_event(assistant_event(e))
+            })?)
+    }
+
+    /// Takes back the person's words (the model could not answer); returns
+    /// them.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for words not in that thread; a vault write.
+    pub fn assistant_take_back(&self, thread_id: String, message_id: String) -> Result<String> {
+        Ok(self.0.assistant_take_back(&thread_id, &message_id)?)
+    }
+
+    /// What a local model proposed in one conversation, oldest first.
+    ///
+    /// # Errors
+    /// A vault read.
+    pub fn assistant_proposals(&self, thread_id: String) -> Result<Vec<LocalProposal>> {
+        Ok(self.0.assistant_proposals(&thread_id)?)
+    }
+
+    /// A one-off ask for a model on this device (`greeting`, `letter` on
+    /// `today`): its lines, or none when there is nothing to ask.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for an unknown ask, language or day.
+    pub fn assistant_ask(
+        &self,
+        kind: String,
+        lang: String,
+        today: String,
+    ) -> Result<Vec<ChatLine>> {
+        Ok(self.0.assistant_ask(&kind, &lang, &today)?)
+    }
+
+    /// Files a device model's answer to a one-off ask: the greeting's line,
+    /// or the letter, kept.
+    ///
+    /// # Errors
+    /// As `assistant_ask`; a vault write.
+    pub fn assistant_asked(
+        &self,
+        kind: String,
+        lang: String,
+        today: String,
+        reply: String,
+    ) -> Result<Option<String>> {
+        Ok(self.0.assistant_asked(&kind, &lang, &today, &reply)?)
+    }
+
+    /// A copy of everything the member owns, as JSON.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn export_data(&self) -> Result<String> {
+        Ok(self.0.export_data()?)
+    }
+
+    /// Erases the account on the server, then forgets this device's copy.
+    ///
+    /// # Errors
+    /// The online errors; then nothing here is forgotten.
+    pub fn delete_account(&self) -> Result<()> {
+        Ok(self.0.delete_account()?)
+    }
+
+    /// RFC 3339 time of the last complete sync.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn last_sync_at(&self) -> Result<Option<String>> {
+        Ok(self.0.last_sync_at()?)
+    }
+
+    /// Whether Dutiva's cloud AI answers on this build at all (off for now):
+    /// "where it thinks" shows Dutiva's choice off while it does not.
+    pub fn cloud_ai_on(&self) -> Result<bool> {
+        Ok(self.0.cloud_ai_on())
+    }
+
+    /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for a malformed day.
+    pub fn checkin(&self, day: String) -> Result<Option<Checkin>> {
+        Ok(self.0.checkin(&day)?.map(checkin))
+    }
+
+    /// The device's recent check-ins, newest day first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn recent_checkins(&self) -> Result<Vec<Checkin>> {
+        Ok(self.0.recent_checkins()?.into_iter().map(checkin).collect())
+    }
+
+    /// Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
+    ///
+    /// # Errors
+    /// `InvalidCheckin`: a bad day, a scale outside 1 to 5, nothing said,
+    /// or a product without check-ins.
+    pub fn save_checkin(
+        &self,
+        day: String,
+        mood: Option<u8>,
+        energy: Option<u8>,
+        note: Option<String>,
+        sensory_load: Option<u8>,
+        mira_reads: bool,
+    ) -> Result<Checkin> {
+        Ok(checkin(self.0.save_checkin(
+            &day,
+            mood,
+            energy,
+            note.as_deref(),
+            sensory_load,
+            mira_reads,
+        )?))
+    }
+
+    /// The guided-exercise catalogue.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn exercises(&self) -> Result<Vec<Exercise>> {
+        Ok(self.0.exercises()?.into_iter().map(exercise).collect())
+    }
+
+    /// Starts a run of an exercise; returns its id.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn start_exercise(&self, exercise_id: String, proposed_by_mira: bool) -> Result<String> {
+        Ok(self.0.start_exercise(&exercise_id, proposed_by_mira)?)
+    }
+
+    /// Finishes a run, keeping what the member wrote.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn finish_exercise(
+        &self,
+        run_id: String,
+        answers: Vec<ExerciseAnswer>,
+        closing: Option<String>,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .finish_exercise(&run_id, &answers, closing.as_deref())?)
+    }
+
+    /// The paths and the member's place on them.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn paths(&self) -> Result<Paths> {
+        Ok(paths_view(self.0.paths()?))
+    }
+
+    /// Starts a path (one active at a time); returns the enrolment's id.
+    ///
+    /// # Errors
+    /// `InvalidPractice`, the online errors.
+    pub fn start_path(&self, path_id: String) -> Result<String> {
+        Ok(self.0.start_path(&path_id)?)
+    }
+
+    /// Checks or unchecks a step of the active path.
+    ///
+    /// # Errors
+    /// `InvalidPractice`, the online errors.
+    pub fn set_path_step(&self, enrollment_id: String, position: u32, done: bool) -> Result<()> {
+        Ok(self.0.set_path_step(&enrollment_id, position, done)?)
+    }
+
+    /// Leaves the active path.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn leave_path(&self, enrollment_id: String) -> Result<()> {
+        Ok(self.0.leave_path(&enrollment_id)?)
+    }
+
+    /// Starts an exercise Mira suggested, on the member's yes.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, the online errors.
+    pub fn keep_mira_exercise(&self, message_id: String, index: u32) -> Result<ExerciseRun> {
+        let (run_id, e) = self.0.keep_mira_exercise(&message_id, index)?;
+        Ok(ExerciseRun {
+            run_id,
+            exercise: exercise(e),
+        })
+    }
+
+    /// Starts a path Mira suggested, on the member's yes.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `InvalidPractice`, the online errors.
+    pub fn keep_mira_path(&self, message_id: String, index: u32) -> Result<String> {
+        Ok(self.0.keep_mira_path(&message_id, index)?)
+    }
+
+    /// The member's handle, standing and rooms.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn community_me(&self) -> Result<CommunityMe> {
+        Ok(self.0.community_me()?)
+    }
+
+    /// The rooms, in order.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn spaces(&self) -> Result<Vec<CommunitySpace>> {
+        Ok(self.0.spaces()?.into_iter().map(community_space).collect())
+    }
+
+    /// Joins or leaves a room.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn set_space_joined(&self, space_id: String, joined: bool) -> Result<()> {
+        Ok(self.0.set_space_joined(&space_id, joined)?)
+    }
+
+    /// A room's threads, 30 at a time.
+    ///
+    /// # Errors
+    /// The online errors.
+    /// The server's fixed topic list, in order.
+    pub fn topic_list(&self) -> Result<Vec<CommunityTopic>> {
+        Ok(self.0.topic_list()?)
+    }
+
+    /// The member's topics, oldest first — never sent anywhere.
+    pub fn topics(&self) -> Result<Vec<TopicView>> {
+        Ok(self.0.topics()?)
+    }
+
+    /// The "not interested" keys.
+    pub fn topic_blocks(&self) -> Result<Vec<String>> {
+        Ok(self.0.topic_blocks()?)
+    }
+
+    /// Pick a topic (`source` `member` or `mira`).
+    pub fn add_topic(&self, key: String, source: String) -> Result<()> {
+        Ok(self.0.add_topic(&key, &source)?)
+    }
+
+    /// Take a topic off.
+    pub fn remove_topic(&self, key: String) -> Result<()> {
+        Ok(self.0.remove_topic(&key)?)
+    }
+
+    /// "Not interested in this topic".
+    pub fn block_topic(&self, key: String) -> Result<()> {
+        Ok(self.0.block_topic(&key)?)
+    }
+
+    /// Undo a "not interested".
+    pub fn unblock_topic(&self, key: String) -> Result<()> {
+        Ok(self.0.unblock_topic(&key)?)
+    }
+
+    /// For you, ranked on the device.
+    pub fn for_you(&self) -> Result<Vec<RankedPost>> {
+        Ok(self
+            .0
+            .for_you()?
+            .into_iter()
+            .map(|r| RankedPost {
+                post: community_post(r.post),
+                reason: r.reason,
+            })
+            .collect())
+    }
+
+    /// Today's private moments, in priority order.
+    pub fn moments(&self, today: String) -> Result<Vec<PrivateMomentView>> {
+        Ok(self
+            .0
+            .moments(&today)?
+            .into_iter()
+            .map(private_moment)
+            .collect())
+    }
+
+    /// For you, whole: ranked posts with private moments woven in.
+    pub fn for_you_feed(&self, today: String) -> Result<Vec<FeedItemView>> {
+        Ok(self
+            .0
+            .for_you_feed(&today)?
+            .into_iter()
+            .map(feed_item)
+            .collect())
+    }
+
+    pub fn following_feed(&self, today: String) -> Result<Vec<FeedItemView>> {
+        Ok(self
+            .0
+            .following_feed(&today)?
+            .into_iter()
+            .map(feed_item)
+            .collect())
+    }
+
+    /// Following's next older page, thirty posts per tap.
+    pub fn following_feed_page(
+        &self,
+        today: String,
+        before: Option<String>,
+    ) -> Result<Vec<FeedItemView>> {
+        Ok(self
+            .0
+            .following_feed_page(&today, before.as_deref())?
+            .into_iter()
+            .map(feed_item)
+            .collect())
+    }
+
+    /// Today's shared check-in row: the member's own circle first.
+    pub fn shared_checkins(&self) -> Result<Vec<SharedCheckin>> {
+        Ok(self
+            .0
+            .shared_checkins()?
+            .into_iter()
+            .map(shared_checkin)
+            .collect())
+    }
+
+    /// Marks a circle opened; kept on this device only.
+    pub fn mark_checkin_opened(&self, id: String) -> Result<()> {
+        Ok(self.0.mark_checkin_opened(&id)?)
+    }
+
+    /// Shares today's check-in to the row; the server decides its status.
+    pub fn share_checkin(
+        &self,
+        mood: String,
+        line: Option<String>,
+        lang: String,
+    ) -> Result<PostOutcome> {
+        let out = self.0.share_checkin(&mood, line.as_deref(), &lang)?;
+        Ok(PostOutcome {
+            status: out.status,
+            post_id: out.post_id,
+            reason: out.reason,
+            crisis: out.crisis,
+        })
+    }
+
+    /// Holds a shared check-in, or unholds it.
+    pub fn set_checkin_held(&self, checkin_id: String, held: bool) -> Result<()> {
+        Ok(self.0.set_checkin_held(&checkin_id, held)?)
+    }
+
+    /// Takes the member's own shared check-in down.
+    pub fn take_down_checkin(&self, checkin_id: String) -> Result<()> {
+        Ok(self.0.take_down_checkin(&checkin_id)?)
+    }
+
+    /// A handle's profile, with shared milestones and posts.
+    pub fn profile(&self, handle: String) -> Result<CommunityProfile> {
+        Ok(community_profile(self.0.profile(&handle)?))
+    }
+
+    /// Follows a handle, or unfollows it. Quiet — they are never told.
+    pub fn set_handle_following(&self, handle: String, following: bool) -> Result<()> {
+        Ok(self.0.set_handle_following(&handle, following)?)
+    }
+
+    /// Blocks a handle, or unblocks it. Quiet — they are never told.
+    pub fn set_handle_blocked(&self, handle: String, blocked: bool) -> Result<()> {
+        Ok(self.0.set_handle_blocked(&handle, blocked)?)
+    }
+
+    /// Shares a vault milestone as its own kind of post.
+    pub fn share_milestone(
+        &self,
+        space_id: String,
+        milestone_id: String,
+        audience: String,
+    ) -> Result<PostOutcome> {
+        let out = self
+            .0
+            .share_milestone(&space_id, &milestone_id, &audience)?;
+        Ok(PostOutcome {
+            status: out.status,
+            post_id: out.post_id,
+            reason: out.reason,
+            crisis: out.crisis,
+        })
+    }
+
+    /// Saves the profile's one about line; the server moderates it.
+    pub fn set_about(&self, about: String) -> Result<PostOutcome> {
+        let out = self.0.set_about(&about)?;
+        Ok(PostOutcome {
+            status: out.status,
+            post_id: out.post_id,
+            reason: out.reason,
+            crisis: out.crisis,
+        })
+    }
+
+    /// Whether "Private moments in my feed" is on.
+    pub fn private_moments_on(&self) -> Result<bool> {
+        Ok(self.0.private_moments_on()?)
+    }
+
+    /// Turns private moments in the feed on or off.
+    pub fn set_private_moments_on(&self, on: bool) -> Result<()> {
+        Ok(self.0.set_private_moments_on(on)?)
+    }
+
+    /// The milestones the member marked in Story, newest first.
+    pub fn milestones(&self) -> Result<Vec<MilestoneView>> {
+        Ok(self.0.milestones()?)
+    }
+
+    /// Marks a milestone: the member's words and the day they chose.
+    pub fn mark_milestone(&self, text: String, day: String) -> Result<String> {
+        Ok(self.0.mark_milestone(&text, &day)?)
+    }
+
+    /// Takes a milestone mark off.
+    pub fn unmark_milestone(&self, id: String) -> Result<()> {
+        Ok(self.0.unmark_milestone(&id)?)
+    }
+
+    /// Notes the milestone became a post.
+    pub fn milestone_shared(&self, id: String, post_id: String) -> Result<()> {
+        Ok(self.0.milestone_shared(&id, &post_id)?)
+    }
+
+    /// Holds a post, or unholds it — the feed's one gesture.
+    pub fn set_post_held(&self, post_id: String, held: bool) -> Result<()> {
+        Ok(self.0.set_post_held(&post_id, held)?)
+    }
+
+    /// Saves a post to the private shelf, or takes it off.
+    pub fn set_post_saved(&self, post_id: String, saved: bool) -> Result<()> {
+        Ok(self.0.set_post_saved(&post_id, saved)?)
+    }
+
+    /// The shelf: saved posts, newest save first.
+    pub fn saved_posts(&self) -> Result<Vec<CommunityPost>> {
+        Ok(self
+            .0
+            .saved_posts()?
+            .into_iter()
+            .map(community_post)
+            .collect())
+    }
+
+    /// Muted handles, on the device.
+    pub fn muted_handles(&self) -> Result<Vec<String>> {
+        Ok(self.0.muted_handles()?)
+    }
+
+    /// Mutes a handle, or unmutes it. Quiet — they are never told.
+    pub fn set_handle_muted(&self, handle: String, muted: bool) -> Result<()> {
+        Ok(self.0.set_handle_muted(&handle, muted)?)
+    }
+
+    pub fn threads(&self, space_id: String, before: Option<String>) -> Result<Vec<CommunityPost>> {
+        Ok(self
+            .0
+            .threads(&space_id, before.as_deref())?
+            .into_iter()
+            .map(community_post)
+            .collect())
+    }
+
+    /// A thread with its replies.
+    ///
+    /// # Errors
+    /// `InvalidPost`, the online errors.
+    pub fn thread(&self, post_id: String) -> Result<CommunityThread> {
+        let (first, replies) = self.0.thread(&post_id)?;
+        Ok(CommunityThread {
+            first: community_post(first),
+            replies: replies.into_iter().map(community_post).collect(),
+        })
+    }
+
+    /// Chooses the member's handle.
+    ///
+    /// # Errors
+    /// `Rejected` (`handle_invalid:<reason>`, `handle_taken`), the online errors.
+    pub fn create_handle(&self, handle: String) -> Result<()> {
+        Ok(self.0.create_handle(&handle)?)
+    }
+
+    /// Posts or replies; the server decides what happens to it.
+    ///
+    /// # Errors
+    /// `InvalidPost`, `Rejected`, the online errors.
+    pub fn post(
+        &self,
+        space_id: String,
+        parent_id: Option<String>,
+        body: String,
+        media_path: Option<String>,
+        audience: String,
+    ) -> Result<PostOutcome> {
+        let o = self.0.post(
+            &space_id,
+            parent_id.as_deref(),
+            &body,
+            media_path.as_deref(),
+            &audience,
+        )?;
+        Ok(PostOutcome {
+            status: o.status,
+            post_id: o.post_id,
+            reason: o.reason,
+            crisis: o.crisis,
+        })
+    }
+
+    /// Published posts in a room containing the words (two characters or more).
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn search_room(&self, space_id: String, query: String) -> Result<Vec<CommunityPost>> {
+        Ok(self
+            .0
+            .search_room(&space_id, &query)?
+            .into_iter()
+            .map(community_post)
+            .collect())
+    }
+
+    /// Shares a check-in's note to the public square; the server decides it.
+    ///
+    /// # Errors
+    /// `InvalidPost`, the online errors.
+    pub fn share_to_square(&self, note: String) -> Result<PostOutcome> {
+        let o = self.0.share_to_square(&note)?;
+        Ok(PostOutcome {
+            status: o.status,
+            post_id: o.post_id,
+            reason: o.reason,
+            crisis: o.crisis,
+        })
+    }
+
+    /// Changes the words of the member's own post; the server decides again.
+    ///
+    /// # Errors
+    /// `InvalidPost`, `Rejected` (`not_editable`), the online errors.
+    pub fn edit_post(&self, post_id: String, body: String) -> Result<PostOutcome> {
+        let o = self.0.edit_post(&post_id, &body)?;
+        Ok(PostOutcome {
+            status: o.status,
+            post_id: o.post_id,
+            reason: o.reason,
+            crisis: o.crisis,
+        })
+    }
+
+    /// Asks a person to look again (`post`, `note` or `request`).
+    ///
+    /// # Errors
+    /// `InvalidPost`, `Rejected` (`not_appealable`), the online errors.
+    pub fn appeal(&self, kind: String, id: String, note: Option<String>) -> Result<()> {
+        Ok(self.0.appeal(&kind, &id, note.as_deref())?)
+    }
+
+    /// The community on Today: the square's newest posts by people, this
+    /// week's count, and up to two joined rooms' newest.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn community_pulse(&self) -> Result<CommunityPulse> {
+        let p = self.0.community_pulse()?;
+        Ok(CommunityPulse {
+            square: p.square.map(community_space),
+            posts: p.posts.into_iter().map(community_post).collect(),
+            week_count: p.week_count,
+            rooms: p
+                .rooms
+                .into_iter()
+                .map(|r| CommunityRoomPulse {
+                    space: community_space(r.space),
+                    post: community_post(r.post),
+                })
+                .collect(),
+        })
+    }
+
+    /// Whether the house bot's posts are hidden ("Bot replies" off).
+    ///
+    /// # Errors
+    /// `Store`.
+    pub fn hide_bots(&self) -> Result<bool> {
+        Ok(self.0.hide_bots()?)
+    }
+
+    /// Hides or shows the house bot's posts (the device keeps it at once).
+    ///
+    /// # Errors
+    /// `Store`, the online errors.
+    pub fn set_hide_bots(&self, hidden: bool) -> Result<()> {
+        Ok(self.0.set_hide_bots(hidden)?)
+    }
+
+    /// Deletes one of the member's own posts.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn delete_post(&self, post_id: String) -> Result<()> {
+        Ok(self.0.delete_post(&post_id)?)
+    }
+
+    /// Reports a post.
+    ///
+    /// # Errors
+    /// `InvalidPost`, the online errors.
+    pub fn report_post(&self, post_id: String, reason: String, note: Option<String>) -> Result<()> {
+        Ok(self.0.report_post(&post_id, &reason, note.as_deref())?)
+    }
+
+    /// The notes inbox.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn notes(&self) -> Result<NotesInbox> {
+        Ok(self.0.notes()?)
+    }
+
+    /// A thread's notes, oldest first; older with `before`.
+    ///
+    /// # Errors
+    /// `InvalidPost`, the online errors.
+    pub fn note_thread(&self, thread_id: String, before: Option<String>) -> Result<NoteThreadView> {
+        Ok(self.0.note_thread(&thread_id, before.as_deref())?)
+    }
+
+    /// Asks to write to a post's author.
+    ///
+    /// # Errors
+    /// `InvalidPost`, `Rejected` (`tier_gate`, `request_pending`, `unavailable`), the online errors.
+    pub fn request_note(
+        &self,
+        post_id: String,
+        body: String,
+        media_path: Option<String>,
+    ) -> Result<NoteRequestOutcome> {
+        let o = self
+            .0
+            .request_note(&post_id, &body, media_path.as_deref())?;
+        Ok(NoteRequestOutcome {
+            status: o.status,
+            reason: o.reason,
+            crisis: o.crisis,
+        })
+    }
+
+    /// Asks to write to a handle directly, from a profile or check-in.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn request_note_to_handle(
+        &self,
+        handle: String,
+        body: String,
+        media_path: Option<String>,
+    ) -> Result<NoteRequestOutcome> {
+        let o = self
+            .0
+            .request_note_to_handle(&handle, &body, media_path.as_deref())?;
+        Ok(NoteRequestOutcome {
+            status: o.status,
+            reason: o.reason,
+            crisis: o.crisis,
+        })
+    }
+
+    /// Accepts a request (the new thread's id) or lets it go.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn respond_note(&self, request_id: String, accept: bool) -> Result<Option<String>> {
+        Ok(self.0.respond_note(&request_id, accept)?)
+    }
+
+    /// Sends a note; the server decides it.
+    ///
+    /// # Errors
+    /// `InvalidPost`, `Rejected`, the online errors.
+    pub fn send_note(
+        &self,
+        thread_id: String,
+        body: String,
+        media_path: Option<String>,
+    ) -> Result<PostOutcome> {
+        let o = self.0.send_note(&thread_id, &body, media_path.as_deref())?;
+        Ok(PostOutcome {
+            status: o.status,
+            post_id: o.post_id,
+            reason: o.reason,
+            crisis: o.crisis,
+        })
+    }
+
+    /// Blocks the other member in a thread.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn block_in_thread(&self, thread_id: String) -> Result<()> {
+        Ok(self.0.block_in_thread(&thread_id)?)
+    }
+
+    /// Unblocks someone, by the inbox's key.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn unblock(&self, key: String) -> Result<()> {
+        Ok(self.0.unblock(&key)?)
+    }
+
+    /// Reports a note.
+    ///
+    /// # Errors
+    /// `InvalidPost`, the online errors.
+    pub fn report_note(
+        &self,
+        message_id: String,
+        reason: String,
+        note: Option<String>,
+    ) -> Result<()> {
+        Ok(self.0.report_note(&message_id, &reason, note.as_deref())?)
+    }
+
+    /// Uploads a photo the member picked (re-encoded, no metadata); its path.
+    ///
+    /// # Errors
+    /// `InvalidPhoto` (`type`, `size`), the online errors.
+    pub fn upload_photo(&self, bytes: Vec<u8>) -> Result<String> {
+        Ok(self.0.upload_photo(&bytes)?)
+    }
+
+    /// A link to show a photo, good for an hour.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn photo_url(&self, path: String) -> Result<String> {
+        Ok(self.0.photo_url(&path)?)
+    }
+
+    /// The Knowledge Centre's topics (members see published ones only).
+    ///
+    /// # Errors
+    /// `InvalidPractice`, the online errors.
+    pub fn knowledge_topics(&self) -> Result<Vec<KnowledgeTopic>> {
+        Ok(self
+            .0
+            .knowledge_topics()?
+            .into_iter()
+            .map(knowledge_topic)
+            .collect())
+    }
+
+    /// Whether the member is staff (the way to the review desk).
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn knowledge_staff(&self) -> Result<bool> {
+        Ok(self.0.knowledge_staff()?)
+    }
+
+    /// The review desk (staff only).
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn knowledge_review(&self) -> Result<ReviewDesk> {
+        Ok(review_desk(self.0.knowledge_review()?))
+    }
+
+    /// Decides one item: approve, publish, send back (with a note), retire.
+    ///
+    /// # Errors
+    /// `InvalidPractice`, the online errors.
+    pub fn review_knowledge_item(
+        &self,
+        kind: String,
+        key: String,
+        action: String,
+        note: Option<String>,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .review_knowledge_item(&kind, &key, &action, note.as_deref())?)
+    }
+
+    /// The library's reads in `lang`.
+    ///
+    /// # Errors
+    /// `InvalidPractice`, the online errors.
+    pub fn library_reads(&self, lang: String) -> Result<Vec<LibraryRead>> {
+        Ok(self
+            .0
+            .library_reads(&lang)?
+            .into_iter()
+            .map(|x| LibraryRead {
+                minutes: dutiva_core::library::read_minutes(&x.body),
+                slug: x.slug,
+                title: x.title,
+                body: x.body,
+                source_label: x.source_label,
+                source_url: x.source_url,
+                theme: x.theme,
+                exercise_slug: x.exercise_slug,
+            })
+            .collect())
+    }
+
+    /// The member's field guide.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn guide(&self) -> Result<Guide> {
+        Ok(guide_view(self.0.guide()?))
+    }
+
+    /// Adds a line in the member's words; returns its id. `kind` defaults
+    /// to the section's first, `mode` (s4 only) to steady.
+    ///
+    /// # Errors
+    /// `InvalidGuide`.
+    pub fn add_guide_line(
+        &self,
+        section: String,
+        kind: Option<String>,
+        body: String,
+        mode: Option<String>,
+    ) -> Result<String> {
+        Ok(self
+            .0
+            .add_guide_line(&section, kind.as_deref(), &body, mode.as_deref())?)
+    }
+
+    /// Changes a line's words and kind; new words re-affirm it.
+    ///
+    /// # Errors
+    /// `InvalidGuide`.
+    pub fn edit_guide_line(&self, id: String, body: String, kind: String) -> Result<()> {
+        Ok(self.0.edit_guide_line(&id, &body, &kind)?)
+    }
+
+    /// "Still true?" — yes.
+    ///
+    /// # Errors
+    /// `InvalidGuide` for a line that is gone.
+    pub fn affirm_guide_line(&self, id: String) -> Result<()> {
+        Ok(self.0.affirm_guide_line(&id)?)
+    }
+
+    /// Points a line at one thing, or at nothing when both are `None`.
+    ///
+    /// # Errors
+    /// `InvalidGuide` for half a link, an unknown kind or a line that is gone.
+    pub fn set_guide_line_link(
+        &self,
+        id: String,
+        link_type: Option<String>,
+        link_ref: Option<String>,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .set_guide_line_link(&id, link_type.as_deref(), link_ref.as_deref())?)
+    }
+
+    /// Pairs a move in s5 with the sign it answers, or unpairs it.
+    ///
+    /// # Errors
+    /// `InvalidGuide` unless a live move and a live sign in s5.
+    pub fn pair_guide_line(&self, id: String, sign_id: Option<String>) -> Result<()> {
+        Ok(self.0.pair_guide_line(&id, sign_id.as_deref())?)
+    }
+
+    /// The glance for the seven days ending `today`.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for a malformed day.
+    pub fn glance(&self, today: String) -> Result<Glance> {
+        let g = self.0.glance(&today)?;
+        Ok(Glance {
+            week: g.week,
+            checkins: g.checkins,
+            mood_avg_tenths: g.mood_avg_tenths,
+            energy_avg_tenths: g.energy_avg_tenths,
+            habit_keeps: g
+                .habit_keeps
+                .into_iter()
+                .map(|(name, days)| HabitKeep { name, days })
+                .collect(),
+            keeps: g.keeps,
+            empty: g.empty,
+            low_days: g.low_days,
+            low_kept: g.low_kept,
+        })
+    }
+
+    /// "Your days": earlier days with a check-in, a habit kept or a journal
+    /// entry, and today for its entries; newest first. `offset_minutes` is
+    /// the member's offset east of UTC.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for a malformed day or offset.
+    pub fn your_days(
+        &self,
+        today: String,
+        count: u32,
+        offset_minutes: i32,
+    ) -> Result<Vec<DayCard>> {
+        Ok(self.0.your_days(&today, count, offset_minutes)?)
+    }
+
+    /// The journal, newest first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn journal_entries(&self) -> Result<Vec<JournalEntry>> {
+        Ok(self.0.journal_entries()?)
+    }
+
+    /// Writes a private journal entry; its id.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an empty or long entry.
+    pub fn add_journal_entry(&self, body: String) -> Result<String> {
+        Ok(self.0.add_journal_entry(&body)?)
+    }
+
+    /// Replaces an entry's words.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for empty or long words, or an entry that is gone.
+    pub fn edit_journal_entry(&self, id: String, body: String) -> Result<()> {
+        Ok(self.0.edit_journal_entry(&id, &body)?)
+    }
+
+    /// Lets Mira read an entry, or takes that back.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an entry that is gone.
+    pub fn share_journal_entry(&self, id: String, shared: bool) -> Result<()> {
+        Ok(self.0.share_journal_entry(&id, shared)?)
+    }
+
+    /// Deletes an entry.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an entry that is gone.
+    pub fn delete_journal_entry(&self, id: String) -> Result<()> {
+        Ok(self.0.delete_journal_entry(&id)?)
+    }
+
+    /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for a malformed day or an unknown language.
+    pub fn sunday_letter(
+        &self,
+        today: String,
+        lang: String,
+        write: bool,
+    ) -> Result<Option<Letter>> {
+        Ok(self.0.sunday_letter(&today, &lang, write)?)
+    }
+
+    /// Your record, newest first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn record_items(&self) -> Result<Vec<RecordItem>> {
+        Ok(self.0.record_items()?)
+    }
+
+    /// Adds an item to Your record; its id.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an unknown kind, an empty or long name, a long
+    /// note or a malformed date.
+    pub fn add_record_item(
+        &self,
+        kind: String,
+        title: String,
+        note: Option<String>,
+        occurred_on: Option<String>,
+    ) -> Result<String> {
+        Ok(self
+            .0
+            .add_record_item(&kind, &title, note.as_deref(), occurred_on.as_deref())?)
+    }
+
+    /// Lets Mira read a record item, or takes that back.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an item that is gone.
+    pub fn share_record_item(&self, id: String, shared: bool) -> Result<()> {
+        Ok(self.0.share_record_item(&id, shared)?)
+    }
+
+    /// Removes a record item.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an item that is gone.
+    pub fn remove_record_item(&self, id: String) -> Result<()> {
+        Ok(self.0.remove_record_item(&id)?)
+    }
+
+    /// The name on the member's account, if they gave one.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn member_name(&self) -> Result<Option<String>> {
+        Ok(self.0.member_name()?)
+    }
+
+    /// What the product's speech service can do.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn voice_caps(&self) -> Result<VoiceCaps> {
+        let c = self.0.voice_caps()?;
+        Ok(VoiceCaps {
+            stt: c.stt,
+            tts: c.tts,
+        })
+    }
+
+    /// One phrase (16-bit mono PCM at `sample_rate`) to text, through the
+    /// product's own service; nothing is kept.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for bad audio or language; the online errors.
+    pub fn transcribe(&self, pcm: Vec<u8>, sample_rate: u32, lang: String) -> Result<String> {
+        Ok(self.0.transcribe(&pcm, sample_rate, &lang)?)
+    }
+
+    /// A text said aloud by the product's own service: the audio.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for nothing to say; the online errors.
+    pub fn synthesize(&self, text: String, lang: String) -> Result<Vec<u8>> {
+        Ok(self.0.synthesize(&text, &lang)?)
+    }
+
+    /// How many pages, record items and check-ins Mira may read, on this
+    /// device (S7: the count includes check-ins, and a part whose
+    /// journey switch is off counts nothing).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shared_with_mira_count(&self) -> Result<u32> {
+        Ok(self.0.shared_with_mira_count()?)
+    }
+
+    /// Stops Mira reading every page, record item and check-in; how many
+    /// there were.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for another product; a store failure.
+    pub fn stop_sharing_everything(&self) -> Result<u32> {
+        Ok(self.0.stop_sharing_everything()?)
+    }
+
+    /// Which parts of the journey Mira may read (S7).
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for another product; a store failure.
+    pub fn journey_privacy(&self) -> Result<JourneyPrivacy> {
+        let p = self.0.journey_privacy()?;
+        Ok(JourneyPrivacy {
+            mood_chart: p.mood_chart,
+            milestones: p.milestones,
+            journal: p.journal,
+            patterns: p.patterns,
+        })
+    }
+
+    /// Opens or closes one part of the journey to Mira (S7).
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an unknown part, or another product; a store
+    /// failure.
+    pub fn set_journey_privacy(&self, part: String, allowed: bool) -> Result<()> {
+        Ok(self.0.set_journey_privacy(&part, allowed)?)
+    }
+
+    /// Whether Mira may use services outside Canada (online).
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn cloud_ai_consent(&self) -> Result<bool> {
+        Ok(self.0.cloud_ai_consent()?)
+    }
+
+    /// Gives or takes back consent to services outside Canada.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn set_cloud_ai_consent(&self, allow: bool) -> Result<()> {
+        Ok(self.0.set_cloud_ai_consent(allow)?)
+    }
+
+    /// Makes reviewed knowledge findable by Mira; how many are left.
+    ///
+    /// # Errors
+    /// The online errors (`forbidden` for anyone who is not staff).
+    pub fn index_reviewed_knowledge(&self) -> Result<u32> {
+        Ok(self.0.index_reviewed_knowledge()?)
+    }
+
+    /// The member's reminder settings, or the web's defaults.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn reminder_prefs(&self) -> Result<ReminderPrefs> {
+        let p = self.0.reminder_prefs()?;
+        Ok(ReminderPrefs {
+            checkin: p.checkin,
+            habits: p.habits,
+            time_local: p.time_local,
+            days: p.days,
+            quiet_until: p.quiet_until,
+        })
+    }
+
+    /// Saves the member's reminder settings.
+    ///
+    /// # Errors
+    /// `Rejected` (`invalid_reminder`) for a malformed time, days or date;
+    /// the online errors.
+    pub fn save_reminder_prefs(&self, prefs: ReminderPrefs) -> Result<()> {
+        Ok(self
+            .0
+            .save_reminder_prefs(&dutiva_core::reminders::ReminderPrefs {
+                checkin: prefs.checkin,
+                habits: prefs.habits,
+                time_local: prefs.time_local,
+                days: prefs.days,
+                quiet_until: prefs.quiet_until,
+            })?)
+    }
+
+    /// Keeps where to reach this browser or device for reminders: its push
+    /// endpoint and keys.
+    ///
+    /// # Errors
+    /// `Rejected` (`invalid_reminder`) for an address or keys the browser
+    /// didn't give; the online errors.
+    pub fn save_push_endpoint(&self, endpoint: String, p256dh: String, auth: String) -> Result<()> {
+        Ok(self.0.save_push_endpoint(&endpoint, &p256dh, &auth)?)
+    }
+
+    /// Forgets a push endpoint on the server.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn drop_push_endpoint(&self, endpoint: String) -> Result<()> {
+        Ok(self.0.drop_push_endpoint(&endpoint)?)
+    }
+
+    /// Keeps a native device's push address (`apns` or `fcm`), saved
+    /// again whenever the OS rotates the token.
+    ///
+    /// # Errors
+    /// `Rejected` (`invalid_reminder`) for an unknown platform or a
+    /// token outside the server's bound; the online errors.
+    pub fn save_device_token(&self, platform: String, token: String) -> Result<()> {
+        Ok(self.0.save_device_token(&platform, &token)?)
+    }
+
+    /// Forgets a native device's push address.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn drop_device_token(&self, token: String) -> Result<()> {
+        Ok(self.0.drop_device_token(&token)?)
+    }
+
+    /// The member's habits, each ticked or not on `day`.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for a malformed day.
+    pub fn habits(&self, day: String) -> Result<Vec<Habit>> {
+        Ok(self.0.habits(&day)?)
+    }
+
+    /// Adds a habit; its id.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an empty or long name.
+    pub fn add_habit(&self, name: String) -> Result<String> {
+        Ok(self.0.add_habit(&name)?)
+    }
+
+    /// Ticks a habit on `day`, or unticks it.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for a malformed day or a habit that is gone.
+    pub fn set_habit_done(&self, id: String, day: String, done: bool) -> Result<()> {
+        Ok(self.0.set_habit_done(&id, &day, done)?)
+    }
+
+    /// Sets a habit's low-battery version; empty clears it.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for a long version or a habit that is gone.
+    pub fn set_habit_small_version(&self, id: String, text: String) -> Result<()> {
+        Ok(self.0.set_habit_small_version(&id, &text)?)
+    }
+
+    /// Removes a habit (archived).
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for a habit that is gone.
+    pub fn remove_habit(&self, id: String) -> Result<()> {
+        Ok(self.0.remove_habit(&id)?)
+    }
+
+    /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
+    ///
+    /// # Errors
+    /// `InvalidGuide` for a line elsewhere, or gone.
+    pub fn set_guide_line_provider(&self, id: String, include: bool) -> Result<()> {
+        Ok(self.0.set_guide_line_provider(&id, include)?)
+    }
+
+    /// Keeps a version of the guide as it is now.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn save_guide_version(&self) -> Result<()> {
+        Ok(self.0.save_guide_version()?)
+    }
+
+    /// The guide's earlier versions, newest first.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn guide_versions(&self) -> Result<Vec<GuideVersion>> {
+        Ok(self.0.guide_versions()?)
+    }
+
+    /// Brings an earlier version back; the result is kept as a new one.
+    ///
+    /// # Errors
+    /// `InvalidGuide`, the online errors.
+    pub fn restore_guide_version(&self, version_id: String) -> Result<()> {
+        Ok(self.0.restore_guide_version(&version_id)?)
+    }
+
+    /// What the provider notes hold for the `days` days ending `today`.
+    ///
+    /// # Errors
+    /// `InvalidGuide` for a malformed day or window.
+    pub fn provider_note(&self, today: String, days: u32) -> Result<ProviderNote> {
+        let n = self.0.provider_note(&today, days)?;
+        Ok(ProviderNote {
+            days: n.days,
+            checkins: n.checkins,
+            mood_avg_tenths: n.mood_avg_tenths,
+            energy_avg_tenths: n.energy_avg_tenths,
+            guide_lines: n.guide_lines,
+            notes: n
+                .notes
+                .into_iter()
+                .map(|(day, note)| NoteLine { day, note })
+                .collect(),
+            habits: n
+                .habits
+                .into_iter()
+                .map(|(name, days)| HabitKeep { name, days })
+                .collect(),
+            record: n.record,
+        })
+    }
+
+    /// Removes a line (archived).
+    ///
+    /// # Errors
+    /// `InvalidGuide` for a line that is gone.
+    pub fn remove_guide_line(&self, id: String) -> Result<()> {
+        Ok(self.0.remove_guide_line(&id)?)
+    }
+
+    /// Lets Mira read a section, or stops her (never `s6`).
+    ///
+    /// # Errors
+    /// `InvalidGuide`.
+    pub fn set_guide_section_shared(&self, section: String, shared: bool) -> Result<()> {
+        Ok(self.0.set_guide_section_shared(&section, shared)?)
+    }
+
+    /// The day's mode, as the member picks it (`None` clears it).
+    ///
+    /// # Errors
+    /// `InvalidCheckin`.
+    pub fn set_day_mode(&self, day: String, mode: Option<String>) -> Result<Checkin> {
+        Ok(checkin(self.0.set_day_mode(&day, mode.as_deref())?))
+    }
+
+    /// Adds a line Mira proposed, in the member's final words; returns its id.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `InvalidGuide`, the online errors.
+    pub fn keep_mira_guide_line(
+        &self,
+        message_id: String,
+        index: u32,
+        body: String,
+    ) -> Result<String> {
+        Ok(self.0.keep_mira_guide_line(&message_id, index, &body)?)
+    }
+
+    /// Mira's greeting for the member arriving, or `None`.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, the online errors.
+    pub fn mira_greeting(&self, lang: String) -> Result<Option<String>> {
+        Ok(self.0.mira_greeting(&lang)?)
+    }
+
+    /// Mira's reflection on the check-in just saved, or `None`.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, the online errors.
+    pub fn mira_checkin_reflection(
+        &self,
+        mood: Option<u8>,
+        energy: Option<u8>,
+        sensory_load: Option<u8>,
+        note: String,
+        lang: String,
+    ) -> Result<Option<String>> {
+        Ok(self
+            .0
+            .mira_checkin_reflection(mood, energy, sensory_load, &note, &lang)?)
+    }
+
+    /// The member's conversation with Mira (the newest, or a new one).
+    ///
+    /// # Errors
+    /// `SignedOut`, `Offline`, `Server`; `InvalidMessage` without Mira.
+    pub fn mira_thread(&self) -> Result<String> {
+        Ok(self.0.mira_thread()?)
+    }
+
+    /// A page of the conversation, oldest first.
+    ///
+    /// # Errors
+    /// As `mira_thread`.
+    pub fn mira_messages(&self, thread_id: String, before: Option<String>) -> Result<MiraPage> {
+        Ok(self.0.mira_messages(&thread_id, before.as_deref())?)
+    }
+
+    /// Sends the member's message and streams Mira's answer to `listener`.
+    /// True when the reply is complete, false when the listener stopped it.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `Rejected` (`rate_limited`), `Server`, `Offline`,
+    /// `SignedOut`.
+    pub fn mira_send(
+        &self,
+        thread_id: String,
+        message: String,
+        lang: String,
+        listener: Arc<dyn MiraListener>,
+    ) -> Result<bool> {
+        Ok(self.0.mira_send(&thread_id, &message, &lang, &mut |e| {
+            listener.on_event(mira_event(e))
+        })?)
+    }
+
+    /// Watches `topic` (`space`/`note_thread` with an id, `member`
+    /// without) on a thread of its own, reporting to `listener`.
+    ///
+    /// # Errors
+    /// `InvalidPost`, `SignedOut`, `Offline`.
+    pub fn live_watch(
+        &self,
+        topic: String,
+        id: Option<String>,
+        listener: Arc<dyn LiveListener>,
+    ) -> Result<()> {
+        let watch = self.0.live_watch(&topic, id.as_deref())?;
+        std::thread::spawn(move || {
+            watch.run(&mut |e| {
+                listener.on_event(match e {
+                    dutiva_core::live::LiveEvent::Live => LiveEvent::Live,
+                    dutiva_core::live::LiveEvent::Changed => LiveEvent::Changed,
+                    dutiva_core::live::LiveEvent::Ended => LiveEvent::Ended,
+                })
+            });
+        });
+        Ok(())
+    }
+
+    /// The member's conversations, most recently active first.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+    pub fn mira_threads(&self) -> Result<Vec<MiraThreadSummary>> {
+        Ok(self.0.mira_threads()?)
+    }
+
+    /// A new conversation (the newest is reused while empty); its id.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+    pub fn mira_new_thread(&self) -> Result<String> {
+        Ok(self.0.mira_new_thread()?)
+    }
+
+    /// Deletes a conversation and its messages.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+    pub fn delete_mira_thread(&self, thread_id: String) -> Result<()> {
+        Ok(self.0.delete_mira_thread(&thread_id)?)
+    }
+
+    /// Takes back the member's message and what followed; its words.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+    pub fn mira_take_back(&self, thread_id: String, message_id: String) -> Result<String> {
+        Ok(self.0.mira_take_back(&thread_id, &message_id)?)
+    }
+
+    /// `helpful` or `unhelpful` on one of Mira's replies.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+    pub fn mira_feedback(&self, message_id: String, signal: String) -> Result<()> {
+        Ok(self.0.mira_feedback(&message_id, &signal)?)
+    }
+
+    /// The member's answers on these replies.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+    pub fn mira_feedback_for(&self, message_ids: Vec<String>) -> Result<Vec<MiraFeedback>> {
+        Ok(self
+            .0
+            .mira_feedback_for(&message_ids)?
+            .into_iter()
+            .map(|(message_id, signal)| MiraFeedback { message_id, signal })
+            .collect())
+    }
+
+    /// As `mira_send`, with one to three photos; the words may be empty.
+    ///
+    /// # Errors
+    /// `InvalidPhoto` (`type`, `size`, `count`), otherwise as `mira_send`.
+    pub fn mira_send_with_photos(
+        &self,
+        thread_id: String,
+        message: String,
+        lang: String,
+        photos: Vec<Vec<u8>>,
+        listener: Arc<dyn MiraListener>,
+    ) -> Result<bool> {
+        Ok(self
+            .0
+            .mira_send_with_photos(&thread_id, &message, &lang, &photos, &mut |e| {
+                listener.on_event(mira_event(e))
+            })?)
+    }
+
+    /// Gives a conversation the member's own title; empty resets it.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for a long title, as `mira_thread`.
+    pub fn rename_mira_thread(&self, thread_id: String, title: String) -> Result<()> {
+        Ok(self.0.rename_mira_thread(&thread_id, &title)?)
+    }
+
+    /// The member's own speech provider, if one is kept.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for another product.
+    pub fn own_voice(&self) -> Result<Option<OwnVoice>> {
+        Ok(self.0.own_voice()?)
+    }
+
+    /// Keeps the member's own provider: `https` anywhere or `http` at a private
+    /// address, the models and the voice's name, and their key (`None` keeps
+    /// the kept one, empty forgets it). A new address turns both switches off.
+    ///
+    /// # Errors
+    /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for no
+    /// model or a name over 200 characters.
+    pub fn set_own_voice(
+        &self,
+        url: String,
+        key: Option<String>,
+        tts_model: String,
+        voice: String,
+        stt_model: String,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .set_own_voice(&url, key, &tts_model, &voice, &stt_model)?)
+    }
+
+    /// Her voice (`speak`) and her ears (`listen`) on the member's provider.
+    ///
+    /// # Errors
+    /// `Rejected` (`no_own_voice`, `no_model`).
+    pub fn set_own_voice_use(&self, speak: bool, listen: bool) -> Result<()> {
+        Ok(self.0.set_own_voice_use(speak, listen)?)
+    }
+
+    /// Forgets the member's provider, its key and both switches.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for another product.
+    pub fn clear_own_voice(&self) -> Result<()> {
+        Ok(self.0.clear_own_voice()?)
+    }
+
+    /// The voice the service speaks a call in: `own@1` while the member's
+    /// provider speaks, else empty.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for another product.
+    pub fn voice_server_voice(&self, lang: String) -> Result<String> {
+        Ok(self.0.voice_server_voice(&lang)?)
+    }
+
+    /// What Mira says in the member's voice: one part per sentence, in order.
+    ///
+    /// # Errors
+    /// `Rejected` (`no_own_voice`, `own_voice_key`, `own_voice_limit`);
+    /// `Offline`; `Server`; `InvalidMessage` for nothing to say.
+    pub fn own_speech(&self, text: String, lang: String) -> Result<Vec<OwnSpeechPart>> {
+        Ok(self
+            .0
+            .own_speech(&text, &lang)?
+            .into_iter()
+            .map(|(track, wav)| OwnSpeechPart { track, wav })
+            .collect())
+    }
+
+    /// Where the member's own records are kept: `synced` or `device`.
+    pub fn storage_mode(&self) -> Result<String> {
+        Ok(self.0.storage_mode()?)
+    }
+
+    /// Sets where the member's own records are kept. `Rejected`
+    /// (`unknown_storage`).
+    pub fn set_storage_mode(&self, mode: String) -> Result<()> {
+        Ok(self.0.set_storage_mode(&mode)?)
+    }
+
+    /// Whether the product's server lets this member use its cloud AI
+    /// (invite-only for now, ADR-0011): the server decides.
+    pub fn cloud_ai_access(&self) -> Result<bool> {
+        Ok(self.0.cloud_ai_access()?)
+    }
+
+    /// Holds a crisis turn in the vault before its send is tried
+    /// (ADR-0005, decision 3), so the words survive a restart. One per
+    /// thread; a new one replaces the old.
+    ///
+    /// # Errors
+    /// `InvalidMessage` when the signal is not a crisis, or as
+    /// `mira_send`'s message rules; `InvalidPhoto` past three photos.
+    pub fn mira_hold_unsent(
+        &self,
+        thread_id: String,
+        message: String,
+        lang: String,
+        photos: Vec<Vec<u8>>,
+        signal: CrisisSignal,
+    ) -> Result<()> {
+        Ok(self.0.mira_hold_unsent(
+            &thread_id,
+            &message,
+            &lang,
+            &photos,
+            dutiva_core::CrisisSignal {
+                self_harm: signal.self_harm,
+                others: signal.others,
+            },
+        )?)
+    }
+
+    /// The unsent crisis turn the device holds: the thread's, or the
+    /// newest held one when none is named. Local — reads before any
+    /// network call, so the words and the route come back offline.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for a malformed id or a product without Mira.
+    pub fn mira_unsent(&self, thread_id: Option<String>) -> Result<Option<MiraUnsent>> {
+        Ok(self.0.mira_unsent(thread_id.as_deref())?)
+    }
+
+    /// Forgets the held turn: the send landed, or the member removed it.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for a malformed id or a product without Mira.
+    pub fn mira_clear_unsent(&self, thread_id: String) -> Result<()> {
+        Ok(self.0.mira_clear_unsent(&thread_id)?)
+    }
+
+    /// Sends the held turn when it still needs sending — on the
+    /// network's return, a foreground or a backoff, and on the member's
+    /// "Send now" (`force`). No double send: a newest page already
+    /// holding the words clears the hold instead. Streams like
+    /// `mira_send`.
+    ///
+    /// # Errors
+    /// As `mira_send`; the hold stays on any of them.
+    pub fn mira_retry_unsent(
+        &self,
+        thread_id: String,
+        force: bool,
+        listener: Arc<dyn MiraListener>,
+    ) -> Result<MiraRetry> {
+        Ok(
+            match self
+                .0
+                .mira_retry_unsent(&thread_id, force, &mut |e| listener.on_event(mira_event(e)))?
+            {
+                dutiva_core::mira::MiraRetry::Sent => MiraRetry::Sent,
+                dutiva_core::mira::MiraRetry::Stopped => MiraRetry::Stopped,
+                dutiva_core::mira::MiraRetry::AlreadySent => MiraRetry::AlreadySent,
+                dutiva_core::mira::MiraRetry::Stale => MiraRetry::Stale,
+                dutiva_core::mira::MiraRetry::NotHeld => MiraRetry::NotHeld,
+            },
+        )
+    }
+
+    /// Keeps a memory Mira proposed; returns the memory's id.
+    ///
+    /// # Errors
+    /// `InvalidMessage` when it is not a pending memory proposal.
+    pub fn keep_mira_proposal(
+        &self,
+        message_id: String,
+        index: u32,
+        device_only: bool,
+    ) -> Result<String> {
+        Ok(self.0.keep_mira_proposal(&message_id, index, device_only)?)
+    }
+
+    /// Declines a proposal.
+    ///
+    /// # Errors
+    /// `InvalidMessage` when it is not pending.
+    pub fn decline_mira_proposal(&self, message_id: String, index: u32) -> Result<()> {
+        Ok(self.0.decline_mira_proposal(&message_id, index)?)
+    }
+}
+
 /// Library's product core (ADR-0031). Thread-safe; hold one for the app's
 /// lifetime. This is Library's owned facade; the monolithic [`DutivaCore`]
 /// remains while the other products and compatibility surface move.
