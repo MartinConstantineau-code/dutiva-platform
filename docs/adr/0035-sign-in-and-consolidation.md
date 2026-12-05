@@ -251,15 +251,17 @@ leaves three visible candidates:
 
 | Candidate | Pairwise `sub` | Cost/operations | Initial assessment |
 |---|---|---|---|
-| Supabase OAuth/OIDC server | Not documented; examples use one stable user UUID | Operationally easiest and already in Supabase; third-party-product MAU can be metered | Fails decision 4 unless pairwise support or a standards-correct mechanism is proven |
-| Ory OAuth2/OpenID Connect | Documents public and pairwise subject identifier algorithms | Managed Production is listed at US$770/year before usage/plan details; self-hosting moves security and availability operations to Dutiva | Leading managed candidate if data residency, Quebec/Law 25 terms and total cost pass review |
-| Keycloak | Documents a salted SHA-256 pairwise subject mapper | Open source and controllable; production needs high availability, patching, backups, monitoring and operational time | Leading self-hosted candidate, but not the cheap shortcut once operations are counted |
+| Supabase OAuth/OIDC server | Still not documented; the current OIDC discovery/UserInfo flow exposes the Auth user id as `sub` | Operationally easiest and already in Supabase; standard scopes are limited and custom scopes are not yet available | Fails decision 4 unless pairwise support or a standards-correct mechanism is proven |
+| Ory OAuth2/OpenID Connect | Documents public and pairwise subject identifier algorithms | Managed Production is listed at US$770/year; data-residency and multi-region guarantees appear in Enterprise/custom terms rather than the base plan | Leading protocol candidate, but Canada residency, Quebec/Law 25 terms and total cost remain unproven |
+| Keycloak | Documents a salted SHA-256 pairwise subject mapper | Open source and controllable; managed Canada hosting exists, while production still needs high availability, patching, backups, monitoring and operational time | Leading strict-residency candidate, but managed cost/contracts and self-hosted operating cost remain unproven |
 
 No provider is chosen here. The rehearsal must prove: pairwise subject
 per product, OIDC discovery/JWKS compatibility with Supabase third-party
 auth, Canadian data residency or an approved alternative, local sign-in
-coexistence, unlinking, erasure, key rotation, incident response, and the
-true monthly cost at Dutiva's expected launch volume.
+coexistence, an existing-email linking proof flow that never merges
+accounts silently, unlinking, erasure, signing-key rotation independently
+from pairwise-salt continuity, incident response, and the true monthly
+cost at Dutiva's expected launch volume.
 
 ## Open questions for the founder/legal review
 
