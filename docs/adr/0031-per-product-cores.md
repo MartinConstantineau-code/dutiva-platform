@@ -463,6 +463,12 @@ Both adapters pass them straight through. HR's rebuilt release WebAssembly is
 8,940,620 bytes (2,901,684 after gzip), 114,043 below the typed-stub
 measurement.
 
+2026-12-05 — HR's settings exact-shape records move into `dutiva-types`:
+the organization, team members and invitations. Both adapters pass them
+straight through in both directions. HR's rebuilt release WebAssembly is
+8,939,294 bytes (2,901,027 after gzip), 115,369 below the typed-stub
+measurement.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

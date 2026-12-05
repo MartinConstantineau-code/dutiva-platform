@@ -43783,6 +43783,13 @@ const _: fn() = || {
         let _: bool = HrExpiry.expired;
     }
     {
+        let HrInvitation = None::<crate::api::core::HrInvitation>.unwrap();
+        let _: String = HrInvitation.id;
+        let _: String = HrInvitation.email;
+        let _: String = HrInvitation.role;
+        let _: Option<String> = HrInvitation.expires_at;
+    }
+    {
         let HrLeaveNow = None::<crate::api::core::HrLeaveNow>.unwrap();
         let _: Option<String> = HrLeaveNow.id;
         let _: String = HrLeaveNow.person_id;
@@ -43829,6 +43836,25 @@ const _: fn() = || {
         let _: Option<String> = HrNotification.created_at;
     }
     {
+        let HrOrganization = None::<crate::api::core::HrOrganization>.unwrap();
+        let _: String = HrOrganization.id;
+        let _: String = HrOrganization.name;
+        let _: Option<String> = HrOrganization.legal_name;
+        let _: Option<String> = HrOrganization.website;
+        let _: Option<String> = HrOrganization.industry;
+        let _: String = HrOrganization.default_jurisdiction;
+        let _: String = HrOrganization.default_language;
+        let _: Vec<String> = HrOrganization.jurisdictions;
+        let _: Vec<String> = HrOrganization.modules_off;
+        let _: u32 = HrOrganization.policy_review_days;
+        let _: u32 = HrOrganization.signing_reminder_days;
+        let _: String = HrOrganization.plan;
+        let _: String = HrOrganization.subscription_status;
+        let _: String = HrOrganization.billing_period;
+        let _: bool = HrOrganization.pending_sync;
+        let _: Option<String> = HrOrganization.sync_error;
+    }
+    {
         let HrProposedAction = None::<crate::api::core::HrProposedAction>.unwrap();
         let _: String = HrProposedAction.tool;
         let _: String = HrProposedAction.summary;
@@ -43855,6 +43881,18 @@ const _: fn() = || {
         let _: String = HrScoreSnapshot.month;
         let _: u32 = HrScoreSnapshot.score;
         let _: Option<u32> = HrScoreSnapshot.headcount;
+    }
+    {
+        let HrTeamMember = None::<crate::api::core::HrTeamMember>.unwrap();
+        let _: String = HrTeamMember.member_id;
+        let _: String = HrTeamMember.user_id;
+        let _: String = HrTeamMember.email;
+        let _: String = HrTeamMember.display_name;
+        let _: String = HrTeamMember.role;
+        let _: String = HrTeamMember.status;
+        let _: Vec<String> = HrTeamMember.granted_modules;
+        let _: Option<String> = HrTeamMember.access_expires_at;
+        let _: bool = HrTeamMember.me;
     }
     {
         let JournalEntry = None::<crate::api::core::JournalEntry>.unwrap();
@@ -65217,26 +65255,26 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrInterview>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrInvitation {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrInvitation> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.email.into_into_dart().into_dart(),
-            self.role.into_into_dart().into_dart(),
-            self.expires_at.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.email.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.expires_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrInvitation
+    for FrbWrapper<crate::api::core::HrInvitation>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrInvitation>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrInvitation>>
     for crate::api::core::HrInvitation
 {
-    fn into_into_dart(self) -> crate::api::core::HrInvitation {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrInvitation> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -65526,38 +65564,38 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrObligation>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrOrganization {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrOrganization> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.name.into_into_dart().into_dart(),
-            self.legal_name.into_into_dart().into_dart(),
-            self.website.into_into_dart().into_dart(),
-            self.industry.into_into_dart().into_dart(),
-            self.default_jurisdiction.into_into_dart().into_dart(),
-            self.default_language.into_into_dart().into_dart(),
-            self.jurisdictions.into_into_dart().into_dart(),
-            self.modules_off.into_into_dart().into_dart(),
-            self.policy_review_days.into_into_dart().into_dart(),
-            self.signing_reminder_days.into_into_dart().into_dart(),
-            self.plan.into_into_dart().into_dart(),
-            self.subscription_status.into_into_dart().into_dart(),
-            self.billing_period.into_into_dart().into_dart(),
-            self.pending_sync.into_into_dart().into_dart(),
-            self.sync_error.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.legal_name.into_into_dart().into_dart(),
+            self.0.website.into_into_dart().into_dart(),
+            self.0.industry.into_into_dart().into_dart(),
+            self.0.default_jurisdiction.into_into_dart().into_dart(),
+            self.0.default_language.into_into_dart().into_dart(),
+            self.0.jurisdictions.into_into_dart().into_dart(),
+            self.0.modules_off.into_into_dart().into_dart(),
+            self.0.policy_review_days.into_into_dart().into_dart(),
+            self.0.signing_reminder_days.into_into_dart().into_dart(),
+            self.0.plan.into_into_dart().into_dart(),
+            self.0.subscription_status.into_into_dart().into_dart(),
+            self.0.billing_period.into_into_dart().into_dart(),
+            self.0.pending_sync.into_into_dart().into_dart(),
+            self.0.sync_error.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrOrganization
+    for FrbWrapper<crate::api::core::HrOrganization>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrOrganization>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrOrganization>>
     for crate::api::core::HrOrganization
 {
-    fn into_into_dart(self) -> crate::api::core::HrOrganization {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrOrganization> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -65982,31 +66020,31 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrTask> for crate::api:
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrTeamMember {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrTeamMember> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.member_id.into_into_dart().into_dart(),
-            self.user_id.into_into_dart().into_dart(),
-            self.email.into_into_dart().into_dart(),
-            self.display_name.into_into_dart().into_dart(),
-            self.role.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.granted_modules.into_into_dart().into_dart(),
-            self.access_expires_at.into_into_dart().into_dart(),
-            self.me.into_into_dart().into_dart(),
+            self.0.member_id.into_into_dart().into_dart(),
+            self.0.user_id.into_into_dart().into_dart(),
+            self.0.email.into_into_dart().into_dart(),
+            self.0.display_name.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.granted_modules.into_into_dart().into_dart(),
+            self.0.access_expires_at.into_into_dart().into_dart(),
+            self.0.me.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrTeamMember
+    for FrbWrapper<crate::api::core::HrTeamMember>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrTeamMember>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrTeamMember>>
     for crate::api::core::HrTeamMember
 {
-    fn into_into_dart(self) -> crate::api::core::HrTeamMember {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrTeamMember> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs

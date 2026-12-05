@@ -220,3 +220,76 @@ pub struct HrModelRoute {
     /// What it accepts.
     pub modalities: Vec<String>,
 }
+
+/// The organization's settings.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct HrOrganization {
+    /// Its id.
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// Its legal name.
+    pub legal_name: Option<String>,
+    /// Its website.
+    pub website: Option<String>,
+    /// Its industry, in words.
+    pub industry: Option<String>,
+    /// The jurisdiction it mostly works under.
+    pub default_jurisdiction: String,
+    /// `EN`, `FR` or `BOTH`.
+    pub default_language: String,
+    /// Every jurisdiction it has people in.
+    pub jurisdictions: Vec<String>,
+    /// The HR modules it uses (a module not listed is on).
+    pub modules_off: Vec<String>,
+    /// Days between policy reviews (30 to 365).
+    pub policy_review_days: u32,
+    /// Days between signing reminders (1 to 14).
+    pub signing_reminder_days: u32,
+    /// `free`, `starter`, `growth` or `pro`: the server's.
+    pub plan: String,
+    /// The subscription's status: the server's.
+    pub subscription_status: String,
+    /// `monthly` or `annual`: the server's.
+    pub billing_period: String,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal, if any.
+    pub sync_error: Option<String>,
+}
+
+/// One member of the team.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrTeamMember {
+    /// The membership's id.
+    pub member_id: String,
+    /// Their account's id.
+    pub user_id: String,
+    /// Their email.
+    pub email: String,
+    /// Their name, if they gave one.
+    pub display_name: String,
+    /// Their role.
+    pub role: String,
+    /// `active`, `invited`, `suspended`…
+    pub status: String,
+    /// The modules a consultant or viewer may open (empty: all).
+    pub granted_modules: Vec<String>,
+    /// When their access ends (RFC 3339), if it does.
+    pub access_expires_at: Option<String>,
+    /// This is the signed-in member.
+    pub me: bool,
+}
+
+/// An invitation not yet accepted.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrInvitation {
+    /// Its id.
+    pub id: String,
+    /// Who it is for.
+    pub email: String,
+    /// The role it gives.
+    pub role: String,
+    /// When it expires (RFC 3339).
+    pub expires_at: Option<String>,
+}

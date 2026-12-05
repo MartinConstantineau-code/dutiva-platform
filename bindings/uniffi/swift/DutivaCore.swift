@@ -32916,7 +32916,7 @@ public struct HrInvitation: Equatable, Hashable {
      */
     public var role: String
     /**
-     * When it expires.
+     * When it expires (RFC 3339).
      */
     public var expiresAt: String?
 
@@ -32933,7 +32933,7 @@ public struct HrInvitation: Equatable, Hashable {
          * The role it gives.
          */role: String, 
         /**
-         * When it expires.
+         * When it expires (RFC 3339).
          */expiresAt: String?) {
         self.id = id
         self.email = email
@@ -34380,11 +34380,11 @@ public struct HrOrganization: Equatable, Hashable {
      */
     public var website: String?
     /**
-     * Its industry.
+     * Its industry, in words.
      */
     public var industry: String?
     /**
-     * Its main jurisdiction.
+     * The jurisdiction it mostly works under.
      */
     public var defaultJurisdiction: String
     /**
@@ -34396,35 +34396,35 @@ public struct HrOrganization: Equatable, Hashable {
      */
     public var jurisdictions: [String]
     /**
-     * The HR modules it does not use.
+     * The HR modules it uses (a module not listed is on).
      */
     public var modulesOff: [String]
     /**
-     * Days between policy reviews.
+     * Days between policy reviews (30 to 365).
      */
     public var policyReviewDays: UInt32
     /**
-     * Days between signing reminders.
+     * Days between signing reminders (1 to 14).
      */
     public var signingReminderDays: UInt32
     /**
-     * Its plan: the server's.
+     * `free`, `starter`, `growth` or `pro`: the server's.
      */
     public var plan: String
     /**
-     * Its subscription's status.
+     * The subscription's status: the server's.
      */
     public var subscriptionStatus: String
     /**
-     * `monthly` or `annual`.
+     * `monthly` or `annual`: the server's.
      */
     public var billingPeriod: String
     /**
-     * Not yet on the server.
+     * Changed here and not yet accepted by the server.
      */
     public var pendingSync: Bool
     /**
-     * The server's refusal.
+     * The server's refusal, if any.
      */
     public var syncError: String?
 
@@ -34444,10 +34444,10 @@ public struct HrOrganization: Equatable, Hashable {
          * Its website.
          */website: String?, 
         /**
-         * Its industry.
+         * Its industry, in words.
          */industry: String?, 
         /**
-         * Its main jurisdiction.
+         * The jurisdiction it mostly works under.
          */defaultJurisdiction: String, 
         /**
          * `EN`, `FR` or `BOTH`.
@@ -34456,28 +34456,28 @@ public struct HrOrganization: Equatable, Hashable {
          * Every jurisdiction it has people in.
          */jurisdictions: [String], 
         /**
-         * The HR modules it does not use.
+         * The HR modules it uses (a module not listed is on).
          */modulesOff: [String], 
         /**
-         * Days between policy reviews.
+         * Days between policy reviews (30 to 365).
          */policyReviewDays: UInt32, 
         /**
-         * Days between signing reminders.
+         * Days between signing reminders (1 to 14).
          */signingReminderDays: UInt32, 
         /**
-         * Its plan: the server's.
+         * `free`, `starter`, `growth` or `pro`: the server's.
          */plan: String, 
         /**
-         * Its subscription's status.
+         * The subscription's status: the server's.
          */subscriptionStatus: String, 
         /**
-         * `monthly` or `annual`.
+         * `monthly` or `annual`: the server's.
          */billingPeriod: String, 
         /**
-         * Not yet on the server.
+         * Changed here and not yet accepted by the server.
          */pendingSync: Bool, 
         /**
-         * The server's refusal.
+         * The server's refusal, if any.
          */syncError: String?) {
         self.id = id
         self.name = name
@@ -36607,7 +36607,7 @@ public struct HrTeamMember: Equatable, Hashable {
      */
     public var email: String
     /**
-     * Their name.
+     * Their name, if they gave one.
      */
     public var displayName: String
     /**
@@ -36615,19 +36615,19 @@ public struct HrTeamMember: Equatable, Hashable {
      */
     public var role: String
     /**
-     * Their status.
+     * `active`, `invited`, `suspended`…
      */
     public var status: String
     /**
-     * Modules a scoped member opens.
+     * The modules a consultant or viewer may open (empty: all).
      */
     public var grantedModules: [String]
     /**
-     * When their access ends.
+     * When their access ends (RFC 3339), if it does.
      */
     public var accessExpiresAt: String?
     /**
-     * The signed-in member.
+     * This is the signed-in member.
      */
     public var me: Bool
 
@@ -36644,22 +36644,22 @@ public struct HrTeamMember: Equatable, Hashable {
          * Their email.
          */email: String, 
         /**
-         * Their name.
+         * Their name, if they gave one.
          */displayName: String, 
         /**
          * Their role.
          */role: String, 
         /**
-         * Their status.
+         * `active`, `invited`, `suspended`…
          */status: String, 
         /**
-         * Modules a scoped member opens.
+         * The modules a consultant or viewer may open (empty: all).
          */grantedModules: [String], 
         /**
-         * When their access ends.
+         * When their access ends (RFC 3339), if it does.
          */accessExpiresAt: String?, 
         /**
-         * The signed-in member.
+         * This is the signed-in member.
          */me: Bool) {
         self.memberId = memberId
         self.userId = userId
