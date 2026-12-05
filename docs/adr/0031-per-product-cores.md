@@ -296,6 +296,24 @@ The task lookup the Advisor's undo path needs moves beside HR's tasks in
 optional shared-agent feature. The remaining borrowing seam, UniFFI's
 `all-products` dependency and product facades beyond Library remain ahead.
 
+2026-12-04 — Careers' exact-shape facade records move into
+`dutiva-types`: the board filter, facets and posting; the résumé fields;
+the agent scan and tool result; and Claire's own-model, thread, message,
+reply and device-turn records. `dutiva-core` re-exports them at the same
+module paths, Flutter uses compile-checked mirrors and UniFFI remote
+records, deleting the matching field-by-field conversion glue from both
+adapters. Records that reshape sync state (`CareersProfile`,
+`CareersApplication`, agent settings and packages) intentionally remain
+adapter conversions. Generated Kotlin/Swift shapes are unchanged apart
+from documentation; the generated Dart fields and constructors are
+unchanged, while flutter_rust_bridge no longer emits its incidental
+`CareersBoardFilter.default_()` convenience constructor for the external
+record. Careers' rebuilt release WebAssembly is 6,642,923 bytes
+(2,123,040 after gzip), 108,393 below the typed-stub measurement. One
+Careers-only test fake is now feature-gated correctly for memory and
+check-in methods. UniFFI's `all-products` dependency, the remaining
+borrowing seam and product facades beyond Library remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

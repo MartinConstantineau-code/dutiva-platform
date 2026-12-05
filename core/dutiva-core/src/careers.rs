@@ -30,6 +30,8 @@ use crate::error::{CoreError, Result};
 use crate::remote::Session;
 use crate::store::Store;
 
+pub use dutiva_types::careers::{CareersBoardFilter, CareersFacets, CareersPosting};
+
 pub(crate) fn invalid(code: &str) -> CoreError {
     CoreError::InvalidCareers(code.to_owned())
 }
@@ -383,48 +385,6 @@ pub fn clean_profile(p: CareersProfile) -> Result<CareersProfile> {
 
 // ---------------------------------------------------------------- postings
 
-/// One posting on the public board (`public_job_postings`: active ones,
-/// with their organization's name).
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct CareersPosting {
-    /// The posting's id.
-    pub id: String,
-    /// Its address on the web board.
-    pub slug: String,
-    /// The employer.
-    pub organization_name: String,
-    /// The role.
-    pub title: String,
-    /// The team.
-    pub department: String,
-    /// Where.
-    pub location: String,
-    /// As the employer wrote it ("Full-time", "Temps partiel").
-    pub employment: String,
-    /// The role, in the employer's words.
-    pub description: String,
-    /// What it asks for.
-    pub requirements: Vec<String>,
-    /// What the role does.
-    pub responsibilities: Vec<String>,
-    /// What it offers.
-    pub benefits: Vec<String>,
-    /// The salary's floor, as decimal text, if published.
-    pub salary_min: Option<String>,
-    /// The salary's ceiling, as decimal text, if published.
-    pub salary_max: Option<String>,
-    /// `year` or `hour`.
-    pub salary_period: String,
-    /// A word from the employer.
-    pub employer_blurb: Option<String>,
-    /// When it was posted (RFC 3339).
-    pub posted: Option<String>,
-    /// When applications close (RFC 3339), if they do.
-    pub closing: Option<String>,
-    /// `remote`, `hybrid` or `onsite`, read from its location and type.
-    pub workplace: String,
-}
-
 fn decimal_text(v: &Value) -> Option<String> {
     match v {
         Value::String(x) => Decimal::from_str(x.trim())
@@ -524,25 +484,6 @@ pub fn posting_open(p: &CareersPosting, today: &str) -> bool {
     p.closing.as_deref().is_none_or(|c| day_of(c) >= today)
 }
 
-/// What the board shows: every field empty or zero shows everything.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct CareersBoardFilter {
-    /// Words to look for in the title, team, place, employer and type.
-    pub query: String,
-    /// One location, exactly.
-    pub location: String,
-    /// `remote`, `hybrid` or `onsite`.
-    pub workplace: String,
-    /// One employer, exactly.
-    pub employer: String,
-    /// One team, exactly.
-    pub department: String,
-    /// A yearly salary the posting must reach (one of [`SALARY_BANDS`]).
-    pub salary_min: u32,
-    /// `newest` (the default) or `relevance` (with words to rank by).
-    pub sort: String,
-}
-
 fn relevance(p: &CareersPosting, q: &str) -> u32 {
     let has = |t: &str| fold(t).contains(q);
     [
@@ -600,21 +541,6 @@ pub fn filter_postings(
         out.sort_by_key(|p| std::cmp::Reverse(posted(p)));
     }
     out
-}
-
-/// The choices the board's filters offer, from what is on it.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct CareersFacets {
-    /// The locations, sorted.
-    pub locations: Vec<String>,
-    /// The employers, sorted.
-    pub employers: Vec<String>,
-    /// The teams, sorted.
-    pub departments: Vec<String>,
-    /// `remote`, `hybrid`, `onsite`, those present, in that order.
-    pub workplaces: Vec<String>,
-    /// The salary floors at least one posting reaches.
-    pub salary_bands: Vec<u32>,
 }
 
 /// The board's facets (the web's `boardFacets`), sorted with accents
@@ -1268,9 +1194,11 @@ mod tests {
         ) -> Result<Vec<crate::ledger::ServerCashEvent>> {
             Err(CoreError::Offline)
         }
+        #[cfg(feature = "memory")]
         fn push_memory(&self, _: &str, _: &crate::memory::MemoryOp) -> Result<()> {
             panic!("Careers keeps no memory vault")
         }
+        #[cfg(feature = "memory")]
         fn fetch_memory_changes(
             &self,
             _: &str,
@@ -1280,9 +1208,11 @@ mod tests {
         ) -> Result<Vec<crate::memory::ServerMemory>> {
             panic!("Careers keeps no memory vault")
         }
+        #[cfg(feature = "checkin")]
         fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
             panic!("no check-ins in Careers")
         }
+        #[cfg(feature = "checkin")]
         fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
             panic!("no check-ins in Careers")
         }

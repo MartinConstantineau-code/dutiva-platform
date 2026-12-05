@@ -25,6 +25,11 @@ use crate::error::{CoreError, Result};
 use crate::http::{Client, Method, Request};
 use crate::model_api::{chat_base, model_names, strip_thinking, turn_signal};
 
+pub use dutiva_types::careers::{
+    CareersChatLine, CareersClaireMessage, CareersClaireReply, CareersClaireThread,
+    CareersClaireTurn, CareersOwnModel,
+};
+
 const BRAIN_KEY: &str = "careers_claire_brain";
 const URL_KEY: &str = "careers_claire_own_url";
 const MODEL_KEY: &str = "careers_claire_own_model";
@@ -79,84 +84,6 @@ pub const CLAIRE_CRISIS_REPLY_FR: &str = "On dirait que ce moment est très diff
 pub const CLAIRE_CRISIS_OTHERS_EN: &str = "If someone is in danger right now, call 911. For support, in Canada you can call or text 9‑8‑8 any time.";
 /// The same, in French.
 pub const CLAIRE_CRISIS_OTHERS_FR: &str = "Si quelqu’un est en danger en ce moment, appelez le 911. Pour du soutien, au Canada, vous pouvez appeler ou texter le 9‑8‑8 en tout temps.";
-
-/// The candidate's own model, as kept (the key never leaves the vault
-/// through this view).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersOwnModel {
-    /// The `OpenAI`-style base address.
-    pub url: String,
-    /// The model's name there.
-    pub model: String,
-    /// A key is kept for it.
-    pub has_key: bool,
-    /// A cloud provider: what they type goes to it, under its terms.
-    pub cloud: bool,
-}
-
-/// One conversation with Claire.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersClaireThread {
-    /// Its id (`local-…` on this device; `default` the server's first).
-    pub id: String,
-    /// Its title, or its first words.
-    pub title: String,
-    /// When it last changed (RFC 3339).
-    pub updated_at: Option<String>,
-    /// Kept on this device only.
-    pub local: bool,
-}
-
-/// One message in a conversation.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersClaireMessage {
-    /// `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-    /// When (RFC 3339), if known.
-    pub at: Option<String>,
-}
-
-/// What a send gave back.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct CareersClaireReply {
-    /// `reply`, or `crisis` (show the fixed reply and the 988 card).
-    pub kind: String,
-    /// The conversation it went into (none for a crisis turn on a device).
-    pub thread_id: Option<String>,
-    /// Claire's words (the fixed reply for a crisis turn).
-    pub reply: String,
-    /// A crisis turn about someone else being in danger: 911 first.
-    pub others: bool,
-    /// Up to three short things to ask next.
-    pub suggests: Vec<String>,
-    /// Where her answer came from, as the server named it.
-    pub sources: Vec<String>,
-}
-
-/// One line of a turn for a device model.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersChatLine {
-    /// `system`, `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-}
-
-/// A turn built for a model on this device.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersClaireTurn {
-    /// `turn` (run the model on `lines`) or `crisis` (show the fixed reply
-    /// and the 988 card; no model runs, nothing is kept).
-    pub kind: String,
-    /// A crisis turn about someone else: 911 first.
-    pub others: bool,
-    /// The fixed reply for a crisis turn.
-    pub crisis_reply: Option<String>,
-    /// Claire's rules, then the conversation, then the words.
-    pub lines: Vec<CareersChatLine>,
-}
 
 fn messages_of(body: &Value) -> Vec<CareersClaireMessage> {
     body["messages"].as_array().map_or_else(Vec::new, |list| {
