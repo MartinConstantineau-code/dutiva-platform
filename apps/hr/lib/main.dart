@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:dutiva_access/dutiva_access.dart';
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/hr.dart';
 import 'package:dutiva_design/frame.dart' show keepSemanticsOn;
 import 'package:dutiva_design/hr.dart' show registerHrFontLicenses;
 import 'package:dutiva_design/places.dart' show useAppPathUrls;
@@ -80,9 +80,9 @@ Future<void> main() async {
 /// per install and lives only in the platform's secure store; losing it
 /// means a fresh sync, never lost organization data.
 Future<Workspace> _boot() async {
-  await RustLib.init();
+  await RustLibHr.init();
   if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const NotConfigured();
-  final DutivaCore core;
+  final HrCore core;
   if (kIsWeb) {
     // The browser keeps the copy and its key its own way (ADR-0008).
     core = await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey);
@@ -98,7 +98,7 @@ Future<Workspace> _boot() async {
       List.generate(32, (i) => int.parse(hex!.substring(i * 2, i * 2 + 2), radix: 16)),
     );
     final dir = await getApplicationSupportDirectory();
-    core = await DutivaCore.openHr(
+    core = await HrCore.openHr(
       dbPath: '${dir.path}/hr.db',
       key: key,
       supabaseUrl: _supabaseUrl,
