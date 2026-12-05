@@ -281,6 +281,13 @@ now gated on `journal`, so Invest-only core tests compile and pass. The
 UniFFI `all-products` dependency, the remaining borrowing seam and product
 facades beyond Library remain ahead.
 
+2026-12-04 — Library's assistant proposal, apply and undo rules move from
+shared `agent.rs` into `shelf.rs`, behind the same crate-private Library
+implementation context. The action constants stay re-exported through
+`agent.rs` for API compatibility; HR's shared-agent block, the remaining
+borrowing seam, UniFFI's `all-products` dependency and product facades
+beyond Library remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
