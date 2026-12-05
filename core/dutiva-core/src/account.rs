@@ -216,6 +216,7 @@ const DEVICE_TABLES: &[&str] = &[
 /// means there may be more.
 const EXPORT_PAGE: usize = 1000;
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Every row of one table the member owns, page by page (a single
     /// request stops at the server's row ceiling and drops the rest).
@@ -618,6 +619,7 @@ impl Core {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Invest's copy: each table's own rows, the device's own settings for
     /// steadying (its money check-ins live only here), and when it was

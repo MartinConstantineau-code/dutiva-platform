@@ -221,6 +221,7 @@ fn strings(v: &Value, field: &[&str]) -> Vec<String> {
     })
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     // ------------------------------------------------- where Paige thinks
 

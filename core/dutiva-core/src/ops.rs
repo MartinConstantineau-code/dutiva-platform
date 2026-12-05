@@ -1262,6 +1262,7 @@ impl Store {
 
 // -------------------------------------------------------------------- core
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     pub(crate) fn ops_product(&self) -> Result<()> {
         if self.remote.domain() == "ops" {
@@ -2492,6 +2493,7 @@ impl Core {
 
 // ----------------------------------------------- kinds, titles and export
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Every kind of record the organization keeps (the team aside), with
     /// its table, the modules that reach it, whether a document may be

@@ -40,6 +40,7 @@ pub(crate) struct KeptModel {
     pub cloud: bool,
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The slot's choice, through [`pick_brain`].
     pub(crate) fn brain_of(&self, s: &BrainSlot) -> Result<String> {

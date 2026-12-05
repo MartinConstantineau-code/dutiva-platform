@@ -1540,6 +1540,7 @@ impl LibraryCore {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     #[cfg(feature = "agent")]
     pub(crate) fn library(&self) -> LibraryCoreRef<'_> {

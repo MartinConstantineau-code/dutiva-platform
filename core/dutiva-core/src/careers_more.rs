@@ -271,6 +271,7 @@ fn tool_result(tool: &str, v: &Value) -> CareersToolResult {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn careers_call(&self, name: &str, body: &Value) -> Result<Value> {
         let mut session = self.fresh_session()?;
@@ -638,6 +639,7 @@ pub const CAREERS_AUTO_SUBMIT_CONSENTED: &str = "careers.auto_submit_consented";
 pub const CAREERS_AUTO_SUBMIT_WITHDRAWN: &str = "careers.auto_submit_withdrawn";
 
 #[cfg(feature = "agent")]
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Claire's proposals: each package the server's agent prepared that
     /// waits for the candidate, as one suggestion (`send`, so never alone).

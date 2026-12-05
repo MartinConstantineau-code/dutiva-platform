@@ -300,6 +300,7 @@ fn call_moves(from: &str, to: &str) -> bool {
     from == to || from != "cancelled"
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The entities, by legal name (offline).
     ///

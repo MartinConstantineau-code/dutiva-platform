@@ -68,7 +68,8 @@ impl Core {
     /// every "where it thinks" page shows Dutiva's own choice off. No
     /// network; unlike product-specific access checks, this is a build fact.
     #[must_use]
-    pub fn cloud_ai_on(&self) -> bool {
+    #[allow(clippy::unused_self)] // facades keep one method shape
+    pub(crate) fn cloud_ai_on(&self) -> bool {
         crate::CLOUD_AI
     }
 
@@ -76,7 +77,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::StoreLocked`] for a wrong key; any store failure.
-    pub fn open(db_path: &Path, key: &[u8; 32], remote: Box<dyn Remote>) -> Result<Self> {
+    pub(crate) fn open(db_path: &Path, key: &[u8; 32], remote: Box<dyn Remote>) -> Result<Self> {
         Ok(Self::with_store(Store::open(db_path, key)?, remote))
     }
 
@@ -137,7 +138,12 @@ impl Core {
     /// # Errors
     /// As [`Core::open`].
     #[cfg(feature = "hr_workspace")]
-    pub fn open_hr(db_path: &Path, key: &[u8; 32], url: &str, anon_key: &str) -> Result<Self> {
+    pub(crate) fn open_hr(
+        db_path: &Path,
+        key: &[u8; 32],
+        url: &str,
+        anon_key: &str,
+    ) -> Result<Self> {
         Self::open(
             db_path,
             key,
@@ -272,7 +278,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::Offline`], [`CoreError::Rejected`] (e.g. `rate_limited`).
-    pub fn request_code(&self, email: &str) -> Result<()> {
+    pub(crate) fn request_code(&self, email: &str) -> Result<()> {
         self.remote.request_code(email.trim())
     }
 
@@ -281,7 +287,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::Rejected`] for a wrong or expired code.
-    pub fn verify_code(&self, email: &str, code: &str) -> Result<()> {
+    pub(crate) fn verify_code(&self, email: &str, code: &str) -> Result<()> {
         let session = self.remote.verify_code(email.trim(), code)?;
         self.adopt_session(&session)
     }
@@ -295,7 +301,7 @@ impl Core {
     /// the link was used or ran out, `bad_link` when the URL carries no
     /// usable tokens), [`CoreError::SignedOut`] when the tokens no longer
     /// stand, and the usual offline/server failures.
-    pub fn accept_link(&self, url: &str) -> Result<()> {
+    pub(crate) fn accept_link(&self, url: &str) -> Result<()> {
         let (access_token, refresh_token, expires_at) = link_tokens(url)?;
         let user = self.remote.get_user(&access_token)?;
         self.adopt_session(&Session {
@@ -324,7 +330,7 @@ impl Core {
     ///
     /// # Errors
     /// Any store failure.
-    pub fn signed_in_email(&self) -> Result<Option<String>> {
+    pub(crate) fn signed_in_email(&self) -> Result<Option<String>> {
         Ok(load_session(&self.db())?.map(|s| s.email))
     }
 
@@ -333,7 +339,7 @@ impl Core {
     ///
     /// # Errors
     /// Any store failure.
-    pub fn sign_out(&self) -> Result<()> {
+    pub(crate) fn sign_out(&self) -> Result<()> {
         self.db().wipe()
     }
 
@@ -409,7 +415,7 @@ impl Core {
     ///
     /// # Errors
     /// Any store failure.
-    pub fn last_sync_at(&self) -> Result<Option<String>> {
+    pub(crate) fn last_sync_at(&self) -> Result<Option<String>> {
         self.db().meta_get(LAST_SYNC_KEY)
     }
 
@@ -453,7 +459,7 @@ impl Core {
     /// stay queued and are retried with the same ids).
     // One step per product feature, in order: it reads best whole.
     #[allow(clippy::too_many_lines)]
-    pub fn sync(&self) -> Result<SyncReport> {
+    pub(crate) fn sync(&self) -> Result<SyncReport> {
         let mut report = SyncReport::default();
         let mut session = self.fresh_session()?;
 
@@ -6655,6 +6661,7 @@ mod tests {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Keeps Mira's line of the day when a reflection arrives, so the
     /// feed's moment can draw it without any further call (moments.rs).

@@ -220,6 +220,7 @@ pub fn ops_dedupe_key(name: &str, email: &str, company_id: Option<&str>) -> Stri
     key.chars().take(500).collect()
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The organization's companies, by name (offline).
     ///

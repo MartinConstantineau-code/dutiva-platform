@@ -8,6 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `business_check`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_profile`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `exercise`, `feed_item`, `guide_view`, `headline`, `holding`, `hr_aged_case_out`, `hr_analytics_out`, `hr_application_out`, `hr_attention_out`, `hr_case_in`, `hr_case_out`, `hr_door`, `hr_finding_in`, `hr_finding_out`, `hr_membership`, `hr_milestone_out`, `hr_note_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_overtime`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_termination`, `invest_call`, `invest_calls`, `invest_score`, `journey_privacy`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `of`, `paths_view`, `portfolio`, `private_moment`, `review_desk`, `review_evidence`, `shared_checkin`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `HrActionItem`, `HrActionOutcome`, `HrAdvisorMessage`, `HrAdvisorReply`, `HrAdvisorThread`, `HrAdvisorTurn`, `HrAgedCase`, `HrAnalytics`, `HrApplication`, `HrAssessment`, `HrAttachment`, `HrAttention`, `HrAuthenticity`, `HrCaseNote`, `HrChatLine`, `HrClaim`, `HrClosingOrganization`, `HrCount`, `HrDataLine`, `HrDeadline`, `HrDocEvent`, `HrDocumentDetail`, `HrDocument`, `HrDoor`, `HrExpiries`, `HrExpiry`, `HrExportFile`, `HrFieldValue`, `HrFlowAnswered`, `HrFlowDomain`, `HrFlowOption`, `HrFlowRun`, `HrFlowStep`, `HrFormulaLine`, `HrGenericRecord`, `HrInterview`, `HrInvitation`, `HrLawUpdate`, `HrLeaveNow`, `HrMembership`, `HrMemoryFact`, `HrMilestone`, `HrModelProvider`, `HrModelRoute`, `HrMonthPoint`, `HrNewDocument`, `HrNotification`, `HrOrganization`, `HrOwnModel`, `HrProposedAction`, `HrScoreComponent`, `HrScoreSnapshot`, `HrScore`, `HrScreening`, `HrSigner`, `HrSigningPackage`, `HrSkill`, `HrStoredExport`, `HrTeamMember`, `HrTicket`, `HrWorkSample`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 Future<PersonalTypeCodecSeam?> personalTypeCodecSeam() =>
@@ -15,8 +16,7 @@ Future<PersonalTypeCodecSeam?> personalTypeCodecSeam() =>
 
 /// Where a person's own model usually listens (Ollama, LM Studio, and the
 /// common local ports), for "find it for me".
-List<String> ownModelSuggestions() =>
-    RustLib.instance.api.crateApiCoreOwnModelSuggestions();
+List<String> ownModelSuggestions() => RustLib.instance.api.crateApiCoreOwnModelSuggestions();
 
 /// A model's address as the core would keep it, or why not
 /// (`not_private`, `bad_address`): the app checks as the person types.
@@ -34,13 +34,10 @@ String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
 /// Statutory minimum weeks of notice for `completed_months` of service
 /// in `jurisdiction` (`ON`, `QC`, `FED`); `None` where it is not
 /// encoded, which the app shows as a hedge, never as zero.
-int? hrNoticeWeeks({
-  required String jurisdiction,
-  required int completedMonths,
-}) => RustLib.instance.api.crateApiCoreHrNoticeWeeks(
-  jurisdiction: jurisdiction,
-  completedMonths: completedMonths,
-);
+int? hrNoticeWeeks({required String jurisdiction, required int completedMonths}) => RustLib
+    .instance
+    .api
+    .crateApiCoreHrNoticeWeeks(jurisdiction: jurisdiction, completedMonths: completedMonths);
 
 /// Statutory termination pay in lieu of notice; `None` where the
 /// jurisdiction is not encoded.
@@ -92,10 +89,7 @@ List<HrTemplateCategory> hrDocumentCategories({required String lang}) =>
 ///
 /// # Errors
 /// `InvalidHr("no_template")`.
-List<HrTemplateQuestion> hrDocumentQuestions({
-  required String tid,
-  required String lang,
-}) =>
+List<HrTemplateQuestion> hrDocumentQuestions({required String tid, required String lang}) =>
     RustLib.instance.api.crateApiCoreHrDocumentQuestions(tid: tid, lang: lang);
 
 /// A template filled with `answers` for `ctx`.
@@ -106,11 +100,7 @@ HrRendered hrRenderDocument({
   required String tid,
   required List<HrAnswer> answers,
   required HrDocContext ctx,
-}) => RustLib.instance.api.crateApiCoreHrRenderDocument(
-  tid: tid,
-  answers: answers,
-  ctx: ctx,
-);
+}) => RustLib.instance.api.crateApiCoreHrRenderDocument(tid: tid, answers: answers, ctx: ctx);
 
 /// Every HR workflow, in `lang`.
 List<HrFlowSummary> hrFlows({required String lang}) =>
@@ -128,564 +118,12 @@ HrGuide hrGuide({required String slug, required String lang}) =>
     RustLib.instance.api.crateApiCoreHrGuide(slug: slug, lang: lang);
 
 /// Every schema-driven HR record kind, with its fields.
-List<HrRecordSpec> hrRecordSpecs() =>
-    RustLib.instance.api.crateApiCoreHrRecordSpecs();
+List<HrRecordSpec> hrRecordSpecs() => RustLib.instance.api.crateApiCoreHrRecordSpecs();
 
 /// The statuses an employer may choose for an application now in
 /// `status` (none for one the candidate withdrew).
 List<String> hrApplicationStatusChoices({required String status}) =>
     RustLib.instance.api.crateApiCoreHrApplicationStatusChoices(status: status);
-
-// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
-abstract class DutivaCore implements RustOpaqueInterface {
-  /// Signs in from the emailed link's landing URL — the browser build
-  /// passes the page's address when it opens with session tokens in the
-  /// fragment.
-  Future<void> acceptLink({required String url});
-
-  /// Applies a pending proposal, as the person. `Rejected` (`not_found`,
-  /// `not_pending`); a refusal from the product's rules comes back on
-  /// the proposal (`failed`, with its code).
-  Future<AgentProposal> agentApprove({required String id});
-
-  /// Looks now, because the person asked: proposals only, at `suggest`
-  /// or above; nothing acts on its own.
-  Future<AgentRun> agentAsk();
-
-  /// Declines a pending proposal: nothing changes, and it isn't made
-  /// again. `Rejected` (`not_found`, `not_pending`).
-  Future<AgentProposal> agentDecline({required String id});
-
-  /// How far a kind of action may go now: `off`, `suggest`, `prepare`
-  /// or `act`. `Rejected` (`unknown_kind`).
-  Future<String> agentEffective({required String kind});
-
-  /// Puts a pending proposal off ("Later"): out of sight for `days` (3
-  /// when 0, at most 30), then back. `Rejected` (`not_found`, `not_pending`,
-  /// `out_of_range`).
-  Future<AgentProposal> agentLater({required String id, required int days});
-
-  /// What became of every decided proposal, newest first.
-  Future<List<AgentProposal>> agentLog({required int limit});
-
-  /// "Fewer like this": declines it and stops that kind of suggestion on
-  /// this device. `Rejected` (`not_found`, `not_pending`).
-  Future<AgentSettings> agentMute({required String id});
-
-  /// What waits for the person, oldest first.
-  Future<List<AgentProposal>> agentProposals();
-
-  /// Works through what the assistant can prepare: expires what waited
-  /// too long, makes proposals, applies those whose kind may act.
-  Future<AgentRun> agentRun();
-
-  /// Lets a kind of action run on its own, or stops it.
-  /// `Rejected` (`unknown_kind`, `above_ceiling`).
-  Future<AgentSettings> agentSetAct({required String kind, required bool on_});
-
-  /// How many actions of one kind may run on their own in a day.
-  /// `Rejected` (`out_of_range`).
-  Future<AgentSettings> agentSetDailyMax({required int max});
-
-  /// Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
-  /// withdraws what is pending. `Rejected` (`unknown_level`).
-  Future<AgentSettings> agentSetLevel({required String level});
-
-  /// Pauses the assistant, or picks up again.
-  Future<AgentSettings> agentSetPaused({required bool paused});
-
-  /// The weekly look's day, 1 (Monday) to 7, or none. `Rejected`
-  /// (`out_of_range`).
-  Future<AgentSettings> agentSetWeekly({int? day});
-
-  /// The person's choices for this app's assistant.
-  Future<AgentSettings> agentSettings();
-
-  /// Takes back what a proposal did. `Rejected` (`not_found`, `not_done`,
-  /// `cannot_undo`).
-  Future<AgentProposal> agentUndo({required String id});
-
-  /// Suggests that kind (an action) again.
-  Future<AgentSettings> agentUnmute({required String action});
-
-  /// Forgets the member's own model and its key.
-  Future<void> clearHrAdvisorOwnModel();
-
-  /// Whether Dutiva's cloud AI answers on this build at all (off for now):
-  /// "where it thinks" shows Dutiva's choice off while it does not.
-  Future<bool> cloudAiOn();
-
-  /// Deletes one conversation: here, or on the server first (online).
-  Future<void> forgetHrAdvisorThread({required String threadId});
-
-  /// Forgets a run.
-  Future<void> forgetHrFlowRun({required String id});
-
-  /// The organization the member is working in.
-  Future<HrMembership?> hrActiveMembership();
-
-  /// Adds a note to a case; returns its id.
-  Future<String> hrAddCaseNote({required String caseId, required String body});
-
-  /// Attaches a file to the next Advisor message, read on this device.
-  Future<HrAttachment> hrAdvisorAttach({
-    required String name,
-    required List<int> bytes,
-  });
-
-  /// What is attached to the next message, in order.
-  Future<List<HrAttachment>> hrAdvisorAttachments();
-
-  /// Where the Advisor thinks on this device: `dutiva`, `device` or `own`.
-  Future<String> hrAdvisorBrain();
-
-  /// Removes every attachment (leaving the conversation).
-  Future<void> hrAdvisorClearAttachments();
-
-  /// Removes one attachment.
-  Future<void> hrAdvisorDetach({required String id});
-
-  /// Files a device model's reply, kept on this device only.
-  Future<HrAdvisorReply> hrAdvisorLocalAnswer({
-    String? threadId,
-    required String text,
-    required String reply,
-  });
-
-  /// Builds a turn for a model on this device.
-  Future<HrAdvisorTurn> hrAdvisorLocalTurn({
-    String? threadId,
-    required String text,
-    required String lang,
-  });
-
-  /// One conversation's messages, oldest first, each reply with what it
-  /// showed when it came.
-  Future<List<HrAdvisorMessage>> hrAdvisorMessages({
-    required String threadId,
-    required String lang,
-  });
-
-  /// The member's own model, if one is kept.
-  Future<HrOwnModel?> hrAdvisorOwnModel();
-
-  /// The models an address serves.
-  Future<List<String>> hrAdvisorOwnProbe({required String url, String? key});
-
-  /// Sends the member's words where the Advisor thinks (`dutiva` or
-  /// `own`); a crisis turn is answered with the fixed reply.
-  Future<HrAdvisorReply> hrAdvisorSend({
-    String? threadId,
-    required String text,
-    required String lang,
-  });
-
-  /// The member's conversations, newest first.
-  Future<List<HrAdvisorThread>> hrAdvisorThreads();
-
-  /// HR: how far the organization lets its members' assistants go, kind
-  /// by kind (only the kinds it lowers).
-  Future<List<AgentCap>> hrAgentCeiling();
-
-  /// Every analytics figure as of `today` (`YYYY-MM-DD`, offline).
-  Future<HrAnalytics> hrAnalytics({required String today});
-
-  /// The applications to the organization's postings, newest first
-  /// (offline; empty without Hiring).
-  Future<List<HrApplication>> hrApplications();
-
-  /// Approves a draft.
-  Future<void> hrApproveDocument({required String id});
-
-  /// Archives a document.
-  Future<void> hrArchiveDocument({required String id});
-
-  /// Points a route at a provider and model (online; staff only).
-  Future<void> hrAssignModelRoute({
-    required String routeId,
-    required String providerId,
-    required String model,
-    required List<String> accepts,
-  });
-
-  /// Stripe's checkout for a plan (online), to open in the browser.
-  Future<String> hrBillingCheckout({
-    required String plan,
-    required String period,
-  });
-
-  /// Stripe's billing portal (online), to open in the browser.
-  Future<String> hrBillingPortal();
-
-  /// Everything assessed about a candidate (offline; owners and admins).
-  Future<HrAssessment> hrCandidateAssessment({required String candidateId});
-
-  /// A case's notes, oldest first.
-  Future<List<HrCaseNote>> hrCaseNotes({required String caseId});
-
-  /// The cases: open ones first, resolved at the end.
-  Future<List<HrCase>> hrCases();
-
-  /// Asks to delete the active organization (online; its owner only),
-  /// typing its name. It closes to every member at once and is purged in
-  /// 30 days unless an owner keeps it; the door as it now stands.
-  Future<HrDoor> hrCloseOrganization({required String confirmName});
-
-  /// The organizations the signed-in person owns and asked to delete.
-  Future<List<HrClosingOrganization>> hrClosingOrganizations();
-
-  /// A signed document's completion record as text.
-  Future<HrExportFile> hrCompletionRecord({
-    required String id,
-    required String lang,
-  });
-
-  /// HR's compliance score now, from the device's copy.
-  Future<HrScore> hrComplianceScore();
-
-  /// Confirms a fact the Advisor inferred.
-  Future<void> hrConfirmMemory({required String id});
-
-  /// Corrects a fact's words.
-  Future<void> hrCorrectMemory({required String id, required String statement});
-
-  /// Makes a document from a template; returns its id.
-  Future<String> hrCreateDocument({required HrNewDocument new_});
-
-  /// Creates the member's organization (self-serve) and lets them in.
-  /// `Rejected("waitlist")` or `Rejected("capacity_reached")` when the
-  /// platform is full.
-  Future<HrDoor> hrCreateOrganization({
-    required String name,
-    String? legalName,
-  });
-
-  /// The open cases' and tasks' due dates, soonest first (offline).
-  Future<List<HrDeadline>> hrDeadlines();
-
-  /// Declines to sign.
-  Future<void> hrDeclineByToken({required String token});
-
-  /// One document, its current version drawn, its trail and signers.
-  Future<HrDocumentDetail> hrDocument({
-    required String id,
-    required String lang,
-  });
-
-  /// A document's stored copies, newest first (offline).
-  Future<List<HrStoredExport>> hrDocumentExports({required String id});
-
-  /// The organization's documents.
-  Future<List<HrDocument>> hrDocuments({required String lang});
-
-  /// HR's door (online): claims any waiting invitation, then reads the
-  /// member's organizations. Run after sign-in.
-  Future<HrDoor> hrDoor();
-
-  /// Everything the member may read in the organization, as JSON.
-  Future<String> hrExport();
-
-  /// Any document's current version as a watermarked PDF or Word file
-  /// (`pdf` or `docx`); not stored.
-  Future<HrExportFile> hrExportDocument({
-    required String id,
-    required String lang,
-    required String format,
-  });
-
-  /// A signed document as a watermarked PDF (online; owners and admins).
-  Future<HrExportFile> hrExportDocumentPdf({
-    required String id,
-    required String lang,
-  });
-
-  /// The findings: open first, most severe first.
-  Future<List<HrFinding>> hrFindings();
-
-  /// Answers the step a run is at.
-  Future<HrFlowRun> hrFlowAnswer({
-    required String id,
-    String? answer,
-    required String lang,
-  });
-
-  /// Goes back one step.
-  Future<HrFlowRun> hrFlowBack({required String id, required String lang});
-
-  /// A run, where it stands.
-  Future<HrFlowRun> hrFlowRun({required String id, required String lang});
-
-  /// The runs on this device, newest first.
-  Future<List<HrFlowRun>> hrFlowRuns({required String lang});
-
-  /// Starts a workflow run, kept on this device.
-  Future<HrFlowRun> hrFlowStart({required String slug, required String lang});
-
-  /// Forgets a fact.
-  Future<void> hrForgetMemory({required String id});
-
-  /// Invitations not yet accepted (online).
-  Future<List<HrInvitation>> hrInvitations();
-
-  /// Invites someone (online); whether the email went.
-  Future<bool> hrInvite({
-    required String email,
-    required String role,
-    required List<String> grantedModules,
-    String? accessExpiresAt,
-  });
-
-  /// Whether the signed-in person is Dutiva staff (online).
-  Future<bool> hrIsStaff();
-
-  /// Keeps an organization its owner asked to delete, before its purge.
-  Future<HrDoor> hrKeepOrganization({required String organizationId});
-
-  /// The law changes Dutiva noticed, newest first.
-  Future<List<HrLawUpdate>> hrLawUpdates({required String lang});
-
-  /// Leaves the active organization (online); the door as it now stands.
-  /// `InvalidHr("last_owner")` for its only owner.
-  Future<HrDoor> hrLeaveOrganization();
-
-  /// Who may manage a person (empty id for someone new), by name.
-  Future<List<HrPerson>> hrManagerChoices({required String personId});
-
-  /// Marks one notification read (online), or every one with none.
-  Future<void> hrMarkNotificationsRead({String? id});
-
-  /// The member's organizations, as last read.
-  Future<List<HrMembership>> hrMemberships();
-
-  /// The Advisor's facts, for one person, case or conversation when given.
-  Future<List<HrMemoryFact>> hrMemoryFacts({
-    String? scope,
-    String? entityId,
-    required String lang,
-  });
-
-  /// The model providers, by name (online; staff only).
-  Future<List<HrModelProvider>> hrModelProviders();
-
-  /// The model routes, by key (online; staff only).
-  Future<List<HrModelRoute>> hrModelRoutes();
-
-  /// The member's notifications, newest first.
-  Future<List<HrNotification>> hrNotifications();
-
-  /// The obligations, by when they are next due.
-  Future<List<HrObligation>> hrObligations();
-
-  /// The organization's settings, as last synced.
-  Future<HrOrganization> hrOrganization();
-
-  /// The team, by name.
-  Future<List<HrPerson>> hrPeople();
-
-  /// The policies, by name.
-  Future<List<HrPolicy>> hrPolicies();
-
-  /// The records of `kind`, for one person when given.
-  Future<List<HrGenericRecord>> hrRecords({
-    required String kind,
-    String? personId,
-  });
-
-  /// Registers a provider; its id (online; staff only).
-  Future<String> hrRegisterModelProvider({
-    required String name,
-    required String baseUrl,
-    String? secret,
-    required List<String> accepts,
-  });
-
-  /// Removes a member (online).
-  Future<void> hrRemoveMember({required String memberId});
-
-  /// Withdraws an invitation (online).
-  Future<void> hrRevokeInvitation({required String id});
-
-  /// Runs an action the member confirmed, checked again whole (the
-  /// tool, its params, the member's role, the record it names).
-  /// `today` is the member's day (`YYYY-MM-DD`).
-  Future<HrActionOutcome> hrRunAction({
-    required String tool,
-    required String params,
-    required String lang,
-    required String today,
-  });
-
-  /// Opens (empty id) or changes a case; returns the id.
-  Future<String> hrSaveCase({required HrCase case_});
-
-  /// Adds or changes a finding; returns its id.
-  Future<String> hrSaveFinding({required HrFinding finding});
-
-  /// Adds or changes an obligation; returns its id.
-  Future<String> hrSaveObligation({required HrObligation obligation});
-
-  /// Changes the organization's settings (queued); billing stays the server's.
-  Future<void> hrSaveOrganization({required HrOrganization organization});
-
-  /// Adds (empty id) or changes a person; returns the id.
-  Future<String> hrSavePerson({required HrPerson person});
-
-  /// Adds or changes a policy; returns its id.
-  Future<String> hrSavePolicy({required HrPolicy policy});
-
-  /// Adds (empty id) or changes a record of `kind`; returns its id.
-  Future<String> hrSaveRecord({
-    required String kind,
-    required String id,
-    String? personId,
-    required List<HrFieldValue> values,
-  });
-
-  /// Adds (empty id) or changes a task; returns its id.
-  Future<String> hrSaveTask({required HrTask task});
-
-  /// The score by month as the server recorded it, newest first.
-  Future<List<HrScoreSnapshot>> hrScoreHistory();
-
-  /// Sends an approved document for signature (online).
-  Future<void> hrSendForSignature({
-    required String id,
-    required List<HrSigner> signers,
-    required String lang,
-  });
-
-  /// HR: sets the organization's ceiling (an admin's; queued with its
-  /// settings). `Rejected` (`unknown_kind`, `unknown_level`); `InvalidHr`
-  /// (`not_allowed`).
-  Future<List<AgentCap>> hrSetAgentCeiling({required List<AgentCap> caps});
-
-  /// Moves an application to `status`, sent at the next sync.
-  Future<void> hrSetApplicationStatus({
-    required String id,
-    required String status,
-  });
-
-  /// Changes a member's role (online).
-  Future<void> hrSetMemberRole({
-    required String memberId,
-    required String role,
-  });
-
-  /// Changes a scoped member's modules and end date (online).
-  Future<void> hrSetMemberScope({
-    required String memberId,
-    required List<String> grantedModules,
-    String? accessExpiresAt,
-  });
-
-  /// Turns a provider on or off (online; staff only).
-  Future<void> hrSetModelProviderActive({
-    required String providerId,
-    required bool active,
-  });
-
-  /// Signs with the typed name and the signature's PNG; whether the
-  /// document is now signed by everyone.
-  Future<bool> hrSignByToken({
-    required String token,
-    required String signedName,
-    required List<int> png,
-  });
-
-  /// What a signing link opens; no session is used (online).
-  Future<HrSigningPackage> hrSigningPackage({required String token});
-
-  /// Notes that the signer opened the document (best effort).
-  Future<void> hrSigningViewed({required String token});
-
-  /// A signed link to a stored copy, good for an hour (online).
-  Future<String> hrStoredExportLink({
-    required String exportId,
-    required String lang,
-  });
-
-  /// Asks Dutiva for help (online); the request's reference.
-  Future<HrTicket> hrSupportRequest({
-    required String category,
-    required String subject,
-    required String description,
-    required String lang,
-  });
-
-  /// The tasks: unfinished first by due date, then the rest.
-  Future<List<HrTask>> hrTasks();
-
-  /// The team (online).
-  Future<List<HrTeamMember>> hrTeam();
-
-  /// Takes a document back from its signers (online).
-  Future<void> hrVoidSignature({required String id});
-
-  Future<String?> lastSyncAt();
-
-  /// Dutiva HR's core (ADR-0020): an organization's records, no cash
-  /// ledger, no personal vault. A database file and key of its own.
-  static Future<DutivaCore> openHr({
-    required String dbPath,
-    required List<int> key,
-    required String supabaseUrl,
-    required String anonKey,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpenHr(
-    dbPath: dbPath,
-    key: key,
-    supabaseUrl: supabaseUrl,
-    anonKey: anonKey,
-  );
-
-  /// Names a conversation on this device; an empty name goes back to
-  /// its first words.
-  Future<void> renameHrAdvisorThread({
-    required String threadId,
-    required String title,
-  });
-
-  Future<void> requestCode({required String email});
-
-  /// Puts a vault's saved bytes back at `db_path` before it is opened
-  /// there (the browser, ADR-0008); never over a vault already there.
-  /// The bytes stay encrypted: only the key that wrote them opens them.
-  static Future<void> restoreVaultSnapshot({
-    required String dbPath,
-    required List<int> bytes,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreRestoreVaultSnapshot(
-    dbPath: dbPath,
-    bytes: bytes,
-  );
-
-  /// Works in another of the member's organizations.
-  Future<void> setHrActiveOrganization({required String organizationId});
-
-  /// Chooses where the Advisor thinks.
-  Future<void> setHrAdvisorBrain({required String brain});
-
-  /// Keeps the member's own model (`key`: `Some("")` forgets it).
-  Future<void> setHrAdvisorOwnModel({
-    required String url,
-    required String model,
-    String? key,
-  });
-
-  Future<void> signOut();
-
-  Future<String?> signedInEmail();
-
-  Future<SyncResult> sync_();
-
-  /// How many changes the vault has taken since it opened; a new
-  /// snapshot is worth keeping when this moves.
-  Future<BigInt> vaultChanges();
-
-  /// The vault's bytes at rest, still encrypted, every change in them,
-  /// for the browser to keep between visits (ADR-0008).
-  Future<Uint8List> vaultSnapshot();
-
-  Future<void> verifyCode({required String email, required String code});
-}
 
 /// One account on the ledger screen.
 class Account {
@@ -886,11 +324,7 @@ class AgentRun {
   /// Pending proposals that expired.
   final int expired;
 
-  const AgentRun({
-    required this.proposed,
-    required this.done,
-    required this.expired,
-  });
+  const AgentRun({required this.proposed, required this.done, required this.expired});
 
   @override
   int get hashCode => proposed.hashCode ^ done.hashCode ^ expired.hashCode;
@@ -1080,16 +514,10 @@ class AssistantEvent {
   final AssistantTurn? turn;
   final AssistantReply? reply;
 
-  const AssistantEvent({
-    required this.kind,
-    required this.text,
-    this.turn,
-    this.reply,
-  });
+  const AssistantEvent({required this.kind, required this.text, this.turn, this.reply});
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ text.hashCode ^ turn.hashCode ^ reply.hashCode;
+  int get hashCode => kind.hashCode ^ text.hashCode ^ turn.hashCode ^ reply.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1117,11 +545,7 @@ class AssistantReply {
   });
 
   @override
-  int get hashCode =>
-      threadId.hashCode ^
-      messageId.hashCode ^
-      text.hashCode ^
-      proposals.hashCode;
+  int get hashCode => threadId.hashCode ^ messageId.hashCode ^ text.hashCode ^ proposals.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1199,10 +623,7 @@ class BiText {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is BiText &&
-          runtimeType == other.runtimeType &&
-          en == other.en &&
-          fr == other.fr;
+      other is BiText && runtimeType == other.runtimeType && en == other.en && fr == other.fr;
 }
 
 /// Someone the member blocked.
@@ -1573,11 +994,7 @@ class CapacityFactor {
   final int points;
   final int max;
 
-  const CapacityFactor({
-    required this.id,
-    required this.points,
-    required this.max,
-  });
+  const CapacityFactor({required this.id, required this.points, required this.max});
 
   @override
   int get hashCode => id.hashCode ^ points.hashCode ^ max.hashCode;
@@ -1746,8 +1163,7 @@ class CharterArticle {
   });
 
   @override
-  int get hashCode =>
-      id.hashCode ^ errors.hashCode ^ warns.hashCode ^ compiled.hashCode;
+  int get hashCode => id.hashCode ^ errors.hashCode ^ warns.hashCode ^ compiled.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1888,11 +1304,7 @@ class CharterFinding {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      severity.hashCode ^
-      article.hashCode ^
-      subject.hashCode ^
-      count.hashCode;
+      id.hashCode ^ severity.hashCode ^ article.hashCode ^ subject.hashCode ^ count.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2108,11 +1520,7 @@ class CharterWaiting {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      version.hashCode ^
-      effectiveAt.hashCode ^
-      canConfirm.hashCode ^
-      reason.hashCode;
+      id.hashCode ^ version.hashCode ^ effectiveAt.hashCode ^ canConfirm.hashCode ^ reason.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2436,11 +1844,7 @@ class CheckupDriver {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      text.hashCode ^
-      ownText.hashCode ^
-      category.hashCode ^
-      checkpointDate.hashCode;
+      id.hashCode ^ text.hashCode ^ ownText.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2469,8 +1873,7 @@ class CheckupHistoryDiff {
   });
 
   @override
-  int get hashCode =>
-      field.hashCode ^ added.hashCode ^ removed.hashCode ^ changed.hashCode;
+  int get hashCode => field.hashCode ^ added.hashCode ^ removed.hashCode ^ changed.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2961,8 +2364,7 @@ class CommunityPulse {
   });
 
   @override
-  int get hashCode =>
-      square.hashCode ^ posts.hashCode ^ weekCount.hashCode ^ rooms.hashCode;
+  int get hashCode => square.hashCode ^ posts.hashCode ^ weekCount.hashCode ^ rooms.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3093,8 +2495,7 @@ class CommunityTopic {
   });
 
   @override
-  int get hashCode =>
-      key.hashCode ^ nameEn.hashCode ^ nameFr.hashCode ^ position.hashCode;
+  int get hashCode => key.hashCode ^ nameEn.hashCode ^ nameFr.hashCode ^ position.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3120,11 +2521,7 @@ class CompiledLine {
   /// What fills it, in order.
   final List<String> args;
 
-  const CompiledLine({
-    required this.kind,
-    required this.key,
-    required this.args,
-  });
+  const CompiledLine({required this.kind, required this.key, required this.args});
 
   @override
   int get hashCode => kind.hashCode ^ key.hashCode ^ args.hashCode;
@@ -3211,16 +2608,10 @@ class DriverInput {
   /// A milestone's date to check it by (`YYYY-MM-DD`).
   final String? checkpointDate;
 
-  const DriverInput({
-    this.id,
-    required this.text,
-    required this.category,
-    this.checkpointDate,
-  });
+  const DriverInput({this.id, required this.text, required this.category, this.checkpointDate});
 
   @override
-  int get hashCode =>
-      id.hashCode ^ text.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
+  int get hashCode => id.hashCode ^ text.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3549,8 +2940,7 @@ class FeedItemView {
   const FeedItemView({required this.kind, this.post, this.reason, this.moment});
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ post.hashCode ^ reason.hashCode ^ moment.hashCode;
+  int get hashCode => kind.hashCode ^ post.hashCode ^ reason.hashCode ^ moment.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3589,10 +2979,7 @@ class GentleChecks {
 
   @override
   int get hashCode =>
-      tooLong.hashCode ^
-      kinder.hashCode ^
-      namesLabel.hashCode ^
-      needsFullDay.hashCode;
+      tooLong.hashCode ^ kinder.hashCode ^ namesLabel.hashCode ^ needsFullDay.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3959,8 +3346,7 @@ class GuideVersion {
   });
 
   @override
-  int get hashCode =>
-      id.hashCode ^ createdAt.hashCode ^ reason.hashCode ^ lineCount.hashCode;
+  int get hashCode => id.hashCode ^ createdAt.hashCode ^ reason.hashCode ^ lineCount.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -4000,11 +3386,7 @@ class Habit {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      name.hashCode ^
-      smallVersion.hashCode ^
-      done.hashCode ^
-      pendingSync.hashCode;
+      id.hashCode ^ name.hashCode ^ smallVersion.hashCode ^ done.hashCode ^ pendingSync.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -4136,11 +3518,7 @@ class HeldState {
   });
 
   @override
-  int get hashCode =>
-      symbol.hashCode ^
-      assetClass.hashCode ^
-      state.hashCode ^
-      checkupId.hashCode;
+  int get hashCode => symbol.hashCode ^ assetClass.hashCode ^ state.hashCode ^ checkupId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -4234,440 +3612,6 @@ class Holding {
           priceSource == other.priceSource;
 }
 
-/// One record an action touched or found.
-class HrActionItem {
-  /// Its name (a document's is its reference, a dash and its title).
-  final String title;
-
-  /// More about it: a task's due date, a message's status code, a
-  /// document's status code, a template's category, who a document
-  /// waits on, a signer's name and address.
-  final String? detail;
-
-  const HrActionItem({required this.title, this.detail});
-
-  @override
-  int get hashCode => title.hashCode ^ detail.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrActionItem &&
-          runtimeType == other.runtimeType &&
-          title == other.title &&
-          detail == other.detail;
-}
-
-/// What running an action did.
-class HrActionOutcome {
-  /// `done`; `already` (it was so, nothing changed); `none` (a read
-  /// found nothing).
-  final String status;
-
-  /// The record it changed, if one.
-  final String? entityId;
-
-  /// How many records a read found.
-  final int count;
-
-  /// What it touched, or the first records a read found.
-  final List<HrActionItem> items;
-
-  const HrActionOutcome({
-    required this.status,
-    this.entityId,
-    required this.count,
-    required this.items,
-  });
-
-  @override
-  int get hashCode =>
-      status.hashCode ^ entityId.hashCode ^ count.hashCode ^ items.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrActionOutcome &&
-          runtimeType == other.runtimeType &&
-          status == other.status &&
-          entityId == other.entityId &&
-          count == other.count &&
-          items == other.items;
-}
-
-/// One message in a conversation.
-class HrAdvisorMessage {
-  /// `user` or `assistant`.
-  final String role;
-
-  /// The words.
-  final String content;
-
-  /// When (RFC 3339), if known.
-  final String? at;
-
-  /// The jurisdiction the server read for this reply, as shown when it
-  /// came (Dutiva's server only).
-  final String? jurisdiction;
-
-  /// The legal basis the server named for this reply.
-  final List<String> legalBasis;
-
-  /// The server's warnings and notices for this reply.
-  final List<String> notes;
-
-  /// The server said a professional should review this reply.
-  final bool professionalReview;
-
-  /// The reply stopped before it was finished (the model's length
-  /// limit, or it ends mid-sentence): the app offers to continue.
-  final bool cutShort;
-
-  const HrAdvisorMessage({
-    required this.role,
-    required this.content,
-    this.at,
-    this.jurisdiction,
-    required this.legalBasis,
-    required this.notes,
-    required this.professionalReview,
-    required this.cutShort,
-  });
-
-  @override
-  int get hashCode =>
-      role.hashCode ^
-      content.hashCode ^
-      at.hashCode ^
-      jurisdiction.hashCode ^
-      legalBasis.hashCode ^
-      notes.hashCode ^
-      professionalReview.hashCode ^
-      cutShort.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrAdvisorMessage &&
-          runtimeType == other.runtimeType &&
-          role == other.role &&
-          content == other.content &&
-          at == other.at &&
-          jurisdiction == other.jurisdiction &&
-          legalBasis == other.legalBasis &&
-          notes == other.notes &&
-          professionalReview == other.professionalReview &&
-          cutShort == other.cutShort;
-}
-
-/// What a send gave back.
-class HrAdvisorReply {
-  /// `reply`, or `crisis` (show the fixed reply and the 988 card;
-  /// nothing was sent or kept).
-  final String kind;
-
-  /// The conversation it went into (none for a crisis turn).
-  final String? threadId;
-
-  /// The Advisor's words (the fixed reply for a crisis turn).
-  final String reply;
-
-  /// A crisis turn about someone else being in danger: 911 first.
-  final bool others;
-
-  /// The server's response mode (`hr`, `escalation`, `supportive`), if
-  /// it said.
-  final String? mode;
-
-  /// The jurisdiction the server read, or its note when unknown.
-  final String? jurisdiction;
-
-  /// The legal basis the server named, in the member's language.
-  final List<String> legalBasis;
-
-  /// The server's warnings and notices, in the member's language.
-  final List<String> notes;
-
-  /// The server says a professional should review this.
-  final bool professionalReview;
-
-  /// Actions the server proposes this turn, for the member to confirm
-  /// (`hr_actions`); never on a crisis turn or in support mode, never
-  /// kept with the conversation.
-  final List<HrProposedAction> actions;
-
-  /// The reply stopped before it was finished: the app offers to
-  /// continue.
-  final bool cutShort;
-
-  const HrAdvisorReply({
-    required this.kind,
-    this.threadId,
-    required this.reply,
-    required this.others,
-    this.mode,
-    this.jurisdiction,
-    required this.legalBasis,
-    required this.notes,
-    required this.professionalReview,
-    required this.actions,
-    required this.cutShort,
-  });
-
-  @override
-  int get hashCode =>
-      kind.hashCode ^
-      threadId.hashCode ^
-      reply.hashCode ^
-      others.hashCode ^
-      mode.hashCode ^
-      jurisdiction.hashCode ^
-      legalBasis.hashCode ^
-      notes.hashCode ^
-      professionalReview.hashCode ^
-      actions.hashCode ^
-      cutShort.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrAdvisorReply &&
-          runtimeType == other.runtimeType &&
-          kind == other.kind &&
-          threadId == other.threadId &&
-          reply == other.reply &&
-          others == other.others &&
-          mode == other.mode &&
-          jurisdiction == other.jurisdiction &&
-          legalBasis == other.legalBasis &&
-          notes == other.notes &&
-          professionalReview == other.professionalReview &&
-          actions == other.actions &&
-          cutShort == other.cutShort;
-}
-
-/// One conversation with the Advisor.
-class HrAdvisorThread {
-  /// Its id (`local-…` for one kept on this device).
-  final String id;
-
-  /// Its first words, as a title.
-  final String title;
-
-  /// When it last changed (RFC 3339).
-  final String? updatedAt;
-
-  /// Kept on this device only (a `device` or `own` conversation).
-  final bool local;
-
-  const HrAdvisorThread({
-    required this.id,
-    required this.title,
-    this.updatedAt,
-    required this.local,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrAdvisorThread &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          title == other.title &&
-          updatedAt == other.updatedAt &&
-          local == other.local;
-}
-
-/// A turn built for a model on this device.
-class HrAdvisorTurn {
-  /// `turn` (run the model on `lines`) or `crisis` (show the fixed
-  /// reply and the 988 card; no model runs, nothing is kept).
-  final String kind;
-
-  /// A crisis turn about someone else: 911 first.
-  final bool others;
-
-  /// The fixed reply for a crisis turn, in the member's language.
-  final String? crisisReply;
-
-  /// The Advisor's rules, then the conversation, then the words.
-  final List<HrChatLine> lines;
-
-  const HrAdvisorTurn({
-    required this.kind,
-    required this.others,
-    this.crisisReply,
-    required this.lines,
-  });
-
-  @override
-  int get hashCode =>
-      kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrAdvisorTurn &&
-          runtimeType == other.runtimeType &&
-          kind == other.kind &&
-          others == other.others &&
-          crisisReply == other.crisisReply &&
-          lines == other.lines;
-}
-
-/// An open case and its age.
-class HrAgedCase {
-  /// The case's id.
-  final String id;
-
-  /// Its title.
-  final String title;
-
-  /// Whole days open.
-  final int days;
-
-  const HrAgedCase({required this.id, required this.title, required this.days});
-
-  @override
-  int get hashCode => id.hashCode ^ title.hashCode ^ days.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrAgedCase &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          title == other.title &&
-          days == other.days;
-}
-
-/// Everything the analytics page shows.
-class HrAnalytics {
-  /// The score now.
-  final int? score;
-
-  /// Held at the ceiling.
-  final bool capped;
-
-  /// The score's last six months.
-  final List<HrMonthPoint> scoreHistory;
-
-  /// The change since the window's first month.
-  final int? scoreDelta;
-
-  /// The items shown, at most five.
-  final List<HrAttention> attention;
-
-  /// All items that need attention.
-  final int attentionTotal;
-
-  /// People active or on leave.
-  final int active;
-
-  /// By jurisdiction.
-  final List<HrCount> headcount;
-
-  /// The headcount's last six months.
-  final List<HrMonthPoint> headcountHistory;
-
-  /// Open cases, oldest first.
-  final List<HrAgedCase> openCases;
-
-  /// Their average age in days.
-  final int caseAverageDays;
-
-  /// Certifications and training.
-  final HrExpiries certifications;
-
-  /// Documents.
-  final HrExpiries documents;
-
-  /// Anyone has a probation end date.
-  final bool hasProbationDates;
-
-  /// Probations ending within 30 days.
-  final List<HrMilestone> milestones;
-
-  /// Who is on leave now.
-  final List<HrLeaveNow> onLeave;
-
-  /// Turnover, in tenths of a percent.
-  final int? turnoverTenths;
-
-  /// Its change since last month, in tenths.
-  final int? turnoverDeltaTenths;
-
-  const HrAnalytics({
-    this.score,
-    required this.capped,
-    required this.scoreHistory,
-    this.scoreDelta,
-    required this.attention,
-    required this.attentionTotal,
-    required this.active,
-    required this.headcount,
-    required this.headcountHistory,
-    required this.openCases,
-    required this.caseAverageDays,
-    required this.certifications,
-    required this.documents,
-    required this.hasProbationDates,
-    required this.milestones,
-    required this.onLeave,
-    this.turnoverTenths,
-    this.turnoverDeltaTenths,
-  });
-
-  @override
-  int get hashCode =>
-      score.hashCode ^
-      capped.hashCode ^
-      scoreHistory.hashCode ^
-      scoreDelta.hashCode ^
-      attention.hashCode ^
-      attentionTotal.hashCode ^
-      active.hashCode ^
-      headcount.hashCode ^
-      headcountHistory.hashCode ^
-      openCases.hashCode ^
-      caseAverageDays.hashCode ^
-      certifications.hashCode ^
-      documents.hashCode ^
-      hasProbationDates.hashCode ^
-      milestones.hashCode ^
-      onLeave.hashCode ^
-      turnoverTenths.hashCode ^
-      turnoverDeltaTenths.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrAnalytics &&
-          runtimeType == other.runtimeType &&
-          score == other.score &&
-          capped == other.capped &&
-          scoreHistory == other.scoreHistory &&
-          scoreDelta == other.scoreDelta &&
-          attention == other.attention &&
-          attentionTotal == other.attentionTotal &&
-          active == other.active &&
-          headcount == other.headcount &&
-          headcountHistory == other.headcountHistory &&
-          openCases == other.openCases &&
-          caseAverageDays == other.caseAverageDays &&
-          certifications == other.certifications &&
-          documents == other.documents &&
-          hasProbationDates == other.hasProbationDates &&
-          milestones == other.milestones &&
-          onLeave == other.onLeave &&
-          turnoverTenths == other.turnoverTenths &&
-          turnoverDeltaTenths == other.turnoverDeltaTenths;
-}
-
 /// One answer to a question.
 class HrAnswer {
   /// The question's id.
@@ -4688,329 +3632,6 @@ class HrAnswer {
           runtimeType == other.runtimeType &&
           id == other.id &&
           value == other.value;
-}
-
-/// One application to the organization's postings.
-class HrApplication {
-  /// The application's id.
-  final String id;
-
-  /// `submitted`, `under_review`, `shortlisted`, `interview`, `offered`,
-  /// `hired`, `rejected` or `withdrawn`.
-  final String status;
-
-  /// When it was sent (RFC 3339).
-  final String appliedAt;
-
-  /// The posting it answers.
-  final String postingId;
-
-  /// The posting's title.
-  final String? postingTitle;
-
-  /// The applicant's name.
-  final String? candidateName;
-
-  /// The applicant's email.
-  final String? candidateEmail;
-
-  /// The applicant's headline.
-  final String? candidateHeadline;
-
-  /// Where the applicant is.
-  final String? candidateLocation;
-
-  /// The cover letter, if one was sent.
-  final String? coverLetter;
-
-  /// The résumé as sent.
-  final String resume;
-
-  /// The server's match score (0 to 100), if any.
-  final int? matchScore;
-
-  /// The server's suggestions sent with it.
-  final List<String> suggestions;
-
-  /// Its status change waits for the server.
-  final bool pendingSync;
-
-  /// The server's refusal code for the last change, if any.
-  final String? syncError;
-
-  const HrApplication({
-    required this.id,
-    required this.status,
-    required this.appliedAt,
-    required this.postingId,
-    this.postingTitle,
-    this.candidateName,
-    this.candidateEmail,
-    this.candidateHeadline,
-    this.candidateLocation,
-    this.coverLetter,
-    required this.resume,
-    this.matchScore,
-    required this.suggestions,
-    required this.pendingSync,
-    this.syncError,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      status.hashCode ^
-      appliedAt.hashCode ^
-      postingId.hashCode ^
-      postingTitle.hashCode ^
-      candidateName.hashCode ^
-      candidateEmail.hashCode ^
-      candidateHeadline.hashCode ^
-      candidateLocation.hashCode ^
-      coverLetter.hashCode ^
-      resume.hashCode ^
-      matchScore.hashCode ^
-      suggestions.hashCode ^
-      pendingSync.hashCode ^
-      syncError.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrApplication &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          status == other.status &&
-          appliedAt == other.appliedAt &&
-          postingId == other.postingId &&
-          postingTitle == other.postingTitle &&
-          candidateName == other.candidateName &&
-          candidateEmail == other.candidateEmail &&
-          candidateHeadline == other.candidateHeadline &&
-          candidateLocation == other.candidateLocation &&
-          coverLetter == other.coverLetter &&
-          resume == other.resume &&
-          matchScore == other.matchScore &&
-          suggestions == other.suggestions &&
-          pendingSync == other.pendingSync &&
-          syncError == other.syncError;
-}
-
-/// Everything assessed about one candidate; each part `None` until the
-/// server has it.
-class HrAssessment {
-  /// The evidence screening.
-  final HrScreening? screening;
-
-  /// The work sample.
-  final HrWorkSample? workSample;
-
-  /// The defense interview.
-  final HrInterview? interview;
-
-  /// The authenticity scores.
-  final HrAuthenticity? scores;
-
-  const HrAssessment({
-    this.screening,
-    this.workSample,
-    this.interview,
-    this.scores,
-  });
-
-  @override
-  int get hashCode =>
-      screening.hashCode ^
-      workSample.hashCode ^
-      interview.hashCode ^
-      scores.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrAssessment &&
-          runtimeType == other.runtimeType &&
-          screening == other.screening &&
-          workSample == other.workSample &&
-          interview == other.interview &&
-          scores == other.scores;
-}
-
-/// A file attached to the next Advisor message.
-class HrAttachment {
-  /// Its id, to remove it.
-  final String id;
-
-  /// `image` or `document`.
-  final String kind;
-
-  /// Its file name.
-  final String name;
-
-  /// Its size in bytes.
-  final BigInt size;
-
-  /// Its text was cut to fit.
-  final bool truncated;
-
-  const HrAttachment({
-    required this.id,
-    required this.kind,
-    required this.name,
-    required this.size,
-    required this.truncated,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      kind.hashCode ^
-      name.hashCode ^
-      size.hashCode ^
-      truncated.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrAttachment &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          kind == other.kind &&
-          name == other.name &&
-          size == other.size &&
-          truncated == other.truncated;
-}
-
-/// One item that needs attention.
-class HrAttention {
-  /// `task`, `case`, `obligation`, `certification` or `document`.
-  final String kind;
-
-  /// The record's id.
-  final String id;
-
-  /// Its title.
-  final String title;
-
-  /// The person it concerns.
-  final String? personId;
-
-  /// That person's name.
-  final String? personName;
-
-  /// Its jurisdiction.
-  final String? jurisdiction;
-
-  /// When it is due.
-  final String due;
-
-  /// Days until then; negative when overdue.
-  final int days;
-
-  /// `overdue`, `due_soon` or `upcoming`.
-  final String status;
-
-  const HrAttention({
-    required this.kind,
-    required this.id,
-    required this.title,
-    this.personId,
-    this.personName,
-    this.jurisdiction,
-    required this.due,
-    required this.days,
-    required this.status,
-  });
-
-  @override
-  int get hashCode =>
-      kind.hashCode ^
-      id.hashCode ^
-      title.hashCode ^
-      personId.hashCode ^
-      personName.hashCode ^
-      jurisdiction.hashCode ^
-      due.hashCode ^
-      days.hashCode ^
-      status.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrAttention &&
-          runtimeType == other.runtimeType &&
-          kind == other.kind &&
-          id == other.id &&
-          title == other.title &&
-          personId == other.personId &&
-          personName == other.personName &&
-          jurisdiction == other.jurisdiction &&
-          due == other.due &&
-          days == other.days &&
-          status == other.status;
-}
-
-/// A candidate's five authenticity scores.
-class HrAuthenticity {
-  /// `high`, `medium`, `low` or `insufficient`.
-  final String qualification;
-
-  /// The same scale.
-  final String evidence;
-
-  /// The same scale.
-  final String capability;
-
-  /// The same scale.
-  final String reasoning;
-
-  /// The same scale.
-  final String motivation;
-
-  /// `high`, `medium` or `low`.
-  final String overall;
-
-  /// Why, line by line.
-  final List<HrDataLine> explanations;
-
-  /// When the scores last changed (RFC 3339).
-  final String? updated;
-
-  const HrAuthenticity({
-    required this.qualification,
-    required this.evidence,
-    required this.capability,
-    required this.reasoning,
-    required this.motivation,
-    required this.overall,
-    required this.explanations,
-    this.updated,
-  });
-
-  @override
-  int get hashCode =>
-      qualification.hashCode ^
-      evidence.hashCode ^
-      capability.hashCode ^
-      reasoning.hashCode ^
-      motivation.hashCode ^
-      overall.hashCode ^
-      explanations.hashCode ^
-      updated.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrAuthenticity &&
-          runtimeType == other.runtimeType &&
-          qualification == other.qualification &&
-          evidence == other.evidence &&
-          capability == other.capability &&
-          reasoning == other.reasoning &&
-          motivation == other.motivation &&
-          overall == other.overall &&
-          explanations == other.explanations &&
-          updated == other.updated;
 }
 
 /// A case.
@@ -5058,8 +3679,7 @@ class HrCase {
     this.syncError,
   });
 
-  static Future<HrCase> default_() =>
-      RustLib.instance.api.crateApiCoreHrCaseDefault();
+  static Future<HrCase> default_() => RustLib.instance.api.crateApiCoreHrCaseDefault();
 
   @override
   int get hashCode =>
@@ -5089,256 +3709,6 @@ class HrCase {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
-}
-
-/// A note on a case.
-class HrCaseNote {
-  /// The note's id.
-  final String id;
-
-  /// The case it belongs to.
-  final String caseId;
-
-  /// The note.
-  final String body;
-
-  /// Who wrote it (a user id).
-  final String? createdBy;
-
-  /// When it was written (RFC 3339).
-  final String? createdAt;
-
-  /// Not yet accepted by the server.
-  final bool pendingSync;
-
-  /// The server's refusal code, if any.
-  final String? syncError;
-
-  const HrCaseNote({
-    required this.id,
-    required this.caseId,
-    required this.body,
-    this.createdBy,
-    this.createdAt,
-    required this.pendingSync,
-    this.syncError,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      caseId.hashCode ^
-      body.hashCode ^
-      createdBy.hashCode ^
-      createdAt.hashCode ^
-      pendingSync.hashCode ^
-      syncError.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrCaseNote &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          caseId == other.caseId &&
-          body == other.body &&
-          createdBy == other.createdBy &&
-          createdAt == other.createdAt &&
-          pendingSync == other.pendingSync &&
-          syncError == other.syncError;
-}
-
-/// One line of a turn for a device model.
-class HrChatLine {
-  /// `system`, `user` or `assistant`.
-  final String role;
-
-  /// The words.
-  final String content;
-
-  const HrChatLine({required this.role, required this.content});
-
-  @override
-  int get hashCode => role.hashCode ^ content.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrChatLine &&
-          runtimeType == other.runtimeType &&
-          role == other.role &&
-          content == other.content;
-}
-
-/// A claim the screening weighed.
-class HrClaim {
-  /// What the candidate claims.
-  final String claim;
-
-  /// What backs it.
-  final String evidence;
-
-  /// `high`, `medium` or `low`.
-  final String confidence;
-
-  /// An experience's specificity (`specific`, `moderate`, `generic`) or an
-  /// outcome's contribution clarity (`clear`, `unclear`, `mixed`).
-  final String quality;
-
-  /// The figures an outcome names.
-  final List<String> metrics;
-
-  /// What is missing, if the screening says.
-  final String? missing;
-
-  const HrClaim({
-    required this.claim,
-    required this.evidence,
-    required this.confidence,
-    required this.quality,
-    required this.metrics,
-    this.missing,
-  });
-
-  @override
-  int get hashCode =>
-      claim.hashCode ^
-      evidence.hashCode ^
-      confidence.hashCode ^
-      quality.hashCode ^
-      metrics.hashCode ^
-      missing.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrClaim &&
-          runtimeType == other.runtimeType &&
-          claim == other.claim &&
-          evidence == other.evidence &&
-          confidence == other.confidence &&
-          quality == other.quality &&
-          metrics == other.metrics &&
-          missing == other.missing;
-}
-
-/// An organization its owner has asked to delete, still theirs to keep.
-class HrClosingOrganization {
-  /// The organization's id.
-  final String organizationId;
-
-  /// Its name.
-  final String name;
-
-  /// When deletion was asked (RFC 3339).
-  final String requestedAt;
-
-  /// When it is purged (RFC 3339); cancelling is possible until then.
-  final String purgeAfter;
-
-  const HrClosingOrganization({
-    required this.organizationId,
-    required this.name,
-    required this.requestedAt,
-    required this.purgeAfter,
-  });
-
-  @override
-  int get hashCode =>
-      organizationId.hashCode ^
-      name.hashCode ^
-      requestedAt.hashCode ^
-      purgeAfter.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrClosingOrganization &&
-          runtimeType == other.runtimeType &&
-          organizationId == other.organizationId &&
-          name == other.name &&
-          requestedAt == other.requestedAt &&
-          purgeAfter == other.purgeAfter;
-}
-
-/// A count under a key.
-class HrCount {
-  /// The key (a jurisdiction).
-  final String key;
-
-  /// How many.
-  final int value;
-
-  const HrCount({required this.key, required this.value});
-
-  @override
-  int get hashCode => key.hashCode ^ value.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrCount &&
-          runtimeType == other.runtimeType &&
-          key == other.key &&
-          value == other.value;
-}
-
-/// One `key: value` line of a free-form part.
-class HrDataLine {
-  /// The key, dotted for nesting (`criteria.0.score`).
-  final String key;
-
-  /// The value, as text.
-  final String value;
-
-  const HrDataLine({required this.key, required this.value});
-
-  @override
-  int get hashCode => key.hashCode ^ value.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrDataLine &&
-          runtimeType == other.runtimeType &&
-          key == other.key &&
-          value == other.value;
-}
-
-/// One dated item on the calendar.
-class HrDeadline {
-  /// `case` or `task`.
-  final String kind;
-
-  /// The record's id.
-  final String id;
-
-  /// Its title.
-  final String title;
-
-  /// The day it is due (`YYYY-MM-DD`).
-  final String date;
-
-  const HrDeadline({
-    required this.kind,
-    required this.id,
-    required this.title,
-    required this.date,
-  });
-
-  @override
-  int get hashCode =>
-      kind.hashCode ^ id.hashCode ^ title.hashCode ^ date.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrDeadline &&
-          runtimeType == other.runtimeType &&
-          kind == other.kind &&
-          id == other.id &&
-          title == other.title &&
-          date == other.date;
 }
 
 /// One block of a document, ready to draw.
@@ -5468,359 +3838,6 @@ class HrDocContext {
           unionized == other.unionized;
 }
 
-/// One entry of a document's audit trail.
-class HrDocEvent {
-  /// What happened (`document_created`, `review_approved`,
-  /// `sent_for_signature`…).
-  final String event;
-
-  /// Who did it, as recorded.
-  final String actor;
-
-  /// More, as recorded.
-  final String? meta;
-
-  /// When (RFC 3339).
-  final String? at;
-
-  const HrDocEvent({
-    required this.event,
-    required this.actor,
-    this.meta,
-    this.at,
-  });
-
-  @override
-  int get hashCode =>
-      event.hashCode ^ actor.hashCode ^ meta.hashCode ^ at.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrDocEvent &&
-          runtimeType == other.runtimeType &&
-          event == other.event &&
-          actor == other.actor &&
-          meta == other.meta &&
-          at == other.at;
-}
-
-/// A generated document (`hr_generated_documents`).
-class HrDocument {
-  /// Its id.
-  final String id;
-
-  /// Its reference (`DOC-2026-1122-143005`).
-  final String reference;
-
-  /// Its title, in the member's language.
-  final String title;
-
-  /// The template it came from.
-  final String templateTid;
-
-  /// The person it is about, if any.
-  final String? employeeId;
-
-  /// The case it belongs to, if any.
-  final String? caseId;
-
-  /// `ON`, `QC` or `FED`.
-  final String jurisdiction;
-
-  /// `en` or `fr`.
-  final String language;
-
-  /// `draft`, `approved`, `sent_for_signature`, `partially_signed`,
-  /// `signed`, `archived`…
-  final String status;
-
-  /// The signature's status (`not_sent`, `sent`, `signed`, `declined`…).
-  final String signatureStatus;
-
-  /// `low`, `medium` or `high`.
-  final String risk;
-
-  /// The review the template asks for.
-  final String reviewStatus;
-
-  /// The current version's number.
-  final int currentVersion;
-
-  /// When it was made (RFC 3339).
-  final String? createdAt;
-
-  /// Changed here and not yet accepted by the server.
-  final bool pendingSync;
-
-  /// The server's refusal, if any.
-  final String? syncError;
-
-  const HrDocument({
-    required this.id,
-    required this.reference,
-    required this.title,
-    required this.templateTid,
-    this.employeeId,
-    this.caseId,
-    required this.jurisdiction,
-    required this.language,
-    required this.status,
-    required this.signatureStatus,
-    required this.risk,
-    required this.reviewStatus,
-    required this.currentVersion,
-    this.createdAt,
-    required this.pendingSync,
-    this.syncError,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      reference.hashCode ^
-      title.hashCode ^
-      templateTid.hashCode ^
-      employeeId.hashCode ^
-      caseId.hashCode ^
-      jurisdiction.hashCode ^
-      language.hashCode ^
-      status.hashCode ^
-      signatureStatus.hashCode ^
-      risk.hashCode ^
-      reviewStatus.hashCode ^
-      currentVersion.hashCode ^
-      createdAt.hashCode ^
-      pendingSync.hashCode ^
-      syncError.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrDocument &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          reference == other.reference &&
-          title == other.title &&
-          templateTid == other.templateTid &&
-          employeeId == other.employeeId &&
-          caseId == other.caseId &&
-          jurisdiction == other.jurisdiction &&
-          language == other.language &&
-          status == other.status &&
-          signatureStatus == other.signatureStatus &&
-          risk == other.risk &&
-          reviewStatus == other.reviewStatus &&
-          currentVersion == other.currentVersion &&
-          createdAt == other.createdAt &&
-          pendingSync == other.pendingSync &&
-          syncError == other.syncError;
-}
-
-/// A document opened: its record, its current content drawn, its trail
-/// and who signs.
-class HrDocumentDetail {
-  /// The document.
-  final HrDocument document;
-
-  /// Its current version, drawn.
-  final List<HrDocBlock> blocks;
-
-  /// Its audit trail, oldest first.
-  final List<HrDocEvent> events;
-
-  /// Who signs, in order.
-  final List<HrSigner> signers;
-
-  const HrDocumentDetail({
-    required this.document,
-    required this.blocks,
-    required this.events,
-    required this.signers,
-  });
-
-  @override
-  int get hashCode =>
-      document.hashCode ^ blocks.hashCode ^ events.hashCode ^ signers.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrDocumentDetail &&
-          runtimeType == other.runtimeType &&
-          document == other.document &&
-          blocks == other.blocks &&
-          events == other.events &&
-          signers == other.signers;
-}
-
-/// Where the door leaves the member: in their organizations, or with
-/// none yet (they create one).
-class HrDoor {
-  /// Signed in, in no organization yet.
-  final bool needsOrganization;
-
-  /// The organizations they belong to.
-  final List<HrMembership> memberships;
-
-  const HrDoor({required this.needsOrganization, required this.memberships});
-
-  @override
-  int get hashCode => needsOrganization.hashCode ^ memberships.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrDoor &&
-          runtimeType == other.runtimeType &&
-          needsOrganization == other.needsOrganization &&
-          memberships == other.memberships;
-}
-
-/// Expiries in their buckets, soonest first.
-class HrExpiries {
-  /// Whether any record of the kind exists at all.
-  final bool hasRecords;
-
-  /// Expired.
-  final int expired;
-
-  /// Within 30 days.
-  final int within30;
-
-  /// 31 to 60 days.
-  final int within60;
-
-  /// 61 to 90 days.
-  final int within90;
-
-  /// All of them, soonest first.
-  final List<HrExpiry> rows;
-
-  const HrExpiries({
-    required this.hasRecords,
-    required this.expired,
-    required this.within30,
-    required this.within60,
-    required this.within90,
-    required this.rows,
-  });
-
-  @override
-  int get hashCode =>
-      hasRecords.hashCode ^
-      expired.hashCode ^
-      within30.hashCode ^
-      within60.hashCode ^
-      within90.hashCode ^
-      rows.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrExpiries &&
-          runtimeType == other.runtimeType &&
-          hasRecords == other.hasRecords &&
-          expired == other.expired &&
-          within30 == other.within30 &&
-          within60 == other.within60 &&
-          within90 == other.within90 &&
-          rows == other.rows;
-}
-
-/// One dated expiry.
-class HrExpiry {
-  /// The record's id.
-  final String id;
-
-  /// What expires.
-  final String name;
-
-  /// Whose it is.
-  final String? personId;
-
-  /// Their name.
-  final String? personName;
-
-  /// Their jurisdiction.
-  final String? jurisdiction;
-
-  /// When it expires (`YYYY-MM-DD`).
-  final String expiry;
-
-  /// Already expired.
-  final bool expired;
-
-  const HrExpiry({
-    required this.id,
-    required this.name,
-    this.personId,
-    this.personName,
-    this.jurisdiction,
-    required this.expiry,
-    required this.expired,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      name.hashCode ^
-      personId.hashCode ^
-      personName.hashCode ^
-      jurisdiction.hashCode ^
-      expiry.hashCode ^
-      expired.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrExpiry &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          name == other.name &&
-          personId == other.personId &&
-          personName == other.personName &&
-          jurisdiction == other.jurisdiction &&
-          expiry == other.expiry &&
-          expired == other.expired;
-}
-
-/// A file an export made, ready to share.
-class HrExportFile {
-  /// Its file name (`dutiva-offer-letter-20261122.pdf`).
-  final String name;
-
-  /// Its media type.
-  final String mime;
-
-  /// Its bytes.
-  final Uint8List bytes;
-
-  /// The export's id, as the watermark gives it.
-  final String exportId;
-
-  const HrExportFile({
-    required this.name,
-    required this.mime,
-    required this.bytes,
-    required this.exportId,
-  });
-
-  @override
-  int get hashCode =>
-      name.hashCode ^ mime.hashCode ^ bytes.hashCode ^ exportId.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrExportFile &&
-          runtimeType == other.runtimeType &&
-          name == other.name &&
-          mime == other.mime &&
-          bytes == other.bytes &&
-          exportId == other.exportId;
-}
-
 /// One field, as the app draws its form.
 class HrFieldSpec {
   /// Its key (the server's column).
@@ -5849,11 +3866,7 @@ class HrFieldSpec {
 
   @override
   int get hashCode =>
-      key.hashCode ^
-      kind.hashCode ^
-      required_.hashCode ^
-      options.hashCode ^
-      max.hashCode;
+      key.hashCode ^ kind.hashCode ^ required_.hashCode ^ options.hashCode ^ max.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5865,28 +3878,6 @@ class HrFieldSpec {
           required_ == other.required_ &&
           options == other.options &&
           max == other.max;
-}
-
-/// One field's value, as words (a flag `true`/`false`, lines one per line).
-class HrFieldValue {
-  /// The field's key.
-  final String key;
-
-  /// Its value.
-  final String value;
-
-  const HrFieldValue({required this.key, required this.value});
-
-  @override
-  int get hashCode => key.hashCode ^ value.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrFieldValue &&
-          runtimeType == other.runtimeType &&
-          key == other.key &&
-          value == other.value;
 }
 
 /// A compliance finding.
@@ -5938,8 +3929,7 @@ class HrFinding {
     this.syncError,
   });
 
-  static Future<HrFinding> default_() =>
-      RustLib.instance.api.crateApiCoreHrFindingDefault();
+  static Future<HrFinding> default_() => RustLib.instance.api.crateApiCoreHrFindingDefault();
 
   @override
   int get hashCode =>
@@ -5971,264 +3961,6 @@ class HrFinding {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
-}
-
-/// One answered step of a run.
-class HrFlowAnswered {
-  /// The step's title.
-  final String step;
-
-  /// What was chosen or typed.
-  final String? answer;
-
-  const HrFlowAnswered({required this.step, this.answer});
-
-  @override
-  int get hashCode => step.hashCode ^ answer.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrFlowAnswered &&
-          runtimeType == other.runtimeType &&
-          step == other.step &&
-          answer == other.answer;
-}
-
-/// One part of a score.
-class HrFlowDomain {
-  /// What it measures.
-  final String domain;
-
-  /// Points.
-  final int total;
-
-  /// Points available.
-  final int max;
-
-  const HrFlowDomain({
-    required this.domain,
-    required this.total,
-    required this.max,
-  });
-
-  @override
-  int get hashCode => domain.hashCode ^ total.hashCode ^ max.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrFlowDomain &&
-          runtimeType == other.runtimeType &&
-          domain == other.domain &&
-          total == other.total &&
-          max == other.max;
-}
-
-/// One choice at a step.
-class HrFlowOption {
-  /// Its id.
-  final String id;
-
-  /// What it says.
-  final String label;
-
-  /// Why one would pick it.
-  final String? detail;
-
-  const HrFlowOption({required this.id, required this.label, this.detail});
-
-  @override
-  int get hashCode => id.hashCode ^ label.hashCode ^ detail.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrFlowOption &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          label == other.label &&
-          detail == other.detail;
-}
-
-/// A run, where it stands.
-class HrFlowRun {
-  /// The run's id (on this device).
-  final String id;
-
-  /// The flow's slug.
-  final String slug;
-
-  /// The flow's title.
-  final String title;
-
-  /// The step it is at.
-  final HrFlowStep step;
-
-  /// How far, 0 to 100.
-  final int progress;
-
-  /// There is a step to go back to.
-  final bool canBack;
-
-  /// It has ended.
-  final bool complete;
-
-  /// The path so far.
-  final List<HrFlowAnswered> answered;
-
-  /// When it last changed (RFC 3339).
-  final String? updatedAt;
-
-  const HrFlowRun({
-    required this.id,
-    required this.slug,
-    required this.title,
-    required this.step,
-    required this.progress,
-    required this.canBack,
-    required this.complete,
-    required this.answered,
-    this.updatedAt,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      slug.hashCode ^
-      title.hashCode ^
-      step.hashCode ^
-      progress.hashCode ^
-      canBack.hashCode ^
-      complete.hashCode ^
-      answered.hashCode ^
-      updatedAt.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrFlowRun &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          slug == other.slug &&
-          title == other.title &&
-          step == other.step &&
-          progress == other.progress &&
-          canBack == other.canBack &&
-          complete == other.complete &&
-          answered == other.answered &&
-          updatedAt == other.updatedAt;
-}
-
-/// The step a run is at, ready to draw.
-class HrFlowStep {
-  /// Its id.
-  final String id;
-
-  /// `choice`, `task`, `input`, `outcome`, `formula` or `result`.
-  final String kind;
-
-  /// Its title.
-  final String title;
-
-  /// What it is for.
-  final String body;
-
-  /// What goes wrong here.
-  final String? caution;
-
-  /// The choices (`choice`).
-  final List<HrFlowOption> options;
-
-  /// What to do (`task`).
-  final List<String> points;
-
-  /// The field's label (`input`).
-  final String? label;
-
-  /// The field's unit (`input`).
-  final String? unit;
-
-  /// The field takes decimals (`input`).
-  final bool decimal;
-
-  /// `ok`, `caution` or `risk` (an ending).
-  final String? tone;
-
-  /// The templates to make it official, in order (an ending).
-  final List<String> documents;
-
-  /// Why no document (an ending).
-  final String? noDocument;
-
-  /// The figures (`formula`).
-  final List<HrFormulaLine> lines;
-
-  /// The score, out of 100 (`result`).
-  final int? percent;
-
-  /// The score's parts (`result`).
-  final List<HrFlowDomain> domains;
-
-  const HrFlowStep({
-    required this.id,
-    required this.kind,
-    required this.title,
-    required this.body,
-    this.caution,
-    required this.options,
-    required this.points,
-    this.label,
-    this.unit,
-    required this.decimal,
-    this.tone,
-    required this.documents,
-    this.noDocument,
-    required this.lines,
-    this.percent,
-    required this.domains,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      kind.hashCode ^
-      title.hashCode ^
-      body.hashCode ^
-      caution.hashCode ^
-      options.hashCode ^
-      points.hashCode ^
-      label.hashCode ^
-      unit.hashCode ^
-      decimal.hashCode ^
-      tone.hashCode ^
-      documents.hashCode ^
-      noDocument.hashCode ^
-      lines.hashCode ^
-      percent.hashCode ^
-      domains.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrFlowStep &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          kind == other.kind &&
-          title == other.title &&
-          body == other.body &&
-          caution == other.caution &&
-          options == other.options &&
-          points == other.points &&
-          label == other.label &&
-          unit == other.unit &&
-          decimal == other.decimal &&
-          tone == other.tone &&
-          documents == other.documents &&
-          noDocument == other.noDocument &&
-          lines == other.lines &&
-          percent == other.percent &&
-          domains == other.domains;
 }
 
 /// A workflow, as the list shows it.
@@ -6280,83 +4012,6 @@ class HrFlowSummary {
           jurisdictions == other.jurisdictions &&
           estMinutes == other.estMinutes &&
           calculator == other.calculator;
-}
-
-/// One figure a formula ending shows.
-class HrFormulaLine {
-  /// What it is, in the member's language.
-  final String label;
-
-  /// The figure in words (weeks), or empty for an amount.
-  final String value;
-
-  /// An amount in dollars (decimal), for the app to format as money.
-  final String? amount;
-
-  const HrFormulaLine({required this.label, required this.value, this.amount});
-
-  @override
-  int get hashCode => label.hashCode ^ value.hashCode ^ amount.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrFormulaLine &&
-          runtimeType == other.runtimeType &&
-          label == other.label &&
-          value == other.value &&
-          amount == other.amount;
-}
-
-/// One record of a kind.
-class HrGenericRecord {
-  /// Its id.
-  final String id;
-
-  /// The person it belongs to, if its kind does.
-  final String? personId;
-
-  /// Its fields' values (blank ones left out).
-  final List<HrFieldValue> values;
-
-  /// When it was made (RFC 3339).
-  final String? createdAt;
-
-  /// Changed here and not yet accepted by the server.
-  final bool pendingSync;
-
-  /// The server's refusal, if any.
-  final String? syncError;
-
-  const HrGenericRecord({
-    required this.id,
-    this.personId,
-    required this.values,
-    this.createdAt,
-    required this.pendingSync,
-    this.syncError,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      personId.hashCode ^
-      values.hashCode ^
-      createdAt.hashCode ^
-      pendingSync.hashCode ^
-      syncError.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrGenericRecord &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          personId == other.personId &&
-          values == other.values &&
-          createdAt == other.createdAt &&
-          pendingSync == other.pendingSync &&
-          syncError == other.syncError;
 }
 
 /// A guide opened.
@@ -6431,11 +4086,7 @@ class HrGuideBlock {
 
   @override
   int get hashCode =>
-      kind.hashCode ^
-      text.hashCode ^
-      items.hashCode ^
-      instead.hashCode ^
-      notThis.hashCode;
+      kind.hashCode ^ text.hashCode ^ items.hashCode ^ instead.hashCode ^ notThis.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6550,666 +4201,6 @@ class HrGuideSummary {
           guide == other.guide;
 }
 
-/// A candidate's defense interview (the latest).
-class HrInterview {
-  /// `defend_work`, `technical_deep_dive` or `behavioral`.
-  final String format;
-
-  /// When (RFC 3339).
-  final String scheduled;
-
-  /// Who interviews.
-  final List<String> interviewers;
-
-  /// `scheduled`, `completed` or `cancelled`.
-  final String status;
-
-  /// The conversation, line by line.
-  final List<HrDataLine> conversation;
-
-  /// The assessment, line by line.
-  final List<HrDataLine> assessment;
-
-  const HrInterview({
-    required this.format,
-    required this.scheduled,
-    required this.interviewers,
-    required this.status,
-    required this.conversation,
-    required this.assessment,
-  });
-
-  @override
-  int get hashCode =>
-      format.hashCode ^
-      scheduled.hashCode ^
-      interviewers.hashCode ^
-      status.hashCode ^
-      conversation.hashCode ^
-      assessment.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrInterview &&
-          runtimeType == other.runtimeType &&
-          format == other.format &&
-          scheduled == other.scheduled &&
-          interviewers == other.interviewers &&
-          status == other.status &&
-          conversation == other.conversation &&
-          assessment == other.assessment;
-}
-
-/// An invitation not yet accepted.
-class HrInvitation {
-  /// Its id.
-  final String id;
-
-  /// Who it is for.
-  final String email;
-
-  /// The role it gives.
-  final String role;
-
-  /// When it expires (RFC 3339).
-  final String? expiresAt;
-
-  const HrInvitation({
-    required this.id,
-    required this.email,
-    required this.role,
-    this.expiresAt,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^ email.hashCode ^ role.hashCode ^ expiresAt.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrInvitation &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          email == other.email &&
-          role == other.role &&
-          expiresAt == other.expiresAt;
-}
-
-/// A change in a law Dutiva watches (`law_updates`).
-class HrLawUpdate {
-  /// Its id.
-  final String id;
-
-  /// `Ontario`, `Quebec` or `Federal`.
-  final String jurisdiction;
-
-  /// The law.
-  final String lawName;
-
-  /// Where it is published.
-  final String url;
-
-  /// What changed, in the member's language where Dutiva wrote it.
-  final String? summary;
-
-  /// The analysis was a machine's, not yet reviewed by a person.
-  final bool machine;
-
-  /// When Dutiva noticed it (RFC 3339).
-  final String? detectedAt;
-
-  const HrLawUpdate({
-    required this.id,
-    required this.jurisdiction,
-    required this.lawName,
-    required this.url,
-    this.summary,
-    required this.machine,
-    this.detectedAt,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      jurisdiction.hashCode ^
-      lawName.hashCode ^
-      url.hashCode ^
-      summary.hashCode ^
-      machine.hashCode ^
-      detectedAt.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrLawUpdate &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          jurisdiction == other.jurisdiction &&
-          lawName == other.lawName &&
-          url == other.url &&
-          summary == other.summary &&
-          machine == other.machine &&
-          detectedAt == other.detectedAt;
-}
-
-/// Someone on leave now.
-class HrLeaveNow {
-  /// The leave's id; `None` for someone marked on leave with no record.
-  final String? id;
-
-  /// The person.
-  final String personId;
-
-  /// Their name.
-  final String name;
-
-  /// The leave's type, if there is a record.
-  final String? leaveType;
-
-  /// A protected leave.
-  final bool protected;
-
-  /// When they are expected back (`YYYY-MM-DD`), if known.
-  final String? returns;
-
-  /// Back within 14 days.
-  final bool imminent;
-
-  const HrLeaveNow({
-    this.id,
-    required this.personId,
-    required this.name,
-    this.leaveType,
-    required this.protected,
-    this.returns,
-    required this.imminent,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      personId.hashCode ^
-      name.hashCode ^
-      leaveType.hashCode ^
-      protected.hashCode ^
-      returns.hashCode ^
-      imminent.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrLeaveNow &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          personId == other.personId &&
-          name == other.name &&
-          leaveType == other.leaveType &&
-          protected == other.protected &&
-          returns == other.returns &&
-          imminent == other.imminent;
-}
-
-/// One organization the member belongs to.
-class HrMembership {
-  /// The organization's id.
-  final String organizationId;
-
-  /// The organization's name.
-  final String organizationName;
-
-  /// The member's role (`owner`, `admin`, `manager`, `professional`,
-  /// `member`, `consultant`, `viewer`).
-  final String role;
-
-  /// `granted_modules` as the server holds it.
-  final List<String> grantedModules;
-
-  /// When the member's access ends (RFC 3339), if it does.
-  final String? accessExpiresAt;
-
-  /// Whether this member may change the organization's records.
-  final bool writes;
-
-  /// The HR modules this member may open, in the navigation's order.
-  final List<String> modules;
-
-  const HrMembership({
-    required this.organizationId,
-    required this.organizationName,
-    required this.role,
-    required this.grantedModules,
-    this.accessExpiresAt,
-    required this.writes,
-    required this.modules,
-  });
-
-  @override
-  int get hashCode =>
-      organizationId.hashCode ^
-      organizationName.hashCode ^
-      role.hashCode ^
-      grantedModules.hashCode ^
-      accessExpiresAt.hashCode ^
-      writes.hashCode ^
-      modules.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrMembership &&
-          runtimeType == other.runtimeType &&
-          organizationId == other.organizationId &&
-          organizationName == other.organizationName &&
-          role == other.role &&
-          grantedModules == other.grantedModules &&
-          accessExpiresAt == other.accessExpiresAt &&
-          writes == other.writes &&
-          modules == other.modules;
-}
-
-/// One fact the Advisor keeps.
-class HrMemoryFact {
-  /// Its id.
-  final String id;
-
-  /// `person`, `case` or `thread`.
-  final String scope;
-
-  /// The person's, case's or conversation's id.
-  final String entityId;
-
-  /// Its category (`employment`, `compensation`, `matter`…).
-  final String category;
-
-  /// The fact, in the member's language.
-  final String statement;
-
-  /// A person confirmed it (else the Advisor inferred it).
-  final bool confirmed;
-
-  /// `proposed`, `needs_review`, `confirmed`…
-  final String? status;
-
-  /// Where it came from (`chat`, `document`, `manual`…).
-  final String source;
-
-  /// When it was learned (RFC 3339).
-  final String? learnedAt;
-
-  /// It is sensitive.
-  final bool sensitive;
-
-  /// When a legal hold was placed on it (RFC 3339): held, it cannot be
-  /// forgotten.
-  final String? legalHoldSince;
-
-  /// Changed here and not yet accepted by the server.
-  final bool pendingSync;
-
-  /// The server's refusal, if any.
-  final String? syncError;
-
-  const HrMemoryFact({
-    required this.id,
-    required this.scope,
-    required this.entityId,
-    required this.category,
-    required this.statement,
-    required this.confirmed,
-    this.status,
-    required this.source,
-    this.learnedAt,
-    required this.sensitive,
-    this.legalHoldSince,
-    required this.pendingSync,
-    this.syncError,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      scope.hashCode ^
-      entityId.hashCode ^
-      category.hashCode ^
-      statement.hashCode ^
-      confirmed.hashCode ^
-      status.hashCode ^
-      source.hashCode ^
-      learnedAt.hashCode ^
-      sensitive.hashCode ^
-      legalHoldSince.hashCode ^
-      pendingSync.hashCode ^
-      syncError.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrMemoryFact &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          scope == other.scope &&
-          entityId == other.entityId &&
-          category == other.category &&
-          statement == other.statement &&
-          confirmed == other.confirmed &&
-          status == other.status &&
-          source == other.source &&
-          learnedAt == other.learnedAt &&
-          sensitive == other.sensitive &&
-          legalHoldSince == other.legalHoldSince &&
-          pendingSync == other.pendingSync &&
-          syncError == other.syncError;
-}
-
-/// A probation ending soon.
-class HrMilestone {
-  /// The person.
-  final String personId;
-
-  /// Their name.
-  final String name;
-
-  /// Their title.
-  final String? title;
-
-  /// Their jurisdiction.
-  final String jurisdiction;
-
-  /// When it ends.
-  final String ends;
-
-  /// Days left.
-  final int daysLeft;
-
-  /// An open review task exists.
-  final bool reviewTask;
-
-  const HrMilestone({
-    required this.personId,
-    required this.name,
-    this.title,
-    required this.jurisdiction,
-    required this.ends,
-    required this.daysLeft,
-    required this.reviewTask,
-  });
-
-  @override
-  int get hashCode =>
-      personId.hashCode ^
-      name.hashCode ^
-      title.hashCode ^
-      jurisdiction.hashCode ^
-      ends.hashCode ^
-      daysLeft.hashCode ^
-      reviewTask.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrMilestone &&
-          runtimeType == other.runtimeType &&
-          personId == other.personId &&
-          name == other.name &&
-          title == other.title &&
-          jurisdiction == other.jurisdiction &&
-          ends == other.ends &&
-          daysLeft == other.daysLeft &&
-          reviewTask == other.reviewTask;
-}
-
-/// A model provider the Advisor's routes may use.
-class HrModelProvider {
-  /// Its id.
-  final String id;
-
-  /// Its name as shown.
-  final String name;
-
-  /// `local`, `openai`… as the server records it.
-  final String kind;
-
-  /// Its OpenAI-compatible address, if any.
-  final String? baseUrl;
-
-  /// Its key is an edge-function secret (its name; never the key).
-  final String? secretName;
-
-  /// In use.
-  final bool active;
-
-  /// What it accepts: `text`, `image`, `document`.
-  final List<String> modalities;
-
-  const HrModelProvider({
-    required this.id,
-    required this.name,
-    required this.kind,
-    this.baseUrl,
-    this.secretName,
-    required this.active,
-    required this.modalities,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      name.hashCode ^
-      kind.hashCode ^
-      baseUrl.hashCode ^
-      secretName.hashCode ^
-      active.hashCode ^
-      modalities.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrModelProvider &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          name == other.name &&
-          kind == other.kind &&
-          baseUrl == other.baseUrl &&
-          secretName == other.secretName &&
-          active == other.active &&
-          modalities == other.modalities;
-}
-
-/// One of the server's model routes (`advisor_chat`…).
-class HrModelRoute {
-  /// Its id.
-  final String id;
-
-  /// Which call resolves it (`advisor_chat`).
-  final String routeKey;
-
-  /// What it does (`chat`…).
-  final String operation;
-
-  /// The provider it points at.
-  final String? providerId;
-
-  /// The model it asks for.
-  final String modelName;
-
-  /// In use.
-  final bool active;
-
-  /// What it accepts.
-  final List<String> modalities;
-
-  const HrModelRoute({
-    required this.id,
-    required this.routeKey,
-    required this.operation,
-    this.providerId,
-    required this.modelName,
-    required this.active,
-    required this.modalities,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      routeKey.hashCode ^
-      operation.hashCode ^
-      providerId.hashCode ^
-      modelName.hashCode ^
-      active.hashCode ^
-      modalities.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrModelRoute &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          routeKey == other.routeKey &&
-          operation == other.operation &&
-          providerId == other.providerId &&
-          modelName == other.modelName &&
-          active == other.active &&
-          modalities == other.modalities;
-}
-
-/// One month's value.
-class HrMonthPoint {
-  /// The month (`YYYY-MM-01`).
-  final String month;
-
-  /// The value that month.
-  final int value;
-
-  const HrMonthPoint({required this.month, required this.value});
-
-  @override
-  int get hashCode => month.hashCode ^ value.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrMonthPoint &&
-          runtimeType == other.runtimeType &&
-          month == other.month &&
-          value == other.value;
-}
-
-/// A new document from a template.
-class HrNewDocument {
-  /// The template.
-  final String tid;
-
-  /// The answers.
-  final List<HrAnswer> answers;
-
-  /// `ON`, `QC` or `FED`.
-  final String jurisdiction;
-
-  /// `en` or `fr`.
-  final String language;
-
-  /// The person it is about.
-  final String? employeeId;
-
-  /// The case it belongs to.
-  final String? caseId;
-
-  const HrNewDocument({
-    required this.tid,
-    required this.answers,
-    required this.jurisdiction,
-    required this.language,
-    this.employeeId,
-    this.caseId,
-  });
-
-  @override
-  int get hashCode =>
-      tid.hashCode ^
-      answers.hashCode ^
-      jurisdiction.hashCode ^
-      language.hashCode ^
-      employeeId.hashCode ^
-      caseId.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrNewDocument &&
-          runtimeType == other.runtimeType &&
-          tid == other.tid &&
-          answers == other.answers &&
-          jurisdiction == other.jurisdiction &&
-          language == other.language &&
-          employeeId == other.employeeId &&
-          caseId == other.caseId;
-}
-
-/// One of the member's notifications (`hr_workspace_notifications`).
-class HrNotification {
-  /// Its id.
-  final String id;
-
-  /// What happened (`signing_completed`, `signing_declined`…).
-  final String kind;
-
-  /// The title in English.
-  final String titleEn;
-
-  /// The title in French.
-  final String titleFr;
-
-  /// More, in English.
-  final String? bodyEn;
-
-  /// More, in French.
-  final String? bodyFr;
-
-  /// When it was read (RFC 3339), if it was.
-  final String? readAt;
-
-  /// When it came (RFC 3339).
-  final String? createdAt;
-
-  const HrNotification({
-    required this.id,
-    required this.kind,
-    required this.titleEn,
-    required this.titleFr,
-    this.bodyEn,
-    this.bodyFr,
-    this.readAt,
-    this.createdAt,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      kind.hashCode ^
-      titleEn.hashCode ^
-      titleFr.hashCode ^
-      bodyEn.hashCode ^
-      bodyFr.hashCode ^
-      readAt.hashCode ^
-      createdAt.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrNotification &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          kind == other.kind &&
-          titleEn == other.titleEn &&
-          titleFr == other.titleFr &&
-          bodyEn == other.bodyEn &&
-          bodyFr == other.bodyFr &&
-          readAt == other.readAt &&
-          createdAt == other.createdAt;
-}
-
 /// A recurring legal obligation.
 class HrObligation {
   /// The obligation's id (empty for a new one).
@@ -7263,8 +4254,7 @@ class HrObligation {
     this.syncError,
   });
 
-  static Future<HrObligation> default_() =>
-      RustLib.instance.api.crateApiCoreHrObligationDefault();
+  static Future<HrObligation> default_() => RustLib.instance.api.crateApiCoreHrObligationDefault();
 
   @override
   int get hashCode =>
@@ -7300,117 +4290,6 @@ class HrObligation {
           syncError == other.syncError;
 }
 
-/// The organization's settings.
-class HrOrganization {
-  /// Its id.
-  final String id;
-
-  /// Its name.
-  final String name;
-
-  /// Its legal name.
-  final String? legalName;
-
-  /// Its website.
-  final String? website;
-
-  /// Its industry, in words.
-  final String? industry;
-
-  /// The jurisdiction it mostly works under.
-  final String defaultJurisdiction;
-
-  /// `EN`, `FR` or `BOTH`.
-  final String defaultLanguage;
-
-  /// Every jurisdiction it has people in.
-  final List<String> jurisdictions;
-
-  /// The HR modules it uses (a module not listed is on).
-  final List<String> modulesOff;
-
-  /// Days between policy reviews (30 to 365).
-  final int policyReviewDays;
-
-  /// Days between signing reminders (1 to 14).
-  final int signingReminderDays;
-
-  /// `free`, `starter`, `growth` or `pro`: the server's.
-  final String plan;
-
-  /// The subscription's status: the server's.
-  final String subscriptionStatus;
-
-  /// `monthly` or `annual`: the server's.
-  final String billingPeriod;
-
-  /// Changed here and not yet accepted by the server.
-  final bool pendingSync;
-
-  /// The server's refusal, if any.
-  final String? syncError;
-
-  const HrOrganization({
-    required this.id,
-    required this.name,
-    this.legalName,
-    this.website,
-    this.industry,
-    required this.defaultJurisdiction,
-    required this.defaultLanguage,
-    required this.jurisdictions,
-    required this.modulesOff,
-    required this.policyReviewDays,
-    required this.signingReminderDays,
-    required this.plan,
-    required this.subscriptionStatus,
-    required this.billingPeriod,
-    required this.pendingSync,
-    this.syncError,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      name.hashCode ^
-      legalName.hashCode ^
-      website.hashCode ^
-      industry.hashCode ^
-      defaultJurisdiction.hashCode ^
-      defaultLanguage.hashCode ^
-      jurisdictions.hashCode ^
-      modulesOff.hashCode ^
-      policyReviewDays.hashCode ^
-      signingReminderDays.hashCode ^
-      plan.hashCode ^
-      subscriptionStatus.hashCode ^
-      billingPeriod.hashCode ^
-      pendingSync.hashCode ^
-      syncError.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrOrganization &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          name == other.name &&
-          legalName == other.legalName &&
-          website == other.website &&
-          industry == other.industry &&
-          defaultJurisdiction == other.defaultJurisdiction &&
-          defaultLanguage == other.defaultLanguage &&
-          jurisdictions == other.jurisdictions &&
-          modulesOff == other.modulesOff &&
-          policyReviewDays == other.policyReviewDays &&
-          signingReminderDays == other.signingReminderDays &&
-          plan == other.plan &&
-          subscriptionStatus == other.subscriptionStatus &&
-          billingPeriod == other.billingPeriod &&
-          pendingSync == other.pendingSync &&
-          syncError == other.syncError;
-}
-
 /// Dutiva HR: an estimate of one week's statutory overtime pay.
 class HrOvertimePay {
   final String hours;
@@ -7426,8 +4305,7 @@ class HrOvertimePay {
   });
 
   @override
-  int get hashCode =>
-      hours.hashCode ^ threshold.hashCode ^ rate.hashCode ^ pay.hashCode;
+  int get hashCode => hours.hashCode ^ threshold.hashCode ^ rate.hashCode ^ pay.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -7438,43 +4316,6 @@ class HrOvertimePay {
           threshold == other.threshold &&
           rate == other.rate &&
           pay == other.pay;
-}
-
-/// The member's own model, as kept (the key never leaves the vault
-/// through this view).
-class HrOwnModel {
-  /// The `OpenAI`-style base address.
-  final String url;
-
-  /// The model's name there.
-  final String model;
-
-  /// Whether a key is kept for it.
-  final bool hasKey;
-
-  /// A cloud provider: what the member types goes to it, under its terms.
-  final bool cloud;
-
-  const HrOwnModel({
-    required this.url,
-    required this.model,
-    required this.hasKey,
-    required this.cloud,
-  });
-
-  @override
-  int get hashCode =>
-      url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrOwnModel &&
-          runtimeType == other.runtimeType &&
-          url == other.url &&
-          model == other.model &&
-          hasKey == other.hasKey &&
-          cloud == other.cloud;
 }
 
 /// A person on the team.
@@ -7546,8 +4387,7 @@ class HrPerson {
     this.syncError,
   });
 
-  static Future<HrPerson> default_() =>
-      RustLib.instance.api.crateApiCoreHrPersonDefault();
+  static Future<HrPerson> default_() => RustLib.instance.api.crateApiCoreHrPersonDefault();
 
   @override
   int get hashCode =>
@@ -7624,8 +4464,7 @@ class HrPolicy {
     this.syncError,
   });
 
-  static Future<HrPolicy> default_() =>
-      RustLib.instance.api.crateApiCoreHrPolicyDefault();
+  static Future<HrPolicy> default_() => RustLib.instance.api.crateApiCoreHrPolicyDefault();
 
   @override
   int get hashCode =>
@@ -7649,53 +4488,6 @@ class HrPolicy {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
-}
-
-/// An action the Advisor proposes, for the member to confirm.
-class HrProposedAction {
-  /// The tool (`tasks.create`, `documents.approve`…).
-  final String tool;
-
-  /// What the card asks, in the member's language.
-  final String summary;
-
-  /// Its params as the server sent them (a JSON object); checked again
-  /// when it runs.
-  final String params;
-
-  /// It changes the workspace (else it only reads).
-  final bool writes;
-
-  /// This member's role may run it; when not, the card says so and
-  /// offers no confirm.
-  final bool allowed;
-
-  const HrProposedAction({
-    required this.tool,
-    required this.summary,
-    required this.params,
-    required this.writes,
-    required this.allowed,
-  });
-
-  @override
-  int get hashCode =>
-      tool.hashCode ^
-      summary.hashCode ^
-      params.hashCode ^
-      writes.hashCode ^
-      allowed.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrProposedAction &&
-          runtimeType == other.runtimeType &&
-          tool == other.tool &&
-          summary == other.summary &&
-          params == other.params &&
-          writes == other.writes &&
-          allowed == other.allowed;
 }
 
 /// One choice of a question.
@@ -7782,11 +4574,7 @@ class HrRendered {
   /// Merge fields in all.
   final int total;
 
-  const HrRendered({
-    required this.blocks,
-    required this.filled,
-    required this.total,
-  });
+  const HrRendered({required this.blocks, required this.filled, required this.total});
 
   @override
   int get hashCode => blocks.hashCode ^ filled.hashCode ^ total.hashCode;
@@ -7799,234 +4587,6 @@ class HrRendered {
           blocks == other.blocks &&
           filled == other.filled &&
           total == other.total;
-}
-
-/// HR's compliance score, computed on the device.
-class HrScore {
-  /// 0 to 100; `None` when no component has anything yet.
-  final int? score;
-
-  /// Held at the critical ceiling by an open critical finding.
-  final bool capped;
-
-  /// Open critical findings.
-  final int openCritical;
-
-  /// Its parts, in order.
-  final List<HrScoreComponent> components;
-
-  const HrScore({
-    this.score,
-    required this.capped,
-    required this.openCritical,
-    required this.components,
-  });
-
-  @override
-  int get hashCode =>
-      score.hashCode ^
-      capped.hashCode ^
-      openCritical.hashCode ^
-      components.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrScore &&
-          runtimeType == other.runtimeType &&
-          score == other.score &&
-          capped == other.capped &&
-          openCritical == other.openCritical &&
-          components == other.components;
-}
-
-/// One part of the score.
-class HrScoreComponent {
-  /// `policies`, `tasks`, `findings` or `obligations`.
-  final String key;
-
-  /// How many are done.
-  final int done;
-
-  /// How many count.
-  final int total;
-
-  /// The share done, 0 to 100; `None` when nothing counts.
-  final int? pct;
-
-  const HrScoreComponent({
-    required this.key,
-    required this.done,
-    required this.total,
-    this.pct,
-  });
-
-  @override
-  int get hashCode =>
-      key.hashCode ^ done.hashCode ^ total.hashCode ^ pct.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrScoreComponent &&
-          runtimeType == other.runtimeType &&
-          key == other.key &&
-          done == other.done &&
-          total == other.total &&
-          pct == other.pct;
-}
-
-/// One month of the score, as the server recorded it.
-class HrScoreSnapshot {
-  /// The month (`YYYY-MM-01`).
-  final String month;
-
-  /// The score, 0 to 100.
-  final int score;
-
-  /// The organization's headcount that month, if known.
-  final int? headcount;
-
-  const HrScoreSnapshot({
-    required this.month,
-    required this.score,
-    this.headcount,
-  });
-
-  @override
-  int get hashCode => month.hashCode ^ score.hashCode ^ headcount.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrScoreSnapshot &&
-          runtimeType == other.runtimeType &&
-          month == other.month &&
-          score == other.score &&
-          headcount == other.headcount;
-}
-
-/// A candidate's evidence screening.
-class HrScreening {
-  /// `high`, `medium`, `low` or `generic`.
-  final String evidenceQuality;
-
-  /// `high`, `medium` or `low`.
-  final String confidence;
-
-  /// What the screening could not find.
-  final List<String> missingInfo;
-
-  /// Relevant experience.
-  final List<HrClaim> experience;
-
-  /// Outcomes.
-  final List<HrClaim> outcomes;
-
-  /// Skills.
-  final List<HrSkill> skills;
-
-  /// The scope: team size.
-  final String teamSize;
-
-  /// The scope: scale.
-  final String scale;
-
-  /// The scope: complexity.
-  final String complexity;
-
-  /// The scope's confidence.
-  final String scopeConfidence;
-
-  /// `strong`, `moderate`, `flat` or `declining`.
-  final String progression;
-
-  /// What shows the trajectory.
-  final String trajectoryEvidence;
-
-  /// What the candidate learned along it.
-  final String learning;
-
-  /// The trajectory's confidence.
-  final String trajectoryConfidence;
-
-  /// The domain.
-  final String domain;
-
-  /// `expert`, `advanced`, `intermediate` or `beginner`.
-  final String domainLevel;
-
-  /// What shows it.
-  final String domainEvidence;
-
-  /// The domain's confidence.
-  final String domainConfidence;
-
-  const HrScreening({
-    required this.evidenceQuality,
-    required this.confidence,
-    required this.missingInfo,
-    required this.experience,
-    required this.outcomes,
-    required this.skills,
-    required this.teamSize,
-    required this.scale,
-    required this.complexity,
-    required this.scopeConfidence,
-    required this.progression,
-    required this.trajectoryEvidence,
-    required this.learning,
-    required this.trajectoryConfidence,
-    required this.domain,
-    required this.domainLevel,
-    required this.domainEvidence,
-    required this.domainConfidence,
-  });
-
-  @override
-  int get hashCode =>
-      evidenceQuality.hashCode ^
-      confidence.hashCode ^
-      missingInfo.hashCode ^
-      experience.hashCode ^
-      outcomes.hashCode ^
-      skills.hashCode ^
-      teamSize.hashCode ^
-      scale.hashCode ^
-      complexity.hashCode ^
-      scopeConfidence.hashCode ^
-      progression.hashCode ^
-      trajectoryEvidence.hashCode ^
-      learning.hashCode ^
-      trajectoryConfidence.hashCode ^
-      domain.hashCode ^
-      domainLevel.hashCode ^
-      domainEvidence.hashCode ^
-      domainConfidence.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrScreening &&
-          runtimeType == other.runtimeType &&
-          evidenceQuality == other.evidenceQuality &&
-          confidence == other.confidence &&
-          missingInfo == other.missingInfo &&
-          experience == other.experience &&
-          outcomes == other.outcomes &&
-          skills == other.skills &&
-          teamSize == other.teamSize &&
-          scale == other.scale &&
-          complexity == other.complexity &&
-          scopeConfidence == other.scopeConfidence &&
-          progression == other.progression &&
-          trajectoryEvidence == other.trajectoryEvidence &&
-          learning == other.learning &&
-          trajectoryConfidence == other.trajectoryConfidence &&
-          domain == other.domain &&
-          domainLevel == other.domainLevel &&
-          domainEvidence == other.domainEvidence &&
-          domainConfidence == other.domainConfidence;
 }
 
 /// A run of a block's words: plain, a filled merge field, or one not yet
@@ -8050,213 +4610,6 @@ class HrSegment {
           runtimeType == other.runtimeType &&
           kind == other.kind &&
           text == other.text;
-}
-
-/// One person asked to sign.
-class HrSigner {
-  /// Their name.
-  final String name;
-
-  /// Their email.
-  final String email;
-
-  /// `employer`, `employee`, `manager`, `hr` or `external`.
-  final String kind;
-
-  /// Their place in the order (1 first).
-  final int order;
-
-  /// `pending`, `sent`, `viewed`, `signed` or `declined`.
-  final String status;
-
-  /// When they signed (RFC 3339).
-  final String? signedAt;
-
-  const HrSigner({
-    required this.name,
-    required this.email,
-    required this.kind,
-    required this.order,
-    required this.status,
-    this.signedAt,
-  });
-
-  @override
-  int get hashCode =>
-      name.hashCode ^
-      email.hashCode ^
-      kind.hashCode ^
-      order.hashCode ^
-      status.hashCode ^
-      signedAt.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrSigner &&
-          runtimeType == other.runtimeType &&
-          name == other.name &&
-          email == other.email &&
-          kind == other.kind &&
-          order == other.order &&
-          status == other.status &&
-          signedAt == other.signedAt;
-}
-
-/// What a signing link opens.
-class HrSigningPackage {
-  /// The document's reference (`DOC-…`).
-  final String reference;
-
-  /// Its title, in the document's language.
-  final String title;
-
-  /// The document's language (`en` or `fr`).
-  final String language;
-
-  /// Its frozen content, drawn.
-  final List<HrDocBlock> blocks;
-
-  /// The person the link was sent to.
-  final String signerName;
-
-  /// Their email.
-  final String signerEmail;
-
-  /// Their part: `pending`, `viewed`, `signed` or `declined`.
-  final String status;
-
-  /// Whether they may sign now: their turn, and not yet done.
-  final bool canSign;
-
-  /// The signer whose turn it is, when it is someone else's.
-  final String? waitingName;
-
-  /// Their email.
-  final String? waitingEmail;
-
-  /// Whether every signer has signed.
-  final bool documentSigned;
-
-  const HrSigningPackage({
-    required this.reference,
-    required this.title,
-    required this.language,
-    required this.blocks,
-    required this.signerName,
-    required this.signerEmail,
-    required this.status,
-    required this.canSign,
-    this.waitingName,
-    this.waitingEmail,
-    required this.documentSigned,
-  });
-
-  @override
-  int get hashCode =>
-      reference.hashCode ^
-      title.hashCode ^
-      language.hashCode ^
-      blocks.hashCode ^
-      signerName.hashCode ^
-      signerEmail.hashCode ^
-      status.hashCode ^
-      canSign.hashCode ^
-      waitingName.hashCode ^
-      waitingEmail.hashCode ^
-      documentSigned.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrSigningPackage &&
-          runtimeType == other.runtimeType &&
-          reference == other.reference &&
-          title == other.title &&
-          language == other.language &&
-          blocks == other.blocks &&
-          signerName == other.signerName &&
-          signerEmail == other.signerEmail &&
-          status == other.status &&
-          canSign == other.canSign &&
-          waitingName == other.waitingName &&
-          waitingEmail == other.waitingEmail &&
-          documentSigned == other.documentSigned;
-}
-
-/// A skill the screening looked for.
-class HrSkill {
-  /// The skill.
-  final String skill;
-
-  /// Shown in the evidence.
-  final bool demonstrated;
-
-  /// What shows it.
-  final String evidence;
-
-  /// `expert`, `advanced`, `intermediate` or `beginner`.
-  final String proficiency;
-
-  const HrSkill({
-    required this.skill,
-    required this.demonstrated,
-    required this.evidence,
-    required this.proficiency,
-  });
-
-  @override
-  int get hashCode =>
-      skill.hashCode ^
-      demonstrated.hashCode ^
-      evidence.hashCode ^
-      proficiency.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrSkill &&
-          runtimeType == other.runtimeType &&
-          skill == other.skill &&
-          demonstrated == other.demonstrated &&
-          evidence == other.evidence &&
-          proficiency == other.proficiency;
-}
-
-/// A stored copy of an exported document.
-class HrStoredExport {
-  /// Its id.
-  final String id;
-
-  /// The version exported.
-  final int version;
-
-  /// Its size in bytes.
-  final int? sizeBytes;
-
-  /// When.
-  final String? createdAt;
-
-  const HrStoredExport({
-    required this.id,
-    required this.version,
-    this.sizeBytes,
-    this.createdAt,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^ version.hashCode ^ sizeBytes.hashCode ^ createdAt.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrStoredExport &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          version == other.version &&
-          sizeBytes == other.sizeBytes &&
-          createdAt == other.createdAt;
 }
 
 /// A task.
@@ -8316,8 +4669,7 @@ class HrTask {
     this.syncError,
   });
 
-  static Future<HrTask> default_() =>
-      RustLib.instance.api.crateApiCoreHrTaskDefault();
+  static Future<HrTask> default_() => RustLib.instance.api.crateApiCoreHrTaskDefault();
 
   @override
   int get hashCode =>
@@ -8355,75 +4707,6 @@ class HrTask {
           syncError == other.syncError;
 }
 
-/// One member of the team.
-class HrTeamMember {
-  /// The membership's id.
-  final String memberId;
-
-  /// Their account's id.
-  final String userId;
-
-  /// Their email.
-  final String email;
-
-  /// Their name, if they gave one.
-  final String displayName;
-
-  /// Their role.
-  final String role;
-
-  /// `active`, `invited`, `suspended`…
-  final String status;
-
-  /// The modules a consultant or viewer may open (empty: all).
-  final List<String> grantedModules;
-
-  /// When their access ends (RFC 3339), if it does.
-  final String? accessExpiresAt;
-
-  /// This is the signed-in member.
-  final bool me;
-
-  const HrTeamMember({
-    required this.memberId,
-    required this.userId,
-    required this.email,
-    required this.displayName,
-    required this.role,
-    required this.status,
-    required this.grantedModules,
-    this.accessExpiresAt,
-    required this.me,
-  });
-
-  @override
-  int get hashCode =>
-      memberId.hashCode ^
-      userId.hashCode ^
-      email.hashCode ^
-      displayName.hashCode ^
-      role.hashCode ^
-      status.hashCode ^
-      grantedModules.hashCode ^
-      accessExpiresAt.hashCode ^
-      me.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrTeamMember &&
-          runtimeType == other.runtimeType &&
-          memberId == other.memberId &&
-          userId == other.userId &&
-          email == other.email &&
-          displayName == other.displayName &&
-          role == other.role &&
-          status == other.status &&
-          grantedModules == other.grantedModules &&
-          accessExpiresAt == other.accessExpiresAt &&
-          me == other.me;
-}
-
 /// A category of templates.
 class HrTemplateCategory {
   /// Its id.
@@ -8435,11 +4718,7 @@ class HrTemplateCategory {
   /// What it holds.
   final String description;
 
-  const HrTemplateCategory({
-    required this.id,
-    required this.name,
-    required this.description,
-  });
+  const HrTemplateCategory({required this.id, required this.name, required this.description});
 
   @override
   int get hashCode => id.hashCode ^ name.hashCode ^ description.hashCode;
@@ -8617,11 +4896,7 @@ class HrTerminationPay {
   final String weeklyWage;
   final String pay;
 
-  const HrTerminationPay({
-    required this.weeks,
-    required this.weeklyWage,
-    required this.pay,
-  });
+  const HrTerminationPay({required this.weeks, required this.weeklyWage, required this.pay});
 
   @override
   int get hashCode => weeks.hashCode ^ weeklyWage.hashCode ^ pay.hashCode;
@@ -8634,109 +4909,6 @@ class HrTerminationPay {
           weeks == other.weeks &&
           weeklyWage == other.weeklyWage &&
           pay == other.pay;
-}
-
-/// A support request's receipt.
-class HrTicket {
-  /// Its reference, to quote.
-  final String reference;
-
-  /// Its status.
-  final String status;
-
-  const HrTicket({required this.reference, required this.status});
-
-  @override
-  int get hashCode => reference.hashCode ^ status.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrTicket &&
-          runtimeType == other.runtimeType &&
-          reference == other.reference &&
-          status == other.status;
-}
-
-/// A candidate's work sample.
-class HrWorkSample {
-  /// `product_manager`, `sales`, `engineer`, `marketer` or `general`.
-  final String assessmentType;
-
-  /// The scenario set.
-  final String scenario;
-
-  /// What the candidate handed in.
-  final String submission;
-
-  /// AI help was allowed.
-  final bool aiAllowed;
-
-  /// AI use was detected.
-  final bool aiDetected;
-
-  /// How long it took, as written.
-  final String? timeTaken;
-
-  /// `pending`, `in_progress`, `completed` or `skipped`.
-  final String status;
-
-  /// Who evaluated it.
-  final String? evaluator;
-
-  /// The evaluation, line by line.
-  final List<HrDataLine> evaluation;
-
-  /// When it was assigned (RFC 3339).
-  final String? assigned;
-
-  /// When it was completed (RFC 3339).
-  final String? completed;
-
-  const HrWorkSample({
-    required this.assessmentType,
-    required this.scenario,
-    required this.submission,
-    required this.aiAllowed,
-    required this.aiDetected,
-    this.timeTaken,
-    required this.status,
-    this.evaluator,
-    required this.evaluation,
-    this.assigned,
-    this.completed,
-  });
-
-  @override
-  int get hashCode =>
-      assessmentType.hashCode ^
-      scenario.hashCode ^
-      submission.hashCode ^
-      aiAllowed.hashCode ^
-      aiDetected.hashCode ^
-      timeTaken.hashCode ^
-      status.hashCode ^
-      evaluator.hashCode ^
-      evaluation.hashCode ^
-      assigned.hashCode ^
-      completed.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HrWorkSample &&
-          runtimeType == other.runtimeType &&
-          assessmentType == other.assessmentType &&
-          scenario == other.scenario &&
-          submission == other.submission &&
-          aiAllowed == other.aiAllowed &&
-          aiDetected == other.aiDetected &&
-          timeTaken == other.timeTaken &&
-          status == other.status &&
-          evaluator == other.evaluator &&
-          evaluation == other.evaluation &&
-          assigned == other.assigned &&
-          completed == other.completed;
 }
 
 /// One alert not dismissed, in the holder's language (Invest).
@@ -8759,11 +4931,7 @@ class InvestAlert {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      symbol.hashCode ^
-      text.hashCode ^
-      status.hashCode ^
-      createdAt.hashCode;
+      id.hashCode ^ symbol.hashCode ^ text.hashCode ^ status.hashCode ^ createdAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9085,10 +5253,7 @@ class JourneyPrivacy {
 
   @override
   int get hashCode =>
-      moodChart.hashCode ^
-      milestones.hashCode ^
-      journal.hashCode ^
-      patterns.hashCode;
+      moodChart.hashCode ^ milestones.hashCode ^ journal.hashCode ^ patterns.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9332,11 +5497,7 @@ class LinkCandidate {
   /// What it is called (a habit's name, an exercise's title; a pause's id).
   final String label;
 
-  const LinkCandidate({
-    required this.linkType,
-    required this.linkRef,
-    required this.label,
-  });
+  const LinkCandidate({required this.linkType, required this.linkRef, required this.label});
 
   @override
   int get hashCode => linkType.hashCode ^ linkRef.hashCode ^ label.hashCode;
@@ -9378,11 +5539,7 @@ class LocalProposal {
 
   @override
   int get hashCode =>
-      messageId.hashCode ^
-      index.hashCode ^
-      kind.hashCode ^
-      value.hashCode ^
-      state.hashCode;
+      messageId.hashCode ^ index.hashCode ^ kind.hashCode ^ value.hashCode ^ state.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9498,11 +5655,7 @@ class MilestoneView {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      text.hashCode ^
-      day.hashCode ^
-      createdAt.hashCode ^
-      sharedPostId.hashCode;
+      id.hashCode ^ text.hashCode ^ day.hashCode ^ createdAt.hashCode ^ sharedPostId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9802,11 +5955,7 @@ class MiraSource {
 
   @override
   int get hashCode =>
-      slug.hashCode ^
-      title.hashCode ^
-      kind.hashCode ^
-      sourceLabel.hashCode ^
-      sourceUrl.hashCode;
+      slug.hashCode ^ title.hashCode ^ kind.hashCode ^ sourceLabel.hashCode ^ sourceUrl.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -10378,11 +6527,7 @@ class NoteRequestOutcome {
   final String? reason;
   final bool crisis;
 
-  const NoteRequestOutcome({
-    required this.status,
-    this.reason,
-    required this.crisis,
-  });
+  const NoteRequestOutcome({required this.status, this.reason, required this.crisis});
 
   @override
   int get hashCode => status.hashCode ^ reason.hashCode ^ crisis.hashCode;
@@ -10420,11 +6565,7 @@ class NoteThread {
   });
 
   @override
-  int get hashCode =>
-      id.hashCode ^
-      otherHandle.hashCode ^
-      lastAt.hashCode ^
-      lastFromThem.hashCode;
+  int get hashCode => id.hashCode ^ otherHandle.hashCode ^ lastAt.hashCode ^ lastFromThem.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -10460,10 +6601,7 @@ class NoteThreadView {
 
   @override
   int get hashCode =>
-      otherHandle.hashCode ^
-      blocked.hashCode ^
-      messages.hashCode ^
-      hasMore.hashCode;
+      otherHandle.hashCode ^ blocked.hashCode ^ messages.hashCode ^ hasMore.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -10498,8 +6636,7 @@ class NotesInbox {
   });
 
   @override
-  int get hashCode =>
-      incoming.hashCode ^ sent.hashCode ^ threads.hashCode ^ blocked.hashCode;
+  int get hashCode => incoming.hashCode ^ sent.hashCode ^ threads.hashCode ^ blocked.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -10551,8 +6688,7 @@ class OwnModel {
   });
 
   @override
-  int get hashCode =>
-      url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -11555,16 +7691,10 @@ class PostOutcome {
   final String? reason;
   final bool crisis;
 
-  const PostOutcome({
-    required this.status,
-    this.postId,
-    this.reason,
-    required this.crisis,
-  });
+  const PostOutcome({required this.status, this.postId, this.reason, required this.crisis});
 
   @override
-  int get hashCode =>
-      status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
+  int get hashCode => status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -11783,16 +7913,10 @@ class RecordLine {
   /// The member's note, if any.
   final String? note;
 
-  const RecordLine({
-    required this.kind,
-    required this.title,
-    this.occurredOn,
-    this.note,
-  });
+  const RecordLine({required this.kind, required this.title, this.occurredOn, this.note});
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ title.hashCode ^ occurredOn.hashCode ^ note.hashCode;
+  int get hashCode => kind.hashCode ^ title.hashCode ^ occurredOn.hashCode ^ note.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -11832,11 +7956,7 @@ class RecordTrade {
 
   @override
   int get hashCode =>
-      price.hashCode ^
-      reason.hashCode ^
-      expected.hashCode ^
-      glassReason.hashCode ^
-      glass.hashCode;
+      price.hashCode ^ reason.hashCode ^ expected.hashCode ^ glassReason.hashCode ^ glass.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -11970,11 +8090,7 @@ class RehearsalDrop {
 
   @override
   int get hashCode =>
-      level.hashCode ^
-      loss.hashCode ^
-      after.hashCode ^
-      months.hashCode ^
-      answer.hashCode;
+      level.hashCode ^ loss.hashCode ^ after.hashCode ^ months.hashCode ^ answer.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12008,11 +8124,7 @@ class ReminderPrefs {
 
   @override
   int get hashCode =>
-      checkin.hashCode ^
-      habits.hashCode ^
-      timeLocal.hashCode ^
-      days.hashCode ^
-      quietUntil.hashCode;
+      checkin.hashCode ^ habits.hashCode ^ timeLocal.hashCode ^ days.hashCode ^ quietUntil.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12144,11 +8256,7 @@ class ReviewEvidence {
   final int? line;
   final String supports;
 
-  const ReviewEvidence({
-    required this.quote,
-    this.line,
-    required this.supports,
-  });
+  const ReviewEvidence({required this.quote, this.line, required this.supports});
 
   @override
   int get hashCode => quote.hashCode ^ line.hashCode ^ supports.hashCode;
@@ -12178,8 +8286,7 @@ class ReviewSource {
   });
 
   @override
-  int get hashCode =>
-      key.hashCode ^ title.hashCode ^ license.hashCode ^ approved.hashCode;
+  int get hashCode => key.hashCode ^ title.hashCode ^ license.hashCode ^ approved.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12759,21 +8866,11 @@ class StressLeg {
   /// After less before, signed.
   final String? change;
 
-  const StressLeg({
-    required this.symbol,
-    required this.name,
-    this.before,
-    this.after,
-    this.change,
-  });
+  const StressLeg({required this.symbol, required this.name, this.before, this.after, this.change});
 
   @override
   int get hashCode =>
-      symbol.hashCode ^
-      name.hashCode ^
-      before.hashCode ^
-      after.hashCode ^
-      change.hashCode;
+      symbol.hashCode ^ name.hashCode ^ before.hashCode ^ after.hashCode ^ change.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12794,11 +8891,7 @@ class StressShock {
   final String pct;
   final bool fx;
 
-  const StressShock({
-    required this.symbol,
-    required this.pct,
-    required this.fx,
-  });
+  const StressShock({required this.symbol, required this.pct, required this.fx});
 
   @override
   int get hashCode => symbol.hashCode ^ pct.hashCode ^ fx.hashCode;
@@ -12828,8 +8921,7 @@ class SyncResult {
   });
 
   @override
-  int get hashCode =>
-      pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
+  int get hashCode => pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12972,11 +9064,7 @@ class TallySuggestion {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      kind.hashCode ^
-      title.hashCode ^
-      payload.hashCode ^
-      createdAt.hashCode;
+      id.hashCode ^ kind.hashCode ^ title.hashCode ^ payload.hashCode ^ createdAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13011,11 +9099,7 @@ class TallyThread {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      title.hashCode ^
-      updatedAt.hashCode ^
-      closed.hashCode ^
-      onDevice.hashCode;
+      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ closed.hashCode ^ onDevice.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13044,8 +9128,7 @@ class ThesisArchetype {
   });
 
   @override
-  int get hashCode =>
-      archetype.hashCode ^ minPct.hashCode ^ maxPct.hashCode ^ role.hashCode;
+  int get hashCode => archetype.hashCode ^ minPct.hashCode ^ maxPct.hashCode ^ role.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13107,11 +9190,7 @@ class TopicInput {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      theme.hashCode ^
-      direction.hashCode ^
-      symbols.hashCode ^
-      note.hashCode;
+      id.hashCode ^ theme.hashCode ^ direction.hashCode ^ symbols.hashCode ^ note.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13136,11 +9215,7 @@ class TopicView {
   /// RFC 3339.
   final String createdAt;
 
-  const TopicView({
-    required this.key,
-    required this.source,
-    required this.createdAt,
-  });
+  const TopicView({required this.key, required this.source, required this.createdAt});
 
   @override
   int get hashCode => key.hashCode ^ source.hashCode ^ createdAt.hashCode;
@@ -13399,11 +9474,7 @@ class TradeFill {
   final String price;
   final String filledAt;
 
-  const TradeFill({
-    required this.quantity,
-    required this.price,
-    required this.filledAt,
-  });
+  const TradeFill({required this.quantity, required this.price, required this.filledAt});
 
   @override
   int get hashCode => quantity.hashCode ^ price.hashCode ^ filledAt.hashCode;

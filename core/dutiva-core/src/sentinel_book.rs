@@ -175,6 +175,7 @@ fn is_open(status: &str) -> bool {
     matches!(status, "new" | "acknowledged" | "reopened")
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn sentinel_list<T: serde::de::DeserializeOwned>(
         &self,
@@ -1836,6 +1837,7 @@ fn suggestion_kind(kind: &str) -> &'static str {
 }
 
 #[cfg(feature = "agent")]
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Vigil's proposals (ADR-0034), from the estate on the device at `now`:
     ///

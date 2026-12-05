@@ -725,6 +725,7 @@ fn content_hash(content: &Value) -> String {
     })
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn actor(&self) -> String {
         self.signed_in_email()
@@ -738,7 +739,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_documents(&self, lang: &str) -> Result<Vec<HrDocument>> {
+    pub(crate) fn hr_documents(&self, lang: &str) -> Result<Vec<HrDocument>> {
         let Some(m) = self.hr_reader(Kind::Document)? else {
             return Ok(Vec::new());
         };
@@ -762,7 +763,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr("not_found")`; a store failure.
-    pub fn hr_document(&self, id: &str, lang: &str) -> Result<HrDocumentDetail> {
+    pub(crate) fn hr_document(&self, id: &str, lang: &str) -> Result<HrDocumentDetail> {
         let m = self
             .hr_reader(Kind::Document)?
             .ok_or_else(|| invalid("not_allowed"))?;
@@ -851,7 +852,7 @@ impl Core {
     /// `not_allowed`); a store failure.
     // The web app's steps in its order, read best whole.
     #[allow(clippy::too_many_lines)]
-    pub fn hr_create_document(&self, new: &HrNewDocument) -> Result<String> {
+    pub(crate) fn hr_create_document(&self, new: &HrNewDocument) -> Result<String> {
         let m = self.hr_writer(Kind::Document)?;
         let org = m.organization_id.clone();
         let t = template(&new.tid)?;
@@ -993,7 +994,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`not_found`, `bad_status` for one that is not a draft,
     /// `not_allowed`).
-    pub fn hr_approve_document(&self, id: &str) -> Result<()> {
+    pub(crate) fn hr_approve_document(&self, id: &str) -> Result<()> {
         let m = self.hr_writer(Kind::Document)?;
         let org = &m.organization_id;
         if s(&self.doc_body(org, id)?, "status").as_deref() != Some("draft") {
@@ -1014,7 +1015,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`not_found`, `bad_status` while it is out for
     /// signature, `not_allowed`).
-    pub fn hr_archive_document(&self, id: &str) -> Result<()> {
+    pub(crate) fn hr_archive_document(&self, id: &str) -> Result<()> {
         let m = self.hr_writer(Kind::Document)?;
         let org = &m.organization_id;
         let body = self.doc_body(org, id)?;
@@ -1048,7 +1049,12 @@ impl Core {
     /// `SignedOut`, `Rejected`, `Server`.
     // The web app's sequence with its undo, read best whole.
     #[allow(clippy::too_many_lines)]
-    pub fn hr_send_for_signature(&self, id: &str, signers: &[HrSigner], lang: &str) -> Result<()> {
+    pub(crate) fn hr_send_for_signature(
+        &self,
+        id: &str,
+        signers: &[HrSigner],
+        lang: &str,
+    ) -> Result<()> {
         let m = self.hr_writer(Kind::Document)?;
         let org = m.organization_id.clone();
         let (body, sync) = self
@@ -1203,7 +1209,7 @@ impl Core {
     ///
     /// # Errors
     /// `Offline`, `SignedOut`, `Rejected`; `InvalidHr("not_allowed")`.
-    pub fn hr_void_signature(&self, id: &str) -> Result<()> {
+    pub(crate) fn hr_void_signature(&self, id: &str) -> Result<()> {
         let m = self.hr_writer(Kind::Document)?;
         Uuid::parse_str(id).map_err(|_| invalid("not_found"))?;
         let mut session = self.fresh_session()?;

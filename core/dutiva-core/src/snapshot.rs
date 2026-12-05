@@ -35,19 +35,20 @@ impl Store {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The vault's bytes at rest, for the app to keep (see the module).
     ///
     /// # Errors
     /// As [`Store::at_rest`].
-    pub fn vault_snapshot(&self) -> Result<Vec<u8>> {
+    pub(crate) fn vault_snapshot(&self) -> Result<Vec<u8>> {
         self.db().at_rest()
     }
 
     /// How many changes the vault has taken since it opened: when this
     /// moves, a new snapshot is worth keeping. Cheap; no export.
     #[must_use]
-    pub fn vault_changes(&self) -> u64 {
+    pub(crate) fn vault_changes(&self) -> u64 {
         self.db().conn.total_changes()
     }
 
@@ -56,7 +57,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::Store`] when the bytes can't be written.
-    pub fn restore_vault_snapshot(db_path: &Path, bytes: &[u8]) -> Result<()> {
+    pub(crate) fn restore_vault_snapshot(db_path: &Path, bytes: &[u8]) -> Result<()> {
         write_file_once(db_path, bytes)
     }
 }

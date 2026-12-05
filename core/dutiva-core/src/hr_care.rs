@@ -43,13 +43,14 @@ const TICKET_CATEGORIES: [&str; 10] = [
     "other",
 ];
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Everything the member may read in the active organization, as one
     /// JSON document (offline: the device's copy).
     ///
     /// # Errors
     /// `InvalidHr("no_organization")`; a store failure.
-    pub fn hr_export(&self) -> Result<String> {
+    pub(crate) fn hr_export(&self) -> Result<String> {
         let m = self
             .hr_active_membership()?
             .ok_or_else(|| invalid("no_organization"))?;
@@ -83,7 +84,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`blank_title`, `blank_note`, `too_long`,
     /// `bad_category`); `Offline`, `Rejected("rate_limited")`, `Server`.
-    pub fn hr_support_request(
+    pub(crate) fn hr_support_request(
         &self,
         category: &str,
         subject: &str,
@@ -126,7 +127,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_memory_facts(
+    pub(crate) fn hr_memory_facts(
         &self,
         scope: Option<&str>,
         entity_id: Option<&str>,
@@ -218,7 +219,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr` (`not_found`, `not_allowed`).
-    pub fn hr_confirm_memory(&self, id: &str) -> Result<()> {
+    pub(crate) fn hr_confirm_memory(&self, id: &str) -> Result<()> {
         self.memory_change(
             id,
             "confirm",
@@ -231,7 +232,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr` (`blank_note`, `too_long`, `not_found`, `not_allowed`).
-    pub fn hr_correct_memory(&self, id: &str, statement: &str) -> Result<()> {
+    pub(crate) fn hr_correct_memory(&self, id: &str, statement: &str) -> Result<()> {
         let words = required(statement, 2000, "blank_note")?;
         self.memory_change(
             id,
@@ -244,7 +245,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr` (`legal_hold`, `not_found`, `not_allowed`).
-    pub fn hr_forget_memory(&self, id: &str) -> Result<()> {
+    pub(crate) fn hr_forget_memory(&self, id: &str) -> Result<()> {
         self.memory_change(
             id,
             "forget",

@@ -22,13 +22,14 @@ fn day(due: &str) -> Option<String> {
     ok.then(|| d.to_owned())
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The open cases' and tasks' due dates, soonest first (offline). Only
     /// what the member may open: a scope without cases shows no cases.
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_deadlines(&self) -> Result<Vec<HrDeadline>> {
+    pub(crate) fn hr_deadlines(&self) -> Result<Vec<HrDeadline>> {
         let mut out = Vec::new();
         for c in self.hr_cases()? {
             if c.status == "resolved" {

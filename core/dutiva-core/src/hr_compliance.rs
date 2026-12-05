@@ -345,6 +345,7 @@ fn stamp_when(done: bool, before: Option<&str>, was_done: bool) -> Option<String
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn hr_list<T>(
         &self,
@@ -373,7 +374,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_tasks(&self) -> Result<Vec<HrTask>> {
+    pub(crate) fn hr_tasks(&self) -> Result<Vec<HrTask>> {
         let mut tasks = self.hr_list(
             Kind::Task,
             |v| serde_json::from_value::<TaskRow>(v).ok().map(HrTask::from),
@@ -409,7 +410,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`blank_title`, `too_long`, `bad_category`,
     /// `bad_priority`, `bad_status`, `bad_date`, `not_allowed`).
-    pub fn hr_save_task(&self, task: HrTask) -> Result<String> {
+    pub(crate) fn hr_save_task(&self, task: HrTask) -> Result<String> {
         let m = self.hr_writer(Kind::Task)?;
         let org = &m.organization_id;
         let id = self.hr_id(Kind::Task, org, &task.id)?;
@@ -441,7 +442,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_policies(&self) -> Result<Vec<HrPolicy>> {
+    pub(crate) fn hr_policies(&self) -> Result<Vec<HrPolicy>> {
         let mut policies = self.hr_list(
             Kind::Policy,
             |v| serde_json::from_value::<HrPolicy>(v).ok(),
@@ -460,7 +461,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr` (`blank_name`, `bad_status`, `bad_date`, `not_allowed`).
-    pub fn hr_save_policy(&self, policy: HrPolicy) -> Result<String> {
+    pub(crate) fn hr_save_policy(&self, policy: HrPolicy) -> Result<String> {
         let m = self.hr_writer(Kind::Policy)?;
         let id = self.hr_id(Kind::Policy, &m.organization_id, &policy.id)?;
         let fields = json!({
@@ -476,7 +477,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_findings(&self) -> Result<Vec<HrFinding>> {
+    pub(crate) fn hr_findings(&self) -> Result<Vec<HrFinding>> {
         let mut findings = self.hr_list(
             Kind::Finding,
             |v| serde_json::from_value::<HrFinding>(v).ok(),
@@ -498,7 +499,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`blank_title`, `bad_severity`, `bad_status`,
     /// `too_long`, `not_allowed`).
-    pub fn hr_save_finding(&self, finding: HrFinding) -> Result<String> {
+    pub(crate) fn hr_save_finding(&self, finding: HrFinding) -> Result<String> {
         let m = self.hr_writer(Kind::Finding)?;
         let org = &m.organization_id;
         let id = self.hr_id(Kind::Finding, org, &finding.id)?;
@@ -529,7 +530,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_obligations(&self) -> Result<Vec<HrObligation>> {
+    pub(crate) fn hr_obligations(&self) -> Result<Vec<HrObligation>> {
         let mut obligations = self.hr_list(
             Kind::Obligation,
             |v| serde_json::from_value::<HrObligation>(v).ok(),
@@ -552,7 +553,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`blank_title`, `bad_status`, `bad_date`, `too_long`,
     /// `not_allowed`).
-    pub fn hr_save_obligation(&self, o: HrObligation) -> Result<String> {
+    pub(crate) fn hr_save_obligation(&self, o: HrObligation) -> Result<String> {
         let m = self.hr_writer(Kind::Obligation)?;
         let id = self.hr_id(Kind::Obligation, &m.organization_id, &o.id)?;
         let fields = json!({
@@ -573,7 +574,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_compliance_score(&self) -> Result<HrScore> {
+    pub(crate) fn hr_compliance_score(&self) -> Result<HrScore> {
         Ok(hr_score(
             &self.hr_policies()?,
             &self.hr_tasks()?,
@@ -586,7 +587,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_score_history(&self) -> Result<Vec<HrScoreSnapshot>> {
+    pub(crate) fn hr_score_history(&self) -> Result<Vec<HrScoreSnapshot>> {
         let mut months = self.hr_list(
             Kind::ScoreSnapshot,
             |v| serde_json::from_value::<HrScoreSnapshot>(v).ok(),
@@ -600,7 +601,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_notifications(&self) -> Result<Vec<HrNotification>> {
+    pub(crate) fn hr_notifications(&self) -> Result<Vec<HrNotification>> {
         let mut all = self.hr_list(
             Kind::Notification,
             |v| serde_json::from_value::<HrNotification>(v).ok(),
@@ -620,7 +621,7 @@ impl Core {
     /// # Errors
     /// `SignedOut`, `Offline`, `Server`, `Rejected`; `InvalidHr`
     /// (`not_found`, `no_organization`).
-    pub fn hr_mark_notifications_read(&self, which: Option<&str>) -> Result<()> {
+    pub(crate) fn hr_mark_notifications_read(&self, which: Option<&str>) -> Result<()> {
         let id = which.map(str::to_owned);
         let m = self
             .hr_active_membership()?

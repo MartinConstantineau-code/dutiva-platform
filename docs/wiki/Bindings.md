@@ -5,8 +5,8 @@ Flutter apps, one for native Swift and Kotlin clients. Neither holds a
 rule; each converts types and errors. Product facades still delegate
 internally to the monolithic `dutiva_core::Core` during ADR-0031. In Flutter,
 every product uses a product object over its owned core facade. In UniFFI,
-every product has a product object. The monolithic object remains only as a transitional compatibility
-surface while implementation ownership moves off `Core`. Careers' stateless
+every product has a product object. The monolithic object is retired; shared generated types and transitional
+free functions remain while implementation ownership moves off `Core`. Careers' stateless
 résumé helpers remain free functions.
 
 ## The parity rule

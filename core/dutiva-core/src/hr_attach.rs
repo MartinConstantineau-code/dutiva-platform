@@ -167,6 +167,7 @@ fn read(name: &str, bytes: &[u8], room: usize) -> Result<Staged> {
     })
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Attaches a file to the next Advisor message: an image (PNG, JPEG,
     /// WebP, GIF) or a document (PDF, DOCX, XLSX, TXT, MD, CSV, TSV,
@@ -177,7 +178,7 @@ impl Core {
     /// `file_too_large`, `empty_file` (or no text in it), `unreadable_file`,
     /// `too_much_text` (the message's documents already hold all they may),
     /// `not_allowed`.
-    pub fn hr_advisor_attach(&self, name: &str, bytes: &[u8]) -> Result<HrAttachment> {
+    pub(crate) fn hr_advisor_attach(&self, name: &str, bytes: &[u8]) -> Result<HrAttachment> {
         self.advisor_here()?;
         let (count, used) = self.hr_tray.with(|t| {
             (
@@ -203,18 +204,18 @@ impl Core {
 
     /// What is attached to the next message, in order.
     #[must_use]
-    pub fn hr_advisor_attachments(&self) -> Vec<HrAttachment> {
+    pub(crate) fn hr_advisor_attachments(&self) -> Vec<HrAttachment> {
         self.hr_tray
             .with(|t| t.iter().map(|s| s.file.clone()).collect())
     }
 
     /// Removes one attachment.
-    pub fn hr_advisor_detach(&self, id: &str) {
+    pub(crate) fn hr_advisor_detach(&self, id: &str) {
         self.hr_tray.with(|t| t.retain(|s| s.file.id != id));
     }
 
     /// Removes every attachment (leaving the conversation).
-    pub fn hr_advisor_clear_attachments(&self) {
+    pub(crate) fn hr_advisor_clear_attachments(&self) {
         self.hr_tray.with(Vec::clear);
     }
 

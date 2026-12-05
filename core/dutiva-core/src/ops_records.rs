@@ -192,6 +192,7 @@ fn record_moves(from: &str, to: &str) -> bool {
     from == to || to != "draft"
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The documents, the latest changed first (offline).
     ///

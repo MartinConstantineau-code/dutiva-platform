@@ -263,12 +263,13 @@ fn list(v: &str) -> Vec<String> {
     serde_json::from_str(v).unwrap_or_default()
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The person's choices.
     ///
     /// # Errors
     /// A store failure.
-    pub fn agent_settings(&self) -> Result<AgentSettings> {
+    pub(crate) fn agent_settings(&self) -> Result<AgentSettings> {
         let (level, paused, act, daily_max, muted, weekly) = {
             let db = self.db();
             let muted = db
@@ -319,7 +320,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected`: `not_found`, `not_pending`.
-    pub fn agent_mute(&self, id: &str) -> Result<AgentSettings> {
+    pub(crate) fn agent_mute(&self, id: &str) -> Result<AgentSettings> {
         let p = self.agent_decline(id)?;
         let mut muted = self.agent_settings()?.muted;
         if !muted.iter().any(|m| m.action == p.action) {
@@ -341,7 +342,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn agent_unmute(&self, action: &str) -> Result<AgentSettings> {
+    pub(crate) fn agent_unmute(&self, action: &str) -> Result<AgentSettings> {
         let mut muted = self.agent_settings()?.muted;
         muted.retain(|m| m.action != action);
         let value = (!muted.is_empty()).then(|| muted_value(&muted));
@@ -355,7 +356,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("out_of_range")`.
-    pub fn agent_set_weekly(&self, day: Option<u32>) -> Result<AgentSettings> {
+    pub(crate) fn agent_set_weekly(&self, day: Option<u32>) -> Result<AgentSettings> {
         if day.is_some_and(|d| !(1..=7).contains(&d)) {
             return Err(rejected("out_of_range"));
         }
@@ -436,7 +437,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("unknown_level")`; a store failure.
-    pub fn agent_set_level(&self, level: &str) -> Result<AgentSettings> {
+    pub(crate) fn agent_set_level(&self, level: &str) -> Result<AgentSettings> {
         let parsed = Level::parse(level).ok_or_else(|| rejected("unknown_level"))?;
         {
             let db = self.db();
@@ -457,7 +458,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn agent_set_paused(&self, paused: bool) -> Result<AgentSettings> {
+    pub(crate) fn agent_set_paused(&self, paused: bool) -> Result<AgentSettings> {
         self.db()
             .meta_set(META_PAUSED, if paused { Some("1") } else { None })?;
         self.agent_settings()
@@ -469,7 +470,7 @@ impl Core {
     /// `Rejected`: `unknown_kind`; `above_ceiling` for a kind that may never
     /// act (record, send, money, verdict); `org_ceiling` for one the
     /// organization keeps from acting.
-    pub fn agent_set_act(&self, kind: &str, on: bool) -> Result<AgentSettings> {
+    pub(crate) fn agent_set_act(&self, kind: &str, on: bool) -> Result<AgentSettings> {
         let kind = checked_kind(kind)?;
         if on && ceiling(kind) != Some(Level::Act) {
             return Err(rejected("above_ceiling"));
@@ -494,7 +495,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("out_of_range")` above [`DAILY_MAX_LIMIT`].
-    pub fn agent_set_daily_max(&self, max: u32) -> Result<AgentSettings> {
+    pub(crate) fn agent_set_daily_max(&self, max: u32) -> Result<AgentSettings> {
         if max > DAILY_MAX_LIMIT {
             return Err(rejected("out_of_range"));
         }
@@ -508,7 +509,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("unknown_kind")`; a store failure.
-    pub fn agent_effective(&self, kind: &str) -> Result<Level> {
+    pub(crate) fn agent_effective(&self, kind: &str) -> Result<Level> {
         let kind = checked_kind(kind)?;
         let s = self.agent_settings()?;
         let level = Level::parse(&s.level).unwrap_or(Level::Suggest);
@@ -531,7 +532,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure; a product's own refusal while looking.
-    pub fn agent_run(&self) -> Result<AgentRun> {
+    pub(crate) fn agent_run(&self) -> Result<AgentRun> {
         self.agent_run_at(OffsetDateTime::now_utc())
     }
 
@@ -542,7 +543,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::agent_run`].
-    pub fn agent_ask(&self) -> Result<AgentRun> {
+    pub(crate) fn agent_ask(&self) -> Result<AgentRun> {
         self.agent_look(OffsetDateTime::now_utc(), true)
     }
 
@@ -633,7 +634,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn agent_proposals(&self) -> Result<Vec<AgentProposal>> {
+    pub(crate) fn agent_proposals(&self) -> Result<Vec<AgentProposal>> {
         self.agent_proposals_at(OffsetDateTime::now_utc())
     }
 
@@ -654,7 +655,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `not_found`, `not_pending`, `out_of_range` above
     /// [`LATER_MAX_DAYS`].
-    pub fn agent_later(&self, id: &str, days: u32) -> Result<AgentProposal> {
+    pub(crate) fn agent_later(&self, id: &str, days: u32) -> Result<AgentProposal> {
         self.agent_later_at(id, days, OffsetDateTime::now_utc())
     }
 
@@ -685,7 +686,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn agent_log(&self, limit: u32) -> Result<Vec<AgentProposal>> {
+    pub(crate) fn agent_log(&self, limit: u32) -> Result<Vec<AgentProposal>> {
         self.agent_rows(
             "WHERE state != 'pending' ORDER BY decided_at DESC, created_at DESC, id",
             limit.min(LOG_MAX),
@@ -697,7 +698,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `not_found`, `not_pending` (decided or expired);
     /// `org_ceiling` for a kind the organization turned off.
-    pub fn agent_approve(&self, id: &str) -> Result<AgentProposal> {
+    pub(crate) fn agent_approve(&self, id: &str) -> Result<AgentProposal> {
         self.agent_expire(OffsetDateTime::now_utc())?;
         let kind: Option<String> = self
             .db()
@@ -720,7 +721,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected`: `not_found`, `not_pending`.
-    pub fn agent_decline(&self, id: &str) -> Result<AgentProposal> {
+    pub(crate) fn agent_decline(&self, id: &str) -> Result<AgentProposal> {
         self.agent_pending_only(id)?;
         let (action, payload): (String, String) = self.db().conn.query_row(
             "SELECT action, payload FROM agent_proposals WHERE id = ?1",
@@ -744,7 +745,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `not_found`, `not_done`, `cannot_undo` (the change can no
     /// longer be taken back).
-    pub fn agent_undo(&self, id: &str) -> Result<AgentProposal> {
+    pub(crate) fn agent_undo(&self, id: &str) -> Result<AgentProposal> {
         let (state, action, undo) = self.agent_row_parts(id)?;
         if state != "done" {
             return Err(rejected("not_done"));

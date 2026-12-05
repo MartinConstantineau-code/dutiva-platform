@@ -1,6 +1,6 @@
 /// The Flutter binding over `dutiva-core`.
 ///
-/// Call [RustLib.init] once at startup, then open a [DutivaCore].
+/// Transitional shared types and pure functions; product apps use their product entry points.
 library;
 
 export 'src/rust/api/core.dart';

@@ -176,6 +176,7 @@ fn scores(v: &Value) -> HrAuthenticity {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Everything assessed about a candidate, from the device's copy
     /// (offline). Empty for a member who is not an owner or admin, or who
@@ -183,7 +184,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_candidate_assessment(&self, candidate_id: &str) -> Result<HrAssessment> {
+    pub(crate) fn hr_candidate_assessment(&self, candidate_id: &str) -> Result<HrAssessment> {
         let mut out = HrAssessment::default();
         let Some(m) = self.hr_reader(Kind::Screening)? else {
             return Ok(out);
