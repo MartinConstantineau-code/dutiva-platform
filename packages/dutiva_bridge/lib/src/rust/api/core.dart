@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `business_check`, `call_action`, `careers_agent_in`, `careers_agent_out`, `careers_application_out`, `careers_package_out`, `careers_profile_in`, `careers_profile_out`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_profile`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `feed_item`, `guide_view`, `headline`, `holding`, `hr_advisor_reply_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_application_out`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_law_update_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_new_document_in`, `hr_note_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_overtime`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `invest_call`, `invest_calls`, `invest_score`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `of`, `ops_account_in`, `ops_account_out`, `ops_activity_in`, `ops_activity_out`, `ops_approval_out`, `ops_capital_call_in`, `ops_capital_call_out`, `ops_commitment_in`, `ops_commitment_out`, `ops_comms_draft_in`, `ops_comms_draft_out`, `ops_comms_log_in`, `ops_comms_log_out`, `ops_company_in`, `ops_company_out`, `ops_contact_in`, `ops_contact_out`, `ops_deal_in`, `ops_deal_out`, `ops_document_in`, `ops_document_link_in`, `ops_document_link_out`, `ops_document_out`, `ops_document_version_out`, `ops_door_out`, `ops_entity_in`, `ops_entity_out`, `ops_filing_in`, `ops_filing_out`, `ops_finance_decision_in`, `ops_finance_decision_out`, `ops_gov_decision_in`, `ops_gov_decision_out`, `ops_gov_record_in`, `ops_gov_record_out`, `ops_holding_in`, `ops_holding_out`, `ops_home_out`, `ops_knowledge_entry_in`, `ops_knowledge_entry_out`, `ops_membership_out`, `ops_movement_in`, `ops_movement_out`, `ops_notification_out`, `ops_officer_in`, `ops_officer_out`, `ops_opportunity_in`, `ops_opportunity_out`, `ops_party_in`, `ops_party_out`, `ops_plan_in`, `ops_plan_out`, `ops_plan_step_in`, `ops_plan_step_out`, `ops_shareholder_in`, `ops_shareholder_out`, `ops_task_in`, `ops_task_out`, `ops_workflow_in`, `ops_workflow_out`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_campaign_in`, `press_campaign_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_door_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `private_moment`, `review_desk`, `review_evidence`, `run`, `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_risk_accept_out`, `sentinel_suggestion_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`, `shared_checkin`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `business_check`, `call_action`, `careers_agent_in`, `careers_agent_out`, `careers_application_out`, `careers_package_out`, `careers_profile_in`, `careers_profile_out`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_profile`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `feed_item`, `guide_view`, `headline`, `holding`, `hr_aged_case_out`, `hr_analytics_out`, `hr_application_out`, `hr_attention_out`, `hr_case_in`, `hr_case_out`, `hr_door`, `hr_finding_in`, `hr_finding_out`, `hr_membership`, `hr_milestone_out`, `hr_note_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_overtime`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_termination`, `invest_call`, `invest_calls`, `invest_score`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `of`, `ops_account_in`, `ops_account_out`, `ops_activity_in`, `ops_activity_out`, `ops_approval_out`, `ops_capital_call_in`, `ops_capital_call_out`, `ops_commitment_in`, `ops_commitment_out`, `ops_comms_draft_in`, `ops_comms_draft_out`, `ops_comms_log_in`, `ops_comms_log_out`, `ops_company_in`, `ops_company_out`, `ops_contact_in`, `ops_contact_out`, `ops_deal_in`, `ops_deal_out`, `ops_document_in`, `ops_document_link_in`, `ops_document_link_out`, `ops_document_out`, `ops_document_version_out`, `ops_door_out`, `ops_entity_in`, `ops_entity_out`, `ops_filing_in`, `ops_filing_out`, `ops_finance_decision_in`, `ops_finance_decision_out`, `ops_gov_decision_in`, `ops_gov_decision_out`, `ops_gov_record_in`, `ops_gov_record_out`, `ops_holding_in`, `ops_holding_out`, `ops_home_out`, `ops_knowledge_entry_in`, `ops_knowledge_entry_out`, `ops_membership_out`, `ops_movement_in`, `ops_movement_out`, `ops_notification_out`, `ops_officer_in`, `ops_officer_out`, `ops_opportunity_in`, `ops_opportunity_out`, `ops_party_in`, `ops_party_out`, `ops_plan_in`, `ops_plan_out`, `ops_plan_step_in`, `ops_plan_step_out`, `ops_shareholder_in`, `ops_shareholder_out`, `ops_task_in`, `ops_task_out`, `ops_workflow_in`, `ops_workflow_out`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_campaign_in`, `press_campaign_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_door_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `private_moment`, `review_desk`, `review_evidence`, `run`, `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_risk_accept_out`, `sentinel_suggestion_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`, `shared_checkin`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -8216,7 +8216,8 @@ class HrAdvisorMessage {
 
 /// What a send gave back.
 class HrAdvisorReply {
-  /// `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent or kept).
+  /// `reply`, or `crisis` (show the fixed reply and the 988 card;
+  /// nothing was sent or kept).
   final String kind;
 
   /// The conversation it went into (none for a crisis turn).
@@ -8225,13 +8226,14 @@ class HrAdvisorReply {
   /// The Advisor's words (the fixed reply for a crisis turn).
   final String reply;
 
-  /// A crisis turn about someone else: 911 first.
+  /// A crisis turn about someone else being in danger: 911 first.
   final bool others;
 
-  /// The server's response mode, if it said.
+  /// The server's response mode (`hr`, `escalation`, `supportive`), if
+  /// it said.
   final String? mode;
 
-  /// The jurisdiction the server read, or its note.
+  /// The jurisdiction the server read, or its note when unknown.
   final String? jurisdiction;
 
   /// The legal basis the server named, in the member's language.
@@ -8243,10 +8245,13 @@ class HrAdvisorReply {
   /// The server says a professional should review this.
   final bool professionalReview;
 
-  /// Actions the server proposes this turn, for the member to confirm.
+  /// Actions the server proposes this turn, for the member to confirm
+  /// (`hr_actions`); never on a crisis turn or in support mode, never
+  /// kept with the conversation.
   final List<HrProposedAction> actions;
 
-  /// The reply stopped before it was finished.
+  /// The reply stopped before it was finished: the app offers to
+  /// continue.
   final bool cutShort;
 
   const HrAdvisorReply({
@@ -8520,7 +8525,7 @@ class HrAnswer {
   /// The question's id.
   final String id;
 
-  /// The answer.
+  /// The answer (an option's value, a date as `YYYY-MM-DD`).
   final String value;
 
   const HrAnswer({required this.id, required this.value});
@@ -8643,7 +8648,8 @@ class HrApplication {
           syncError == other.syncError;
 }
 
-/// Everything assessed about one candidate.
+/// Everything assessed about one candidate; each part `None` until the
+/// server has it.
 class HrAssessment {
   /// The evidence screening.
   final HrScreening? screening;
@@ -8786,28 +8792,28 @@ class HrAttention {
 
 /// A candidate's five authenticity scores.
 class HrAuthenticity {
-  /// Qualification.
+  /// `high`, `medium`, `low` or `insufficient`.
   final String qualification;
 
-  /// Evidence.
+  /// The same scale.
   final String evidence;
 
-  /// Capability.
+  /// The same scale.
   final String capability;
 
-  /// Reasoning.
+  /// The same scale.
   final String reasoning;
 
-  /// Motivation.
+  /// The same scale.
   final String motivation;
 
-  /// Overall.
+  /// `high`, `medium` or `low`.
   final String overall;
 
-  /// Why.
+  /// Why, line by line.
   final List<HrDataLine> explanations;
 
-  /// When they last changed.
+  /// When the scores last changed (RFC 3339).
   final String? updated;
 
   const HrAuthenticity({
@@ -9014,13 +9020,14 @@ class HrClaim {
   /// `high`, `medium` or `low`.
   final String confidence;
 
-  /// Specificity, or contribution clarity.
+  /// An experience's specificity (`specific`, `moderate`, `generic`) or an
+  /// outcome's contribution clarity (`clear`, `unclear`, `mixed`).
   final String quality;
 
   /// The figures an outcome names.
   final List<String> metrics;
 
-  /// What is missing.
+  /// What is missing, if the screening says.
   final String? missing;
 
   const HrClaim({
@@ -9054,7 +9061,7 @@ class HrClaim {
           missing == other.missing;
 }
 
-/// An organization its owner asked to delete, still theirs to keep.
+/// An organization its owner has asked to delete, still theirs to keep.
 class HrClosingOrganization {
   /// The organization's id.
   final String organizationId;
@@ -9065,7 +9072,7 @@ class HrClosingOrganization {
   /// When deletion was asked (RFC 3339).
   final String requestedAt;
 
-  /// When it is purged (RFC 3339); it may be kept until then.
+  /// When it is purged (RFC 3339); cancelling is possible until then.
   final String purgeAfter;
 
   const HrClosingOrganization({
@@ -9114,7 +9121,7 @@ class HrCount {
 
 /// One `key: value` line of a free-form part.
 class HrDataLine {
-  /// The key, dotted for nesting.
+  /// The key, dotted for nesting (`criteria.0.score`).
   final String key;
 
   /// The value, as text.
@@ -9166,10 +9173,11 @@ class HrDeadline {
 
 /// One block of a document, ready to draw.
 class HrDocBlock {
-  /// The block type.
+  /// `title`, `meta`, `letterhead`, `address`, `para`, `clause`, `sig`,
+  /// `ack`, `note` or `fill`.
   final String kind;
 
-  /// Its language.
+  /// The language it is in (`en` or `fr`).
   final String lang;
 
   /// A clause's number.
@@ -9181,16 +9189,16 @@ class HrDocBlock {
   /// The words.
   final List<HrSegment> segments;
 
-  /// The date line.
+  /// The date line opposite a letterhead.
   final String? date;
 
-  /// Signature roles.
+  /// The signature lines' roles.
   final List<String> roles;
 
-  /// A note's tone.
+  /// A note's tone: `info` or `risk`.
   final String? tone;
 
-  /// Ruled lines.
+  /// Ruled lines for a handwritten answer.
   final int? lines;
 
   /// `left` or `right`.
@@ -9239,21 +9247,21 @@ class HrDocBlock {
           align == other.align;
 }
 
-/// Where, in what language, for whom a document is drawn.
+/// What a document context is: where, how big, unionized.
 class HrDocContext {
   /// `ON`, `QC` or `FED`.
   final String jurisdiction;
 
-  /// `en` or `fr`.
+  /// The document's language, `en` or `fr`.
   final String lang;
 
   /// Today, `YYYY-MM-DD`.
   final String today;
 
-  /// The organization's name.
+  /// The organization's name (fills `{{org}}`).
   final String orgName;
 
-  /// Its headcount.
+  /// The organization's headcount.
   final int headcount;
 
   /// Under a collective agreement.
@@ -9292,16 +9300,17 @@ class HrDocContext {
 
 /// One entry of a document's audit trail.
 class HrDocEvent {
-  /// What happened.
+  /// What happened (`document_created`, `review_approved`,
+  /// `sent_for_signature`…).
   final String event;
 
-  /// Who.
+  /// Who did it, as recorded.
   final String actor;
 
-  /// More.
+  /// More, as recorded.
   final String? meta;
 
-  /// When.
+  /// When (RFC 3339).
   final String? at;
 
   const HrDocEvent({required this.event, required this.actor, this.meta, this.at});
@@ -9320,54 +9329,55 @@ class HrDocEvent {
           at == other.at;
 }
 
-/// A generated document.
+/// A generated document (`hr_generated_documents`).
 class HrDocument {
   /// Its id.
   final String id;
 
-  /// Its reference.
+  /// Its reference (`DOC-2026-1122-143005`).
   final String reference;
 
-  /// Its title.
+  /// Its title, in the member's language.
   final String title;
 
-  /// Its template.
+  /// The template it came from.
   final String templateTid;
 
-  /// The person.
+  /// The person it is about, if any.
   final String? employeeId;
 
-  /// The case.
+  /// The case it belongs to, if any.
   final String? caseId;
 
-  /// Its jurisdiction.
+  /// `ON`, `QC` or `FED`.
   final String jurisdiction;
 
-  /// Its language.
+  /// `en` or `fr`.
   final String language;
 
-  /// Its status.
+  /// `draft`, `approved`, `sent_for_signature`, `partially_signed`,
+  /// `signed`, `archived`…
   final String status;
 
-  /// Its signature's status.
+  /// The signature's status (`not_sent`, `sent`, `signed`, `declined`…).
   final String signatureStatus;
 
-  /// Its risk.
+  /// `low`, `medium` or `high`.
   final String risk;
 
-  /// The review asked for.
+  /// The review the template asks for.
   final String reviewStatus;
 
-  /// The current version.
+  /// The current version's number.
   final int currentVersion;
 
-  /// When it was made.
+  /// When it was made (RFC 3339).
   final String? createdAt;
 
-  /// Not yet on the server.
+  /// Changed here and not yet accepted by the server.
   final bool pendingSync;
 
-  /// The server's refusal.
+  /// The server's refusal, if any.
   final String? syncError;
 
   const HrDocument({
@@ -9431,7 +9441,8 @@ class HrDocument {
           syncError == other.syncError;
 }
 
-/// A document opened.
+/// A document opened: its record, its current content drawn, its trail
+/// and who signs.
 class HrDocumentDetail {
   /// The document.
   final HrDocument document;
@@ -9439,10 +9450,10 @@ class HrDocumentDetail {
   /// Its current version, drawn.
   final List<HrDocBlock> blocks;
 
-  /// Its audit trail.
+  /// Its audit trail, oldest first.
   final List<HrDocEvent> events;
 
-  /// Who signs.
+  /// Who signs, in order.
   final List<HrSigner> signers;
 
   const HrDocumentDetail({
@@ -9599,7 +9610,7 @@ class HrExpiry {
 
 /// A file an export made, ready to share.
 class HrExportFile {
-  /// Its file name.
+  /// Its file name (`dutiva-offer-letter-20261122.pdf`).
   final String name;
 
   /// Its media type.
@@ -9608,7 +9619,7 @@ class HrExportFile {
   /// Its bytes.
   final Uint8List bytes;
 
-  /// The export's id.
+  /// The export's id, as the watermark gives it.
   final String exportId;
 
   const HrExportFile({
@@ -9637,16 +9648,17 @@ class HrFieldSpec {
   /// Its key (the server's column).
   final String key;
 
-  /// `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines` or `person`.
+  /// `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines`
+  /// or `person`.
   final String kind;
 
   /// It must be filled.
   final bool required_;
 
-  /// The server's words, for `choice`.
+  /// The server's words, for `choice` (labels: `<kind>.<key>.<value>`).
   final List<String> options;
 
-  /// The most characters.
+  /// The most characters, for words.
   final int? max;
 
   const HrFieldSpec({
@@ -9673,7 +9685,7 @@ class HrFieldSpec {
           max == other.max;
 }
 
-/// One field's value, as words.
+/// One field's value, as words (a flag `true`/`false`, lines one per line).
 class HrFieldValue {
   /// The field's key.
   final String key;
@@ -9834,7 +9846,7 @@ class HrFlowOption {
   /// What it says.
   final String label;
 
-  /// Why pick it.
+  /// Why one would pick it.
   final String? detail;
 
   const HrFlowOption({required this.id, required this.label, this.detail});
@@ -9854,7 +9866,7 @@ class HrFlowOption {
 
 /// A run, where it stands.
 class HrFlowRun {
-  /// The run's id.
+  /// The run's id (on this device).
   final String id;
 
   /// The flow's slug.
@@ -9878,7 +9890,7 @@ class HrFlowRun {
   /// The path so far.
   final List<HrFlowAnswered> answered;
 
-  /// When it changed.
+  /// When it last changed (RFC 3339).
   final String? updatedAt;
 
   const HrFlowRun({
@@ -9921,12 +9933,12 @@ class HrFlowRun {
           updatedAt == other.updatedAt;
 }
 
-/// The step a run is at.
+/// The step a run is at, ready to draw.
 class HrFlowStep {
   /// Its id.
   final String id;
 
-  /// Its kind.
+  /// `choice`, `task`, `input`, `outcome`, `formula` or `result`.
   final String kind;
 
   /// Its title.
@@ -9938,37 +9950,37 @@ class HrFlowStep {
   /// What goes wrong here.
   final String? caution;
 
-  /// The choices.
+  /// The choices (`choice`).
   final List<HrFlowOption> options;
 
-  /// What to do.
+  /// What to do (`task`).
   final List<String> points;
 
-  /// The field's label.
+  /// The field's label (`input`).
   final String? label;
 
-  /// The field's unit.
+  /// The field's unit (`input`).
   final String? unit;
 
-  /// The field takes decimals.
+  /// The field takes decimals (`input`).
   final bool decimal;
 
-  /// An ending's tone.
+  /// `ok`, `caution` or `risk` (an ending).
   final String? tone;
 
-  /// Templates to make it official.
+  /// The templates to make it official, in order (an ending).
   final List<String> documents;
 
-  /// Why no document.
+  /// Why no document (an ending).
   final String? noDocument;
 
-  /// The figures.
+  /// The figures (`formula`).
   final List<HrFormulaLine> lines;
 
-  /// The score.
+  /// The score, out of 100 (`result`).
   final int? percent;
 
-  /// The score's parts.
+  /// The score's parts (`result`).
   final List<HrFlowDomain> domains;
 
   const HrFlowStep({
@@ -10034,7 +10046,7 @@ class HrFlowStep {
 
 /// A workflow, as the list shows it.
 class HrFlowSummary {
-  /// Its slug.
+  /// Its stable slug.
   final String slug;
 
   /// Its title.
@@ -10046,10 +10058,10 @@ class HrFlowSummary {
   /// The jurisdictions it covers.
   final List<String> jurisdictions;
 
-  /// Minutes a run takes.
+  /// About how long a run takes, in minutes.
   final int estMinutes;
 
-  /// It computes a figure.
+  /// It computes a figure (it takes numbers).
   final bool calculator;
 
   const HrFlowSummary({
@@ -10085,13 +10097,13 @@ class HrFlowSummary {
 
 /// One figure a formula ending shows.
 class HrFormulaLine {
-  /// What it is.
+  /// What it is, in the member's language.
   final String label;
 
-  /// The figure in words.
+  /// The figure in words (weeks), or empty for an amount.
   final String value;
 
-  /// An amount in dollars, to format as money.
+  /// An amount in dollars (decimal), for the app to format as money.
   final String? amount;
 
   const HrFormulaLine({required this.label, required this.value, this.amount});
@@ -10114,19 +10126,19 @@ class HrGenericRecord {
   /// Its id.
   final String id;
 
-  /// The person it belongs to.
+  /// The person it belongs to, if its kind does.
   final String? personId;
 
-  /// Its fields' values.
+  /// Its fields' values (blank ones left out).
   final List<HrFieldValue> values;
 
-  /// When it was made.
+  /// When it was made (RFC 3339).
   final String? createdAt;
 
-  /// Not yet on the server.
+  /// Changed here and not yet accepted by the server.
   final bool pendingSync;
 
-  /// The server's refusal.
+  /// The server's refusal, if any.
   final String? syncError;
 
   const HrGenericRecord({
@@ -10171,10 +10183,10 @@ class HrGuide {
   /// Per-jurisdiction notes.
   final List<HrGuideNote> notes;
 
-  /// Templates.
+  /// Templates to use with it.
   final List<String> relatedTemplates;
 
-  /// Workflows.
+  /// Workflows to run with it.
   final List<String> relatedFlows;
 
   const HrGuide({
@@ -10205,21 +10217,21 @@ class HrGuide {
           relatedFlows == other.relatedFlows;
 }
 
-/// A paragraph, list or contrast of a guide.
+/// One paragraph, list, or "instead of this, say that" of a guide.
 class HrGuideBlock {
   /// `p`, `list` or `contrast`.
   final String kind;
 
-  /// A paragraph.
+  /// A paragraph's words.
   final String? text;
 
   /// A list's items.
   final List<String> items;
 
-  /// What to do instead.
+  /// What to do instead (`contrast`).
   final String? instead;
 
-  /// What not to do.
+  /// What not to do (`contrast`).
   final String? notThis;
 
   const HrGuideBlock({
@@ -10248,7 +10260,7 @@ class HrGuideBlock {
 
 /// A note for one jurisdiction.
 class HrGuideNote {
-  /// The jurisdiction.
+  /// `ON`, `QC` or `FED`.
   final String jurisdiction;
 
   /// The note.
@@ -10273,7 +10285,7 @@ class HrGuideSection {
   /// Its heading.
   final String heading;
 
-  /// Its blocks.
+  /// Its blocks, lists grouped.
   final List<HrGuideBlock> blocks;
 
   const HrGuideSection({required this.heading, required this.blocks});
@@ -10290,9 +10302,9 @@ class HrGuideSection {
           blocks == other.blocks;
 }
 
-/// A guide or article, as the list shows it.
+/// A reference guide or knowledge article, as the list shows it.
 class HrGuideSummary {
-  /// Its slug or id.
+  /// Its slug (a guide) or id (an article).
   final String slug;
 
   /// Its title.
@@ -10304,13 +10316,13 @@ class HrGuideSummary {
   /// Its tag.
   final String tag;
 
-  /// Its jurisdictions.
+  /// The jurisdictions it covers.
   final List<String> jurisdictions;
 
-  /// Minutes to read.
+  /// Minutes to read; none for a short article.
   final int? readingMinutes;
 
-  /// A full guide.
+  /// A full guide (else a short article: its summary is all of it).
   final bool guide;
 
   const HrGuideSummary({
@@ -10347,24 +10359,24 @@ class HrGuideSummary {
           guide == other.guide;
 }
 
-/// A candidate's defense interview.
+/// A candidate's defense interview (the latest).
 class HrInterview {
-  /// Its format.
+  /// `defend_work`, `technical_deep_dive` or `behavioral`.
   final String format;
 
-  /// When.
+  /// When (RFC 3339).
   final String scheduled;
 
   /// Who interviews.
   final List<String> interviewers;
 
-  /// Its status.
+  /// `scheduled`, `completed` or `cancelled`.
   final String status;
 
-  /// The conversation.
+  /// The conversation, line by line.
   final List<HrDataLine> conversation;
 
-  /// The assessment.
+  /// The assessment, line by line.
   final List<HrDataLine> assessment;
 
   const HrInterview({
@@ -10428,12 +10440,12 @@ class HrInvitation {
           expiresAt == other.expiresAt;
 }
 
-/// A change in a watched law.
+/// A change in a law Dutiva watches (`law_updates`).
 class HrLawUpdate {
   /// Its id.
   final String id;
 
-  /// The jurisdiction.
+  /// `Ontario`, `Quebec` or `Federal`.
   final String jurisdiction;
 
   /// The law.
@@ -10442,13 +10454,13 @@ class HrLawUpdate {
   /// Where it is published.
   final String url;
 
-  /// What changed.
+  /// What changed, in the member's language where Dutiva wrote it.
   final String? summary;
 
-  /// A machine's analysis, not yet reviewed.
+  /// The analysis was a machine's, not yet reviewed by a person.
   final bool machine;
 
-  /// When noticed.
+  /// When Dutiva noticed it (RFC 3339).
   final String? detectedAt;
 
   const HrLawUpdate({
@@ -10608,37 +10620,38 @@ class HrMemoryFact {
   /// `person`, `case` or `thread`.
   final String scope;
 
-  /// Whose.
+  /// The person's, case's or conversation's id.
   final String entityId;
 
-  /// Its category.
+  /// Its category (`employment`, `compensation`, `matter`…).
   final String category;
 
-  /// The fact.
+  /// The fact, in the member's language.
   final String statement;
 
-  /// A person confirmed it.
+  /// A person confirmed it (else the Advisor inferred it).
   final bool confirmed;
 
-  /// Its status.
+  /// `proposed`, `needs_review`, `confirmed`…
   final String? status;
 
-  /// Where it came from.
+  /// Where it came from (`chat`, `document`, `manual`…).
   final String source;
 
-  /// When it was learned.
+  /// When it was learned (RFC 3339).
   final String? learnedAt;
 
   /// It is sensitive.
   final bool sensitive;
 
-  /// When a legal hold was placed on it.
+  /// When a legal hold was placed on it (RFC 3339): held, it cannot be
+  /// forgotten.
   final String? legalHoldSince;
 
-  /// Not yet on the server.
+  /// Changed here and not yet accepted by the server.
   final bool pendingSync;
 
-  /// The server's refusal.
+  /// The server's refusal, if any.
   final String? syncError;
 
   const HrMemoryFact({
@@ -10900,10 +10913,10 @@ class HrNewDocument {
   /// `en` or `fr`.
   final String language;
 
-  /// The person.
+  /// The person it is about.
   final String? employeeId;
 
-  /// The case.
+  /// The case it belongs to.
   final String? caseId;
 
   const HrNewDocument({
@@ -11503,10 +11516,10 @@ class HrQuestionOption {
 
 /// One record kind, as the app draws it.
 class HrRecordSpec {
-  /// Its name.
+  /// Its name (`leave`, `candidate`…).
   final String kind;
 
-  /// Its module.
+  /// The module it belongs to.
   final String module;
 
   /// It belongs to a person.
@@ -11518,7 +11531,7 @@ class HrRecordSpec {
   /// It cannot be changed once saved.
   final bool insertOnly;
 
-  /// Its fields.
+  /// Its fields, in order.
   final List<HrFieldSpec> fields;
 
   const HrRecordSpec({
@@ -11554,7 +11567,7 @@ class HrRecordSpec {
 
 /// A filled template.
 class HrRendered {
-  /// The blocks.
+  /// The blocks, in order.
   final List<HrDocBlock> blocks;
 
   /// Merge fields filled.
@@ -11672,13 +11685,13 @@ class HrScoreSnapshot {
 
 /// A candidate's evidence screening.
 class HrScreening {
-  /// The quality of the evidence.
+  /// `high`, `medium`, `low` or `generic`.
   final String evidenceQuality;
 
-  /// The confidence.
+  /// `high`, `medium` or `low`.
   final String confidence;
 
-  /// What could not be found.
+  /// What the screening could not find.
   final List<String> missingInfo;
 
   /// Relevant experience.
@@ -11690,25 +11703,25 @@ class HrScreening {
   /// Skills.
   final List<HrSkill> skills;
 
-  /// Scope: team size.
+  /// The scope: team size.
   final String teamSize;
 
-  /// Scope: scale.
+  /// The scope: scale.
   final String scale;
 
-  /// Scope: complexity.
+  /// The scope: complexity.
   final String complexity;
 
   /// The scope's confidence.
   final String scopeConfidence;
 
-  /// The trajectory.
+  /// `strong`, `moderate`, `flat` or `declining`.
   final String progression;
 
-  /// What shows it.
+  /// What shows the trajectory.
   final String trajectoryEvidence;
 
-  /// What was learned.
+  /// What the candidate learned along it.
   final String learning;
 
   /// The trajectory's confidence.
@@ -11717,7 +11730,7 @@ class HrScreening {
   /// The domain.
   final String domain;
 
-  /// Its level.
+  /// `expert`, `advanced`, `intermediate` or `beginner`.
   final String domainLevel;
 
   /// What shows it.
@@ -11793,7 +11806,8 @@ class HrScreening {
           domainConfidence == other.domainConfidence;
 }
 
-/// A run of a block's words.
+/// A run of a block's words: plain, a filled merge field, or one not yet
+/// filled (its name, spaced).
 class HrSegment {
   /// `text`, `filled` or `unfilled`.
   final String kind;
@@ -11826,13 +11840,13 @@ class HrSigner {
   /// `employer`, `employee`, `manager`, `hr` or `external`.
   final String kind;
 
-  /// Their place in the order.
+  /// Their place in the order (1 first).
   final int order;
 
-  /// Their status.
+  /// `pending`, `sent`, `viewed`, `signed` or `declined`.
   final String status;
 
-  /// When they signed.
+  /// When they signed (RFC 3339).
   final String? signedAt;
 
   const HrSigner({
@@ -11868,7 +11882,7 @@ class HrSigner {
 
 /// What a signing link opens.
 class HrSigningPackage {
-  /// The document's reference.
+  /// The document's reference (`DOC-…`).
   final String reference;
 
   /// Its title, in the document's language.
@@ -11889,7 +11903,7 @@ class HrSigningPackage {
   /// Their part: `pending`, `viewed`, `signed` or `declined`.
   final String status;
 
-  /// Whether they may sign now.
+  /// Whether they may sign now: their turn, and not yet done.
   final bool canSign;
 
   /// The signer whose turn it is, when it is someone else's.
@@ -11958,7 +11972,7 @@ class HrSkill {
   /// What shows it.
   final String evidence;
 
-  /// Its level.
+  /// `expert`, `advanced`, `intermediate` or `beginner`.
   final String proficiency;
 
   const HrSkill({
@@ -12182,7 +12196,7 @@ class HrTemplateCategory {
   /// Its id.
   final String id;
 
-  /// Its name.
+  /// Its name, in the member's language.
   final String name;
 
   /// What it holds.
@@ -12205,10 +12219,10 @@ class HrTemplateCategory {
 
 /// One question the wizard asks.
 class HrTemplateQuestion {
-  /// Its id.
+  /// Its id (the merge field it fills).
   final String id;
 
-  /// Its section.
+  /// The section it sits in.
   final String section;
 
   /// The question.
@@ -12223,10 +12237,10 @@ class HrTemplateQuestion {
   /// A placeholder.
   final String? placeholder;
 
-  /// A hint.
+  /// A hint under it.
   final String? hint;
 
-  /// The choices.
+  /// The choices, for `select` and `radio`.
   final List<HrQuestionOption> options;
 
   const HrTemplateQuestion({
@@ -12283,7 +12297,7 @@ class HrTemplateSummary {
   /// What it is for.
   final String description;
 
-  /// The jurisdictions it covers.
+  /// The jurisdictions it covers (`ON`, `QC`, `FED`).
   final List<String> jurisdictions;
 
   /// `low`, `medium` or `high`.
@@ -12292,16 +12306,16 @@ class HrTemplateSummary {
   /// A lawyer should review a document made from it.
   final bool requiresLawyerReview;
 
-  /// About how long the questions take.
+  /// About how long the questions take, in minutes.
   final int? estMinutes;
 
-  /// Who it is about.
+  /// Who it is about: `candidate`, `employee`, `org` or `external`.
   final String? subject;
 
   /// It delivers English and French in one document.
   final bool bilingual;
 
-  /// `required`, `applies`, `below` or `union`.
+  /// `required`, `applies`, `below` or `union`, for this organization.
   final String applicability;
 
   /// Why, in the member's language.
@@ -12383,7 +12397,7 @@ class HrTerminationPay {
 
 /// A support request's receipt.
 class HrTicket {
-  /// Its reference.
+  /// Its reference, to quote.
   final String reference;
 
   /// Its status.
@@ -12405,13 +12419,13 @@ class HrTicket {
 
 /// A candidate's work sample.
 class HrWorkSample {
-  /// Its type.
+  /// `product_manager`, `sales`, `engineer`, `marketer` or `general`.
   final String assessmentType;
 
-  /// The scenario.
+  /// The scenario set.
   final String scenario;
 
-  /// What was handed in.
+  /// What the candidate handed in.
   final String submission;
 
   /// AI help was allowed.
@@ -12420,22 +12434,22 @@ class HrWorkSample {
   /// AI use was detected.
   final bool aiDetected;
 
-  /// How long it took.
+  /// How long it took, as written.
   final String? timeTaken;
 
-  /// Its status.
+  /// `pending`, `in_progress`, `completed` or `skipped`.
   final String status;
 
   /// Who evaluated it.
   final String? evaluator;
 
-  /// The evaluation.
+  /// The evaluation, line by line.
   final List<HrDataLine> evaluation;
 
-  /// When assigned.
+  /// When it was assigned (RFC 3339).
   final String? assigned;
 
-  /// When completed.
+  /// When it was completed (RFC 3339).
   final String? completed;
 
   const HrWorkSample({

@@ -191,133 +191,21 @@ const TEMPLATE_SIZE_TRIGGERS: [(&str, u32); 1] = [("T15", 50)];
 
 // ------------------------------------------------------------------ views
 
-/// One template, as the library lists it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrTemplateSummary {
-    /// Its display id (`T01`…).
-    pub tid: String,
-    /// Its stable key.
-    pub key: String,
-    /// Its category's id.
-    pub category: String,
-    /// Its name, in the member's language.
-    pub name: String,
-    /// What it is for.
-    pub description: String,
-    /// The jurisdictions it covers (`ON`, `QC`, `FED`).
-    pub jurisdictions: Vec<String>,
-    /// `low`, `medium` or `high`.
-    pub risk: String,
-    /// A lawyer should review a document made from it.
-    pub requires_lawyer_review: bool,
-    /// About how long the questions take, in minutes.
-    pub est_minutes: Option<u32>,
-    /// Who it is about: `candidate`, `employee`, `org` or `external`.
-    pub subject: Option<String>,
-    /// It delivers English and French in one document.
-    pub bilingual: bool,
-    /// `required`, `applies`, `below` or `union`, for this organization.
-    pub applicability: String,
-    /// Why, in the member's language.
-    pub applicability_reason: String,
-}
+pub use dutiva_types::hr::HrTemplateSummary;
 
-/// A category of templates.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrTemplateCategory {
-    /// Its id.
-    pub id: String,
-    /// Its name, in the member's language.
-    pub name: String,
-    /// What it holds.
-    pub description: String,
-}
+pub use dutiva_types::hr::HrTemplateCategory;
 
-/// One choice of a question.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrQuestionOption {
-    /// What is stored.
-    pub value: String,
-    /// What the member reads.
-    pub label: String,
-}
+pub use dutiva_types::hr::HrQuestionOption;
 
-/// One question the wizard asks.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrTemplateQuestion {
-    /// Its id (the merge field it fills).
-    pub id: String,
-    /// The section it sits in.
-    pub section: String,
-    /// The question.
-    pub label: String,
-    /// `text`, `textarea`, `date`, `number`, `select` or `radio`.
-    pub kind: String,
-    /// It must be answered.
-    pub required: bool,
-    /// A placeholder.
-    pub placeholder: Option<String>,
-    /// A hint under it.
-    pub hint: Option<String>,
-    /// The choices, for `select` and `radio`.
-    pub options: Vec<HrQuestionOption>,
-}
+pub use dutiva_types::hr::HrTemplateQuestion;
 
-/// One answer to a question.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrAnswer {
-    /// The question's id.
-    pub id: String,
-    /// The answer (an option's value, a date as `YYYY-MM-DD`).
-    pub value: String,
-}
+pub use dutiva_types::hr::HrAnswer;
 
-/// A run of a block's words: plain, a filled merge field, or one not yet
-/// filled (its name, spaced).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrSegment {
-    /// `text`, `filled` or `unfilled`.
-    pub kind: String,
-    /// The words.
-    pub text: String,
-}
+pub use dutiva_types::hr::HrSegment;
 
-/// One block of a document, ready to draw.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrDocBlock {
-    /// `title`, `meta`, `letterhead`, `address`, `para`, `clause`, `sig`,
-    /// `ack`, `note` or `fill`.
-    pub kind: String,
-    /// The language it is in (`en` or `fr`).
-    pub lang: String,
-    /// A clause's number.
-    pub n: Option<u32>,
-    /// A clause's heading.
-    pub heading: Option<String>,
-    /// The words.
-    pub segments: Vec<HrSegment>,
-    /// The date line opposite a letterhead.
-    pub date: Option<String>,
-    /// The signature lines' roles.
-    pub roles: Vec<String>,
-    /// A note's tone: `info` or `risk`.
-    pub tone: Option<String>,
-    /// Ruled lines for a handwritten answer.
-    pub lines: Option<u32>,
-    /// `left` or `right`.
-    pub align: Option<String>,
-}
+pub use dutiva_types::hr::HrDocBlock;
 
-/// A filled template.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrRendered {
-    /// The blocks, in order.
-    pub blocks: Vec<HrDocBlock>,
-    /// Merge fields filled.
-    pub filled: u32,
-    /// Merge fields in all.
-    pub total: u32,
-}
+pub use dutiva_types::hr::HrRendered;
 
 // ----------------------------------------------------------------- engine
 
@@ -668,22 +556,7 @@ pub fn hr_document_questions(tid: &str, lang: &str) -> Result<Vec<HrTemplateQues
         .collect())
 }
 
-/// What a document context is: where, how big, unionized.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrDocContext {
-    /// `ON`, `QC` or `FED`.
-    pub jurisdiction: String,
-    /// The document's language, `en` or `fr`.
-    pub lang: String,
-    /// Today, `YYYY-MM-DD`.
-    pub today: String,
-    /// The organization's name (fills `{{org}}`).
-    pub org_name: String,
-    /// The organization's headcount.
-    pub headcount: u32,
-    /// Under a collective agreement.
-    pub unionized: bool,
-}
+pub use dutiva_types::hr::HrDocContext;
 
 /// Fills a template for `ctx` with `answers`: the blocks whose gates pass,
 /// their merge fields filled, and how many fields are filled. A bilingual
@@ -774,105 +647,15 @@ fn missing_required(t: &Template, answers: &BTreeMap<String, String>) -> Vec<Str
 
 // -------------------------------------------------------------- documents
 
-/// A generated document (`hr_generated_documents`).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrDocument {
-    /// Its id.
-    pub id: String,
-    /// Its reference (`DOC-2026-1122-143005`).
-    pub reference: String,
-    /// Its title, in the member's language.
-    pub title: String,
-    /// The template it came from.
-    pub template_tid: String,
-    /// The person it is about, if any.
-    pub employee_id: Option<String>,
-    /// The case it belongs to, if any.
-    pub case_id: Option<String>,
-    /// `ON`, `QC` or `FED`.
-    pub jurisdiction: String,
-    /// `en` or `fr`.
-    pub language: String,
-    /// `draft`, `approved`, `sent_for_signature`, `partially_signed`,
-    /// `signed`, `archived`…
-    pub status: String,
-    /// The signature's status (`not_sent`, `sent`, `signed`, `declined`…).
-    pub signature_status: String,
-    /// `low`, `medium` or `high`.
-    pub risk: String,
-    /// The review the template asks for.
-    pub review_status: String,
-    /// The current version's number.
-    pub current_version: u32,
-    /// When it was made (RFC 3339).
-    pub created_at: Option<String>,
-    /// Changed here and not yet accepted by the server.
-    pub pending_sync: bool,
-    /// The server's refusal, if any.
-    pub sync_error: Option<String>,
-}
+pub use dutiva_types::hr::HrDocument;
 
-/// One entry of a document's audit trail.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrDocEvent {
-    /// What happened (`document_created`, `review_approved`,
-    /// `sent_for_signature`…).
-    pub event: String,
-    /// Who did it, as recorded.
-    pub actor: String,
-    /// More, as recorded.
-    pub meta: Option<String>,
-    /// When (RFC 3339).
-    pub at: Option<String>,
-}
+pub use dutiva_types::hr::HrDocEvent;
 
-/// One person asked to sign.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrSigner {
-    /// Their name.
-    pub name: String,
-    /// Their email.
-    pub email: String,
-    /// `employer`, `employee`, `manager`, `hr` or `external`.
-    pub kind: String,
-    /// Their place in the order (1 first).
-    pub order: u32,
-    /// `pending`, `sent`, `viewed`, `signed` or `declined`.
-    pub status: String,
-    /// When they signed (RFC 3339).
-    pub signed_at: Option<String>,
-}
+pub use dutiva_types::hr::HrSigner;
 
-/// A document opened: its record, its current content drawn, its trail
-/// and who signs.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrDocumentDetail {
-    /// The document.
-    pub document: HrDocument,
-    /// Its current version, drawn.
-    pub blocks: Vec<HrDocBlock>,
-    /// Its audit trail, oldest first.
-    pub events: Vec<HrDocEvent>,
-    /// Who signs, in order.
-    pub signers: Vec<HrSigner>,
-}
+pub use dutiva_types::hr::HrDocumentDetail;
 
-/// A new document from a template.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrNewDocument {
-    /// The template.
-    pub tid: String,
-    /// The answers.
-    pub answers: Vec<HrAnswer>,
-    /// `ON`, `QC` or `FED`.
-    pub jurisdiction: String,
-    /// `en` or `fr`.
-    pub language: String,
-    /// The person it is about.
-    pub employee_id: Option<String>,
-    /// The case it belongs to.
-    pub case_id: Option<String>,
-}
+pub use dutiva_types::hr::HrNewDocument;
 
 fn s(v: &Value, k: &str) -> Option<String> {
     v.get(k).and_then(Value::as_str).map(str::to_owned)

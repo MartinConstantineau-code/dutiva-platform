@@ -16,7 +16,7 @@ use uuid::Uuid;
 
 use crate::api::Core;
 use crate::error::{CoreError, Result};
-use crate::hr_documents::{HrDocBlock, draw_stored};
+use crate::hr_documents::draw_stored;
 use crate::hr_work::invalid;
 
 /// Stored on the recipient's row with the signature; bumped when the
@@ -28,32 +28,7 @@ const IMAGE_LIMIT: usize = 1024 * 1024;
 /// The longest signed name.
 const NAME_LIMIT: usize = 200;
 
-/// What a signing link opens.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrSigningPackage {
-    /// The document's reference (`DOC-…`).
-    pub reference: String,
-    /// Its title, in the document's language.
-    pub title: String,
-    /// The document's language (`en` or `fr`).
-    pub language: String,
-    /// Its frozen content, drawn.
-    pub blocks: Vec<HrDocBlock>,
-    /// The person the link was sent to.
-    pub signer_name: String,
-    /// Their email.
-    pub signer_email: String,
-    /// Their part: `pending`, `viewed`, `signed` or `declined`.
-    pub status: String,
-    /// Whether they may sign now: their turn, and not yet done.
-    pub can_sign: bool,
-    /// The signer whose turn it is, when it is someone else's.
-    pub waiting_name: Option<String>,
-    /// Their email.
-    pub waiting_email: Option<String>,
-    /// Whether every signer has signed.
-    pub document_signed: bool,
-}
+pub use dutiva_types::hr::HrSigningPackage;
 
 /// A token is a UUID; anything else is a bad link, never sent.
 fn token_of(token: &str) -> Result<String> {

@@ -32,20 +32,7 @@ pub const MAX_TEXT: usize = 18_000;
 pub const MAX_ALL_TEXT: usize = 40_000;
 const NAME_MAX: usize = 120;
 
-/// A file attached to the next Advisor message.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrAttachment {
-    /// Its id, to remove it.
-    pub id: String,
-    /// `image` or `document`.
-    pub kind: String,
-    /// Its file name.
-    pub name: String,
-    /// Its size in bytes.
-    pub size: u64,
-    /// Its text was cut to fit.
-    pub truncated: bool,
-}
+pub use dutiva_types::hr::HrAttachment;
 
 /// An attachment as the core holds it: the image's data URL or the
 /// document's text.

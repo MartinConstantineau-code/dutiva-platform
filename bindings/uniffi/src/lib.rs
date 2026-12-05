@@ -5962,12 +5962,7 @@ impl DutivaCore {
 
     /// The organizations the signed-in person owns and asked to delete.
     pub fn hr_closing_organizations(&self) -> Result<Vec<HrClosingOrganization>> {
-        Ok(self
-            .0
-            .hr_closing_organizations()?
-            .into_iter()
-            .map(hr_closing_organization_out)
-            .collect())
+        Ok(self.0.hr_closing_organizations()?)
     }
 
     /// Keeps an organization its owner asked to delete, before its purge.
@@ -5983,12 +5978,7 @@ impl DutivaCore {
 
     /// The open cases' and tasks' due dates, soonest first (offline).
     pub fn hr_deadlines(&self) -> Result<Vec<HrDeadline>> {
-        Ok(self
-            .0
-            .hr_deadlines()?
-            .into_iter()
-            .map(hr_deadline_out)
-            .collect())
+        Ok(self.0.hr_deadlines()?)
     }
 
     /// The member's organizations, as last read.
@@ -6190,11 +6180,7 @@ impl DutivaCore {
         text: String,
         lang: String,
     ) -> Result<HrAdvisorReply> {
-        Ok(hr_advisor_reply_out(self.0.hr_advisor_send(
-            thread_id.as_deref(),
-            &text,
-            &lang,
-        )?))
+        Ok(self.0.hr_advisor_send(thread_id.as_deref(), &text, &lang)?)
     }
 
     /// Builds a turn for a model on this device.
@@ -6216,11 +6202,9 @@ impl DutivaCore {
         text: String,
         reply: String,
     ) -> Result<HrAdvisorReply> {
-        Ok(hr_advisor_reply_out(self.0.hr_advisor_local_answer(
-            thread_id.as_deref(),
-            &text,
-            &reply,
-        )?))
+        Ok(self
+            .0
+            .hr_advisor_local_answer(thread_id.as_deref(), &text, &reply)?)
     }
 
     /// Deletes one conversation: here, or on the server first (online).
@@ -6236,22 +6220,17 @@ impl DutivaCore {
 
     /// The organization's documents.
     pub fn hr_documents(&self, lang: String) -> Result<Vec<HrDocument>> {
-        Ok(self
-            .0
-            .hr_documents(&lang)?
-            .into_iter()
-            .map(hr_document_out)
-            .collect())
+        Ok(self.0.hr_documents(&lang)?)
     }
 
     /// One document, its current version drawn, its trail and signers.
     pub fn hr_document(&self, id: String, lang: String) -> Result<HrDocumentDetail> {
-        Ok(hr_document_detail_out(self.0.hr_document(&id, &lang)?))
+        Ok(self.0.hr_document(&id, &lang)?)
     }
 
     /// Makes a document from a template; returns its id.
     pub fn hr_create_document(&self, new: HrNewDocument) -> Result<String> {
-        Ok(self.0.hr_create_document(&hr_new_document_in(new))?)
+        Ok(self.0.hr_create_document(&new)?)
     }
 
     /// Approves a draft.
@@ -6271,7 +6250,6 @@ impl DutivaCore {
         signers: Vec<HrSigner>,
         lang: String,
     ) -> Result<()> {
-        let signers: Vec<_> = signers.into_iter().map(hr_signer_in).collect();
         Ok(self.0.hr_send_for_signature(&id, &signers, &lang)?)
     }
 
@@ -6282,22 +6260,17 @@ impl DutivaCore {
 
     /// Starts a workflow run, kept on this device.
     pub fn hr_flow_start(&self, slug: String, lang: String) -> Result<HrFlowRun> {
-        Ok(hr_flow_run_out(self.0.hr_flow_start(&slug, &lang)?))
+        Ok(self.0.hr_flow_start(&slug, &lang)?)
     }
 
     /// A run, where it stands.
     pub fn hr_flow_run(&self, id: String, lang: String) -> Result<HrFlowRun> {
-        Ok(hr_flow_run_out(self.0.hr_flow_run(&id, &lang)?))
+        Ok(self.0.hr_flow_run(&id, &lang)?)
     }
 
     /// The runs on this device, newest first.
     pub fn hr_flow_runs(&self, lang: String) -> Result<Vec<HrFlowRun>> {
-        Ok(self
-            .0
-            .hr_flow_runs(&lang)?
-            .into_iter()
-            .map(hr_flow_run_out)
-            .collect())
+        Ok(self.0.hr_flow_runs(&lang)?)
     }
 
     /// Answers the step a run is at.
@@ -6307,12 +6280,12 @@ impl DutivaCore {
         answer: Option<String>,
         lang: String,
     ) -> Result<HrFlowRun> {
-        Ok(hr_flow_run_out(self.0.hr_flow_answer(&id, answer, &lang)?))
+        Ok(self.0.hr_flow_answer(&id, answer, &lang)?)
     }
 
     /// Goes back one step.
     pub fn hr_flow_back(&self, id: String, lang: String) -> Result<HrFlowRun> {
-        Ok(hr_flow_run_out(self.0.hr_flow_back(&id, &lang)?))
+        Ok(self.0.hr_flow_back(&id, &lang)?)
     }
 
     /// Forgets a run.
@@ -6322,12 +6295,7 @@ impl DutivaCore {
 
     /// The law changes Dutiva noticed, newest first.
     pub fn hr_law_updates(&self, lang: String) -> Result<Vec<HrLawUpdate>> {
-        Ok(self
-            .0
-            .hr_law_updates(&lang)?
-            .into_iter()
-            .map(hr_law_update_out)
-            .collect())
+        Ok(self.0.hr_law_updates(&lang)?)
     }
 
     /// The records of `kind`, for one person when given.
@@ -6336,12 +6304,7 @@ impl DutivaCore {
         kind: String,
         person_id: Option<String>,
     ) -> Result<Vec<HrGenericRecord>> {
-        Ok(self
-            .0
-            .hr_records(&kind, person_id.as_deref())?
-            .into_iter()
-            .map(hr_generic_record_out)
-            .collect())
+        Ok(self.0.hr_records(&kind, person_id.as_deref())?)
     }
 
     /// Adds (empty id) or changes a record of `kind`; returns its id.
@@ -6352,7 +6315,6 @@ impl DutivaCore {
         person_id: Option<String>,
         values: Vec<HrFieldValue>,
     ) -> Result<String> {
-        let values: Vec<_> = values.into_iter().map(hr_field_value_in).collect();
         Ok(self
             .0
             .hr_save_record(&kind, &id, person_id.as_deref(), &values)?)
@@ -6446,12 +6408,9 @@ impl DutivaCore {
         description: String,
         lang: String,
     ) -> Result<HrTicket> {
-        Ok(hr_ticket_out(self.0.hr_support_request(
-            &category,
-            &subject,
-            &description,
-            &lang,
-        )?))
+        Ok(self
+            .0
+            .hr_support_request(&category, &subject, &description, &lang)?)
     }
 
     /// The Advisor's facts, for one person, case or conversation when given.
@@ -6463,10 +6422,7 @@ impl DutivaCore {
     ) -> Result<Vec<HrMemoryFact>> {
         Ok(self
             .0
-            .hr_memory_facts(scope.as_deref(), entity_id.as_deref(), &lang)?
-            .into_iter()
-            .map(hr_memory_fact_out)
-            .collect())
+            .hr_memory_facts(scope.as_deref(), entity_id.as_deref(), &lang)?)
     }
 
     /// Confirms a fact the Advisor inferred.
@@ -6507,16 +6463,12 @@ impl DutivaCore {
 
     /// Everything assessed about a candidate (offline; owners and admins).
     pub fn hr_candidate_assessment(&self, candidate_id: String) -> Result<HrAssessment> {
-        Ok(hr_assessment_out(
-            self.0.hr_candidate_assessment(&candidate_id)?,
-        ))
+        Ok(self.0.hr_candidate_assessment(&candidate_id)?)
     }
 
     /// A signed document as a watermarked PDF (online; owners and admins).
     pub fn hr_export_document_pdf(&self, id: String, lang: String) -> Result<HrExportFile> {
-        Ok(hr_export_file_out(
-            self.0.hr_export_document_pdf(&id, &lang)?,
-        ))
+        Ok(self.0.hr_export_document_pdf(&id, &lang)?)
     }
 
     /// Any document's current version as a watermarked PDF or Word file
@@ -6527,9 +6479,7 @@ impl DutivaCore {
         lang: String,
         format: String,
     ) -> Result<HrExportFile> {
-        Ok(hr_export_file_out(
-            self.0.hr_export_document(&id, &lang, &format)?,
-        ))
+        Ok(self.0.hr_export_document(&id, &lang, &format)?)
     }
 
     /// A document's stored copies, newest first (offline).
@@ -6549,12 +6499,12 @@ impl DutivaCore {
 
     /// A signed document's completion record as text.
     pub fn hr_completion_record(&self, id: String, lang: String) -> Result<HrExportFile> {
-        Ok(hr_export_file_out(self.0.hr_completion_record(&id, &lang)?))
+        Ok(self.0.hr_completion_record(&id, &lang)?)
     }
 
     /// What a signing link opens; no session is used (online).
     pub fn hr_signing_package(&self, token: String) -> Result<HrSigningPackage> {
-        Ok(hr_signing_package_out(self.0.hr_signing_package(&token)?))
+        Ok(self.0.hr_signing_package(&token)?)
     }
 
     /// Notes that the signer opened the document (best effort).
@@ -6593,16 +6543,12 @@ impl DutivaCore {
 
     /// Attaches a file to the next Advisor message, read on this device.
     pub fn hr_advisor_attach(&self, name: String, bytes: Vec<u8>) -> Result<HrAttachment> {
-        Ok(hr_attachment_out(self.0.hr_advisor_attach(&name, &bytes)?))
+        Ok(self.0.hr_advisor_attach(&name, &bytes)?)
     }
 
     /// What is attached to the next message, in order.
     pub fn hr_advisor_attachments(&self) -> Vec<HrAttachment> {
-        self.0
-            .hr_advisor_attachments()
-            .into_iter()
-            .map(hr_attachment_out)
-            .collect()
+        self.0.hr_advisor_attachments()
     }
 
     /// Removes one attachment.
@@ -11210,460 +11156,7 @@ fn hr_obligation_in(x: HrObligation) -> dutiva_core::hr_compliance::HrObligation
 
 // ------------------------------------------- The Advisor (ADR-0021)
 
-/// What a send gave back.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrAdvisorReply {
-    /// `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent or kept).
-    pub kind: String,
-    /// The conversation it went into (none for a crisis turn).
-    pub thread_id: Option<String>,
-    /// The Advisor's words (the fixed reply for a crisis turn).
-    pub reply: String,
-    /// A crisis turn about someone else: 911 first.
-    pub others: bool,
-    /// The server's response mode, if it said.
-    pub mode: Option<String>,
-    /// The jurisdiction the server read, or its note.
-    pub jurisdiction: Option<String>,
-    /// The legal basis the server named, in the member's language.
-    pub legal_basis: Vec<String>,
-    /// The server's warnings and notices, in the member's language.
-    pub notes: Vec<String>,
-    /// The server says a professional should review this.
-    pub professional_review: bool,
-    /// Actions the server proposes this turn, for the member to confirm.
-    pub actions: Vec<HrProposedAction>,
-    /// The reply stopped before it was finished.
-    pub cut_short: bool,
-}
-
-fn hr_advisor_reply_out(x: dutiva_core::hr_advisor::HrAdvisorReply) -> HrAdvisorReply {
-    HrAdvisorReply {
-        kind: x.kind,
-        thread_id: x.thread_id,
-        reply: x.reply,
-        others: x.others,
-        mode: x.mode,
-        jurisdiction: x.jurisdiction,
-        legal_basis: x.legal_basis,
-        notes: x.notes,
-        professional_review: x.professional_review,
-        actions: x.actions,
-        cut_short: x.cut_short,
-    }
-}
-
 // --------------------------------------- HR documents (ADR-0020, decision 8)
-
-/// One template, as the library lists it.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrTemplateSummary {
-    /// Its display id (`T01`…).
-    pub tid: String,
-    /// Its stable key.
-    pub key: String,
-    /// Its category's id.
-    pub category: String,
-    /// Its name, in the member's language.
-    pub name: String,
-    /// What it is for.
-    pub description: String,
-    /// The jurisdictions it covers.
-    pub jurisdictions: Vec<String>,
-    /// `low`, `medium` or `high`.
-    pub risk: String,
-    /// A lawyer should review a document made from it.
-    pub requires_lawyer_review: bool,
-    /// About how long the questions take.
-    pub est_minutes: Option<u32>,
-    /// Who it is about.
-    pub subject: Option<String>,
-    /// It delivers English and French in one document.
-    pub bilingual: bool,
-    /// `required`, `applies`, `below` or `union`.
-    pub applicability: String,
-    /// Why, in the member's language.
-    pub applicability_reason: String,
-}
-
-/// A category of templates.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrTemplateCategory {
-    /// Its id.
-    pub id: String,
-    /// Its name.
-    pub name: String,
-    /// What it holds.
-    pub description: String,
-}
-
-/// One choice of a question.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrQuestionOption {
-    /// What is stored.
-    pub value: String,
-    /// What the member reads.
-    pub label: String,
-}
-
-/// One question the wizard asks.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrTemplateQuestion {
-    /// Its id.
-    pub id: String,
-    /// Its section.
-    pub section: String,
-    /// The question.
-    pub label: String,
-    /// `text`, `textarea`, `date`, `number`, `select` or `radio`.
-    pub kind: String,
-    /// It must be answered.
-    pub required: bool,
-    /// A placeholder.
-    pub placeholder: Option<String>,
-    /// A hint.
-    pub hint: Option<String>,
-    /// The choices.
-    pub options: Vec<HrQuestionOption>,
-}
-
-/// One answer to a question.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrAnswer {
-    /// The question's id.
-    pub id: String,
-    /// The answer.
-    pub value: String,
-}
-
-/// A run of a block's words.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrSegment {
-    /// `text`, `filled` or `unfilled`.
-    pub kind: String,
-    /// The words.
-    pub text: String,
-}
-
-/// One block of a document, ready to draw.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrDocBlock {
-    /// The block type.
-    pub kind: String,
-    /// Its language.
-    pub lang: String,
-    /// A clause's number.
-    pub n: Option<u32>,
-    /// A clause's heading.
-    pub heading: Option<String>,
-    /// The words.
-    pub segments: Vec<HrSegment>,
-    /// The date line.
-    pub date: Option<String>,
-    /// Signature roles.
-    pub roles: Vec<String>,
-    /// A note's tone.
-    pub tone: Option<String>,
-    /// Ruled lines.
-    pub lines: Option<u32>,
-    /// `left` or `right`.
-    pub align: Option<String>,
-}
-
-/// A filled template.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrRendered {
-    /// The blocks.
-    pub blocks: Vec<HrDocBlock>,
-    /// Merge fields filled.
-    pub filled: u32,
-    /// Merge fields in all.
-    pub total: u32,
-}
-
-/// Where, in what language, for whom a document is drawn.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrDocContext {
-    /// `ON`, `QC` or `FED`.
-    pub jurisdiction: String,
-    /// `en` or `fr`.
-    pub lang: String,
-    /// Today, `YYYY-MM-DD`.
-    pub today: String,
-    /// The organization's name.
-    pub org_name: String,
-    /// Its headcount.
-    pub headcount: u32,
-    /// Under a collective agreement.
-    pub unionized: bool,
-}
-
-/// A generated document.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrDocument {
-    /// Its id.
-    pub id: String,
-    /// Its reference.
-    pub reference: String,
-    /// Its title.
-    pub title: String,
-    /// Its template.
-    pub template_tid: String,
-    /// The person.
-    pub employee_id: Option<String>,
-    /// The case.
-    pub case_id: Option<String>,
-    /// Its jurisdiction.
-    pub jurisdiction: String,
-    /// Its language.
-    pub language: String,
-    /// Its status.
-    pub status: String,
-    /// Its signature's status.
-    pub signature_status: String,
-    /// Its risk.
-    pub risk: String,
-    /// The review asked for.
-    pub review_status: String,
-    /// The current version.
-    pub current_version: u32,
-    /// When it was made.
-    pub created_at: Option<String>,
-    /// Not yet on the server.
-    pub pending_sync: bool,
-    /// The server's refusal.
-    pub sync_error: Option<String>,
-}
-
-/// One entry of a document's audit trail.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrDocEvent {
-    /// What happened.
-    pub event: String,
-    /// Who.
-    pub actor: String,
-    /// More.
-    pub meta: Option<String>,
-    /// When.
-    pub at: Option<String>,
-}
-
-/// One person asked to sign.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrSigner {
-    /// Their name.
-    pub name: String,
-    /// Their email.
-    pub email: String,
-    /// `employer`, `employee`, `manager`, `hr` or `external`.
-    pub kind: String,
-    /// Their place in the order.
-    pub order: u32,
-    /// Their status.
-    pub status: String,
-    /// When they signed.
-    pub signed_at: Option<String>,
-}
-
-/// A document opened.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrDocumentDetail {
-    /// The document.
-    pub document: HrDocument,
-    /// Its current version, drawn.
-    pub blocks: Vec<HrDocBlock>,
-    /// Its audit trail.
-    pub events: Vec<HrDocEvent>,
-    /// Who signs.
-    pub signers: Vec<HrSigner>,
-}
-
-/// A new document from a template.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrNewDocument {
-    /// The template.
-    pub tid: String,
-    /// The answers.
-    pub answers: Vec<HrAnswer>,
-    /// `ON`, `QC` or `FED`.
-    pub jurisdiction: String,
-    /// `en` or `fr`.
-    pub language: String,
-    /// The person.
-    pub employee_id: Option<String>,
-    /// The case.
-    pub case_id: Option<String>,
-}
-
-fn hr_template_summary_out(x: dutiva_core::hr_documents::HrTemplateSummary) -> HrTemplateSummary {
-    HrTemplateSummary {
-        tid: x.tid,
-        key: x.key,
-        category: x.category,
-        name: x.name,
-        description: x.description,
-        jurisdictions: x.jurisdictions,
-        risk: x.risk,
-        requires_lawyer_review: x.requires_lawyer_review,
-        est_minutes: x.est_minutes,
-        subject: x.subject,
-        bilingual: x.bilingual,
-        applicability: x.applicability,
-        applicability_reason: x.applicability_reason,
-    }
-}
-
-fn hr_template_category_out(
-    x: dutiva_core::hr_documents::HrTemplateCategory,
-) -> HrTemplateCategory {
-    HrTemplateCategory {
-        id: x.id,
-        name: x.name,
-        description: x.description,
-    }
-}
-
-fn hr_question_option_out(x: dutiva_core::hr_documents::HrQuestionOption) -> HrQuestionOption {
-    HrQuestionOption {
-        value: x.value,
-        label: x.label,
-    }
-}
-
-fn hr_template_question_out(
-    x: dutiva_core::hr_documents::HrTemplateQuestion,
-) -> HrTemplateQuestion {
-    HrTemplateQuestion {
-        id: x.id,
-        section: x.section,
-        label: x.label,
-        kind: x.kind,
-        required: x.required,
-        placeholder: x.placeholder,
-        hint: x.hint,
-        options: x.options.into_iter().map(hr_question_option_out).collect(),
-    }
-}
-
-fn hr_answer_in(x: HrAnswer) -> dutiva_core::hr_documents::HrAnswer {
-    dutiva_core::hr_documents::HrAnswer {
-        id: x.id,
-        value: x.value,
-    }
-}
-
-fn hr_segment_out(x: dutiva_core::hr_documents::HrSegment) -> HrSegment {
-    HrSegment {
-        kind: x.kind,
-        text: x.text,
-    }
-}
-
-fn hr_doc_block_out(x: dutiva_core::hr_documents::HrDocBlock) -> HrDocBlock {
-    HrDocBlock {
-        kind: x.kind,
-        lang: x.lang,
-        n: x.n,
-        heading: x.heading,
-        segments: x.segments.into_iter().map(hr_segment_out).collect(),
-        date: x.date,
-        roles: x.roles,
-        tone: x.tone,
-        lines: x.lines,
-        align: x.align,
-    }
-}
-
-fn hr_rendered_out(x: dutiva_core::hr_documents::HrRendered) -> HrRendered {
-    HrRendered {
-        blocks: x.blocks.into_iter().map(hr_doc_block_out).collect(),
-        filled: x.filled,
-        total: x.total,
-    }
-}
-
-fn hr_doc_context_in(x: HrDocContext) -> dutiva_core::hr_documents::HrDocContext {
-    dutiva_core::hr_documents::HrDocContext {
-        jurisdiction: x.jurisdiction,
-        lang: x.lang,
-        today: x.today,
-        org_name: x.org_name,
-        headcount: x.headcount,
-        unionized: x.unionized,
-    }
-}
-
-fn hr_document_out(x: dutiva_core::hr_documents::HrDocument) -> HrDocument {
-    HrDocument {
-        id: x.id,
-        reference: x.reference,
-        title: x.title,
-        template_tid: x.template_tid,
-        employee_id: x.employee_id,
-        case_id: x.case_id,
-        jurisdiction: x.jurisdiction,
-        language: x.language,
-        status: x.status,
-        signature_status: x.signature_status,
-        risk: x.risk,
-        review_status: x.review_status,
-        current_version: x.current_version,
-        created_at: x.created_at,
-        pending_sync: x.pending_sync,
-        sync_error: x.sync_error,
-    }
-}
-
-fn hr_doc_event_out(x: dutiva_core::hr_documents::HrDocEvent) -> HrDocEvent {
-    HrDocEvent {
-        event: x.event,
-        actor: x.actor,
-        meta: x.meta,
-        at: x.at,
-    }
-}
-
-fn hr_signer_out(x: dutiva_core::hr_documents::HrSigner) -> HrSigner {
-    HrSigner {
-        name: x.name,
-        email: x.email,
-        kind: x.kind,
-        order: x.order,
-        status: x.status,
-        signed_at: x.signed_at,
-    }
-}
-
-fn hr_signer_in(x: HrSigner) -> dutiva_core::hr_documents::HrSigner {
-    dutiva_core::hr_documents::HrSigner {
-        name: x.name,
-        email: x.email,
-        kind: x.kind,
-        order: x.order,
-        status: x.status,
-        signed_at: x.signed_at,
-    }
-}
-
-fn hr_document_detail_out(x: dutiva_core::hr_documents::HrDocumentDetail) -> HrDocumentDetail {
-    HrDocumentDetail {
-        document: hr_document_out(x.document),
-        blocks: x.blocks.into_iter().map(hr_doc_block_out).collect(),
-        events: x.events.into_iter().map(hr_doc_event_out).collect(),
-        signers: x.signers.into_iter().map(hr_signer_out).collect(),
-    }
-}
-
-fn hr_new_document_in(x: HrNewDocument) -> dutiva_core::hr_documents::HrNewDocument {
-    dutiva_core::hr_documents::HrNewDocument {
-        tid: x.tid,
-        answers: x.answers.into_iter().map(hr_answer_in).collect(),
-        jurisdiction: x.jurisdiction,
-        language: x.language,
-        employee_id: x.employee_id,
-        case_id: x.case_id,
-    }
-}
 
 /// The HR template library, in `lang`, with how each applies to an
 /// organization of `headcount` people.
@@ -11674,18 +11167,12 @@ pub fn hr_document_templates(
     unionized: bool,
 ) -> Vec<HrTemplateSummary> {
     dutiva_core::hr_documents::hr_document_templates(&lang, headcount, unionized)
-        .into_iter()
-        .map(hr_template_summary_out)
-        .collect()
 }
 
 /// The library's categories, in order.
 #[uniffi::export]
 pub fn hr_document_categories(lang: String) -> Vec<HrTemplateCategory> {
     dutiva_core::hr_documents::hr_document_categories(&lang)
-        .into_iter()
-        .map(hr_template_category_out)
-        .collect()
 }
 
 /// A template's questions.
@@ -11694,12 +11181,9 @@ pub fn hr_document_categories(lang: String) -> Vec<HrTemplateCategory> {
 /// `InvalidHr("no_template")`.
 #[uniffi::export]
 pub fn hr_document_questions(tid: String, lang: String) -> Result<Vec<HrTemplateQuestion>> {
-    Ok(
-        dutiva_core::hr_documents::hr_document_questions(&tid, &lang)?
-            .into_iter()
-            .map(hr_template_question_out)
-            .collect(),
-    )
+    Ok(dutiva_core::hr_documents::hr_document_questions(
+        &tid, &lang,
+    )?)
 }
 
 /// A template filled with `answers` for `ctx`.
@@ -11712,370 +11196,23 @@ pub fn hr_render_document(
     answers: Vec<HrAnswer>,
     ctx: HrDocContext,
 ) -> Result<HrRendered> {
-    let answers: Vec<_> = answers.into_iter().map(hr_answer_in).collect();
-    Ok(hr_rendered_out(
-        dutiva_core::hr_documents::hr_render_document(&tid, &answers, &hr_doc_context_in(ctx))?,
-    ))
+    Ok(dutiva_core::hr_documents::hr_render_document(
+        &tid, &answers, &ctx,
+    )?)
 }
 
 // ---------------------------------------- HR workflows and knowledge (ADR-0020)
-
-/// A workflow, as the list shows it.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrFlowSummary {
-    /// Its slug.
-    pub slug: String,
-    /// Its title.
-    pub title: String,
-    /// What it is for.
-    pub summary: String,
-    /// The jurisdictions it covers.
-    pub jurisdictions: Vec<String>,
-    /// Minutes a run takes.
-    pub est_minutes: u32,
-    /// It computes a figure.
-    pub calculator: bool,
-}
-
-/// One choice at a step.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrFlowOption {
-    /// Its id.
-    pub id: String,
-    /// What it says.
-    pub label: String,
-    /// Why pick it.
-    pub detail: Option<String>,
-}
-
-/// One part of a score.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrFlowDomain {
-    /// What it measures.
-    pub domain: String,
-    /// Points.
-    pub total: u32,
-    /// Points available.
-    pub max: u32,
-}
-
-/// One figure a formula ending shows.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrFormulaLine {
-    /// What it is.
-    pub label: String,
-    /// The figure in words.
-    pub value: String,
-    /// An amount in dollars, to format as money.
-    pub amount: Option<String>,
-}
-
-/// The step a run is at.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrFlowStep {
-    /// Its id.
-    pub id: String,
-    /// Its kind.
-    pub kind: String,
-    /// Its title.
-    pub title: String,
-    /// What it is for.
-    pub body: String,
-    /// What goes wrong here.
-    pub caution: Option<String>,
-    /// The choices.
-    pub options: Vec<HrFlowOption>,
-    /// What to do.
-    pub points: Vec<String>,
-    /// The field's label.
-    pub label: Option<String>,
-    /// The field's unit.
-    pub unit: Option<String>,
-    /// The field takes decimals.
-    pub decimal: bool,
-    /// An ending's tone.
-    pub tone: Option<String>,
-    /// Templates to make it official.
-    pub documents: Vec<String>,
-    /// Why no document.
-    pub no_document: Option<String>,
-    /// The figures.
-    pub lines: Vec<HrFormulaLine>,
-    /// The score.
-    pub percent: Option<u32>,
-    /// The score's parts.
-    pub domains: Vec<HrFlowDomain>,
-}
-
-/// One answered step of a run.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrFlowAnswered {
-    /// The step's title.
-    pub step: String,
-    /// What was chosen or typed.
-    pub answer: Option<String>,
-}
-
-/// A run, where it stands.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrFlowRun {
-    /// The run's id.
-    pub id: String,
-    /// The flow's slug.
-    pub slug: String,
-    /// The flow's title.
-    pub title: String,
-    /// The step it is at.
-    pub step: HrFlowStep,
-    /// How far, 0 to 100.
-    pub progress: u32,
-    /// There is a step to go back to.
-    pub can_back: bool,
-    /// It has ended.
-    pub complete: bool,
-    /// The path so far.
-    pub answered: Vec<HrFlowAnswered>,
-    /// When it changed.
-    pub updated_at: Option<String>,
-}
-
-/// A guide or article, as the list shows it.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrGuideSummary {
-    /// Its slug or id.
-    pub slug: String,
-    /// Its title.
-    pub title: String,
-    /// What it covers.
-    pub summary: String,
-    /// Its tag.
-    pub tag: String,
-    /// Its jurisdictions.
-    pub jurisdictions: Vec<String>,
-    /// Minutes to read.
-    pub reading_minutes: Option<u32>,
-    /// A full guide.
-    pub guide: bool,
-}
-
-/// A paragraph, list or contrast of a guide.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrGuideBlock {
-    /// `p`, `list` or `contrast`.
-    pub kind: String,
-    /// A paragraph.
-    pub text: Option<String>,
-    /// A list's items.
-    pub items: Vec<String>,
-    /// What to do instead.
-    pub instead: Option<String>,
-    /// What not to do.
-    pub not_this: Option<String>,
-}
-
-/// A section of a guide.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrGuideSection {
-    /// Its heading.
-    pub heading: String,
-    /// Its blocks.
-    pub blocks: Vec<HrGuideBlock>,
-}
-
-/// A note for one jurisdiction.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrGuideNote {
-    /// The jurisdiction.
-    pub jurisdiction: String,
-    /// The note.
-    pub text: String,
-}
-
-/// A guide opened.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrGuide {
-    /// Its summary.
-    pub summary: HrGuideSummary,
-    /// Its sections.
-    pub sections: Vec<HrGuideSection>,
-    /// Per-jurisdiction notes.
-    pub notes: Vec<HrGuideNote>,
-    /// Templates.
-    pub related_templates: Vec<String>,
-    /// Workflows.
-    pub related_flows: Vec<String>,
-}
-
-/// A change in a watched law.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrLawUpdate {
-    /// Its id.
-    pub id: String,
-    /// The jurisdiction.
-    pub jurisdiction: String,
-    /// The law.
-    pub law_name: String,
-    /// Where it is published.
-    pub url: String,
-    /// What changed.
-    pub summary: Option<String>,
-    /// A machine's analysis, not yet reviewed.
-    pub machine: bool,
-    /// When noticed.
-    pub detected_at: Option<String>,
-}
-
-fn hr_flow_summary_out(x: dutiva_core::hr_flows::HrFlowSummary) -> HrFlowSummary {
-    HrFlowSummary {
-        slug: x.slug,
-        title: x.title,
-        summary: x.summary,
-        jurisdictions: x.jurisdictions,
-        est_minutes: x.est_minutes,
-        calculator: x.calculator,
-    }
-}
-
-fn hr_flow_option_out(x: dutiva_core::hr_flows::HrFlowOption) -> HrFlowOption {
-    HrFlowOption {
-        id: x.id,
-        label: x.label,
-        detail: x.detail,
-    }
-}
-
-fn hr_flow_domain_out(x: dutiva_core::hr_flows::HrFlowDomain) -> HrFlowDomain {
-    HrFlowDomain {
-        domain: x.domain,
-        total: x.total,
-        max: x.max,
-    }
-}
-
-fn hr_formula_line_out(x: dutiva_core::hr_flows::HrFormulaLine) -> HrFormulaLine {
-    HrFormulaLine {
-        label: x.label,
-        value: x.value,
-        amount: x.amount,
-    }
-}
-
-fn hr_flow_step_out(x: dutiva_core::hr_flows::HrFlowStep) -> HrFlowStep {
-    HrFlowStep {
-        id: x.id,
-        kind: x.kind,
-        title: x.title,
-        body: x.body,
-        caution: x.caution,
-        options: x.options.into_iter().map(hr_flow_option_out).collect(),
-        points: x.points,
-        label: x.label,
-        unit: x.unit,
-        decimal: x.decimal,
-        tone: x.tone,
-        documents: x.documents,
-        no_document: x.no_document,
-        lines: x.lines.into_iter().map(hr_formula_line_out).collect(),
-        percent: x.percent,
-        domains: x.domains.into_iter().map(hr_flow_domain_out).collect(),
-    }
-}
-
-fn hr_flow_answered_out(x: dutiva_core::hr_flows::HrFlowAnswered) -> HrFlowAnswered {
-    HrFlowAnswered {
-        step: x.step,
-        answer: x.answer,
-    }
-}
-
-fn hr_flow_run_out(x: dutiva_core::hr_flows::HrFlowRun) -> HrFlowRun {
-    HrFlowRun {
-        id: x.id,
-        slug: x.slug,
-        title: x.title,
-        step: hr_flow_step_out(x.step),
-        progress: x.progress,
-        can_back: x.can_back,
-        complete: x.complete,
-        answered: x.answered.into_iter().map(hr_flow_answered_out).collect(),
-        updated_at: x.updated_at,
-    }
-}
-
-fn hr_guide_summary_out(x: dutiva_core::hr_flows::HrGuideSummary) -> HrGuideSummary {
-    HrGuideSummary {
-        slug: x.slug,
-        title: x.title,
-        summary: x.summary,
-        tag: x.tag,
-        jurisdictions: x.jurisdictions,
-        reading_minutes: x.reading_minutes,
-        guide: x.guide,
-    }
-}
-
-fn hr_guide_block_out(x: dutiva_core::hr_flows::HrGuideBlock) -> HrGuideBlock {
-    HrGuideBlock {
-        kind: x.kind,
-        text: x.text,
-        items: x.items,
-        instead: x.instead,
-        not_this: x.not_this,
-    }
-}
-
-fn hr_guide_section_out(x: dutiva_core::hr_flows::HrGuideSection) -> HrGuideSection {
-    HrGuideSection {
-        heading: x.heading,
-        blocks: x.blocks.into_iter().map(hr_guide_block_out).collect(),
-    }
-}
-
-fn hr_guide_note_out(x: dutiva_core::hr_flows::HrGuideNote) -> HrGuideNote {
-    HrGuideNote {
-        jurisdiction: x.jurisdiction,
-        text: x.text,
-    }
-}
-
-fn hr_guide_out(x: dutiva_core::hr_flows::HrGuide) -> HrGuide {
-    HrGuide {
-        summary: hr_guide_summary_out(x.summary),
-        sections: x.sections.into_iter().map(hr_guide_section_out).collect(),
-        notes: x.notes.into_iter().map(hr_guide_note_out).collect(),
-        related_templates: x.related_templates,
-        related_flows: x.related_flows,
-    }
-}
-
-fn hr_law_update_out(x: dutiva_core::hr_flows::HrLawUpdate) -> HrLawUpdate {
-    HrLawUpdate {
-        id: x.id,
-        jurisdiction: x.jurisdiction,
-        law_name: x.law_name,
-        url: x.url,
-        summary: x.summary,
-        machine: x.machine,
-        detected_at: x.detected_at,
-    }
-}
 
 /// Every HR workflow, in `lang`.
 #[uniffi::export]
 pub fn hr_flows(lang: String) -> Vec<HrFlowSummary> {
     dutiva_core::hr_flows::hr_flows(&lang)
-        .into_iter()
-        .map(hr_flow_summary_out)
-        .collect()
 }
 
 /// The HR guides, then the short articles, in `lang`.
 #[uniffi::export]
 pub fn hr_guides(lang: String) -> Vec<HrGuideSummary> {
     dutiva_core::hr_flows::hr_guides(&lang)
-        .into_iter()
-        .map(hr_guide_summary_out)
-        .collect()
 }
 
 /// One HR guide.
@@ -12084,192 +11221,20 @@ pub fn hr_guides(lang: String) -> Vec<HrGuideSummary> {
 /// `InvalidHr("not_found")`.
 #[uniffi::export]
 pub fn hr_guide(slug: String, lang: String) -> Result<HrGuide> {
-    Ok(hr_guide_out(dutiva_core::hr_flows::hr_guide(&slug, &lang)?))
+    Ok(dutiva_core::hr_flows::hr_guide(&slug, &lang)?)
 }
 
 // ------------------------------------------- HR schema-driven records (ADR-0020)
-
-/// One field, as the app draws its form.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrFieldSpec {
-    /// Its key (the server's column).
-    pub key: String,
-    /// `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines` or `person`.
-    pub kind: String,
-    /// It must be filled.
-    pub required: bool,
-    /// The server's words, for `choice`.
-    pub options: Vec<String>,
-    /// The most characters.
-    pub max: Option<u32>,
-}
-
-/// One record kind, as the app draws it.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrRecordSpec {
-    /// Its name.
-    pub kind: String,
-    /// Its module.
-    pub module: String,
-    /// It belongs to a person.
-    pub of_person: bool,
-    /// The field that titles it.
-    pub title: String,
-    /// It cannot be changed once saved.
-    pub insert_only: bool,
-    /// Its fields.
-    pub fields: Vec<HrFieldSpec>,
-}
-
-/// One field's value, as words.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrFieldValue {
-    /// The field's key.
-    pub key: String,
-    /// Its value.
-    pub value: String,
-}
-
-/// One record of a kind.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrGenericRecord {
-    /// Its id.
-    pub id: String,
-    /// The person it belongs to.
-    pub person_id: Option<String>,
-    /// Its fields' values.
-    pub values: Vec<HrFieldValue>,
-    /// When it was made.
-    pub created_at: Option<String>,
-    /// Not yet on the server.
-    pub pending_sync: bool,
-    /// The server's refusal.
-    pub sync_error: Option<String>,
-}
-
-fn hr_field_spec_out(x: dutiva_core::hr_more::HrFieldSpec) -> HrFieldSpec {
-    HrFieldSpec {
-        key: x.key,
-        kind: x.kind,
-        required: x.required,
-        options: x.options,
-        max: x.max,
-    }
-}
-
-fn hr_record_spec_out(x: dutiva_core::hr_more::HrRecordSpec) -> HrRecordSpec {
-    HrRecordSpec {
-        kind: x.kind,
-        module: x.module,
-        of_person: x.of_person,
-        title: x.title,
-        insert_only: x.insert_only,
-        fields: x.fields.into_iter().map(hr_field_spec_out).collect(),
-    }
-}
-
-fn hr_field_value_out(x: dutiva_core::hr_more::HrFieldValue) -> HrFieldValue {
-    HrFieldValue {
-        key: x.key,
-        value: x.value,
-    }
-}
-
-fn hr_field_value_in(x: HrFieldValue) -> dutiva_core::hr_more::HrFieldValue {
-    dutiva_core::hr_more::HrFieldValue {
-        key: x.key,
-        value: x.value,
-    }
-}
-
-fn hr_generic_record_out(x: dutiva_core::hr_more::HrGenericRecord) -> HrGenericRecord {
-    HrGenericRecord {
-        id: x.id,
-        person_id: x.person_id,
-        values: x.values.into_iter().map(hr_field_value_out).collect(),
-        created_at: x.created_at,
-        pending_sync: x.pending_sync,
-        sync_error: x.sync_error,
-    }
-}
 
 /// Every schema-driven HR record kind, with its fields.
 #[uniffi::export]
 pub fn hr_record_specs() -> Vec<HrRecordSpec> {
     dutiva_core::hr_more::hr_record_specs()
-        .into_iter()
-        .map(hr_record_spec_out)
-        .collect()
 }
 
 // ------------------------------------------------ HR settings (ADR-0020)
 
 // ------------------------------------- HR export, support, memory (ADR-0020)
-
-/// One fact the Advisor keeps.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrMemoryFact {
-    /// Its id.
-    pub id: String,
-    /// `person`, `case` or `thread`.
-    pub scope: String,
-    /// Whose.
-    pub entity_id: String,
-    /// Its category.
-    pub category: String,
-    /// The fact.
-    pub statement: String,
-    /// A person confirmed it.
-    pub confirmed: bool,
-    /// Its status.
-    pub status: Option<String>,
-    /// Where it came from.
-    pub source: String,
-    /// When it was learned.
-    pub learned_at: Option<String>,
-    /// It is sensitive.
-    pub sensitive: bool,
-    /// When a legal hold was placed on it.
-    pub legal_hold_since: Option<String>,
-    /// Not yet on the server.
-    pub pending_sync: bool,
-    /// The server's refusal.
-    pub sync_error: Option<String>,
-}
-
-/// A support request's receipt.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrTicket {
-    /// Its reference.
-    pub reference: String,
-    /// Its status.
-    pub status: String,
-}
-
-fn hr_memory_fact_out(x: dutiva_core::hr_care::HrMemoryFact) -> HrMemoryFact {
-    HrMemoryFact {
-        id: x.id,
-        scope: x.scope,
-        entity_id: x.entity_id,
-        category: x.category,
-        statement: x.statement,
-        confirmed: x.confirmed,
-        status: x.status,
-        source: x.source,
-        learned_at: x.learned_at,
-        sensitive: x.sensitive,
-        legal_hold_since: x.legal_hold_since,
-        pending_sync: x.pending_sync,
-        sync_error: x.sync_error,
-    }
-}
-
-fn hr_ticket_out(x: dutiva_core::hr_care::HrTicket) -> HrTicket {
-    HrTicket {
-        reference: x.reference,
-        status: x.status,
-    }
-}
 
 // ------------------------------------------------- HR analytics (ADR-0020)
 
@@ -12425,10 +11390,18 @@ fn hr_analytics_out(x: dutiva_core::hr_analytics::HrAnalytics) -> HrAnalytics {
 }
 
 pub use dutiva_types::hr::{
-    HrActionItem, HrActionOutcome, HrAdvisorMessage, HrAdvisorThread, HrAdvisorTurn, HrChatLine,
-    HrCount, HrExpiries, HrExpiry, HrInvitation, HrLeaveNow, HrModelProvider, HrModelRoute,
-    HrMonthPoint, HrNotification, HrOrganization, HrOwnModel, HrProposedAction, HrScore,
-    HrScoreComponent, HrScoreSnapshot, HrTeamMember,
+    HrActionItem, HrActionOutcome, HrAdvisorMessage, HrAdvisorReply, HrAdvisorThread,
+    HrAdvisorTurn, HrAnswer, HrAssessment, HrAttachment, HrAuthenticity, HrChatLine, HrClaim,
+    HrClosingOrganization, HrCount, HrDataLine, HrDeadline, HrDocBlock, HrDocContext, HrDocEvent,
+    HrDocument, HrDocumentDetail, HrExpiries, HrExpiry, HrExportFile, HrFieldSpec, HrFieldValue,
+    HrFlowAnswered, HrFlowDomain, HrFlowOption, HrFlowRun, HrFlowStep, HrFlowSummary,
+    HrFormulaLine, HrGenericRecord, HrGuide, HrGuideBlock, HrGuideNote, HrGuideSection,
+    HrGuideSummary, HrInterview, HrInvitation, HrLawUpdate, HrLeaveNow, HrMemoryFact,
+    HrModelProvider, HrModelRoute, HrMonthPoint, HrNewDocument, HrNotification, HrOrganization,
+    HrOwnModel, HrProposedAction, HrQuestionOption, HrRecordSpec, HrRendered, HrScore,
+    HrScoreComponent, HrScoreSnapshot, HrScreening, HrSegment, HrSigner, HrSigningPackage, HrSkill,
+    HrTeamMember, HrTemplateCategory, HrTemplateQuestion, HrTemplateSummary, HrTicket,
+    HrWorkSample,
 };
 
 /// One month's value.
@@ -12788,19 +11761,67 @@ pub struct HrAdvisorTurn {
     pub lines: Vec<HrChatLine>,
 }
 
-// ------------------------------------------------- HR candidate assessments (ADR-0020)
+/// A file attached to the next Advisor message.
+#[uniffi::remote(Record)]
+pub struct HrAttachment {
+    /// Its id, to remove it.
+    pub id: String,
+    /// `image` or `document`.
+    pub kind: String,
+    /// Its file name.
+    pub name: String,
+    /// Its size in bytes.
+    pub size: u64,
+    /// Its text was cut to fit.
+    pub truncated: bool,
+}
+
+/// A support request's receipt.
+#[uniffi::remote(Record)]
+pub struct HrTicket {
+    /// Its reference, to quote.
+    pub reference: String,
+    /// Its status.
+    pub status: String,
+}
+
+/// An organization its owner has asked to delete, still theirs to keep.
+#[uniffi::remote(Record)]
+pub struct HrClosingOrganization {
+    /// The organization's id.
+    pub organization_id: String,
+    /// Its name.
+    pub name: String,
+    /// When deletion was asked (RFC 3339).
+    pub requested_at: String,
+    /// When it is purged (RFC 3339); cancelling is possible until then.
+    pub purge_after: String,
+}
+
+/// One dated item on the calendar.
+#[uniffi::remote(Record)]
+pub struct HrDeadline {
+    /// `case` or `task`.
+    pub kind: String,
+    /// The record's id.
+    pub id: String,
+    /// Its title.
+    pub title: String,
+    /// The day it is due (`YYYY-MM-DD`).
+    pub date: String,
+}
 
 /// One `key: value` line of a free-form part.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct HrDataLine {
-    /// The key, dotted for nesting.
+    /// The key, dotted for nesting (`criteria.0.score`).
     pub key: String,
     /// The value, as text.
     pub value: String,
 }
 
 /// A claim the screening weighed.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct HrClaim {
     /// What the candidate claims.
     pub claim: String,
@@ -12808,16 +11829,17 @@ pub struct HrClaim {
     pub evidence: String,
     /// `high`, `medium` or `low`.
     pub confidence: String,
-    /// Specificity, or contribution clarity.
+    /// An experience's specificity (`specific`, `moderate`, `generic`) or an
+    /// outcome's contribution clarity (`clear`, `unclear`, `mixed`).
     pub quality: String,
     /// The figures an outcome names.
     pub metrics: Vec<String>,
-    /// What is missing.
+    /// What is missing, if the screening says.
     pub missing: Option<String>,
 }
 
 /// A skill the screening looked for.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct HrSkill {
     /// The skill.
     pub skill: String,
@@ -12825,18 +11847,18 @@ pub struct HrSkill {
     pub demonstrated: bool,
     /// What shows it.
     pub evidence: String,
-    /// Its level.
+    /// `expert`, `advanced`, `intermediate` or `beginner`.
     pub proficiency: String,
 }
 
 /// A candidate's evidence screening.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct HrScreening {
-    /// The quality of the evidence.
+    /// `high`, `medium`, `low` or `generic`.
     pub evidence_quality: String,
-    /// The confidence.
+    /// `high`, `medium` or `low`.
     pub confidence: String,
-    /// What could not be found.
+    /// What the screening could not find.
     pub missing_info: Vec<String>,
     /// Relevant experience.
     pub experience: Vec<HrClaim>,
@@ -12844,25 +11866,25 @@ pub struct HrScreening {
     pub outcomes: Vec<HrClaim>,
     /// Skills.
     pub skills: Vec<HrSkill>,
-    /// Scope: team size.
+    /// The scope: team size.
     pub team_size: String,
-    /// Scope: scale.
+    /// The scope: scale.
     pub scale: String,
-    /// Scope: complexity.
+    /// The scope: complexity.
     pub complexity: String,
     /// The scope's confidence.
     pub scope_confidence: String,
-    /// The trajectory.
+    /// `strong`, `moderate`, `flat` or `declining`.
     pub progression: String,
-    /// What shows it.
+    /// What shows the trajectory.
     pub trajectory_evidence: String,
-    /// What was learned.
+    /// What the candidate learned along it.
     pub learning: String,
     /// The trajectory's confidence.
     pub trajectory_confidence: String,
     /// The domain.
     pub domain: String,
-    /// Its level.
+    /// `expert`, `advanced`, `intermediate` or `beginner`.
     pub domain_level: String,
     /// What shows it.
     pub domain_evidence: String,
@@ -12871,69 +11893,698 @@ pub struct HrScreening {
 }
 
 /// A candidate's work sample.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct HrWorkSample {
-    /// Its type.
+    /// `product_manager`, `sales`, `engineer`, `marketer` or `general`.
     pub assessment_type: String,
-    /// The scenario.
+    /// The scenario set.
     pub scenario: String,
-    /// What was handed in.
+    /// What the candidate handed in.
     pub submission: String,
     /// AI help was allowed.
     pub ai_allowed: bool,
     /// AI use was detected.
     pub ai_detected: bool,
-    /// How long it took.
+    /// How long it took, as written.
     pub time_taken: Option<String>,
-    /// Its status.
+    /// `pending`, `in_progress`, `completed` or `skipped`.
     pub status: String,
     /// Who evaluated it.
     pub evaluator: Option<String>,
-    /// The evaluation.
+    /// The evaluation, line by line.
     pub evaluation: Vec<HrDataLine>,
-    /// When assigned.
+    /// When it was assigned (RFC 3339).
     pub assigned: Option<String>,
-    /// When completed.
+    /// When it was completed (RFC 3339).
     pub completed: Option<String>,
 }
 
-/// A candidate's defense interview.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+/// A candidate's defense interview (the latest).
+#[uniffi::remote(Record)]
 pub struct HrInterview {
-    /// Its format.
+    /// `defend_work`, `technical_deep_dive` or `behavioral`.
     pub format: String,
-    /// When.
+    /// When (RFC 3339).
     pub scheduled: String,
     /// Who interviews.
     pub interviewers: Vec<String>,
-    /// Its status.
+    /// `scheduled`, `completed` or `cancelled`.
     pub status: String,
-    /// The conversation.
+    /// The conversation, line by line.
     pub conversation: Vec<HrDataLine>,
-    /// The assessment.
+    /// The assessment, line by line.
     pub assessment: Vec<HrDataLine>,
 }
 
 /// A candidate's five authenticity scores.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct HrAuthenticity {
-    /// Qualification.
+    /// `high`, `medium`, `low` or `insufficient`.
     pub qualification: String,
-    /// Evidence.
+    /// The same scale.
     pub evidence: String,
-    /// Capability.
+    /// The same scale.
     pub capability: String,
-    /// Reasoning.
+    /// The same scale.
     pub reasoning: String,
-    /// Motivation.
+    /// The same scale.
     pub motivation: String,
-    /// Overall.
+    /// `high`, `medium` or `low`.
     pub overall: String,
-    /// Why.
+    /// Why, line by line.
     pub explanations: Vec<HrDataLine>,
-    /// When they last changed.
+    /// When the scores last changed (RFC 3339).
     pub updated: Option<String>,
 }
+
+/// Everything assessed about one candidate; each part `None` until the
+/// server has it.
+#[uniffi::remote(Record)]
+pub struct HrAssessment {
+    /// The evidence screening.
+    pub screening: Option<HrScreening>,
+    /// The work sample.
+    pub work_sample: Option<HrWorkSample>,
+    /// The defense interview.
+    pub interview: Option<HrInterview>,
+    /// The authenticity scores.
+    pub scores: Option<HrAuthenticity>,
+}
+
+/// One template, as the library lists it.
+#[uniffi::remote(Record)]
+pub struct HrTemplateSummary {
+    /// Its display id (`T01`…).
+    pub tid: String,
+    /// Its stable key.
+    pub key: String,
+    /// Its category's id.
+    pub category: String,
+    /// Its name, in the member's language.
+    pub name: String,
+    /// What it is for.
+    pub description: String,
+    /// The jurisdictions it covers (`ON`, `QC`, `FED`).
+    pub jurisdictions: Vec<String>,
+    /// `low`, `medium` or `high`.
+    pub risk: String,
+    /// A lawyer should review a document made from it.
+    pub requires_lawyer_review: bool,
+    /// About how long the questions take, in minutes.
+    pub est_minutes: Option<u32>,
+    /// Who it is about: `candidate`, `employee`, `org` or `external`.
+    pub subject: Option<String>,
+    /// It delivers English and French in one document.
+    pub bilingual: bool,
+    /// `required`, `applies`, `below` or `union`, for this organization.
+    pub applicability: String,
+    /// Why, in the member's language.
+    pub applicability_reason: String,
+}
+
+/// A category of templates.
+#[uniffi::remote(Record)]
+pub struct HrTemplateCategory {
+    /// Its id.
+    pub id: String,
+    /// Its name, in the member's language.
+    pub name: String,
+    /// What it holds.
+    pub description: String,
+}
+
+/// One choice of a question.
+#[uniffi::remote(Record)]
+pub struct HrQuestionOption {
+    /// What is stored.
+    pub value: String,
+    /// What the member reads.
+    pub label: String,
+}
+
+/// One question the wizard asks.
+#[uniffi::remote(Record)]
+pub struct HrTemplateQuestion {
+    /// Its id (the merge field it fills).
+    pub id: String,
+    /// The section it sits in.
+    pub section: String,
+    /// The question.
+    pub label: String,
+    /// `text`, `textarea`, `date`, `number`, `select` or `radio`.
+    pub kind: String,
+    /// It must be answered.
+    pub required: bool,
+    /// A placeholder.
+    pub placeholder: Option<String>,
+    /// A hint under it.
+    pub hint: Option<String>,
+    /// The choices, for `select` and `radio`.
+    pub options: Vec<HrQuestionOption>,
+}
+
+/// One answer to a question.
+#[uniffi::remote(Record)]
+pub struct HrAnswer {
+    /// The question's id.
+    pub id: String,
+    /// The answer (an option's value, a date as `YYYY-MM-DD`).
+    pub value: String,
+}
+
+/// A run of a block's words: plain, a filled merge field, or one not yet
+/// filled (its name, spaced).
+#[uniffi::remote(Record)]
+pub struct HrSegment {
+    /// `text`, `filled` or `unfilled`.
+    pub kind: String,
+    /// The words.
+    pub text: String,
+}
+
+/// One block of a document, ready to draw.
+#[uniffi::remote(Record)]
+pub struct HrDocBlock {
+    /// `title`, `meta`, `letterhead`, `address`, `para`, `clause`, `sig`,
+    /// `ack`, `note` or `fill`.
+    pub kind: String,
+    /// The language it is in (`en` or `fr`).
+    pub lang: String,
+    /// A clause's number.
+    pub n: Option<u32>,
+    /// A clause's heading.
+    pub heading: Option<String>,
+    /// The words.
+    pub segments: Vec<HrSegment>,
+    /// The date line opposite a letterhead.
+    pub date: Option<String>,
+    /// The signature lines' roles.
+    pub roles: Vec<String>,
+    /// A note's tone: `info` or `risk`.
+    pub tone: Option<String>,
+    /// Ruled lines for a handwritten answer.
+    pub lines: Option<u32>,
+    /// `left` or `right`.
+    pub align: Option<String>,
+}
+
+/// A filled template.
+#[uniffi::remote(Record)]
+pub struct HrRendered {
+    /// The blocks, in order.
+    pub blocks: Vec<HrDocBlock>,
+    /// Merge fields filled.
+    pub filled: u32,
+    /// Merge fields in all.
+    pub total: u32,
+}
+
+/// What a document context is: where, how big, unionized.
+#[uniffi::remote(Record)]
+pub struct HrDocContext {
+    /// `ON`, `QC` or `FED`.
+    pub jurisdiction: String,
+    /// The document's language, `en` or `fr`.
+    pub lang: String,
+    /// Today, `YYYY-MM-DD`.
+    pub today: String,
+    /// The organization's name (fills `{{org}}`).
+    pub org_name: String,
+    /// The organization's headcount.
+    pub headcount: u32,
+    /// Under a collective agreement.
+    pub unionized: bool,
+}
+
+/// A generated document (`hr_generated_documents`).
+#[uniffi::remote(Record)]
+pub struct HrDocument {
+    /// Its id.
+    pub id: String,
+    /// Its reference (`DOC-2026-1122-143005`).
+    pub reference: String,
+    /// Its title, in the member's language.
+    pub title: String,
+    /// The template it came from.
+    pub template_tid: String,
+    /// The person it is about, if any.
+    pub employee_id: Option<String>,
+    /// The case it belongs to, if any.
+    pub case_id: Option<String>,
+    /// `ON`, `QC` or `FED`.
+    pub jurisdiction: String,
+    /// `en` or `fr`.
+    pub language: String,
+    /// `draft`, `approved`, `sent_for_signature`, `partially_signed`,
+    /// `signed`, `archived`…
+    pub status: String,
+    /// The signature's status (`not_sent`, `sent`, `signed`, `declined`…).
+    pub signature_status: String,
+    /// `low`, `medium` or `high`.
+    pub risk: String,
+    /// The review the template asks for.
+    pub review_status: String,
+    /// The current version's number.
+    pub current_version: u32,
+    /// When it was made (RFC 3339).
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal, if any.
+    pub sync_error: Option<String>,
+}
+
+/// One entry of a document's audit trail.
+#[uniffi::remote(Record)]
+pub struct HrDocEvent {
+    /// What happened (`document_created`, `review_approved`,
+    /// `sent_for_signature`…).
+    pub event: String,
+    /// Who did it, as recorded.
+    pub actor: String,
+    /// More, as recorded.
+    pub meta: Option<String>,
+    /// When (RFC 3339).
+    pub at: Option<String>,
+}
+
+/// One person asked to sign.
+#[uniffi::remote(Record)]
+pub struct HrSigner {
+    /// Their name.
+    pub name: String,
+    /// Their email.
+    pub email: String,
+    /// `employer`, `employee`, `manager`, `hr` or `external`.
+    pub kind: String,
+    /// Their place in the order (1 first).
+    pub order: u32,
+    /// `pending`, `sent`, `viewed`, `signed` or `declined`.
+    pub status: String,
+    /// When they signed (RFC 3339).
+    pub signed_at: Option<String>,
+}
+
+/// A document opened: its record, its current content drawn, its trail
+/// and who signs.
+#[uniffi::remote(Record)]
+pub struct HrDocumentDetail {
+    /// The document.
+    pub document: HrDocument,
+    /// Its current version, drawn.
+    pub blocks: Vec<HrDocBlock>,
+    /// Its audit trail, oldest first.
+    pub events: Vec<HrDocEvent>,
+    /// Who signs, in order.
+    pub signers: Vec<HrSigner>,
+}
+
+/// A new document from a template.
+#[uniffi::remote(Record)]
+pub struct HrNewDocument {
+    /// The template.
+    pub tid: String,
+    /// The answers.
+    pub answers: Vec<HrAnswer>,
+    /// `ON`, `QC` or `FED`.
+    pub jurisdiction: String,
+    /// `en` or `fr`.
+    pub language: String,
+    /// The person it is about.
+    pub employee_id: Option<String>,
+    /// The case it belongs to.
+    pub case_id: Option<String>,
+}
+
+/// What a signing link opens.
+#[uniffi::remote(Record)]
+pub struct HrSigningPackage {
+    /// The document's reference (`DOC-…`).
+    pub reference: String,
+    /// Its title, in the document's language.
+    pub title: String,
+    /// The document's language (`en` or `fr`).
+    pub language: String,
+    /// Its frozen content, drawn.
+    pub blocks: Vec<HrDocBlock>,
+    /// The person the link was sent to.
+    pub signer_name: String,
+    /// Their email.
+    pub signer_email: String,
+    /// Their part: `pending`, `viewed`, `signed` or `declined`.
+    pub status: String,
+    /// Whether they may sign now: their turn, and not yet done.
+    pub can_sign: bool,
+    /// The signer whose turn it is, when it is someone else's.
+    pub waiting_name: Option<String>,
+    /// Their email.
+    pub waiting_email: Option<String>,
+    /// Whether every signer has signed.
+    pub document_signed: bool,
+}
+
+/// A file an export made, ready to share.
+#[uniffi::remote(Record)]
+pub struct HrExportFile {
+    /// Its file name (`dutiva-offer-letter-20261122.pdf`).
+    pub name: String,
+    /// Its media type.
+    pub mime: String,
+    /// Its bytes.
+    pub bytes: Vec<u8>,
+    /// The export's id, as the watermark gives it.
+    pub export_id: String,
+}
+
+/// What a send gave back.
+#[uniffi::remote(Record)]
+pub struct HrAdvisorReply {
+    /// `reply`, or `crisis` (show the fixed reply and the 988 card;
+    /// nothing was sent or kept).
+    pub kind: String,
+    /// The conversation it went into (none for a crisis turn).
+    pub thread_id: Option<String>,
+    /// The Advisor's words (the fixed reply for a crisis turn).
+    pub reply: String,
+    /// A crisis turn about someone else being in danger: 911 first.
+    pub others: bool,
+    /// The server's response mode (`hr`, `escalation`, `supportive`), if
+    /// it said.
+    pub mode: Option<String>,
+    /// The jurisdiction the server read, or its note when unknown.
+    pub jurisdiction: Option<String>,
+    /// The legal basis the server named, in the member's language.
+    pub legal_basis: Vec<String>,
+    /// The server's warnings and notices, in the member's language.
+    pub notes: Vec<String>,
+    /// The server says a professional should review this.
+    pub professional_review: bool,
+    /// Actions the server proposes this turn, for the member to confirm
+    /// (`hr_actions`); never on a crisis turn or in support mode, never
+    /// kept with the conversation.
+    pub actions: Vec<HrProposedAction>,
+    /// The reply stopped before it was finished: the app offers to
+    /// continue.
+    pub cut_short: bool,
+}
+
+/// One figure a formula ending shows.
+#[uniffi::remote(Record)]
+pub struct HrFormulaLine {
+    /// What it is, in the member's language.
+    pub label: String,
+    /// The figure in words (weeks), or empty for an amount.
+    pub value: String,
+    /// An amount in dollars (decimal), for the app to format as money.
+    pub amount: Option<String>,
+}
+
+/// A workflow, as the list shows it.
+#[uniffi::remote(Record)]
+pub struct HrFlowSummary {
+    /// Its stable slug.
+    pub slug: String,
+    /// Its title.
+    pub title: String,
+    /// What it is for.
+    pub summary: String,
+    /// The jurisdictions it covers.
+    pub jurisdictions: Vec<String>,
+    /// About how long a run takes, in minutes.
+    pub est_minutes: u32,
+    /// It computes a figure (it takes numbers).
+    pub calculator: bool,
+}
+
+/// One choice at a step.
+#[uniffi::remote(Record)]
+pub struct HrFlowOption {
+    /// Its id.
+    pub id: String,
+    /// What it says.
+    pub label: String,
+    /// Why one would pick it.
+    pub detail: Option<String>,
+}
+
+/// One part of a score.
+#[uniffi::remote(Record)]
+pub struct HrFlowDomain {
+    /// What it measures.
+    pub domain: String,
+    /// Points.
+    pub total: u32,
+    /// Points available.
+    pub max: u32,
+}
+
+/// The step a run is at, ready to draw.
+#[uniffi::remote(Record)]
+pub struct HrFlowStep {
+    /// Its id.
+    pub id: String,
+    /// `choice`, `task`, `input`, `outcome`, `formula` or `result`.
+    pub kind: String,
+    /// Its title.
+    pub title: String,
+    /// What it is for.
+    pub body: String,
+    /// What goes wrong here.
+    pub caution: Option<String>,
+    /// The choices (`choice`).
+    pub options: Vec<HrFlowOption>,
+    /// What to do (`task`).
+    pub points: Vec<String>,
+    /// The field's label (`input`).
+    pub label: Option<String>,
+    /// The field's unit (`input`).
+    pub unit: Option<String>,
+    /// The field takes decimals (`input`).
+    pub decimal: bool,
+    /// `ok`, `caution` or `risk` (an ending).
+    pub tone: Option<String>,
+    /// The templates to make it official, in order (an ending).
+    pub documents: Vec<String>,
+    /// Why no document (an ending).
+    pub no_document: Option<String>,
+    /// The figures (`formula`).
+    pub lines: Vec<HrFormulaLine>,
+    /// The score, out of 100 (`result`).
+    pub percent: Option<u32>,
+    /// The score's parts (`result`).
+    pub domains: Vec<HrFlowDomain>,
+}
+
+/// One answered step of a run.
+#[uniffi::remote(Record)]
+pub struct HrFlowAnswered {
+    /// The step's title.
+    pub step: String,
+    /// What was chosen or typed.
+    pub answer: Option<String>,
+}
+
+/// A run, where it stands.
+#[uniffi::remote(Record)]
+pub struct HrFlowRun {
+    /// The run's id (on this device).
+    pub id: String,
+    /// The flow's slug.
+    pub slug: String,
+    /// The flow's title.
+    pub title: String,
+    /// The step it is at.
+    pub step: HrFlowStep,
+    /// How far, 0 to 100.
+    pub progress: u32,
+    /// There is a step to go back to.
+    pub can_back: bool,
+    /// It has ended.
+    pub complete: bool,
+    /// The path so far.
+    pub answered: Vec<HrFlowAnswered>,
+    /// When it last changed (RFC 3339).
+    pub updated_at: Option<String>,
+}
+
+/// A reference guide or knowledge article, as the list shows it.
+#[uniffi::remote(Record)]
+pub struct HrGuideSummary {
+    /// Its slug (a guide) or id (an article).
+    pub slug: String,
+    /// Its title.
+    pub title: String,
+    /// What it covers.
+    pub summary: String,
+    /// Its tag.
+    pub tag: String,
+    /// The jurisdictions it covers.
+    pub jurisdictions: Vec<String>,
+    /// Minutes to read; none for a short article.
+    pub reading_minutes: Option<u32>,
+    /// A full guide (else a short article: its summary is all of it).
+    pub guide: bool,
+}
+
+/// One paragraph, list, or "instead of this, say that" of a guide.
+#[uniffi::remote(Record)]
+pub struct HrGuideBlock {
+    /// `p`, `list` or `contrast`.
+    pub kind: String,
+    /// A paragraph's words.
+    pub text: Option<String>,
+    /// A list's items.
+    pub items: Vec<String>,
+    /// What to do instead (`contrast`).
+    pub instead: Option<String>,
+    /// What not to do (`contrast`).
+    pub not_this: Option<String>,
+}
+
+/// A section of a guide.
+#[uniffi::remote(Record)]
+pub struct HrGuideSection {
+    /// Its heading.
+    pub heading: String,
+    /// Its blocks, lists grouped.
+    pub blocks: Vec<HrGuideBlock>,
+}
+
+/// A note for one jurisdiction.
+#[uniffi::remote(Record)]
+pub struct HrGuideNote {
+    /// `ON`, `QC` or `FED`.
+    pub jurisdiction: String,
+    /// The note.
+    pub text: String,
+}
+
+/// A guide opened.
+#[uniffi::remote(Record)]
+pub struct HrGuide {
+    /// Its summary.
+    pub summary: HrGuideSummary,
+    /// Its sections.
+    pub sections: Vec<HrGuideSection>,
+    /// Per-jurisdiction notes.
+    pub notes: Vec<HrGuideNote>,
+    /// Templates to use with it.
+    pub related_templates: Vec<String>,
+    /// Workflows to run with it.
+    pub related_flows: Vec<String>,
+}
+
+/// A change in a law Dutiva watches (`law_updates`).
+#[uniffi::remote(Record)]
+pub struct HrLawUpdate {
+    /// Its id.
+    pub id: String,
+    /// `Ontario`, `Quebec` or `Federal`.
+    pub jurisdiction: String,
+    /// The law.
+    pub law_name: String,
+    /// Where it is published.
+    pub url: String,
+    /// What changed, in the member's language where Dutiva wrote it.
+    pub summary: Option<String>,
+    /// The analysis was a machine's, not yet reviewed by a person.
+    pub machine: bool,
+    /// When Dutiva noticed it (RFC 3339).
+    pub detected_at: Option<String>,
+}
+
+/// One field, as the app draws its form.
+#[uniffi::remote(Record)]
+pub struct HrFieldSpec {
+    /// Its key (the server's column).
+    pub key: String,
+    /// `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines`
+    /// or `person`.
+    pub kind: String,
+    /// It must be filled.
+    pub required: bool,
+    /// The server's words, for `choice` (labels: `<kind>.<key>.<value>`).
+    pub options: Vec<String>,
+    /// The most characters, for words.
+    pub max: Option<u32>,
+}
+
+/// One record kind, as the app draws it.
+#[uniffi::remote(Record)]
+pub struct HrRecordSpec {
+    /// Its name (`leave`, `candidate`…).
+    pub kind: String,
+    /// The module it belongs to.
+    pub module: String,
+    /// It belongs to a person.
+    pub of_person: bool,
+    /// The field that titles it.
+    pub title: String,
+    /// It cannot be changed once saved.
+    pub insert_only: bool,
+    /// Its fields, in order.
+    pub fields: Vec<HrFieldSpec>,
+}
+
+/// One field's value, as words (a flag `true`/`false`, lines one per line).
+#[uniffi::remote(Record)]
+pub struct HrFieldValue {
+    /// The field's key.
+    pub key: String,
+    /// Its value.
+    pub value: String,
+}
+
+/// One record of a kind.
+#[uniffi::remote(Record)]
+pub struct HrGenericRecord {
+    /// Its id.
+    pub id: String,
+    /// The person it belongs to, if its kind does.
+    pub person_id: Option<String>,
+    /// Its fields' values (blank ones left out).
+    pub values: Vec<HrFieldValue>,
+    /// When it was made (RFC 3339).
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal, if any.
+    pub sync_error: Option<String>,
+}
+
+/// One fact the Advisor keeps.
+#[uniffi::remote(Record)]
+pub struct HrMemoryFact {
+    /// Its id.
+    pub id: String,
+    /// `person`, `case` or `thread`.
+    pub scope: String,
+    /// The person's, case's or conversation's id.
+    pub entity_id: String,
+    /// Its category (`employment`, `compensation`, `matter`…).
+    pub category: String,
+    /// The fact, in the member's language.
+    pub statement: String,
+    /// A person confirmed it (else the Advisor inferred it).
+    pub confirmed: bool,
+    /// `proposed`, `needs_review`, `confirmed`…
+    pub status: Option<String>,
+    /// Where it came from (`chat`, `document`, `manual`…).
+    pub source: String,
+    /// When it was learned (RFC 3339).
+    pub learned_at: Option<String>,
+    /// It is sensitive.
+    pub sensitive: bool,
+    /// When a legal hold was placed on it (RFC 3339): held, it cannot be
+    /// forgotten.
+    pub legal_hold_since: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal, if any.
+    pub sync_error: Option<String>,
+}
+
+// ------------------------------------------------- HR candidate assessments (ADR-0020)
 
 /// The candidate's profile, with their résumé as text.
 #[derive(Debug, Clone, PartialEq, Eq, Default, uniffi::Record)]
@@ -13492,132 +13143,7 @@ pub fn hr_application_status_choices(status: String) -> Vec<String> {
     dutiva_core::hr_applications::application_status_choices(&status)
 }
 
-/// Everything assessed about one candidate.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrAssessment {
-    /// The evidence screening.
-    pub screening: Option<HrScreening>,
-    /// The work sample.
-    pub work_sample: Option<HrWorkSample>,
-    /// The defense interview.
-    pub interview: Option<HrInterview>,
-    /// The authenticity scores.
-    pub scores: Option<HrAuthenticity>,
-}
-
-fn hr_data_line_out(x: dutiva_core::hr_hiring::HrDataLine) -> HrDataLine {
-    HrDataLine {
-        key: x.key,
-        value: x.value,
-    }
-}
-
-fn hr_claim_out(x: dutiva_core::hr_hiring::HrClaim) -> HrClaim {
-    HrClaim {
-        claim: x.claim,
-        evidence: x.evidence,
-        confidence: x.confidence,
-        quality: x.quality,
-        metrics: x.metrics,
-        missing: x.missing,
-    }
-}
-
-fn hr_skill_out(x: dutiva_core::hr_hiring::HrSkill) -> HrSkill {
-    HrSkill {
-        skill: x.skill,
-        demonstrated: x.demonstrated,
-        evidence: x.evidence,
-        proficiency: x.proficiency,
-    }
-}
-
-fn hr_screening_out(x: dutiva_core::hr_hiring::HrScreening) -> HrScreening {
-    HrScreening {
-        evidence_quality: x.evidence_quality,
-        confidence: x.confidence,
-        missing_info: x.missing_info,
-        experience: x.experience.into_iter().map(hr_claim_out).collect(),
-        outcomes: x.outcomes.into_iter().map(hr_claim_out).collect(),
-        skills: x.skills.into_iter().map(hr_skill_out).collect(),
-        team_size: x.team_size,
-        scale: x.scale,
-        complexity: x.complexity,
-        scope_confidence: x.scope_confidence,
-        progression: x.progression,
-        trajectory_evidence: x.trajectory_evidence,
-        learning: x.learning,
-        trajectory_confidence: x.trajectory_confidence,
-        domain: x.domain,
-        domain_level: x.domain_level,
-        domain_evidence: x.domain_evidence,
-        domain_confidence: x.domain_confidence,
-    }
-}
-
-fn hr_work_sample_out(x: dutiva_core::hr_hiring::HrWorkSample) -> HrWorkSample {
-    HrWorkSample {
-        assessment_type: x.assessment_type,
-        scenario: x.scenario,
-        submission: x.submission,
-        ai_allowed: x.ai_allowed,
-        ai_detected: x.ai_detected,
-        time_taken: x.time_taken,
-        status: x.status,
-        evaluator: x.evaluator,
-        evaluation: x.evaluation.into_iter().map(hr_data_line_out).collect(),
-        assigned: x.assigned,
-        completed: x.completed,
-    }
-}
-
-fn hr_interview_out(x: dutiva_core::hr_hiring::HrInterview) -> HrInterview {
-    HrInterview {
-        format: x.format,
-        scheduled: x.scheduled,
-        interviewers: x.interviewers,
-        status: x.status,
-        conversation: x.conversation.into_iter().map(hr_data_line_out).collect(),
-        assessment: x.assessment.into_iter().map(hr_data_line_out).collect(),
-    }
-}
-
-fn hr_authenticity_out(x: dutiva_core::hr_hiring::HrAuthenticity) -> HrAuthenticity {
-    HrAuthenticity {
-        qualification: x.qualification,
-        evidence: x.evidence,
-        capability: x.capability,
-        reasoning: x.reasoning,
-        motivation: x.motivation,
-        overall: x.overall,
-        explanations: x.explanations.into_iter().map(hr_data_line_out).collect(),
-        updated: x.updated,
-    }
-}
-
-fn hr_assessment_out(x: dutiva_core::hr_hiring::HrAssessment) -> HrAssessment {
-    HrAssessment {
-        screening: x.screening.map(hr_screening_out),
-        work_sample: x.work_sample.map(hr_work_sample_out),
-        interview: x.interview.map(hr_interview_out),
-        scores: x.scores.map(hr_authenticity_out),
-    }
-}
-
 // ------------------------------------------------- HR document exports (ADR-0020)
-
-/// A file an export made, ready to share.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrExportFile {
-    /// Its file name.
-    pub name: String,
-    /// Its media type.
-    pub mime: String,
-    /// Its bytes.
-    pub bytes: Vec<u8>,
-    /// The export's id.
-    pub export_id: String,
-}
 
 /// A stored copy of an exported document.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -13632,15 +13158,6 @@ pub struct HrStoredExport {
     pub created_at: Option<String>,
 }
 
-fn hr_export_file_out(x: dutiva_core::hr_export::HrExportFile) -> HrExportFile {
-    HrExportFile {
-        name: x.name,
-        mime: x.mime,
-        bytes: x.bytes,
-        export_id: x.export_id,
-    }
-}
-
 fn hr_stored_export_out(x: dutiva_core::hr_export::HrStoredExport) -> HrStoredExport {
     HrStoredExport {
         id: x.id,
@@ -13651,128 +13168,16 @@ fn hr_stored_export_out(x: dutiva_core::hr_export::HrStoredExport) -> HrStoredEx
 }
 
 // ------------------------------------------------- HR public signing (ADR-0020)
-/// What a signing link opens.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrSigningPackage {
-    /// The document's reference.
-    pub reference: String,
-    /// Its title, in the document's language.
-    pub title: String,
-    /// The document's language (`en` or `fr`).
-    pub language: String,
-    /// Its frozen content, drawn.
-    pub blocks: Vec<HrDocBlock>,
-    /// The person the link was sent to.
-    pub signer_name: String,
-    /// Their email.
-    pub signer_email: String,
-    /// Their part: `pending`, `viewed`, `signed` or `declined`.
-    pub status: String,
-    /// Whether they may sign now.
-    pub can_sign: bool,
-    /// The signer whose turn it is, when it is someone else's.
-    pub waiting_name: Option<String>,
-    /// Their email.
-    pub waiting_email: Option<String>,
-    /// Whether every signer has signed.
-    pub document_signed: bool,
-}
-
-fn hr_signing_package_out(x: dutiva_core::hr_sign::HrSigningPackage) -> HrSigningPackage {
-    HrSigningPackage {
-        reference: x.reference,
-        title: x.title,
-        language: x.language,
-        blocks: x.blocks.into_iter().map(hr_doc_block_out).collect(),
-        signer_name: x.signer_name,
-        signer_email: x.signer_email,
-        status: x.status,
-        can_sign: x.can_sign,
-        waiting_name: x.waiting_name,
-        waiting_email: x.waiting_email,
-        document_signed: x.document_signed,
-    }
-}
 
 // ------------------------------------------------- HR Advisor's proposed actions (ADR-0020)
 
 // ------------------------------------------------- HR Advisor's attachments (ADR-0020)
-/// A file attached to the next Advisor message.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrAttachment {
-    /// Its id, to remove it.
-    pub id: String,
-    /// `image` or `document`.
-    pub kind: String,
-    /// Its file name.
-    pub name: String,
-    /// Its size in bytes.
-    pub size: u64,
-    /// Its text was cut to fit.
-    pub truncated: bool,
-}
-
-fn hr_attachment_out(x: dutiva_core::hr_attach::HrAttachment) -> HrAttachment {
-    HrAttachment {
-        id: x.id,
-        kind: x.kind,
-        name: x.name,
-        size: x.size,
-        truncated: x.truncated,
-    }
-}
 
 // ------------------------------------------------- HR: where Dutiva's Advisor runs (staff, ADR-0020)
 
 // ------------------------------------------------- HR: an organization's own deletion (ADR-0020)
 
-/// An organization its owner asked to delete, still theirs to keep.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrClosingOrganization {
-    /// The organization's id.
-    pub organization_id: String,
-    /// Its name.
-    pub name: String,
-    /// When deletion was asked (RFC 3339).
-    pub requested_at: String,
-    /// When it is purged (RFC 3339); it may be kept until then.
-    pub purge_after: String,
-}
-
-fn hr_closing_organization_out(
-    x: dutiva_core::hr_close::HrClosingOrganization,
-) -> HrClosingOrganization {
-    HrClosingOrganization {
-        organization_id: x.organization_id,
-        name: x.name,
-        requested_at: x.requested_at,
-        purge_after: x.purge_after,
-    }
-}
-
 // ------------------------------------------------- HR: the calendar (ADR-0020)
-
-/// One dated item on the calendar.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct HrDeadline {
-    /// `case` or `task`.
-    pub kind: String,
-    /// The record's id.
-    pub id: String,
-    /// Its title.
-    pub title: String,
-    /// The day it is due (`YYYY-MM-DD`).
-    pub date: String,
-}
-
-fn hr_deadline_out(x: dutiva_core::hr_calendar::HrDeadline) -> HrDeadline {
-    HrDeadline {
-        kind: x.kind,
-        id: x.id,
-        title: x.title,
-        date: x.date,
-    }
-}
 
 // ------------------------------------------------- Press (ADR-0022)
 

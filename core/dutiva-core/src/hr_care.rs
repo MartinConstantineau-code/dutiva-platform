@@ -22,46 +22,9 @@ use crate::api::{Core, now_rfc3339};
 use crate::error::{CoreError, Result};
 use crate::hr_work::{Kind, invalid, required};
 
-/// One fact the Advisor keeps.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrMemoryFact {
-    /// Its id.
-    pub id: String,
-    /// `person`, `case` or `thread`.
-    pub scope: String,
-    /// The person's, case's or conversation's id.
-    pub entity_id: String,
-    /// Its category (`employment`, `compensation`, `matter`…).
-    pub category: String,
-    /// The fact, in the member's language.
-    pub statement: String,
-    /// A person confirmed it (else the Advisor inferred it).
-    pub confirmed: bool,
-    /// `proposed`, `needs_review`, `confirmed`…
-    pub status: Option<String>,
-    /// Where it came from (`chat`, `document`, `manual`…).
-    pub source: String,
-    /// When it was learned (RFC 3339).
-    pub learned_at: Option<String>,
-    /// It is sensitive.
-    pub sensitive: bool,
-    /// When a legal hold was placed on it (RFC 3339): held, it cannot be
-    /// forgotten.
-    pub legal_hold_since: Option<String>,
-    /// Changed here and not yet accepted by the server.
-    pub pending_sync: bool,
-    /// The server's refusal, if any.
-    pub sync_error: Option<String>,
-}
+pub use dutiva_types::hr::HrMemoryFact;
 
-/// A support request's receipt.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrTicket {
-    /// Its reference, to quote.
-    pub reference: String,
-    /// Its status.
-    pub status: String,
-}
+pub use dutiva_types::hr::HrTicket;
 
 fn s(v: &Value, k: &str) -> Option<String> {
     v.get(k).and_then(Value::as_str).map(str::to_owned)

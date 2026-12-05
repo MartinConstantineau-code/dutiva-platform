@@ -39,18 +39,7 @@ const REFUSALS: &[&str] = &[
     "last_owner",
 ];
 
-/// An organization its owner has asked to delete, still theirs to keep.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrClosingOrganization {
-    /// The organization's id.
-    pub organization_id: String,
-    /// Its name.
-    pub name: String,
-    /// When deletion was asked (RFC 3339).
-    pub requested_at: String,
-    /// When it is purged (RFC 3339); cancelling is possible until then.
-    pub purge_after: String,
-}
+pub use dutiva_types::hr::HrClosingOrganization;
 
 /// Whether `typed` names the organization: case and the spaces around it
 /// aside, as the server compares.

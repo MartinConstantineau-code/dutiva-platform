@@ -330,64 +330,13 @@ pub(crate) fn spec(kind: &str) -> Result<(u8, &'static Spec)> {
 
 // ------------------------------------------------------------------ views
 
-/// One field, as the app draws its form.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrFieldSpec {
-    /// Its key (the server's column).
-    pub key: String,
-    /// `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines`
-    /// or `person`.
-    pub kind: String,
-    /// It must be filled.
-    pub required: bool,
-    /// The server's words, for `choice` (labels: `<kind>.<key>.<value>`).
-    pub options: Vec<String>,
-    /// The most characters, for words.
-    pub max: Option<u32>,
-}
+pub use dutiva_types::hr::HrFieldSpec;
 
-/// One record kind, as the app draws it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrRecordSpec {
-    /// Its name (`leave`, `candidate`…).
-    pub kind: String,
-    /// The module it belongs to.
-    pub module: String,
-    /// It belongs to a person.
-    pub of_person: bool,
-    /// The field that titles it.
-    pub title: String,
-    /// It cannot be changed once saved.
-    pub insert_only: bool,
-    /// Its fields, in order.
-    pub fields: Vec<HrFieldSpec>,
-}
+pub use dutiva_types::hr::HrRecordSpec;
 
-/// One field's value, as words (a flag `true`/`false`, lines one per line).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrFieldValue {
-    /// The field's key.
-    pub key: String,
-    /// Its value.
-    pub value: String,
-}
+pub use dutiva_types::hr::HrFieldValue;
 
-/// One record of a kind.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrGenericRecord {
-    /// Its id.
-    pub id: String,
-    /// The person it belongs to, if its kind does.
-    pub person_id: Option<String>,
-    /// Its fields' values (blank ones left out).
-    pub values: Vec<HrFieldValue>,
-    /// When it was made (RFC 3339).
-    pub created_at: Option<String>,
-    /// Changed here and not yet accepted by the server.
-    pub pending_sync: bool,
-    /// The server's refusal, if any.
-    pub sync_error: Option<String>,
-}
+pub use dutiva_types::hr::HrGenericRecord;
 
 fn kind_name(f: Field) -> (&'static str, Vec<String>, Option<u32>) {
     let n = |x: usize| u32::try_from(x).ok();

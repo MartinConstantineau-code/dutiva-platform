@@ -8,6 +8,9 @@ section records the measurements. This page says where each one stands.
 
 | When | What |
 |---|---|
+| 2026-12-05 | HR’s document, signing, workflow, knowledge, schema-driven record and memory-fact records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step 4). HR WebAssembly is 8,912,187 bytes (2,889,463 gzip), 142,476 below the typed-stub measurement. |
+| 2026-12-05 | HR’s candidate-assessment records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step 4). HR WebAssembly is 8,930,249 bytes (2,898,561 gzip), 124,414 below the typed-stub measurement. |
+| 2026-12-05 | HR’s smaller support, attachment, organization-close and calendar records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step 4). HR WebAssembly is 8,937,286 bytes (2,900,223 gzip), 117,377 below the typed-stub measurement. |
 | 2026-12-05 | HR’s Advisor records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step 4): own-model settings, conversation threads/messages, chat lines and device-model turns are re-exported by the core, mirrored compile-checked in Flutter and remote-mirrored in UniFFI. HR WebAssembly is 8,938,326 bytes (2,900,498 gzip), 116,337 below the typed-stub measurement. |
 | 2026-12-05 | HR’s settings records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step 4): organization, team-member and invitation records are re-exported by the core, mirrored compile-checked in Flutter and remote-mirrored in UniFFI. HR WebAssembly is 8,939,294 bytes (2,901,027 gzip), 115,369 below the typed-stub measurement. |
 | 2026-12-05 | HR’s model-provider/route records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step 4): the core re-exports the same records, Flutter uses compile-checked mirrors and UniFFI remote mirrors. HR WebAssembly is 8,940,620 bytes (2,901,684 gzip), 114,043 below the typed-stub measurement. |

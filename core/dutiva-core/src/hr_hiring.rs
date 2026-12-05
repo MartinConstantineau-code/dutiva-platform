@@ -18,165 +18,21 @@ use crate::api::Core;
 use crate::error::Result;
 use crate::hr_work::Kind;
 
-/// One `key: value` line of a free-form part.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct HrDataLine {
-    /// The key, dotted for nesting (`criteria.0.score`).
-    pub key: String,
-    /// The value, as text.
-    pub value: String,
-}
+pub use dutiva_types::hr::HrDataLine;
 
-/// A claim the screening weighed.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct HrClaim {
-    /// What the candidate claims.
-    pub claim: String,
-    /// What backs it.
-    pub evidence: String,
-    /// `high`, `medium` or `low`.
-    pub confidence: String,
-    /// An experience's specificity (`specific`, `moderate`, `generic`) or an
-    /// outcome's contribution clarity (`clear`, `unclear`, `mixed`).
-    pub quality: String,
-    /// The figures an outcome names.
-    pub metrics: Vec<String>,
-    /// What is missing, if the screening says.
-    pub missing: Option<String>,
-}
+pub use dutiva_types::hr::HrClaim;
 
-/// A skill the screening looked for.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct HrSkill {
-    /// The skill.
-    pub skill: String,
-    /// Shown in the evidence.
-    pub demonstrated: bool,
-    /// What shows it.
-    pub evidence: String,
-    /// `expert`, `advanced`, `intermediate` or `beginner`.
-    pub proficiency: String,
-}
+pub use dutiva_types::hr::HrSkill;
 
-/// A candidate's evidence screening.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct HrScreening {
-    /// `high`, `medium`, `low` or `generic`.
-    pub evidence_quality: String,
-    /// `high`, `medium` or `low`.
-    pub confidence: String,
-    /// What the screening could not find.
-    pub missing_info: Vec<String>,
-    /// Relevant experience.
-    pub experience: Vec<HrClaim>,
-    /// Outcomes.
-    pub outcomes: Vec<HrClaim>,
-    /// Skills.
-    pub skills: Vec<HrSkill>,
-    /// The scope: team size.
-    pub team_size: String,
-    /// The scope: scale.
-    pub scale: String,
-    /// The scope: complexity.
-    pub complexity: String,
-    /// The scope's confidence.
-    pub scope_confidence: String,
-    /// `strong`, `moderate`, `flat` or `declining`.
-    pub progression: String,
-    /// What shows the trajectory.
-    pub trajectory_evidence: String,
-    /// What the candidate learned along it.
-    pub learning: String,
-    /// The trajectory's confidence.
-    pub trajectory_confidence: String,
-    /// The domain.
-    pub domain: String,
-    /// `expert`, `advanced`, `intermediate` or `beginner`.
-    pub domain_level: String,
-    /// What shows it.
-    pub domain_evidence: String,
-    /// The domain's confidence.
-    pub domain_confidence: String,
-}
+pub use dutiva_types::hr::HrScreening;
 
-/// A candidate's work sample.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct HrWorkSample {
-    /// `product_manager`, `sales`, `engineer`, `marketer` or `general`.
-    pub assessment_type: String,
-    /// The scenario set.
-    pub scenario: String,
-    /// What the candidate handed in.
-    pub submission: String,
-    /// AI help was allowed.
-    pub ai_allowed: bool,
-    /// AI use was detected.
-    pub ai_detected: bool,
-    /// How long it took, as written.
-    pub time_taken: Option<String>,
-    /// `pending`, `in_progress`, `completed` or `skipped`.
-    pub status: String,
-    /// Who evaluated it.
-    pub evaluator: Option<String>,
-    /// The evaluation, line by line.
-    pub evaluation: Vec<HrDataLine>,
-    /// When it was assigned (RFC 3339).
-    pub assigned: Option<String>,
-    /// When it was completed (RFC 3339).
-    pub completed: Option<String>,
-}
+pub use dutiva_types::hr::HrWorkSample;
 
-/// A candidate's defense interview (the latest).
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct HrInterview {
-    /// `defend_work`, `technical_deep_dive` or `behavioral`.
-    pub format: String,
-    /// When (RFC 3339).
-    pub scheduled: String,
-    /// Who interviews.
-    pub interviewers: Vec<String>,
-    /// `scheduled`, `completed` or `cancelled`.
-    pub status: String,
-    /// The conversation, line by line.
-    pub conversation: Vec<HrDataLine>,
-    /// The assessment, line by line.
-    pub assessment: Vec<HrDataLine>,
-}
+pub use dutiva_types::hr::HrInterview;
 
-/// A candidate's five authenticity scores.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct HrAuthenticity {
-    /// `high`, `medium`, `low` or `insufficient`.
-    pub qualification: String,
-    /// The same scale.
-    pub evidence: String,
-    /// The same scale.
-    pub capability: String,
-    /// The same scale.
-    pub reasoning: String,
-    /// The same scale.
-    pub motivation: String,
-    /// `high`, `medium` or `low`.
-    pub overall: String,
-    /// Why, line by line.
-    pub explanations: Vec<HrDataLine>,
-    /// When the scores last changed (RFC 3339).
-    pub updated: Option<String>,
-}
+pub use dutiva_types::hr::HrAuthenticity;
 
-/// Everything assessed about one candidate; each part `None` until the
-/// server has it.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct HrAssessment {
-    /// The evidence screening.
-    pub screening: Option<HrScreening>,
-    /// The work sample.
-    pub work_sample: Option<HrWorkSample>,
-    /// The defense interview.
-    pub interview: Option<HrInterview>,
-    /// The authenticity scores.
-    pub scores: Option<HrAuthenticity>,
-}
+pub use dutiva_types::hr::HrAssessment;
 
 fn s(v: &Value, key: &str) -> String {
     v.get(key)

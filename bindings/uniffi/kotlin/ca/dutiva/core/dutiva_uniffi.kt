@@ -37974,7 +37974,8 @@ public object FfiConverterTypeHrAdvisorMessage: FfiConverterRustBuffer<HrAdvisor
  */
 data class HrAdvisorReply (
     /**
-     * `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent or kept).
+     * `reply`, or `crisis` (show the fixed reply and the 988 card;
+     * nothing was sent or kept).
      */
     var `kind`: kotlin.String
     , 
@@ -37989,17 +37990,18 @@ data class HrAdvisorReply (
     var `reply`: kotlin.String
     , 
     /**
-     * A crisis turn about someone else: 911 first.
+     * A crisis turn about someone else being in danger: 911 first.
      */
     var `others`: kotlin.Boolean
     , 
     /**
-     * The server's response mode, if it said.
+     * The server's response mode (`hr`, `escalation`, `supportive`), if
+     * it said.
      */
     var `mode`: kotlin.String?
     , 
     /**
-     * The jurisdiction the server read, or its note.
+     * The jurisdiction the server read, or its note when unknown.
      */
     var `jurisdiction`: kotlin.String?
     , 
@@ -38019,12 +38021,15 @@ data class HrAdvisorReply (
     var `professionalReview`: kotlin.Boolean
     , 
     /**
-     * Actions the server proposes this turn, for the member to confirm.
+     * Actions the server proposes this turn, for the member to confirm
+     * (`hr_actions`); never on a crisis turn or in support mode, never
+     * kept with the conversation.
      */
     var `actions`: List<HrProposedAction>
     , 
     /**
-     * The reply stopped before it was finished.
+     * The reply stopped before it was finished: the app offers to
+     * continue.
      */
     var `cutShort`: kotlin.Boolean
     
@@ -38455,7 +38460,7 @@ data class HrAnswer (
     var `id`: kotlin.String
     , 
     /**
-     * The answer.
+     * The answer (an option's value, a date as `YYYY-MM-DD`).
      */
     var `value`: kotlin.String
     
@@ -38645,7 +38650,8 @@ public object FfiConverterTypeHrApplication: FfiConverterRustBuffer<HrApplicatio
 
 
 /**
- * Everything assessed about one candidate.
+ * Everything assessed about one candidate; each part `None` until the
+ * server has it.
  */
 data class HrAssessment (
     /**
@@ -38886,42 +38892,42 @@ public object FfiConverterTypeHrAttention: FfiConverterRustBuffer<HrAttention> {
  */
 data class HrAuthenticity (
     /**
-     * Qualification.
+     * `high`, `medium`, `low` or `insufficient`.
      */
     var `qualification`: kotlin.String
     , 
     /**
-     * Evidence.
+     * The same scale.
      */
     var `evidence`: kotlin.String
     , 
     /**
-     * Capability.
+     * The same scale.
      */
     var `capability`: kotlin.String
     , 
     /**
-     * Reasoning.
+     * The same scale.
      */
     var `reasoning`: kotlin.String
     , 
     /**
-     * Motivation.
+     * The same scale.
      */
     var `motivation`: kotlin.String
     , 
     /**
-     * Overall.
+     * `high`, `medium` or `low`.
      */
     var `overall`: kotlin.String
     , 
     /**
-     * Why.
+     * Why, line by line.
      */
     var `explanations`: List<HrDataLine>
     , 
     /**
-     * When they last changed.
+     * When the scores last changed (RFC 3339).
      */
     var `updated`: kotlin.String?
     
@@ -39241,7 +39247,8 @@ data class HrClaim (
     var `confidence`: kotlin.String
     , 
     /**
-     * Specificity, or contribution clarity.
+     * An experience's specificity (`specific`, `moderate`, `generic`) or an
+     * outcome's contribution clarity (`clear`, `unclear`, `mixed`).
      */
     var `quality`: kotlin.String
     , 
@@ -39251,7 +39258,7 @@ data class HrClaim (
     var `metrics`: List<kotlin.String>
     , 
     /**
-     * What is missing.
+     * What is missing, if the screening says.
      */
     var `missing`: kotlin.String?
     
@@ -39301,7 +39308,7 @@ public object FfiConverterTypeHrClaim: FfiConverterRustBuffer<HrClaim> {
 
 
 /**
- * An organization its owner asked to delete, still theirs to keep.
+ * An organization its owner has asked to delete, still theirs to keep.
  */
 data class HrClosingOrganization (
     /**
@@ -39320,7 +39327,7 @@ data class HrClosingOrganization (
     var `requestedAt`: kotlin.String
     , 
     /**
-     * When it is purged (RFC 3339); it may be kept until then.
+     * When it is purged (RFC 3339); cancelling is possible until then.
      */
     var `purgeAfter`: kotlin.String
     
@@ -39415,7 +39422,7 @@ public object FfiConverterTypeHrCount: FfiConverterRustBuffer<HrCount> {
  */
 data class HrDataLine (
     /**
-     * The key, dotted for nesting.
+     * The key, dotted for nesting (`criteria.0.score`).
      */
     var `key`: kotlin.String
     , 
@@ -39525,12 +39532,13 @@ public object FfiConverterTypeHrDeadline: FfiConverterRustBuffer<HrDeadline> {
  */
 data class HrDocBlock (
     /**
-     * The block type.
+     * `title`, `meta`, `letterhead`, `address`, `para`, `clause`, `sig`,
+     * `ack`, `note` or `fill`.
      */
     var `kind`: kotlin.String
     , 
     /**
-     * Its language.
+     * The language it is in (`en` or `fr`).
      */
     var `lang`: kotlin.String
     , 
@@ -39550,22 +39558,22 @@ data class HrDocBlock (
     var `segments`: List<HrSegment>
     , 
     /**
-     * The date line.
+     * The date line opposite a letterhead.
      */
     var `date`: kotlin.String?
     , 
     /**
-     * Signature roles.
+     * The signature lines' roles.
      */
     var `roles`: List<kotlin.String>
     , 
     /**
-     * A note's tone.
+     * A note's tone: `info` or `risk`.
      */
     var `tone`: kotlin.String?
     , 
     /**
-     * Ruled lines.
+     * Ruled lines for a handwritten answer.
      */
     var `lines`: kotlin.UInt?
     , 
@@ -39632,7 +39640,7 @@ public object FfiConverterTypeHrDocBlock: FfiConverterRustBuffer<HrDocBlock> {
 
 
 /**
- * Where, in what language, for whom a document is drawn.
+ * What a document context is: where, how big, unionized.
  */
 data class HrDocContext (
     /**
@@ -39641,7 +39649,7 @@ data class HrDocContext (
     var `jurisdiction`: kotlin.String
     , 
     /**
-     * `en` or `fr`.
+     * The document's language, `en` or `fr`.
      */
     var `lang`: kotlin.String
     , 
@@ -39651,12 +39659,12 @@ data class HrDocContext (
     var `today`: kotlin.String
     , 
     /**
-     * The organization's name.
+     * The organization's name (fills `{{org}}`).
      */
     var `orgName`: kotlin.String
     , 
     /**
-     * Its headcount.
+     * The organization's headcount.
      */
     var `headcount`: kotlin.UInt
     , 
@@ -39715,22 +39723,23 @@ public object FfiConverterTypeHrDocContext: FfiConverterRustBuffer<HrDocContext>
  */
 data class HrDocEvent (
     /**
-     * What happened.
+     * What happened (`document_created`, `review_approved`,
+     * `sent_for_signature`…).
      */
     var `event`: kotlin.String
     , 
     /**
-     * Who.
+     * Who did it, as recorded.
      */
     var `actor`: kotlin.String
     , 
     /**
-     * More.
+     * More, as recorded.
      */
     var `meta`: kotlin.String?
     , 
     /**
-     * When.
+     * When (RFC 3339).
      */
     var `at`: kotlin.String?
     
@@ -39774,7 +39783,7 @@ public object FfiConverterTypeHrDocEvent: FfiConverterRustBuffer<HrDocEvent> {
 
 
 /**
- * A generated document.
+ * A generated document (`hr_generated_documents`).
  */
 data class HrDocument (
     /**
@@ -39783,77 +39792,78 @@ data class HrDocument (
     var `id`: kotlin.String
     , 
     /**
-     * Its reference.
+     * Its reference (`DOC-2026-1122-143005`).
      */
     var `reference`: kotlin.String
     , 
     /**
-     * Its title.
+     * Its title, in the member's language.
      */
     var `title`: kotlin.String
     , 
     /**
-     * Its template.
+     * The template it came from.
      */
     var `templateTid`: kotlin.String
     , 
     /**
-     * The person.
+     * The person it is about, if any.
      */
     var `employeeId`: kotlin.String?
     , 
     /**
-     * The case.
+     * The case it belongs to, if any.
      */
     var `caseId`: kotlin.String?
     , 
     /**
-     * Its jurisdiction.
+     * `ON`, `QC` or `FED`.
      */
     var `jurisdiction`: kotlin.String
     , 
     /**
-     * Its language.
+     * `en` or `fr`.
      */
     var `language`: kotlin.String
     , 
     /**
-     * Its status.
+     * `draft`, `approved`, `sent_for_signature`, `partially_signed`,
+     * `signed`, `archived`…
      */
     var `status`: kotlin.String
     , 
     /**
-     * Its signature's status.
+     * The signature's status (`not_sent`, `sent`, `signed`, `declined`…).
      */
     var `signatureStatus`: kotlin.String
     , 
     /**
-     * Its risk.
+     * `low`, `medium` or `high`.
      */
     var `risk`: kotlin.String
     , 
     /**
-     * The review asked for.
+     * The review the template asks for.
      */
     var `reviewStatus`: kotlin.String
     , 
     /**
-     * The current version.
+     * The current version's number.
      */
     var `currentVersion`: kotlin.UInt
     , 
     /**
-     * When it was made.
+     * When it was made (RFC 3339).
      */
     var `createdAt`: kotlin.String?
     , 
     /**
-     * Not yet on the server.
+     * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
     , 
     /**
-     * The server's refusal.
+     * The server's refusal, if any.
      */
     var `syncError`: kotlin.String?
     
@@ -39933,7 +39943,8 @@ public object FfiConverterTypeHrDocument: FfiConverterRustBuffer<HrDocument> {
 
 
 /**
- * A document opened.
+ * A document opened: its record, its current content drawn, its trail
+ * and who signs.
  */
 data class HrDocumentDetail (
     /**
@@ -39947,12 +39958,12 @@ data class HrDocumentDetail (
     var `blocks`: List<HrDocBlock>
     , 
     /**
-     * Its audit trail.
+     * Its audit trail, oldest first.
      */
     var `events`: List<HrDocEvent>
     , 
     /**
-     * Who signs.
+     * Who signs, in order.
      */
     var `signers`: List<HrSigner>
     
@@ -40214,7 +40225,7 @@ public object FfiConverterTypeHrExpiry: FfiConverterRustBuffer<HrExpiry> {
  */
 data class HrExportFile (
     /**
-     * Its file name.
+     * Its file name (`dutiva-offer-letter-20261122.pdf`).
      */
     var `name`: kotlin.String
     , 
@@ -40229,7 +40240,7 @@ data class HrExportFile (
     var `bytes`: kotlin.ByteArray
     , 
     /**
-     * The export's id.
+     * The export's id, as the watermark gives it.
      */
     var `exportId`: kotlin.String
     
@@ -40282,7 +40293,8 @@ data class HrFieldSpec (
     var `key`: kotlin.String
     , 
     /**
-     * `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines` or `person`.
+     * `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines`
+     * or `person`.
      */
     var `kind`: kotlin.String
     , 
@@ -40292,12 +40304,12 @@ data class HrFieldSpec (
     var `required`: kotlin.Boolean
     , 
     /**
-     * The server's words, for `choice`.
+     * The server's words, for `choice` (labels: `<kind>.<key>.<value>`).
      */
     var `options`: List<kotlin.String>
     , 
     /**
-     * The most characters.
+     * The most characters, for words.
      */
     var `max`: kotlin.UInt?
     
@@ -40344,7 +40356,7 @@ public object FfiConverterTypeHrFieldSpec: FfiConverterRustBuffer<HrFieldSpec> {
 
 
 /**
- * One field's value, as words.
+ * One field's value, as words (a flag `true`/`false`, lines one per line).
  */
 data class HrFieldValue (
     /**
@@ -40626,7 +40638,7 @@ data class HrFlowOption (
     var `label`: kotlin.String
     , 
     /**
-     * Why pick it.
+     * Why one would pick it.
      */
     var `detail`: kotlin.String?
     
@@ -40671,7 +40683,7 @@ public object FfiConverterTypeHrFlowOption: FfiConverterRustBuffer<HrFlowOption>
  */
 data class HrFlowRun (
     /**
-     * The run's id.
+     * The run's id (on this device).
      */
     var `id`: kotlin.String
     , 
@@ -40711,7 +40723,7 @@ data class HrFlowRun (
     var `answered`: List<HrFlowAnswered>
     , 
     /**
-     * When it changed.
+     * When it last changed (RFC 3339).
      */
     var `updatedAt`: kotlin.String?
     
@@ -40770,7 +40782,7 @@ public object FfiConverterTypeHrFlowRun: FfiConverterRustBuffer<HrFlowRun> {
 
 
 /**
- * The step a run is at.
+ * The step a run is at, ready to draw.
  */
 data class HrFlowStep (
     /**
@@ -40779,7 +40791,7 @@ data class HrFlowStep (
     var `id`: kotlin.String
     , 
     /**
-     * Its kind.
+     * `choice`, `task`, `input`, `outcome`, `formula` or `result`.
      */
     var `kind`: kotlin.String
     , 
@@ -40799,57 +40811,57 @@ data class HrFlowStep (
     var `caution`: kotlin.String?
     , 
     /**
-     * The choices.
+     * The choices (`choice`).
      */
     var `options`: List<HrFlowOption>
     , 
     /**
-     * What to do.
+     * What to do (`task`).
      */
     var `points`: List<kotlin.String>
     , 
     /**
-     * The field's label.
+     * The field's label (`input`).
      */
     var `label`: kotlin.String?
     , 
     /**
-     * The field's unit.
+     * The field's unit (`input`).
      */
     var `unit`: kotlin.String?
     , 
     /**
-     * The field takes decimals.
+     * The field takes decimals (`input`).
      */
     var `decimal`: kotlin.Boolean
     , 
     /**
-     * An ending's tone.
+     * `ok`, `caution` or `risk` (an ending).
      */
     var `tone`: kotlin.String?
     , 
     /**
-     * Templates to make it official.
+     * The templates to make it official, in order (an ending).
      */
     var `documents`: List<kotlin.String>
     , 
     /**
-     * Why no document.
+     * Why no document (an ending).
      */
     var `noDocument`: kotlin.String?
     , 
     /**
-     * The figures.
+     * The figures (`formula`).
      */
     var `lines`: List<HrFormulaLine>
     , 
     /**
-     * The score.
+     * The score, out of 100 (`result`).
      */
     var `percent`: kotlin.UInt?
     , 
     /**
-     * The score's parts.
+     * The score's parts (`result`).
      */
     var `domains`: List<HrFlowDomain>
     
@@ -40933,7 +40945,7 @@ public object FfiConverterTypeHrFlowStep: FfiConverterRustBuffer<HrFlowStep> {
  */
 data class HrFlowSummary (
     /**
-     * Its slug.
+     * Its stable slug.
      */
     var `slug`: kotlin.String
     , 
@@ -40953,12 +40965,12 @@ data class HrFlowSummary (
     var `jurisdictions`: List<kotlin.String>
     , 
     /**
-     * Minutes a run takes.
+     * About how long a run takes, in minutes.
      */
     var `estMinutes`: kotlin.UInt
     , 
     /**
-     * It computes a figure.
+     * It computes a figure (it takes numbers).
      */
     var `calculator`: kotlin.Boolean
     
@@ -41012,17 +41024,17 @@ public object FfiConverterTypeHrFlowSummary: FfiConverterRustBuffer<HrFlowSummar
  */
 data class HrFormulaLine (
     /**
-     * What it is.
+     * What it is, in the member's language.
      */
     var `label`: kotlin.String
     , 
     /**
-     * The figure in words.
+     * The figure in words (weeks), or empty for an amount.
      */
     var `value`: kotlin.String
     , 
     /**
-     * An amount in dollars, to format as money.
+     * An amount in dollars (decimal), for the app to format as money.
      */
     var `amount`: kotlin.String?
     
@@ -41072,27 +41084,27 @@ data class HrGenericRecord (
     var `id`: kotlin.String
     , 
     /**
-     * The person it belongs to.
+     * The person it belongs to, if its kind does.
      */
     var `personId`: kotlin.String?
     , 
     /**
-     * Its fields' values.
+     * Its fields' values (blank ones left out).
      */
     var `values`: List<HrFieldValue>
     , 
     /**
-     * When it was made.
+     * When it was made (RFC 3339).
      */
     var `createdAt`: kotlin.String?
     , 
     /**
-     * Not yet on the server.
+     * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
     , 
     /**
-     * The server's refusal.
+     * The server's refusal, if any.
      */
     var `syncError`: kotlin.String?
     
@@ -41161,12 +41173,12 @@ data class HrGuide (
     var `notes`: List<HrGuideNote>
     , 
     /**
-     * Templates.
+     * Templates to use with it.
      */
     var `relatedTemplates`: List<kotlin.String>
     , 
     /**
-     * Workflows.
+     * Workflows to run with it.
      */
     var `relatedFlows`: List<kotlin.String>
     
@@ -41213,7 +41225,7 @@ public object FfiConverterTypeHrGuide: FfiConverterRustBuffer<HrGuide> {
 
 
 /**
- * A paragraph, list or contrast of a guide.
+ * One paragraph, list, or "instead of this, say that" of a guide.
  */
 data class HrGuideBlock (
     /**
@@ -41222,7 +41234,7 @@ data class HrGuideBlock (
     var `kind`: kotlin.String
     , 
     /**
-     * A paragraph.
+     * A paragraph's words.
      */
     var `text`: kotlin.String?
     , 
@@ -41232,12 +41244,12 @@ data class HrGuideBlock (
     var `items`: List<kotlin.String>
     , 
     /**
-     * What to do instead.
+     * What to do instead (`contrast`).
      */
     var `instead`: kotlin.String?
     , 
     /**
-     * What not to do.
+     * What not to do (`contrast`).
      */
     var `notThis`: kotlin.String?
     
@@ -41288,7 +41300,7 @@ public object FfiConverterTypeHrGuideBlock: FfiConverterRustBuffer<HrGuideBlock>
  */
 data class HrGuideNote (
     /**
-     * The jurisdiction.
+     * `ON`, `QC` or `FED`.
      */
     var `jurisdiction`: kotlin.String
     , 
@@ -41340,7 +41352,7 @@ data class HrGuideSection (
     var `heading`: kotlin.String
     , 
     /**
-     * Its blocks.
+     * Its blocks, lists grouped.
      */
     var `blocks`: List<HrGuideBlock>
     
@@ -41378,11 +41390,11 @@ public object FfiConverterTypeHrGuideSection: FfiConverterRustBuffer<HrGuideSect
 
 
 /**
- * A guide or article, as the list shows it.
+ * A reference guide or knowledge article, as the list shows it.
  */
 data class HrGuideSummary (
     /**
-     * Its slug or id.
+     * Its slug (a guide) or id (an article).
      */
     var `slug`: kotlin.String
     , 
@@ -41402,17 +41414,17 @@ data class HrGuideSummary (
     var `tag`: kotlin.String
     , 
     /**
-     * Its jurisdictions.
+     * The jurisdictions it covers.
      */
     var `jurisdictions`: List<kotlin.String>
     , 
     /**
-     * Minutes to read.
+     * Minutes to read; none for a short article.
      */
     var `readingMinutes`: kotlin.UInt?
     , 
     /**
-     * A full guide.
+     * A full guide (else a short article: its summary is all of it).
      */
     var `guide`: kotlin.Boolean
     
@@ -41465,16 +41477,16 @@ public object FfiConverterTypeHrGuideSummary: FfiConverterRustBuffer<HrGuideSumm
 
 
 /**
- * A candidate's defense interview.
+ * A candidate's defense interview (the latest).
  */
 data class HrInterview (
     /**
-     * Its format.
+     * `defend_work`, `technical_deep_dive` or `behavioral`.
      */
     var `format`: kotlin.String
     , 
     /**
-     * When.
+     * When (RFC 3339).
      */
     var `scheduled`: kotlin.String
     , 
@@ -41484,17 +41496,17 @@ data class HrInterview (
     var `interviewers`: List<kotlin.String>
     , 
     /**
-     * Its status.
+     * `scheduled`, `completed` or `cancelled`.
      */
     var `status`: kotlin.String
     , 
     /**
-     * The conversation.
+     * The conversation, line by line.
      */
     var `conversation`: List<HrDataLine>
     , 
     /**
-     * The assessment.
+     * The assessment, line by line.
      */
     var `assessment`: List<HrDataLine>
     
@@ -41607,7 +41619,7 @@ public object FfiConverterTypeHrInvitation: FfiConverterRustBuffer<HrInvitation>
 
 
 /**
- * A change in a watched law.
+ * A change in a law Dutiva watches (`law_updates`).
  */
 data class HrLawUpdate (
     /**
@@ -41616,7 +41628,7 @@ data class HrLawUpdate (
     var `id`: kotlin.String
     , 
     /**
-     * The jurisdiction.
+     * `Ontario`, `Quebec` or `Federal`.
      */
     var `jurisdiction`: kotlin.String
     , 
@@ -41631,17 +41643,17 @@ data class HrLawUpdate (
     var `url`: kotlin.String
     , 
     /**
-     * What changed.
+     * What changed, in the member's language where Dutiva wrote it.
      */
     var `summary`: kotlin.String?
     , 
     /**
-     * A machine's analysis, not yet reviewed.
+     * The analysis was a machine's, not yet reviewed by a person.
      */
     var `machine`: kotlin.Boolean
     , 
     /**
-     * When noticed.
+     * When Dutiva noticed it (RFC 3339).
      */
     var `detectedAt`: kotlin.String?
     
@@ -41883,37 +41895,37 @@ data class HrMemoryFact (
     var `scope`: kotlin.String
     , 
     /**
-     * Whose.
+     * The person's, case's or conversation's id.
      */
     var `entityId`: kotlin.String
     , 
     /**
-     * Its category.
+     * Its category (`employment`, `compensation`, `matter`…).
      */
     var `category`: kotlin.String
     , 
     /**
-     * The fact.
+     * The fact, in the member's language.
      */
     var `statement`: kotlin.String
     , 
     /**
-     * A person confirmed it.
+     * A person confirmed it (else the Advisor inferred it).
      */
     var `confirmed`: kotlin.Boolean
     , 
     /**
-     * Its status.
+     * `proposed`, `needs_review`, `confirmed`…
      */
     var `status`: kotlin.String?
     , 
     /**
-     * Where it came from.
+     * Where it came from (`chat`, `document`, `manual`…).
      */
     var `source`: kotlin.String
     , 
     /**
-     * When it was learned.
+     * When it was learned (RFC 3339).
      */
     var `learnedAt`: kotlin.String?
     , 
@@ -41923,17 +41935,18 @@ data class HrMemoryFact (
     var `sensitive`: kotlin.Boolean
     , 
     /**
-     * When a legal hold was placed on it.
+     * When a legal hold was placed on it (RFC 3339): held, it cannot be
+     * forgotten.
      */
     var `legalHoldSince`: kotlin.String?
     , 
     /**
-     * Not yet on the server.
+     * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
     , 
     /**
-     * The server's refusal.
+     * The server's refusal, if any.
      */
     var `syncError`: kotlin.String?
     
@@ -42336,12 +42349,12 @@ data class HrNewDocument (
     var `language`: kotlin.String
     , 
     /**
-     * The person.
+     * The person it is about.
      */
     var `employeeId`: kotlin.String?
     , 
     /**
-     * The case.
+     * The case it belongs to.
      */
     var `caseId`: kotlin.String?
     
@@ -43257,12 +43270,12 @@ public object FfiConverterTypeHrQuestionOption: FfiConverterRustBuffer<HrQuestio
  */
 data class HrRecordSpec (
     /**
-     * Its name.
+     * Its name (`leave`, `candidate`…).
      */
     var `kind`: kotlin.String
     , 
     /**
-     * Its module.
+     * The module it belongs to.
      */
     var `module`: kotlin.String
     , 
@@ -43282,7 +43295,7 @@ data class HrRecordSpec (
     var `insertOnly`: kotlin.Boolean
     , 
     /**
-     * Its fields.
+     * Its fields, in order.
      */
     var `fields`: List<HrFieldSpec>
     
@@ -43336,7 +43349,7 @@ public object FfiConverterTypeHrRecordSpec: FfiConverterRustBuffer<HrRecordSpec>
  */
 data class HrRendered (
     /**
-     * The blocks.
+     * The blocks, in order.
      */
     var `blocks`: List<HrDocBlock>
     , 
@@ -43572,17 +43585,17 @@ public object FfiConverterTypeHrScoreSnapshot: FfiConverterRustBuffer<HrScoreSna
  */
 data class HrScreening (
     /**
-     * The quality of the evidence.
+     * `high`, `medium`, `low` or `generic`.
      */
     var `evidenceQuality`: kotlin.String
     , 
     /**
-     * The confidence.
+     * `high`, `medium` or `low`.
      */
     var `confidence`: kotlin.String
     , 
     /**
-     * What could not be found.
+     * What the screening could not find.
      */
     var `missingInfo`: List<kotlin.String>
     , 
@@ -43602,17 +43615,17 @@ data class HrScreening (
     var `skills`: List<HrSkill>
     , 
     /**
-     * Scope: team size.
+     * The scope: team size.
      */
     var `teamSize`: kotlin.String
     , 
     /**
-     * Scope: scale.
+     * The scope: scale.
      */
     var `scale`: kotlin.String
     , 
     /**
-     * Scope: complexity.
+     * The scope: complexity.
      */
     var `complexity`: kotlin.String
     , 
@@ -43622,17 +43635,17 @@ data class HrScreening (
     var `scopeConfidence`: kotlin.String
     , 
     /**
-     * The trajectory.
+     * `strong`, `moderate`, `flat` or `declining`.
      */
     var `progression`: kotlin.String
     , 
     /**
-     * What shows it.
+     * What shows the trajectory.
      */
     var `trajectoryEvidence`: kotlin.String
     , 
     /**
-     * What was learned.
+     * What the candidate learned along it.
      */
     var `learning`: kotlin.String
     , 
@@ -43647,7 +43660,7 @@ data class HrScreening (
     var `domain`: kotlin.String
     , 
     /**
-     * Its level.
+     * `expert`, `advanced`, `intermediate` or `beginner`.
      */
     var `domainLevel`: kotlin.String
     , 
@@ -43743,7 +43756,8 @@ public object FfiConverterTypeHrScreening: FfiConverterRustBuffer<HrScreening> {
 
 
 /**
- * A run of a block's words.
+ * A run of a block's words: plain, a filled merge field, or one not yet
+ * filled (its name, spaced).
  */
 data class HrSegment (
     /**
@@ -43809,17 +43823,17 @@ data class HrSigner (
     var `kind`: kotlin.String
     , 
     /**
-     * Their place in the order.
+     * Their place in the order (1 first).
      */
     var `order`: kotlin.UInt
     , 
     /**
-     * Their status.
+     * `pending`, `sent`, `viewed`, `signed` or `declined`.
      */
     var `status`: kotlin.String
     , 
     /**
-     * When they signed.
+     * When they signed (RFC 3339).
      */
     var `signedAt`: kotlin.String?
     
@@ -43873,7 +43887,7 @@ public object FfiConverterTypeHrSigner: FfiConverterRustBuffer<HrSigner> {
  */
 data class HrSigningPackage (
     /**
-     * The document's reference.
+     * The document's reference (`DOC-…`).
      */
     var `reference`: kotlin.String
     , 
@@ -43908,7 +43922,7 @@ data class HrSigningPackage (
     var `status`: kotlin.String
     , 
     /**
-     * Whether they may sign now.
+     * Whether they may sign now: their turn, and not yet done.
      */
     var `canSign`: kotlin.Boolean
     , 
@@ -44007,7 +44021,7 @@ data class HrSkill (
     var `evidence`: kotlin.String
     , 
     /**
-     * Its level.
+     * `expert`, `advanced`, `intermediate` or `beginner`.
      */
     var `proficiency`: kotlin.String
     
@@ -44361,7 +44375,7 @@ data class HrTemplateCategory (
     var `id`: kotlin.String
     , 
     /**
-     * Its name.
+     * Its name, in the member's language.
      */
     var `name`: kotlin.String
     , 
@@ -44411,12 +44425,12 @@ public object FfiConverterTypeHrTemplateCategory: FfiConverterRustBuffer<HrTempl
  */
 data class HrTemplateQuestion (
     /**
-     * Its id.
+     * Its id (the merge field it fills).
      */
     var `id`: kotlin.String
     , 
     /**
-     * Its section.
+     * The section it sits in.
      */
     var `section`: kotlin.String
     , 
@@ -44441,12 +44455,12 @@ data class HrTemplateQuestion (
     var `placeholder`: kotlin.String?
     , 
     /**
-     * A hint.
+     * A hint under it.
      */
     var `hint`: kotlin.String?
     , 
     /**
-     * The choices.
+     * The choices, for `select` and `radio`.
      */
     var `options`: List<HrQuestionOption>
     
@@ -44531,7 +44545,7 @@ data class HrTemplateSummary (
     var `description`: kotlin.String
     , 
     /**
-     * The jurisdictions it covers.
+     * The jurisdictions it covers (`ON`, `QC`, `FED`).
      */
     var `jurisdictions`: List<kotlin.String>
     , 
@@ -44546,12 +44560,12 @@ data class HrTemplateSummary (
     var `requiresLawyerReview`: kotlin.Boolean
     , 
     /**
-     * About how long the questions take.
+     * About how long the questions take, in minutes.
      */
     var `estMinutes`: kotlin.UInt?
     , 
     /**
-     * Who it is about.
+     * Who it is about: `candidate`, `employee`, `org` or `external`.
      */
     var `subject`: kotlin.String?
     , 
@@ -44561,7 +44575,7 @@ data class HrTemplateSummary (
     var `bilingual`: kotlin.Boolean
     , 
     /**
-     * `required`, `applies`, `below` or `union`.
+     * `required`, `applies`, `below` or `union`, for this organization.
      */
     var `applicability`: kotlin.String
     , 
@@ -44688,7 +44702,7 @@ public object FfiConverterTypeHrTerminationPay: FfiConverterRustBuffer<HrTermina
  */
 data class HrTicket (
     /**
-     * Its reference.
+     * Its reference, to quote.
      */
     var `reference`: kotlin.String
     , 
@@ -44735,17 +44749,17 @@ public object FfiConverterTypeHrTicket: FfiConverterRustBuffer<HrTicket> {
  */
 data class HrWorkSample (
     /**
-     * Its type.
+     * `product_manager`, `sales`, `engineer`, `marketer` or `general`.
      */
     var `assessmentType`: kotlin.String
     , 
     /**
-     * The scenario.
+     * The scenario set.
      */
     var `scenario`: kotlin.String
     , 
     /**
-     * What was handed in.
+     * What the candidate handed in.
      */
     var `submission`: kotlin.String
     , 
@@ -44760,12 +44774,12 @@ data class HrWorkSample (
     var `aiDetected`: kotlin.Boolean
     , 
     /**
-     * How long it took.
+     * How long it took, as written.
      */
     var `timeTaken`: kotlin.String?
     , 
     /**
-     * Its status.
+     * `pending`, `in_progress`, `completed` or `skipped`.
      */
     var `status`: kotlin.String
     , 
@@ -44775,17 +44789,17 @@ data class HrWorkSample (
     var `evaluator`: kotlin.String?
     , 
     /**
-     * The evaluation.
+     * The evaluation, line by line.
      */
     var `evaluation`: List<HrDataLine>
     , 
     /**
-     * When assigned.
+     * When it was assigned (RFC 3339).
      */
     var `assigned`: kotlin.String?
     , 
     /**
-     * When completed.
+     * When it was completed (RFC 3339).
      */
     var `completed`: kotlin.String?
     

@@ -6,18 +6,7 @@
 use crate::api::Core;
 use crate::error::Result;
 
-/// One dated item on the calendar.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrDeadline {
-    /// `case` or `task`.
-    pub kind: String,
-    /// The record's id.
-    pub id: String,
-    /// Its title.
-    pub title: String,
-    /// The day it is due (`YYYY-MM-DD`).
-    pub date: String,
-}
+pub use dutiva_types::hr::HrDeadline;
 
 /// The day of a due date, whether it came as a day or a time.
 fn day(due: &str) -> Option<String> {

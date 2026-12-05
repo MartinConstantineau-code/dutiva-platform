@@ -214,16 +214,7 @@ fn resolve(rule: &str, value: Decimal) -> Option<String> {
     }
 }
 
-/// One figure a formula ending shows.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrFormulaLine {
-    /// What it is, in the member's language.
-    pub label: String,
-    /// The figure in words (weeks), or empty for an amount.
-    pub value: String,
-    /// An amount in dollars (decimal), for the app to format as money.
-    pub amount: Option<String>,
-}
+pub use dutiva_types::hr::HrFormulaLine;
 
 fn weeks_words(weeks: Decimal, lang: &str) -> String {
     let n = weeks.round_dp(2).normalize();
@@ -296,113 +287,17 @@ fn formula(
 
 // ------------------------------------------------------------------ views
 
-/// A workflow, as the list shows it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrFlowSummary {
-    /// Its stable slug.
-    pub slug: String,
-    /// Its title.
-    pub title: String,
-    /// What it is for.
-    pub summary: String,
-    /// The jurisdictions it covers.
-    pub jurisdictions: Vec<String>,
-    /// About how long a run takes, in minutes.
-    pub est_minutes: u32,
-    /// It computes a figure (it takes numbers).
-    pub calculator: bool,
-}
+pub use dutiva_types::hr::HrFlowSummary;
 
-/// One choice at a step.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrFlowOption {
-    /// Its id.
-    pub id: String,
-    /// What it says.
-    pub label: String,
-    /// Why one would pick it.
-    pub detail: Option<String>,
-}
+pub use dutiva_types::hr::HrFlowOption;
 
-/// One part of a score.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrFlowDomain {
-    /// What it measures.
-    pub domain: String,
-    /// Points.
-    pub total: u32,
-    /// Points available.
-    pub max: u32,
-}
+pub use dutiva_types::hr::HrFlowDomain;
 
-/// The step a run is at, ready to draw.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrFlowStep {
-    /// Its id.
-    pub id: String,
-    /// `choice`, `task`, `input`, `outcome`, `formula` or `result`.
-    pub kind: String,
-    /// Its title.
-    pub title: String,
-    /// What it is for.
-    pub body: String,
-    /// What goes wrong here.
-    pub caution: Option<String>,
-    /// The choices (`choice`).
-    pub options: Vec<HrFlowOption>,
-    /// What to do (`task`).
-    pub points: Vec<String>,
-    /// The field's label (`input`).
-    pub label: Option<String>,
-    /// The field's unit (`input`).
-    pub unit: Option<String>,
-    /// The field takes decimals (`input`).
-    pub decimal: bool,
-    /// `ok`, `caution` or `risk` (an ending).
-    pub tone: Option<String>,
-    /// The templates to make it official, in order (an ending).
-    pub documents: Vec<String>,
-    /// Why no document (an ending).
-    pub no_document: Option<String>,
-    /// The figures (`formula`).
-    pub lines: Vec<HrFormulaLine>,
-    /// The score, out of 100 (`result`).
-    pub percent: Option<u32>,
-    /// The score's parts (`result`).
-    pub domains: Vec<HrFlowDomain>,
-}
+pub use dutiva_types::hr::HrFlowStep;
 
-/// One answered step of a run.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrFlowAnswered {
-    /// The step's title.
-    pub step: String,
-    /// What was chosen or typed.
-    pub answer: Option<String>,
-}
+pub use dutiva_types::hr::HrFlowAnswered;
 
-/// A run, where it stands.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrFlowRun {
-    /// The run's id (on this device).
-    pub id: String,
-    /// The flow's slug.
-    pub slug: String,
-    /// The flow's title.
-    pub title: String,
-    /// The step it is at.
-    pub step: HrFlowStep,
-    /// How far, 0 to 100.
-    pub progress: u32,
-    /// There is a step to go back to.
-    pub can_back: bool,
-    /// It has ended.
-    pub complete: bool,
-    /// The path so far.
-    pub answered: Vec<HrFlowAnswered>,
-    /// When it last changed (RFC 3339).
-    pub updated_at: Option<String>,
-}
+pub use dutiva_types::hr::HrFlowRun;
 
 #[derive(Debug, Clone, serde::Serialize, Deserialize)]
 struct PathStep {
@@ -811,72 +706,15 @@ struct Guides {
 static GUIDES: LazyLock<Guides> =
     LazyLock::new(|| serde_json::from_str(include_str!("data/hr_guides.json")).unwrap_or_default());
 
-/// A reference guide or knowledge article, as the list shows it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrGuideSummary {
-    /// Its slug (a guide) or id (an article).
-    pub slug: String,
-    /// Its title.
-    pub title: String,
-    /// What it covers.
-    pub summary: String,
-    /// Its tag.
-    pub tag: String,
-    /// The jurisdictions it covers.
-    pub jurisdictions: Vec<String>,
-    /// Minutes to read; none for a short article.
-    pub reading_minutes: Option<u32>,
-    /// A full guide (else a short article: its summary is all of it).
-    pub guide: bool,
-}
+pub use dutiva_types::hr::HrGuideSummary;
 
-/// One paragraph, list, or "instead of this, say that" of a guide.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrGuideBlock {
-    /// `p`, `list` or `contrast`.
-    pub kind: String,
-    /// A paragraph's words.
-    pub text: Option<String>,
-    /// A list's items.
-    pub items: Vec<String>,
-    /// What to do instead (`contrast`).
-    pub instead: Option<String>,
-    /// What not to do (`contrast`).
-    pub not_this: Option<String>,
-}
+pub use dutiva_types::hr::HrGuideBlock;
 
-/// A section of a guide.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrGuideSection {
-    /// Its heading.
-    pub heading: String,
-    /// Its blocks, lists grouped.
-    pub blocks: Vec<HrGuideBlock>,
-}
+pub use dutiva_types::hr::HrGuideSection;
 
-/// A note for one jurisdiction.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrGuideNote {
-    /// `ON`, `QC` or `FED`.
-    pub jurisdiction: String,
-    /// The note.
-    pub text: String,
-}
+pub use dutiva_types::hr::HrGuideNote;
 
-/// A guide opened.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrGuide {
-    /// Its summary.
-    pub summary: HrGuideSummary,
-    /// Its sections.
-    pub sections: Vec<HrGuideSection>,
-    /// Per-jurisdiction notes.
-    pub notes: Vec<HrGuideNote>,
-    /// Templates to use with it.
-    pub related_templates: Vec<String>,
-    /// Workflows to run with it.
-    pub related_flows: Vec<String>,
-}
+pub use dutiva_types::hr::HrGuide;
 
 /// The guides, then the short articles, in the member's language.
 #[must_use]
@@ -971,24 +809,7 @@ pub fn hr_guide(slug: &str, lang: &str) -> Result<HrGuide> {
     })
 }
 
-/// A change in a law Dutiva watches (`law_updates`).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrLawUpdate {
-    /// Its id.
-    pub id: String,
-    /// `Ontario`, `Quebec` or `Federal`.
-    pub jurisdiction: String,
-    /// The law.
-    pub law_name: String,
-    /// Where it is published.
-    pub url: String,
-    /// What changed, in the member's language where Dutiva wrote it.
-    pub summary: Option<String>,
-    /// The analysis was a machine's, not yet reviewed by a person.
-    pub machine: bool,
-    /// When Dutiva noticed it (RFC 3339).
-    pub detected_at: Option<String>,
-}
+pub use dutiva_types::hr::HrLawUpdate;
 
 impl Core {
     /// The law changes Dutiva noticed, newest first (as last synced).
