@@ -18818,15 +18818,6 @@ fn hr_ticket_out(x: dutiva_core::hr_care::HrTicket) -> HrTicket {
 
 // ------------------------------------------------- HR analytics (ADR-0020)
 
-/// One month's value.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrMonthPoint {
-    /// The month (`YYYY-MM-01`).
-    pub month: String,
-    /// The value that month.
-    pub value: u32,
-}
-
 /// One item that needs attention.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HrAttention {
@@ -18850,15 +18841,6 @@ pub struct HrAttention {
     pub status: String,
 }
 
-/// A count under a key.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrCount {
-    /// The key.
-    pub key: String,
-    /// How many.
-    pub value: u32,
-}
-
 /// An open case and its age.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HrAgedCase {
@@ -18868,42 +18850,6 @@ pub struct HrAgedCase {
     pub title: String,
     /// Whole days open.
     pub days: i32,
-}
-
-/// One dated expiry.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrExpiry {
-    /// The record's id.
-    pub id: String,
-    /// What expires.
-    pub name: String,
-    /// Whose.
-    pub person_id: Option<String>,
-    /// Their name.
-    pub person_name: Option<String>,
-    /// Their jurisdiction.
-    pub jurisdiction: Option<String>,
-    /// When.
-    pub expiry: String,
-    /// Already expired.
-    pub expired: bool,
-}
-
-/// Expiries in their buckets.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrExpiries {
-    /// Any record of the kind exists.
-    pub has_records: bool,
-    /// Expired.
-    pub expired: u32,
-    /// Within 30 days.
-    pub within_30: u32,
-    /// 31 to 60 days.
-    pub within_60: u32,
-    /// 61 to 90 days.
-    pub within_90: u32,
-    /// Soonest first.
-    pub rows: Vec<HrExpiry>,
 }
 
 /// A probation ending soon.
@@ -18923,25 +18869,6 @@ pub struct HrMilestone {
     pub days_left: i32,
     /// An open review task exists.
     pub review_task: bool,
-}
-
-/// Someone on leave now.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrLeaveNow {
-    /// The leave's id; none without a record.
-    pub id: Option<String>,
-    /// The person.
-    pub person_id: String,
-    /// Their name.
-    pub name: String,
-    /// The leave's type.
-    pub leave_type: Option<String>,
-    /// A protected leave.
-    pub protected: bool,
-    /// Expected back.
-    pub returns: Option<String>,
-    /// Back within 14 days.
-    pub imminent: bool,
 }
 
 /// Everything the analytics page shows.
@@ -18986,14 +18913,6 @@ pub struct HrAnalytics {
 }
 
 #[cfg(feature = "hr")]
-fn hr_month_point_out(x: dutiva_core::hr_analytics::HrMonthPoint) -> HrMonthPoint {
-    HrMonthPoint {
-        month: x.month,
-        value: x.value,
-    }
-}
-
-#[cfg(feature = "hr")]
 fn hr_attention_out(x: dutiva_core::hr_analytics::HrAttention) -> HrAttention {
     HrAttention {
         kind: x.kind,
@@ -19009,44 +18928,11 @@ fn hr_attention_out(x: dutiva_core::hr_analytics::HrAttention) -> HrAttention {
 }
 
 #[cfg(feature = "hr")]
-fn hr_count_out(x: dutiva_core::hr_analytics::HrCount) -> HrCount {
-    HrCount {
-        key: x.key,
-        value: x.value,
-    }
-}
-
-#[cfg(feature = "hr")]
 fn hr_aged_case_out(x: dutiva_core::hr_analytics::HrAgedCase) -> HrAgedCase {
     HrAgedCase {
         id: x.id,
         title: x.title,
         days: i32::try_from(x.days).unwrap_or(i32::MAX),
-    }
-}
-
-#[cfg(feature = "hr")]
-fn hr_expiry_out(x: dutiva_core::hr_analytics::HrExpiry) -> HrExpiry {
-    HrExpiry {
-        id: x.id,
-        name: x.name,
-        person_id: x.person_id,
-        person_name: x.person_name,
-        jurisdiction: x.jurisdiction,
-        expiry: x.expiry,
-        expired: x.expired,
-    }
-}
-
-#[cfg(feature = "hr")]
-fn hr_expiries_out(x: dutiva_core::hr_analytics::HrExpiries) -> HrExpiries {
-    HrExpiries {
-        has_records: x.has_records,
-        expired: x.expired,
-        within_30: x.within_30,
-        within_60: x.within_60,
-        within_90: x.within_90,
-        rows: x.rows.into_iter().map(hr_expiry_out).collect(),
     }
 }
 
@@ -19064,48 +18950,102 @@ fn hr_milestone_out(x: dutiva_core::hr_analytics::HrMilestone) -> HrMilestone {
 }
 
 #[cfg(feature = "hr")]
-fn hr_leave_now_out(x: dutiva_core::hr_analytics::HrLeaveNow) -> HrLeaveNow {
-    HrLeaveNow {
-        id: x.id,
-        person_id: x.person_id,
-        name: x.name,
-        leave_type: x.leave_type,
-        protected: x.protected,
-        returns: x.returns,
-        imminent: x.imminent,
-    }
-}
-
-#[cfg(feature = "hr")]
 fn hr_analytics_out(x: dutiva_core::hr_analytics::HrAnalytics) -> HrAnalytics {
     HrAnalytics {
         score: x.score,
         capped: x.capped,
-        score_history: x
-            .score_history
-            .into_iter()
-            .map(hr_month_point_out)
-            .collect(),
+        score_history: x.score_history,
         score_delta: x.score_delta.and_then(|v| i32::try_from(v).ok()),
         attention: x.attention.into_iter().map(hr_attention_out).collect(),
         attention_total: x.attention_total,
         active: x.active,
-        headcount: x.headcount.into_iter().map(hr_count_out).collect(),
-        headcount_history: x
-            .headcount_history
-            .into_iter()
-            .map(hr_month_point_out)
-            .collect(),
+        headcount: x.headcount,
+        headcount_history: x.headcount_history,
         open_cases: x.open_cases.into_iter().map(hr_aged_case_out).collect(),
         case_average_days: i32::try_from(x.case_average_days).unwrap_or(i32::MAX),
-        certifications: hr_expiries_out(x.certifications),
-        documents: hr_expiries_out(x.documents),
+        certifications: x.certifications,
+        documents: x.documents,
         has_probation_dates: x.has_probation_dates,
         milestones: x.milestones.into_iter().map(hr_milestone_out).collect(),
-        on_leave: x.on_leave.into_iter().map(hr_leave_now_out).collect(),
+        on_leave: x.on_leave,
         turnover_tenths: x.turnover_tenths,
         turnover_delta_tenths: x.turnover_delta_tenths.and_then(|v| i32::try_from(v).ok()),
     }
+}
+
+pub use dutiva_types::hr::{HrCount, HrExpiries, HrExpiry, HrLeaveNow, HrMonthPoint};
+
+/// One month's value.
+#[frb(mirror(HrMonthPoint))]
+pub struct _HrMonthPoint {
+    /// The month (`YYYY-MM-01`).
+    pub month: String,
+    /// The value that month.
+    pub value: u32,
+}
+
+/// A count under a key.
+#[frb(mirror(HrCount))]
+pub struct _HrCount {
+    /// The key (a jurisdiction).
+    pub key: String,
+    /// How many.
+    pub value: u32,
+}
+
+/// One dated expiry.
+#[frb(mirror(HrExpiry))]
+pub struct _HrExpiry {
+    /// The record's id.
+    pub id: String,
+    /// What expires.
+    pub name: String,
+    /// Whose it is.
+    pub person_id: Option<String>,
+    /// Their name.
+    pub person_name: Option<String>,
+    /// Their jurisdiction.
+    pub jurisdiction: Option<String>,
+    /// When it expires (`YYYY-MM-DD`).
+    pub expiry: String,
+    /// Already expired.
+    pub expired: bool,
+}
+
+/// Expiries in their buckets, soonest first.
+#[frb(mirror(HrExpiries))]
+pub struct _HrExpiries {
+    /// Whether any record of the kind exists at all.
+    pub has_records: bool,
+    /// Expired.
+    pub expired: u32,
+    /// Within 30 days.
+    pub within_30: u32,
+    /// 31 to 60 days.
+    pub within_60: u32,
+    /// 61 to 90 days.
+    pub within_90: u32,
+    /// All of them, soonest first.
+    pub rows: Vec<HrExpiry>,
+}
+
+/// Someone on leave now.
+#[frb(mirror(HrLeaveNow))]
+pub struct _HrLeaveNow {
+    /// The leave's id; `None` for someone marked on leave with no record.
+    pub id: Option<String>,
+    /// The person.
+    pub person_id: String,
+    /// Their name.
+    pub name: String,
+    /// The leave's type, if there is a record.
+    pub leave_type: Option<String>,
+    /// A protected leave.
+    pub protected: bool,
+    /// When they are expected back (`YYYY-MM-DD`), if known.
+    pub returns: Option<String>,
+    /// Back within 14 days.
+    pub imminent: bool,
 }
 
 // ------------------------------------------------- HR candidate assessments (ADR-0020)

@@ -29876,7 +29876,7 @@ public func FfiConverterTypeHrClosingOrganization_lower(_ value: HrClosingOrgani
  */
 public struct HrCount: Equatable, Hashable {
     /**
-     * The key.
+     * The key (a jurisdiction).
      */
     public var key: String
     /**
@@ -29888,7 +29888,7 @@ public struct HrCount: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The key.
+         * The key (a jurisdiction).
          */key: String, 
         /**
          * How many.
@@ -30814,11 +30814,11 @@ public func FfiConverterTypeHrDoor_lower(_ value: HrDoor) -> RustBuffer {
 
 
 /**
- * Expiries in their buckets.
+ * Expiries in their buckets, soonest first.
  */
 public struct HrExpiries: Equatable, Hashable {
     /**
-     * Any record of the kind exists.
+     * Whether any record of the kind exists at all.
      */
     public var hasRecords: Bool
     /**
@@ -30838,7 +30838,7 @@ public struct HrExpiries: Equatable, Hashable {
      */
     public var within90: UInt32
     /**
-     * Soonest first.
+     * All of them, soonest first.
      */
     public var rows: [HrExpiry]
 
@@ -30846,7 +30846,7 @@ public struct HrExpiries: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Any record of the kind exists.
+         * Whether any record of the kind exists at all.
          */hasRecords: Bool, 
         /**
          * Expired.
@@ -30861,7 +30861,7 @@ public struct HrExpiries: Equatable, Hashable {
          * 61 to 90 days.
          */within90: UInt32, 
         /**
-         * Soonest first.
+         * All of them, soonest first.
          */rows: [HrExpiry]) {
         self.hasRecords = hasRecords
         self.expired = expired
@@ -30935,7 +30935,7 @@ public struct HrExpiry: Equatable, Hashable {
      */
     public var name: String
     /**
-     * Whose.
+     * Whose it is.
      */
     public var personId: String?
     /**
@@ -30947,7 +30947,7 @@ public struct HrExpiry: Equatable, Hashable {
      */
     public var jurisdiction: String?
     /**
-     * When.
+     * When it expires (`YYYY-MM-DD`).
      */
     public var expiry: String
     /**
@@ -30965,7 +30965,7 @@ public struct HrExpiry: Equatable, Hashable {
          * What expires.
          */name: String, 
         /**
-         * Whose.
+         * Whose it is.
          */personId: String?, 
         /**
          * Their name.
@@ -30974,7 +30974,7 @@ public struct HrExpiry: Equatable, Hashable {
          * Their jurisdiction.
          */jurisdiction: String?, 
         /**
-         * When.
+         * When it expires (`YYYY-MM-DD`).
          */expiry: String, 
         /**
          * Already expired.
@@ -33106,7 +33106,7 @@ public func FfiConverterTypeHrLawUpdate_lower(_ value: HrLawUpdate) -> RustBuffe
  */
 public struct HrLeaveNow: Equatable, Hashable {
     /**
-     * The leave's id; none without a record.
+     * The leave's id; `None` for someone marked on leave with no record.
      */
     public var id: String?
     /**
@@ -33118,7 +33118,7 @@ public struct HrLeaveNow: Equatable, Hashable {
      */
     public var name: String
     /**
-     * The leave's type.
+     * The leave's type, if there is a record.
      */
     public var leaveType: String?
     /**
@@ -33126,7 +33126,7 @@ public struct HrLeaveNow: Equatable, Hashable {
      */
     public var protected: Bool
     /**
-     * Expected back.
+     * When they are expected back (`YYYY-MM-DD`), if known.
      */
     public var returns: String?
     /**
@@ -33138,7 +33138,7 @@ public struct HrLeaveNow: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The leave's id; none without a record.
+         * The leave's id; `None` for someone marked on leave with no record.
          */id: String?, 
         /**
          * The person.
@@ -33147,13 +33147,13 @@ public struct HrLeaveNow: Equatable, Hashable {
          * Their name.
          */name: String, 
         /**
-         * The leave's type.
+         * The leave's type, if there is a record.
          */leaveType: String?, 
         /**
          * A protected leave.
          */protected: Bool, 
         /**
-         * Expected back.
+         * When they are expected back (`YYYY-MM-DD`), if known.
          */returns: String?, 
         /**
          * Back within 14 days.
@@ -54208,7 +54208,7 @@ public struct RecordItem: Equatable, Hashable {
      */
     public var id: String
     /**
-     * One of [`KINDS`].
+     * One of the record kinds (`KINDS` in `dutiva-core`).
      */
     public var kind: String
     /**
@@ -54243,7 +54243,7 @@ public struct RecordItem: Equatable, Hashable {
          * The device's id, kept by the server.
          */id: String,
         /**
-         * One of [`KINDS`].
+         * One of the record kinds (`KINDS` in `dutiva-core`).
          */kind: String,
         /**
          * Its name.

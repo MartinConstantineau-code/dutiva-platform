@@ -39362,7 +39362,7 @@ public object FfiConverterTypeHrClosingOrganization: FfiConverterRustBuffer<HrCl
  */
 data class HrCount (
     /**
-     * The key.
+     * The key (a jurisdiction).
      */
     var `key`: kotlin.String
     , 
@@ -40038,11 +40038,11 @@ public object FfiConverterTypeHrDoor: FfiConverterRustBuffer<HrDoor> {
 
 
 /**
- * Expiries in their buckets.
+ * Expiries in their buckets, soonest first.
  */
 data class HrExpiries (
     /**
-     * Any record of the kind exists.
+     * Whether any record of the kind exists at all.
      */
     var `hasRecords`: kotlin.Boolean
     , 
@@ -40067,7 +40067,7 @@ data class HrExpiries (
     var `within90`: kotlin.UInt
     , 
     /**
-     * Soonest first.
+     * All of them, soonest first.
      */
     var `rows`: List<HrExpiry>
     
@@ -40131,7 +40131,7 @@ data class HrExpiry (
     var `name`: kotlin.String
     , 
     /**
-     * Whose.
+     * Whose it is.
      */
     var `personId`: kotlin.String?
     , 
@@ -40146,7 +40146,7 @@ data class HrExpiry (
     var `jurisdiction`: kotlin.String?
     , 
     /**
-     * When.
+     * When it expires (`YYYY-MM-DD`).
      */
     var `expiry`: kotlin.String
     , 
@@ -41692,7 +41692,7 @@ public object FfiConverterTypeHrLawUpdate: FfiConverterRustBuffer<HrLawUpdate> {
  */
 data class HrLeaveNow (
     /**
-     * The leave's id; none without a record.
+     * The leave's id; `None` for someone marked on leave with no record.
      */
     var `id`: kotlin.String?
     , 
@@ -41707,7 +41707,7 @@ data class HrLeaveNow (
     var `name`: kotlin.String
     , 
     /**
-     * The leave's type.
+     * The leave's type, if there is a record.
      */
     var `leaveType`: kotlin.String?
     , 
@@ -41717,7 +41717,7 @@ data class HrLeaveNow (
     var `protected`: kotlin.Boolean
     , 
     /**
-     * Expected back.
+     * When they are expected back (`YYYY-MM-DD`), if known.
      */
     var `returns`: kotlin.String?
     , 
@@ -57379,7 +57379,7 @@ data class RecordItem (
     var `id`: kotlin.String
     , 
     /**
-     * One of [`KINDS`].
+     * One of the record kinds (`KINDS` in `dutiva-core`).
      */
     var `kind`: kotlin.String
     , 

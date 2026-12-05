@@ -432,6 +432,19 @@ release WebAssembly is 7,159,269 bytes (2,274,370 after gzip), 119,501 below
 the typed-stub measurement. UniFFI's `all-products` dependency, the
 remaining borrowing seam and product facades beyond Library remain ahead.
 
+2026-12-05 — HR's first exact-shape facade records move into `dutiva-types`:
+analytics month points, counts, expiries and expiry buckets, and current-leave
+rows. `dutiva-core` re-exports them at the same paths, Flutter uses
+compile-checked mirrors and UniFFI remote records, and both adapters pass those
+nested records straight through the remaining analytics conversion, which still
+intentionally narrows day counts and attention/case/milestone rows for FFI.
+Generated Kotlin/Swift shapes are unchanged apart from documentation and
+ordering; generated Dart fields and constructors are unchanged. HR's rebuilt
+release WebAssembly is 8,942,118 bytes (2,901,754 after gzip), 112,545 below
+the typed-stub measurement. HR's larger document, flow, hiring, advisor,
+action, model and settings blocks, UniFFI's `all-products` dependency, the
+remaining borrowing seam and product facades beyond Library remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

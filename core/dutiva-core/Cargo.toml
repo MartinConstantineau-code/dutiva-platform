@@ -41,7 +41,7 @@ hr_rules = []
 # that gets them one, and the organization's records cached on the device
 # and synced through the per-row revision outbox; its Advisor (ADR-0021)
 # runs the crisis rule before any model.
-hr_workspace = ["hr_rules", "sync", "safety", "dep:sha2", "dep:png", "dep:miniz_oxide", "dep:lopdf"]
+hr_workspace = ["hr_rules", "sync", "safety", "dep:sha2", "dep:png", "dep:miniz_oxide", "dep:lopdf", "dep:dutiva-types"]
 # Dutiva Press's desk (ADR-0022): the member's organizations, the door
 # that gets them one (self-serve), the desk's records cached on the device
 # and synced through the per-row revision outbox, and the desk's rules.
