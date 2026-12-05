@@ -5,7 +5,7 @@
 // the reminder), each finished by the member, nothing ever sent.
 
 import 'package:dutiva_assistant/dutiva_assistant.dart';
-import 'package:dutiva_bridge/dutiva_bridge.dart'
+import 'package:dutiva_bridge/wellness.dart'
     show AgentProposal, AgentRun, AgentSettings, Failure;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';

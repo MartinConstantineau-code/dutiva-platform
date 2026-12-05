@@ -6,7 +6,7 @@
 // something waits: no count, never what. Its system name stays
 // `wellness.sync`, as before. Checked on an Android 17 emulator.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_notice/background.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,7 +24,8 @@ const backgroundTask = 'wellness.sync';
 /// The task the system runs.
 @pragma('vm:entry-point')
 void backgroundSyncDispatcher() => serveBackgroundLook(
-  () => backgroundLook(
+  () => backgroundProductLook<WellnessCore>(
+    init: RustLibWellness.init,
     app: 'wellness',
     syncs: true,
     title: WellnessCommon.appName,
@@ -41,12 +42,15 @@ void backgroundSyncDispatcher() => serveBackgroundLook(
       final key = await storedKey('dutiva.wellness.db_key.v1');
       if (key == null) return null;
       final dir = await getApplicationSupportDirectory();
-      return DutivaCore.openWellness(
+      return WellnessCore.openWellness(
         dbPath: '${dir.path}/${vaultFileName(server.own)}',
         key: key,
         supabaseUrl: server.url,
         anonKey: server.key,
       );
     },
+    sync: (core) => core.sync_(),
+    agentRun: (core) => core.agentRun(),
+    agentProposals: (core) => core.agentProposals(),
   ),
 );

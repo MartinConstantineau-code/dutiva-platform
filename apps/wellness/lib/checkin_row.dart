@@ -3,7 +3,7 @@
 // nobody is told, and the ring only means the member has opened it. There
 // are no counts here.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

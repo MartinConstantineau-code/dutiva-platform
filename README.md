@@ -164,6 +164,11 @@ cd apps/invest && flutter run --dart-define=DUTIVA_PREVIEW=true   # the app on t
 cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cd ../.. && dart run tool/frb_pool.dart && cargo fmt --all && (cd packages/dutiva_bridge && dart format lib)   # after changing rust/src/api/core.rs
 ./tool/gen_library_bridge.sh   # after changing rust/src/api/library.rs: Library's product surface (ADR-0031)
 ./tool/gen_careers_bridge.sh   # after changing rust/src/api/careers.rs: Careers' product surface (ADR-0031)
+./tool/gen_press_bridge.sh   # after changing rust/src/api/press.rs: Press' product surface (ADR-0031)
+./tool/gen_sentinel_bridge.sh   # after changing rust/src/api/sentinel.rs: Sentinel's product surface (ADR-0031)
+./tool/gen_ops_bridge.sh   # after changing rust/src/api/ops.rs: Ops' product surface (ADR-0031)
+./tool/gen_invest_bridge.sh   # after changing rust/src/api/invest.rs: Invest's product surface (ADR-0031)
+./tool/gen_wellness_bridge.sh   # after changing rust/src/api/wellness.rs: Wellness' product surface (ADR-0031)
 
 # Native clients (UniFFI). After changing bindings/uniffi/src, regenerate both languages:
 cargo build -p dutiva-uniffi

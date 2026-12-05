@@ -7,7 +7,7 @@
 // the offers, it opens to its steps as they were kept. The core holds
 // those rules.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';

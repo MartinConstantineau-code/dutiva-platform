@@ -10,7 +10,7 @@
 // not here yet, and no date is promised. The switches live in the core
 // (`journey_privacy`); this card only renders them and collects input.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';

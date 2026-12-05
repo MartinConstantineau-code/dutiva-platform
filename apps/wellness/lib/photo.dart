@@ -3,7 +3,7 @@
 // private bucket; a person reviews it before anyone else sees it. Showing
 // one takes a signed link from the core, good for an hour.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';

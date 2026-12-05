@@ -6,7 +6,7 @@
 // the chosen room (the square under "All"). Everything shown has been
 // through the server's moderation, as in the rooms themselves.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:material_ui/material_ui.dart';

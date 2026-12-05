@@ -14,7 +14,7 @@ import 'dart:math';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_access/dutiva_access.dart';
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/frame.dart' show FocusRingLayer, keepSemanticsOn;
 import 'package:dutiva_design/places.dart';
@@ -151,7 +151,7 @@ Future<Vault> _boot(Prefs prefs) async {
   // at once instead of waiting on it.
   // Once per process: a second boot (another server, ADR-0012) reuses it.
   if (!_rustReady) {
-    await RustLib.init();
+    await RustLibWellness.init();
     _rustReady = true;
   }
   final vault = await _open(prefs.ownServer);
@@ -165,7 +165,7 @@ Future<Vault> _boot(Prefs prefs) async {
 Future<Vault> _open(OwnServer? own) async {
   if (_preview) {
     final vault = Vault(
-      RustCore(await DutivaCore.wellnessPreview()),
+      RustCore(await WellnessCore.wellnessPreview()),
       preview: true,
       device: const PlatformDeviceAi(),
     );
@@ -205,7 +205,7 @@ Future<Vault> _open(OwnServer? own) async {
     List.generate(32, (i) => int.parse(hex!.substring(i * 2, i * 2 + 2), radix: 16)),
   );
   final dir = await getApplicationSupportDirectory();
-  final core = await DutivaCore.openWellness(
+  final core = await WellnessCore.openWellness(
     dbPath: '${dir.path}/${vaultFileName(server.own)}',
     key: key,
     supabaseUrl: server.url,

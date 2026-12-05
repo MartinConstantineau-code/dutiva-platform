@@ -6,7 +6,7 @@
 // The choice is this device's; a key stays in the vault and is never shown
 // again; those conversations stay on this device.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:material_ui/material_ui.dart';

@@ -1,9 +1,9 @@
 //! Dutiva Wellness's owned product facade (ADR-0031).
 //!
-//! `WellnessCore` is the object product adapters hold. The estate's rules stay in
-//! the `wellness*` modules; this facade exposes Ops plus the shared account,
-//! sync, vault and assistant services without exposing another product's core
-//! surface.
+//! `WellnessCore` is the object product adapters hold. Wellness's rules stay in
+//! its product modules; this facade exposes Wellness plus the shared account,
+//! sync, vault, memory and assistant services without exposing another
+//! product's core surface.
 
 use std::path::Path;
 
@@ -58,12 +58,21 @@ macro_rules! delegate {
 
 impl WellnessCore {
     /// Opens Dutiva Wellness against its Supabase project: the member's
-    /// organizations and their estate in a vault of its own.
+    /// check-ins, journey, memories and Mira in a vault of its own.
     ///
     /// # Errors
     /// As [`Core::open`].
     pub fn open(db_path: &Path, key: &[u8; 32], url: &str, anon_key: &str) -> Result<Self> {
         Core::open_wellness(db_path, key, url, anon_key).map(|core| Self { core })
+    }
+
+    /// Wellness's preview: seeded local memories and check-ins, no network.
+    ///
+    /// # Errors
+    /// Any store failure.
+    #[cfg(feature = "preview")]
+    pub fn open_wellness_preview() -> Result<Self> {
+        Core::open_wellness_preview().map(|core| Self { core })
     }
 
     /// Wellness' preview book: seeded local rows, nobody signed in, no network.

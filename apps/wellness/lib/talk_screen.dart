@@ -8,7 +8,7 @@
 // the inbox and the open conversation sit side by side: Mira until the
 // member opens a note thread, and Mira again whenever she is asked for.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';

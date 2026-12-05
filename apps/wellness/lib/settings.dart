@@ -7,7 +7,7 @@ import 'package:dutiva_access/dutiva_access.dart';
 
 import 'app_lock.dart';
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_design/frame.dart' show confirmComputerLock, onComputer;
 import 'package:dutiva_l10n/dutiva_l10n.dart';

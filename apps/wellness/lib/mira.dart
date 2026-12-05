@@ -9,7 +9,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceAi, NoDeviceAi;
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/widgets.dart';
 

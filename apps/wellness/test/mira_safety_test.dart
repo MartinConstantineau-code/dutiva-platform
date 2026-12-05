@@ -5,7 +5,7 @@
 
 import 'dart:async';
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_wellness/mira.dart';
 import 'package:flutter_test/flutter_test.dart';
 

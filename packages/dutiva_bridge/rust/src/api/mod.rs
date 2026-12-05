@@ -6,6 +6,9 @@ pub mod core;
 #[cfg(feature = "invest")]
 pub mod invest;
 
+#[cfg(feature = "wellness")]
+pub mod wellness;
+
 #[cfg(feature = "library")]
 pub mod library;
 
@@ -20,3 +23,5 @@ pub mod sentinel;
 
 #[cfg(feature = "ops")]
 pub mod ops;
+
+pub mod wellness_voice;

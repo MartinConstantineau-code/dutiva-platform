@@ -7,7 +7,7 @@
 // related read, how sure it is, where sources differ or stop short, and the
 // sources themselves. Nothing here is applied to the member.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';

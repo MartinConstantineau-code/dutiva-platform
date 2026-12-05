@@ -3,7 +3,7 @@
 // what waits on the member (Mira's proposals, "Still true?"), what is
 // kept, and teaching her something new.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:material_ui/material_ui.dart';
