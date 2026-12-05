@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'passkey_vault.dart';
 import 'strings.dart';
 
 const themeKey = 'invest.theme';
@@ -205,15 +206,61 @@ class LockSwitch extends StatefulWidget {
 }
 
 class _LockSwitchState extends State<LockSwitch> {
-  late final Future<bool> _supported = widget.supported();
+  late final Future<bool> _supported = _lockSupported();
+  late Future<bool> _sealed = browserVaultIsSealed();
+  bool _changing = false;
+
+  Future<bool> _lockSupported() async => passkeyVaultPreview
+      ? browserVaultPasskeysSupported()
+      : await _sealed || await widget.supported();
 
   Future<bool> _confirm(BuildContext context) => confirmComputerLock(
     context,
     title: context.t(LockText.beforeTitle),
-    body: context.t(LockText.beforeBody),
+    body: context.t(passkeyVaultPreview ? S.vaultPasskeyConfirm : LockText.beforeBody),
     not: context.t(LockText.beforeNot),
     go: context.t(LockText.beforeGo),
   );
+
+  Future<void> _change(bool on) async {
+    if (_changing) return;
+    setState(() => _changing = true);
+    try {
+      if (on) {
+        if (!await _confirm(context) || !mounted) return;
+        final enrolled = passkeyVaultPreview
+            ? await enrollVaultPasskey()
+            : await deviceEnroll(context.t(S.unlockReason));
+        if (!enrolled) return;
+      } else if ((passkeyVaultPreview || await browserVaultIsSealed()) &&
+          !await disableVaultPasskey()) {
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(context.t(S.vaultPasskeyStillOn))));
+        }
+        return;
+      }
+      await widget.prefs.setLock(on);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _changing = false;
+          _sealed = browserVaultIsSealed();
+        });
+      }
+    }
+  }
+
+  Widget _hint(BuildContext context) {
+    if (!passkeyVaultPreview) {
+      return Text(context.t(onComputer ? LockText.hintComputer : S.lockHint));
+    }
+    return FutureBuilder<bool>(
+      future: _sealed,
+      builder: (context, snapshot) =>
+          Text(context.t(snapshot.data == true ? S.vaultPasskeySealed : S.vaultPasskeyPending)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<bool>(
@@ -226,16 +273,9 @@ class _LockSwitchState extends State<LockSwitch> {
               key: const ValueKey('lock-switch'),
               contentPadding: EdgeInsets.zero,
               title: Text(context.t(onComputer ? LockText.switchComputer : S.lockSwitch)),
-              subtitle: Text(context.t(onComputer ? LockText.hintComputer : S.lockHint)),
+              subtitle: _hint(context),
               value: widget.prefs.lock,
-              onChanged: (on) async {
-                // Turning it on asks once, so a device that cannot open
-                // the lock never locks the member out.
-                if (on && !await _confirm(context)) return;
-                if (!context.mounted) return;
-                if (on && !await deviceEnroll(context.t(S.unlockReason))) return;
-                await widget.prefs.setLock(on);
-              },
+              onChanged: _changing ? null : _change,
             ),
           ),
   );

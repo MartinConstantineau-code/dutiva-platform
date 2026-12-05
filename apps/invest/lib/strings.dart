@@ -573,6 +573,22 @@ abstract final class S {
     'Start fresh on this device',
     'Repartir à neuf sur cet appareil',
   ); // [FR self-authored]
+  static const vaultPasskeyConfirm = Msg(
+    'Your browser will ask you to save a passkey. After two unlocks, a compatible passkey can protect this browser’s saved copy of your portfolio. If you lose that passkey, you can recover only what has synced.',
+    'Votre navigateur vous demandera d’enregistrer une clé d’accès. Après deux déverrouillages, une clé compatible peut protéger la copie de votre portefeuille enregistrée dans ce navigateur. Si vous perdez cette clé, seules les données synchronisées pourront être récupérées.',
+  ); // [FR self-authored]
+  static const vaultPasskeyPending = Msg(
+    'A compatible passkey protects the saved copy after two unlocks. Without that support, the passkey locks only the app screen.',
+    'Une clé d’accès compatible protège la copie enregistrée après deux déverrouillages. Sans cette prise en charge, la clé verrouille seulement l’écran de l’application.',
+  ); // [FR self-authored]
+  static const vaultPasskeySealed = Msg(
+    'Your passkey protects the copy saved in this browser.',
+    'Votre clé d’accès protège la copie enregistrée dans ce navigateur.',
+  ); // [FR self-authored]
+  static const vaultPasskeyStillOn = Msg(
+    'The lock is still on. Unlock with the passkey to turn it off.',
+    'Le verrou est toujours activé. Déverrouillez avec la clé d’accès pour le désactiver.',
+  ); // [FR self-authored]
   static const startFreshBody = Msg(
     'Starting fresh erases only this device’s copy. Entries not yet synced will not reach the server; everything already synced returns after you sign in again.',
     'Repartir à neuf efface seulement la copie sur cet appareil. Les mouvements pas encore synchronisés n’atteindront pas le serveur; tout ce qui est déjà synchronisé revient après la reconnexion.',

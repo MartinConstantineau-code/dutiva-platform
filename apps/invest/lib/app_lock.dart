@@ -67,6 +67,7 @@ class AppLock extends StatefulWidget {
     required this.unlockLabel,
     required this.reason,
     this.unlock = deviceUnlock,
+    this.initiallyUnlocked = false,
   });
 
   /// The member turned the lock on.
@@ -79,12 +80,15 @@ class AppLock extends StatefulWidget {
   final String reason;
   final Unlocker unlock;
 
+  /// The vault already asked for a passkey before the app opened.
+  final bool initiallyUnlocked;
+
   @override
   State<AppLock> createState() => _AppLockState();
 }
 
 class _AppLockState extends State<AppLock> {
-  late bool _locked = widget.enabled;
+  late bool _locked = widget.enabled && !widget.initiallyUnlocked;
   bool _asking = false;
   late final AppLifecycleListener _lifecycle;
 

@@ -812,7 +812,7 @@ Until then it is built and checked, not served.
   in each theme's `floor`, `#F7EEDA` and `#0F1B14`), the offline shell
   `sw.js` (its caches `dutiva-invest-…`; no push handler, since
   Invest's server sends no web push yet), `vault_store.js`,
-  `install.js`, `passkey_lock.js` and `boot.js`.
+  `install.js`, `passkey_lock.js`, `vault_passkey.js` and `boot.js`.
 - **The book** is kept between visits as Wellness's vault is, through
   the shared `dutiva_web` (`openWebVault`): the core's encrypted bytes
   in the site's private files, its key wrapped by WebCrypto, one window
@@ -822,7 +822,12 @@ Until then it is built and checked, not served.
   asked for the link stays open on a phone. The window that lost the
   vault saves nothing more (it is saved within a second of any change)
   and reloads to wait. If the vault itself cannot open, the startup
-error offers the confirmed "Start fresh on this device" recovery above.
+  error offers the confirmed "Start fresh on this device" recovery above.
+- **Passkey vault preview** ([ADR-0032](../adr/0032-web-vault-key-on-the-passkey.md)).
+  On a test origin, Invest can use two successful passkey unlocks to
+  change the wrapping of the vault's existing key. The encrypted
+  portfolio stays in place. Once the key is protected by the passkey,
+  the browser asks for it before opening a saved vault after a reload.
 - **Your plan** offers "Install Dutiva Invest" where the browser has
   an install prompt, on iPhone or iPad says how to add it from Share,
   and on Android how to install it from Chrome's menu (`InstallCard`,

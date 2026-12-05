@@ -25,6 +25,8 @@
 (function () {
   'use strict';
 
+  var passkeyOpeners = new Map();
+
   function idb(name) {
     return new Promise(function (resolve, reject) {
       var open = indexedDB.open('dutiva-' + name, 1);
@@ -44,6 +46,45 @@
       tx.onerror = function () { reject(tx.error); };
       tx.onabort = function () { reject(tx.error); };
     });
+  }
+
+  // The wrapping and a pending replacement each have a random IV. Compare
+  // both in the write transaction so a stale tab cannot replace a wrapping
+  // that another tab has changed or a member has erased.
+  function wrappingVersion(record) {
+    if (!record) return null;
+    return String(record.iv) + '/' + (record.pending ? String(record.pending.iv) : '');
+  }
+
+  function registerPasskey(name, open) {
+    passkeyOpeners.set(name, open);
+    return {
+      read: async function () {
+        var db = await idb(name);
+        try {
+          return await request(db, 'readonly', function (s) { return s.get('db'); });
+        } finally {
+          db.close();
+        }
+      },
+      replace: async function (expected, next) {
+        var db = await idb(name);
+        var replaced = false;
+        try {
+          await request(db, 'readwrite', function (s) {
+            var read = s.get('db');
+            read.onsuccess = function () {
+              if (wrappingVersion(read.result) !== wrappingVersion(expected)) return;
+              s.put(next, 'db');
+              replaced = true;
+            };
+          });
+          return replaced;
+        } finally {
+          db.close();
+        }
+      },
+    };
   }
 
   function dutivaVault(name) {
@@ -66,6 +107,11 @@
       try {
         var kept = await request(db, 'readonly', function (s) { return s.get('db'); });
         if (kept) {
+          if (kept.passkey) {
+            var open = passkeyOpeners.get(name);
+            if (!open) throw new Error('vault_passkey_required');
+            return await open(kept);
+          }
           var raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: kept.iv }, kept.wrap, kept.data);
           return new Uint8Array(raw);
         }
@@ -114,6 +160,19 @@
       } finally {
         db.close();
       }
+    }
+
+    /** A locked-out window can only reset a vault that no window has open. */
+    async function forgetIfClosed() {
+      if (!navigator.locks || !navigator.locks.request) {
+        await forget();
+        return true;
+      }
+      return navigator.locks.request(lock, { ifAvailable: true }, async function (held) {
+        if (!held) return false;
+        await forget();
+        return true;
+      });
     }
 
     /**
@@ -195,9 +254,11 @@
       load: load,
       save: save,
       forget: forget,
+      forgetIfClosed: forgetIfClosed,
       persist: persist,
     };
   }
 
+  dutivaVault.registerPasskey = registerPasskey;
   self.dutivaVault = dutivaVault;
 })();

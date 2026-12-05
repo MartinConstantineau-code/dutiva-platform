@@ -72,6 +72,7 @@ void main(List<String> args) {
         'manifest.json',
         'favicon.png',
         'vault_store.js',
+        'vault_passkey.js',
         'device_ai.js',
         'install.js',
         'passkey_lock.js',

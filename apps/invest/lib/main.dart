@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'app_lock.dart';
+import 'passkey_vault.dart';
 
 import 'package:dutiva_notice/background.dart' show initBackgroundLook;
 
@@ -83,22 +84,48 @@ Future<void> main() async {
   } on Object catch (e) {
     debugPrint('invest: preferences unavailable: ${e.runtimeType}');
   }
+  if (passkeyVaultPreview) configurePasskeyVault();
+  final sealed = kIsWeb && !_preview && await browserVaultIsSealed();
   final prefs = Prefs.fromStored(
     theme: theme,
     language: language,
-    lock: lock == 'on',
+    lock: lock == 'on' || sealed,
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundSyncDispatcher);
   setGemmaMirror(_gemmaMirror.isEmpty ? null : _gemmaMirror);
-  runApp(InvestApp(boot: _boot(link), prefs: prefs, links: deviceLinks()));
+  final protectedBrowserVault = sealed || passkeyVaultPreview;
+  Future<Book> boot() => _boot(link, preserveDeviceCopy: protectedBrowserVault);
+  Future<void> reset({bool requireClosed = false}) => resetWebVault(
+    webVaultName,
+    requireClosed: requireClosed,
+    beforeReload: () => prefs.setLock(false),
+  );
+  final bootReady = protectedBrowserVault && prefs.lock ? Completer<void>() : null;
+  runApp(
+    InvestApp(
+      boot: bootReady == null ? boot() : bootReady.future.then((_) => boot()),
+      prefs: prefs,
+      links: deviceLinks(),
+      unlock: protectedBrowserVault ? (_) => unlockWithVaultPasskey() : deviceUnlock,
+      unlockBeforeBoot: bootReady == null
+          ? null
+          : () async {
+              if (!await unlockWithVaultPasskey(opening: true)) return false;
+              bootReady.complete();
+              return true;
+            },
+      resetDeviceCopy: bootReady == null ? null : reset,
+      resetLockedDeviceCopy: bootReady == null ? null : () => reset(requireClosed: true),
+    ),
+  );
 }
 
 /// Opens the encrypted book. The 32-byte key is created once per install
 /// and lives only in the platform's secure store (Keychain, Keystore,
 /// libsecret); losing it means a fresh sync, never lost server data.
-Future<Book> _boot(String? link) async {
+Future<Book> _boot(String? link, {required bool preserveDeviceCopy}) async {
   if (_preview) {
     final book = Book(
       RustCore(await DutivaCore.preview()),
@@ -115,7 +142,12 @@ Future<Book> _boot(String? link) async {
     // (a phone never closes it): this window takes the vault over.
     final book = Book(
       RustCore(
-        await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey, takeOver: link != null),
+        await openWebCore(
+          supabaseUrl: _supabaseUrl,
+          anonKey: _anonKey,
+          takeOver: link != null,
+          preserveDeviceCopy: preserveDeviceCopy,
+        ),
       ),
       deviceAi: const PlatformDeviceAi(),
     );
@@ -171,6 +203,8 @@ class InvestApp extends StatefulWidget {
     this.links,
     this.places,
     this.resetDeviceCopy,
+    this.resetLockedDeviceCopy,
+    this.unlockBeforeBoot,
   });
 
   /// Where the holder is, in the browser's address bar and tab title; a
@@ -186,6 +220,12 @@ class InvestApp extends StatefulWidget {
 
   /// Confirmed recovery for a browser vault that cannot open (a fake in tests).
   final Future<void> Function()? resetDeviceCopy;
+
+  /// Recovery before boot, while another tab may still own the vault.
+  final Future<void> Function()? resetLockedDeviceCopy;
+
+  /// The browser vault needs a passkey before its core can open.
+  final Future<bool> Function()? unlockBeforeBoot;
   final Future<Book> boot;
   final Prefs prefs;
 
@@ -196,6 +236,7 @@ class InvestApp extends StatefulWidget {
 class _InvestAppState extends State<InvestApp> {
   late final Places _places = widget.places ?? Places();
   late final _delegate = PlacesDelegate(places: _places, builder: _home);
+  late bool _vaultLocked = widget.unlockBeforeBoot != null;
 
   Prefs get prefs => widget.prefs;
 
@@ -252,31 +293,56 @@ class _InvestAppState extends State<InvestApp> {
     );
   }
 
-  Widget _home(BuildContext context) => FutureBuilder<Book>(
-    future: widget.boot,
-    builder: (context, snap) {
-      if (snap.hasError) {
-        // The failure's type and message only: never keys or book data.
-        debugPrint('invest: startup failed: ${snap.error.runtimeType}: ${snap.error}');
-        return _BootError(
-          error: snap.error!,
-          resetDeviceCopy:
-              widget.resetDeviceCopy ?? (kIsWeb ? () => resetWebVault(webVaultName) : null),
+  Widget _home(BuildContext context) {
+    if (_vaultLocked) {
+      return _VaultUnlock(
+        unlock: () async {
+          if (await widget.unlockBeforeBoot!() && mounted) {
+            setState(() => _vaultLocked = false);
+          }
+        },
+        resetDeviceCopy: widget.resetLockedDeviceCopy,
+      );
+    }
+    return FutureBuilder<Book>(
+      future: widget.boot,
+      builder: (context, snap) {
+        if (snap.hasError) {
+          // The failure's type and message only: never keys or book data.
+          debugPrint('invest: startup failed: ${snap.error.runtimeType}: ${snap.error}');
+          return _BootError(
+            error: snap.error!,
+            resetDeviceCopy:
+                widget.resetDeviceCopy ?? (kIsWeb ? () => resetWebVault(webVaultName) : null),
+          );
+        }
+        if (!snap.hasData) return const _Opening();
+        return _Root(
+          book: snap.data!,
+          unlock: widget.unlock,
+          initiallyUnlocked: widget.unlockBeforeBoot != null,
+          links: widget.links,
+          places: _places,
         );
-      }
-      if (!snap.hasData) return const _Opening();
-      return _Root(book: snap.data!, unlock: widget.unlock, links: widget.links, places: _places);
-    },
-  );
+      },
+    );
+  }
 }
 
 /// Signed in → ledger; signed out → sign-in. Syncs when the app returns
 /// to the foreground. An emailed sign-in link that opens the app, at start
 /// or while it runs, goes to the core.
 class _Root extends StatefulWidget {
-  const _Root({required this.book, required this.unlock, required this.places, this.links});
+  const _Root({
+    required this.book,
+    required this.unlock,
+    required this.initiallyUnlocked,
+    required this.places,
+    this.links,
+  });
   final Places places;
   final Unlocker unlock;
+  final bool initiallyUnlocked;
   final Book book;
   final Stream<String>? links;
 
@@ -332,6 +398,7 @@ class _RootState extends State<_Root> {
         final prefs = PrefsScope.of(context);
         return AppLock(
           enabled: prefs.lock && widget.book.signedIn,
+          initiallyUnlocked: widget.initiallyUnlocked,
           title: context.t(S.locked),
           unlockLabel: context.t(S.unlock),
           reason: context.t(S.unlockReason),
@@ -344,6 +411,53 @@ class _RootState extends State<_Root> {
       },
     );
   }
+}
+
+class _VaultUnlock extends StatefulWidget {
+  const _VaultUnlock({required this.unlock, this.resetDeviceCopy});
+
+  final Future<void> Function() unlock;
+  final Future<void> Function()? resetDeviceCopy;
+
+  @override
+  State<_VaultUnlock> createState() => _VaultUnlockState();
+}
+
+class _VaultUnlockState extends State<_VaultUnlock> {
+  bool _asking = false;
+
+  Future<void> _ask() async {
+    if (_asking) return;
+    setState(() => _asking = true);
+    try {
+      await widget.unlock();
+    } finally {
+      if (mounted) setState(() => _asking = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(Space.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(context.t(S.locked), style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: Space.lg),
+            FilledButton(
+              key: const ValueKey('unlock-vault'),
+              onPressed: _asking ? null : _ask,
+              child: Text(context.t(S.unlock)),
+            ),
+            if (!_asking && widget.resetDeviceCopy != null)
+              _ResetDeviceCopyButton(reset: widget.resetDeviceCopy!),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Blank for the usual few milliseconds; if opening takes longer (the
@@ -419,28 +533,49 @@ class _BootError extends StatelessWidget {
                   error is! _NotConfigured &&
                   error is! VaultOpenElsewhere) ...[
                 const SizedBox(height: Space.lg),
-                FilledButton(
-                  key: const ValueKey('start-fresh'),
-                  onPressed: () async {
-                    final ok = await confirm(
-                      context,
-                      title: context.t(S.startFresh),
-                      body: context.t(S.startFreshBody),
-                      confirmLabel: context.t(S.startFresh),
-                      cancelLabel: context.t(S.cancel),
-                      destructive: true,
-                    );
-                    if (!context.mounted || !ok) return;
-                    Feel.warning();
-                    await resetDeviceCopy!();
-                  },
-                  child: Text(context.t(S.startFresh)),
-                ),
+                _ResetDeviceCopyButton(reset: resetDeviceCopy!, primary: true),
               ],
             ],
           ),
         ),
       ),
     );
+  }
+}
+
+class _ResetDeviceCopyButton extends StatelessWidget {
+  const _ResetDeviceCopyButton({required this.reset, this.primary = false});
+
+  final Future<void> Function() reset;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    const key = ValueKey('start-fresh');
+    final label = Text(context.t(S.startFresh));
+    Future<void> ask() async {
+      final ok = await confirm(
+        context,
+        title: context.t(S.startFresh),
+        body: context.t(S.startFreshBody),
+        confirmLabel: context.t(S.startFresh),
+        cancelLabel: context.t(S.cancel),
+        destructive: true,
+      );
+      if (!context.mounted || !ok) return;
+      Feel.warning();
+      try {
+        await reset();
+      } on VaultOpenElsewhere {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(context.t(S.errOpenElsewhere))));
+        }
+      }
+    }
+
+    return primary
+        ? FilledButton(key: key, onPressed: ask, child: label)
+        : TextButton(key: key, onPressed: ask, child: label);
   }
 }
