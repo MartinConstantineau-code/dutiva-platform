@@ -78,6 +78,8 @@ pub mod careers;
 #[cfg(feature = "careers_core")]
 pub mod careers_claire;
 #[cfg(feature = "careers_core")]
+pub mod careers_facade;
+#[cfg(feature = "careers_core")]
 pub mod careers_more;
 #[cfg(feature = "resume")]
 pub mod careers_resume;
@@ -264,6 +266,8 @@ pub use calls::{
     CallExitView, CallPlacementView, CallReasonView, CallSizeView, CallTrancheView,
     InvestCallScoreView, InvestCallView, InvestCallsView,
 };
+#[cfg(feature = "careers_core")]
+pub use careers_facade::CareersCore;
 #[cfg(feature = "charter")]
 pub use charter::{
     CharterView, DecisionView, DropLineView, GoalReadView, MonitorView, WaitingView,
