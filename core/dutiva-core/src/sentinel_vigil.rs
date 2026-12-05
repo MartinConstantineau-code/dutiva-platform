@@ -282,6 +282,7 @@ fn kind_of(thread_id: &str) -> Kind {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     // ------------------------------------------------- where Vigil thinks
 

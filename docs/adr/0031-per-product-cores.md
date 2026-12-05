@@ -741,6 +741,12 @@ records, documents, hiring, analytics, compliance, export/delete, support
 and Advisor methods; browser-only vault snapshot/change calls stay
 Flutter-only, and the monolithic object remains during migration.
 
+2026-12-05 — HR leaves the monolithic compatibility surface. Every product
+behavior is only on its owned product object in Flutter and UniFFI; the
+matching `Core` methods are crate-private implementation seams. The Flutter
+monolith now carries only shared generated types, the hidden data-only codec
+seam, and transitional free functions.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

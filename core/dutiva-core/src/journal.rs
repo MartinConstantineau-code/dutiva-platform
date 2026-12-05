@@ -420,6 +420,7 @@ impl Core {
 
 /// Mira's Sunday letter written by a model on this device or the member's
 /// own (assistant.rs).
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// What a local Mira is asked for this week's letter on `today`: the
     /// last seven days as this device keeps them, only what the member
@@ -626,6 +627,7 @@ fn missed_reminders(
 }
 
 #[cfg(all(feature = "agent", feature = "reminders"))]
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Mira's proposals (ADR-0034), each finished by the member in the app
     /// (approving only opens it), none ever sent anywhere:

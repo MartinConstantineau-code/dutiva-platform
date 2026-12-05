@@ -47,12 +47,13 @@ fn modules(granted: &[String]) -> Result<Vec<String>> {
         .collect()
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The organization's settings, as last synced (offline).
     ///
     /// # Errors
     /// `InvalidHr("no_organization")`; a store failure.
-    pub fn hr_organization(&self) -> Result<HrOrganization> {
+    pub(crate) fn hr_organization(&self) -> Result<HrOrganization> {
         let m = self
             .hr_active_membership()?
             .ok_or_else(|| invalid("no_organization"))?;
@@ -122,7 +123,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`blank_name`, `too_long`, `bad_jurisdiction`,
     /// `bad_language`, `bad_module`, `bad_number`, `not_allowed`).
-    pub fn hr_save_organization(&self, o: HrOrganization) -> Result<()> {
+    pub(crate) fn hr_save_organization(&self, o: HrOrganization) -> Result<()> {
         let m = self.hr_writer(Kind::Organization)?;
         let days = |x: u32, lo: u32, hi: u32| {
             if (lo..=hi).contains(&x) {
@@ -177,7 +178,7 @@ impl Core {
     ///
     /// # Errors
     /// `Offline`, `SignedOut`, `Rejected`; `InvalidHr("no_organization")`.
-    pub fn hr_team(&self) -> Result<Vec<HrTeamMember>> {
+    pub(crate) fn hr_team(&self) -> Result<Vec<HrTeamMember>> {
         let m = self
             .hr_active_membership()?
             .ok_or_else(|| invalid("no_organization"))?;
@@ -226,7 +227,7 @@ impl Core {
     ///
     /// # Errors
     /// `Offline`, `SignedOut`; `InvalidHr("not_allowed")`.
-    pub fn hr_invitations(&self) -> Result<Vec<HrInvitation>> {
+    pub(crate) fn hr_invitations(&self) -> Result<Vec<HrInvitation>> {
         let (m, session) = self.team_admin()?;
         let org = Uuid::parse_str(&m.organization_id).map_err(|_| invalid("no_organization"))?;
         let rows = self.remote.get_rows(
@@ -257,7 +258,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`bad_email`, `bad_role`, `bad_module`, `not_allowed`
     /// for an owner invited by a non-owner); `Offline`, `Rejected`.
-    pub fn hr_invite(
+    pub(crate) fn hr_invite(
         &self,
         email: &str,
         role_code: &str,
@@ -304,7 +305,7 @@ impl Core {
     ///
     /// # Errors
     /// `Offline`, `Rejected`; `InvalidHr` (`not_found`, `not_allowed`).
-    pub fn hr_revoke_invitation(&self, id: &str) -> Result<()> {
+    pub(crate) fn hr_revoke_invitation(&self, id: &str) -> Result<()> {
         let (m, mut session) = self.team_admin()?;
         let id = Uuid::parse_str(id).map_err(|_| invalid("not_found"))?;
         let path = format!(
@@ -356,7 +357,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`bad_role`, `not_yourself`, `not_allowed` for an
     /// owner's change by a non-owner, `not_found`); `Offline`, `Rejected`.
-    pub fn hr_set_member_role(&self, member_id: &str, role_code: &str) -> Result<()> {
+    pub(crate) fn hr_set_member_role(&self, member_id: &str, role_code: &str) -> Result<()> {
         let r = role(role_code)?;
         self.change_member(member_id, Some(&json!({ "role": r.code() })))
     }
@@ -366,7 +367,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Self::hr_set_member_role`]; `bad_module`.
-    pub fn hr_set_member_scope(
+    pub(crate) fn hr_set_member_scope(
         &self,
         member_id: &str,
         granted_modules: &[String],
@@ -385,7 +386,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Self::hr_set_member_role`].
-    pub fn hr_remove_member(&self, member_id: &str) -> Result<()> {
+    pub(crate) fn hr_remove_member(&self, member_id: &str) -> Result<()> {
         self.change_member(member_id, None)
     }
 
@@ -413,7 +414,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`bad_plan`, `not_allowed`); `Offline`, `Rejected`,
     /// `Server`.
-    pub fn hr_billing_checkout(&self, plan: &str, period: &str) -> Result<String> {
+    pub(crate) fn hr_billing_checkout(&self, plan: &str, period: &str) -> Result<String> {
         let plan = one_of(plan, &["starter", "growth", "pro"], "bad_plan")?;
         let period = one_of(period, &["monthly", "annual"], "bad_plan")?;
         self.billing_url(
@@ -426,7 +427,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr("not_allowed")`; `Offline`, `Rejected`, `Server`.
-    pub fn hr_billing_portal(&self) -> Result<String> {
+    pub(crate) fn hr_billing_portal(&self) -> Result<String> {
         self.billing_url("create-portal-session", &json!({}))
     }
 }

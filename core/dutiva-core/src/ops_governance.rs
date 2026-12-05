@@ -167,6 +167,7 @@ fn filing_display(f: &OpsFiling, today: time::Date) -> String {
     .into()
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn ops_document_ref(&self, id: Option<&str>) -> Result<serde_json::Value> {
         if self.ops_reaches(Kind::Document)? {

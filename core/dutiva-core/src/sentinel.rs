@@ -1230,6 +1230,7 @@ impl Store {
 
 // -------------------------------------------------------------------- core
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     pub(crate) fn sentinel_product(&self) -> Result<()> {
         if self.remote.domain() == "sentinel" {

@@ -142,7 +142,7 @@ void checkParity() {
     ...coreMethods(read('core/dutiva-core/src/assistant.rs')),
     ...coreMethods(read('core/dutiva-core/src/agent.rs')),
   ];
-  if (methods.isEmpty) fail('tool/check_docs.dart', 'found no `impl Core` methods to check');
+  // ADR-0031: zero public monolithic methods is the finished product-object state.
   final adapters = {
     'packages/dutiva_bridge/rust/src/api/core.rs': read(
       'packages/dutiva_bridge/rust/src/api/core.rs',

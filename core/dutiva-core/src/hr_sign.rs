@@ -134,6 +134,7 @@ pub(crate) fn base64(bytes: &[u8]) -> String {
     out
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// What a signing link opens: the document and the signer's part.
     /// No session is needed or used.
@@ -142,7 +143,7 @@ impl Core {
     /// `InvalidHr` (`bad_link` for a link that is malformed, unknown,
     /// revoked, expired or voided; `sign_limit` when the server has seen
     /// too many tries); `Offline`; `Server`.
-    pub fn hr_signing_package(&self, token: &str) -> Result<HrSigningPackage> {
+    pub(crate) fn hr_signing_package(&self, token: &str) -> Result<HrSigningPackage> {
         let token = token_of(token)?;
         let v = self
             .remote
@@ -159,7 +160,7 @@ impl Core {
     ///
     /// # Errors
     /// As `hr_signing_package`.
-    pub fn hr_signing_viewed(&self, token: &str) -> Result<()> {
+    pub(crate) fn hr_signing_viewed(&self, token: &str) -> Result<()> {
         let token = token_of(token)?;
         self.remote
             .public_rpc(
@@ -178,7 +179,12 @@ impl Core {
     /// `InvalidHr` (`blank_name`, `too_long`, `no_signature` for an image
     /// that is not a PNG or is too large, `already_done`, `bad_link`,
     /// `sign_limit`); `Offline`; `Server`.
-    pub fn hr_sign_by_token(&self, token: &str, signed_name: &str, png: &[u8]) -> Result<bool> {
+    pub(crate) fn hr_sign_by_token(
+        &self,
+        token: &str,
+        signed_name: &str,
+        png: &[u8],
+    ) -> Result<bool> {
         let token = token_of(token)?;
         let name = signed_name.trim();
         if name.is_empty() {
@@ -211,7 +217,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`already_done`, `bad_link`, `sign_limit`); `Offline`;
     /// `Server`.
-    pub fn hr_decline_by_token(&self, token: &str) -> Result<()> {
+    pub(crate) fn hr_decline_by_token(&self, token: &str) -> Result<()> {
         let token = token_of(token)?;
         self.remote
             .public_rpc(

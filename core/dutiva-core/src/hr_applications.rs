@@ -137,6 +137,7 @@ fn application(v: Value, sync: HrSyncState) -> Option<HrApplication> {
     })
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The applications to the organization's postings, newest first, from
     /// the device's copy (offline). Empty for a member who may not open
@@ -144,7 +145,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_applications(&self) -> Result<Vec<HrApplication>> {
+    pub(crate) fn hr_applications(&self) -> Result<Vec<HrApplication>> {
         let Some(m) = self.hr_reader(Kind::Application)? else {
             return Ok(Vec::new());
         };
@@ -166,7 +167,7 @@ impl Core {
     /// `InvalidHr("not_found")` for an application not on this device;
     /// `InvalidHr("bad_status")` for a status the employer may not set;
     /// `InvalidHr("application_withdrawn")` for one the candidate withdrew.
-    pub fn hr_set_application_status(&self, id: &str, status: &str) -> Result<()> {
+    pub(crate) fn hr_set_application_status(&self, id: &str, status: &str) -> Result<()> {
         let m = self.hr_writer(Kind::Application)?;
         let row = self
             .db()

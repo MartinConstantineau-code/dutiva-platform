@@ -108,6 +108,7 @@ fn uuid(id: &str) -> Result<Uuid> {
     Uuid::parse_str(id).map_err(|_| invalid("not_found"))
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn staff_call<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
         let mut session = self.fresh_session()?;
@@ -126,7 +127,7 @@ impl Core {
     ///
     /// # Errors
     /// `Offline`, `SignedOut`, `Rejected`.
-    pub fn hr_is_staff(&self) -> Result<bool> {
+    pub(crate) fn hr_is_staff(&self) -> Result<bool> {
         self.staff_call(|t| {
             Ok(self
                 .remote
@@ -148,7 +149,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr("not_allowed")`; `Offline`, `SignedOut`, `Rejected`.
-    pub fn hr_model_providers(&self) -> Result<Vec<HrModelProvider>> {
+    pub(crate) fn hr_model_providers(&self) -> Result<Vec<HrModelProvider>> {
         self.staff_only()?;
         let rows = self.staff_call(|t| {
             self.remote.get_rows(
@@ -178,7 +179,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Self::hr_model_providers`].
-    pub fn hr_model_routes(&self) -> Result<Vec<HrModelRoute>> {
+    pub(crate) fn hr_model_routes(&self) -> Result<Vec<HrModelRoute>> {
         self.staff_only()?;
         let rows = self.staff_call(|t| {
             self.remote.get_rows(
@@ -214,7 +215,7 @@ impl Core {
     /// `InvalidHr` (`blank_name`, `too_long`, `bad_address`,
     /// `bad_secret_name`, `bad_modality`, `not_allowed`); `Offline`,
     /// `SignedOut`, `Rejected`.
-    pub fn hr_register_model_provider(
+    pub(crate) fn hr_register_model_provider(
         &self,
         name: &str,
         base_url: &str,
@@ -255,7 +256,7 @@ impl Core {
     /// `InvalidHr` (`blank_model`, `too_long`, `bad_modality`, `not_found`
     /// for a route or provider that is not there, `not_allowed`);
     /// `Offline`, `SignedOut`, `Rejected`.
-    pub fn hr_assign_model_route(
+    pub(crate) fn hr_assign_model_route(
         &self,
         route_id: &str,
         provider_id: &str,
@@ -314,7 +315,11 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`not_found`, `not_allowed`); `Offline`, `SignedOut`,
     /// `Rejected`.
-    pub fn hr_set_model_provider_active(&self, provider_id: &str, active: bool) -> Result<()> {
+    pub(crate) fn hr_set_model_provider_active(
+        &self,
+        provider_id: &str,
+        active: bool,
+    ) -> Result<()> {
         let id = uuid(provider_id)?;
         self.staff_only()?;
         let status = if active { "active" } else { "inactive" };

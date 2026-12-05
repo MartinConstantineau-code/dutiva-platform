@@ -141,7 +141,7 @@ the crate carries no domain rules and no binding-generator dependency.
 
 ## The `Core` API
 
-Every app and both adapters hold one core object per product per device. Library, Careers, Press, Sentinel, Ops, Invest and Wellness use their owned product objects; HR’s adapters and app use `HrCore`; the monolithic `Core` remains transitionally as an implementation seam. Product facades still delegate internally to `Core`; their public constructors and product methods are only on the product objects.
+Every app and both adapters hold one core object per product per device. Library, Careers, Press, Sentinel, Ops, Invest and Wellness use their owned product objects; HR’s adapters and app use `HrCore`; `Core` remains crate-private as an implementation seam. Product facades still delegate internally to `Core`; their public constructors and product methods are only on the product objects.
 
 | Method | Does | Fails with |
 |---|---|---|

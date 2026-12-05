@@ -841,6 +841,7 @@ fn no_safety_reply(_: &str, _: CrisisSignal) -> Option<String> {
 /// Tally's rules, then what she may know: the portfolio as last
 /// synced (shares, not amounts), the Charter's read, the memories the
 /// holder lets the assistant read.
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// One turn with the holder's own model (`own`), from `tally_send`:
     /// not streamed, filed here (or a crisis turn, which reaches none).

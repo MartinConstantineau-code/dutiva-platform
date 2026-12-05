@@ -465,6 +465,7 @@ fn checked(f: &FieldSpec, raw: Option<&str>) -> Result<Value> {
     })
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The records of `kind`, newest first (by its date where it has one),
     /// for one person when `person_id` is given (offline). Empty when the
@@ -472,7 +473,11 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr("no_kind")`; a store failure.
-    pub fn hr_records(&self, kind: &str, person_id: Option<&str>) -> Result<Vec<HrGenericRecord>> {
+    pub(crate) fn hr_records(
+        &self,
+        kind: &str,
+        person_id: Option<&str>,
+    ) -> Result<Vec<HrGenericRecord>> {
         let (i, s) = spec(kind)?;
         let k = Kind::More(i);
         let Some(m) = self.hr_reader(k)? else {
@@ -535,7 +540,7 @@ impl Core {
     /// `InvalidHr` (`no_kind`, `missing_answers`, `too_long`, `bad_date`,
     /// `bad_number`, `bad_status`, `bad_email`, `bad_person`,
     /// `not_found`, `not_allowed`).
-    pub fn hr_save_record(
+    pub(crate) fn hr_save_record(
         &self,
         kind: &str,
         id: &str,

@@ -1150,6 +1150,7 @@ pub const CHAT_KEEP_MEMORY: &str = "chat.keep_memory";
 pub const CHAT_WATCH: &str = "chat.watch";
 
 #[cfg(feature = "agent")]
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Every open proposal the assistant made in a conversation kept on
     /// this device, as a suggestion in the one queue (`organize`): the

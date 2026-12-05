@@ -311,6 +311,7 @@ fn read_response(
     (mode, jurisdiction, legal, notes, review)
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     pub(crate) fn advisor_here(&self) -> Result<crate::hr_work::HrMembership> {
         let m = self.hr_active_pub()?;
@@ -325,7 +326,7 @@ impl Core {
     ///
     /// # Errors
     /// A vault read.
-    pub fn hr_advisor_brain(&self) -> Result<String> {
+    pub(crate) fn hr_advisor_brain(&self) -> Result<String> {
         self.brain_of(&SLOT)
     }
 
@@ -333,7 +334,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` `unknown_brain` or `no_own_model`; a vault write.
-    pub fn set_hr_advisor_brain(&self, brain: &str) -> Result<()> {
+    pub(crate) fn set_hr_advisor_brain(&self, brain: &str) -> Result<()> {
         self.set_brain_of(&SLOT, brain)
     }
 
@@ -341,7 +342,7 @@ impl Core {
     ///
     /// # Errors
     /// A vault read.
-    pub fn hr_advisor_own_model(&self) -> Result<Option<HrOwnModel>> {
+    pub(crate) fn hr_advisor_own_model(&self) -> Result<Option<HrOwnModel>> {
         Ok(self.own_model_of(&SLOT)?.map(|m| HrOwnModel {
             url: m.url,
             model: m.model,
@@ -358,7 +359,7 @@ impl Core {
     /// # Errors
     /// `Rejected` `bad_address` or `not_private`; `InvalidHr("blank_name")`
     /// for an empty model name; a vault write.
-    pub fn set_hr_advisor_own_model(
+    pub(crate) fn set_hr_advisor_own_model(
         &self,
         url: &str,
         model: &str,
@@ -372,7 +373,7 @@ impl Core {
     ///
     /// # Errors
     /// A vault write.
-    pub fn clear_hr_advisor_own_model(&self) -> Result<()> {
+    pub(crate) fn clear_hr_advisor_own_model(&self) -> Result<()> {
         self.clear_own_model_of(&SLOT)
     }
 
@@ -381,7 +382,11 @@ impl Core {
     /// # Errors
     /// The address's refusals; `Rejected` `needs_key`; `Offline` when
     /// nothing answers.
-    pub fn hr_advisor_own_probe(&self, url: &str, key: Option<String>) -> Result<Vec<String>> {
+    pub(crate) fn hr_advisor_own_probe(
+        &self,
+        url: &str,
+        key: Option<String>,
+    ) -> Result<Vec<String>> {
         let (base, _) = chat_base(url)?;
         let key = if let Some(k) = key {
             Some(k)
@@ -412,7 +417,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_advisor_threads(&self) -> Result<Vec<HrAdvisorThread>> {
+    pub(crate) fn hr_advisor_threads(&self) -> Result<Vec<HrAdvisorThread>> {
         let Ok(m) = self.advisor_here() else {
             return Ok(Vec::new());
         };
@@ -458,7 +463,7 @@ impl Core {
     /// # Errors
     /// `Rejected` `thread_not_found`; `InvalidHr` `bad_language`; a store
     /// failure.
-    pub fn hr_advisor_messages(
+    pub(crate) fn hr_advisor_messages(
         &self,
         thread_id: &str,
         lang: &str,
@@ -507,7 +512,7 @@ impl Core {
     /// # Errors
     /// `Rejected` `thread_not_found` or `title_too_long`; `InvalidHr`
     /// `not_allowed`; a vault write.
-    pub fn rename_hr_advisor_thread(&self, thread_id: &str, title: &str) -> Result<()> {
+    pub(crate) fn rename_hr_advisor_thread(&self, thread_id: &str, title: &str) -> Result<()> {
         let m = self.advisor_here()?;
         let kind = if thread_id.starts_with(HR_LOCAL_PREFIX) {
             Kind::AdvisorLocal
@@ -575,7 +580,7 @@ impl Core {
     /// own `ai_usage_limit`), the server's
     /// codes; `Offline`, `SignedOut`, `Server`; `InvalidHr` (`not_allowed`,
     /// `bad_language`).
-    pub fn hr_advisor_send(
+    pub(crate) fn hr_advisor_send(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -693,7 +698,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `empty_message`, `message_too_long`, `thread_not_found`;
     /// `InvalidHr` (`not_allowed`, `bad_language`).
-    pub fn hr_advisor_local_turn(
+    pub(crate) fn hr_advisor_local_turn(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -765,7 +770,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` `thread_not_found`; `Server` `local_empty`; a vault write.
-    pub fn hr_advisor_local_answer(
+    pub(crate) fn hr_advisor_local_answer(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -836,7 +841,7 @@ impl Core {
     /// # Errors
     /// `Rejected` `thread_not_found` or the server's refusal; `Offline`,
     /// `SignedOut` for a server conversation; a vault write.
-    pub fn forget_hr_advisor_thread(&self, thread_id: &str) -> Result<()> {
+    pub(crate) fn forget_hr_advisor_thread(&self, thread_id: &str) -> Result<()> {
         if thread_id.starts_with(HR_LOCAL_PREFIX) {
             self.db().forget_record(Kind::AdvisorLocal, thread_id)?;
             return self.set_advisor_title(thread_id, None);

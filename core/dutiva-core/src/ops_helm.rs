@@ -505,6 +505,7 @@ fn crisis_draft(others: bool, lang: &str) -> OpsHelmDraft {
 
 // ------------------------------------------------------------------- core
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     // ------------------------------------------------- where Helm thinks
 

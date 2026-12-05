@@ -772,6 +772,7 @@ fn st(v: &Value, key: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The device's velocity guard over its own trail: `export_limit`
     /// when 12 exports in five minutes or 100 in a day have left it.
@@ -911,7 +912,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`not_found`, `not_signed`, `export_limit`,
     /// `not_allowed`); `Offline`, `SignedOut`, `Rejected`.
-    pub fn hr_export_document_pdf(&self, id: &str, lang: &str) -> Result<HrExportFile> {
+    pub(crate) fn hr_export_document_pdf(&self, id: &str, lang: &str) -> Result<HrExportFile> {
         let m = self.hr_writer(Kind::Document)?;
         let org = m.organization_id.clone();
         let detail = self.hr_document(id, lang)?;
@@ -1018,7 +1019,12 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`not_found`, `bad_param` for a format other than `pdf`
     /// or `docx`, `export_limit`, `not_allowed`).
-    pub fn hr_export_document(&self, id: &str, lang: &str, format: &str) -> Result<HrExportFile> {
+    pub(crate) fn hr_export_document(
+        &self,
+        id: &str,
+        lang: &str,
+        format: &str,
+    ) -> Result<HrExportFile> {
         let kind = match format {
             "pdf" => "pdf",
             "docx" => "word",
@@ -1078,7 +1084,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_document_exports(&self, id: &str) -> Result<Vec<HrStoredExport>> {
+    pub(crate) fn hr_document_exports(&self, id: &str) -> Result<Vec<HrStoredExport>> {
         let Some(m) = self.hr_reader(Kind::DocExport)? else {
             return Ok(Vec::new());
         };
@@ -1108,7 +1114,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`not_found`, `export_limit`); `Offline`, `SignedOut`,
     /// `Rejected`.
-    pub fn hr_stored_export_link(&self, export_id: &str, lang: &str) -> Result<String> {
+    pub(crate) fn hr_stored_export_link(&self, export_id: &str, lang: &str) -> Result<String> {
         let m = self
             .hr_reader(Kind::DocExport)?
             .ok_or_else(|| invalid("not_allowed"))?;
@@ -1138,7 +1144,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr` (`not_found`, `not_signed`, `export_limit`).
-    pub fn hr_completion_record(&self, id: &str, lang: &str) -> Result<HrExportFile> {
+    pub(crate) fn hr_completion_record(&self, id: &str, lang: &str) -> Result<HrExportFile> {
         let m = self
             .hr_reader(Kind::Document)?
             .ok_or_else(|| invalid("not_allowed"))?;

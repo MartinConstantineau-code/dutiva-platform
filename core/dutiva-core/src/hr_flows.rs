@@ -477,6 +477,7 @@ fn run_view(
     })
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn flow_run(&self, id: &str) -> Result<(String, Value)> {
         let m = self
@@ -502,7 +503,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr` (`no_flow`, `not_allowed`, `no_organization`).
-    pub fn hr_flow_start(&self, slug: &str, lang: &str) -> Result<HrFlowRun> {
+    pub(crate) fn hr_flow_start(&self, slug: &str, lang: &str) -> Result<HrFlowRun> {
         let m = self
             .hr_reader(Kind::FlowRun)?
             .ok_or_else(|| invalid("not_allowed"))?;
@@ -520,7 +521,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr("not_found")`.
-    pub fn hr_flow_run(&self, id: &str, lang: &str) -> Result<HrFlowRun> {
+    pub(crate) fn hr_flow_run(&self, id: &str, lang: &str) -> Result<HrFlowRun> {
         let (_, body) = self.flow_run(id)?;
         let f = flow(body["slug"].as_str().unwrap_or_default())?;
         run_view(
@@ -536,7 +537,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_flow_runs(&self, lang: &str) -> Result<Vec<HrFlowRun>> {
+    pub(crate) fn hr_flow_runs(&self, lang: &str) -> Result<Vec<HrFlowRun>> {
         let Some(m) = self.hr_reader(Kind::FlowRun)? else {
             return Ok(Vec::new());
         };
@@ -567,7 +568,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`not_found`, `bad_answer` for a number that is not
     /// one, negative, or fractional where whole ones are asked).
-    pub fn hr_flow_answer(
+    pub(crate) fn hr_flow_answer(
         &self,
         id: &str,
         answer: Option<String>,
@@ -623,7 +624,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr("not_found")`.
-    pub fn hr_flow_back(&self, id: &str, lang: &str) -> Result<HrFlowRun> {
+    pub(crate) fn hr_flow_back(&self, id: &str, lang: &str) -> Result<HrFlowRun> {
         let (org, body) = self.flow_run(id)?;
         let slug = body["slug"].as_str().unwrap_or_default().to_owned();
         let mut path = path_of(&body);
@@ -641,7 +642,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn forget_hr_flow_run(&self, id: &str) -> Result<()> {
+    pub(crate) fn forget_hr_flow_run(&self, id: &str) -> Result<()> {
         self.db().forget_record(Kind::FlowRun, id)
     }
 }
@@ -811,12 +812,13 @@ pub fn hr_guide(slug: &str, lang: &str) -> Result<HrGuide> {
 
 pub use dutiva_types::hr::HrLawUpdate;
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The law changes Dutiva noticed, newest first (as last synced).
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_law_updates(&self, lang: &str) -> Result<Vec<HrLawUpdate>> {
+    pub(crate) fn hr_law_updates(&self, lang: &str) -> Result<Vec<HrLawUpdate>> {
         let Some(m) = self.hr_reader(Kind::LawUpdate)? else {
             return Ok(Vec::new());
         };

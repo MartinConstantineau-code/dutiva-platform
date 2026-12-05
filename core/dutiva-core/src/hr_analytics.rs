@@ -592,6 +592,7 @@ fn value<'a>(r: &'a HrGenericRecord, key: &str) -> Option<&'a str> {
         .filter(|v| !v.is_empty())
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Every analytics figure for the active organization as of `today`
     /// (the member's local day, `YYYY-MM-DD`), from the device's copy
@@ -600,7 +601,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr`: `no_organization`, `not_allowed` (Analytics is not one
     /// of the member's modules), `bad_date`; a store failure.
-    pub fn hr_analytics(&self, today: &str) -> Result<HrAnalytics> {
+    pub(crate) fn hr_analytics(&self, today: &str) -> Result<HrAnalytics> {
         let m = self.hr_active_pub()?;
         if !module_visible(m.role, &m.granted_modules, HrModule::Analytics) {
             return Err(invalid("not_allowed"));

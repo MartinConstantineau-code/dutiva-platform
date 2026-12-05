@@ -989,6 +989,7 @@ impl Store {
 
 // ------------------------------------------------------------------- core
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     pub(crate) fn hr_product(&self) -> Result<()> {
         if self.remote.domain() == "hr" {
@@ -1002,7 +1003,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr("not_hr")` outside HR; a store failure.
-    pub fn hr_memberships(&self) -> Result<Vec<HrMembership>> {
+    pub(crate) fn hr_memberships(&self) -> Result<Vec<HrMembership>> {
         self.hr_product()?;
         self.db().hr_memberships()
     }
@@ -1012,7 +1013,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::hr_memberships`].
-    pub fn hr_active_membership(&self) -> Result<Option<HrMembership>> {
+    pub(crate) fn hr_active_membership(&self) -> Result<Option<HrMembership>> {
         let all = self.hr_memberships()?;
         let chosen = self.db().meta_get(ACTIVE_ORG)?;
         Ok(chosen
@@ -1024,7 +1025,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr("not_a_member")` for an organization not theirs.
-    pub fn set_hr_active_organization(&self, organization_id: &str) -> Result<()> {
+    pub(crate) fn set_hr_active_organization(&self, organization_id: &str) -> Result<()> {
         if !self
             .hr_memberships()?
             .iter()
@@ -1082,7 +1083,7 @@ impl Core {
     ///
     /// # Errors
     /// `SignedOut`, `Offline`, `Server`; `InvalidHr("not_hr")` outside HR.
-    pub fn hr_door(&self) -> Result<HrDoor> {
+    pub(crate) fn hr_door(&self) -> Result<HrDoor> {
         self.hr_product()?;
         let mut session = self.fresh_session()?;
         self.hr_read_memberships(&mut session)
@@ -1124,7 +1125,11 @@ impl Core {
     /// `InvalidHr("blank_name")`; `Rejected("waitlist")` when the platform
     /// is at capacity and the member joined the waitlist,
     /// `Rejected("capacity_reached")` when it is full; the trait's errors.
-    pub fn hr_create_organization(&self, name: &str, legal_name: Option<String>) -> Result<HrDoor> {
+    pub(crate) fn hr_create_organization(
+        &self,
+        name: &str,
+        legal_name: Option<String>,
+    ) -> Result<HrDoor> {
         self.hr_product()?;
         let name = required(name, 200, "blank_name")?;
         let legal = text(legal_name, 200, "too_long")?;
@@ -1168,7 +1173,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_people(&self) -> Result<Vec<HrPerson>> {
+    pub(crate) fn hr_people(&self) -> Result<Vec<HrPerson>> {
         let Some(m) = self.hr_reader(Kind::Person)? else {
             return Ok(Vec::new());
         };
@@ -1196,7 +1201,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_manager_choices(&self, person_id: &str) -> Result<Vec<HrPerson>> {
+    pub(crate) fn hr_manager_choices(&self, person_id: &str) -> Result<Vec<HrPerson>> {
         let people = self.hr_people()?;
         let current = people
             .iter()
@@ -1220,7 +1225,7 @@ impl Core {
     /// `InvalidHr` with the broken rule (`blank_name`, `bad_email`,
     /// `bad_date`, `ends_before_start`, `bad_jurisdiction`…), or
     /// `not_allowed` for a member who does not write; a store failure.
-    pub fn hr_save_person(&self, person: HrPerson) -> Result<String> {
+    pub(crate) fn hr_save_person(&self, person: HrPerson) -> Result<String> {
         let m = self.hr_writer(Kind::Person)?;
         let mut p = clean_person(person)?;
         p.id = self.hr_id(Kind::Person, &m.organization_id, &p.id)?;
@@ -1241,7 +1246,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_cases(&self) -> Result<Vec<HrCase>> {
+    pub(crate) fn hr_cases(&self) -> Result<Vec<HrCase>> {
         let Some(m) = self.hr_reader(Kind::Case)? else {
             return Ok(Vec::new());
         };
@@ -1274,7 +1279,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr` (`blank_title`, `bad_case_type`, `bad_status`,
     /// `bad_person`, `not_allowed`…); a store failure.
-    pub fn hr_save_case(&self, case: HrCase) -> Result<String> {
+    pub(crate) fn hr_save_case(&self, case: HrCase) -> Result<String> {
         let m = self.hr_writer(Kind::Case)?;
         let mut c = clean_case(case)?;
         c.id = self.hr_id(Kind::Case, &m.organization_id, &c.id)?;
@@ -1289,7 +1294,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_case_notes(&self, case_id: &str) -> Result<Vec<HrCaseNote>> {
+    pub(crate) fn hr_case_notes(&self, case_id: &str) -> Result<Vec<HrCaseNote>> {
         let Some(m) = self.hr_reader(Kind::CaseNote)? else {
             return Ok(Vec::new());
         };
@@ -1314,7 +1319,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidHr` (`blank_note`, `no_case`, `not_allowed`); a store failure.
-    pub fn hr_add_case_note(&self, case_id: &str, body: &str) -> Result<String> {
+    pub(crate) fn hr_add_case_note(&self, case_id: &str, body: &str) -> Result<String> {
         let m = self.hr_writer(Kind::CaseNote)?;
         let body = required(body, 10_000, "blank_note")?;
         if self

@@ -322,6 +322,7 @@ fn bare(needle: &str) -> Option<&str> {
     .map(|n| needle[n.len()..].trim())
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn area_kind(area: Area) -> Result<Kind> {
         Ok(match area {
@@ -389,7 +390,7 @@ impl Core {
     /// cannot be approved, or sent before it is approved),
     /// `already_sent`, `bad_email`, `bad_language`, and the writes' own;
     /// `Offline` and the rest when sending a document.
-    pub fn hr_run_action(
+    pub(crate) fn hr_run_action(
         &self,
         tool_id: &str,
         params: &str,
@@ -733,6 +734,7 @@ fn advisor_plan_key(actions: &[&HrProposedAction]) -> String {
 }
 
 #[cfg(feature = "agent")]
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Files each action the Advisor proposed that writes and that this
     /// member may run as a suggestion (`record`), once, unless their level
@@ -908,7 +910,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn hr_agent_ceiling(&self) -> Result<Vec<crate::agent::AgentCap>> {
+    pub(crate) fn hr_agent_ceiling(&self) -> Result<Vec<crate::agent::AgentCap>> {
         let Some(m) = self.hr_active_membership()? else {
             return Ok(Vec::new());
         };
@@ -929,7 +931,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr`: `no_organization`, `not_allowed`; `Rejected`:
     /// `unknown_kind`, `unknown_level`.
-    pub fn hr_set_agent_ceiling(
+    pub(crate) fn hr_set_agent_ceiling(
         &self,
         caps: &[crate::agent::AgentCap],
     ) -> Result<Vec<crate::agent::AgentCap>> {

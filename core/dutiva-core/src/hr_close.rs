@@ -48,6 +48,7 @@ fn names(typed: &str, name: &str) -> bool {
     !typed.is_empty() && typed.to_lowercase() == name.trim().to_lowercase()
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn close_call(&self, name: &str, args: &Value) -> Result<Value> {
         let mut session = self.fresh_session()?;
@@ -76,7 +77,7 @@ impl Core {
     /// `InvalidHr`: `no_organization`, `not_allowed` (not its owner),
     /// `wrong_name`, `already_requested`, `billing_active`, `legal_hold`;
     /// `Offline`, `SignedOut`, `Rejected`.
-    pub fn hr_close_organization(&self, confirm_name: &str) -> Result<HrDoor> {
+    pub(crate) fn hr_close_organization(&self, confirm_name: &str) -> Result<HrDoor> {
         self.hr_product()?;
         let m = self.hr_active_pub()?;
         if m.role != HrRole::Owner {
@@ -100,7 +101,7 @@ impl Core {
     ///
     /// # Errors
     /// `Offline`, `SignedOut`, `Rejected`.
-    pub fn hr_closing_organizations(&self) -> Result<Vec<HrClosingOrganization>> {
+    pub(crate) fn hr_closing_organizations(&self) -> Result<Vec<HrClosingOrganization>> {
         self.hr_product()?;
         let rows = self.close_call("my_organization_deletions", &json!({}))?;
         let text = |r: &Value, k: &str| r.get(k).and_then(Value::as_str).map(str::to_owned);
@@ -124,7 +125,7 @@ impl Core {
     /// # Errors
     /// `InvalidHr`: `not_allowed`, `not_requested`, `too_late`; `Offline`,
     /// `SignedOut`, `Rejected`.
-    pub fn hr_keep_organization(&self, organization_id: &str) -> Result<HrDoor> {
+    pub(crate) fn hr_keep_organization(&self, organization_id: &str) -> Result<HrDoor> {
         self.hr_product()?;
         let id = uuid::Uuid::parse_str(organization_id).map_err(|_| invalid("not_allowed"))?;
         self.close_call(
@@ -140,6 +141,7 @@ impl Core {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Leaves the active organization (online): the member's own
     /// membership goes, and its copy leaves this device; the door as it now
@@ -149,7 +151,7 @@ impl Core {
     /// `InvalidHr`: `no_organization`, `not_a_member`, `last_owner` (the
     /// only owner; another must be named first); `Offline`, `SignedOut`,
     /// `Rejected`.
-    pub fn hr_leave_organization(&self) -> Result<HrDoor> {
+    pub(crate) fn hr_leave_organization(&self) -> Result<HrDoor> {
         self.hr_product()?;
         let m = self.hr_active_pub()?;
         self.close_call(

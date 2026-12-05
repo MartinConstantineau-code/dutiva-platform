@@ -334,6 +334,7 @@ impl HrSweep {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// HR's proposals, all `record` (a task or a due date the team sees),
     /// so none ever runs alone. From the organization's records on the
