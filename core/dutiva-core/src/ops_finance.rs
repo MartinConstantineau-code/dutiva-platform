@@ -29,6 +29,8 @@ use crate::ops::{
     ops_currency, ops_money, percent, plausible_email, required, shares, text, today,
 };
 
+pub use dutiva_types::ops::OpsAccountBalance;
+
 const DEAL_STAGES: [&str; 6] = [
     "sourcing",
     "diligence",
@@ -86,17 +88,6 @@ pub struct OpsParty {
     /// Its sync state.
     #[serde(skip)]
     pub sync: OpsSyncState,
-}
-
-/// An account's balance: the exact sum of its recorded movements.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct OpsAccountBalance {
-    /// The account.
-    pub account_id: String,
-    /// The sum, exact decimal text (`1234.50`, `-0.30`).
-    pub balance: String,
-    /// Its currency (ISO 4217).
-    pub currency: String,
 }
 
 /// An account (`finance_accounts`).

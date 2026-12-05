@@ -40975,7 +40975,7 @@ public func FfiConverterTypeOpsApproval_lower(_ value: OpsApproval) -> RustBuffe
 
 
 /**
- * A file attached to a message for Helm.
+ * A file the member attaches to a message for Helm.
  */
 public struct OpsAttachment: Equatable, Hashable {
     /**
@@ -41068,7 +41068,8 @@ public struct OpsAuditEvent: Equatable, Hashable {
      */
     public var entityId: String?
     /**
-     * What changed, as the server's JSON (`{"changed": [...]}` and a lifecycle column's from and to).
+     * What changed, as the server's JSON (`{"changed": [...]}` and a
+     * lifecycle column's from and to).
      */
     public var detail: String
     /**
@@ -41095,7 +41096,8 @@ public struct OpsAuditEvent: Equatable, Hashable {
          * The row it touched.
          */entityId: String?, 
         /**
-         * What changed, as the server's JSON (`{"changed": [...]}` and a lifecycle column's from and to).
+         * What changed, as the server's JSON (`{"changed": [...]}` and a
+         * lifecycle column's from and to).
          */detail: String, 
         /**
          * When.
@@ -41322,7 +41324,7 @@ public func FfiConverterTypeOpsCapitalCall_lower(_ value: OpsCapitalCall) -> Rus
 
 
 /**
- * One line of a turn for a model on this device.
+ * One line of a turn for a model on this device or the member's own.
  */
 public struct OpsChatLine: Equatable, Hashable {
     /**
@@ -43725,15 +43727,17 @@ public func FfiConverterTypeOpsGovRecord_lower(_ value: OpsGovRecord) -> RustBuf
 
 
 /**
- * Something Helm drafted for a form (or, for a crisis, nothing).
+ * Something Helm drafted for a form: it landed as a draft on the server
+ * (read back here), or nothing at all for a crisis turn.
  */
 public struct OpsHelmDraft: Equatable, Hashable {
     /**
-     * `comms`, `document`, `plan` or `crisis`.
+     * `comms`, `document`, `plan`, or `crisis` (the fixed reply in
+     * `crisis_reply`; nothing written).
      */
     public var kind: String
     /**
-     * The draft's id.
+     * The draft's id (a comms draft, a document, a plan).
      */
     public var id: String?
     /**
@@ -43741,7 +43745,7 @@ public struct OpsHelmDraft: Equatable, Hashable {
      */
     public var title: String
     /**
-     * Its words in English.
+     * Its words in English (a document's text).
      */
     public var bodyEn: String
     /**
@@ -43757,7 +43761,7 @@ public struct OpsHelmDraft: Equatable, Hashable {
      */
     public var channel: String
     /**
-     * The `mailto:` for the member's own mail.
+     * The `mailto:` for the member's own mail (a comms draft).
      */
     public var mailto: String?
     /**
@@ -43781,16 +43785,17 @@ public struct OpsHelmDraft: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `comms`, `document`, `plan` or `crisis`.
+         * `comms`, `document`, `plan`, or `crisis` (the fixed reply in
+         * `crisis_reply`; nothing written).
          */kind: String, 
         /**
-         * The draft's id.
+         * The draft's id (a comms draft, a document, a plan).
          */id: String?, 
         /**
          * Its subject or title.
          */title: String, 
         /**
-         * Its words in English.
+         * Its words in English (a document's text).
          */bodyEn: String, 
         /**
          * Its words in French.
@@ -43802,7 +43807,7 @@ public struct OpsHelmDraft: Equatable, Hashable {
          * A comms draft's channel.
          */channel: String, 
         /**
-         * The `mailto:` for the member's own mail.
+         * The `mailto:` for the member's own mail (a comms draft).
          */mailto: String?, 
         /**
          * A document's first version.
@@ -44005,11 +44010,12 @@ public struct OpsHelmMessage: Equatable, Hashable {
      */
     public var content: String
     /**
-     * When.
+     * When (RFC 3339), if known.
      */
     public var at: String?
     /**
-     * The server's id for this message.
+     * The server's id for this message (an assistant turn's undo and
+     * feedback).
      */
     public var messageId: String?
     /**
@@ -44021,7 +44027,7 @@ public struct OpsHelmMessage: Equatable, Hashable {
      */
     public var sources: [OpsHelmSource]
     /**
-     * The member's rating: 1, -1, or none.
+     * The member's rating: `1`, `-1`, or none.
      */
     public var feedback: Int32?
 
@@ -44035,10 +44041,11 @@ public struct OpsHelmMessage: Equatable, Hashable {
          * The words.
          */content: String, 
         /**
-         * When.
+         * When (RFC 3339), if known.
          */at: String?, 
         /**
-         * The server's id for this message.
+         * The server's id for this message (an assistant turn's undo and
+         * feedback).
          */messageId: String?, 
         /**
          * What Helm did with the turn's actions.
@@ -44047,7 +44054,7 @@ public struct OpsHelmMessage: Equatable, Hashable {
          * What the reply stood on.
          */sources: [OpsHelmSource], 
         /**
-         * The member's rating: 1, -1, or none.
+         * The member's rating: `1`, `-1`, or none.
          */feedback: Int32?) {
         self.role = role
         self.content = content
@@ -44112,15 +44119,16 @@ public func FfiConverterTypeOpsHelmMessage_lower(_ value: OpsHelmMessage) -> Rus
 
 
 /**
- * What Helm did with one action of a turn: a draft, a proposal or a refusal.
+ * What Helm did with one action of a turn (the server's outcome).
  */
 public struct OpsHelmOutcome: Equatable, Hashable {
     /**
-     * `draft`, `proposal` or `refused`.
+     * `draft` (it ran and landed as a draft), `proposal` (a commit waiting
+     * for a person's confirm) or `refused` (the gate's refusal).
      */
     public var kind: String
     /**
-     * The tool.
+     * The tool (`comms.draft`, `tasks.create`, …).
      */
     public var toolId: String
     /**
@@ -44128,7 +44136,8 @@ public struct OpsHelmOutcome: Equatable, Hashable {
      */
     public var ok: Bool
     /**
-     * What it does, in English (from the tool and its params).
+     * What it does, in English (written from the tool and its params,
+     * never the model's prose).
      */
     public var summaryEn: String
     /**
@@ -44148,11 +44157,12 @@ public struct OpsHelmOutcome: Equatable, Hashable {
      */
     public var proposalId: String?
     /**
-     * A proposal's status as last read.
+     * A proposal's status as last read: `proposed`, `confirmed`,
+     * `executed`, `failed`, `dismissed`.
      */
     public var status: String
     /**
-     * A refusal's or a failure's code.
+     * A refusal's or a failure's code (`not_in_tier`, `bad_params`, …).
      */
     public var error: String?
     /**
@@ -44164,16 +44174,18 @@ public struct OpsHelmOutcome: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `draft`, `proposal` or `refused`.
+         * `draft` (it ran and landed as a draft), `proposal` (a commit waiting
+         * for a person's confirm) or `refused` (the gate's refusal).
          */kind: String, 
         /**
-         * The tool.
+         * The tool (`comms.draft`, `tasks.create`, …).
          */toolId: String, 
         /**
          * A draft went through.
          */ok: Bool, 
         /**
-         * What it does, in English (from the tool and its params).
+         * What it does, in English (written from the tool and its params,
+         * never the model's prose).
          */summaryEn: String, 
         /**
          * What it does, in French.
@@ -44188,10 +44200,11 @@ public struct OpsHelmOutcome: Equatable, Hashable {
          * A proposal's id, for its confirm.
          */proposalId: String?, 
         /**
-         * A proposal's status as last read.
+         * A proposal's status as last read: `proposed`, `confirmed`,
+         * `executed`, `failed`, `dismissed`.
          */status: String, 
         /**
-         * A refusal's or a failure's code.
+         * A refusal's or a failure's code (`not_in_tier`, `bad_params`, …).
          */error: String?, 
         /**
          * A draft undone since.
@@ -44340,7 +44353,8 @@ public func FfiConverterTypeOpsHelmPlanStep_lower(_ value: OpsHelmPlanStep) -> R
 
 
 /**
- * A proposal Helm filed (synced read only; settled through Helm).
+ * A proposal Helm filed (read here, synced read only; settled through Helm:
+ * [`Core::ops_helm_confirm`], [`Core::ops_helm_dismiss`]).
  */
 public struct OpsHelmProposal: Equatable, Hashable {
     /**
@@ -44380,15 +44394,17 @@ public struct OpsHelmProposal: Equatable, Hashable {
      */
     public var decidedAt: String?
     /**
-     * A failed proposal's code.
+     * The database's code for a proposal that `failed` (its `result.error`).
      */
     public var error: String?
     /**
-     * Whether this member may confirm it.
+     * Whether this member may confirm it: a commit is never a viewer's or a
+     * consultant's (the server's gate runs again on the confirm).
      */
     public var mayConfirm: Bool
     /**
-     * Whether this member may dismiss it.
+     * Whether this member may dismiss it: their own, or an organization-wide
+     * one unless they are a viewer or a consultant (`proposal_by_server`).
      */
     public var mayDismiss: Bool
 
@@ -44423,13 +44439,15 @@ public struct OpsHelmProposal: Equatable, Hashable {
          * When it left `proposed`.
          */decidedAt: String?, 
         /**
-         * A failed proposal's code.
+         * The database's code for a proposal that `failed` (its `result.error`).
          */error: String?, 
         /**
-         * Whether this member may confirm it.
+         * Whether this member may confirm it: a commit is never a viewer's or a
+         * consultant's (the server's gate runs again on the confirm).
          */mayConfirm: Bool, 
         /**
-         * Whether this member may dismiss it.
+         * Whether this member may dismiss it: their own, or an organization-wide
+         * one unless they are a viewer or a consultant (`proposal_by_server`).
          */mayDismiss: Bool) {
         self.id = id
         self.memberId = memberId
@@ -44513,15 +44531,16 @@ public func FfiConverterTypeOpsHelmProposal_lower(_ value: OpsHelmProposal) -> R
  */
 public struct OpsHelmReply: Equatable, Hashable {
     /**
-     * `reply`, or `crisis` (the fixed reply and the crisis card; nothing sent).
+     * `reply`, or `crisis` (show the fixed reply and the crisis card;
+     * nothing was sent or kept).
      */
     public var kind: String
     /**
-     * The conversation it went into.
+     * The conversation it went into (none for a crisis turn).
      */
     public var threadId: String?
     /**
-     * Helm's words.
+     * Helm's words (the fixed reply for a crisis turn).
      */
     public var reply: String
     /**
@@ -44541,7 +44560,7 @@ public struct OpsHelmReply: Equatable, Hashable {
      */
     public var sources: [OpsHelmSource]
     /**
-     * Next things to ask.
+     * Next things to ask, as he offers them (not kept).
      */
     public var suggests: [String]
 
@@ -44549,13 +44568,14 @@ public struct OpsHelmReply: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `reply`, or `crisis` (the fixed reply and the crisis card; nothing sent).
+         * `reply`, or `crisis` (show the fixed reply and the crisis card;
+         * nothing was sent or kept).
          */kind: String, 
         /**
-         * The conversation it went into.
+         * The conversation it went into (none for a crisis turn).
          */threadId: String?, 
         /**
-         * Helm's words.
+         * Helm's words (the fixed reply for a crisis turn).
          */reply: String, 
         /**
          * The crisis is about someone else (911 first).
@@ -44570,7 +44590,7 @@ public struct OpsHelmReply: Equatable, Hashable {
          * What the reply stood on.
          */sources: [OpsHelmSource], 
         /**
-         * Next things to ask.
+         * Next things to ask, as he offers them (not kept).
          */suggests: [String]) {
         self.kind = kind
         self.threadId = threadId
@@ -44650,7 +44670,7 @@ public struct OpsHelmSettled: Equatable, Hashable {
      */
     public var status: String
     /**
-     * A failure's code.
+     * A failure's code (the database's, in the core's words).
      */
     public var error: String?
 
@@ -44664,7 +44684,7 @@ public struct OpsHelmSettled: Equatable, Hashable {
          * `executed`, `failed` or `dismissed`.
          */status: String, 
         /**
-         * A failure's code.
+         * A failure's code (the database's, in the core's words).
          */error: String?) {
         self.proposalId = proposalId
         self.status = status
@@ -44717,11 +44737,11 @@ public func FfiConverterTypeOpsHelmSettled_lower(_ value: OpsHelmSettled) -> Rus
 
 
 /**
- * What a reply of Helm stood on.
+ * What a reply stood on.
  */
 public struct OpsHelmSource: Equatable, Hashable {
     /**
-     * `read` or `record`.
+     * `read` (a read the turn made) or `record` (a record the reply names).
      */
     public var kind: String
     /**
@@ -44749,7 +44769,7 @@ public struct OpsHelmSource: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `read` or `record`.
+         * `read` (a read the turn made) or `record` (a record the reply names).
          */kind: String, 
         /**
          * A read's tool.
@@ -44834,7 +44854,7 @@ public struct OpsHelmSummary: Equatable, Hashable {
      */
     public var scope: String
     /**
-     * The server's counts, as its JSON.
+     * The server's counts, as its JSON (money as decimal text per currency).
      */
     public var stats: String
     /**
@@ -44842,7 +44862,8 @@ public struct OpsHelmSummary: Equatable, Hashable {
      */
     public var intro: String
     /**
-     * `model` or `lines`.
+     * `model` (a model worded the counts, every figure checked) or `lines`
+     * (the fixed line over the counts).
      */
     public var source: String
 
@@ -44853,13 +44874,14 @@ public struct OpsHelmSummary: Equatable, Hashable {
          * `overview` or a module.
          */scope: String, 
         /**
-         * The server's counts, as its JSON.
+         * The server's counts, as its JSON (money as decimal text per currency).
          */stats: String, 
         /**
          * The opening words.
          */intro: String, 
         /**
-         * `model` or `lines`.
+         * `model` (a model worded the counts, every figure checked) or `lines`
+         * (the fixed line over the counts).
          */source: String) {
         self.scope = scope
         self.stats = stats
@@ -44923,15 +44945,15 @@ public struct OpsHelmThread: Equatable, Hashable {
      */
     public var id: String
     /**
-     * Its title.
+     * Its title (the server's, the member's, or its first words).
      */
     public var title: String
     /**
-     * When it last changed.
+     * When it last changed (RFC 3339).
      */
     public var updatedAt: String?
     /**
-     * Kept on this device only.
+     * Kept on this device only (a `device` or `own` conversation).
      */
     public var local: Bool
 
@@ -44942,13 +44964,13 @@ public struct OpsHelmThread: Equatable, Hashable {
          * Its id (`local-…` for one kept on this device only).
          */id: String, 
         /**
-         * Its title.
+         * Its title (the server's, the member's, or its first words).
          */title: String, 
         /**
-         * When it last changed.
+         * When it last changed (RFC 3339).
          */updatedAt: String?, 
         /**
-         * Kept on this device only.
+         * Kept on this device only (a `device` or `own` conversation).
          */local: Bool) {
         self.id = id
         self.title = title
@@ -45008,7 +45030,7 @@ public func FfiConverterTypeOpsHelmThread_lower(_ value: OpsHelmThread) -> RustB
  */
 public struct OpsHelmTool: Equatable, Hashable {
     /**
-     * Its id.
+     * Its id (`work.tasks`).
      */
     public var id: String
     /**
@@ -45016,7 +45038,7 @@ public struct OpsHelmTool: Equatable, Hashable {
      */
     public var risk: String
     /**
-     * Its module.
+     * Its module, if it has one.
      */
     public var module: String?
 
@@ -45024,13 +45046,13 @@ public struct OpsHelmTool: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its id.
+         * Its id (`work.tasks`).
          */id: String, 
         /**
          * `read`, `draft` or `commit`.
          */risk: String, 
         /**
-         * Its module.
+         * Its module, if it has one.
          */module: String?) {
         self.id = id
         self.risk = risk
@@ -45166,7 +45188,8 @@ public func FfiConverterTypeOpsHelmTools_lower(_ value: OpsHelmTools) -> RustBuf
  */
 public struct OpsHelmTurn: Equatable, Hashable {
     /**
-     * `turn` or `crisis` (run nothing).
+     * `turn` (run `lines` on the device's model) or `crisis` (show the
+     * fixed reply; run nothing).
      */
     public var kind: String
     /**
@@ -45186,7 +45209,8 @@ public struct OpsHelmTurn: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `turn` or `crisis` (run nothing).
+         * `turn` (run `lines` on the device's model) or `crisis` (show the
+         * fixed reply; run nothing).
          */kind: String, 
         /**
          * The crisis is about someone else.
@@ -46698,7 +46722,7 @@ public struct OpsOwnModel: Equatable, Hashable {
      */
     public var hasKey: Bool
     /**
-     * A cloud provider: what the member types goes to it.
+     * A cloud provider: what the member types goes to it, under its terms.
      */
     public var cloud: Bool
 
@@ -46715,7 +46739,7 @@ public struct OpsOwnModel: Equatable, Hashable {
          * Whether a key is kept for it.
          */hasKey: Bool, 
         /**
-         * A cloud provider: what the member types goes to it.
+         * A cloud provider: what the member types goes to it, under its terms.
          */cloud: Bool) {
         self.url = url
         self.model = model
@@ -47277,7 +47301,8 @@ public func FfiConverterTypeOpsRecentItem_lower(_ value: OpsRecentItem) -> RustB
 
 
 /**
- * A kind of record, as the server names its table: what the app asks the core instead of keeping its own list.
+ * A kind of record, as the server names its table: what the app asks the
+ * core instead of keeping its own list.
  */
 public struct OpsRecordKind: Equatable, Hashable {
     /**
@@ -47289,7 +47314,8 @@ public struct OpsRecordKind: Equatable, Hashable {
      */
     public var table: String
     /**
-     * The modules that reach it (an entity and a party: finance or governance).
+     * The modules that reach it (an entity and a party: finance or
+     * governance).
      */
     public var modules: [String]
     /**
@@ -47301,7 +47327,8 @@ public struct OpsRecordKind: Equatable, Hashable {
      */
     public var approvable: Bool
     /**
-     * What this member may do with it: `read`, `write` (add and edit), `delete`; empty out of reach.
+     * What this member may do with it: `read`, `write` (add and edit),
+     * `delete`; empty out of reach.
      */
     public var reach: [String]
 
@@ -47315,7 +47342,8 @@ public struct OpsRecordKind: Equatable, Hashable {
          * The server's table (`crm_companies`): what a link or an approval names.
          */table: String, 
         /**
-         * The modules that reach it (an entity and a party: finance or governance).
+         * The modules that reach it (an entity and a party: finance or
+         * governance).
          */modules: [String], 
         /**
          * Whether a document may be linked to it (`document_links`).
@@ -47324,7 +47352,8 @@ public struct OpsRecordKind: Equatable, Hashable {
          * Whether an approval may be asked of it (`approvals`).
          */approvable: Bool, 
         /**
-         * What this member may do with it: `read`, `write` (add and edit), `delete`; empty out of reach.
+         * What this member may do with it: `read`, `write` (add and edit),
+         * `delete`; empty out of reach.
          */reach: [String]) {
         self.kind = kind
         self.table = table
@@ -47394,7 +47423,8 @@ public struct OpsRecordRef: Equatable, Hashable {
      */
     public var id: String
     /**
-     * Its title (a name, a subject, a party's name, an amount with its currency).
+     * Its title (a name, a subject, a party's name, an amount with its
+     * currency).
      */
     public var title: String
 
@@ -47405,7 +47435,8 @@ public struct OpsRecordRef: Equatable, Hashable {
          * Its id.
          */id: String, 
         /**
-         * Its title (a name, a subject, a party's name, an amount with its currency).
+         * Its title (a name, a subject, a party's name, an amount with its
+         * currency).
          */title: String) {
         self.id = id
         self.title = title
@@ -47807,7 +47838,8 @@ public func FfiConverterTypeOpsTask_lower(_ value: OpsTask) -> RustBuffer {
  */
 public struct OpsTeamMember: Equatable, Hashable {
     /**
-     * The membership's id (`organization_members.id`): what an assignee, an owner or an author names.
+     * The membership's id (`organization_members.id`): what an assignee,
+     * an owner or an author names.
      */
     public var id: String
     /**
@@ -47843,7 +47875,8 @@ public struct OpsTeamMember: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The membership's id (`organization_members.id`): what an assignee, an owner or an author names.
+         * The membership's id (`organization_members.id`): what an assignee,
+         * an owner or an author names.
          */id: String, 
         /**
          * The person's account id: what the team's calls name.
@@ -48105,7 +48138,8 @@ public struct OpsWorkflowRun: Equatable, Hashable {
      */
     public var error: String?
     /**
-     * What a run started by hand is about: a linkable table (`OPS_LINKABLE`)…
+     * What a run started by hand is about: a linkable table
+     * (`OPS_LINKABLE`)…
      */
     public var subjectType: String?
     /**
@@ -48136,7 +48170,8 @@ public struct OpsWorkflowRun: Equatable, Hashable {
          * A failed run's error.
          */error: String?, 
         /**
-         * What a run started by hand is about: a linkable table (`OPS_LINKABLE`)…
+         * What a run started by hand is about: a linkable table
+         * (`OPS_LINKABLE`)…
          */subjectType: String?, 
         /**
          * …and its row.

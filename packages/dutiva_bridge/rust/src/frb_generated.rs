@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1799284669;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1283259821;
 
 // Section: executor
 
@@ -41456,38 +41456,6 @@ fn wire__crate__api__core__ops_activity_default_impl(
         },
     )
 }
-fn wire__crate__api__core__ops_attachment_default_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "ops_attachment_default",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>(crate::api::core::OpsAttachment::default())?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
 fn wire__crate__api__core__ops_capital_call_default_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -43661,6 +43629,224 @@ const _: fn() = || {
         let _: String = LocalProposal.kind;
         let _: String = LocalProposal.value;
         let _: String = LocalProposal.state;
+    }
+    {
+        let OpsAccountBalance = None::<crate::api::core::OpsAccountBalance>.unwrap();
+        let _: String = OpsAccountBalance.account_id;
+        let _: String = OpsAccountBalance.balance;
+        let _: String = OpsAccountBalance.currency;
+    }
+    {
+        let OpsAttachment = None::<crate::api::core::OpsAttachment>.unwrap();
+        let _: String = OpsAttachment.name;
+        let _: Vec<u8> = OpsAttachment.bytes;
+    }
+    {
+        let OpsAuditEvent = None::<crate::api::core::OpsAuditEvent>.unwrap();
+        let _: String = OpsAuditEvent.id;
+        let _: Option<String> = OpsAuditEvent.actor_user_id;
+        let _: String = OpsAuditEvent.action;
+        let _: String = OpsAuditEvent.entity_type;
+        let _: Option<String> = OpsAuditEvent.entity_id;
+        let _: String = OpsAuditEvent.detail;
+        let _: Option<String> = OpsAuditEvent.created_at;
+    }
+    {
+        let OpsChatLine = None::<crate::api::core::OpsChatLine>.unwrap();
+        let _: String = OpsChatLine.role;
+        let _: String = OpsChatLine.content;
+    }
+    {
+        let OpsExportFile = None::<crate::api::core::OpsExportFile>.unwrap();
+        let _: String = OpsExportFile.name;
+        let _: String = OpsExportFile.mime;
+        let _: String = OpsExportFile.text;
+    }
+    {
+        let OpsHelmDraft = None::<crate::api::core::OpsHelmDraft>.unwrap();
+        let _: String = OpsHelmDraft.kind;
+        let _: Option<String> = OpsHelmDraft.id;
+        let _: String = OpsHelmDraft.title;
+        let _: String = OpsHelmDraft.body_en;
+        let _: String = OpsHelmDraft.body_fr;
+        let _: String = OpsHelmDraft.to_address;
+        let _: String = OpsHelmDraft.channel;
+        let _: Option<String> = OpsHelmDraft.mailto;
+        let _: Option<String> = OpsHelmDraft.version_id;
+        let _: Vec<crate::api::core::OpsHelmPlanStep> = OpsHelmDraft.steps;
+        let _: Option<String> = OpsHelmDraft.crisis_reply;
+        let _: bool = OpsHelmDraft.others;
+    }
+    {
+        let OpsHelmMemory = None::<crate::api::core::OpsHelmMemory>.unwrap();
+        let _: String = OpsHelmMemory.id;
+        let _: String = OpsHelmMemory.kind;
+        let _: String = OpsHelmMemory.key;
+        let _: String = OpsHelmMemory.value;
+        let _: String = OpsHelmMemory.scope;
+    }
+    {
+        let OpsHelmMessage = None::<crate::api::core::OpsHelmMessage>.unwrap();
+        let _: String = OpsHelmMessage.role;
+        let _: String = OpsHelmMessage.content;
+        let _: Option<String> = OpsHelmMessage.at;
+        let _: Option<String> = OpsHelmMessage.message_id;
+        let _: Vec<crate::api::core::OpsHelmOutcome> = OpsHelmMessage.outcomes;
+        let _: Vec<crate::api::core::OpsHelmSource> = OpsHelmMessage.sources;
+        let _: Option<i32> = OpsHelmMessage.feedback;
+    }
+    {
+        let OpsHelmOutcome = None::<crate::api::core::OpsHelmOutcome>.unwrap();
+        let _: String = OpsHelmOutcome.kind;
+        let _: String = OpsHelmOutcome.tool_id;
+        let _: bool = OpsHelmOutcome.ok;
+        let _: String = OpsHelmOutcome.summary_en;
+        let _: String = OpsHelmOutcome.summary_fr;
+        let _: Option<String> = OpsHelmOutcome.ref_table;
+        let _: Option<String> = OpsHelmOutcome.ref_id;
+        let _: Option<String> = OpsHelmOutcome.proposal_id;
+        let _: String = OpsHelmOutcome.status;
+        let _: Option<String> = OpsHelmOutcome.error;
+        let _: bool = OpsHelmOutcome.undone;
+    }
+    {
+        let OpsHelmPlanStep = None::<crate::api::core::OpsHelmPlanStep>.unwrap();
+        let _: String = OpsHelmPlanStep.title;
+        let _: i32 = OpsHelmPlanStep.offset_days;
+    }
+    {
+        let OpsHelmProposal = None::<crate::api::core::OpsHelmProposal>.unwrap();
+        let _: String = OpsHelmProposal.id;
+        let _: Option<String> = OpsHelmProposal.member_id;
+        let _: String = OpsHelmProposal.tool_id;
+        let _: String = OpsHelmProposal.summary_en;
+        let _: String = OpsHelmProposal.summary_fr;
+        let _: String = OpsHelmProposal.status;
+        let _: String = OpsHelmProposal.origin;
+        let _: Option<String> = OpsHelmProposal.created_at;
+        let _: Option<String> = OpsHelmProposal.decided_at;
+        let _: Option<String> = OpsHelmProposal.error;
+        let _: bool = OpsHelmProposal.may_confirm;
+        let _: bool = OpsHelmProposal.may_dismiss;
+    }
+    {
+        let OpsHelmReply = None::<crate::api::core::OpsHelmReply>.unwrap();
+        let _: String = OpsHelmReply.kind;
+        let _: Option<String> = OpsHelmReply.thread_id;
+        let _: String = OpsHelmReply.reply;
+        let _: bool = OpsHelmReply.others;
+        let _: Option<String> = OpsHelmReply.message_id;
+        let _: Vec<crate::api::core::OpsHelmOutcome> = OpsHelmReply.outcomes;
+        let _: Vec<crate::api::core::OpsHelmSource> = OpsHelmReply.sources;
+        let _: Vec<String> = OpsHelmReply.suggests;
+    }
+    {
+        let OpsHelmSettled = None::<crate::api::core::OpsHelmSettled>.unwrap();
+        let _: String = OpsHelmSettled.proposal_id;
+        let _: String = OpsHelmSettled.status;
+        let _: Option<String> = OpsHelmSettled.error;
+    }
+    {
+        let OpsHelmSource = None::<crate::api::core::OpsHelmSource>.unwrap();
+        let _: String = OpsHelmSource.kind;
+        let _: String = OpsHelmSource.tool_id;
+        let _: u32 = OpsHelmSource.count;
+        let _: String = OpsHelmSource.table;
+        let _: String = OpsHelmSource.id;
+        let _: String = OpsHelmSource.label;
+    }
+    {
+        let OpsHelmSummary = None::<crate::api::core::OpsHelmSummary>.unwrap();
+        let _: String = OpsHelmSummary.scope;
+        let _: String = OpsHelmSummary.stats;
+        let _: String = OpsHelmSummary.intro;
+        let _: String = OpsHelmSummary.source;
+    }
+    {
+        let OpsHelmThread = None::<crate::api::core::OpsHelmThread>.unwrap();
+        let _: String = OpsHelmThread.id;
+        let _: String = OpsHelmThread.title;
+        let _: Option<String> = OpsHelmThread.updated_at;
+        let _: bool = OpsHelmThread.local;
+    }
+    {
+        let OpsHelmTool = None::<crate::api::core::OpsHelmTool>.unwrap();
+        let _: String = OpsHelmTool.id;
+        let _: String = OpsHelmTool.risk;
+        let _: Option<String> = OpsHelmTool.module;
+    }
+    {
+        let OpsHelmTools = None::<crate::api::core::OpsHelmTools>.unwrap();
+        let _: String = OpsHelmTools.role;
+        let _: String = OpsHelmTools.tier;
+        let _: Vec<crate::api::core::OpsHelmTool> = OpsHelmTools.tools;
+    }
+    {
+        let OpsHelmTurn = None::<crate::api::core::OpsHelmTurn>.unwrap();
+        let _: String = OpsHelmTurn.kind;
+        let _: bool = OpsHelmTurn.others;
+        let _: Option<String> = OpsHelmTurn.crisis_reply;
+        let _: Vec<crate::api::core::OpsChatLine> = OpsHelmTurn.lines;
+    }
+    {
+        let OpsInvitation = None::<crate::api::core::OpsInvitation>.unwrap();
+        let _: String = OpsInvitation.id;
+        let _: String = OpsInvitation.email;
+        let _: String = OpsInvitation.role;
+        let _: Vec<String> = OpsInvitation.granted_modules;
+        let _: Option<String> = OpsInvitation.access_expires_at;
+        let _: Option<String> = OpsInvitation.expires_at;
+        let _: Option<String> = OpsInvitation.created_at;
+    }
+    {
+        let OpsOwnModel = None::<crate::api::core::OpsOwnModel>.unwrap();
+        let _: String = OpsOwnModel.url;
+        let _: String = OpsOwnModel.model;
+        let _: bool = OpsOwnModel.has_key;
+        let _: bool = OpsOwnModel.cloud;
+    }
+    {
+        let OpsRecentItem = None::<crate::api::core::OpsRecentItem>.unwrap();
+        let _: String = OpsRecentItem.kind;
+        let _: String = OpsRecentItem.id;
+        let _: String = OpsRecentItem.title;
+        let _: String = OpsRecentItem.at;
+    }
+    {
+        let OpsRecordKind = None::<crate::api::core::OpsRecordKind>.unwrap();
+        let _: String = OpsRecordKind.kind;
+        let _: String = OpsRecordKind.table;
+        let _: Vec<String> = OpsRecordKind.modules;
+        let _: bool = OpsRecordKind.linkable;
+        let _: bool = OpsRecordKind.approvable;
+        let _: Vec<String> = OpsRecordKind.reach;
+    }
+    {
+        let OpsRecordRef = None::<crate::api::core::OpsRecordRef>.unwrap();
+        let _: String = OpsRecordRef.id;
+        let _: String = OpsRecordRef.title;
+    }
+    {
+        let OpsTeamMember = None::<crate::api::core::OpsTeamMember>.unwrap();
+        let _: String = OpsTeamMember.id;
+        let _: String = OpsTeamMember.user_id;
+        let _: String = OpsTeamMember.email;
+        let _: String = OpsTeamMember.display_name;
+        let _: String = OpsTeamMember.role;
+        let _: Vec<String> = OpsTeamMember.granted_modules;
+        let _: Option<String> = OpsTeamMember.access_expires_at;
+        let _: Option<String> = OpsTeamMember.joined_at;
+    }
+    {
+        let OpsWorkflowRun = None::<crate::api::core::OpsWorkflowRun>.unwrap();
+        let _: String = OpsWorkflowRun.id;
+        let _: String = OpsWorkflowRun.workflow_id;
+        let _: Option<String> = OpsWorkflowRun.fired_at;
+        let _: String = OpsWorkflowRun.status;
+        let _: Option<String> = OpsWorkflowRun.error;
+        let _: Option<String> = OpsWorkflowRun.subject_type;
+        let _: Option<String> = OpsWorkflowRun.subject_id;
+        let _: Option<String> = OpsWorkflowRun.created_by;
     }
     {
         let OwnModel = None::<crate::api::core::OwnModel>.unwrap();
@@ -60758,115 +60944,112 @@ fn pde_ffi_dispatcher_primary_impl(
         803 => wire__crate__api__core__ops_account_default_impl(port, ptr, rust_vec_len, data_len),
         804 => wire__crate__api__core__ops_activity_default_impl(port, ptr, rust_vec_len, data_len),
         805 => {
-            wire__crate__api__core__ops_attachment_default_impl(port, ptr, rust_vec_len, data_len)
-        }
-        806 => {
             wire__crate__api__core__ops_capital_call_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        807 => {
+        806 => {
             wire__crate__api__core__ops_commitment_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        808 => {
+        807 => {
             wire__crate__api__core__ops_comms_draft_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        809 => {
+        808 => {
             wire__crate__api__core__ops_comms_log_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        810 => wire__crate__api__core__ops_company_default_impl(port, ptr, rust_vec_len, data_len),
-        811 => wire__crate__api__core__ops_contact_default_impl(port, ptr, rust_vec_len, data_len),
-        812 => wire__crate__api__core__ops_deal_default_impl(port, ptr, rust_vec_len, data_len),
-        813 => wire__crate__api__core__ops_document_default_impl(port, ptr, rust_vec_len, data_len),
-        814 => wire__crate__api__core__ops_document_link_default_impl(
+        809 => wire__crate__api__core__ops_company_default_impl(port, ptr, rust_vec_len, data_len),
+        810 => wire__crate__api__core__ops_contact_default_impl(port, ptr, rust_vec_len, data_len),
+        811 => wire__crate__api__core__ops_deal_default_impl(port, ptr, rust_vec_len, data_len),
+        812 => wire__crate__api__core__ops_document_default_impl(port, ptr, rust_vec_len, data_len),
+        813 => wire__crate__api__core__ops_document_link_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        815 => wire__crate__api__core__ops_entity_default_impl(port, ptr, rust_vec_len, data_len),
-        816 => wire__crate__api__core__ops_filing_default_impl(port, ptr, rust_vec_len, data_len),
-        817 => wire__crate__api__core__ops_finance_decision_default_impl(
+        814 => wire__crate__api__core__ops_entity_default_impl(port, ptr, rust_vec_len, data_len),
+        815 => wire__crate__api__core__ops_filing_default_impl(port, ptr, rust_vec_len, data_len),
+        816 => wire__crate__api__core__ops_finance_decision_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        818 => {
+        817 => {
             wire__crate__api__core__ops_gov_decision_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        819 => {
+        818 => {
             wire__crate__api__core__ops_gov_record_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        820 => wire__crate__api__core__ops_holding_default_impl(port, ptr, rust_vec_len, data_len),
-        821 => wire__crate__api__core__ops_knowledge_entry_default_impl(
+        819 => wire__crate__api__core__ops_holding_default_impl(port, ptr, rust_vec_len, data_len),
+        820 => wire__crate__api__core__ops_knowledge_entry_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        822 => wire__crate__api__core__ops_movement_default_impl(port, ptr, rust_vec_len, data_len),
-        823 => wire__crate__api__core__ops_officer_default_impl(port, ptr, rust_vec_len, data_len),
-        824 => {
+        821 => wire__crate__api__core__ops_movement_default_impl(port, ptr, rust_vec_len, data_len),
+        822 => wire__crate__api__core__ops_officer_default_impl(port, ptr, rust_vec_len, data_len),
+        823 => {
             wire__crate__api__core__ops_opportunity_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        825 => wire__crate__api__core__ops_party_default_impl(port, ptr, rust_vec_len, data_len),
-        826 => wire__crate__api__core__ops_plan_default_impl(port, ptr, rust_vec_len, data_len),
-        827 => {
+        824 => wire__crate__api__core__ops_party_default_impl(port, ptr, rust_vec_len, data_len),
+        825 => wire__crate__api__core__ops_plan_default_impl(port, ptr, rust_vec_len, data_len),
+        826 => {
             wire__crate__api__core__ops_plan_step_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        828 => {
+        827 => {
             wire__crate__api__core__ops_shareholder_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        829 => wire__crate__api__core__ops_task_default_impl(port, ptr, rust_vec_len, data_len),
-        830 => wire__crate__api__core__ops_workflow_default_impl(port, ptr, rust_vec_len, data_len),
-        834 => wire__crate__api__core__press_asset_default_impl(port, ptr, rust_vec_len, data_len),
-        835 => wire__crate__api__core__press_brief_default_impl(port, ptr, rust_vec_len, data_len),
-        836 => {
+        828 => wire__crate__api__core__ops_task_default_impl(port, ptr, rust_vec_len, data_len),
+        829 => wire__crate__api__core__ops_workflow_default_impl(port, ptr, rust_vec_len, data_len),
+        833 => wire__crate__api__core__press_asset_default_impl(port, ptr, rust_vec_len, data_len),
+        834 => wire__crate__api__core__press_brief_default_impl(port, ptr, rust_vec_len, data_len),
+        835 => {
             wire__crate__api__core__press_campaign_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        837 => {
+        836 => {
             wire__crate__api__core__press_contact_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        838 => {
+        837 => {
             wire__crate__api__core__press_content_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        839 => wire__crate__api__core__press_feed_default_impl(port, ptr, rust_vec_len, data_len),
-        840 => {
+        838 => wire__crate__api__core__press_feed_default_impl(port, ptr, rust_vec_len, data_len),
+        839 => {
             wire__crate__api__core__press_geo_prompt_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        841 => {
+        840 => {
             wire__crate__api__core__press_keyword_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        842 => wire__crate__api__core__press_list_default_impl(port, ptr, rust_vec_len, data_len),
-        843 => wire__crate__api__core__press_list_member_default_impl(
+        841 => wire__crate__api__core__press_list_default_impl(port, ptr, rust_vec_len, data_len),
+        842 => wire__crate__api__core__press_list_member_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        844 => {
+        843 => {
             wire__crate__api__core__press_mention_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        845 => wire__crate__api__core__press_outlet_default_impl(port, ptr, rust_vec_len, data_len),
-        846 => wire__crate__api__core__press_pitch_default_impl(port, ptr, rust_vec_len, data_len),
-        847 => {
+        844 => wire__crate__api__core__press_outlet_default_impl(port, ptr, rust_vec_len, data_len),
+        845 => wire__crate__api__core__press_pitch_default_impl(port, ptr, rust_vec_len, data_len),
+        846 => {
             wire__crate__api__core__press_release_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        849 => {
+        848 => {
             wire__crate__api__core__sentinel_asset_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        850 => wire__crate__api__core__sentinel_attestation_default_impl(
+        849 => wire__crate__api__core__sentinel_attestation_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        852 => {
+        851 => {
             wire__crate__api__core__sentinel_check_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        854 => {
+        853 => {
             wire__crate__api__core__sentinel_memory_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        857 => wire__crate__api__core__sentinel_watch_item_default_impl(
+        856 => wire__crate__api__core__sentinel_watch_item_default_impl(
             port,
             ptr,
             rust_vec_len,
@@ -60946,26 +61129,26 @@ fn pde_ffi_dispatcher_sync_impl(
         799 => wire__crate__api__core__hr_termination_pay_impl(ptr, rust_vec_len, data_len),
         801 => wire__crate__api__core__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
         802 => wire__crate__api__core__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len),
-        831 => wire__crate__api__core__own_model_address_impl(ptr, rust_vec_len, data_len),
-        832 => wire__crate__api__core__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
-        833 => wire__crate__api__core__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
-        848 => wire__crate__api__core__sentinel_address_public_impl(ptr, rust_vec_len, data_len),
-        851 => {
+        830 => wire__crate__api__core__own_model_address_impl(ptr, rust_vec_len, data_len),
+        831 => wire__crate__api__core__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
+        832 => wire__crate__api__core__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
+        847 => wire__crate__api__core__sentinel_address_public_impl(ptr, rust_vec_len, data_len),
+        850 => {
             wire__crate__api__core__sentinel_canonical_identifier_impl(ptr, rust_vec_len, data_len)
         }
-        853 => wire__crate__api__core__sentinel_check_tier_impl(ptr, rust_vec_len, data_len),
-        855 => wire__crate__api__core__sentinel_posture_band_impl(ptr, rust_vec_len, data_len),
-        856 => wire__crate__api__core__sentinel_triage_allowed_impl(ptr, rust_vec_len, data_len),
-        858 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
-        859 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
-        860 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
-        861 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
-        862 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
-        863 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
-        864 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
-        865 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
-        866 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
-        867 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
+        852 => wire__crate__api__core__sentinel_check_tier_impl(ptr, rust_vec_len, data_len),
+        854 => wire__crate__api__core__sentinel_posture_band_impl(ptr, rust_vec_len, data_len),
+        855 => wire__crate__api__core__sentinel_triage_allowed_impl(ptr, rust_vec_len, data_len),
+        857 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
+        858 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
+        859 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
+        860 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
+        861 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
+        862 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
+        863 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
+        864 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
+        865 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
+        866 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -66397,25 +66580,25 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsAccount>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsAccountBalance {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsAccountBalance> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.account_id.into_into_dart().into_dart(),
-            self.balance.into_into_dart().into_dart(),
-            self.currency.into_into_dart().into_dart(),
+            self.0.account_id.into_into_dart().into_dart(),
+            self.0.balance.into_into_dart().into_dart(),
+            self.0.currency.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsAccountBalance
+    for FrbWrapper<crate::api::core::OpsAccountBalance>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsAccountBalance>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsAccountBalance>>
     for crate::api::core::OpsAccountBalance
 {
-    fn into_into_dart(self) -> crate::api::core::OpsAccountBalance {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsAccountBalance> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -66474,50 +66657,50 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsApproval>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsAttachment {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsAttachment> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.name.into_into_dart().into_dart(),
-            self.bytes.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.bytes.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsAttachment
+    for FrbWrapper<crate::api::core::OpsAttachment>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsAttachment>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsAttachment>>
     for crate::api::core::OpsAttachment
 {
-    fn into_into_dart(self) -> crate::api::core::OpsAttachment {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsAttachment> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsAuditEvent {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsAuditEvent> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.actor_user_id.into_into_dart().into_dart(),
-            self.action.into_into_dart().into_dart(),
-            self.entity_type.into_into_dart().into_dart(),
-            self.entity_id.into_into_dart().into_dart(),
-            self.detail.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.actor_user_id.into_into_dart().into_dart(),
+            self.0.action.into_into_dart().into_dart(),
+            self.0.entity_type.into_into_dart().into_dart(),
+            self.0.entity_id.into_into_dart().into_dart(),
+            self.0.detail.into_into_dart().into_dart(),
+            self.0.created_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsAuditEvent
+    for FrbWrapper<crate::api::core::OpsAuditEvent>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsAuditEvent>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsAuditEvent>>
     for crate::api::core::OpsAuditEvent
 {
-    fn into_into_dart(self) -> crate::api::core::OpsAuditEvent {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsAuditEvent> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -66551,21 +66734,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsCapitalCall>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsChatLine {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsChatLine> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.role.into_into_dart().into_dart(),
-            self.content.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.content.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsChatLine {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsChatLine>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OpsChatLine>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsChatLine>>
     for crate::api::core::OpsChatLine
 {
-    fn into_into_dart(self) -> crate::api::core::OpsChatLine {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsChatLine> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -66863,25 +67049,25 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsEntity>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsExportFile {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsExportFile> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.name.into_into_dart().into_dart(),
-            self.mime.into_into_dart().into_dart(),
-            self.text.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.mime.into_into_dart().into_dart(),
+            self.0.text.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsExportFile
+    for FrbWrapper<crate::api::core::OpsExportFile>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsExportFile>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsExportFile>>
     for crate::api::core::OpsExportFile
 {
-    fn into_into_dart(self) -> crate::api::core::OpsExportFile {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsExportFile> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -67000,347 +67186,353 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsGovRecord>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmDraft {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmDraft> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.id.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.body_en.into_into_dart().into_dart(),
-            self.body_fr.into_into_dart().into_dart(),
-            self.to_address.into_into_dart().into_dart(),
-            self.channel.into_into_dart().into_dart(),
-            self.mailto.into_into_dart().into_dart(),
-            self.version_id.into_into_dart().into_dart(),
-            self.steps.into_into_dart().into_dart(),
-            self.crisis_reply.into_into_dart().into_dart(),
-            self.others.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.body_en.into_into_dart().into_dart(),
+            self.0.body_fr.into_into_dart().into_dart(),
+            self.0.to_address.into_into_dart().into_dart(),
+            self.0.channel.into_into_dart().into_dart(),
+            self.0.mailto.into_into_dart().into_dart(),
+            self.0.version_id.into_into_dart().into_dart(),
+            self.0.steps.into_into_dart().into_dart(),
+            self.0.crisis_reply.into_into_dart().into_dart(),
+            self.0.others.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OpsHelmDraft>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmDraft>>
     for crate::api::core::OpsHelmDraft
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmDraft>
-    for crate::api::core::OpsHelmDraft
-{
-    fn into_into_dart(self) -> crate::api::core::OpsHelmDraft {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmDraft> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmMemory {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmMemory> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.key.into_into_dart().into_dart(),
-            self.value.into_into_dart().into_dart(),
-            self.scope.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.key.into_into_dart().into_dart(),
+            self.0.value.into_into_dart().into_dart(),
+            self.0.scope.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OpsHelmMemory>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmMemory>>
     for crate::api::core::OpsHelmMemory
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmMemory>
-    for crate::api::core::OpsHelmMemory
-{
-    fn into_into_dart(self) -> crate::api::core::OpsHelmMemory {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmMemory> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmMessage {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmMessage> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.role.into_into_dart().into_dart(),
-            self.content.into_into_dart().into_dart(),
-            self.at.into_into_dart().into_dart(),
-            self.message_id.into_into_dart().into_dart(),
-            self.outcomes.into_into_dart().into_dart(),
-            self.sources.into_into_dart().into_dart(),
-            self.feedback.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.content.into_into_dart().into_dart(),
+            self.0.at.into_into_dart().into_dart(),
+            self.0.message_id.into_into_dart().into_dart(),
+            self.0.outcomes.into_into_dart().into_dart(),
+            self.0.sources.into_into_dart().into_dart(),
+            self.0.feedback.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OpsHelmMessage>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmMessage>>
     for crate::api::core::OpsHelmMessage
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmMessage>
-    for crate::api::core::OpsHelmMessage
-{
-    fn into_into_dart(self) -> crate::api::core::OpsHelmMessage {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmMessage> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmOutcome {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmOutcome> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.tool_id.into_into_dart().into_dart(),
-            self.ok.into_into_dart().into_dart(),
-            self.summary_en.into_into_dart().into_dart(),
-            self.summary_fr.into_into_dart().into_dart(),
-            self.ref_table.into_into_dart().into_dart(),
-            self.ref_id.into_into_dart().into_dart(),
-            self.proposal_id.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.error.into_into_dart().into_dart(),
-            self.undone.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.tool_id.into_into_dart().into_dart(),
+            self.0.ok.into_into_dart().into_dart(),
+            self.0.summary_en.into_into_dart().into_dart(),
+            self.0.summary_fr.into_into_dart().into_dart(),
+            self.0.ref_table.into_into_dart().into_dart(),
+            self.0.ref_id.into_into_dart().into_dart(),
+            self.0.proposal_id.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.error.into_into_dart().into_dart(),
+            self.0.undone.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OpsHelmOutcome>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmOutcome>>
     for crate::api::core::OpsHelmOutcome
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmOutcome>
-    for crate::api::core::OpsHelmOutcome
-{
-    fn into_into_dart(self) -> crate::api::core::OpsHelmOutcome {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmOutcome> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmPlanStep {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmPlanStep> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.title.into_into_dart().into_dart(),
-            self.offset_days.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.offset_days.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OpsHelmPlanStep>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmPlanStep>>
     for crate::api::core::OpsHelmPlanStep
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmPlanStep>
-    for crate::api::core::OpsHelmPlanStep
-{
-    fn into_into_dart(self) -> crate::api::core::OpsHelmPlanStep {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmPlanStep> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmProposal {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmProposal> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.member_id.into_into_dart().into_dart(),
-            self.tool_id.into_into_dart().into_dart(),
-            self.summary_en.into_into_dart().into_dart(),
-            self.summary_fr.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.origin.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
-            self.decided_at.into_into_dart().into_dart(),
-            self.error.into_into_dart().into_dart(),
-            self.may_confirm.into_into_dart().into_dart(),
-            self.may_dismiss.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.member_id.into_into_dart().into_dart(),
+            self.0.tool_id.into_into_dart().into_dart(),
+            self.0.summary_en.into_into_dart().into_dart(),
+            self.0.summary_fr.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.origin.into_into_dart().into_dart(),
+            self.0.created_at.into_into_dart().into_dart(),
+            self.0.decided_at.into_into_dart().into_dart(),
+            self.0.error.into_into_dart().into_dart(),
+            self.0.may_confirm.into_into_dart().into_dart(),
+            self.0.may_dismiss.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OpsHelmProposal>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmProposal>>
     for crate::api::core::OpsHelmProposal
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmProposal>
-    for crate::api::core::OpsHelmProposal
-{
-    fn into_into_dart(self) -> crate::api::core::OpsHelmProposal {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmProposal> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmReply {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmReply> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.thread_id.into_into_dart().into_dart(),
-            self.reply.into_into_dart().into_dart(),
-            self.others.into_into_dart().into_dart(),
-            self.message_id.into_into_dart().into_dart(),
-            self.outcomes.into_into_dart().into_dart(),
-            self.sources.into_into_dart().into_dart(),
-            self.suggests.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.thread_id.into_into_dart().into_dart(),
+            self.0.reply.into_into_dart().into_dart(),
+            self.0.others.into_into_dart().into_dart(),
+            self.0.message_id.into_into_dart().into_dart(),
+            self.0.outcomes.into_into_dart().into_dart(),
+            self.0.sources.into_into_dart().into_dart(),
+            self.0.suggests.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OpsHelmReply>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmReply>>
     for crate::api::core::OpsHelmReply
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmReply>
-    for crate::api::core::OpsHelmReply
-{
-    fn into_into_dart(self) -> crate::api::core::OpsHelmReply {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmReply> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmSettled {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmSettled> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.proposal_id.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.error.into_into_dart().into_dart(),
+            self.0.proposal_id.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.error.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OpsHelmSettled>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmSettled>>
     for crate::api::core::OpsHelmSettled
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmSettled>
-    for crate::api::core::OpsHelmSettled
-{
-    fn into_into_dart(self) -> crate::api::core::OpsHelmSettled {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmSettled> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmSource {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmSource> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.tool_id.into_into_dart().into_dart(),
-            self.count.into_into_dart().into_dart(),
-            self.table.into_into_dart().into_dart(),
-            self.id.into_into_dart().into_dart(),
-            self.label.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.tool_id.into_into_dart().into_dart(),
+            self.0.count.into_into_dart().into_dart(),
+            self.0.table.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.label.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OpsHelmSource>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmSource>>
     for crate::api::core::OpsHelmSource
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmSource>
-    for crate::api::core::OpsHelmSource
-{
-    fn into_into_dart(self) -> crate::api::core::OpsHelmSource {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmSource> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmSummary {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmSummary> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.scope.into_into_dart().into_dart(),
-            self.stats.into_into_dart().into_dart(),
-            self.intro.into_into_dart().into_dart(),
-            self.source.into_into_dart().into_dart(),
+            self.0.scope.into_into_dart().into_dart(),
+            self.0.stats.into_into_dart().into_dart(),
+            self.0.intro.into_into_dart().into_dart(),
+            self.0.source.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsHelmSummary
+    for FrbWrapper<crate::api::core::OpsHelmSummary>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmSummary>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmSummary>>
     for crate::api::core::OpsHelmSummary
 {
-    fn into_into_dart(self) -> crate::api::core::OpsHelmSummary {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmSummary> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmThread {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmThread> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.updated_at.into_into_dart().into_dart(),
-            self.local.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.updated_at.into_into_dart().into_dart(),
+            self.0.local.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsHelmThread
+    for FrbWrapper<crate::api::core::OpsHelmThread>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmThread>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmThread>>
     for crate::api::core::OpsHelmThread
 {
-    fn into_into_dart(self) -> crate::api::core::OpsHelmThread {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmThread> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmTool {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmTool> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.risk.into_into_dart().into_dart(),
-            self.module.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.risk.into_into_dart().into_dart(),
+            self.0.module.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsHelmTool {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmTool>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OpsHelmTool>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmTool>>
     for crate::api::core::OpsHelmTool
 {
-    fn into_into_dart(self) -> crate::api::core::OpsHelmTool {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmTool> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmTools {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmTools> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.role.into_into_dart().into_dart(),
-            self.tier.into_into_dart().into_dart(),
-            self.tools.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.tier.into_into_dart().into_dart(),
+            self.0.tools.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsHelmTools
+    for FrbWrapper<crate::api::core::OpsHelmTools>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmTools>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmTools>>
     for crate::api::core::OpsHelmTools
 {
-    fn into_into_dart(self) -> crate::api::core::OpsHelmTools {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmTools> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsHelmTurn {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsHelmTurn> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.others.into_into_dart().into_dart(),
-            self.crisis_reply.into_into_dart().into_dart(),
-            self.lines.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.others.into_into_dart().into_dart(),
+            self.0.crisis_reply.into_into_dart().into_dart(),
+            self.0.lines.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsHelmTurn {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHelmTurn>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OpsHelmTurn>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsHelmTurn>>
     for crate::api::core::OpsHelmTurn
 {
-    fn into_into_dart(self) -> crate::api::core::OpsHelmTurn {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsHelmTurn> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -67394,29 +67586,29 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsHome> for crate::api
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsInvitation {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsInvitation> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.email.into_into_dart().into_dart(),
-            self.role.into_into_dart().into_dart(),
-            self.granted_modules.into_into_dart().into_dart(),
-            self.access_expires_at.into_into_dart().into_dart(),
-            self.expires_at.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.email.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.granted_modules.into_into_dart().into_dart(),
+            self.0.access_expires_at.into_into_dart().into_dart(),
+            self.0.expires_at.into_into_dart().into_dart(),
+            self.0.created_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsInvitation
+    for FrbWrapper<crate::api::core::OpsInvitation>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsInvitation>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsInvitation>>
     for crate::api::core::OpsInvitation
 {
-    fn into_into_dart(self) -> crate::api::core::OpsInvitation {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsInvitation> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -67600,23 +67792,26 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsOpportunity>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsOwnModel {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsOwnModel> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.url.into_into_dart().into_dart(),
-            self.model.into_into_dart().into_dart(),
-            self.has_key.into_into_dart().into_dart(),
-            self.cloud.into_into_dart().into_dart(),
+            self.0.url.into_into_dart().into_dart(),
+            self.0.model.into_into_dart().into_dart(),
+            self.0.has_key.into_into_dart().into_dart(),
+            self.0.cloud.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OpsOwnModel {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsOwnModel>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OpsOwnModel>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsOwnModel>>
     for crate::api::core::OpsOwnModel
 {
-    fn into_into_dart(self) -> crate::api::core::OpsOwnModel {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsOwnModel> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -67691,72 +67886,72 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsPlanStep>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsRecentItem {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsRecentItem> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.id.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.at.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsRecentItem
+    for FrbWrapper<crate::api::core::OpsRecentItem>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsRecentItem>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsRecentItem>>
     for crate::api::core::OpsRecentItem
 {
-    fn into_into_dart(self) -> crate::api::core::OpsRecentItem {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsRecentItem> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsRecordKind {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsRecordKind> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.table.into_into_dart().into_dart(),
-            self.modules.into_into_dart().into_dart(),
-            self.linkable.into_into_dart().into_dart(),
-            self.approvable.into_into_dart().into_dart(),
-            self.reach.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.table.into_into_dart().into_dart(),
+            self.0.modules.into_into_dart().into_dart(),
+            self.0.linkable.into_into_dart().into_dart(),
+            self.0.approvable.into_into_dart().into_dart(),
+            self.0.reach.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsRecordKind
+    for FrbWrapper<crate::api::core::OpsRecordKind>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsRecordKind>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsRecordKind>>
     for crate::api::core::OpsRecordKind
 {
-    fn into_into_dart(self) -> crate::api::core::OpsRecordKind {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsRecordKind> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsRecordRef {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsRecordRef> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsRecordRef
+    for FrbWrapper<crate::api::core::OpsRecordRef>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsRecordRef>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsRecordRef>>
     for crate::api::core::OpsRecordRef
 {
-    fn into_into_dart(self) -> crate::api::core::OpsRecordRef {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsRecordRef> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -67818,30 +68013,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsTask> for crate::api
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsTeamMember {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsTeamMember> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.user_id.into_into_dart().into_dart(),
-            self.email.into_into_dart().into_dart(),
-            self.display_name.into_into_dart().into_dart(),
-            self.role.into_into_dart().into_dart(),
-            self.granted_modules.into_into_dart().into_dart(),
-            self.access_expires_at.into_into_dart().into_dart(),
-            self.joined_at.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.user_id.into_into_dart().into_dart(),
+            self.0.email.into_into_dart().into_dart(),
+            self.0.display_name.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.granted_modules.into_into_dart().into_dart(),
+            self.0.access_expires_at.into_into_dart().into_dart(),
+            self.0.joined_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsTeamMember
+    for FrbWrapper<crate::api::core::OpsTeamMember>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsTeamMember>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsTeamMember>>
     for crate::api::core::OpsTeamMember
 {
-    fn into_into_dart(self) -> crate::api::core::OpsTeamMember {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsTeamMember> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -67871,30 +68066,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsWorkflow>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OpsWorkflowRun {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OpsWorkflowRun> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.workflow_id.into_into_dart().into_dart(),
-            self.fired_at.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.error.into_into_dart().into_dart(),
-            self.subject_type.into_into_dart().into_dart(),
-            self.subject_id.into_into_dart().into_dart(),
-            self.created_by.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.workflow_id.into_into_dart().into_dart(),
+            self.0.fired_at.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.error.into_into_dart().into_dart(),
+            self.0.subject_type.into_into_dart().into_dart(),
+            self.0.subject_id.into_into_dart().into_dart(),
+            self.0.created_by.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::OpsWorkflowRun
+    for FrbWrapper<crate::api::core::OpsWorkflowRun>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OpsWorkflowRun>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OpsWorkflowRun>>
     for crate::api::core::OpsWorkflowRun
 {
-    fn into_into_dart(self) -> crate::api::core::OpsWorkflowRun {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OpsWorkflowRun> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs

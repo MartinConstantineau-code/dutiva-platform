@@ -58,6 +58,11 @@ use crate::error::{CoreError, Result};
 use crate::remote::Session;
 use crate::store::Store;
 
+pub use dutiva_types::ops::{
+    OpsAuditEvent, OpsExportFile, OpsHelmProposal, OpsInvitation, OpsRecentItem, OpsRecordKind,
+    OpsRecordRef, OpsTeamMember,
+};
+
 const ACTIVE_ORG: &str = "ops_active_organization";
 /// Meta key prefix: a membership's member id and its organization's profile,
 /// by organization, as the door last read them (JSON).
@@ -268,49 +273,6 @@ pub struct OpsSyncState {
     pub error: Option<String>,
 }
 
-/// A member of the active organization's team, as the last sync read it.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct OpsTeamMember {
-    /// The membership's id (`organization_members.id`): what an assignee,
-    /// an owner or an author names.
-    pub id: String,
-    /// The person's account id: what the team's calls name.
-    pub user_id: String,
-    /// The address they sign in with.
-    pub email: String,
-    /// The name they give themselves (blank when not given).
-    pub display_name: String,
-    /// Their role.
-    pub role: String,
-    /// A consultant's modules.
-    pub granted_modules: Vec<String>,
-    /// When their access ends, if it does.
-    pub access_expires_at: Option<String>,
-    /// When they joined.
-    pub joined_at: Option<String>,
-}
-
-/// An invitation to the active organization, waiting to be claimed.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct OpsInvitation {
-    /// Its id.
-    pub id: String,
-    /// The address invited (lower-cased).
-    pub email: String,
-    /// The role it gives.
-    pub role: String,
-    /// A consultant's modules.
-    pub granted_modules: Vec<String>,
-    /// The membership's window once claimed.
-    pub access_expires_at: Option<String>,
-    /// When the invitation itself lapses.
-    pub expires_at: Option<String>,
-    /// When it was made.
-    pub created_at: Option<String>,
-}
-
 /// An in-app notification, written by the server in both languages.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -336,116 +298,6 @@ pub struct OpsNotification {
     /// Its sync state (a read mark waiting to be sent).
     #[serde(skip)]
     pub sync: OpsSyncState,
-}
-
-/// One entry of the organization's audit trail (owners and admins).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct OpsAuditEvent {
-    /// Its id.
-    pub id: String,
-    /// Who did it (an account id), if known.
-    pub actor_user_id: Option<String>,
-    /// `insert`, `update`, `delete` or `export`.
-    pub action: String,
-    /// The table it touched.
-    pub entity_type: String,
-    /// The row it touched.
-    pub entity_id: Option<String>,
-    /// What changed, as the server's JSON (`{"changed": [...]}` and a
-    /// lifecycle column's from and to).
-    pub detail: String,
-    /// When.
-    pub created_at: Option<String>,
-}
-
-/// A proposal Helm filed (read here, synced read only; settled through Helm:
-/// [`Core::ops_helm_confirm`], [`Core::ops_helm_dismiss`]).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct OpsHelmProposal {
-    /// Its id.
-    pub id: String,
-    /// The member it is for; none for an organization-wide one.
-    pub member_id: Option<String>,
-    /// The tool it would run.
-    pub tool_id: String,
-    /// What it would do, in English.
-    pub summary_en: String,
-    /// What it would do, in French.
-    pub summary_fr: String,
-    /// `proposed`, `confirmed`, `dismissed`, `executed`, `failed`.
-    pub status: String,
-    /// `chat` or `sweep`.
-    pub origin: String,
-    /// When it was filed.
-    pub created_at: Option<String>,
-    /// When it left `proposed`.
-    pub decided_at: Option<String>,
-    /// The database's code for a proposal that `failed` (its `result.error`).
-    #[serde(skip)]
-    pub error: Option<String>,
-    /// Whether this member may confirm it: a commit is never a viewer's or a
-    /// consultant's (the server's gate runs again on the confirm).
-    #[serde(skip)]
-    pub may_confirm: bool,
-    /// Whether this member may dismiss it: their own, or an organization-wide
-    /// one unless they are a viewer or a consultant (`proposal_by_server`).
-    #[serde(skip)]
-    pub may_dismiss: bool,
-}
-
-/// One recently changed record, for Home.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct OpsRecentItem {
-    /// `document` or `knowledge`.
-    pub kind: String,
-    /// Its id.
-    pub id: String,
-    /// Its title.
-    pub title: String,
-    /// When it last changed (or was made).
-    pub at: String,
-}
-
-/// A kind of record, as the server names its table: what the app asks the
-/// core instead of keeping its own list.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct OpsRecordKind {
-    /// The core's code (`company`, `filing`): what a delete names.
-    pub kind: String,
-    /// The server's table (`crm_companies`): what a link or an approval names.
-    pub table: String,
-    /// The modules that reach it (an entity and a party: finance or
-    /// governance).
-    pub modules: Vec<String>,
-    /// Whether a document may be linked to it (`document_links`).
-    pub linkable: bool,
-    /// Whether an approval may be asked of it (`approvals`).
-    pub approvable: bool,
-    /// What this member may do with it: `read`, `write` (add and edit),
-    /// `delete`; empty out of reach.
-    pub reach: Vec<String>,
-}
-
-/// A stored record by its id and what a person would call it.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct OpsRecordRef {
-    /// Its id.
-    pub id: String,
-    /// Its title (a name, a subject, a party's name, an amount with its
-    /// currency).
-    pub title: String,
-}
-
-/// A file an export made, ready to share.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct OpsExportFile {
-    /// Its name (`crm_companies.csv`).
-    pub name: String,
-    /// Its media type (`text/csv`).
-    pub mime: String,
-    /// Its text.
-    pub text: String,
 }
 
 /// Home, the first screen: from stored rows only, within the member's reach.
