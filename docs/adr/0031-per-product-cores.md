@@ -601,6 +601,14 @@ measurement of 5,966,412; the small increase over the first product-surface
 measurement comes from product-owned generated type glue. The facade still
 delegates internally to `Core`; that seam and other products remain ahead.
 
+2026-12-05 — Sentinel has an owned core facade. `dutiva_core::SentinelCore`
+opens the Sentinel vault and exposes only account, sync, vault,
+shared-assistant, estate, verification, findings, controls, review/sweep,
+team and Vigil methods. Internally it still delegates to the monolithic
+`Core`; this facade slice narrows the ownership boundary without moving
+Sentinel's rules or changing either adapter. No WebAssembly size change is
+expected because no adapter calls the facade yet.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
