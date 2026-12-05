@@ -49283,7 +49283,7 @@ public func FfiConverterTypePressAsset_lower(_ value: PressAsset) -> RustBuffer 
 
 
 /**
- * A file attached to a message for Paige.
+ * A file the member attaches to a message for Paige.
  */
 public struct PressAttachment: Equatable, Hashable {
     /**
@@ -49503,15 +49503,15 @@ public struct PressCalendarItem: Equatable, Hashable {
      */
     public var id: String
     /**
-     * What it says.
+     * What it says (its title or name, in the member's language).
      */
     public var title: String
     /**
-     * Its first day.
+     * Its first day (`YYYY-MM-DD`).
      */
     public var start: String
     /**
-     * A campaign's last day.
+     * Its last day, for a campaign's span.
      */
     public var end: String?
 
@@ -49525,13 +49525,13 @@ public struct PressCalendarItem: Equatable, Hashable {
          * The record's id.
          */id: String, 
         /**
-         * What it says.
+         * What it says (its title or name, in the member's language).
          */title: String, 
         /**
-         * Its first day.
+         * Its first day (`YYYY-MM-DD`).
          */start: String, 
         /**
-         * A campaign's last day.
+         * Its last day, for a campaign's span.
          */end: String?) {
         self.kind = kind
         self.id = id
@@ -49749,7 +49749,7 @@ public func FfiConverterTypePressCampaign_lower(_ value: PressCampaign) -> RustB
 
 
 /**
- * One line of a turn for a model on this device.
+ * One line of a turn for a model on this device or the member's own.
  */
 public struct PressChatLine: Equatable, Hashable {
     /**
@@ -50146,19 +50146,19 @@ public func FfiConverterTypePressContent_lower(_ value: PressContent) -> RustBuf
 
 
 /**
- * The Desk's counts.
+ * The Desk's counts, from stored rows only.
  */
 public struct PressDeskCounts: Equatable, Hashable {
     /**
-     * Campaigns now active.
+     * Campaigns now `active`.
      */
     public var activeCampaigns: UInt32
     /**
-     * Content and releases scheduled in the next seven days.
+     * Content and releases scheduled within the next seven days.
      */
     public var scheduledThisWeek: UInt32
     /**
-     * Mentions in the last 30 days.
+     * Mentions published in the last 30 days.
      */
     public var coverageLast30Days: UInt32
     /**
@@ -50174,13 +50174,13 @@ public struct PressDeskCounts: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Campaigns now active.
+         * Campaigns now `active`.
          */activeCampaigns: UInt32, 
         /**
-         * Content and releases scheduled in the next seven days.
+         * Content and releases scheduled within the next seven days.
          */scheduledThisWeek: UInt32, 
         /**
-         * Mentions in the last 30 days.
+         * Mentions published in the last 30 days.
          */coverageLast30Days: UInt32, 
         /**
          * Pitches sent and waiting on an outcome.
@@ -50245,7 +50245,7 @@ public func FfiConverterTypePressDeskCounts_lower(_ value: PressDeskCounts) -> R
 
 
 /**
- * One run of the sweep.
+ * One run of the sweep (`press_desk_runs`).
  */
 public struct PressDeskRun: Equatable, Hashable {
     /**
@@ -51603,7 +51603,8 @@ public func FfiConverterTypePressOutlet_lower(_ value: PressOutlet) -> RustBuffe
 
 
 /**
- * The member's own model for Paige, as kept (never its key).
+ * The member's own model, as kept (the key never leaves the vault through
+ * this view).
  */
 public struct PressOwnModel: Equatable, Hashable {
     /**
@@ -51619,7 +51620,7 @@ public struct PressOwnModel: Equatable, Hashable {
      */
     public var hasKey: Bool
     /**
-     * A cloud provider: what the member types goes to it.
+     * A cloud provider: what the member types goes to it, under its terms.
      */
     public var cloud: Bool
 
@@ -51636,7 +51637,7 @@ public struct PressOwnModel: Equatable, Hashable {
          * Whether a key is kept for it.
          */hasKey: Bool, 
         /**
-         * A cloud provider: what the member types goes to it.
+         * A cloud provider: what the member types goes to it, under its terms.
          */cloud: Bool) {
         self.url = url
         self.model = model
@@ -51692,23 +51693,23 @@ public func FfiConverterTypePressOwnModel_lower(_ value: PressOwnModel) -> RustB
 
 
 /**
- * What Paige did on the desk in a turn.
+ * What Paige did on the desk in a turn, with an undo while it can be.
  */
 public struct PressPaigeAction: Equatable, Hashable {
     /**
-     * What she did.
+     * What she did (`add_mention`, `draft_pitch`, …).
      */
     public var kind: String
     /**
-     * What it says.
+     * What it says, as she said it.
      */
     public var detail: String
     /**
-     * It went through.
+     * Whether it went through.
      */
     public var ok: Bool
     /**
-     * The record she made.
+     * The record she made, if any.
      */
     public var refId: String?
     /**
@@ -51720,16 +51721,16 @@ public struct PressPaigeAction: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * What she did.
+         * What she did (`add_mention`, `draft_pitch`, …).
          */kind: String, 
         /**
-         * What it says.
+         * What it says, as she said it.
          */detail: String, 
         /**
-         * It went through.
+         * Whether it went through.
          */ok: Bool, 
         /**
-         * The record she made.
+         * The record she made, if any.
          */refId: String?, 
         /**
          * Undone since.
@@ -51791,7 +51792,7 @@ public func FfiConverterTypePressPaigeAction_lower(_ value: PressPaigeAction) ->
 
 
 /**
- * One message in a conversation with Paige.
+ * One message in a conversation.
  */
 public struct PressPaigeMessage: Equatable, Hashable {
     /**
@@ -51803,11 +51804,11 @@ public struct PressPaigeMessage: Equatable, Hashable {
      */
     public var content: String
     /**
-     * When.
+     * When (RFC 3339), if known.
      */
     public var at: String?
     /**
-     * The server's id for an assistant turn.
+     * The server's id for an assistant turn (for its undo).
      */
     public var messageId: String?
     /**
@@ -51825,10 +51826,10 @@ public struct PressPaigeMessage: Equatable, Hashable {
          * The words.
          */content: String, 
         /**
-         * When.
+         * When (RFC 3339), if known.
          */at: String?, 
         /**
-         * The server's id for an assistant turn.
+         * The server's id for an assistant turn (for its undo).
          */messageId: String?, 
         /**
          * What she did on the desk in this turn.
@@ -51890,19 +51891,20 @@ public func FfiConverterTypePressPaigeMessage_lower(_ value: PressPaigeMessage) 
 
 
 /**
- * What a message to Paige gave back.
+ * What a send gave back.
  */
 public struct PressPaigeReply: Equatable, Hashable {
     /**
-     * `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent).
+     * `reply`, or `crisis` (show the fixed reply and the 988 card; nothing
+     * was sent or kept).
      */
     public var kind: String
     /**
-     * The conversation it went into.
+     * The conversation it went into (none for a crisis turn).
      */
     public var threadId: String?
     /**
-     * Paige's words.
+     * Paige's words (the fixed reply for a crisis turn).
      */
     public var reply: String
     /**
@@ -51910,15 +51912,15 @@ public struct PressPaigeReply: Equatable, Hashable {
      */
     public var others: Bool
     /**
-     * What she did on the desk.
+     * What she did on the desk, if anything.
      */
     public var action: PressPaigeAction?
     /**
-     * The desk records her answer stood on.
+     * The desk records her answer stood on, as titled.
      */
     public var sources: [String]
     /**
-     * Next things to ask.
+     * Next things to ask, as she offers them (not kept).
      */
     public var suggests: [String]
 
@@ -51926,25 +51928,26 @@ public struct PressPaigeReply: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent).
+         * `reply`, or `crisis` (show the fixed reply and the 988 card; nothing
+         * was sent or kept).
          */kind: String, 
         /**
-         * The conversation it went into.
+         * The conversation it went into (none for a crisis turn).
          */threadId: String?, 
         /**
-         * Paige's words.
+         * Paige's words (the fixed reply for a crisis turn).
          */reply: String, 
         /**
          * The crisis is about someone else (911 first).
          */others: Bool, 
         /**
-         * What she did on the desk.
+         * What she did on the desk, if anything.
          */action: PressPaigeAction?, 
         /**
-         * The desk records her answer stood on.
+         * The desk records her answer stood on, as titled.
          */sources: [String], 
         /**
-         * Next things to ask.
+         * Next things to ask, as she offers them (not kept).
          */suggests: [String]) {
         self.kind = kind
         self.threadId = threadId
@@ -52017,15 +52020,15 @@ public struct PressPaigeThread: Equatable, Hashable {
      */
     public var id: String
     /**
-     * Its first words.
+     * Its first words, as a title.
      */
     public var title: String
     /**
-     * When it last changed.
+     * When it last changed (RFC 3339).
      */
     public var updatedAt: String?
     /**
-     * Kept on this device only.
+     * Kept on this device only (a `device` or `own` conversation).
      */
     public var local: Bool
 
@@ -52036,13 +52039,13 @@ public struct PressPaigeThread: Equatable, Hashable {
          * Its id (`local-…` for one kept on this device only).
          */id: String, 
         /**
-         * Its first words.
+         * Its first words, as a title.
          */title: String, 
         /**
-         * When it last changed.
+         * When it last changed (RFC 3339).
          */updatedAt: String?, 
         /**
-         * Kept on this device only.
+         * Kept on this device only (a `device` or `own` conversation).
          */local: Bool) {
         self.id = id
         self.title = title
@@ -52102,7 +52105,8 @@ public func FfiConverterTypePressPaigeThread_lower(_ value: PressPaigeThread) ->
  */
 public struct PressPaigeTurn: Equatable, Hashable {
     /**
-     * `turn` or `crisis` (run nothing).
+     * `turn` (run `lines` on the device's model) or `crisis` (show the
+     * fixed reply; run nothing).
      */
     public var kind: String
     /**
@@ -52122,7 +52126,8 @@ public struct PressPaigeTurn: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `turn` or `crisis` (run nothing).
+         * `turn` (run `lines` on the device's model) or `crisis` (show the
+         * fixed reply; run nothing).
          */kind: String, 
         /**
          * The crisis is about someone else.
@@ -52565,7 +52570,7 @@ public func FfiConverterTypePressRelease_lower(_ value: PressRelease) -> RustBuf
 
 
 /**
- * A month's report, from stored rows only.
+ * A month's report, from stored rows only (the specs' `pressReport`).
  */
 public struct PressReport: Equatable, Hashable {
     /**
@@ -52581,7 +52586,7 @@ public struct PressReport: Equatable, Hashable {
      */
     public var coverage: UInt32
     /**
-     * Positive.
+     * Of which positive, neutral, negative (the human's mark).
      */
     public var positive: UInt32
     /**
@@ -52601,7 +52606,7 @@ public struct PressReport: Equatable, Hashable {
      */
     public var contentPublished: UInt32
     /**
-     * Campaigns now draft.
+     * Campaigns now `draft`, `active`, `paused`, `done` (point in time).
      */
     public var campaignsDraft: UInt32
     /**
@@ -52621,7 +52626,7 @@ public struct PressReport: Equatable, Hashable {
      */
     public var keywordsChecked: UInt32
     /**
-     * Ranking better.
+     * Of which ranking better than before (a smaller number), worse, the same.
      */
     public var keywordsUp: UInt32
     /**
@@ -52637,7 +52642,7 @@ public struct PressReport: Equatable, Hashable {
      */
     public var promptsChecked: UInt32
     /**
-     * Cited.
+     * Cited, mentioned, absent.
      */
     public var promptsCited: UInt32
     /**
@@ -52649,11 +52654,11 @@ public struct PressReport: Equatable, Hashable {
      */
     public var promptsAbsent: UInt32
     /**
-     * Checked by the sweep.
+     * Of the checks, by the sweep and by a person.
      */
     public var promptsAuto: UInt32
     /**
-     * Checked by a person.
+     * By a person.
      */
     public var promptsManual: UInt32
 
@@ -52670,7 +52675,7 @@ public struct PressReport: Equatable, Hashable {
          * Coverage in the month.
          */coverage: UInt32, 
         /**
-         * Positive.
+         * Of which positive, neutral, negative (the human's mark).
          */positive: UInt32, 
         /**
          * Neutral.
@@ -52685,7 +52690,7 @@ public struct PressReport: Equatable, Hashable {
          * Content marked published in the month.
          */contentPublished: UInt32, 
         /**
-         * Campaigns now draft.
+         * Campaigns now `draft`, `active`, `paused`, `done` (point in time).
          */campaignsDraft: UInt32, 
         /**
          * Active.
@@ -52700,7 +52705,7 @@ public struct PressReport: Equatable, Hashable {
          * Keywords checked in the month.
          */keywordsChecked: UInt32, 
         /**
-         * Ranking better.
+         * Of which ranking better than before (a smaller number), worse, the same.
          */keywordsUp: UInt32, 
         /**
          * Worse.
@@ -52712,7 +52717,7 @@ public struct PressReport: Equatable, Hashable {
          * AI-answer prompts checked in the month.
          */promptsChecked: UInt32, 
         /**
-         * Cited.
+         * Cited, mentioned, absent.
          */promptsCited: UInt32, 
         /**
          * Mentioned.
@@ -52721,10 +52726,10 @@ public struct PressReport: Equatable, Hashable {
          * Absent.
          */promptsAbsent: UInt32, 
         /**
-         * Checked by the sweep.
+         * Of the checks, by the sweep and by a person.
          */promptsAuto: UInt32, 
         /**
-         * Checked by a person.
+         * By a person.
          */promptsManual: UInt32) {
         self.month = month
         self.months = months
@@ -52838,7 +52843,7 @@ public func FfiConverterTypePressReport_lower(_ value: PressReport) -> RustBuffe
  */
 public struct PressReportOutlet: Equatable, Hashable {
     /**
-     * As shown.
+     * As shown (the outlet's name, or where it appeared).
      */
     public var name: String
     /**
@@ -52850,7 +52855,7 @@ public struct PressReportOutlet: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * As shown.
+         * As shown (the outlet's name, or where it appeared).
          */name: String, 
         /**
          * Items.
@@ -52903,7 +52908,7 @@ public func FfiConverterTypePressReportOutlet_lower(_ value: PressReportOutlet) 
 
 
 /**
- * A proposal waiting in the review queue.
+ * A proposal waiting in the review queue (`press_suggestions`).
  */
 public struct PressSuggestion: Equatable, Hashable {
     /**
@@ -52911,7 +52916,7 @@ public struct PressSuggestion: Equatable, Hashable {
      */
     public var id: String
     /**
-     * What it would make.
+     * What it would make: `media_list`, `brief`, `prompt`, `memory`, …
      */
     public var kind: String
     /**
@@ -52927,7 +52932,7 @@ public struct PressSuggestion: Equatable, Hashable {
      */
     public var payload: String
     /**
-     * `model`, `cron` or `rule`.
+     * Who proposed it: `model`, `cron` or `rule`.
      */
     public var source: String
     /**
@@ -52942,7 +52947,7 @@ public struct PressSuggestion: Equatable, Hashable {
          * Its id.
          */id: String, 
         /**
-         * What it would make.
+         * What it would make: `media_list`, `brief`, `prompt`, `memory`, …
          */kind: String, 
         /**
          * What it says, in English.
@@ -52954,7 +52959,7 @@ public struct PressSuggestion: Equatable, Hashable {
          * What accepting it would write, as JSON text.
          */payload: String, 
         /**
-         * `model`, `cron` or `rule`.
+         * Who proposed it: `model`, `cron` or `rule`.
          */source: String, 
         /**
          * When.

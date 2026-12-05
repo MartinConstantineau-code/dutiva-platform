@@ -314,6 +314,22 @@ Careers-only test fake is now feature-gated correctly for memory and
 check-in methods. UniFFI's `all-products` dependency, the remaining
 borrowing seam and product facades beyond Library remain ahead.
 
+2026-12-05 — Press' exact-shape facade records move into `dutiva-types`:
+attachments, calendar items and desk counts; Paige's own-model, thread,
+message, reply, action and device-turn records; content/link drafts; and
+the review-queue, sweep-run and report records. `dutiva-core` re-exports
+them at the same module paths, Flutter uses compile-checked mirrors and
+UniFFI remote records, deleting the matching field-by-field conversion
+glue from both adapters. Records that reshape sync state or hide derived
+membership facts intentionally remain adapter conversions. Generated
+Kotlin/Swift shapes are unchanged apart from documentation. Generated
+Dart fields and constructors are unchanged, while flutter_rust_bridge no
+longer emits incidental `default_()` constructors for the external
+`PressAttachment`, `PressDraft` and `PressLinkMeta` records; no Press app
+call site used them. Press' rebuilt release WebAssembly is
+5,854,319 bytes (1,744,579 after gzip), 112,093 below the typed-stub measurement. UniFFI's `all-products` dependency, the
+remaining borrowing seam and product facades beyond Library remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

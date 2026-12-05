@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 501949395;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 955440907;
 
 // Section: executor
 
@@ -42409,38 +42409,6 @@ fn wire__crate__api__core__press_asset_default_impl(
         },
     )
 }
-fn wire__crate__api__core__press_attachment_default_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "press_attachment_default",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>(crate::api::core::PressAttachment::default())?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
 fn wire__crate__api__core__press_brief_default_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -42569,38 +42537,6 @@ fn wire__crate__api__core__press_content_default_impl(
         },
     )
 }
-fn wire__crate__api__core__press_draft_default_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "press_draft_default",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>(crate::api::core::PressDraft::default())?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
 fn wire__crate__api__core__press_feed_default_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -42691,38 +42627,6 @@ fn wire__crate__api__core__press_keyword_default_impl(
             move |context| {
                 transform_result_sse::<_, ()>((move || {
                     let output_ok = Ok::<_, ()>(crate::api::core::PressKeyword::default())?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__crate__api__core__press_link_meta_default_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "press_link_meta_default",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>(crate::api::core::PressLinkMeta::default())?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -43892,6 +43796,142 @@ const _: fn() = || {
         let _: String = OwnModel.model;
         let _: bool = OwnModel.has_key;
         let _: bool = OwnModel.cloud;
+    }
+    {
+        let PressAttachment = None::<crate::api::core::PressAttachment>.unwrap();
+        let _: String = PressAttachment.name;
+        let _: Vec<u8> = PressAttachment.bytes;
+    }
+    {
+        let PressCalendarItem = None::<crate::api::core::PressCalendarItem>.unwrap();
+        let _: String = PressCalendarItem.kind;
+        let _: String = PressCalendarItem.id;
+        let _: String = PressCalendarItem.title;
+        let _: String = PressCalendarItem.start;
+        let _: Option<String> = PressCalendarItem.end;
+    }
+    {
+        let PressChatLine = None::<crate::api::core::PressChatLine>.unwrap();
+        let _: String = PressChatLine.role;
+        let _: String = PressChatLine.content;
+    }
+    {
+        let PressDeskCounts = None::<crate::api::core::PressDeskCounts>.unwrap();
+        let _: u32 = PressDeskCounts.active_campaigns;
+        let _: u32 = PressDeskCounts.scheduled_this_week;
+        let _: u32 = PressDeskCounts.coverage_last_30_days;
+        let _: u32 = PressDeskCounts.pitches_waiting;
+        let _: u32 = PressDeskCounts.prompts_cited;
+    }
+    {
+        let PressDeskRun = None::<crate::api::core::PressDeskRun>.unwrap();
+        let _: String = PressDeskRun.kind;
+        let _: String = PressDeskRun.status;
+        let _: i64 = PressDeskRun.feeds_polled;
+        let _: i64 = PressDeskRun.items_added;
+        let _: i64 = PressDeskRun.prompts_checked;
+        let _: String = PressDeskRun.created_at;
+    }
+    {
+        let PressDraft = None::<crate::api::core::PressDraft>.unwrap();
+        let _: String = PressDraft.title_en;
+        let _: String = PressDraft.title_fr;
+        let _: String = PressDraft.body_en;
+        let _: String = PressDraft.body_fr;
+    }
+    {
+        let PressLinkMeta = None::<crate::api::core::PressLinkMeta>.unwrap();
+        let _: String = PressLinkMeta.title;
+        let _: String = PressLinkMeta.source;
+        let _: Option<String> = PressLinkMeta.published_at;
+        let _: String = PressLinkMeta.url;
+    }
+    {
+        let PressOwnModel = None::<crate::api::core::PressOwnModel>.unwrap();
+        let _: String = PressOwnModel.url;
+        let _: String = PressOwnModel.model;
+        let _: bool = PressOwnModel.has_key;
+        let _: bool = PressOwnModel.cloud;
+    }
+    {
+        let PressPaigeAction = None::<crate::api::core::PressPaigeAction>.unwrap();
+        let _: String = PressPaigeAction.kind;
+        let _: String = PressPaigeAction.detail;
+        let _: bool = PressPaigeAction.ok;
+        let _: Option<String> = PressPaigeAction.ref_id;
+        let _: bool = PressPaigeAction.undone;
+    }
+    {
+        let PressPaigeMessage = None::<crate::api::core::PressPaigeMessage>.unwrap();
+        let _: String = PressPaigeMessage.role;
+        let _: String = PressPaigeMessage.content;
+        let _: Option<String> = PressPaigeMessage.at;
+        let _: Option<String> = PressPaigeMessage.message_id;
+        let _: Option<crate::api::core::PressPaigeAction> = PressPaigeMessage.action;
+    }
+    {
+        let PressPaigeReply = None::<crate::api::core::PressPaigeReply>.unwrap();
+        let _: String = PressPaigeReply.kind;
+        let _: Option<String> = PressPaigeReply.thread_id;
+        let _: String = PressPaigeReply.reply;
+        let _: bool = PressPaigeReply.others;
+        let _: Option<crate::api::core::PressPaigeAction> = PressPaigeReply.action;
+        let _: Vec<String> = PressPaigeReply.sources;
+        let _: Vec<String> = PressPaigeReply.suggests;
+    }
+    {
+        let PressPaigeThread = None::<crate::api::core::PressPaigeThread>.unwrap();
+        let _: String = PressPaigeThread.id;
+        let _: String = PressPaigeThread.title;
+        let _: Option<String> = PressPaigeThread.updated_at;
+        let _: bool = PressPaigeThread.local;
+    }
+    {
+        let PressPaigeTurn = None::<crate::api::core::PressPaigeTurn>.unwrap();
+        let _: String = PressPaigeTurn.kind;
+        let _: bool = PressPaigeTurn.others;
+        let _: Option<String> = PressPaigeTurn.crisis_reply;
+        let _: Vec<crate::api::core::PressChatLine> = PressPaigeTurn.lines;
+    }
+    {
+        let PressReport = None::<crate::api::core::PressReport>.unwrap();
+        let _: String = PressReport.month;
+        let _: Vec<String> = PressReport.months;
+        let _: u32 = PressReport.coverage;
+        let _: u32 = PressReport.positive;
+        let _: u32 = PressReport.neutral;
+        let _: u32 = PressReport.negative;
+        let _: Vec<crate::api::core::PressReportOutlet> = PressReport.top_outlets;
+        let _: u32 = PressReport.content_published;
+        let _: u32 = PressReport.campaigns_draft;
+        let _: u32 = PressReport.campaigns_active;
+        let _: u32 = PressReport.campaigns_paused;
+        let _: u32 = PressReport.campaigns_done;
+        let _: u32 = PressReport.keywords_checked;
+        let _: u32 = PressReport.keywords_up;
+        let _: u32 = PressReport.keywords_down;
+        let _: u32 = PressReport.keywords_flat;
+        let _: u32 = PressReport.prompts_checked;
+        let _: u32 = PressReport.prompts_cited;
+        let _: u32 = PressReport.prompts_mentioned;
+        let _: u32 = PressReport.prompts_absent;
+        let _: u32 = PressReport.prompts_auto;
+        let _: u32 = PressReport.prompts_manual;
+    }
+    {
+        let PressReportOutlet = None::<crate::api::core::PressReportOutlet>.unwrap();
+        let _: String = PressReportOutlet.name;
+        let _: u32 = PressReportOutlet.count;
+    }
+    {
+        let PressSuggestion = None::<crate::api::core::PressSuggestion>.unwrap();
+        let _: String = PressSuggestion.id;
+        let _: String = PressSuggestion.kind;
+        let _: String = PressSuggestion.title_en;
+        let _: String = PressSuggestion.title_fr;
+        let _: String = PressSuggestion.payload;
+        let _: String = PressSuggestion.source;
+        let _: Option<String> = PressSuggestion.created_at;
     }
 };
 
@@ -60680,82 +60720,75 @@ fn pde_ffi_dispatcher_primary_impl(
         829 => wire__crate__api__core__ops_task_default_impl(port, ptr, rust_vec_len, data_len),
         830 => wire__crate__api__core__ops_workflow_default_impl(port, ptr, rust_vec_len, data_len),
         834 => wire__crate__api__core__press_asset_default_impl(port, ptr, rust_vec_len, data_len),
-        835 => {
-            wire__crate__api__core__press_attachment_default_impl(port, ptr, rust_vec_len, data_len)
-        }
-        836 => wire__crate__api__core__press_brief_default_impl(port, ptr, rust_vec_len, data_len),
-        837 => {
+        835 => wire__crate__api__core__press_brief_default_impl(port, ptr, rust_vec_len, data_len),
+        836 => {
             wire__crate__api__core__press_campaign_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        838 => {
+        837 => {
             wire__crate__api__core__press_contact_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        839 => {
+        838 => {
             wire__crate__api__core__press_content_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        840 => wire__crate__api__core__press_draft_default_impl(port, ptr, rust_vec_len, data_len),
-        841 => wire__crate__api__core__press_feed_default_impl(port, ptr, rust_vec_len, data_len),
-        842 => {
+        839 => wire__crate__api__core__press_feed_default_impl(port, ptr, rust_vec_len, data_len),
+        840 => {
             wire__crate__api__core__press_geo_prompt_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        843 => {
+        841 => {
             wire__crate__api__core__press_keyword_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        844 => {
-            wire__crate__api__core__press_link_meta_default_impl(port, ptr, rust_vec_len, data_len)
-        }
-        845 => wire__crate__api__core__press_list_default_impl(port, ptr, rust_vec_len, data_len),
-        846 => wire__crate__api__core__press_list_member_default_impl(
+        842 => wire__crate__api__core__press_list_default_impl(port, ptr, rust_vec_len, data_len),
+        843 => wire__crate__api__core__press_list_member_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        847 => {
+        844 => {
             wire__crate__api__core__press_mention_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        848 => wire__crate__api__core__press_outlet_default_impl(port, ptr, rust_vec_len, data_len),
-        849 => wire__crate__api__core__press_pitch_default_impl(port, ptr, rust_vec_len, data_len),
-        850 => {
+        845 => wire__crate__api__core__press_outlet_default_impl(port, ptr, rust_vec_len, data_len),
+        846 => wire__crate__api__core__press_pitch_default_impl(port, ptr, rust_vec_len, data_len),
+        847 => {
             wire__crate__api__core__press_release_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        852 => {
+        849 => {
             wire__crate__api__core__sentinel_asset_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        853 => wire__crate__api__core__sentinel_attachment_default_impl(
+        850 => wire__crate__api__core__sentinel_attachment_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        854 => wire__crate__api__core__sentinel_attestation_default_impl(
+        851 => wire__crate__api__core__sentinel_attestation_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        853 => {
+            wire__crate__api__core__sentinel_check_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        854 => wire__crate__api__core__sentinel_check_params_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
         856 => {
-            wire__crate__api__core__sentinel_check_default_impl(port, ptr, rust_vec_len, data_len)
-        }
-        857 => wire__crate__api__core__sentinel_check_params_default_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        859 => {
             wire__crate__api__core__sentinel_memory_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        861 => {
+        858 => {
             wire__crate__api__core__sentinel_scope_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        862 => wire__crate__api__core__sentinel_stack_item_default_impl(
+        859 => wire__crate__api__core__sentinel_stack_item_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        864 => wire__crate__api__core__sentinel_watch_item_default_impl(
+        861 => wire__crate__api__core__sentinel_watch_item_default_impl(
             port,
             ptr,
             rust_vec_len,
@@ -60838,23 +60871,23 @@ fn pde_ffi_dispatcher_sync_impl(
         831 => wire__crate__api__core__own_model_address_impl(ptr, rust_vec_len, data_len),
         832 => wire__crate__api__core__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
         833 => wire__crate__api__core__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
-        851 => wire__crate__api__core__sentinel_address_public_impl(ptr, rust_vec_len, data_len),
-        855 => {
+        848 => wire__crate__api__core__sentinel_address_public_impl(ptr, rust_vec_len, data_len),
+        852 => {
             wire__crate__api__core__sentinel_canonical_identifier_impl(ptr, rust_vec_len, data_len)
         }
-        858 => wire__crate__api__core__sentinel_check_tier_impl(ptr, rust_vec_len, data_len),
-        860 => wire__crate__api__core__sentinel_posture_band_impl(ptr, rust_vec_len, data_len),
-        863 => wire__crate__api__core__sentinel_triage_allowed_impl(ptr, rust_vec_len, data_len),
-        865 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
-        866 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
-        867 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
-        868 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
-        869 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
-        870 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
-        871 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
-        872 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
-        873 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
-        874 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
+        855 => wire__crate__api__core__sentinel_check_tier_impl(ptr, rust_vec_len, data_len),
+        857 => wire__crate__api__core__sentinel_posture_band_impl(ptr, rust_vec_len, data_len),
+        860 => wire__crate__api__core__sentinel_triage_allowed_impl(ptr, rust_vec_len, data_len),
+        862 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
+        863 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
+        864 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
+        865 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
+        866 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
+        867 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
+        868 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
+        869 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
+        870 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
+        871 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -68023,24 +68056,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressAsset>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressAttachment {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressAttachment> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.name.into_into_dart().into_dart(),
-            self.bytes.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.bytes.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressAttachment
+    for FrbWrapper<crate::api::core::PressAttachment>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressAttachment>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressAttachment>>
     for crate::api::core::PressAttachment
 {
-    fn into_into_dart(self) -> crate::api::core::PressAttachment {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressAttachment> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -68069,27 +68102,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressBrief>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressCalendarItem {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressCalendarItem> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.id.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.start.into_into_dart().into_dart(),
-            self.end.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.start.into_into_dart().into_dart(),
+            self.0.end.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressCalendarItem
+    for FrbWrapper<crate::api::core::PressCalendarItem>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressCalendarItem>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressCalendarItem>>
     for crate::api::core::PressCalendarItem
 {
-    fn into_into_dart(self) -> crate::api::core::PressCalendarItem {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressCalendarItem> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -68123,24 +68156,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressCampaign>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressChatLine {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressChatLine> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.role.into_into_dart().into_dart(),
-            self.content.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.content.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressChatLine
+    for FrbWrapper<crate::api::core::PressChatLine>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressChatLine>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressChatLine>>
     for crate::api::core::PressChatLine
 {
-    fn into_into_dart(self) -> crate::api::core::PressChatLine {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressChatLine> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -68205,52 +68238,52 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressContent>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressDeskCounts {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressDeskCounts> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.active_campaigns.into_into_dart().into_dart(),
-            self.scheduled_this_week.into_into_dart().into_dart(),
-            self.coverage_last_30_days.into_into_dart().into_dart(),
-            self.pitches_waiting.into_into_dart().into_dart(),
-            self.prompts_cited.into_into_dart().into_dart(),
+            self.0.active_campaigns.into_into_dart().into_dart(),
+            self.0.scheduled_this_week.into_into_dart().into_dart(),
+            self.0.coverage_last_30_days.into_into_dart().into_dart(),
+            self.0.pitches_waiting.into_into_dart().into_dart(),
+            self.0.prompts_cited.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressDeskCounts
+    for FrbWrapper<crate::api::core::PressDeskCounts>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressDeskCounts>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressDeskCounts>>
     for crate::api::core::PressDeskCounts
 {
-    fn into_into_dart(self) -> crate::api::core::PressDeskCounts {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressDeskCounts> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressDeskRun {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressDeskRun> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.feeds_polled.into_into_dart().into_dart(),
-            self.items_added.into_into_dart().into_dart(),
-            self.prompts_checked.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.feeds_polled.into_into_dart().into_dart(),
+            self.0.items_added.into_into_dart().into_dart(),
+            self.0.prompts_checked.into_into_dart().into_dart(),
+            self.0.created_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressDeskRun
+    for FrbWrapper<crate::api::core::PressDeskRun>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressDeskRun>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressDeskRun>>
     for crate::api::core::PressDeskRun
 {
-    fn into_into_dart(self) -> crate::api::core::PressDeskRun {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressDeskRun> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -68272,23 +68305,26 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressDoor>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressDraft {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressDraft> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.title_en.into_into_dart().into_dart(),
-            self.title_fr.into_into_dart().into_dart(),
-            self.body_en.into_into_dart().into_dart(),
-            self.body_fr.into_into_dart().into_dart(),
+            self.0.title_en.into_into_dart().into_dart(),
+            self.0.title_fr.into_into_dart().into_dart(),
+            self.0.body_en.into_into_dart().into_dart(),
+            self.0.body_fr.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::PressDraft {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressDraft>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::PressDraft>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressDraft>>
     for crate::api::core::PressDraft
 {
-    fn into_into_dart(self) -> crate::api::core::PressDraft {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressDraft> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -68371,26 +68407,26 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressKeyword>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressLinkMeta {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressLinkMeta> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.title.into_into_dart().into_dart(),
-            self.source.into_into_dart().into_dart(),
-            self.published_at.into_into_dart().into_dart(),
-            self.url.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.source.into_into_dart().into_dart(),
+            self.0.published_at.into_into_dart().into_dart(),
+            self.0.url.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressLinkMeta
+    for FrbWrapper<crate::api::core::PressLinkMeta>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressLinkMeta>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressLinkMeta>>
     for crate::api::core::PressLinkMeta
 {
-    fn into_into_dart(self) -> crate::api::core::PressLinkMeta {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressLinkMeta> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -68519,146 +68555,146 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressOutlet>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressOwnModel {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressOwnModel> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.url.into_into_dart().into_dart(),
-            self.model.into_into_dart().into_dart(),
-            self.has_key.into_into_dart().into_dart(),
-            self.cloud.into_into_dart().into_dart(),
+            self.0.url.into_into_dart().into_dart(),
+            self.0.model.into_into_dart().into_dart(),
+            self.0.has_key.into_into_dart().into_dart(),
+            self.0.cloud.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::PressOwnModel>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressOwnModel>>
     for crate::api::core::PressOwnModel
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressOwnModel>
-    for crate::api::core::PressOwnModel
-{
-    fn into_into_dart(self) -> crate::api::core::PressOwnModel {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressOwnModel> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressPaigeAction {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeAction> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.detail.into_into_dart().into_dart(),
-            self.ok.into_into_dart().into_dart(),
-            self.ref_id.into_into_dart().into_dart(),
-            self.undone.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.detail.into_into_dart().into_dart(),
+            self.0.ok.into_into_dart().into_dart(),
+            self.0.ref_id.into_into_dart().into_dart(),
+            self.0.undone.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::PressPaigeAction>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressPaigeAction>>
     for crate::api::core::PressPaigeAction
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressPaigeAction>
-    for crate::api::core::PressPaigeAction
-{
-    fn into_into_dart(self) -> crate::api::core::PressPaigeAction {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressPaigeAction> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressPaigeMessage {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeMessage> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.role.into_into_dart().into_dart(),
-            self.content.into_into_dart().into_dart(),
-            self.at.into_into_dart().into_dart(),
-            self.message_id.into_into_dart().into_dart(),
-            self.action.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.content.into_into_dart().into_dart(),
+            self.0.at.into_into_dart().into_dart(),
+            self.0.message_id.into_into_dart().into_dart(),
+            self.0.action.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::PressPaigeMessage>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressPaigeMessage>>
     for crate::api::core::PressPaigeMessage
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressPaigeMessage>
-    for crate::api::core::PressPaigeMessage
-{
-    fn into_into_dart(self) -> crate::api::core::PressPaigeMessage {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressPaigeMessage> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressPaigeReply {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeReply> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.thread_id.into_into_dart().into_dart(),
-            self.reply.into_into_dart().into_dart(),
-            self.others.into_into_dart().into_dart(),
-            self.action.into_into_dart().into_dart(),
-            self.sources.into_into_dart().into_dart(),
-            self.suggests.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.thread_id.into_into_dart().into_dart(),
+            self.0.reply.into_into_dart().into_dart(),
+            self.0.others.into_into_dart().into_dart(),
+            self.0.action.into_into_dart().into_dart(),
+            self.0.sources.into_into_dart().into_dart(),
+            self.0.suggests.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::PressPaigeReply>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressPaigeReply>>
     for crate::api::core::PressPaigeReply
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressPaigeReply>
-    for crate::api::core::PressPaigeReply
-{
-    fn into_into_dart(self) -> crate::api::core::PressPaigeReply {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressPaigeReply> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressPaigeThread {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeThread> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.updated_at.into_into_dart().into_dart(),
-            self.local.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.updated_at.into_into_dart().into_dart(),
+            self.0.local.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressPaigeThread
+    for FrbWrapper<crate::api::core::PressPaigeThread>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressPaigeThread>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressPaigeThread>>
     for crate::api::core::PressPaigeThread
 {
-    fn into_into_dart(self) -> crate::api::core::PressPaigeThread {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressPaigeThread> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressPaigeTurn {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeTurn> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.others.into_into_dart().into_dart(),
-            self.crisis_reply.into_into_dart().into_dart(),
-            self.lines.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.others.into_into_dart().into_dart(),
+            self.0.crisis_reply.into_into_dart().into_dart(),
+            self.0.lines.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressPaigeTurn
+    for FrbWrapper<crate::api::core::PressPaigeTurn>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressPaigeTurn>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressPaigeTurn>>
     for crate::api::core::PressPaigeTurn
 {
-    fn into_into_dart(self) -> crate::api::core::PressPaigeTurn {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressPaigeTurn> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -68725,88 +68761,91 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressRelease>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressReport {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressReport> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.month.into_into_dart().into_dart(),
-            self.months.into_into_dart().into_dart(),
-            self.coverage.into_into_dart().into_dart(),
-            self.positive.into_into_dart().into_dart(),
-            self.neutral.into_into_dart().into_dart(),
-            self.negative.into_into_dart().into_dart(),
-            self.top_outlets.into_into_dart().into_dart(),
-            self.content_published.into_into_dart().into_dart(),
-            self.campaigns_draft.into_into_dart().into_dart(),
-            self.campaigns_active.into_into_dart().into_dart(),
-            self.campaigns_paused.into_into_dart().into_dart(),
-            self.campaigns_done.into_into_dart().into_dart(),
-            self.keywords_checked.into_into_dart().into_dart(),
-            self.keywords_up.into_into_dart().into_dart(),
-            self.keywords_down.into_into_dart().into_dart(),
-            self.keywords_flat.into_into_dart().into_dart(),
-            self.prompts_checked.into_into_dart().into_dart(),
-            self.prompts_cited.into_into_dart().into_dart(),
-            self.prompts_mentioned.into_into_dart().into_dart(),
-            self.prompts_absent.into_into_dart().into_dart(),
-            self.prompts_auto.into_into_dart().into_dart(),
-            self.prompts_manual.into_into_dart().into_dart(),
+            self.0.month.into_into_dart().into_dart(),
+            self.0.months.into_into_dart().into_dart(),
+            self.0.coverage.into_into_dart().into_dart(),
+            self.0.positive.into_into_dart().into_dart(),
+            self.0.neutral.into_into_dart().into_dart(),
+            self.0.negative.into_into_dart().into_dart(),
+            self.0.top_outlets.into_into_dart().into_dart(),
+            self.0.content_published.into_into_dart().into_dart(),
+            self.0.campaigns_draft.into_into_dart().into_dart(),
+            self.0.campaigns_active.into_into_dart().into_dart(),
+            self.0.campaigns_paused.into_into_dart().into_dart(),
+            self.0.campaigns_done.into_into_dart().into_dart(),
+            self.0.keywords_checked.into_into_dart().into_dart(),
+            self.0.keywords_up.into_into_dart().into_dart(),
+            self.0.keywords_down.into_into_dart().into_dart(),
+            self.0.keywords_flat.into_into_dart().into_dart(),
+            self.0.prompts_checked.into_into_dart().into_dart(),
+            self.0.prompts_cited.into_into_dart().into_dart(),
+            self.0.prompts_mentioned.into_into_dart().into_dart(),
+            self.0.prompts_absent.into_into_dart().into_dart(),
+            self.0.prompts_auto.into_into_dart().into_dart(),
+            self.0.prompts_manual.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::PressReport {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressReport>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::PressReport>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressReport>>
     for crate::api::core::PressReport
 {
-    fn into_into_dart(self) -> crate::api::core::PressReport {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressReport> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressReportOutlet {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressReportOutlet> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.name.into_into_dart().into_dart(),
-            self.count.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.count.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressReportOutlet
+    for FrbWrapper<crate::api::core::PressReportOutlet>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressReportOutlet>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressReportOutlet>>
     for crate::api::core::PressReportOutlet
 {
-    fn into_into_dart(self) -> crate::api::core::PressReportOutlet {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressReportOutlet> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressSuggestion {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressSuggestion> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.title_en.into_into_dart().into_dart(),
-            self.title_fr.into_into_dart().into_dart(),
-            self.payload.into_into_dart().into_dart(),
-            self.source.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.title_en.into_into_dart().into_dart(),
+            self.0.title_fr.into_into_dart().into_dart(),
+            self.0.payload.into_into_dart().into_dart(),
+            self.0.source.into_into_dart().into_dart(),
+            self.0.created_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressSuggestion
+    for FrbWrapper<crate::api::core::PressSuggestion>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressSuggestion>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressSuggestion>>
     for crate::api::core::PressSuggestion
 {
-    fn into_into_dart(self) -> crate::api::core::PressSuggestion {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressSuggestion> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs

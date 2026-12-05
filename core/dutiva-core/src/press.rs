@@ -38,6 +38,8 @@ use crate::error::{CoreError, Result};
 use crate::remote::Session;
 use crate::store::Store;
 
+pub use dutiva_types::press::{PressCalendarItem, PressDeskCounts};
+
 const ACTIVE_ORG: &str = "press_active_organization";
 /// Meta key prefix for an organization's newsroom contact email.
 pub(crate) const NEWSROOM_EMAIL: &str = "press_newsroom_email:";
@@ -293,36 +295,6 @@ pub struct PressMention {
     /// Its sync state.
     #[serde(skip)]
     pub sync: PressSyncState,
-}
-
-/// One dated item on the editorial calendar.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PressCalendarItem {
-    /// `campaign`, `content`, `release`, `pitch`.
-    pub kind: String,
-    /// The record's id.
-    pub id: String,
-    /// What it says (its title or name, in the member's language).
-    pub title: String,
-    /// Its first day (`YYYY-MM-DD`).
-    pub start: String,
-    /// Its last day, for a campaign's span.
-    pub end: Option<String>,
-}
-
-/// The Desk's counts, from stored rows only.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct PressDeskCounts {
-    /// Campaigns now `active`.
-    pub active_campaigns: u32,
-    /// Content and releases scheduled within the next seven days.
-    pub scheduled_this_week: u32,
-    /// Mentions published in the last 30 days.
-    pub coverage_last_30_days: u32,
-    /// Pitches sent and waiting on an outcome.
-    pub pitches_waiting: u32,
-    /// AI-answer prompts whose last check found the organization cited.
-    pub prompts_cited: u32,
 }
 
 // ------------------------------------------------------------------- kinds
