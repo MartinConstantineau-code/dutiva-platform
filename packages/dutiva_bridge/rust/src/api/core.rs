@@ -2496,9 +2496,16 @@ pub struct TallyThread {
     pub on_device: bool,
 }
 
+pub use dutiva_types::assistant::{
+    AssistantReply, AssistantTurn, ChatLine, LocalProposal, OwnModel,
+};
+
+// flutter_rust_bridge's mirrors compile-check these shared local-assistant
+// records and let the monolithic surface pass the core's own types.
+
 /// The person's own model (ADR-0018): never the key itself.
-#[derive(Debug, Clone)]
-pub struct OwnModel {
+#[frb(mirror(OwnModel))]
+pub struct _OwnModel {
     pub url: String,
     pub model: String,
     pub has_key: bool,
@@ -2506,29 +2513,17 @@ pub struct OwnModel {
     pub cloud: bool,
 }
 
-#[cfg(any(feature = "invest", feature = "wellness"))]
-impl From<dutiva_core::OwnModel> for OwnModel {
-    fn from(m: dutiva_core::OwnModel) -> Self {
-        Self {
-            url: m.url,
-            model: m.model,
-            has_key: m.has_key,
-            cloud: m.cloud,
-        }
-    }
-}
-
 /// One line of a turn for a model on this device.
-#[derive(Debug, Clone)]
-pub struct ChatLine {
+#[frb(mirror(ChatLine))]
+pub struct _ChatLine {
     /// `system`, `user` or `assistant`.
     pub role: String,
     pub content: String,
 }
 
 /// Something a local model proposed with a reply (ADR-0018).
-#[derive(Debug, Clone)]
-pub struct LocalProposal {
+#[frb(mirror(LocalProposal))]
+pub struct _LocalProposal {
     pub message_id: String,
     pub index: u32,
     /// `memory` or `watch`.
@@ -2539,22 +2534,9 @@ pub struct LocalProposal {
     pub state: String,
 }
 
-#[cfg(any(feature = "invest", feature = "wellness"))]
-impl From<dutiva_core::LocalProposal> for LocalProposal {
-    fn from(p: dutiva_core::LocalProposal) -> Self {
-        Self {
-            message_id: p.message_id,
-            index: p.index,
-            kind: p.kind,
-            value: p.value,
-            state: p.state,
-        }
-    }
-}
-
 /// A turn built for a model on this device (ADR-0018).
-#[derive(Debug, Clone)]
-pub struct AssistantTurn {
+#[frb(mirror(AssistantTurn))]
+pub struct _AssistantTurn {
     /// `turn` (run the model on `lines`) or `crisis` (no model runs).
     pub kind: String,
     /// A crisis turn about someone else: 911 first.
@@ -2569,26 +2551,13 @@ pub struct AssistantTurn {
     pub safety_reply: Option<String>,
 }
 
-#[cfg(any(feature = "invest", feature = "wellness"))]
-impl From<dutiva_core::AssistantTurn> for AssistantTurn {
-    fn from(t: dutiva_core::AssistantTurn) -> Self {
-        Self {
-            kind: t.kind,
-            others: t.others,
-            thread_id: t.thread_id,
-            message_id: t.message_id,
-            reply_id: t.reply_id,
-            lines: t
-                .lines
-                .into_iter()
-                .map(|l| ChatLine {
-                    role: l.role,
-                    content: l.content,
-                })
-                .collect(),
-            safety_reply: t.safety_reply,
-        }
-    }
+/// A local model's reply, as filed.
+#[frb(mirror(AssistantReply))]
+pub struct _AssistantReply {
+    pub thread_id: String,
+    pub message_id: String,
+    pub text: String,
+    pub proposals: Vec<LocalProposal>,
 }
 
 /// What a streamed turn with the person's own model reports, in order:
@@ -2605,36 +2574,15 @@ pub struct AssistantEvent {
 #[cfg(any(feature = "invest", feature = "wellness"))]
 fn assistant_event(e: dutiva_core::AssistantEvent) -> AssistantEvent {
     let (kind, text, turn, reply) = match e {
-        dutiva_core::AssistantEvent::Turn(t) => ("turn", String::new(), Some(t.into()), None),
+        dutiva_core::AssistantEvent::Turn(t) => ("turn", String::new(), Some(t), None),
         dutiva_core::AssistantEvent::Piece(p) => ("piece", p, None, None),
-        dutiva_core::AssistantEvent::Done(r) => ("done", String::new(), None, Some(r.into())),
+        dutiva_core::AssistantEvent::Done(r) => ("done", String::new(), None, Some(r)),
     };
     AssistantEvent {
         kind: kind.to_owned(),
         text,
         turn,
         reply,
-    }
-}
-
-/// A local model's reply, as filed.
-#[derive(Debug, Clone)]
-pub struct AssistantReply {
-    pub thread_id: String,
-    pub message_id: String,
-    pub text: String,
-    pub proposals: Vec<LocalProposal>,
-}
-
-#[cfg(any(feature = "invest", feature = "wellness"))]
-impl From<dutiva_core::AssistantReply> for AssistantReply {
-    fn from(r: dutiva_core::AssistantReply) -> Self {
-        Self {
-            thread_id: r.thread_id,
-            message_id: r.message_id,
-            text: r.text,
-            proposals: r.proposals.into_iter().map(LocalProposal::from).collect(),
-        }
     }
 }
 
@@ -12442,7 +12390,7 @@ impl DutivaCore {
     /// A product without an assistant; a vault read.
     #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn own_model(&self) -> Result<Option<OwnModel>, Failure> {
-        Ok(self.0.own_model()?.map(OwnModel::from))
+        Ok(self.0.own_model()?)
     }
 
     #[cfg(not(any(feature = "invest", feature = "wellness")))]
@@ -12531,10 +12479,7 @@ impl DutivaCore {
         text: String,
         lang: String,
     ) -> Result<AssistantTurn, Failure> {
-        Ok(self
-            .0
-            .assistant_turn(thread_id.as_deref(), &text, &lang)?
-            .into())
+        Ok(self.0.assistant_turn(thread_id.as_deref(), &text, &lang)?)
     }
 
     #[cfg(not(any(feature = "invest", feature = "wellness")))]
@@ -12560,10 +12505,7 @@ impl DutivaCore {
         message_id: String,
         reply: String,
     ) -> Result<AssistantReply, Failure> {
-        Ok(self
-            .0
-            .assistant_answer(&thread_id, &message_id, &reply)?
-            .into())
+        Ok(self.0.assistant_answer(&thread_id, &message_id, &reply)?)
     }
 
     #[cfg(not(any(feature = "invest", feature = "wellness")))]
@@ -12642,12 +12584,7 @@ impl DutivaCore {
     /// A vault read.
     #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn assistant_proposals(&self, thread_id: String) -> Result<Vec<LocalProposal>, Failure> {
-        Ok(self
-            .0
-            .assistant_proposals(&thread_id)?
-            .into_iter()
-            .map(LocalProposal::from)
-            .collect())
+        Ok(self.0.assistant_proposals(&thread_id)?)
     }
 
     #[cfg(not(any(feature = "invest", feature = "wellness")))]
@@ -12710,15 +12647,7 @@ impl DutivaCore {
         lang: String,
         today: String,
     ) -> Result<Vec<ChatLine>, Failure> {
-        Ok(self
-            .0
-            .assistant_ask(&kind, &lang, &today)?
-            .into_iter()
-            .map(|l| ChatLine {
-                role: l.role,
-                content: l.content,
-            })
-            .collect())
+        Ok(self.0.assistant_ask(&kind, &lang, &today)?)
     }
 
     #[cfg(not(any(feature = "invest", feature = "wellness")))]

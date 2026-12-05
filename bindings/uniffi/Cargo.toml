@@ -28,6 +28,8 @@ shelf_jxl = ["dutiva-core/shelf_jxl"]
 # Every product plus the seeded offline book while this adapter's surface
 # is monolithic (ADR-0031); product slices arrive with the facade split.
 dutiva-core = { path = "../../core/dutiva-core", default-features = false, features = ["all-products", "preview"] }
+# Shared local-assistant records mirrored on this adapter's surface.
+dutiva-types = { path = "../../core/dutiva-types" }
 # The on-device voice engines; only `local-voice` builds pulls it in.
 dutiva-speech = { path = "../../core/dutiva-speech", optional = true }
 uniffi = "0.32.2"

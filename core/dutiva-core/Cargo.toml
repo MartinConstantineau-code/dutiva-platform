@@ -101,7 +101,7 @@ checkin = ["store"]
 # Mira's conversation (Wellness), through the product's `mira-chat` edge
 # function. Online only — except a held crisis turn (`mira_unsent`),
 # which needs the device rule that produced the signal (`safety`).
-mira = ["sync", "safety"]
+mira = ["sync", "safety", "dep:dutiva-types"]
 # The field guide (Wellness): the member's lines in nine sections, which
 # sections Mira may read, and the day's mode on the check-in.
 guide = ["checkin"]
@@ -160,7 +160,7 @@ trades = ["checkups"]
 # Tally (Invest): conversations and the review inbox, read on every
 # sync; a message goes through the crisis check before it leaves the
 # device, and a crisis turn is never sent.
-tally = ["trades", "safety", "charter"]
+tally = ["trades", "safety", "charter", "dep:dutiva-types"]
 # The Charter (Invest): every version with the server's read of it, the
 # decision log and drop mode, read on every sync; signing, confirming and
 # answering go through the server. Writing a draft: its ten articles,

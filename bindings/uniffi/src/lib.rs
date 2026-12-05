@@ -2668,8 +2668,15 @@ pub struct TallyThread {
     pub on_device: bool,
 }
 
+pub use dutiva_types::assistant::{
+    AssistantReply, AssistantTurn, ChatLine, LocalProposal, OwnModel,
+};
+
+// UniFFI's remote records mirror the shared local-assistant types. Their
+// shapes are compile-checked and no field-by-field conversion is needed.
+
 /// The person's own model (ADR-0018): never the key itself.
-#[derive(Debug, Clone, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct OwnModel {
     pub url: String,
     pub model: String,
@@ -2678,19 +2685,8 @@ pub struct OwnModel {
     pub cloud: bool,
 }
 
-impl From<dutiva_core::OwnModel> for OwnModel {
-    fn from(m: dutiva_core::OwnModel) -> Self {
-        Self {
-            url: m.url,
-            model: m.model,
-            has_key: m.has_key,
-            cloud: m.cloud,
-        }
-    }
-}
-
 /// One line of a turn for a model on this device.
-#[derive(Debug, Clone, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct ChatLine {
     /// `system`, `user` or `assistant`.
     pub role: String,
@@ -2698,7 +2694,7 @@ pub struct ChatLine {
 }
 
 /// Something a local model proposed with a reply (ADR-0018).
-#[derive(Debug, Clone, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct LocalProposal {
     pub message_id: String,
     pub index: u32,
@@ -2710,20 +2706,8 @@ pub struct LocalProposal {
     pub state: String,
 }
 
-impl From<dutiva_core::LocalProposal> for LocalProposal {
-    fn from(p: dutiva_core::LocalProposal) -> Self {
-        Self {
-            message_id: p.message_id,
-            index: p.index,
-            kind: p.kind,
-            value: p.value,
-            state: p.state,
-        }
-    }
-}
-
 /// A turn built for a model on this device (ADR-0018).
-#[derive(Debug, Clone, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct AssistantTurn {
     /// `turn` (run the model on `lines`) or `crisis` (no model runs).
     pub kind: String,
@@ -2739,25 +2723,13 @@ pub struct AssistantTurn {
     pub safety_reply: Option<String>,
 }
 
-impl From<dutiva_core::AssistantTurn> for AssistantTurn {
-    fn from(t: dutiva_core::AssistantTurn) -> Self {
-        Self {
-            kind: t.kind,
-            others: t.others,
-            thread_id: t.thread_id,
-            message_id: t.message_id,
-            reply_id: t.reply_id,
-            lines: t
-                .lines
-                .into_iter()
-                .map(|l| ChatLine {
-                    role: l.role,
-                    content: l.content,
-                })
-                .collect(),
-            safety_reply: t.safety_reply,
-        }
-    }
+/// A local model's reply, as filed.
+#[uniffi::remote(Record)]
+pub struct AssistantReply {
+    pub thread_id: String,
+    pub message_id: String,
+    pub text: String,
+    pub proposals: Vec<LocalProposal>,
 }
 
 /// What a streamed turn with the person's own model reports, in order:
@@ -2773,9 +2745,9 @@ pub struct AssistantEvent {
 
 fn assistant_event(e: dutiva_core::AssistantEvent) -> AssistantEvent {
     let (kind, text, turn, reply) = match e {
-        dutiva_core::AssistantEvent::Turn(t) => ("turn", String::new(), Some(t.into()), None),
+        dutiva_core::AssistantEvent::Turn(t) => ("turn", String::new(), Some(t), None),
         dutiva_core::AssistantEvent::Piece(p) => ("piece", p, None, None),
-        dutiva_core::AssistantEvent::Done(r) => ("done", String::new(), None, Some(r.into())),
+        dutiva_core::AssistantEvent::Done(r) => ("done", String::new(), None, Some(r)),
     };
     AssistantEvent {
         kind: kind.to_owned(),
@@ -2790,26 +2762,6 @@ fn assistant_event(e: dutiva_core::AssistantEvent) -> AssistantEvent {
 pub trait AssistantListener: Send + Sync {
     /// One event; false stops the stream (what arrived is filed).
     fn on_event(&self, event: AssistantEvent) -> bool;
-}
-
-/// A local model's reply, as filed.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct AssistantReply {
-    pub thread_id: String,
-    pub message_id: String,
-    pub text: String,
-    pub proposals: Vec<LocalProposal>,
-}
-
-impl From<dutiva_core::AssistantReply> for AssistantReply {
-    fn from(r: dutiva_core::AssistantReply) -> Self {
-        Self {
-            thread_id: r.thread_id,
-            message_id: r.message_id,
-            text: r.text,
-            proposals: r.proposals.into_iter().map(LocalProposal::from).collect(),
-        }
-    }
 }
 
 /// One message in a conversation, in the holder's language (Invest).
@@ -8168,7 +8120,7 @@ impl DutivaCore {
     /// # Errors
     /// A product without an assistant; a vault read.
     pub fn own_model(&self) -> Result<Option<OwnModel>> {
-        Ok(self.0.own_model()?.map(OwnModel::from))
+        Ok(self.0.own_model()?)
     }
 
     /// Keeps the person's own model and key or token (`Some("")` forgets
@@ -8211,10 +8163,7 @@ impl DutivaCore {
         text: String,
         lang: String,
     ) -> Result<AssistantTurn> {
-        Ok(self
-            .0
-            .assistant_turn(thread_id.as_deref(), &text, &lang)?
-            .into())
+        Ok(self.0.assistant_turn(thread_id.as_deref(), &text, &lang)?)
     }
 
     /// Files a device model's whole reply, kept on this device only.
@@ -8228,10 +8177,7 @@ impl DutivaCore {
         message_id: String,
         reply: String,
     ) -> Result<AssistantReply> {
-        Ok(self
-            .0
-            .assistant_answer(&thread_id, &message_id, &reply)?
-            .into())
+        Ok(self.0.assistant_answer(&thread_id, &message_id, &reply)?)
     }
 
     /// A turn with the person's own model, streamed: `turn`, the reply's
@@ -8269,12 +8215,7 @@ impl DutivaCore {
     /// # Errors
     /// A vault read.
     pub fn assistant_proposals(&self, thread_id: String) -> Result<Vec<LocalProposal>> {
-        Ok(self
-            .0
-            .assistant_proposals(&thread_id)?
-            .into_iter()
-            .map(LocalProposal::from)
-            .collect())
+        Ok(self.0.assistant_proposals(&thread_id)?)
     }
 
     /// The person's say on one proposal: keeping a fact writes the memory;
@@ -8311,15 +8252,7 @@ impl DutivaCore {
         lang: String,
         today: String,
     ) -> Result<Vec<ChatLine>> {
-        Ok(self
-            .0
-            .assistant_ask(&kind, &lang, &today)?
-            .into_iter()
-            .map(|l| ChatLine {
-                role: l.role,
-                content: l.content,
-            })
-            .collect())
+        Ok(self.0.assistant_ask(&kind, &lang, &today)?)
     }
 
     /// Files a device model's answer to a one-off ask: the greeting's line,

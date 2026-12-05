@@ -3,12 +3,13 @@
 Back to [Home](Home.md). The one library behind every Dutiva app and
 device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 
-Library's product facade records and the shared assistant records live in
-the small data-only `core/dutiva-types` crate (ADR-0031). `dutiva-core`
-re-exports them at the same paths, so callers still use
-`dutiva_core::shelf::ShelfItem`, `dutiva_core::shelf_own::OwnSite` and
-`dutiva_core::agent::AgentProposal`; the crate carries no domain rules and
-no binding-generator dependency.
+Library's product facade records, the shared assistant-autonomy records
+and the local/own-assistant records live in the small data-only
+`core/dutiva-types` crate (ADR-0031). `dutiva-core` re-exports them at the
+same paths, so callers still use `dutiva_core::shelf::ShelfItem`,
+`dutiva_core::shelf_own::OwnSite`, `dutiva_core::agent::AgentProposal` and
+`dutiva_core::assistant::AssistantTurn`; the crate carries no domain rules
+and no binding-generator dependency.
 
 ## Modules
 
@@ -41,7 +42,7 @@ no binding-generator dependency.
 | `own_voice.rs` | `voice` | Mira's voice and ears on the member's own provider ([ADR-0014](../adr/0014-wellness-own-voice.md)): any `OpenAI` audio API, `https` anywhere with the member's own key or `http` at a private address (`own_endpoint`); the key kept in the vault and never read back; two switches off until turned on; `own@1` reported as the service's voice; each sentence spoken by the provider with a lip track estimated from its words (`own_speech`); a phrase transcribed by it (`transcribe` routes there), as an upload or, refused, as JSON. See [Mira's voice](#miras-voice). |
 | `model_api.rs` | any assistant feature | Talking to a person's own model, shared by the assistant (`assistant.rs`) and the own voice: which addresses are allowed (`private_endpoint`), a turn's crisis check with the thread's window (`turn_signal`), reading an `OpenAI` listing and stream, a reasoning model's working dropped. |
 | `brain.rs` | any assistant's feature (`mira`, `tally`, `voice`, `careers_core`, `hr_workspace`, `press_workspace`, `ops_workspace`, `sentinel_workspace`) | Where every assistant thinks, in one place ([ADR-0018](../adr/0018-one-ai-pattern.md), amended 2026-11-28): each assistant's `BrainSlot` (its choice, and its own model's address, name and key in vault meta), the one rule (`pick_brain`: `device` or `own` as chosen; `dutiva` only while `CLOUD_AI` is on; otherwise `device`), and the `CLOUD_AI` switch, off since 2026-11-28, which `cloud_ai_on()` gives the apps (no network; "where it thinks" shows Dutiva's own choice off while it is off). Mira and Tally (`assistant.rs`), Hart, Claire, Paige, Helm and Vigil read it through their own public functions. |
-| `assistant.rs` | `mira` or `tally` | One assistant on this device for every product ([ADR-0018](../adr/0018-one-ai-pattern.md), amended 2026-11-22): where it thinks (`dutiva`, `device`, `own`; `assistant_brain`), the person's own model (`chat_base`: `https` anywhere with their own key, `http` at a private address with an optional token; the key in vault meta, never shown, sent only to that address, forgotten when it changes), building a turn after the crisis check (`assistant_turn`), calling an `own` model (`call_own`, streamed) or handing a `device` turn to the app, filing the reply (`assistant_answer`, proposals lifted out), the conversations kept in the vault (migration 22), and each product's `Persona` (its rules and context, fixed safety reply, proposal grammar). See [One assistant on the device](#one-assistant-on-the-device). |
+| `assistant.rs` | `mira` or `tally` | One assistant on this device for every product ([ADR-0018](../adr/0018-one-ai-pattern.md), amended 2026-11-22): where it thinks (`dutiva`, `device`, `own`; `assistant_brain`), the person's own model (`chat_base`: `https` anywhere with their own key, `http` at a private address with an optional token; the key in vault meta, never shown, sent only to that address, forgotten when it changes), building a turn after the crisis check (`assistant_turn`), calling an `own` model (`call_own`, streamed) or handing a `device` turn to the app, filing the reply (`assistant_answer`, proposals lifted out), the conversations kept in the vault (migration 22), and each product's `Persona` (its rules and context, fixed safety reply, proposal grammar). Its data records are re-exported from `dutiva-types`; `AssistantEvent` stays here because both adapters intentionally flatten it for streaming. See [One assistant on the device](#one-assistant-on-the-device). |
 | `mira.rs` | `mira` | Mira's conversation through Wellness's `mira-chat` edge function: the thread, pages of messages, a reply streamed as server-sent events, and the member's answers to her proposals. Online only, except on a mind other than Dutiva's, where every call answers from the vault: Mira's `Persona` (her rules `LOCAL_PROMPT_EN`/`_FR`, the server's fixed crisis reply), where her records are kept (`storage_mode`: `synced` or `device`, which the sync obeys) and `cloud_ai_access` (ADR-0011). See [Mira](#mira). |
 | `voice.rs` | `voice` (with `mira`) | Mira's voice (ADR-0003): where to listen and where to speak (ADR-0004's `SpeakSource`, `speak_plan` and `line_source`; C1's `speak_route` is gone), a reply as said aloud and the sentences of a streaming reply (re-exported from `lipsync.rs`), a phrase as WAV, and `portal-voice` (its capabilities, a phrase to text, text to speech). See [Mira's voice](#miras-voice). |
 | `call.rs` | `voice` | The voice call as a state machine, with no audio: events in, actions out (listen, send, speak each sentence, keep the screen on), and what the strip shows. See [Mira's voice](#miras-voice). |

@@ -1517,6 +1517,7 @@ mod tests {
         ));
     }
 
+    #[cfg(feature = "journal")]
     #[test]
     fn confirming_a_pattern_while_its_switch_is_closed_gives_no_consent() {
         let mut s = store();
