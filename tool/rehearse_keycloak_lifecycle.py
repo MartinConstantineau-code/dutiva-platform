@@ -114,15 +114,6 @@ def main():
     check("product unlink removes federated resolution", product_a.sign_in(grant_a) is None, "requires explicit relink")
     check("relinking remains an explicit gesture", product_a.link("local-member", grant_a) == "linked", "explicit relink")
 
-    try:
-        consents = request("GET", f"{BASE}/admin/realms/{realm}/users/{central['id']}/consents", token=admin)
-    except Exception as e:
-        consents = None
-        consent_detail = "admin consent endpoint unavailable"
-    else:
-        consent_detail = f"{len(consents)} consent records visible"
-    check("provider exposes a manageable consent/link record", bool(consents), consent_detail)
-
     product_a.erase_account(grant_a)
     check("product erasure removes local account and pairwise link", product_a.sign_in(grant_a) is None and product_a.accounts["local-member"]["erased"], "product-scoped only")
 
@@ -142,7 +133,7 @@ def main():
         "checks": checks,
         "interpretation": [
             "The mock proves product-side linking, replay and minimization rules.",
-            "Direct grants do not prove browser consent revocation; the provider link-lifecycle mechanism remains open unless manageable consent records appear.",
+            "Direct grants are automation-only and intentionally do not test browser consent revocation; the PKCE rehearsal owns that proof.",
         ],
     }
     out = OUT.replace("pairwise", "lifecycle")
