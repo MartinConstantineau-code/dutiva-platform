@@ -139,6 +139,8 @@ pub mod hr_sign;
 pub mod hr_work;
 #[cfg(feature = "sync")]
 mod http;
+#[cfg(feature = "invest")]
+pub mod invest_facade;
 #[cfg(feature = "practice")]
 pub mod library;
 #[cfg(feature = "live")]
@@ -293,6 +295,8 @@ pub use checkups::{
 };
 #[cfg(all(feature = "guide", feature = "sync"))]
 pub use guide::{GuideLine, GuideView};
+#[cfg(feature = "invest")]
+pub use invest_facade::InvestCore;
 #[cfg(feature = "store")]
 pub use ledger::{AccountView, CashKind, CashTotal, EntryView};
 #[cfg(all(feature = "memory", feature = "sync"))]

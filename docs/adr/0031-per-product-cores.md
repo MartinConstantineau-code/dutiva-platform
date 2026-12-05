@@ -669,6 +669,12 @@ measured WebAssembly runtime is 4,944,883 bytes (gzip 1,749,865), 1,651,188
 bytes below the typed-stub measurement of 6,596,071. The facade still
 delegates internally to `Core`; that seam and other products remain ahead.
 
+2026-12-05 — Invest has an owned core facade. `dutiva_core::InvestCore`
+opens the Invest vault and exposes only account, sync, vault, ledger,
+portfolio, checkups, trades, Charter, news, shared-assistant and Tally
+methods. Internally it still delegates to monolithic `Core`; no adapter or
+behavior changes, so no WebAssembly size change is expected.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
