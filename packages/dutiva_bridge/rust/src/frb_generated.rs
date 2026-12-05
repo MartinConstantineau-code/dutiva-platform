@@ -43747,6 +43747,45 @@ const _: fn() = || {
         let _: Option<String> = HeldState.checkup_id;
     }
     {
+        let HrCount = None::<crate::api::core::HrCount>.unwrap();
+        let _: String = HrCount.key;
+        let _: u32 = HrCount.value;
+    }
+    {
+        let HrExpiries = None::<crate::api::core::HrExpiries>.unwrap();
+        let _: bool = HrExpiries.has_records;
+        let _: u32 = HrExpiries.expired;
+        let _: u32 = HrExpiries.within_30;
+        let _: u32 = HrExpiries.within_60;
+        let _: u32 = HrExpiries.within_90;
+        let _: Vec<crate::api::core::HrExpiry> = HrExpiries.rows;
+    }
+    {
+        let HrExpiry = None::<crate::api::core::HrExpiry>.unwrap();
+        let _: String = HrExpiry.id;
+        let _: String = HrExpiry.name;
+        let _: Option<String> = HrExpiry.person_id;
+        let _: Option<String> = HrExpiry.person_name;
+        let _: Option<String> = HrExpiry.jurisdiction;
+        let _: String = HrExpiry.expiry;
+        let _: bool = HrExpiry.expired;
+    }
+    {
+        let HrLeaveNow = None::<crate::api::core::HrLeaveNow>.unwrap();
+        let _: Option<String> = HrLeaveNow.id;
+        let _: String = HrLeaveNow.person_id;
+        let _: String = HrLeaveNow.name;
+        let _: Option<String> = HrLeaveNow.leave_type;
+        let _: bool = HrLeaveNow.protected;
+        let _: Option<String> = HrLeaveNow.returns;
+        let _: bool = HrLeaveNow.imminent;
+    }
+    {
+        let HrMonthPoint = None::<crate::api::core::HrMonthPoint>.unwrap();
+        let _: String = HrMonthPoint.month;
+        let _: u32 = HrMonthPoint.value;
+    }
+    {
         let JournalEntry = None::<crate::api::core::JournalEntry>.unwrap();
         let _: String = JournalEntry.id;
         let _: String = JournalEntry.body;
@@ -64439,19 +64478,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrClosingOrganization>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrCount {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrCount> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.key.into_into_dart().into_dart(),
-            self.value.into_into_dart().into_dart(),
+            self.0.key.into_into_dart().into_dart(),
+            self.0.value.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::HrCount {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrCount> for crate::api::core::HrCount {
-    fn into_into_dart(self) -> crate::api::core::HrCount {
-        self
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::HrCount>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrCount>>
+    for crate::api::core::HrCount
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrCount> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -64635,46 +64679,54 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrDoor> for crate::api:
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrExpiries {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrExpiries> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.has_records.into_into_dart().into_dart(),
-            self.expired.into_into_dart().into_dart(),
-            self.within_30.into_into_dart().into_dart(),
-            self.within_60.into_into_dart().into_dart(),
-            self.within_90.into_into_dart().into_dart(),
-            self.rows.into_into_dart().into_dart(),
+            self.0.has_records.into_into_dart().into_dart(),
+            self.0.expired.into_into_dart().into_dart(),
+            self.0.within_30.into_into_dart().into_dart(),
+            self.0.within_60.into_into_dart().into_dart(),
+            self.0.within_90.into_into_dart().into_dart(),
+            self.0.rows.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::HrExpiries {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrExpiries>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::HrExpiries>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrExpiries>>
     for crate::api::core::HrExpiries
 {
-    fn into_into_dart(self) -> crate::api::core::HrExpiries {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrExpiries> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrExpiry {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrExpiry> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.name.into_into_dart().into_dart(),
-            self.person_id.into_into_dart().into_dart(),
-            self.person_name.into_into_dart().into_dart(),
-            self.jurisdiction.into_into_dart().into_dart(),
-            self.expiry.into_into_dart().into_dart(),
-            self.expired.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.person_id.into_into_dart().into_dart(),
+            self.0.person_name.into_into_dart().into_dart(),
+            self.0.jurisdiction.into_into_dart().into_dart(),
+            self.0.expiry.into_into_dart().into_dart(),
+            self.0.expired.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::HrExpiry {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrExpiry> for crate::api::core::HrExpiry {
-    fn into_into_dart(self) -> crate::api::core::HrExpiry {
-        self
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::HrExpiry>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrExpiry>>
+    for crate::api::core::HrExpiry
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrExpiry> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -65140,26 +65192,29 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrLawUpdate>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrLeaveNow {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrLeaveNow> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.person_id.into_into_dart().into_dart(),
-            self.name.into_into_dart().into_dart(),
-            self.leave_type.into_into_dart().into_dart(),
-            self.protected.into_into_dart().into_dart(),
-            self.returns.into_into_dart().into_dart(),
-            self.imminent.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.person_id.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.leave_type.into_into_dart().into_dart(),
+            self.0.protected.into_into_dart().into_dart(),
+            self.0.returns.into_into_dart().into_dart(),
+            self.0.imminent.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::HrLeaveNow {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrLeaveNow>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::HrLeaveNow>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrLeaveNow>>
     for crate::api::core::HrLeaveNow
 {
-    fn into_into_dart(self) -> crate::api::core::HrLeaveNow {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrLeaveNow> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -65296,24 +65351,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrModelRoute>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrMonthPoint {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrMonthPoint> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.month.into_into_dart().into_dart(),
-            self.value.into_into_dart().into_dart(),
+            self.0.month.into_into_dart().into_dart(),
+            self.0.value.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrMonthPoint
+    for FrbWrapper<crate::api::core::HrMonthPoint>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrMonthPoint>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrMonthPoint>>
     for crate::api::core::HrMonthPoint
 {
-    fn into_into_dart(self) -> crate::api::core::HrMonthPoint {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrMonthPoint> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
