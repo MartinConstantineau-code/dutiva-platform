@@ -2395,153 +2395,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func cancelTrade(id: String) throws 
     
     /**
-     * The packages the agent prepared, newest first.
-     */
-    func careersAgentApplications() throws  -> [CareersAgentApplication]
-    
-    /**
-     * Asks the agent to search now (online).
-     */
-    func careersAgentScan() throws  -> CareersAgentScan
-    
-    /**
-     * The job-search agent's settings, as last read.
-     */
-    func careersAgentSettings() throws  -> CareersAgentSettings
-    
-    /**
-     * Skips a package still waiting, queued.
-     */
-    func careersAgentSkip(id: String) throws 
-    
-    /**
-     * Approves a package waiting for review (online); its new status.
-     */
-    func careersAgentSubmit(id: String) throws  -> String
-    
-    /**
-     * The candidate's applications, newest first (offline).
-     */
-    func careersApplications() throws  -> [CareersApplication]
-    
-    /**
-     * Applies to a posting open on `today`, queued; an empty `resume`
-     * sends the profile's. The application's id.
-     */
-    func careersApply(postingId: String, coverLetter: String?, resume: String, today: String) throws  -> String
-    
-    /**
-     * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
-     */
-    func careersBoard(filter: CareersBoardFilter, today: String) throws  -> [CareersPosting]
-    
-    /**
-     * The board's filter choices, from the postings open on `today`.
-     */
-    func careersBoardFacets(today: String) throws  -> CareersFacets
-    
-    /**
-     * Where Claire thinks: `dutiva`, `device` or `own`.
-     */
-    func careersClaireBrain() throws  -> String
-    
-    /**
-     * Files a device model's reply, kept on this device only.
-     */
-    func careersClaireLocalAnswer(threadId: String?, text: String, reply: String) throws  -> CareersClaireReply
-    
-    /**
-     * A turn for a model on this device; a crisis turn has no lines.
-     */
-    func careersClaireLocalTurn(threadId: String?, text: String, lang: String) throws  -> CareersClaireTurn
-    
-    /**
-     * One conversation's messages, oldest first.
-     */
-    func careersClaireMessages(threadId: String) throws  -> [CareersClaireMessage]
-    
-    /**
-     * The candidate's own model, if one is kept.
-     */
-    func careersClaireOwnModel() throws  -> CareersOwnModel?
-    
-    /**
-     * The models an address serves.
-     */
-    func careersClaireOwnProbe(url: String, key: String?) throws  -> [String]
-    
-    /**
-     * Reads Claire's conversations on Dutiva's server again (online).
-     */
-    func careersClaireRefresh() throws 
-    
-    /**
-     * Sends the candidate's words to Claire; a crisis turn goes nowhere.
-     */
-    func careersClaireSend(threadId: String?, text: String, lang: String) throws  -> CareersClaireReply
-    
-    /**
-     * Whether a local model may read the candidate's profile.
-     */
-    func careersClaireSharesProfile() throws  -> Bool
-    
-    /**
-     * Claire's conversations, newest first.
-     */
-    func careersClaireThreads() throws  -> [CareersClaireThread]
-    
-    /**
-     * The candidate agrees, in the consent wording of `version`, to
-     * applications sent on their behalf, up to `daily_cap` a day.
-     */
-    func careersConsentAutoSubmit(version: String, dailyCap: UInt32) throws 
-    
-    /**
-     * Deletes the candidate's profile and its applications (online).
-     */
-    func careersDeleteProfile() throws 
-    
-    /**
-     * Everything the candidate has here, as one JSON file (offline).
-     */
-    func careersExport() throws  -> String
-    
-    /**
-     * One posting as last read; none once it has left the board.
-     */
-    func careersPosting(id: String) throws  -> CareersPosting?
-    
-    /**
-     * The candidate's profile (offline); none before they make one.
-     */
-    func careersProfile() throws  -> CareersProfile?
-    
-    /**
-     * Saves the agent's settings, queued.
-     */
-    func careersSaveAgentSettings(settings: CareersAgentSettings) throws 
-    
-    /**
-     * Saves the candidate's profile, queued; its id.
-     */
-    func careersSaveProfile(profile: CareersProfile) throws  -> String
-    
-    /**
-     * One of the four tools on Dutiva's server (online).
-     */
-    func careersTool(tool: String, jobTitle: String, jobDescription: String, requirements: [String], resume: String) throws  -> CareersToolResult
-    
-    /**
-     * Withdraws one of the candidate's applications, queued.
-     */
-    func careersWithdraw(id: String) throws 
-    
-    /**
-     * Withdraws that consent: back to review.
-     */
-    func careersWithdrawAutoSubmit() throws 
-    
-    /**
      * The words to carry to another Dutiva app (a confirmed memory, not
      * one kept on this device only).
      *
@@ -2600,11 +2453,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Another product, a bad language or time; a store failure.
      */
     func checkups(lang: String, now: String) throws  -> Checkups
-    
-    /**
-     * Forgets the candidate's own model and its key.
-     */
-    func clearCareersClaireOwnModel() throws 
     
     /**
      * Forgets the member's own model and its key.
@@ -2947,11 +2795,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`thread_not_found`); a vault write.
      */
     func forgetAssistantThread(threadId: String) throws 
-    
-    /**
-     * Forgets one conversation kept on this device.
-     */
-    func forgetCareersClaireThread(threadId: String) throws 
     
     /**
      * Deletes one conversation: here, or on the server first (online).
@@ -5769,21 +5612,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setAssistantBrain(brain: String) throws 
     
     /**
-     * Chooses where Claire thinks.
-     */
-    func setCareersClaireBrain(brain: String) throws 
-    
-    /**
-     * Keeps the candidate's own model and, if given, their key.
-     */
-    func setCareersClaireOwnModel(url: String, model: String, key: String?) throws 
-    
-    /**
-     * Turns sharing the profile with a local model on or off.
-     */
-    func setCareersClaireSharesProfile(on: Bool) throws 
-    
-    /**
      * Holds a shared check-in, or unholds it.
      */
     func setCheckinHeld(checkinId: String, held: Bool) throws 
@@ -6524,25 +6352,6 @@ public static func `open`(dbPath: String, key: Data, supabaseUrl: String, anonKe
     return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_constructor_dutivacore_open(
-        FfiConverterString.lower(dbPath),
-        FfiConverterData.lower(key),
-        FfiConverterString.lower(supabaseUrl),
-        FfiConverterString.lower(anonKey),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Dutiva Careers' core (ADR-0026): a candidate's own profile, résumé
-     * and applications and the public board, on HR's project.
-     *
-     * # Errors
-     * `StoreLocked` for a wrong or malformed key.
-     */
-public static func openCareers(dbPath: String, key: Data, supabaseUrl: String, anonKey: String)throws  -> DutivaCore  {
-    return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_careers(
         FfiConverterString.lower(dbPath),
         FfiConverterData.lower(key),
         FfiConverterString.lower(supabaseUrl),
@@ -7394,381 +7203,6 @@ open func cancelTrade(id: String)throws   {try rustCallWithError(FfiConverterTyp
 }
     
     /**
-     * The packages the agent prepared, newest first.
-     */
-open func careersAgentApplications()throws  -> [CareersAgentApplication]  {
-    return try  FfiConverterSequenceTypeCareersAgentApplication.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_applications(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Asks the agent to search now (online).
-     */
-open func careersAgentScan()throws  -> CareersAgentScan  {
-    return try  FfiConverterTypeCareersAgentScan_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_scan(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The job-search agent's settings, as last read.
-     */
-open func careersAgentSettings()throws  -> CareersAgentSettings  {
-    return try  FfiConverterTypeCareersAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_settings(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Skips a package still waiting, queued.
-     */
-open func careersAgentSkip(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_skip(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Approves a package waiting for review (online); its new status.
-     */
-open func careersAgentSubmit(id: String)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_submit(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The candidate's applications, newest first (offline).
-     */
-open func careersApplications()throws  -> [CareersApplication]  {
-    return try  FfiConverterSequenceTypeCareersApplication.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_applications(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Applies to a posting open on `today`, queued; an empty `resume`
-     * sends the profile's. The application's id.
-     */
-open func careersApply(postingId: String, coverLetter: String?, resume: String, today: String)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_apply(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(postingId),
-        FfiConverterOptionString.lower(coverLetter),
-        FfiConverterString.lower(resume),
-        FfiConverterString.lower(today),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
-     */
-open func careersBoard(filter: CareersBoardFilter, today: String)throws  -> [CareersPosting]  {
-    return try  FfiConverterSequenceTypeCareersPosting.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_board(
-            self.uniffiCloneHandle(),
-        FfiConverterTypeCareersBoardFilter_lower(filter),
-        FfiConverterString.lower(today),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The board's filter choices, from the postings open on `today`.
-     */
-open func careersBoardFacets(today: String)throws  -> CareersFacets  {
-    return try  FfiConverterTypeCareersFacets_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_board_facets(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(today),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Where Claire thinks: `dutiva`, `device` or `own`.
-     */
-open func careersClaireBrain()throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_brain(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Files a device model's reply, kept on this device only.
-     */
-open func careersClaireLocalAnswer(threadId: String?, text: String, reply: String)throws  -> CareersClaireReply  {
-    return try  FfiConverterTypeCareersClaireReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_local_answer(
-            self.uniffiCloneHandle(),
-        FfiConverterOptionString.lower(threadId),
-        FfiConverterString.lower(text),
-        FfiConverterString.lower(reply),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * A turn for a model on this device; a crisis turn has no lines.
-     */
-open func careersClaireLocalTurn(threadId: String?, text: String, lang: String)throws  -> CareersClaireTurn  {
-    return try  FfiConverterTypeCareersClaireTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_local_turn(
-            self.uniffiCloneHandle(),
-        FfiConverterOptionString.lower(threadId),
-        FfiConverterString.lower(text),
-        FfiConverterString.lower(lang),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * One conversation's messages, oldest first.
-     */
-open func careersClaireMessages(threadId: String)throws  -> [CareersClaireMessage]  {
-    return try  FfiConverterSequenceTypeCareersClaireMessage.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_messages(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(threadId),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The candidate's own model, if one is kept.
-     */
-open func careersClaireOwnModel()throws  -> CareersOwnModel?  {
-    return try  FfiConverterOptionTypeCareersOwnModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_own_model(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The models an address serves.
-     */
-open func careersClaireOwnProbe(url: String, key: String?)throws  -> [String]  {
-    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_own_probe(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(url),
-        FfiConverterOptionString.lower(key),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Reads Claire's conversations on Dutiva's server again (online).
-     */
-open func careersClaireRefresh()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_refresh(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Sends the candidate's words to Claire; a crisis turn goes nowhere.
-     */
-open func careersClaireSend(threadId: String?, text: String, lang: String)throws  -> CareersClaireReply  {
-    return try  FfiConverterTypeCareersClaireReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_send(
-            self.uniffiCloneHandle(),
-        FfiConverterOptionString.lower(threadId),
-        FfiConverterString.lower(text),
-        FfiConverterString.lower(lang),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Whether a local model may read the candidate's profile.
-     */
-open func careersClaireSharesProfile()throws  -> Bool  {
-    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_shares_profile(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Claire's conversations, newest first.
-     */
-open func careersClaireThreads()throws  -> [CareersClaireThread]  {
-    return try  FfiConverterSequenceTypeCareersClaireThread.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_threads(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The candidate agrees, in the consent wording of `version`, to
-     * applications sent on their behalf, up to `daily_cap` a day.
-     */
-open func careersConsentAutoSubmit(version: String, dailyCap: UInt32)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_consent_auto_submit(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(version),
-        FfiConverterUInt32.lower(dailyCap),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Deletes the candidate's profile and its applications (online).
-     */
-open func careersDeleteProfile()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_delete_profile(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Everything the candidate has here, as one JSON file (offline).
-     */
-open func careersExport()throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_export(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * One posting as last read; none once it has left the board.
-     */
-open func careersPosting(id: String)throws  -> CareersPosting?  {
-    return try  FfiConverterOptionTypeCareersPosting.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_posting(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The candidate's profile (offline); none before they make one.
-     */
-open func careersProfile()throws  -> CareersProfile?  {
-    return try  FfiConverterOptionTypeCareersProfile.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_profile(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Saves the agent's settings, queued.
-     */
-open func careersSaveAgentSettings(settings: CareersAgentSettings)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_save_agent_settings(
-            self.uniffiCloneHandle(),
-        FfiConverterTypeCareersAgentSettings_lower(settings),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Saves the candidate's profile, queued; its id.
-     */
-open func careersSaveProfile(profile: CareersProfile)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_save_profile(
-            self.uniffiCloneHandle(),
-        FfiConverterTypeCareersProfile_lower(profile),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * One of the four tools on Dutiva's server (online).
-     */
-open func careersTool(tool: String, jobTitle: String, jobDescription: String, requirements: [String], resume: String)throws  -> CareersToolResult  {
-    return try  FfiConverterTypeCareersToolResult_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_tool(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(tool),
-        FfiConverterString.lower(jobTitle),
-        FfiConverterString.lower(jobDescription),
-        FfiConverterSequenceString.lower(requirements),
-        FfiConverterString.lower(resume),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Withdraws one of the candidate's applications, queued.
-     */
-open func careersWithdraw(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Withdraws that consent: back to review.
-     */
-open func careersWithdrawAutoSubmit()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw_auto_submit(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-}
-}
-    
-    /**
      * The words to carry to another Dutiva app (a confirmed memory, not
      * one kept on this device only).
      *
@@ -7884,17 +7318,6 @@ open func checkups(lang: String, now: String)throws  -> Checkups  {
         FfiConverterString.lower(now),uniffiCallStatus
     )
 })
-}
-    
-    /**
-     * Forgets the candidate's own model and its key.
-     */
-open func clearCareersClaireOwnModel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_clear_careers_claire_own_model(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-}
 }
     
     /**
@@ -8568,18 +7991,6 @@ open func forYouFeed(today: String)throws  -> [FeedItemView]  {
 open func forgetAssistantThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_forget_assistant_thread(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(threadId),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Forgets one conversation kept on this device.
-     */
-open func forgetCareersClaireThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_forget_careers_claire_thread(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(threadId),uniffiCallStatus
     )
@@ -15273,44 +14684,6 @@ open func setAssistantBrain(brain: String)throws   {try rustCallWithError(FfiCon
     uniffi_dutiva_uniffi_fn_method_dutivacore_set_assistant_brain(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(brain),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Chooses where Claire thinks.
-     */
-open func setCareersClaireBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_set_careers_claire_brain(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(brain),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Keeps the candidate's own model and, if given, their key.
-     */
-open func setCareersClaireOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_set_careers_claire_own_model(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(url),
-        FfiConverterString.lower(model),
-        FfiConverterOptionString.lower(key),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Turns sharing the profile with a local model on or off.
-     */
-open func setCareersClaireSharesProfile(on: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_set_careers_claire_shares_profile(
-            self.uniffiCloneHandle(),
-        FfiConverterBool.lower(on),uniffiCallStatus
     )
 }
 }
@@ -75831,93 +75204,6 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_trade() != 26713) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_applications() != 16101) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_scan() != 17446) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_settings() != 42187) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_skip() != 15683) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_submit() != 57060) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_applications() != 13476) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_apply() != 45605) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board() != 5722) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board_facets() != 20529) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_brain() != 54797) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_local_answer() != 19099) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_local_turn() != 39643) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_messages() != 9041) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_own_model() != 65153) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_own_probe() != 59603) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_refresh() != 18992) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_send() != 24850) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_shares_profile() != 51959) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_threads() != 33594) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_consent_auto_submit() != 53107) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_delete_profile() != 4542) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_export() != 58566) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_posting() != 35411) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_profile() != 2636) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_save_agent_settings() != 10625) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_save_profile() != 34047) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_tool() != 5194) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw() != 35129) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw_auto_submit() != 28680) {
-        return InitializationResult.apiChecksumMismatch
-    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_carry_text() != 3845) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -75937,9 +75223,6 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups() != 20582) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_careers_claire_own_model() != 25151) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_hr_advisor_own_model() != 38752) {
@@ -76078,9 +75361,6 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_assistant_thread() != 49027) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_careers_claire_thread() != 23291) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread() != 61983) {
@@ -77547,15 +76827,6 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_assistant_brain() != 55372) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_careers_claire_brain() != 50427) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_careers_claire_own_model() != 37787) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_careers_claire_shares_profile() != 17255) {
-        return InitializationResult.apiChecksumMismatch
-    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_checkin_held() != 47959) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -78145,9 +77416,6 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open() != 27677) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_careers() != 34709) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr() != 16377) {

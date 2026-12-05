@@ -623,7 +623,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidCareers("not_careers")` outside Careers; a store failure.
-    pub fn careers_profile(&self) -> Result<Option<CareersProfile>> {
+    pub(crate) fn careers_profile(&self) -> Result<Option<CareersProfile>> {
         self.careers_product()?;
         Ok(self
             .db()
@@ -639,7 +639,7 @@ impl Core {
     /// # Errors
     /// `SignedOut`; `InvalidCareers` (`blank_name`, `bad_email`, `bad_url`,
     /// `bad_work_authorization`, `too_long`).
-    pub fn careers_save_profile(&self, profile: CareersProfile) -> Result<String> {
+    pub(crate) fn careers_save_profile(&self, profile: CareersProfile) -> Result<String> {
         self.careers_product()?;
         let user = self.careers_user()?;
         let p = clean_profile(profile)?;
@@ -682,7 +682,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidCareers("not_careers")`; a store failure.
-    pub fn careers_board(
+    pub(crate) fn careers_board(
         &self,
         filter: &CareersBoardFilter,
         today: &str,
@@ -695,7 +695,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::careers_board`].
-    pub fn careers_board_facets(&self, today: &str) -> Result<CareersFacets> {
+    pub(crate) fn careers_board_facets(&self, today: &str) -> Result<CareersFacets> {
         self.careers_product()?;
         let open: Vec<CareersPosting> = self
             .careers_postings()?
@@ -709,7 +709,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::careers_board`].
-    pub fn careers_posting(&self, id: &str) -> Result<Option<CareersPosting>> {
+    pub(crate) fn careers_posting(&self, id: &str) -> Result<Option<CareersPosting>> {
         self.careers_product()?;
         Ok(self
             .db()
@@ -722,7 +722,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::careers_board`].
-    pub fn careers_applications(&self) -> Result<Vec<CareersApplication>> {
+    pub(crate) fn careers_applications(&self) -> Result<Vec<CareersApplication>> {
         self.careers_product()?;
         // Read first: the store's lock is taken again for each posting.
         let rows = self.db().careers_all(Kind::Application)?;
@@ -771,7 +771,7 @@ impl Core {
     /// # Errors
     /// `InvalidCareers` (`no_profile`, `no_posting`, `posting_closed`,
     /// `already_applied`, `blank_resume`, `too_long`).
-    pub fn careers_apply(
+    pub(crate) fn careers_apply(
         &self,
         posting_id: &str,
         cover_letter: Option<String>,
@@ -824,7 +824,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidCareers` (`not_found`, `application_closed`).
-    pub fn careers_withdraw(&self, id: &str) -> Result<()> {
+    pub(crate) fn careers_withdraw(&self, id: &str) -> Result<()> {
         self.careers_product()?;
         let mut body = self
             .db()

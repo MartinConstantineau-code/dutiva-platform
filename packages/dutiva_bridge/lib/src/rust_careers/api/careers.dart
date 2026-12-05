@@ -8,6 +8,9 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+// These functions are ignored because they are not marked as `pub`: `careers_agent_in`, `careers_agent_out`, `careers_application_out`, `careers_package_out`, `careers_profile_in`, `careers_profile_out`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`
+
 /// A résumé file's words, read into the profile's fields (PDF, Word or
 /// plain text, on the device).
 CareersResumeFields careersReadResume({required String name, required List<int> bytes}) =>
@@ -239,4 +242,1021 @@ abstract class CareersCore implements RustOpaqueInterface {
 
   /// Verifies the emailed sign-in code.
   Future<void> verifyCode({required String email, required String code});
+}
+
+/// One package the agent prepared.
+class CareersAgentApplication {
+  /// The package's id.
+  final String id;
+
+  /// Its status.
+  final String status;
+
+  /// The employer.
+  final String company;
+
+  /// The role.
+  final String title;
+
+  /// Where.
+  final String location;
+
+  /// The posting.
+  final String url;
+
+  /// Where to apply by hand.
+  final String? applyUrl;
+
+  /// `greenhouse` or `lever`.
+  final String source;
+
+  /// The résumé the agent tailored.
+  final String tailoredResume;
+
+  /// The cover letter it wrote.
+  final String coverLetter;
+
+  /// The server's match score.
+  final int? matchScore;
+
+  /// `greenhouse_api` or `manual`, once sent.
+  final String? channel;
+
+  /// When it was sent (RFC 3339).
+  final String? submittedAt;
+
+  /// What went wrong, if it did.
+  final String? error;
+
+  /// When it was prepared (RFC 3339).
+  final String createdAt;
+
+  /// The candidate may approve or skip it now.
+  final bool awaiting;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code for the last change, if any.
+  final String? syncError;
+
+  const CareersAgentApplication({
+    required this.id,
+    required this.status,
+    required this.company,
+    required this.title,
+    required this.location,
+    required this.url,
+    this.applyUrl,
+    required this.source,
+    required this.tailoredResume,
+    required this.coverLetter,
+    this.matchScore,
+    this.channel,
+    this.submittedAt,
+    this.error,
+    required this.createdAt,
+    required this.awaiting,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      status.hashCode ^
+      company.hashCode ^
+      title.hashCode ^
+      location.hashCode ^
+      url.hashCode ^
+      applyUrl.hashCode ^
+      source.hashCode ^
+      tailoredResume.hashCode ^
+      coverLetter.hashCode ^
+      matchScore.hashCode ^
+      channel.hashCode ^
+      submittedAt.hashCode ^
+      error.hashCode ^
+      createdAt.hashCode ^
+      awaiting.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersAgentApplication &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          status == other.status &&
+          company == other.company &&
+          title == other.title &&
+          location == other.location &&
+          url == other.url &&
+          applyUrl == other.applyUrl &&
+          source == other.source &&
+          tailoredResume == other.tailoredResume &&
+          coverLetter == other.coverLetter &&
+          matchScore == other.matchScore &&
+          channel == other.channel &&
+          submittedAt == other.submittedAt &&
+          error == other.error &&
+          createdAt == other.createdAt &&
+          awaiting == other.awaiting &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// What a search found and did.
+class CareersAgentScan {
+  /// Postings found.
+  final int discovered;
+
+  /// Postings scored.
+  final int scored;
+
+  /// Packages prepared.
+  final int prepared;
+
+  /// Packages sent.
+  final int submitted;
+
+  /// Boards or postings that failed.
+  final int errors;
+
+  const CareersAgentScan({
+    required this.discovered,
+    required this.scored,
+    required this.prepared,
+    required this.submitted,
+    required this.errors,
+  });
+
+  @override
+  int get hashCode =>
+      discovered.hashCode ^
+      scored.hashCode ^
+      prepared.hashCode ^
+      submitted.hashCode ^
+      errors.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersAgentScan &&
+          runtimeType == other.runtimeType &&
+          discovered == other.discovered &&
+          scored == other.scored &&
+          prepared == other.prepared &&
+          submitted == other.submitted &&
+          errors == other.errors;
+}
+
+/// The job-search agent's settings.
+class CareersAgentSettings {
+  /// The agent watches the boards.
+  final bool enabled;
+
+  /// `review` or `auto_submit` (only while the candidate's consent
+  /// stands).
+  final String autonomy;
+
+  /// Words a role must match.
+  final List<String> keywords;
+
+  /// Places a role may be.
+  final List<String> locations;
+
+  /// Remote roles count.
+  final bool remoteOk;
+
+  /// The server's match score a posting must reach.
+  final int minMatchScore;
+
+  /// The boards watched, as `ats:slug`.
+  final List<String> boards;
+
+  /// The most it sends in a day.
+  final int dailyApplyCap;
+
+  /// When the candidate agreed to applications sent on their behalf;
+  /// none without consent. Read only.
+  final String? autoSubmitConsentedAt;
+
+  /// The daily limit they agreed to. Read only.
+  final int? autoSubmitConsentedCap;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code for the last change, if any.
+  final String? syncError;
+
+  const CareersAgentSettings({
+    required this.enabled,
+    required this.autonomy,
+    required this.keywords,
+    required this.locations,
+    required this.remoteOk,
+    required this.minMatchScore,
+    required this.boards,
+    required this.dailyApplyCap,
+    this.autoSubmitConsentedAt,
+    this.autoSubmitConsentedCap,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  @override
+  int get hashCode =>
+      enabled.hashCode ^
+      autonomy.hashCode ^
+      keywords.hashCode ^
+      locations.hashCode ^
+      remoteOk.hashCode ^
+      minMatchScore.hashCode ^
+      boards.hashCode ^
+      dailyApplyCap.hashCode ^
+      autoSubmitConsentedAt.hashCode ^
+      autoSubmitConsentedCap.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersAgentSettings &&
+          runtimeType == other.runtimeType &&
+          enabled == other.enabled &&
+          autonomy == other.autonomy &&
+          keywords == other.keywords &&
+          locations == other.locations &&
+          remoteOk == other.remoteOk &&
+          minMatchScore == other.minMatchScore &&
+          boards == other.boards &&
+          dailyApplyCap == other.dailyApplyCap &&
+          autoSubmitConsentedAt == other.autoSubmitConsentedAt &&
+          autoSubmitConsentedCap == other.autoSubmitConsentedCap &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// One of the candidate's applications.
+class CareersApplication {
+  /// The application's id.
+  final String id;
+
+  /// The posting it answers.
+  final String postingId;
+
+  /// The posting's title, if still on the board.
+  final String? postingTitle;
+
+  /// The employer, if the posting is still on the board.
+  final String? organizationName;
+
+  /// Its status.
+  final String status;
+
+  /// When it was sent (RFC 3339; empty until the server has it).
+  final String appliedAt;
+
+  /// The cover letter sent with it.
+  final String? coverLetter;
+
+  /// The résumé as sent.
+  final String resume;
+
+  /// The candidate may withdraw it now.
+  final bool mayWithdraw;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code for the last change, if any.
+  final String? syncError;
+
+  const CareersApplication({
+    required this.id,
+    required this.postingId,
+    this.postingTitle,
+    this.organizationName,
+    required this.status,
+    required this.appliedAt,
+    this.coverLetter,
+    required this.resume,
+    required this.mayWithdraw,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      postingId.hashCode ^
+      postingTitle.hashCode ^
+      organizationName.hashCode ^
+      status.hashCode ^
+      appliedAt.hashCode ^
+      coverLetter.hashCode ^
+      resume.hashCode ^
+      mayWithdraw.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersApplication &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          postingId == other.postingId &&
+          postingTitle == other.postingTitle &&
+          organizationName == other.organizationName &&
+          status == other.status &&
+          appliedAt == other.appliedAt &&
+          coverLetter == other.coverLetter &&
+          resume == other.resume &&
+          mayWithdraw == other.mayWithdraw &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// What the board shows: every field empty or zero shows everything.
+class CareersBoardFilter {
+  /// Words to look for in the title, team, place, employer and type.
+  final String query;
+
+  /// One location, exactly.
+  final String location;
+
+  /// `remote`, `hybrid` or `onsite`.
+  final String workplace;
+
+  /// One employer, exactly.
+  final String employer;
+
+  /// One team, exactly.
+  final String department;
+
+  /// A yearly salary the posting must reach (one of `SALARY_BANDS`).
+  final int salaryMin;
+
+  /// `newest` (the default) or `relevance` (with words to rank by).
+  final String sort;
+
+  const CareersBoardFilter({
+    required this.query,
+    required this.location,
+    required this.workplace,
+    required this.employer,
+    required this.department,
+    required this.salaryMin,
+    required this.sort,
+  });
+
+  @override
+  int get hashCode =>
+      query.hashCode ^
+      location.hashCode ^
+      workplace.hashCode ^
+      employer.hashCode ^
+      department.hashCode ^
+      salaryMin.hashCode ^
+      sort.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersBoardFilter &&
+          runtimeType == other.runtimeType &&
+          query == other.query &&
+          location == other.location &&
+          workplace == other.workplace &&
+          employer == other.employer &&
+          department == other.department &&
+          salaryMin == other.salaryMin &&
+          sort == other.sort;
+}
+
+/// One line of a turn for a device model.
+class CareersChatLine {
+  /// `system`, `user` or `assistant`.
+  final String role;
+
+  /// The words.
+  final String content;
+
+  const CareersChatLine({required this.role, required this.content});
+
+  @override
+  int get hashCode => role.hashCode ^ content.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersChatLine &&
+          runtimeType == other.runtimeType &&
+          role == other.role &&
+          content == other.content;
+}
+
+/// One message in a conversation.
+class CareersClaireMessage {
+  /// `user` or `assistant`.
+  final String role;
+
+  /// The words.
+  final String content;
+
+  /// When (RFC 3339), if known.
+  final String? at;
+
+  const CareersClaireMessage({required this.role, required this.content, this.at});
+
+  @override
+  int get hashCode => role.hashCode ^ content.hashCode ^ at.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersClaireMessage &&
+          runtimeType == other.runtimeType &&
+          role == other.role &&
+          content == other.content &&
+          at == other.at;
+}
+
+/// What a send gave back.
+class CareersClaireReply {
+  /// `reply`, or `crisis` (show the fixed reply and the 988 card).
+  final String kind;
+
+  /// The conversation it went into (none for a crisis turn on a device).
+  final String? threadId;
+
+  /// Claire's words (the fixed reply for a crisis turn).
+  final String reply;
+
+  /// A crisis turn about someone else being in danger: 911 first.
+  final bool others;
+
+  /// Up to three short things to ask next.
+  final List<String> suggests;
+
+  /// Where her answer came from, as the server named it.
+  final List<String> sources;
+
+  const CareersClaireReply({
+    required this.kind,
+    this.threadId,
+    required this.reply,
+    required this.others,
+    required this.suggests,
+    required this.sources,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      threadId.hashCode ^
+      reply.hashCode ^
+      others.hashCode ^
+      suggests.hashCode ^
+      sources.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersClaireReply &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          threadId == other.threadId &&
+          reply == other.reply &&
+          others == other.others &&
+          suggests == other.suggests &&
+          sources == other.sources;
+}
+
+/// One conversation with Claire.
+class CareersClaireThread {
+  /// Its id (`local-…` on this device; `default` the server's first).
+  final String id;
+
+  /// Its title, or its first words.
+  final String title;
+
+  /// When it last changed (RFC 3339).
+  final String? updatedAt;
+
+  /// Kept on this device only.
+  final bool local;
+
+  const CareersClaireThread({
+    required this.id,
+    required this.title,
+    this.updatedAt,
+    required this.local,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersClaireThread &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          updatedAt == other.updatedAt &&
+          local == other.local;
+}
+
+/// A turn built for a model on this device.
+class CareersClaireTurn {
+  /// `turn` (run the model on `lines`) or `crisis` (show the fixed reply
+  /// and the 988 card; no model runs, nothing is kept).
+  final String kind;
+
+  /// A crisis turn about someone else: 911 first.
+  final bool others;
+
+  /// The fixed reply for a crisis turn.
+  final String? crisisReply;
+
+  /// Claire's rules, then the conversation, then the words.
+  final List<CareersChatLine> lines;
+
+  const CareersClaireTurn({
+    required this.kind,
+    required this.others,
+    this.crisisReply,
+    required this.lines,
+  });
+
+  @override
+  int get hashCode => kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersClaireTurn &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          others == other.others &&
+          crisisReply == other.crisisReply &&
+          lines == other.lines;
+}
+
+/// The choices the board's filters offer, from what is on it.
+class CareersFacets {
+  /// The locations, sorted.
+  final List<String> locations;
+
+  /// The employers, sorted.
+  final List<String> employers;
+
+  /// The teams, sorted.
+  final List<String> departments;
+
+  /// `remote`, `hybrid`, `onsite`, those present, in that order.
+  final List<String> workplaces;
+
+  /// The salary floors at least one posting reaches.
+  final Uint32List salaryBands;
+
+  const CareersFacets({
+    required this.locations,
+    required this.employers,
+    required this.departments,
+    required this.workplaces,
+    required this.salaryBands,
+  });
+
+  @override
+  int get hashCode =>
+      locations.hashCode ^
+      employers.hashCode ^
+      departments.hashCode ^
+      workplaces.hashCode ^
+      salaryBands.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersFacets &&
+          runtimeType == other.runtimeType &&
+          locations == other.locations &&
+          employers == other.employers &&
+          departments == other.departments &&
+          workplaces == other.workplaces &&
+          salaryBands == other.salaryBands;
+}
+
+/// The candidate's own model, as kept (the key never leaves the vault
+/// through this view).
+class CareersOwnModel {
+  /// The `OpenAI`-style base address.
+  final String url;
+
+  /// The model's name there.
+  final String model;
+
+  /// A key is kept for it.
+  final bool hasKey;
+
+  /// A cloud provider: what they type goes to it, under its terms.
+  final bool cloud;
+
+  const CareersOwnModel({
+    required this.url,
+    required this.model,
+    required this.hasKey,
+    required this.cloud,
+  });
+
+  @override
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersOwnModel &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          model == other.model &&
+          hasKey == other.hasKey &&
+          cloud == other.cloud;
+}
+
+/// One posting on the public board (`public_job_postings`: active ones,
+/// with their organization's name).
+class CareersPosting {
+  /// The posting's id.
+  final String id;
+
+  /// Its address on the web board.
+  final String slug;
+
+  /// The employer.
+  final String organizationName;
+
+  /// The role.
+  final String title;
+
+  /// The team.
+  final String department;
+
+  /// Where.
+  final String location;
+
+  /// As the employer wrote it ("Full-time", "Temps partiel").
+  final String employment;
+
+  /// The role, in the employer's words.
+  final String description;
+
+  /// What it asks for.
+  final List<String> requirements;
+
+  /// What the role does.
+  final List<String> responsibilities;
+
+  /// What it offers.
+  final List<String> benefits;
+
+  /// The salary's floor, as decimal text, if published.
+  final String? salaryMin;
+
+  /// The salary's ceiling, as decimal text, if published.
+  final String? salaryMax;
+
+  /// `year` or `hour`.
+  final String salaryPeriod;
+
+  /// A word from the employer.
+  final String? employerBlurb;
+
+  /// When it was posted (RFC 3339).
+  final String? posted;
+
+  /// When applications close (RFC 3339), if they do.
+  final String? closing;
+
+  /// `remote`, `hybrid` or `onsite`, read from its location and type.
+  final String workplace;
+
+  const CareersPosting({
+    required this.id,
+    required this.slug,
+    required this.organizationName,
+    required this.title,
+    required this.department,
+    required this.location,
+    required this.employment,
+    required this.description,
+    required this.requirements,
+    required this.responsibilities,
+    required this.benefits,
+    this.salaryMin,
+    this.salaryMax,
+    required this.salaryPeriod,
+    this.employerBlurb,
+    this.posted,
+    this.closing,
+    required this.workplace,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      slug.hashCode ^
+      organizationName.hashCode ^
+      title.hashCode ^
+      department.hashCode ^
+      location.hashCode ^
+      employment.hashCode ^
+      description.hashCode ^
+      requirements.hashCode ^
+      responsibilities.hashCode ^
+      benefits.hashCode ^
+      salaryMin.hashCode ^
+      salaryMax.hashCode ^
+      salaryPeriod.hashCode ^
+      employerBlurb.hashCode ^
+      posted.hashCode ^
+      closing.hashCode ^
+      workplace.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersPosting &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          slug == other.slug &&
+          organizationName == other.organizationName &&
+          title == other.title &&
+          department == other.department &&
+          location == other.location &&
+          employment == other.employment &&
+          description == other.description &&
+          requirements == other.requirements &&
+          responsibilities == other.responsibilities &&
+          benefits == other.benefits &&
+          salaryMin == other.salaryMin &&
+          salaryMax == other.salaryMax &&
+          salaryPeriod == other.salaryPeriod &&
+          employerBlurb == other.employerBlurb &&
+          posted == other.posted &&
+          closing == other.closing &&
+          workplace == other.workplace;
+}
+
+/// The candidate's profile, with their résumé as text.
+class CareersProfile {
+  /// The profile's id (empty before the first save).
+  final String id;
+
+  /// Their name.
+  final String name;
+
+  /// The email employers reach them at.
+  final String email;
+
+  /// A phone number.
+  final String? phone;
+
+  /// Where they are.
+  final String location;
+
+  /// A line under their name.
+  final String headline;
+
+  /// A few sentences about them.
+  final String summary;
+
+  /// Their résumé, as text.
+  final String resumeText;
+
+  /// A cover letter they reuse.
+  final String? coverLetter;
+
+  /// Their `LinkedIn` address.
+  final String? linkedin;
+
+  /// Their own site.
+  final String? website;
+
+  /// Their current role.
+  final String? currentRole;
+
+  /// Years of experience, 0 to 60.
+  final int? yearsExperience;
+
+  /// `authorized`, `needs_sponsorship` or `unknown`.
+  final String workAuthorization;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code for the last change, if any.
+  final String? syncError;
+
+  const CareersProfile({
+    required this.id,
+    required this.name,
+    required this.email,
+    this.phone,
+    required this.location,
+    required this.headline,
+    required this.summary,
+    required this.resumeText,
+    this.coverLetter,
+    this.linkedin,
+    this.website,
+    this.currentRole,
+    this.yearsExperience,
+    required this.workAuthorization,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<CareersProfile> default_() =>
+      RustLibCareers.instance.api.crateApiCareersCareersProfileDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      email.hashCode ^
+      phone.hashCode ^
+      location.hashCode ^
+      headline.hashCode ^
+      summary.hashCode ^
+      resumeText.hashCode ^
+      coverLetter.hashCode ^
+      linkedin.hashCode ^
+      website.hashCode ^
+      currentRole.hashCode ^
+      yearsExperience.hashCode ^
+      workAuthorization.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersProfile &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          email == other.email &&
+          phone == other.phone &&
+          location == other.location &&
+          headline == other.headline &&
+          summary == other.summary &&
+          resumeText == other.resumeText &&
+          coverLetter == other.coverLetter &&
+          linkedin == other.linkedin &&
+          website == other.website &&
+          currentRole == other.currentRole &&
+          yearsExperience == other.yearsExperience &&
+          workAuthorization == other.workAuthorization &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// What a résumé says, as far as the rules can tell; `None` where they
+/// cannot.
+class CareersResumeFields {
+  /// The résumé's words, cut to the profile's limit.
+  final String text;
+
+  /// The name at the top.
+  final String? name;
+
+  /// An email address.
+  final String? email;
+
+  /// A phone number.
+  final String? phone;
+
+  /// A `LinkedIn` address.
+  final String? linkedin;
+
+  /// Another web address.
+  final String? website;
+
+  /// "City, ON" or "City, Canada" near the top.
+  final String? location;
+
+  /// The line under the name.
+  final String? headline;
+
+  /// The summary section.
+  final String? summary;
+
+  /// The current role.
+  final String? currentRole;
+
+  /// "10+ years of experience".
+  final int? yearsExperience;
+
+  const CareersResumeFields({
+    required this.text,
+    this.name,
+    this.email,
+    this.phone,
+    this.linkedin,
+    this.website,
+    this.location,
+    this.headline,
+    this.summary,
+    this.currentRole,
+    this.yearsExperience,
+  });
+
+  @override
+  int get hashCode =>
+      text.hashCode ^
+      name.hashCode ^
+      email.hashCode ^
+      phone.hashCode ^
+      linkedin.hashCode ^
+      website.hashCode ^
+      location.hashCode ^
+      headline.hashCode ^
+      summary.hashCode ^
+      currentRole.hashCode ^
+      yearsExperience.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersResumeFields &&
+          runtimeType == other.runtimeType &&
+          text == other.text &&
+          name == other.name &&
+          email == other.email &&
+          phone == other.phone &&
+          linkedin == other.linkedin &&
+          website == other.website &&
+          location == other.location &&
+          headline == other.headline &&
+          summary == other.summary &&
+          currentRole == other.currentRole &&
+          yearsExperience == other.yearsExperience;
+}
+
+/// What one of the four tools gave back; the fields its tool fills.
+class CareersToolResult {
+  /// `tailor-resume`, `cover-letter`, `match-score` or `interview-prep`.
+  final String tool;
+
+  /// The tailored résumé or the cover letter.
+  final String? text;
+
+  /// The match score (0 to 100).
+  final int? score;
+
+  /// What to change to match better.
+  final List<String> suggestions;
+
+  /// Questions to prepare for.
+  final List<String> questions;
+
+  /// Points to make.
+  final List<String> talkingPoints;
+
+  const CareersToolResult({
+    required this.tool,
+    this.text,
+    this.score,
+    required this.suggestions,
+    required this.questions,
+    required this.talkingPoints,
+  });
+
+  @override
+  int get hashCode =>
+      tool.hashCode ^
+      text.hashCode ^
+      score.hashCode ^
+      suggestions.hashCode ^
+      questions.hashCode ^
+      talkingPoints.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CareersToolResult &&
+          runtimeType == other.runtimeType &&
+          tool == other.tool &&
+          text == other.text &&
+          score == other.score &&
+          suggestions == other.suggestions &&
+          questions == other.questions &&
+          talkingPoints == other.talkingPoints;
 }

@@ -67,7 +67,7 @@ class RustLibCareers
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1220196735;
+  int get rustContentHash => 722727703;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -341,6 +341,8 @@ abstract class RustLibCareersApi extends BaseApi {
     required CareersProfile profile,
     required CareersResumeFields read,
   });
+
+  Future<CareersProfile> crateApiCareersCareersProfileDefault();
 
   CareersResumeFields crateApiCareersCareersReadResume({
     required String name,
@@ -2105,6 +2107,25 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
       const TaskConstMeta(debugName: "careers_prefill_profile", argNames: ["profile", "read"]);
 
   @override
+  Future<CareersProfile> crateApiCareersCareersProfileDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 61, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_careers_profile, decodeErrorData: null),
+        constMeta: kCrateApiCareersCareersProfileDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCareersCareersProfileDefaultConstMeta =>
+      const TaskConstMeta(debugName: "careers_profile_default", argNames: []);
+
+  @override
   CareersResumeFields crateApiCareersCareersReadResume({
     required String name,
     required List<int> bytes,
@@ -2115,7 +2136,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(name, serializer);
           sse_encode_list_prim_u_8_loose(bytes, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 61)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 62)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_resume_fields,

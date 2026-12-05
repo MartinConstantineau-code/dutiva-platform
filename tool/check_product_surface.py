@@ -2,10 +2,10 @@
 """Proves an app's generated-bridge calls are real in its product build.
 
 Most apps still use flutter_rust_bridge's monolithic Dart surface, so the
-compiler cannot catch a call into another product's typed stub. Library has
-its own generated product surface (ADR-0031); this check also proves its app
-no longer imports the monolithic bridge. This is the static release-build
-check behind tool/check_product_features.sh.
+compiler cannot catch a call into another product's typed stub. Library and
+Careers have their own generated product surfaces (ADR-0031); this check
+also proves their apps no longer import the monolithic bridge. This is the
+static release-build check behind tool/check_product_features.sh.
 """
 import os
 import re
@@ -13,7 +13,10 @@ import sys
 
 PRODUCTS = "invest wellness hr careers press ops sentinel library".split()
 CORE = "packages/dutiva_bridge/rust/src/api/core.rs"
-LIBRARY = "packages/dutiva_bridge/rust/src/api/library.rs"
+PRODUCT_MODULES = {
+    "library": "packages/dutiva_bridge/rust/src/api/library.rs",
+    "careers": "packages/dutiva_bridge/rust/src/api/careers.rs",
+}
 
 
 def camel(snake):
@@ -36,13 +39,14 @@ def bridge_availability():
         else:
             products = set(PRODUCTS)
         available.setdefault(name, set()).update(products)
-    # Library's generated product surface is separate from the monolith
-    # (ADR-0031). Every method in its module is real for Library.
-    if os.path.exists(LIBRARY):
-        text = open(LIBRARY).read()
-        for match in method.finditer(text):
-            name = match.group(2)
-            available.setdefault(name, set()).add("library")
+    # Generated product surfaces are separate from the monolith (ADR-0031).
+    # Every method in a product module is real for that product.
+    for product, path in PRODUCT_MODULES.items():
+        if os.path.exists(path):
+            text = open(path).read()
+            for match in method.finditer(text):
+                name = match.group(2)
+                available.setdefault(name, set()).add(product)
     return {camel(name): products for name, products in available.items()}
 
 
@@ -56,7 +60,7 @@ def app_bridge_calls(app):
         for filename in files:
             if filename.endswith(".dart"):
                 text = open(os.path.join(root, filename)).read()
-                calls.update(re.findall(r"(?:DutivaCore|LibraryCore)\.([a-z][A-Za-z0-9]*)\s*\(", text))
+                calls.update(re.findall(r"(?:DutivaCore|LibraryCore|CareersCore)\.([a-z][A-Za-z0-9]*)\s*\(", text))
     return calls
 
 
@@ -65,17 +69,17 @@ def main():
     availability = bridge_availability()
     failures = []
     for app in PRODUCTS:
-        if app == "library":
+        if app in PRODUCT_MODULES:
             sources = []
-            for root, _, files in os.walk("apps/library/lib"):
+            for root, _, files in os.walk(f"apps/{app}/lib"):
                 for filename in files:
                     if filename.endswith(".dart"):
                         sources.append(open(os.path.join(root, filename)).read())
             joined = "\n".join(sources)
             if "package:dutiva_bridge/dutiva_bridge.dart" in joined:
-                failures.append("library: still imports the monolithic bridge")
-            if "package:dutiva_bridge/library.dart" not in joined:
-                failures.append("library: does not import its product bridge")
+                failures.append(f"{app}: still imports the monolithic bridge")
+            if f"package:dutiva_bridge/{app}.dart" not in joined:
+                failures.append(f"{app}: does not import its product bridge")
         for call in sorted(app_bridge_calls(app)):
             products = availability.get(call)
             if products is None:

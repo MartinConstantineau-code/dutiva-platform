@@ -292,7 +292,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidCareers("not_careers")`; a store failure.
-    pub fn careers_export(&self) -> Result<String> {
+    pub(crate) fn careers_export(&self) -> Result<String> {
         self.careers_product()?;
         let db = self.db();
         let rows = |k: Kind| -> Result<Vec<Value>> {
@@ -326,7 +326,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidCareers("no_profile")`; `Offline`, `SignedOut`, `Rejected`.
-    pub fn careers_delete_profile(&self) -> Result<()> {
+    pub(crate) fn careers_delete_profile(&self) -> Result<()> {
         self.careers_product()?;
         let id = self
             .careers_profile()?
@@ -357,7 +357,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::careers_export`].
-    pub fn careers_agent_settings(&self) -> Result<CareersAgentSettings> {
+    pub(crate) fn careers_agent_settings(&self) -> Result<CareersAgentSettings> {
         self.careers_product()?;
         Ok(self
             .db()
@@ -372,7 +372,10 @@ impl Core {
     /// # Errors
     /// `SignedOut`; `InvalidCareers` (`bad_autonomy`, `bad_board`,
     /// `bad_number`, `too_long`).
-    pub fn careers_save_agent_settings(&self, settings: &CareersAgentSettings) -> Result<()> {
+    pub(crate) fn careers_save_agent_settings(
+        &self,
+        settings: &CareersAgentSettings,
+    ) -> Result<()> {
         self.careers_product()?;
         let user = self.careers_user()?;
         let stored = self.careers_agent_settings()?;
@@ -409,7 +412,7 @@ impl Core {
     /// # Errors
     /// `SignedOut`; `InvalidCareers` (`bad_consent` for other words,
     /// `bad_number`).
-    pub fn careers_consent_auto_submit(&self, version: &str, daily_cap: u32) -> Result<()> {
+    pub(crate) fn careers_consent_auto_submit(&self, version: &str, daily_cap: u32) -> Result<()> {
         self.careers_product()?;
         if version != AUTO_SUBMIT_CONSENT_VERSION {
             return Err(invalid("bad_consent"));
@@ -447,7 +450,7 @@ impl Core {
     ///
     /// # Errors
     /// `SignedOut`.
-    pub fn careers_withdraw_auto_submit(&self) -> Result<()> {
+    pub(crate) fn careers_withdraw_auto_submit(&self) -> Result<()> {
         self.careers_product()?;
         let user = self.careers_user()?;
         let s = self.careers_agent_settings()?;
@@ -480,7 +483,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::careers_export`].
-    pub fn careers_agent_applications(&self) -> Result<Vec<CareersAgentApplication>> {
+    pub(crate) fn careers_agent_applications(&self) -> Result<Vec<CareersAgentApplication>> {
         self.careers_product()?;
         let mut out: Vec<CareersAgentApplication> = self
             .db()
@@ -496,7 +499,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidCareers` (`not_found`, `application_closed`).
-    pub fn careers_agent_skip(&self, id: &str) -> Result<()> {
+    pub(crate) fn careers_agent_skip(&self, id: &str) -> Result<()> {
         self.careers_product()?;
         let mut body = self
             .db()
@@ -514,7 +517,7 @@ impl Core {
     ///
     /// # Errors
     /// `Offline`, `SignedOut`, `Rejected` (the server's codes).
-    pub fn careers_agent_scan(&self) -> Result<CareersAgentScan> {
+    pub(crate) fn careers_agent_scan(&self) -> Result<CareersAgentScan> {
         self.careers_product()?;
         let v = self.careers_call("candidate-job-agent", &json!({ "action": "scan" }))?;
         let n = |k: &str| {
@@ -537,7 +540,7 @@ impl Core {
     /// # Errors
     /// `InvalidCareers` (`not_found`, `application_closed`); `Offline`,
     /// `SignedOut`, `Rejected`.
-    pub fn careers_agent_submit(&self, id: &str) -> Result<String> {
+    pub(crate) fn careers_agent_submit(&self, id: &str) -> Result<String> {
         self.careers_product()?;
         let mut body = self
             .db()
@@ -573,7 +576,7 @@ impl Core {
     /// `InvalidCareers` (`unknown_tool`, `blank_resume`, `too_long`);
     /// `Rejected` (`daily_limit`, the server's codes), `Offline`,
     /// `SignedOut`.
-    pub fn careers_tool(
+    pub(crate) fn careers_tool(
         &self,
         tool: &str,
         job_title: &str,

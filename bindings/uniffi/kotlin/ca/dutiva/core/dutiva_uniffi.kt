@@ -1027,64 +1027,6 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_trade(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_applications(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_scan(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_settings(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_skip(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_submit(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_applications(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_apply(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board_facets(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_brain(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_local_answer(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_local_turn(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_messages(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_own_model(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_own_probe(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_refresh(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_send(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_shares_profile(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_threads(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_consent_auto_submit(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_delete_profile(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_export(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_posting(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_profile(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_save_agent_settings(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_save_profile(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_tool(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw_auto_submit(
-    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_carry_text(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cash_totals(
@@ -1098,8 +1040,6 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkup_history(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_careers_claire_own_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_hr_advisor_own_model(
     ): Int
@@ -1192,8 +1132,6 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_for_you_feed(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_assistant_thread(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_careers_claire_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread(
     ): Int
@@ -2171,12 +2109,6 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_assistant_brain(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_careers_claire_brain(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_careers_claire_own_model(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_careers_claire_shares_profile(
-    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_checkin_held(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_cloud_ai_consent(
@@ -2571,8 +2503,6 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_careers(
-    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_ops(
@@ -2754,8 +2684,6 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
-    external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_careers(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_hr(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_ops(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2862,64 +2790,6 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_trade(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_applications(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_scan(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_settings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_skip(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_submit(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_applications(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_apply(`ptr`: Long,`postingId`: RustBuffer.ByValue,`coverLetter`: RustBuffer.ByValue,`resume`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_board(`ptr`: Long,`filter`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_board_facets(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_own_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_refresh(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_shares_profile(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Byte
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_consent_auto_submit(`ptr`: Long,`version`: RustBuffer.ByValue,`dailyCap`: Int,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_delete_profile(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_export(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_posting(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_profile(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_save_agent_settings(`ptr`: Long,`settings`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_save_profile(`ptr`: Long,`profile`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_tool(`ptr`: Long,`tool`: RustBuffer.ByValue,`jobTitle`: RustBuffer.ByValue,`jobDescription`: RustBuffer.ByValue,`requirements`: RustBuffer.ByValue,`resume`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw_auto_submit(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_carry_text(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cash_totals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2934,8 +2804,6 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkups(`ptr`: Long,`lang`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_careers_claire_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_hr_advisor_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_ops_helm_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -3027,8 +2895,6 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_for_you_feed(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_assistant_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_careers_claire_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_advisor_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -4005,12 +3871,6 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_alert_status(`ptr`: Long,`id`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_assistant_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_careers_claire_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_careers_claire_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_careers_claire_shares_profile(`ptr`: Long,`on`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_checkin_held(`ptr`: Long,`checkinId`: RustBuffer.ByValue,`held`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -5078,93 +4938,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_trade() and 0xFFFF) != 26713) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_applications() and 0xFFFF) != 16101) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_scan() and 0xFFFF) != 17446) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_settings() and 0xFFFF) != 42187) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_skip() and 0xFFFF) != 15683) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_agent_submit() and 0xFFFF) != 57060) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_applications() and 0xFFFF) != 13476) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_apply() and 0xFFFF) != 45605) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board() and 0xFFFF) != 5722) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board_facets() and 0xFFFF) != 20529) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_brain() and 0xFFFF) != 54797) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_local_answer() and 0xFFFF) != 19099) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_local_turn() and 0xFFFF) != 39643) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_messages() and 0xFFFF) != 9041) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_own_model() and 0xFFFF) != 65153) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_own_probe() and 0xFFFF) != 59603) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_refresh() and 0xFFFF) != 18992) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_send() and 0xFFFF) != 24850) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_shares_profile() and 0xFFFF) != 51959) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_threads() and 0xFFFF) != 33594) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_consent_auto_submit() and 0xFFFF) != 53107) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_delete_profile() and 0xFFFF) != 4542) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_export() and 0xFFFF) != 58566) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_posting() and 0xFFFF) != 35411) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_profile() and 0xFFFF) != 2636) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_save_agent_settings() and 0xFFFF) != 10625) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_save_profile() and 0xFFFF) != 34047) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_tool() and 0xFFFF) != 5194) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw() and 0xFFFF) != 35129) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw_auto_submit() and 0xFFFF) != 28680) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_carry_text() and 0xFFFF) != 3845) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5184,9 +4957,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups() and 0xFFFF) != 20582) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_careers_claire_own_model() and 0xFFFF) != 25151) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_hr_advisor_own_model() and 0xFFFF) != 38752) {
@@ -5325,9 +5095,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_assistant_thread() and 0xFFFF) != 49027) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_careers_claire_thread() and 0xFFFF) != 23291) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread() and 0xFFFF) != 61983) {
@@ -6794,15 +6561,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_assistant_brain() and 0xFFFF) != 55372) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_careers_claire_brain() and 0xFFFF) != 50427) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_careers_claire_own_model() and 0xFFFF) != 37787) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_careers_claire_shares_profile() and 0xFFFF) != 17255) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_checkin_held() and 0xFFFF) != 47959) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -7392,9 +7150,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open() and 0xFFFF) != 27677) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_careers() and 0xFFFF) != 34709) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr() and 0xFFFF) != 16377) {
@@ -10228,153 +9983,6 @@ public interface DutivaCoreInterface {
     fun `cancelTrade`(`id`: kotlin.String)
     
     /**
-     * The packages the agent prepared, newest first.
-     */
-    fun `careersAgentApplications`(): List<CareersAgentApplication>
-    
-    /**
-     * Asks the agent to search now (online).
-     */
-    fun `careersAgentScan`(): CareersAgentScan
-    
-    /**
-     * The job-search agent's settings, as last read.
-     */
-    fun `careersAgentSettings`(): CareersAgentSettings
-    
-    /**
-     * Skips a package still waiting, queued.
-     */
-    fun `careersAgentSkip`(`id`: kotlin.String)
-    
-    /**
-     * Approves a package waiting for review (online); its new status.
-     */
-    fun `careersAgentSubmit`(`id`: kotlin.String): kotlin.String
-    
-    /**
-     * The candidate's applications, newest first (offline).
-     */
-    fun `careersApplications`(): List<CareersApplication>
-    
-    /**
-     * Applies to a posting open on `today`, queued; an empty `resume`
-     * sends the profile's. The application's id.
-     */
-    fun `careersApply`(`postingId`: kotlin.String, `coverLetter`: kotlin.String?, `resume`: kotlin.String, `today`: kotlin.String): kotlin.String
-    
-    /**
-     * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
-     */
-    fun `careersBoard`(`filter`: CareersBoardFilter, `today`: kotlin.String): List<CareersPosting>
-    
-    /**
-     * The board's filter choices, from the postings open on `today`.
-     */
-    fun `careersBoardFacets`(`today`: kotlin.String): CareersFacets
-    
-    /**
-     * Where Claire thinks: `dutiva`, `device` or `own`.
-     */
-    fun `careersClaireBrain`(): kotlin.String
-    
-    /**
-     * Files a device model's reply, kept on this device only.
-     */
-    fun `careersClaireLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): CareersClaireReply
-    
-    /**
-     * A turn for a model on this device; a crisis turn has no lines.
-     */
-    fun `careersClaireLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): CareersClaireTurn
-    
-    /**
-     * One conversation's messages, oldest first.
-     */
-    fun `careersClaireMessages`(`threadId`: kotlin.String): List<CareersClaireMessage>
-    
-    /**
-     * The candidate's own model, if one is kept.
-     */
-    fun `careersClaireOwnModel`(): CareersOwnModel?
-    
-    /**
-     * The models an address serves.
-     */
-    fun `careersClaireOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String>
-    
-    /**
-     * Reads Claire's conversations on Dutiva's server again (online).
-     */
-    fun `careersClaireRefresh`()
-    
-    /**
-     * Sends the candidate's words to Claire; a crisis turn goes nowhere.
-     */
-    fun `careersClaireSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): CareersClaireReply
-    
-    /**
-     * Whether a local model may read the candidate's profile.
-     */
-    fun `careersClaireSharesProfile`(): kotlin.Boolean
-    
-    /**
-     * Claire's conversations, newest first.
-     */
-    fun `careersClaireThreads`(): List<CareersClaireThread>
-    
-    /**
-     * The candidate agrees, in the consent wording of `version`, to
-     * applications sent on their behalf, up to `daily_cap` a day.
-     */
-    fun `careersConsentAutoSubmit`(`version`: kotlin.String, `dailyCap`: kotlin.UInt)
-    
-    /**
-     * Deletes the candidate's profile and its applications (online).
-     */
-    fun `careersDeleteProfile`()
-    
-    /**
-     * Everything the candidate has here, as one JSON file (offline).
-     */
-    fun `careersExport`(): kotlin.String
-    
-    /**
-     * One posting as last read; none once it has left the board.
-     */
-    fun `careersPosting`(`id`: kotlin.String): CareersPosting?
-    
-    /**
-     * The candidate's profile (offline); none before they make one.
-     */
-    fun `careersProfile`(): CareersProfile?
-    
-    /**
-     * Saves the agent's settings, queued.
-     */
-    fun `careersSaveAgentSettings`(`settings`: CareersAgentSettings)
-    
-    /**
-     * Saves the candidate's profile, queued; its id.
-     */
-    fun `careersSaveProfile`(`profile`: CareersProfile): kotlin.String
-    
-    /**
-     * One of the four tools on Dutiva's server (online).
-     */
-    fun `careersTool`(`tool`: kotlin.String, `jobTitle`: kotlin.String, `jobDescription`: kotlin.String, `requirements`: List<kotlin.String>, `resume`: kotlin.String): CareersToolResult
-    
-    /**
-     * Withdraws one of the candidate's applications, queued.
-     */
-    fun `careersWithdraw`(`id`: kotlin.String)
-    
-    /**
-     * Withdraws that consent: back to review.
-     */
-    fun `careersWithdrawAutoSubmit`()
-    
-    /**
      * The words to carry to another Dutiva app (a confirmed memory, not
      * one kept on this device only).
      *
@@ -10433,11 +10041,6 @@ public interface DutivaCoreInterface {
      * Another product, a bad language or time; a store failure.
      */
     fun `checkups`(`lang`: kotlin.String, `now`: kotlin.String): Checkups
-    
-    /**
-     * Forgets the candidate's own model and its key.
-     */
-    fun `clearCareersClaireOwnModel`()
     
     /**
      * Forgets the member's own model and its key.
@@ -10780,11 +10383,6 @@ public interface DutivaCoreInterface {
      * `Rejected` (`thread_not_found`); a vault write.
      */
     fun `forgetAssistantThread`(`threadId`: kotlin.String)
-    
-    /**
-     * Forgets one conversation kept on this device.
-     */
-    fun `forgetCareersClaireThread`(`threadId`: kotlin.String)
     
     /**
      * Deletes one conversation: here, or on the server first (online).
@@ -13602,21 +13200,6 @@ public interface DutivaCoreInterface {
     fun `setAssistantBrain`(`brain`: kotlin.String)
     
     /**
-     * Chooses where Claire thinks.
-     */
-    fun `setCareersClaireBrain`(`brain`: kotlin.String)
-    
-    /**
-     * Keeps the candidate's own model and, if given, their key.
-     */
-    fun `setCareersClaireOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
-    
-    /**
-     * Turns sharing the profile with a local model on or off.
-     */
-    fun `setCareersClaireSharesProfile`(`on`: kotlin.Boolean)
-    
-    /**
      * Holds a shared check-in, or unholds it.
      */
     fun `setCheckinHeld`(`checkinId`: kotlin.String, `held`: kotlin.Boolean)
@@ -15173,7 +14756,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_context(
         it,
-        
+
         FfiConverterUInt.lower(`limit`),_status)
 }
     }
@@ -15197,7 +14780,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_own_send(
         it,
-        
+
         FfiConverterOptionalString.lower(`threadId`),
         FfiConverterString.lower(`text`),
         FfiConverterString.lower(`lang`),
@@ -15243,7 +14826,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_take_back(
         it,
-        
+
         FfiConverterString.lower(`threadId`),
         FfiConverterString.lower(`messageId`),_status)
 }
@@ -15286,7 +14869,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * The online errors.
      */
     @Throws(DutivaException::class)override fun `blockInThread`(`threadId`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_block_in_thread(
@@ -15295,7 +14878,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`threadId`),_status)
 }
     }
-    
+
     
 
     
@@ -15303,7 +14886,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * "Not interested in this topic".
      */
     @Throws(DutivaException::class)override fun `blockTopic`(`key`: kotlin.String)
-        = 
+        =
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_block_topic(
@@ -15312,7 +14895,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`key`),_status)
 }
     }
-    
+
     
 
     
@@ -15348,528 +14931,8 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_trade(
         it,
-        
+
         FfiConverterString.lower(`id`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * The packages the agent prepared, newest first.
-     */
-    @Throws(DutivaException::class)override fun `careersAgentApplications`(): List<CareersAgentApplication> {
-            return FfiConverterSequenceTypeCareersAgentApplication.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_applications(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Asks the agent to search now (online).
-     */
-    @Throws(DutivaException::class)override fun `careersAgentScan`(): CareersAgentScan {
-            return FfiConverterTypeCareersAgentScan.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_scan(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The job-search agent's settings, as last read.
-     */
-    @Throws(DutivaException::class)override fun `careersAgentSettings`(): CareersAgentSettings {
-            return FfiConverterTypeCareersAgentSettings.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_settings(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Skips a package still waiting, queued.
-     */
-    @Throws(DutivaException::class)override fun `careersAgentSkip`(`id`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_skip(
-        it,
-        
-        FfiConverterString.lower(`id`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Approves a package waiting for review (online); its new status.
-     */
-    @Throws(DutivaException::class)override fun `careersAgentSubmit`(`id`: kotlin.String): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_agent_submit(
-        it,
-        
-        FfiConverterString.lower(`id`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The candidate's applications, newest first (offline).
-     */
-    @Throws(DutivaException::class)override fun `careersApplications`(): List<CareersApplication> {
-            return FfiConverterSequenceTypeCareersApplication.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_applications(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Applies to a posting open on `today`, queued; an empty `resume`
-     * sends the profile's. The application's id.
-     */
-    @Throws(DutivaException::class)override fun `careersApply`(`postingId`: kotlin.String, `coverLetter`: kotlin.String?, `resume`: kotlin.String, `today`: kotlin.String): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_apply(
-        it,
-        
-        FfiConverterString.lower(`postingId`),
-        FfiConverterOptionalString.lower(`coverLetter`),
-        FfiConverterString.lower(`resume`),
-        FfiConverterString.lower(`today`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
-     */
-    @Throws(DutivaException::class)override fun `careersBoard`(`filter`: CareersBoardFilter, `today`: kotlin.String): List<CareersPosting> {
-            return FfiConverterSequenceTypeCareersPosting.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_board(
-        it,
-        
-        FfiConverterTypeCareersBoardFilter.lower(`filter`),
-        FfiConverterString.lower(`today`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The board's filter choices, from the postings open on `today`.
-     */
-    @Throws(DutivaException::class)override fun `careersBoardFacets`(`today`: kotlin.String): CareersFacets {
-            return FfiConverterTypeCareersFacets.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_board_facets(
-        it,
-        
-        FfiConverterString.lower(`today`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Where Claire thinks: `dutiva`, `device` or `own`.
-     */
-    @Throws(DutivaException::class)override fun `careersClaireBrain`(): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_brain(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Files a device model's reply, kept on this device only.
-     */
-    @Throws(DutivaException::class)override fun `careersClaireLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): CareersClaireReply {
-            return FfiConverterTypeCareersClaireReply.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_local_answer(
-        it,
-        
-        FfiConverterOptionalString.lower(`threadId`),
-        FfiConverterString.lower(`text`),
-        FfiConverterString.lower(`reply`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * A turn for a model on this device; a crisis turn has no lines.
-     */
-    @Throws(DutivaException::class)override fun `careersClaireLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): CareersClaireTurn {
-            return FfiConverterTypeCareersClaireTurn.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_local_turn(
-        it,
-        
-        FfiConverterOptionalString.lower(`threadId`),
-        FfiConverterString.lower(`text`),
-        FfiConverterString.lower(`lang`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * One conversation's messages, oldest first.
-     */
-    @Throws(DutivaException::class)override fun `careersClaireMessages`(`threadId`: kotlin.String): List<CareersClaireMessage> {
-            return FfiConverterSequenceTypeCareersClaireMessage.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_messages(
-        it,
-        
-        FfiConverterString.lower(`threadId`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The candidate's own model, if one is kept.
-     */
-    @Throws(DutivaException::class)override fun `careersClaireOwnModel`(): CareersOwnModel? {
-            return FfiConverterOptionalTypeCareersOwnModel.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_own_model(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The models an address serves.
-     */
-    @Throws(DutivaException::class)override fun `careersClaireOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String> {
-            return FfiConverterSequenceString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_own_probe(
-        it,
-        
-        FfiConverterString.lower(`url`),
-        FfiConverterOptionalString.lower(`key`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Reads Claire's conversations on Dutiva's server again (online).
-     */
-    @Throws(DutivaException::class)override fun `careersClaireRefresh`()
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_refresh(
-        it,
-        _status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Sends the candidate's words to Claire; a crisis turn goes nowhere.
-     */
-    @Throws(DutivaException::class)override fun `careersClaireSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): CareersClaireReply {
-            return FfiConverterTypeCareersClaireReply.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_send(
-        it,
-        
-        FfiConverterOptionalString.lower(`threadId`),
-        FfiConverterString.lower(`text`),
-        FfiConverterString.lower(`lang`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Whether a local model may read the candidate's profile.
-     */
-    @Throws(DutivaException::class)override fun `careersClaireSharesProfile`(): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_shares_profile(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Claire's conversations, newest first.
-     */
-    @Throws(DutivaException::class)override fun `careersClaireThreads`(): List<CareersClaireThread> {
-            return FfiConverterSequenceTypeCareersClaireThread.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_threads(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The candidate agrees, in the consent wording of `version`, to
-     * applications sent on their behalf, up to `daily_cap` a day.
-     */
-    @Throws(DutivaException::class)override fun `careersConsentAutoSubmit`(`version`: kotlin.String, `dailyCap`: kotlin.UInt)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_consent_auto_submit(
-        it,
-        
-        FfiConverterString.lower(`version`),
-        FfiConverterUInt.lower(`dailyCap`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Deletes the candidate's profile and its applications (online).
-     */
-    @Throws(DutivaException::class)override fun `careersDeleteProfile`()
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_delete_profile(
-        it,
-        _status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Everything the candidate has here, as one JSON file (offline).
-     */
-    @Throws(DutivaException::class)override fun `careersExport`(): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_export(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * One posting as last read; none once it has left the board.
-     */
-    @Throws(DutivaException::class)override fun `careersPosting`(`id`: kotlin.String): CareersPosting? {
-            return FfiConverterOptionalTypeCareersPosting.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_posting(
-        it,
-        
-        FfiConverterString.lower(`id`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The candidate's profile (offline); none before they make one.
-     */
-    @Throws(DutivaException::class)override fun `careersProfile`(): CareersProfile? {
-            return FfiConverterOptionalTypeCareersProfile.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_profile(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Saves the agent's settings, queued.
-     */
-    @Throws(DutivaException::class)override fun `careersSaveAgentSettings`(`settings`: CareersAgentSettings)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_save_agent_settings(
-        it,
-        
-        FfiConverterTypeCareersAgentSettings.lower(`settings`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Saves the candidate's profile, queued; its id.
-     */
-    @Throws(DutivaException::class)override fun `careersSaveProfile`(`profile`: CareersProfile): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_save_profile(
-        it,
-        
-        FfiConverterTypeCareersProfile.lower(`profile`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * One of the four tools on Dutiva's server (online).
-     */
-    @Throws(DutivaException::class)override fun `careersTool`(`tool`: kotlin.String, `jobTitle`: kotlin.String, `jobDescription`: kotlin.String, `requirements`: List<kotlin.String>, `resume`: kotlin.String): CareersToolResult {
-            return FfiConverterTypeCareersToolResult.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_tool(
-        it,
-        
-        FfiConverterString.lower(`tool`),
-        FfiConverterString.lower(`jobTitle`),
-        FfiConverterString.lower(`jobDescription`),
-        FfiConverterSequenceString.lower(`requirements`),
-        FfiConverterString.lower(`resume`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Withdraws one of the candidate's applications, queued.
-     */
-    @Throws(DutivaException::class)override fun `careersWithdraw`(`id`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw(
-        it,
-        
-        FfiConverterString.lower(`id`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Withdraws that consent: back to review.
-     */
-    @Throws(DutivaException::class)override fun `careersWithdrawAutoSubmit`()
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw_auto_submit(
-        it,
-        _status)
 }
     }
     
@@ -16026,22 +15089,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
-    
-
-    
-    /**
-     * Forgets the candidate's own model and its key.
-     */
-    @Throws(DutivaException::class)override fun `clearCareersClaireOwnModel`()
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_careers_claire_own_model(
-        it,
-        _status)
-}
-    }
-    
     
 
     
@@ -16943,23 +15990,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_assistant_thread(
-        it,
-        
-        FfiConverterString.lower(`threadId`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Forgets one conversation kept on this device.
-     */
-    @Throws(DutivaException::class)override fun `forgetCareersClaireThread`(`threadId`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_careers_claire_thread(
         it,
         
         FfiConverterString.lower(`threadId`),_status)
@@ -26097,59 +25127,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Chooses where Claire thinks.
-     */
-    @Throws(DutivaException::class)override fun `setCareersClaireBrain`(`brain`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_careers_claire_brain(
-        it,
-        
-        FfiConverterString.lower(`brain`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Keeps the candidate's own model and, if given, their key.
-     */
-    @Throws(DutivaException::class)override fun `setCareersClaireOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_careers_claire_own_model(
-        it,
-        
-        FfiConverterString.lower(`url`),
-        FfiConverterString.lower(`model`),
-        FfiConverterOptionalString.lower(`key`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Turns sharing the profile with a local model on or off.
-     */
-    @Throws(DutivaException::class)override fun `setCareersClaireSharesProfile`(`on`: kotlin.Boolean)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_careers_claire_shares_profile(
-        it,
-        
-        FfiConverterBoolean.lower(`on`),_status)
-}
-    }
-    
-    
-
-    
-    /**
      * Holds a shared check-in, or unholds it.
      */
     @Throws(DutivaException::class)override fun `setCheckinHeld`(`checkinId`: kotlin.String, `held`: kotlin.Boolean)
@@ -28052,29 +27029,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
             return FfiConverterTypeDutivaCore.lift(
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open(
-    
-        
-        FfiConverterString.lower(`dbPath`),
-        FfiConverterByteArray.lower(`key`),
-        FfiConverterString.lower(`supabaseUrl`),
-        FfiConverterString.lower(`anonKey`),_status)
-}
-    )
-    }
-    
-
-        
-    /**
-     * Dutiva Careers' core (ADR-0026): a candidate's own profile, résumé
-     * and applications and the public board, on HR's project.
-     *
-     * # Errors
-     * `StoreLocked` for a wrong or malformed key.
-     */
-    @Throws(DutivaException::class) fun `openCareers`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `supabaseUrl`: kotlin.String, `anonKey`: kotlin.String): DutivaCore {
-            return FfiConverterTypeDutivaCore.lift(
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_careers(
     
         
         FfiConverterString.lower(`dbPath`),
