@@ -27683,11 +27683,13 @@ public func FfiConverterTypeHolding_lower(_ value: Holding) -> RustBuffer {
  */
 public struct HrActionItem: Equatable, Hashable {
     /**
-     * Its name.
+     * Its name (a document's is its reference, a dash and its title).
      */
     public var title: String
     /**
-     * More about it (a date, a status code, a category, who it waits on).
+     * More about it: a task's due date, a message's status code, a
+     * document's status code, a template's category, who a document
+     * waits on, a signer's name and address.
      */
     public var detail: String?
 
@@ -27695,10 +27697,12 @@ public struct HrActionItem: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its name.
+         * Its name (a document's is its reference, a dash and its title).
          */title: String, 
         /**
-         * More about it (a date, a status code, a category, who it waits on).
+         * More about it: a task's due date, a message's status code, a
+         * document's status code, a template's category, who a document
+         * waits on, a signer's name and address.
          */detail: String?) {
         self.title = title
         self.detail = detail
@@ -27752,7 +27756,8 @@ public func FfiConverterTypeHrActionItem_lower(_ value: HrActionItem) -> RustBuf
  */
 public struct HrActionOutcome: Equatable, Hashable {
     /**
-     * `done`, `already` (nothing changed) or `none` (a read found nothing).
+     * `done`; `already` (it was so, nothing changed); `none` (a read
+     * found nothing).
      */
     public var status: String
     /**
@@ -27772,7 +27777,8 @@ public struct HrActionOutcome: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `done`, `already` (nothing changed) or `none` (a read found nothing).
+         * `done`; `already` (it was so, nothing changed); `none` (a read
+         * found nothing).
          */status: String, 
         /**
          * The record it changed, if one.
@@ -35057,7 +35063,8 @@ public struct HrProposedAction: Equatable, Hashable {
      */
     public var summary: String
     /**
-     * Its params as the server sent them (a JSON object).
+     * Its params as the server sent them (a JSON object); checked again
+     * when it runs.
      */
     public var params: String
     /**
@@ -35065,7 +35072,8 @@ public struct HrProposedAction: Equatable, Hashable {
      */
     public var writes: Bool
     /**
-     * This member's role may run it.
+     * This member's role may run it; when not, the card says so and
+     * offers no confirm.
      */
     public var allowed: Bool
 
@@ -35079,13 +35087,15 @@ public struct HrProposedAction: Equatable, Hashable {
          * What the card asks, in the member's language.
          */summary: String, 
         /**
-         * Its params as the server sent them (a JSON object).
+         * Its params as the server sent them (a JSON object); checked again
+         * when it runs.
          */params: String, 
         /**
          * It changes the workspace (else it only reads).
          */writes: Bool, 
         /**
-         * This member's role may run it.
+         * This member's role may run it; when not, the card says so and
+         * offers no confirm.
          */allowed: Bool) {
         self.tool = tool
         self.summary = summary

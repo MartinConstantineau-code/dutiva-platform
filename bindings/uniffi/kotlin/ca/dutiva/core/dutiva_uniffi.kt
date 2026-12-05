@@ -37764,12 +37764,14 @@ public object FfiConverterTypeHolding: FfiConverterRustBuffer<Holding> {
  */
 data class HrActionItem (
     /**
-     * Its name.
+     * Its name (a document's is its reference, a dash and its title).
      */
     var `title`: kotlin.String
     , 
     /**
-     * More about it (a date, a status code, a category, who it waits on).
+     * More about it: a task's due date, a message's status code, a
+     * document's status code, a template's category, who a document
+     * waits on, a signer's name and address.
      */
     var `detail`: kotlin.String?
     
@@ -37811,7 +37813,8 @@ public object FfiConverterTypeHrActionItem: FfiConverterRustBuffer<HrActionItem>
  */
 data class HrActionOutcome (
     /**
-     * `done`, `already` (nothing changed) or `none` (a read found nothing).
+     * `done`; `already` (it was so, nothing changed); `none` (a read
+     * found nothing).
      */
     var `status`: kotlin.String
     , 
@@ -43140,7 +43143,8 @@ data class HrProposedAction (
     var `summary`: kotlin.String
     , 
     /**
-     * Its params as the server sent them (a JSON object).
+     * Its params as the server sent them (a JSON object); checked again
+     * when it runs.
      */
     var `params`: kotlin.String
     , 
@@ -43150,7 +43154,8 @@ data class HrProposedAction (
     var `writes`: kotlin.Boolean
     , 
     /**
-     * This member's role may run it.
+     * This member's role may run it; when not, the card says so and
+     * offers no confirm.
      */
     var `allowed`: kotlin.Boolean
     

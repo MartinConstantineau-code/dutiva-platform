@@ -140,3 +140,45 @@ pub struct HrNotification {
     #[serde(default)]
     pub created_at: Option<String>,
 }
+
+/// An action the Advisor proposes, for the member to confirm.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrProposedAction {
+    /// The tool (`tasks.create`, `documents.approve`…).
+    pub tool: String,
+    /// What the card asks, in the member's language.
+    pub summary: String,
+    /// Its params as the server sent them (a JSON object); checked again
+    /// when it runs.
+    pub params: String,
+    /// It changes the workspace (else it only reads).
+    pub writes: bool,
+    /// This member's role may run it; when not, the card says so and
+    /// offers no confirm.
+    pub allowed: bool,
+}
+
+/// One record an action touched or found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrActionItem {
+    /// Its name (a document's is its reference, a dash and its title).
+    pub title: String,
+    /// More about it: a task's due date, a message's status code, a
+    /// document's status code, a template's category, who a document
+    /// waits on, a signer's name and address.
+    pub detail: Option<String>,
+}
+
+/// What running an action did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrActionOutcome {
+    /// `done`; `already` (it was so, nothing changed); `none` (a read
+    /// found nothing).
+    pub status: String,
+    /// The record it changed, if one.
+    pub entity_id: Option<String>,
+    /// How many records a read found.
+    pub count: u32,
+    /// What it touched, or the first records a read found.
+    pub items: Vec<HrActionItem>,
+}

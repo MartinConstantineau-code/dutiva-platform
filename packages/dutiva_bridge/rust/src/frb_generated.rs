@@ -43747,6 +43747,18 @@ const _: fn() = || {
         let _: Option<String> = HeldState.checkup_id;
     }
     {
+        let HrActionItem = None::<crate::api::core::HrActionItem>.unwrap();
+        let _: String = HrActionItem.title;
+        let _: Option<String> = HrActionItem.detail;
+    }
+    {
+        let HrActionOutcome = None::<crate::api::core::HrActionOutcome>.unwrap();
+        let _: String = HrActionOutcome.status;
+        let _: Option<String> = HrActionOutcome.entity_id;
+        let _: u32 = HrActionOutcome.count;
+        let _: Vec<crate::api::core::HrActionItem> = HrActionOutcome.items;
+    }
+    {
         let HrCount = None::<crate::api::core::HrCount>.unwrap();
         let _: String = HrCount.key;
         let _: u32 = HrCount.value;
@@ -43795,6 +43807,14 @@ const _: fn() = || {
         let _: Option<String> = HrNotification.body_fr;
         let _: Option<String> = HrNotification.read_at;
         let _: Option<String> = HrNotification.created_at;
+    }
+    {
+        let HrProposedAction = None::<crate::api::core::HrProposedAction>.unwrap();
+        let _: String = HrProposedAction.tool;
+        let _: String = HrProposedAction.summary;
+        let _: String = HrProposedAction.params;
+        let _: bool = HrProposedAction.writes;
+        let _: bool = HrProposedAction.allowed;
     }
     {
         let HrScore = None::<crate::api::core::HrScore>.unwrap();
@@ -64052,47 +64072,47 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Holding> for crate::api
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrActionItem {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrActionItem> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.title.into_into_dart().into_dart(),
-            self.detail.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.detail.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrActionItem
+    for FrbWrapper<crate::api::core::HrActionItem>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrActionItem>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrActionItem>>
     for crate::api::core::HrActionItem
 {
-    fn into_into_dart(self) -> crate::api::core::HrActionItem {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrActionItem> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrActionOutcome {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrActionOutcome> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.status.into_into_dart().into_dart(),
-            self.entity_id.into_into_dart().into_dart(),
-            self.count.into_into_dart().into_dart(),
-            self.items.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.entity_id.into_into_dart().into_dart(),
+            self.0.count.into_into_dart().into_dart(),
+            self.0.items.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrActionOutcome
+    for FrbWrapper<crate::api::core::HrActionOutcome>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrActionOutcome>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrActionOutcome>>
     for crate::api::core::HrActionOutcome
 {
-    fn into_into_dart(self) -> crate::api::core::HrActionOutcome {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrActionOutcome> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -65615,27 +65635,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrPolicy> for crate::ap
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrProposedAction {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrProposedAction> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.tool.into_into_dart().into_dart(),
-            self.summary.into_into_dart().into_dart(),
-            self.params.into_into_dart().into_dart(),
-            self.writes.into_into_dart().into_dart(),
-            self.allowed.into_into_dart().into_dart(),
+            self.0.tool.into_into_dart().into_dart(),
+            self.0.summary.into_into_dart().into_dart(),
+            self.0.params.into_into_dart().into_dart(),
+            self.0.writes.into_into_dart().into_dart(),
+            self.0.allowed.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrProposedAction
+    for FrbWrapper<crate::api::core::HrProposedAction>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrProposedAction>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrProposedAction>>
     for crate::api::core::HrProposedAction
 {
-    fn into_into_dart(self) -> crate::api::core::HrProposedAction {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrProposedAction> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
