@@ -35,6 +35,11 @@ use crate::model_api::{chat_base, model_names, strip_thinking, turn_signal};
 use crate::press::{Kind, invalid};
 use crate::press_ops::{PressAttachment, Ready, ready};
 
+pub use dutiva_types::press::{
+    PressChatLine, PressOwnModel, PressPaigeAction, PressPaigeMessage, PressPaigeReply,
+    PressPaigeThread, PressPaigeTurn,
+};
+
 /// The member's words as kept, with the files they sent named first.
 fn with_manifest(text: &str, names: &[String]) -> String {
     let mut lines: Vec<String> = names.iter().map(|n| format!("[{n}]")).collect();
@@ -96,106 +101,6 @@ pub const PRESS_CRISIS_REPLY_FR: &str = "On dirait que ce moment est très diffi
 pub const PRESS_CRISIS_OTHERS_EN: &str = "If someone is in danger right now, call 911. For support, in Canada you can call or text 9‑8‑8 any time.";
 /// The same, in French.
 pub const PRESS_CRISIS_OTHERS_FR: &str = "Si quelqu’un est en danger en ce moment, appelez le 911. Pour du soutien, au Canada, vous pouvez appeler ou texter le 9‑8‑8 en tout temps.";
-
-/// The member's own model, as kept (the key never leaves the vault through
-/// this view).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PressOwnModel {
-    /// The `OpenAI`-style base address.
-    pub url: String,
-    /// The model's name there.
-    pub model: String,
-    /// Whether a key is kept for it.
-    pub has_key: bool,
-    /// A cloud provider: what the member types goes to it, under its terms.
-    pub cloud: bool,
-}
-
-/// One conversation with Paige.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PressPaigeThread {
-    /// Its id (`local-…` for one kept on this device only).
-    pub id: String,
-    /// Its first words, as a title.
-    pub title: String,
-    /// When it last changed (RFC 3339).
-    pub updated_at: Option<String>,
-    /// Kept on this device only (a `device` or `own` conversation).
-    pub local: bool,
-}
-
-/// What Paige did on the desk in a turn, with an undo while it can be.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct PressPaigeAction {
-    /// What she did (`add_mention`, `draft_pitch`, …).
-    pub kind: String,
-    /// What it says, as she said it.
-    pub detail: String,
-    /// Whether it went through.
-    pub ok: bool,
-    /// The record she made, if any.
-    pub ref_id: Option<String>,
-    /// Undone since.
-    pub undone: bool,
-}
-
-/// One message in a conversation.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PressPaigeMessage {
-    /// `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-    /// When (RFC 3339), if known.
-    pub at: Option<String>,
-    /// The server's id for an assistant turn (for its undo).
-    pub message_id: Option<String>,
-    /// What she did on the desk in this turn.
-    pub action: Option<PressPaigeAction>,
-}
-
-/// What a send gave back.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct PressPaigeReply {
-    /// `reply`, or `crisis` (show the fixed reply and the 988 card; nothing
-    /// was sent or kept).
-    pub kind: String,
-    /// The conversation it went into (none for a crisis turn).
-    pub thread_id: Option<String>,
-    /// Paige's words (the fixed reply for a crisis turn).
-    pub reply: String,
-    /// The crisis is about someone else (911 first).
-    pub others: bool,
-    /// What she did on the desk, if anything.
-    pub action: Option<PressPaigeAction>,
-    /// The desk records her answer stood on, as titled.
-    pub sources: Vec<String>,
-    /// Next things to ask, as she offers them (not kept).
-    pub suggests: Vec<String>,
-}
-
-/// One line of a turn for a model on this device or the member's own.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PressChatLine {
-    /// `system`, `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-}
-
-/// A turn to run on this device's model.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PressPaigeTurn {
-    /// `turn` (run `lines` on the device's model) or `crisis` (show the
-    /// fixed reply; run nothing).
-    pub kind: String,
-    /// The crisis is about someone else.
-    pub others: bool,
-    /// The fixed reply for a crisis turn.
-    pub crisis_reply: Option<String>,
-    /// What the model reads.
-    pub lines: Vec<PressChatLine>,
-}
 
 #[derive(Deserialize)]
 struct StoredMessage {

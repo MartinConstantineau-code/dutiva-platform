@@ -5376,17 +5376,12 @@ impl DutivaCore {
         to: String,
         lang: String,
     ) -> Result<Vec<PressCalendarItem>> {
-        Ok(self
-            .0
-            .press_calendar(&from, &to, &lang)?
-            .into_iter()
-            .map(press_calendar_item_out)
-            .collect())
+        Ok(self.0.press_calendar(&from, &to, &lang)?)
     }
 
     /// The Desk's counts as of `today` (offline).
     pub fn press_desk_counts(&self, today: String) -> Result<PressDeskCounts> {
-        Ok(press_desk_counts_out(self.0.press_desk_counts(&today)?))
+        Ok(self.0.press_desk_counts(&today)?)
     }
 
     /// The desk's lists (offline).
@@ -5518,27 +5513,17 @@ impl DutivaCore {
 
     /// The review queue's pending proposals, as last synced (offline).
     pub fn press_suggestions(&self) -> Result<Vec<PressSuggestion>> {
-        Ok(self
-            .0
-            .press_suggestions()?
-            .into_iter()
-            .map(press_suggestion_out)
-            .collect())
+        Ok(self.0.press_suggestions()?)
     }
 
     /// The sweep's latest runs, as last synced (offline).
     pub fn press_desk_runs(&self) -> Result<Vec<PressDeskRun>> {
-        Ok(self
-            .0
-            .press_desk_runs()?
-            .into_iter()
-            .map(press_desk_run_out)
-            .collect())
+        Ok(self.0.press_desk_runs()?)
     }
 
     /// The month's report (`YYYY-MM`), from stored rows, as of the reader's `today`.
     pub fn press_report(&self, month: String, today: String) -> Result<PressReport> {
-        Ok(press_report_out(self.0.press_report(&month, &today)?))
+        Ok(self.0.press_report(&month, &today)?)
     }
 
     /// The public newsroom's address in `lang`, or a release's there (none
@@ -5573,7 +5558,7 @@ impl DutivaCore {
 
     /// The member's own model for Paige, if set.
     pub fn press_paige_own_model(&self) -> Result<Option<PressOwnModel>> {
-        Ok(self.0.press_paige_own_model()?.map(press_own_model_out))
+        Ok(self.0.press_paige_own_model()?)
     }
 
     /// Keeps the member's own model (its key, if typed, stays in the vault).
@@ -5598,22 +5583,12 @@ impl DutivaCore {
 
     /// The member's conversations with Paige, newest first (offline).
     pub fn press_paige_threads(&self) -> Result<Vec<PressPaigeThread>> {
-        Ok(self
-            .0
-            .press_paige_threads()?
-            .into_iter()
-            .map(press_paige_thread_out)
-            .collect())
+        Ok(self.0.press_paige_threads()?)
     }
 
     /// A conversation's messages (offline).
     pub fn press_paige_messages(&self, thread_id: String) -> Result<Vec<PressPaigeMessage>> {
-        Ok(self
-            .0
-            .press_paige_messages(&thread_id)?
-            .into_iter()
-            .map(press_paige_message_out)
-            .collect())
+        Ok(self.0.press_paige_messages(&thread_id)?)
     }
 
     /// Sends the member's words to Paige where she thinks (`dutiva` or `own`).
@@ -5624,12 +5599,9 @@ impl DutivaCore {
         lang: String,
         files: Vec<PressAttachment>,
     ) -> Result<PressPaigeReply> {
-        Ok(press_paige_reply_out(self.0.press_paige_send(
-            thread_id.as_deref(),
-            &text,
-            &lang,
-            &attachments_in(files),
-        )?))
+        Ok(self
+            .0
+            .press_paige_send(thread_id.as_deref(), &text, &lang, &files)?)
     }
 
     /// The turn for a model on this device (or the fixed reply for a crisis turn).
@@ -5640,12 +5612,9 @@ impl DutivaCore {
         lang: String,
         files: Vec<PressAttachment>,
     ) -> Result<PressPaigeTurn> {
-        Ok(press_paige_turn_out(self.0.press_paige_local_turn(
-            thread_id.as_deref(),
-            &text,
-            &lang,
-            &attachments_in(files),
-        )?))
+        Ok(self
+            .0
+            .press_paige_local_turn(thread_id.as_deref(), &text, &lang, &files)?)
     }
 
     /// Files a reply from this device's model in the conversation kept here.
@@ -5656,12 +5625,9 @@ impl DutivaCore {
         reply: String,
         file_names: Vec<String>,
     ) -> Result<PressPaigeReply> {
-        Ok(press_paige_reply_out(self.0.press_paige_local_answer(
-            thread_id.as_deref(),
-            &text,
-            &reply,
-            &file_names,
-        )?))
+        Ok(self
+            .0
+            .press_paige_local_answer(thread_id.as_deref(), &text, &reply, &file_names)?)
     }
 
     /// Forgets a conversation kept on this device only.
@@ -5687,13 +5653,7 @@ impl DutivaCore {
 
     /// What a pasted link says about itself (online; no model).
     pub fn press_fetch_meta(&self, url: String) -> Result<PressLinkMeta> {
-        let x = self.0.press_fetch_meta(&url)?;
-        Ok(PressLinkMeta {
-            title: x.title,
-            source: x.source,
-            published_at: x.published_at,
-            url: x.url,
-        })
+        Ok(self.0.press_fetch_meta(&url)?)
     }
 
     /// A content draft in both languages (online); it fills the form only.
@@ -5704,15 +5664,14 @@ impl DutivaCore {
         title: String,
         notes: String,
     ) -> Result<PressDraft> {
-        Ok(press_draft_out(
-            self.0
-                .press_draft_content(&kind, &channel, &title, &notes)?,
-        ))
+        Ok(self
+            .0
+            .press_draft_content(&kind, &channel, &title, &notes)?)
     }
 
     /// A release draft in both languages (online); it fills the form only.
     pub fn press_write_release(&self, angle: String, facts: String) -> Result<PressDraft> {
-        Ok(press_draft_out(self.0.press_write_release(&angle, &facts)?))
+        Ok(self.0.press_write_release(&angle, &facts)?)
     }
 
     /// The machine's tone for a headline: a suggestion, never the person's mark.
@@ -14504,36 +14463,6 @@ pub struct PressDoor {
     pub memberships: Vec<PressMembership>,
 }
 
-/// One dated item on the editorial calendar.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct PressCalendarItem {
-    /// `campaign`, `content`, `release`, `pitch`.
-    pub kind: String,
-    /// The record's id.
-    pub id: String,
-    /// What it says.
-    pub title: String,
-    /// Its first day.
-    pub start: String,
-    /// A campaign's last day.
-    pub end: Option<String>,
-}
-
-/// The Desk's counts.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct PressDeskCounts {
-    /// Campaigns now active.
-    pub active_campaigns: u32,
-    /// Content and releases scheduled in the next seven days.
-    pub scheduled_this_week: u32,
-    /// Mentions in the last 30 days.
-    pub coverage_last_30_days: u32,
-    /// Pitches sent and waiting on an outcome.
-    pub pitches_waiting: u32,
-    /// AI-answer prompts whose last check found the organization cited.
-    pub prompts_cited: u32,
-}
-
 /// A campaign.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
 pub struct PressCampaign {
@@ -14983,182 +14912,7 @@ fn press_door_out(d: dutiva_core::press::PressDoor) -> PressDoor {
     }
 }
 
-fn press_calendar_item_out(x: dutiva_core::press::PressCalendarItem) -> PressCalendarItem {
-    PressCalendarItem {
-        kind: x.kind,
-        id: x.id,
-        title: x.title,
-        start: x.start,
-        end: x.end,
-    }
-}
-
-fn press_desk_counts_out(x: dutiva_core::press::PressDeskCounts) -> PressDeskCounts {
-    PressDeskCounts {
-        active_campaigns: x.active_campaigns,
-        scheduled_this_week: x.scheduled_this_week,
-        coverage_last_30_days: x.coverage_last_30_days,
-        pitches_waiting: x.pitches_waiting,
-        prompts_cited: x.prompts_cited,
-    }
-}
-
 // ----------------------------------- the rest of the desk (press_desk.rs)
-
-/// A proposal waiting in the review queue.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct PressSuggestion {
-    /// Its id.
-    pub id: String,
-    /// What it would make.
-    pub kind: String,
-    /// What it says, in English.
-    pub title_en: String,
-    /// What it says, in French.
-    pub title_fr: String,
-    /// What accepting it would write, as JSON text.
-    pub payload: String,
-    /// `model`, `cron` or `rule`.
-    pub source: String,
-    /// When.
-    pub created_at: Option<String>,
-}
-
-fn press_suggestion_out(x: dutiva_core::press_desk::PressSuggestion) -> PressSuggestion {
-    PressSuggestion {
-        id: x.id,
-        kind: x.kind,
-        title_en: x.title_en,
-        title_fr: x.title_fr,
-        payload: x.payload,
-        source: x.source,
-        created_at: x.created_at,
-    }
-}
-
-/// One run of the sweep.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct PressDeskRun {
-    /// `feeds`, `prompts`, `daily`, `manual`.
-    pub kind: String,
-    /// `ok`, `partial`, `failed`.
-    pub status: String,
-    /// Feeds read.
-    pub feeds_polled: i64,
-    /// Coverage added.
-    pub items_added: i64,
-    /// Prompts checked.
-    pub prompts_checked: i64,
-    /// When.
-    pub created_at: String,
-}
-
-fn press_desk_run_out(x: dutiva_core::press_desk::PressDeskRun) -> PressDeskRun {
-    PressDeskRun {
-        kind: x.kind,
-        status: x.status,
-        feeds_polled: x.feeds_polled,
-        items_added: x.items_added,
-        prompts_checked: x.prompts_checked,
-        created_at: x.created_at,
-    }
-}
-
-/// One outlet's share of a month's coverage.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct PressReportOutlet {
-    /// As shown.
-    pub name: String,
-    /// Items.
-    pub count: u32,
-}
-
-fn press_report_outlet_out(x: dutiva_core::press_desk::PressReportOutlet) -> PressReportOutlet {
-    PressReportOutlet {
-        name: x.name,
-        count: x.count,
-    }
-}
-
-/// A month's report, from stored rows only.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct PressReport {
-    /// The month, `YYYY-MM`.
-    pub month: String,
-    /// Months with any desk data, and the current one, newest first.
-    pub months: Vec<String>,
-    /// Coverage in the month.
-    pub coverage: u32,
-    /// Positive.
-    pub positive: u32,
-    /// Neutral.
-    pub neutral: u32,
-    /// Negative.
-    pub negative: u32,
-    /// Up to three outlets with the most coverage.
-    pub top_outlets: Vec<PressReportOutlet>,
-    /// Content marked published in the month.
-    pub content_published: u32,
-    /// Campaigns now draft.
-    pub campaigns_draft: u32,
-    /// Active.
-    pub campaigns_active: u32,
-    /// Paused.
-    pub campaigns_paused: u32,
-    /// Done.
-    pub campaigns_done: u32,
-    /// Keywords checked in the month.
-    pub keywords_checked: u32,
-    /// Ranking better.
-    pub keywords_up: u32,
-    /// Worse.
-    pub keywords_down: u32,
-    /// The same, or first checked.
-    pub keywords_flat: u32,
-    /// AI-answer prompts checked in the month.
-    pub prompts_checked: u32,
-    /// Cited.
-    pub prompts_cited: u32,
-    /// Mentioned.
-    pub prompts_mentioned: u32,
-    /// Absent.
-    pub prompts_absent: u32,
-    /// Checked by the sweep.
-    pub prompts_auto: u32,
-    /// Checked by a person.
-    pub prompts_manual: u32,
-}
-
-fn press_report_out(x: dutiva_core::press_desk::PressReport) -> PressReport {
-    PressReport {
-        month: x.month,
-        months: x.months,
-        coverage: x.coverage,
-        positive: x.positive,
-        neutral: x.neutral,
-        negative: x.negative,
-        top_outlets: x
-            .top_outlets
-            .into_iter()
-            .map(press_report_outlet_out)
-            .collect(),
-        content_published: x.content_published,
-        campaigns_draft: x.campaigns_draft,
-        campaigns_active: x.campaigns_active,
-        campaigns_paused: x.campaigns_paused,
-        campaigns_done: x.campaigns_done,
-        keywords_checked: x.keywords_checked,
-        keywords_up: x.keywords_up,
-        keywords_down: x.keywords_down,
-        keywords_flat: x.keywords_flat,
-        prompts_checked: x.prompts_checked,
-        prompts_cited: x.prompts_cited,
-        prompts_mentioned: x.prompts_mentioned,
-        prompts_absent: x.prompts_absent,
-        prompts_auto: x.prompts_auto,
-        prompts_manual: x.prompts_manual,
-    }
-}
 
 /// A media list: a named segment of contacts.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
@@ -15467,133 +15221,43 @@ fn press_asset_in(x: PressAsset) -> dutiva_core::press_desk::PressAsset {
 
 // ---------------------------------------------- Paige (press_paige.rs)
 
-/// The member's own model for Paige, as kept (never its key).
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct PressOwnModel {
-    /// The `OpenAI`-style base address.
-    pub url: String,
-    /// The model's name there.
-    pub model: String,
-    /// Whether a key is kept for it.
-    pub has_key: bool,
-    /// A cloud provider: what the member types goes to it.
-    pub cloud: bool,
+// ------------------------------------------------ Paige's ops (press_ops.rs)
+
+pub use dutiva_types::press::{
+    PressAttachment, PressCalendarItem, PressChatLine, PressDeskCounts, PressDeskRun, PressDraft,
+    PressLinkMeta, PressOwnModel, PressPaigeAction, PressPaigeMessage, PressPaigeReply,
+    PressPaigeThread, PressPaigeTurn, PressReport, PressReportOutlet, PressSuggestion,
+};
+
+// UniFFI's remote records mirror the shared Press types. Their shapes are
+// compile-checked and no conversion glue is needed.
+
+/// A file the member attaches to a message for Paige.
+#[uniffi::remote(Record)]
+pub struct PressAttachment {
+    /// Its file name (its extension says what it is).
+    pub name: String,
+    /// Its bytes.
+    pub bytes: Vec<u8>,
 }
 
-fn press_own_model_out(x: dutiva_core::press_paige::PressOwnModel) -> PressOwnModel {
-    PressOwnModel {
-        url: x.url,
-        model: x.model,
-        has_key: x.has_key,
-        cloud: x.cloud,
-    }
-}
-
-/// One conversation with Paige.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct PressPaigeThread {
-    /// Its id (`local-…` for one kept on this device only).
+/// One dated item on the editorial calendar.
+#[uniffi::remote(Record)]
+pub struct PressCalendarItem {
+    /// `campaign`, `content`, `release`, `pitch`.
+    pub kind: String,
+    /// The record's id.
     pub id: String,
-    /// Its first words.
+    /// What it says (its title or name, in the member's language).
     pub title: String,
-    /// When it last changed.
-    pub updated_at: Option<String>,
-    /// Kept on this device only.
-    pub local: bool,
+    /// Its first day (`YYYY-MM-DD`).
+    pub start: String,
+    /// Its last day, for a campaign's span.
+    pub end: Option<String>,
 }
 
-fn press_paige_thread_out(x: dutiva_core::press_paige::PressPaigeThread) -> PressPaigeThread {
-    PressPaigeThread {
-        id: x.id,
-        title: x.title,
-        updated_at: x.updated_at,
-        local: x.local,
-    }
-}
-
-/// What Paige did on the desk in a turn.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct PressPaigeAction {
-    /// What she did.
-    pub kind: String,
-    /// What it says.
-    pub detail: String,
-    /// It went through.
-    pub ok: bool,
-    /// The record she made.
-    pub ref_id: Option<String>,
-    /// Undone since.
-    pub undone: bool,
-}
-
-fn press_paige_action_out(x: dutiva_core::press_paige::PressPaigeAction) -> PressPaigeAction {
-    PressPaigeAction {
-        kind: x.kind,
-        detail: x.detail,
-        ok: x.ok,
-        ref_id: x.ref_id,
-        undone: x.undone,
-    }
-}
-
-/// One message in a conversation with Paige.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct PressPaigeMessage {
-    /// `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-    /// When.
-    pub at: Option<String>,
-    /// The server's id for an assistant turn.
-    pub message_id: Option<String>,
-    /// What she did on the desk in this turn.
-    pub action: Option<PressPaigeAction>,
-}
-
-fn press_paige_message_out(x: dutiva_core::press_paige::PressPaigeMessage) -> PressPaigeMessage {
-    PressPaigeMessage {
-        role: x.role,
-        content: x.content,
-        at: x.at,
-        message_id: x.message_id,
-        action: x.action.map(press_paige_action_out),
-    }
-}
-
-/// What a message to Paige gave back.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct PressPaigeReply {
-    /// `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent).
-    pub kind: String,
-    /// The conversation it went into.
-    pub thread_id: Option<String>,
-    /// Paige's words.
-    pub reply: String,
-    /// The crisis is about someone else (911 first).
-    pub others: bool,
-    /// What she did on the desk.
-    pub action: Option<PressPaigeAction>,
-    /// The desk records her answer stood on.
-    pub sources: Vec<String>,
-    /// Next things to ask.
-    pub suggests: Vec<String>,
-}
-
-fn press_paige_reply_out(x: dutiva_core::press_paige::PressPaigeReply) -> PressPaigeReply {
-    PressPaigeReply {
-        kind: x.kind,
-        thread_id: x.thread_id,
-        reply: x.reply,
-        others: x.others,
-        action: x.action.map(press_paige_action_out),
-        sources: x.sources,
-        suggests: x.suggests,
-    }
-}
-
-/// One line of a turn for a model on this device.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+/// One line of a turn for a model on this device or the member's own.
+#[uniffi::remote(Record)]
 pub struct PressChatLine {
     /// `system`, `user` or `assistant`.
     pub role: String,
@@ -15601,39 +15265,40 @@ pub struct PressChatLine {
     pub content: String,
 }
 
-fn press_chat_line_out(x: dutiva_core::press_paige::PressChatLine) -> PressChatLine {
-    PressChatLine {
-        role: x.role,
-        content: x.content,
-    }
+/// The Desk's counts, from stored rows only.
+#[uniffi::remote(Record)]
+pub struct PressDeskCounts {
+    /// Campaigns now `active`.
+    pub active_campaigns: u32,
+    /// Content and releases scheduled within the next seven days.
+    pub scheduled_this_week: u32,
+    /// Mentions published in the last 30 days.
+    pub coverage_last_30_days: u32,
+    /// Pitches sent and waiting on an outcome.
+    pub pitches_waiting: u32,
+    /// AI-answer prompts whose last check found the organization cited.
+    pub prompts_cited: u32,
 }
 
-/// A turn to run on this device's model.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct PressPaigeTurn {
-    /// `turn` or `crisis` (run nothing).
+/// One run of the sweep (`press_desk_runs`).
+#[uniffi::remote(Record)]
+pub struct PressDeskRun {
+    /// `feeds`, `prompts`, `daily`, `manual`.
     pub kind: String,
-    /// The crisis is about someone else.
-    pub others: bool,
-    /// The fixed reply for a crisis turn.
-    pub crisis_reply: Option<String>,
-    /// What the model reads.
-    pub lines: Vec<PressChatLine>,
+    /// `ok`, `partial`, `failed`.
+    pub status: String,
+    /// Feeds read.
+    pub feeds_polled: i64,
+    /// Coverage added.
+    pub items_added: i64,
+    /// Prompts checked.
+    pub prompts_checked: i64,
+    /// When.
+    pub created_at: String,
 }
-
-fn press_paige_turn_out(x: dutiva_core::press_paige::PressPaigeTurn) -> PressPaigeTurn {
-    PressPaigeTurn {
-        kind: x.kind,
-        others: x.others,
-        crisis_reply: x.crisis_reply,
-        lines: x.lines.into_iter().map(press_chat_line_out).collect(),
-    }
-}
-
-// ------------------------------------------------ Paige's ops (press_ops.rs)
 
 /// A draft for a form, in both languages; written nowhere.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+#[uniffi::remote(Record)]
 pub struct PressDraft {
     /// Title (or headline) in English.
     pub title_en: String,
@@ -15645,17 +15310,8 @@ pub struct PressDraft {
     pub body_fr: String,
 }
 
-fn press_draft_out(x: dutiva_core::press_ops::PressDraft) -> PressDraft {
-    PressDraft {
-        title_en: x.title_en,
-        title_fr: x.title_fr,
-        body_en: x.body_en,
-        body_fr: x.body_fr,
-    }
-}
-
 /// What a pasted link says about itself.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+#[uniffi::remote(Record)]
 pub struct PressLinkMeta {
     /// Its headline.
     pub title: String,
@@ -15667,23 +15323,172 @@ pub struct PressLinkMeta {
     pub url: String,
 }
 
-/// A file attached to a message for Paige.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
-pub struct PressAttachment {
-    /// Its file name (its extension says what it is).
-    pub name: String,
-    /// Its bytes.
-    pub bytes: Vec<u8>,
+/// The member's own model, as kept (the key never leaves the vault through
+/// this view).
+#[uniffi::remote(Record)]
+pub struct PressOwnModel {
+    /// The `OpenAI`-style base address.
+    pub url: String,
+    /// The model's name there.
+    pub model: String,
+    /// Whether a key is kept for it.
+    pub has_key: bool,
+    /// A cloud provider: what the member types goes to it, under its terms.
+    pub cloud: bool,
 }
 
-fn attachments_in(files: Vec<PressAttachment>) -> Vec<dutiva_core::press_ops::PressAttachment> {
-    files
-        .into_iter()
-        .map(|f| dutiva_core::press_ops::PressAttachment {
-            name: f.name,
-            bytes: f.bytes,
-        })
-        .collect()
+/// What Paige did on the desk in a turn, with an undo while it can be.
+#[uniffi::remote(Record)]
+pub struct PressPaigeAction {
+    /// What she did (`add_mention`, `draft_pitch`, …).
+    pub kind: String,
+    /// What it says, as she said it.
+    pub detail: String,
+    /// Whether it went through.
+    pub ok: bool,
+    /// The record she made, if any.
+    pub ref_id: Option<String>,
+    /// Undone since.
+    pub undone: bool,
+}
+
+/// One message in a conversation.
+#[uniffi::remote(Record)]
+pub struct PressPaigeMessage {
+    /// `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+    /// When (RFC 3339), if known.
+    pub at: Option<String>,
+    /// The server's id for an assistant turn (for its undo).
+    pub message_id: Option<String>,
+    /// What she did on the desk in this turn.
+    pub action: Option<PressPaigeAction>,
+}
+
+/// What a send gave back.
+#[uniffi::remote(Record)]
+pub struct PressPaigeReply {
+    /// `reply`, or `crisis` (show the fixed reply and the 988 card; nothing
+    /// was sent or kept).
+    pub kind: String,
+    /// The conversation it went into (none for a crisis turn).
+    pub thread_id: Option<String>,
+    /// Paige's words (the fixed reply for a crisis turn).
+    pub reply: String,
+    /// The crisis is about someone else (911 first).
+    pub others: bool,
+    /// What she did on the desk, if anything.
+    pub action: Option<PressPaigeAction>,
+    /// The desk records her answer stood on, as titled.
+    pub sources: Vec<String>,
+    /// Next things to ask, as she offers them (not kept).
+    pub suggests: Vec<String>,
+}
+
+/// One conversation with Paige.
+#[uniffi::remote(Record)]
+pub struct PressPaigeThread {
+    /// Its id (`local-…` for one kept on this device only).
+    pub id: String,
+    /// Its first words, as a title.
+    pub title: String,
+    /// When it last changed (RFC 3339).
+    pub updated_at: Option<String>,
+    /// Kept on this device only (a `device` or `own` conversation).
+    pub local: bool,
+}
+
+/// A turn to run on this device's model.
+#[uniffi::remote(Record)]
+pub struct PressPaigeTurn {
+    /// `turn` (run `lines` on the device's model) or `crisis` (show the
+    /// fixed reply; run nothing).
+    pub kind: String,
+    /// The crisis is about someone else.
+    pub others: bool,
+    /// The fixed reply for a crisis turn.
+    pub crisis_reply: Option<String>,
+    /// What the model reads.
+    pub lines: Vec<PressChatLine>,
+}
+
+/// A month's report, from stored rows only (the specs' `pressReport`).
+#[uniffi::remote(Record)]
+pub struct PressReport {
+    /// The month, `YYYY-MM`.
+    pub month: String,
+    /// Months with any desk data, and the current one, newest first.
+    pub months: Vec<String>,
+    /// Coverage in the month.
+    pub coverage: u32,
+    /// Of which positive, neutral, negative (the human's mark).
+    pub positive: u32,
+    /// Neutral.
+    pub neutral: u32,
+    /// Negative.
+    pub negative: u32,
+    /// Up to three outlets with the most coverage.
+    pub top_outlets: Vec<PressReportOutlet>,
+    /// Content marked published in the month.
+    pub content_published: u32,
+    /// Campaigns now `draft`, `active`, `paused`, `done` (point in time).
+    pub campaigns_draft: u32,
+    /// Active.
+    pub campaigns_active: u32,
+    /// Paused.
+    pub campaigns_paused: u32,
+    /// Done.
+    pub campaigns_done: u32,
+    /// Keywords checked in the month.
+    pub keywords_checked: u32,
+    /// Of which ranking better than before (a smaller number), worse, the same.
+    pub keywords_up: u32,
+    /// Worse.
+    pub keywords_down: u32,
+    /// The same, or first checked.
+    pub keywords_flat: u32,
+    /// AI-answer prompts checked in the month.
+    pub prompts_checked: u32,
+    /// Cited, mentioned, absent.
+    pub prompts_cited: u32,
+    /// Mentioned.
+    pub prompts_mentioned: u32,
+    /// Absent.
+    pub prompts_absent: u32,
+    /// Of the checks, by the sweep and by a person.
+    pub prompts_auto: u32,
+    /// By a person.
+    pub prompts_manual: u32,
+}
+
+/// One outlet's share of a month's coverage.
+#[uniffi::remote(Record)]
+pub struct PressReportOutlet {
+    /// As shown (the outlet's name, or where it appeared).
+    pub name: String,
+    /// Items.
+    pub count: u32,
+}
+
+/// A proposal waiting in the review queue (`press_suggestions`).
+#[uniffi::remote(Record)]
+pub struct PressSuggestion {
+    /// Its id.
+    pub id: String,
+    /// What it would make: `media_list`, `brief`, `prompt`, `memory`, …
+    pub kind: String,
+    /// What it says, in English.
+    pub title_en: String,
+    /// What it says, in French.
+    pub title_fr: String,
+    /// What accepting it would write, as JSON text.
+    pub payload: String,
+    /// Who proposed it: `model`, `cron` or `rule`.
+    pub source: String,
+    /// When.
+    pub created_at: Option<String>,
 }
 
 // ------------------------------------------------- Sentinel (ADR-0024)

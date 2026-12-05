@@ -29,6 +29,8 @@ use crate::press::{
     Kind, PressMention, PressOutlet, PressSyncState, day, invalid, one_of, required, text,
 };
 
+pub use dutiva_types::press::{PressDeskRun, PressReport, PressReportOutlet, PressSuggestion};
+
 // ------------------------------------------------------------------ types
 
 /// A media list: a named segment of contacts (`press_lists`).
@@ -173,100 +175,6 @@ pub struct PressAsset {
     /// Its sync state.
     #[serde(skip)]
     pub sync: PressSyncState,
-}
-
-/// A proposal waiting in the review queue (`press_suggestions`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct PressSuggestion {
-    /// Its id.
-    pub id: String,
-    /// What it would make: `media_list`, `brief`, `prompt`, `memory`, …
-    pub kind: String,
-    /// What it says, in English.
-    pub title_en: String,
-    /// What it says, in French.
-    pub title_fr: String,
-    /// What accepting it would write, as JSON text.
-    pub payload: String,
-    /// Who proposed it: `model`, `cron` or `rule`.
-    pub source: String,
-    /// When.
-    pub created_at: Option<String>,
-}
-
-/// One run of the sweep (`press_desk_runs`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct PressDeskRun {
-    /// `feeds`, `prompts`, `daily`, `manual`.
-    pub kind: String,
-    /// `ok`, `partial`, `failed`.
-    pub status: String,
-    /// Feeds read.
-    pub feeds_polled: i64,
-    /// Coverage added.
-    pub items_added: i64,
-    /// Prompts checked.
-    pub prompts_checked: i64,
-    /// When.
-    pub created_at: String,
-}
-
-/// One outlet's share of a month's coverage.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct PressReportOutlet {
-    /// As shown (the outlet's name, or where it appeared).
-    pub name: String,
-    /// Items.
-    pub count: u32,
-}
-
-/// A month's report, from stored rows only (the specs' `pressReport`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct PressReport {
-    /// The month, `YYYY-MM`.
-    pub month: String,
-    /// Months with any desk data, and the current one, newest first.
-    pub months: Vec<String>,
-    /// Coverage in the month.
-    pub coverage: u32,
-    /// Of which positive, neutral, negative (the human's mark).
-    pub positive: u32,
-    /// Neutral.
-    pub neutral: u32,
-    /// Negative.
-    pub negative: u32,
-    /// Up to three outlets with the most coverage.
-    pub top_outlets: Vec<PressReportOutlet>,
-    /// Content marked published in the month.
-    pub content_published: u32,
-    /// Campaigns now `draft`, `active`, `paused`, `done` (point in time).
-    pub campaigns_draft: u32,
-    /// Active.
-    pub campaigns_active: u32,
-    /// Paused.
-    pub campaigns_paused: u32,
-    /// Done.
-    pub campaigns_done: u32,
-    /// Keywords checked in the month.
-    pub keywords_checked: u32,
-    /// Of which ranking better than before (a smaller number), worse, the same.
-    pub keywords_up: u32,
-    /// Worse.
-    pub keywords_down: u32,
-    /// The same, or first checked.
-    pub keywords_flat: u32,
-    /// AI-answer prompts checked in the month.
-    pub prompts_checked: u32,
-    /// Cited, mentioned, absent.
-    pub prompts_cited: u32,
-    /// Mentioned.
-    pub prompts_mentioned: u32,
-    /// Absent.
-    pub prompts_absent: u32,
-    /// Of the checks, by the sweep and by a person.
-    pub prompts_auto: u32,
-    /// By a person.
-    pub prompts_manual: u32,
 }
 
 // ----------------------------------------------------------------- the rules

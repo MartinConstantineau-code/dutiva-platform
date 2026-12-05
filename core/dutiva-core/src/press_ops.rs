@@ -20,40 +20,7 @@ use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::press::invalid;
 
-/// A draft for a form, in both languages; written nowhere.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct PressDraft {
-    /// Title (or headline) in English.
-    pub title_en: String,
-    /// Title in French.
-    pub title_fr: String,
-    /// Text in English.
-    pub body_en: String,
-    /// Text in French.
-    pub body_fr: String,
-}
-
-/// What a pasted link says about itself.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct PressLinkMeta {
-    /// Its headline.
-    pub title: String,
-    /// Where it appeared.
-    pub source: String,
-    /// When it was published, if it says.
-    pub published_at: Option<String>,
-    /// Its address, unwrapped.
-    pub url: String,
-}
-
-/// A file the member attaches to a message for Paige.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct PressAttachment {
-    /// Its file name (its extension says what it is).
-    pub name: String,
-    /// Its bytes.
-    pub bytes: Vec<u8>,
-}
+pub use dutiva_types::press::{PressAttachment, PressDraft, PressLinkMeta};
 
 /// The most files with one message.
 pub const PRESS_ATTACH_MAX: usize = 4;

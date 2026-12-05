@@ -45,7 +45,7 @@ hr_workspace = ["hr_rules", "sync", "safety", "dep:sha2", "dep:png", "dep:miniz_
 # Dutiva Press's desk (ADR-0022): the member's organizations, the door
 # that gets them one (self-serve), the desk's records cached on the device
 # and synced through the per-row revision outbox, and the desk's rules.
-press_workspace = ["sync", "safety"]
+press_workspace = ["sync", "safety", "dep:dutiva-types"]
 # Dutiva Ops (ADR-0023): the member's organizations, the door that gets
 # them one (self-serve), what each role and a consultant's grant reach,
 # the four modules' records cached on the device and synced through the

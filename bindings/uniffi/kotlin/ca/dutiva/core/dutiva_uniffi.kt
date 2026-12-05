@@ -53968,7 +53968,7 @@ public object FfiConverterTypePressAsset: FfiConverterRustBuffer<PressAsset> {
 
 
 /**
- * A file attached to a message for Paige.
+ * A file the member attaches to a message for Paige.
  */
 data class PressAttachment (
     /**
@@ -54132,17 +54132,17 @@ data class PressCalendarItem (
     var `id`: kotlin.String
     , 
     /**
-     * What it says.
+     * What it says (its title or name, in the member's language).
      */
     var `title`: kotlin.String
     , 
     /**
-     * Its first day.
+     * Its first day (`YYYY-MM-DD`).
      */
     var `start`: kotlin.String
     , 
     /**
-     * A campaign's last day.
+     * Its last day, for a campaign's span.
      */
     var `end`: kotlin.String?
     
@@ -54308,7 +54308,7 @@ public object FfiConverterTypePressCampaign: FfiConverterRustBuffer<PressCampaig
 
 
 /**
- * One line of a turn for a model on this device.
+ * One line of a turn for a model on this device or the member's own.
  */
 data class PressChatLine (
     /**
@@ -54601,21 +54601,21 @@ public object FfiConverterTypePressContent: FfiConverterRustBuffer<PressContent>
 
 
 /**
- * The Desk's counts.
+ * The Desk's counts, from stored rows only.
  */
 data class PressDeskCounts (
     /**
-     * Campaigns now active.
+     * Campaigns now `active`.
      */
     var `activeCampaigns`: kotlin.UInt
     , 
     /**
-     * Content and releases scheduled in the next seven days.
+     * Content and releases scheduled within the next seven days.
      */
     var `scheduledThisWeek`: kotlin.UInt
     , 
     /**
-     * Mentions in the last 30 days.
+     * Mentions published in the last 30 days.
      */
     var `coverageLast30Days`: kotlin.UInt
     , 
@@ -54672,7 +54672,7 @@ public object FfiConverterTypePressDeskCounts: FfiConverterRustBuffer<PressDeskC
 
 
 /**
- * One run of the sweep.
+ * One run of the sweep (`press_desk_runs`).
  */
 data class PressDeskRun (
     /**
@@ -55660,7 +55660,8 @@ public object FfiConverterTypePressOutlet: FfiConverterRustBuffer<PressOutlet> {
 
 
 /**
- * The member's own model for Paige, as kept (never its key).
+ * The member's own model, as kept (the key never leaves the vault through
+ * this view).
  */
 data class PressOwnModel (
     /**
@@ -55679,7 +55680,7 @@ data class PressOwnModel (
     var `hasKey`: kotlin.Boolean
     , 
     /**
-     * A cloud provider: what the member types goes to it.
+     * A cloud provider: what the member types goes to it, under its terms.
      */
     var `cloud`: kotlin.Boolean
     
@@ -55723,26 +55724,26 @@ public object FfiConverterTypePressOwnModel: FfiConverterRustBuffer<PressOwnMode
 
 
 /**
- * What Paige did on the desk in a turn.
+ * What Paige did on the desk in a turn, with an undo while it can be.
  */
 data class PressPaigeAction (
     /**
-     * What she did.
+     * What she did (`add_mention`, `draft_pitch`, …).
      */
     var `kind`: kotlin.String
     , 
     /**
-     * What it says.
+     * What it says, as she said it.
      */
     var `detail`: kotlin.String
     , 
     /**
-     * It went through.
+     * Whether it went through.
      */
     var `ok`: kotlin.Boolean
     , 
     /**
-     * The record she made.
+     * The record she made, if any.
      */
     var `refId`: kotlin.String?
     , 
@@ -55794,7 +55795,7 @@ public object FfiConverterTypePressPaigeAction: FfiConverterRustBuffer<PressPaig
 
 
 /**
- * One message in a conversation with Paige.
+ * One message in a conversation.
  */
 data class PressPaigeMessage (
     /**
@@ -55808,12 +55809,12 @@ data class PressPaigeMessage (
     var `content`: kotlin.String
     , 
     /**
-     * When.
+     * When (RFC 3339), if known.
      */
     var `at`: kotlin.String?
     , 
     /**
-     * The server's id for an assistant turn.
+     * The server's id for an assistant turn (for its undo).
      */
     var `messageId`: kotlin.String?
     , 
@@ -55865,21 +55866,22 @@ public object FfiConverterTypePressPaigeMessage: FfiConverterRustBuffer<PressPai
 
 
 /**
- * What a message to Paige gave back.
+ * What a send gave back.
  */
 data class PressPaigeReply (
     /**
-     * `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent).
+     * `reply`, or `crisis` (show the fixed reply and the 988 card; nothing
+     * was sent or kept).
      */
     var `kind`: kotlin.String
     , 
     /**
-     * The conversation it went into.
+     * The conversation it went into (none for a crisis turn).
      */
     var `threadId`: kotlin.String?
     , 
     /**
-     * Paige's words.
+     * Paige's words (the fixed reply for a crisis turn).
      */
     var `reply`: kotlin.String
     , 
@@ -55889,17 +55891,17 @@ data class PressPaigeReply (
     var `others`: kotlin.Boolean
     , 
     /**
-     * What she did on the desk.
+     * What she did on the desk, if anything.
      */
     var `action`: PressPaigeAction?
     , 
     /**
-     * The desk records her answer stood on.
+     * The desk records her answer stood on, as titled.
      */
     var `sources`: List<kotlin.String>
     , 
     /**
-     * Next things to ask.
+     * Next things to ask, as she offers them (not kept).
      */
     var `suggests`: List<kotlin.String>
     
@@ -55961,17 +55963,17 @@ data class PressPaigeThread (
     var `id`: kotlin.String
     , 
     /**
-     * Its first words.
+     * Its first words, as a title.
      */
     var `title`: kotlin.String
     , 
     /**
-     * When it last changed.
+     * When it last changed (RFC 3339).
      */
     var `updatedAt`: kotlin.String?
     , 
     /**
-     * Kept on this device only.
+     * Kept on this device only (a `device` or `own` conversation).
      */
     var `local`: kotlin.Boolean
     
@@ -56019,7 +56021,8 @@ public object FfiConverterTypePressPaigeThread: FfiConverterRustBuffer<PressPaig
  */
 data class PressPaigeTurn (
     /**
-     * `turn` or `crisis` (run nothing).
+     * `turn` (run `lines` on the device's model) or `crisis` (show the
+     * fixed reply; run nothing).
      */
     var `kind`: kotlin.String
     , 
@@ -56364,7 +56367,7 @@ public object FfiConverterTypePressRelease: FfiConverterRustBuffer<PressRelease>
 
 
 /**
- * A month's report, from stored rows only.
+ * A month's report, from stored rows only (the specs' `pressReport`).
  */
 data class PressReport (
     /**
@@ -56383,7 +56386,7 @@ data class PressReport (
     var `coverage`: kotlin.UInt
     , 
     /**
-     * Positive.
+     * Of which positive, neutral, negative (the human's mark).
      */
     var `positive`: kotlin.UInt
     , 
@@ -56408,7 +56411,7 @@ data class PressReport (
     var `contentPublished`: kotlin.UInt
     , 
     /**
-     * Campaigns now draft.
+     * Campaigns now `draft`, `active`, `paused`, `done` (point in time).
      */
     var `campaignsDraft`: kotlin.UInt
     , 
@@ -56433,7 +56436,7 @@ data class PressReport (
     var `keywordsChecked`: kotlin.UInt
     , 
     /**
-     * Ranking better.
+     * Of which ranking better than before (a smaller number), worse, the same.
      */
     var `keywordsUp`: kotlin.UInt
     , 
@@ -56453,7 +56456,7 @@ data class PressReport (
     var `promptsChecked`: kotlin.UInt
     , 
     /**
-     * Cited.
+     * Cited, mentioned, absent.
      */
     var `promptsCited`: kotlin.UInt
     , 
@@ -56468,12 +56471,12 @@ data class PressReport (
     var `promptsAbsent`: kotlin.UInt
     , 
     /**
-     * Checked by the sweep.
+     * Of the checks, by the sweep and by a person.
      */
     var `promptsAuto`: kotlin.UInt
     , 
     /**
-     * Checked by a person.
+     * By a person.
      */
     var `promptsManual`: kotlin.UInt
     
@@ -56575,7 +56578,7 @@ public object FfiConverterTypePressReport: FfiConverterRustBuffer<PressReport> {
  */
 data class PressReportOutlet (
     /**
-     * As shown.
+     * As shown (the outlet's name, or where it appeared).
      */
     var `name`: kotlin.String
     , 
@@ -56618,7 +56621,7 @@ public object FfiConverterTypePressReportOutlet: FfiConverterRustBuffer<PressRep
 
 
 /**
- * A proposal waiting in the review queue.
+ * A proposal waiting in the review queue (`press_suggestions`).
  */
 data class PressSuggestion (
     /**
@@ -56627,7 +56630,7 @@ data class PressSuggestion (
     var `id`: kotlin.String
     , 
     /**
-     * What it would make.
+     * What it would make: `media_list`, `brief`, `prompt`, `memory`, …
      */
     var `kind`: kotlin.String
     , 
@@ -56647,7 +56650,7 @@ data class PressSuggestion (
     var `payload`: kotlin.String
     , 
     /**
-     * `model`, `cron` or `rule`.
+     * Who proposed it: `model`, `cron` or `rule`.
      */
     var `source`: kotlin.String
     , 
