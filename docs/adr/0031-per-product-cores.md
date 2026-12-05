@@ -1,12 +1,12 @@
 # ADR-0031: Each app builds only its own product's core
 
-**Status:** Accepted (2026-12-03, the founder's go-ahead). The feature
-foundation is built the same day: one umbrella feature per product in the
-core, `default` shrunk to `store,sync`, and both adapters explicitly
-naming `all-products` while their surfaces remain monolithic. Every app's
-Flutter web and native bridge builds now use the typed-stub product build;
-Library has the first generated per-product Flutter surface, while the
-UniFFI adapter remains monolithic. The build order is at the end.
+**Status:** Accepted (2026-12-03, the founder's go-ahead). Every product
+now has its owned core facade, generated Flutter product surface and UniFFI
+product object; the monolithic object surface is retired. Every app's
+Flutter web and native bridge build names only its product. The UniFFI
+crate also carries one Cargo feature per product; Invest Wear builds
+`invest,preview` and compiles a generated Invest-only Kotlin binding, while
+the committed Kotlin/Swift sources remain the all-products check surface. The build order is at the end.
 **Date:** 2026-11-26
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `core/dutiva-core`, `packages/dutiva_bridge/rust`,
@@ -746,6 +746,20 @@ behavior is only on its owned product object in Flutter and UniFFI; the
 matching `Core` methods are crate-private implementation seams. The Flutter
 monolith now carries only shared generated types, the hidden data-only codec
 seam, and transitional free functions.
+
+2026-12-05 — the UniFFI crate splits its Cargo features per product. Each
+product-only native check compiles with `preview`, and `preview` no longer
+pulls Invest and Wellness together: it composes with the product whose
+seeded book a client opens. The native binding checks and Invest's Wear
+client use the owned product objects rather than the retired monolithic
+`DutivaCore`; cross-product negative calls leave the runtime test suite
+because the product types now refuse them at compile time. Invest Wear is
+still a preview-only client until watch sign-in lands, so its build carries
+`preview` in every build type transitionally; it is not a production release
+build, and the no-preview-in-release rule still applies to shipped apps.
+The host release `cdylib` is 9,185,760 bytes (4,041,453 gzip) for
+`invest,preview`, against 24,067,680 bytes (9,754,203 gzip) for the
+all-products build.
 
 ## Consequences
 

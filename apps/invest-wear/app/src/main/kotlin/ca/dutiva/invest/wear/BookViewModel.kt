@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import ca.dutiva.core.Account
 import ca.dutiva.core.CashMove
 import ca.dutiva.core.CashTotal
-import ca.dutiva.core.DutivaCore
+import ca.dutiva.core.InvestCore
 import ca.dutiva.core.DutivaException
 import ca.dutiva.core.Entry
 import ca.dutiva.core.ValueChange
@@ -42,7 +42,7 @@ data class BookState(
  * through the paired phone (ADR-0001, section 6) come later.
  */
 class BookViewModel : ViewModel() {
-    private val core: DutivaCore = DutivaCore.preview()
+    private val core: InvestCore = InvestCore.preview()
     private val _state = MutableStateFlow(BookState())
     val state: StateFlow<BookState> = _state.asStateFlow()
 

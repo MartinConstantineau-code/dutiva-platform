@@ -1,5 +1,5 @@
 // The UniFFI-generated Kotlin, compiled for the JVM and run against the
-// host build of the core. The Wear OS app compiles the very same sources.
+// host build of the core. The Wear OS app compiles its generated Invest-only sibling.
 //
 //   cargo build -p dutiva-uniffi
 //   DUTIVA_LIB_DIR=<cargo target>/debug ./gradlew :core-check:test

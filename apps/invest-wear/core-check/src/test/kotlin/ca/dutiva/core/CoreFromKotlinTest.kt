@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
 class CoreFromKotlinTest {
     @Test
     fun `the preview book runs every local rule`() {
-        DutivaCore.preview().use { core ->
+        InvestCore.preview().use { core ->
             val before = core.cashTotals().single()
             assertEquals(Triple("CAD", "1250.00", 2u), Triple(before.currency, before.synced, before.accounts))
 
@@ -42,8 +42,7 @@ class CoreFromKotlinTest {
 
     @Test
     fun `the Wellness preview vault has memories and no ledger`() {
-        DutivaCore.wellnessPreview().use { core ->
-            assertTrue(core.accounts().isEmpty())
+        WellnessCore.preview().use { core ->
             val all = core.memories()
             assertEquals(6, all.size)
             assertEquals(1, all.count { !it.confirmed })
@@ -54,7 +53,7 @@ class CoreFromKotlinTest {
 
     @Test
     fun `a check-in lands on the device with its rules`() {
-        DutivaCore.wellnessPreview().use { core ->
+        WellnessCore.preview().use { core ->
             val saved = core.saveCheckin("2026-11-11", 2u, null, "  A slow start.  ", 4u, false)
             assertEquals(2u.toUByte(), saved.mood)
             assertNull(saved.energy)
@@ -74,12 +73,6 @@ class CoreFromKotlinTest {
                 core.saveCheckin("2026-11-11", null, null, null, 6u, true)
             }
         }
-        // Invest has no check-ins.
-        DutivaCore.preview().use { core ->
-            assertFailsWith<DutivaException.InvalidCheckin> {
-                core.saveCheckin("2026-11-11", 3u, null, null, null, true)
-            }
-        }
     }
 
     @Test
@@ -87,14 +80,11 @@ class CoreFromKotlinTest {
         val listener = object : MiraListener {
             override fun onEvent(event: MiraEvent): Boolean = true
         }
-        DutivaCore.wellnessPreview().use { core ->
+        WellnessCore.preview().use { core ->
             assertFailsWith<DutivaException.SignedOut> { core.miraThread() }
             assertFailsWith<DutivaException.InvalidMessage> {
                 core.miraSend("t1", "   ", "en", listener)
             }
-        }
-        DutivaCore.preview().use { core ->
-            assertFailsWith<DutivaException.InvalidMessage> { core.miraThread() }
         }
     }
 
@@ -107,7 +97,7 @@ class CoreFromKotlinTest {
         assertFailsWith<DutivaException> { ownModelAddress("http://api.openai.com") }
         assertTrue(ownModelIsCloud("https://openrouter.ai/api/v1"))
         assertFalse(ownModelIsCloud("http://localhost:11434"))
-        DutivaCore.preview().use { core -> assertEquals("dutiva", core.assistantBrain()) }
+        InvestCore.preview().use { core -> assertEquals("dutiva", core.assistantBrain()) }
     }
 
     @Test
@@ -156,7 +146,7 @@ class CoreFromKotlinTest {
 
     @Test
     fun `the vault holds one unsent crisis turn per thread (ADR-0005, decision 3)`() {
-        DutivaCore.wellnessPreview().use { core ->
+        WellnessCore.preview().use { core ->
             val signal = crisisSignal("I want to kill myself")
             assertNull(core.miraUnsent("t1"))
             // Only a crisis turn is held.
@@ -186,16 +176,12 @@ class CoreFromKotlinTest {
         val listener = object : LiveListener {
             override fun onEvent(event: LiveEvent): Boolean = false
         }
-        DutivaCore.wellnessPreview().use { core ->
+        WellnessCore.preview().use { core ->
             assertFailsWith<DutivaException.SignedOut> { core.liveWatch("space", "s1", listener) }
             assertFailsWith<DutivaException.InvalidPost> { core.liveWatch("space", "s1;x", listener) }
             assertFailsWith<DutivaException.InvalidPost> { core.editPost("c1", "   ") }
             assertFailsWith<DutivaException.InvalidPost> { core.appeal("thing", "c1", null) }
             assertFailsWith<DutivaException.SignedOut> { core.knowledgeTopics() }
-        }
-        DutivaCore.preview().use { core ->
-            assertFailsWith<DutivaException.InvalidPost> { core.liveWatch("member", null, listener) }
-            assertFailsWith<DutivaException.InvalidPractice> { core.knowledgeTopics() }
         }
     }
 
@@ -206,7 +192,7 @@ class CoreFromKotlinTest {
         assertTrue(g.namesLabel)
         val link = guideSuggestLink("Some box breathing", listOf(), listOf(), listOf("box"), listOf("Box breathing"))
         assertEquals("exercise", link?.linkType)
-        DutivaCore.wellnessPreview().use { core ->
+        WellnessCore.preview().use { core ->
             assertFailsWith<DutivaException.SignedOut> { core.communityPulse() }
             assertFailsWith<DutivaException.SignedOut> { core.miraThreads() }
             assertFailsWith<DutivaException.InvalidMessage> { core.miraFeedback("m1", "love") }
@@ -263,9 +249,6 @@ class CoreFromKotlinTest {
             assertFailsWith<DutivaException.InvalidGuide> { core.pairGuideLine(note, sign) }
             core.setGuideLineLink(note, "read", "sleep-hygiene")
             assertEquals("sleep-hygiene", core.guide().lines.first { it.id == note }.linkRef)
-        }
-        DutivaCore.preview().use { core ->
-            assertFailsWith<DutivaException.InvalidPost> { core.communityPulse() }
         }
     }
 
@@ -462,7 +445,7 @@ class CoreFromKotlinTest {
 
     @Test
     fun `the field guide keeps its rules`() {
-        DutivaCore.wellnessPreview().use { core ->
+        WellnessCore.preview().use { core ->
             val id = core.addGuideLine("s4", null, " One errand. ", null)
             val guide = core.guide()
             assertEquals(1, guide.lines.size)
@@ -476,19 +459,16 @@ class CoreFromKotlinTest {
 
     @Test
     fun `practices and the community need a signed-in member`() {
-        DutivaCore.wellnessPreview().use { core ->
+        WellnessCore.preview().use { core ->
             assertFailsWith<DutivaException.SignedOut> { core.exercises() }
             assertFailsWith<DutivaException.SignedOut> { core.spaces() }
             assertFailsWith<DutivaException.InvalidPost> { core.post("s1", null, "   ", null) }
-        }
-        DutivaCore.preview().use { core ->
-            assertFailsWith<DutivaException.InvalidPractice> { core.paths() }
         }
     }
 
     @Test
     fun `refusals arrive as typed Kotlin exceptions`() {
-        DutivaCore.preview().use { core ->
+        InvestCore.preview().use { core ->
             assertFailsWith<DutivaException.Overdraft> {
                 core.recordCash("preview-rrsp", CashMove.WITHDRAWAL, "250.01", null)
             }
@@ -506,7 +486,7 @@ class CoreFromKotlinTest {
 
     @Test
     fun `French amounts parse, money stays exact decimal text`() {
-        DutivaCore.preview().use { core ->
+        InvestCore.preview().use { core ->
             core.recordCash("preview-rrsp", CashMove.DEPOSIT, "1 234,56", null)
             core.recordCash("preview-rrsp", CashMove.DEPOSIT, "0.1", null)
             core.recordCash("preview-rrsp", CashMove.DEPOSIT, "0.2", null)
@@ -523,7 +503,7 @@ class CoreFromKotlinTest {
         try {
             val path = File(dir, "invest.db").path
             val key = ByteArray(32) { it.toByte() }
-            DutivaCore.open(path, key, "https://example.invalid", "anon").use { core ->
+            InvestCore.open(path, key, "https://example.invalid", "anon").use { core ->
                 assertEquals(emptyList(), core.accounts())
                 assertNull(core.lastSyncAt())
             }
@@ -532,13 +512,13 @@ class CoreFromKotlinTest {
 
             val wrong = key.copyOf().also { it[0] = 99 }
             assertFailsWith<DutivaException.StoreLocked> {
-                DutivaCore.open(path, wrong, "https://example.invalid", "anon")
+                InvestCore.open(path, wrong, "https://example.invalid", "anon")
             }
             assertFailsWith<DutivaException.StoreLocked> {
-                DutivaCore.open(path, ByteArray(16), "https://example.invalid", "anon")
+                InvestCore.open(path, ByteArray(16), "https://example.invalid", "anon")
             }
             // The right key still opens it.
-            DutivaCore.open(path, key, "https://example.invalid", "anon").close()
+            InvestCore.open(path, key, "https://example.invalid", "anon").close()
         } finally {
             dir.deleteRecursively()
         }
@@ -546,7 +526,7 @@ class CoreFromKotlinTest {
 
     @Test
     fun `one core serves many threads`() {
-        DutivaCore.preview().use { core ->
+        InvestCore.preview().use { core ->
             val pool = Executors.newFixedThreadPool(8)
             val ids =
                 (1..64).map { i ->
@@ -565,7 +545,7 @@ class CoreFromKotlinTest {
 
     @Test
     fun `the preview's trades read, and a what-if replays on the device`() {
-        DutivaCore.preview().use { core ->
+        InvestCore.preview().use { core ->
             val t = core.trades("")
             assertEquals(listOf("preview-o1"), t.waiting.map { it.id })
             assertEquals("alert", t.waiting.first().origin)
@@ -580,7 +560,7 @@ class CoreFromKotlinTest {
 
     @Test
     fun `the preview's Tally reads, and a crisis turn never leaves the device`() {
-        DutivaCore.preview().use { core ->
+        InvestCore.preview().use { core ->
             val t = core.tally("fr")
             assertEquals(listOf("preview-chat"), t.threads.map { it.id })
             assertEquals("Garder XEQT près de 40 % du portefeuille", t.suggestions.first().title)
@@ -593,7 +573,7 @@ class CoreFromKotlinTest {
 
     @Test
     fun `the preview's Charter reads as the server left it`() {
-        DutivaCore.preview().use { core ->
+        InvestCore.preview().use { core ->
             val c = core.charter("2026-11-21T12:00:00Z")
             assertEquals("in_policy", c.state)
             assertEquals(listOf("15", "30"), c.dropLines.map { it.drawdownPct })
@@ -603,7 +583,7 @@ class CoreFromKotlinTest {
 
     @Test
     fun `the preview's headlines read empty, the paywall choice stays, a mute needs a sign-in`() {
-        DutivaCore.preview().use { core ->
+        InvestCore.preview().use { core ->
             val today = core.news("", "2026-11-22T12:00:00-05:00", false)
             assertEquals(true, today.empty)
             assertEquals(null, today.hidden)
@@ -618,7 +598,7 @@ class CoreFromKotlinTest {
 
     @Test
     fun `the preview has no Charter draft, and starting one needs a sign-in`() {
-        DutivaCore.preview().use { core ->
+        InvestCore.preview().use { core ->
             assertEquals(null, core.charterDraft("2026-11-22T12:00:00-05:00"))
             assertFailsWith<DutivaException.SignedOut> { core.startCharterDraft("") }
             assertFailsWith<DutivaException.Rejected> {
@@ -738,7 +718,7 @@ class CoreFromKotlinTest {
 
     @Test
     fun `the weekly look's day is one through seven, or none`() {
-        DutivaCore.preview().use { core ->
+        InvestCore.preview().use { core ->
             val e = assertFailsWith<DutivaException.Rejected> { core.agentSetWeekly(8u) }
             assertEquals("out_of_range", e.code)
             assertEquals(2u, core.agentSetWeekly(2u).weeklyDay)
@@ -750,7 +730,7 @@ class CoreFromKotlinTest {
     fun `HR's ceiling is empty before any organization`() {
         val dir = Files.createTempDirectory("dutiva-hr").toFile()
         try {
-            DutivaCore.openHr(
+            HrCore.open(
                 File(dir, "hr.db").path,
                 ByteArray(32) { 2 }, "http://localhost", "anon",
             ).use { core -> assertTrue(core.hrAgentCeiling().isEmpty()) }
