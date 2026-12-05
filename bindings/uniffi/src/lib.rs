@@ -3599,12 +3599,7 @@ impl DutivaCore {
 
     /// The active organization's team, by role then joining (offline).
     pub fn ops_team(&self) -> Result<Vec<OpsTeamMember>> {
-        Ok(self
-            .0
-            .ops_team()?
-            .into_iter()
-            .map(ops_team_member_out)
-            .collect())
+        Ok(self.0.ops_team()?.into_iter().collect())
     }
 
     /// Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
@@ -3671,12 +3666,7 @@ impl DutivaCore {
 
     /// The active organization's open invitations (online; owners and admins).
     pub fn ops_invitations(&self) -> Result<Vec<OpsInvitation>> {
-        Ok(self
-            .0
-            .ops_invitations()?
-            .into_iter()
-            .map(ops_invitation_out)
-            .collect())
+        Ok(self.0.ops_invitations()?.into_iter().collect())
     }
 
     /// Withdraws an open invitation (online; owners and admins).
@@ -3706,22 +3696,12 @@ impl DutivaCore {
 
     /// The organization's audit trail, newest first (owners and admins; the latest 200 as the last sync read them).
     pub fn ops_audit_events(&self) -> Result<Vec<OpsAuditEvent>> {
-        Ok(self
-            .0
-            .ops_audit_events()?
-            .into_iter()
-            .map(ops_audit_event_out)
-            .collect())
+        Ok(self.0.ops_audit_events()?.into_iter().collect())
     }
 
     /// Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
     pub fn ops_helm_proposals(&self) -> Result<Vec<OpsHelmProposal>> {
-        Ok(self
-            .0
-            .ops_helm_proposals()?
-            .into_iter()
-            .map(ops_helm_proposal_out)
-            .collect())
+        Ok(self.0.ops_helm_proposals()?.into_iter().collect())
     }
 
     /// Home as of `now` (RFC 3339 with the member's offset; blank for this moment in UTC): the member's tasks due that day and those late, approvals they may decide, open opportunities, the records changed last, filings due within 30 days or late, unread notifications. From stored rows only, within the member's reach.
@@ -3741,7 +3721,7 @@ impl DutivaCore {
 
     /// The member's own model for Helm, if set.
     pub fn ops_helm_own_model(&self) -> Result<Option<OpsOwnModel>> {
-        Ok(self.0.ops_helm_own_model()?.map(ops_own_model_out))
+        Ok(self.0.ops_helm_own_model()?)
     }
 
     /// Keeps the member's own model for Helm (its key, if typed, stays in the vault).
@@ -3766,47 +3746,27 @@ impl DutivaCore {
 
     /// What this member's Helm is told of: role, tier and tools (online).
     pub fn ops_helm_tools(&self) -> Result<OpsHelmTools> {
-        Ok(ops_helm_tools_out(self.0.ops_helm_tools()?))
+        Ok(self.0.ops_helm_tools()?)
     }
 
     /// The member's conversations with Helm, newest first (offline).
     pub fn ops_helm_threads(&self) -> Result<Vec<OpsHelmThread>> {
-        Ok(self
-            .0
-            .ops_helm_threads()?
-            .into_iter()
-            .map(ops_helm_thread_out)
-            .collect())
+        Ok(self.0.ops_helm_threads()?.into_iter().collect())
     }
 
     /// Reads the member's server conversations again (online).
     pub fn ops_helm_refresh_threads(&self) -> Result<Vec<OpsHelmThread>> {
-        Ok(self
-            .0
-            .ops_helm_refresh_threads()?
-            .into_iter()
-            .map(ops_helm_thread_out)
-            .collect())
+        Ok(self.0.ops_helm_refresh_threads()?.into_iter().collect())
     }
 
     /// A conversation's messages as kept here (offline).
     pub fn ops_helm_messages(&self, thread_id: String) -> Result<Vec<OpsHelmMessage>> {
-        Ok(self
-            .0
-            .ops_helm_messages(&thread_id)?
-            .into_iter()
-            .map(ops_helm_message_out)
-            .collect())
+        Ok(self.0.ops_helm_messages(&thread_id)?.into_iter().collect())
     }
 
     /// Reads a server conversation's history again (online).
     pub fn ops_helm_history(&self, thread_id: String) -> Result<Vec<OpsHelmMessage>> {
-        Ok(self
-            .0
-            .ops_helm_history(&thread_id)?
-            .into_iter()
-            .map(ops_helm_message_out)
-            .collect())
+        Ok(self.0.ops_helm_history(&thread_id)?.into_iter().collect())
     }
 
     /// Sends the member's words to Helm where he thinks (`dutiva` or `own`), with any files; a crisis turn goes nowhere.
@@ -3817,19 +3777,14 @@ impl DutivaCore {
         lang: String,
         files: Vec<OpsAttachment>,
     ) -> Result<OpsHelmReply> {
-        Ok(ops_helm_reply_out(self.0.ops_helm_send(
-            thread_id.as_deref(),
-            &text,
-            &lang,
-            &ops_attachments_in(files),
-        )?))
+        Ok(self
+            .0
+            .ops_helm_send(thread_id.as_deref(), &text, &lang, &files)?)
     }
 
     /// Asks Helm again for a server conversation's last answer (online).
     pub fn ops_helm_regenerate(&self, thread_id: String, lang: String) -> Result<OpsHelmReply> {
-        Ok(ops_helm_reply_out(
-            self.0.ops_helm_regenerate(&thread_id, &lang)?,
-        ))
+        Ok(self.0.ops_helm_regenerate(&thread_id, &lang)?)
     }
 
     /// Undoes the drafts of an assistant turn while each is as written (online); how many went back.
@@ -3873,12 +3828,9 @@ impl DutivaCore {
         lang: String,
         files: Vec<OpsAttachment>,
     ) -> Result<OpsHelmTurn> {
-        Ok(ops_helm_turn_out(self.0.ops_helm_local_turn(
-            thread_id.as_deref(),
-            &text,
-            &lang,
-            &ops_attachments_in(files),
-        )?))
+        Ok(self
+            .0
+            .ops_helm_local_turn(thread_id.as_deref(), &text, &lang, &files)?)
     }
 
     /// Files a reply from this device's model in the conversation kept here.
@@ -3889,32 +3841,24 @@ impl DutivaCore {
         reply: String,
         file_names: Vec<String>,
     ) -> Result<OpsHelmReply> {
-        Ok(ops_helm_reply_out(self.0.ops_helm_local_answer(
-            thread_id.as_deref(),
-            &text,
-            &reply,
-            &file_names,
-        )?))
+        Ok(self
+            .0
+            .ops_helm_local_answer(thread_id.as_deref(), &text, &reply, &file_names)?)
     }
 
     /// The proposals waiting for a person, newest first (offline).
     pub fn ops_helm_inbox(&self) -> Result<Vec<OpsHelmProposal>> {
-        Ok(self
-            .0
-            .ops_helm_inbox()?
-            .into_iter()
-            .map(ops_helm_proposal_out)
-            .collect())
+        Ok(self.0.ops_helm_inbox()?.into_iter().collect())
     }
 
     /// Confirms one of Helm's proposals (online): the server runs it under the confirmer's session.
     pub fn ops_helm_confirm(&self, proposal_id: String) -> Result<OpsHelmSettled> {
-        Ok(ops_helm_settled_out(self.0.ops_helm_confirm(&proposal_id)?))
+        Ok(self.0.ops_helm_confirm(&proposal_id)?)
     }
 
     /// Dismisses one of Helm's proposals (online); nothing runs.
     pub fn ops_helm_dismiss(&self, proposal_id: String) -> Result<OpsHelmSettled> {
-        Ok(ops_helm_settled_out(self.0.ops_helm_dismiss(&proposal_id)?))
+        Ok(self.0.ops_helm_dismiss(&proposal_id)?)
     }
 
     /// A comms draft from what it is for (online), handed to the member's own mail; nothing transmits.
@@ -3926,13 +3870,13 @@ impl DutivaCore {
         channel: Option<String>,
         lang: String,
     ) -> Result<OpsHelmDraft> {
-        Ok(ops_helm_draft_out(self.0.ops_helm_draft_comms(
+        Ok(self.0.ops_helm_draft_comms(
             &purpose,
             contact_id.as_deref(),
             to_address.as_deref(),
             channel.as_deref(),
             &lang,
-        )?))
+        )?)
     }
 
     /// A document draft from its title and a brief (online).
@@ -3944,13 +3888,13 @@ impl DutivaCore {
         folder_path: Option<String>,
         lang: String,
     ) -> Result<OpsHelmDraft> {
-        Ok(ops_helm_draft_out(self.0.ops_helm_draft_document(
+        Ok(self.0.ops_helm_draft_document(
             &title,
             &brief,
             document_kind.as_deref(),
             folder_path.as_deref(),
             &lang,
-        )?))
+        )?)
     }
 
     /// A proposed plan with its steps from a goal (online).
@@ -3960,11 +3904,7 @@ impl DutivaCore {
         title: Option<String>,
         lang: String,
     ) -> Result<OpsHelmDraft> {
-        Ok(ops_helm_draft_out(self.0.ops_helm_draft_plan(
-            &goal,
-            title.as_deref(),
-            &lang,
-        )?))
+        Ok(self.0.ops_helm_draft_plan(&goal, title.as_deref(), &lang)?)
     }
 
     /// Up to three memories Helm proposes from a conversation (online); drafts until kept.
@@ -3977,7 +3917,6 @@ impl DutivaCore {
             .0
             .ops_helm_review_memories(&thread_id, &lang)?
             .into_iter()
-            .map(ops_helm_memory_out)
             .collect())
     }
 
@@ -3993,9 +3932,7 @@ impl DutivaCore {
 
     /// The organization's or a module's summary: the server's counts, worded (online).
     pub fn ops_helm_summary(&self, scope: String, lang: String) -> Result<OpsHelmSummary> {
-        Ok(ops_helm_summary_out(
-            self.0.ops_helm_summary(&scope, &lang)?,
-        ))
+        Ok(self.0.ops_helm_summary(&scope, &lang)?)
     }
 
     /// Closes the active organization (its owner, typing its name; online): purged in 30 days unless cancelled.
@@ -4025,22 +3962,12 @@ impl DutivaCore {
 
     /// Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
     pub fn ops_record_kinds(&self) -> Result<Vec<OpsRecordKind>> {
-        Ok(self
-            .0
-            .ops_record_kinds()?
-            .into_iter()
-            .map(ops_record_kind_out)
-            .collect())
+        Ok(self.0.ops_record_kinds()?.into_iter().collect())
     }
 
     /// The stored records of a table the member reaches, each with what a person would call it, by that title (offline): what a link or an approval offers. A merged contact is left out.
     pub fn ops_records_of(&self, table: String) -> Result<Vec<OpsRecordRef>> {
-        Ok(self
-            .0
-            .ops_records_of(&table)?
-            .into_iter()
-            .map(ops_record_ref_out)
-            .collect())
+        Ok(self.0.ops_records_of(&table)?.into_iter().collect())
     }
 
     /// What a person would call a stored record of `table`, if it is here and the member reaches it (offline): an approval's subject, a link.
@@ -4055,12 +3982,7 @@ impl DutivaCore {
 
     /// Each table the member reaches that holds a record, as one CSV file (`crm_companies.csv`; offline; RFC 4180, a header of every column, `id` first; a list or an object as its JSON): the same rows as [`Core::ops_export`], one export for the trail.
     pub fn ops_export_csv(&self) -> Result<Vec<OpsExportFile>> {
-        Ok(self
-            .0
-            .ops_export_csv()?
-            .into_iter()
-            .map(ops_export_file_out)
-            .collect())
+        Ok(self.0.ops_export_csv()?.into_iter().collect())
     }
 
     /// The organization's companies, by name (offline).
@@ -4235,12 +4157,7 @@ impl DutivaCore {
 
     /// The workflows' latest runs, newest first, as the server wrote them.
     pub fn ops_workflow_runs(&self) -> Result<Vec<OpsWorkflowRun>> {
-        Ok(self
-            .0
-            .ops_workflow_runs()?
-            .into_iter()
-            .map(ops_workflow_run_out)
-            .collect())
+        Ok(self.0.ops_workflow_runs()?.into_iter().collect())
     }
 
     /// Fires an active workflow by hand (online; Work's write; `ops_start_workflow`), about one linkable record or none: what waits is sent first, then the server writes the run and an open task per step, sourced to the run, which are read back. The run's id.
@@ -4442,12 +4359,7 @@ impl DutivaCore {
 
     /// Every account's balance at once (offline): the exact sum of each one's stored movements, in its currency, for each account the member reaches.
     pub fn ops_account_balances(&self) -> Result<Vec<OpsAccountBalance>> {
-        Ok(self
-            .0
-            .ops_account_balances()?
-            .into_iter()
-            .map(ops_account_balance_out)
-            .collect())
+        Ok(self.0.ops_account_balances()?.into_iter().collect())
     }
 
     /// The holdings (offline).
@@ -16537,25 +16449,6 @@ fn ops_account_in(x: OpsAccount) -> dutiva_core::ops_finance::OpsAccount {
     }
 }
 
-/// An account's balance: the exact sum of its recorded movements.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsAccountBalance {
-    /// The account.
-    pub account_id: String,
-    /// The sum, exact decimal text (`1234.50`, `-0.30`).
-    pub balance: String,
-    /// Its currency (ISO 4217).
-    pub currency: String,
-}
-
-fn ops_account_balance_out(x: dutiva_core::ops_finance::OpsAccountBalance) -> OpsAccountBalance {
-    OpsAccountBalance {
-        account_id: x.account_id,
-        balance: x.balance,
-        currency: x.currency,
-    }
-}
-
 /// An activity (`crm_activities`): what happened, logged.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
 pub struct OpsActivity {
@@ -16657,37 +16550,6 @@ fn ops_approval_out(x: dutiva_core::ops_work::OpsApproval) -> OpsApproval {
         decided_by_member_id: x.decided_by_member_id,
         decided_at: x.decided_at,
         note: x.note,
-        created_at: x.created_at,
-    }
-}
-
-/// One entry of the organization's audit trail (owners and admins).
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsAuditEvent {
-    /// Its id.
-    pub id: String,
-    /// Who did it (an account id), if known.
-    pub actor_user_id: Option<String>,
-    /// `insert`, `update`, `delete` or `export`.
-    pub action: String,
-    /// The table it touched.
-    pub entity_type: String,
-    /// The row it touched.
-    pub entity_id: Option<String>,
-    /// What changed, as the server's JSON (`{"changed": [...]}` and a lifecycle column's from and to).
-    pub detail: String,
-    /// When.
-    pub created_at: Option<String>,
-}
-
-fn ops_audit_event_out(x: dutiva_core::ops::OpsAuditEvent) -> OpsAuditEvent {
-    OpsAuditEvent {
-        id: x.id,
-        actor_user_id: x.actor_user_id,
-        action: x.action,
-        entity_type: x.entity_type,
-        entity_id: x.entity_id,
-        detail: x.detail,
         created_at: x.created_at,
     }
 }
@@ -17308,25 +17170,6 @@ fn ops_entity_in(x: OpsEntity) -> dutiva_core::ops_finance::OpsEntity {
     }
 }
 
-/// A file an export made, ready to share.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsExportFile {
-    /// Its name (`crm_companies.csv`).
-    pub name: String,
-    /// Its media type (`text/csv`).
-    pub mime: String,
-    /// Its text.
-    pub text: String,
-}
-
-fn ops_export_file_out(x: dutiva_core::ops::OpsExportFile) -> OpsExportFile {
-    OpsExportFile {
-        name: x.name,
-        mime: x.mime,
-        text: x.text,
-    }
-}
-
 /// A filing (`gov_filings`).
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
 pub struct OpsFiling {
@@ -17551,52 +17394,6 @@ fn ops_gov_record_in(x: OpsGovRecord) -> dutiva_core::ops_governance::OpsGovReco
     }
 }
 
-/// A proposal Helm filed (synced read only; settled through Helm).
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsHelmProposal {
-    /// Its id.
-    pub id: String,
-    /// The member it is for; none for an organization-wide one.
-    pub member_id: Option<String>,
-    /// The tool it would run.
-    pub tool_id: String,
-    /// What it would do, in English.
-    pub summary_en: String,
-    /// What it would do, in French.
-    pub summary_fr: String,
-    /// `proposed`, `confirmed`, `dismissed`, `executed`, `failed`.
-    pub status: String,
-    /// `chat` or `sweep`.
-    pub origin: String,
-    /// When it was filed.
-    pub created_at: Option<String>,
-    /// When it left `proposed`.
-    pub decided_at: Option<String>,
-    /// A failed proposal's code.
-    pub error: Option<String>,
-    /// Whether this member may confirm it.
-    pub may_confirm: bool,
-    /// Whether this member may dismiss it.
-    pub may_dismiss: bool,
-}
-
-fn ops_helm_proposal_out(x: dutiva_core::ops::OpsHelmProposal) -> OpsHelmProposal {
-    OpsHelmProposal {
-        decided_at: x.decided_at,
-        error: x.error,
-        may_confirm: x.may_confirm,
-        may_dismiss: x.may_dismiss,
-        id: x.id,
-        member_id: x.member_id,
-        tool_id: x.tool_id,
-        summary_en: x.summary_en,
-        summary_fr: x.summary_fr,
-        status: x.status,
-        origin: x.origin,
-        created_at: x.created_at,
-    }
-}
-
 /// A holding (`finance_holdings`): what an entity holds; its position's amounts are exact decimals.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
 pub struct OpsHolding {
@@ -17696,44 +17493,9 @@ fn ops_home_out(x: dutiva_core::ops::OpsHome) -> OpsHome {
             .into_iter()
             .map(ops_opportunity_out)
             .collect(),
-        recent_records: x
-            .recent_records
-            .into_iter()
-            .map(ops_recent_item_out)
-            .collect(),
+        recent_records: x.recent_records.into_iter().collect(),
         upcoming_filings: x.upcoming_filings.into_iter().map(ops_filing_out).collect(),
         unread_notifications: x.unread_notifications,
-    }
-}
-
-/// An invitation to the active organization, waiting to be claimed.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsInvitation {
-    /// Its id.
-    pub id: String,
-    /// The address invited (lower-cased).
-    pub email: String,
-    /// The role it gives.
-    pub role: String,
-    /// A consultant's modules.
-    pub granted_modules: Vec<String>,
-    /// The membership's window once claimed.
-    pub access_expires_at: Option<String>,
-    /// When the invitation itself lapses.
-    pub expires_at: Option<String>,
-    /// When it was made.
-    pub created_at: Option<String>,
-}
-
-fn ops_invitation_out(x: dutiva_core::ops::OpsInvitation) -> OpsInvitation {
-    OpsInvitation {
-        id: x.id,
-        email: x.email,
-        role: x.role,
-        granted_modules: x.granted_modules,
-        access_expires_at: x.access_expires_at,
-        expires_at: x.expires_at,
-        created_at: x.created_at,
     }
 }
 
@@ -18224,72 +17986,6 @@ fn ops_plan_step_in(x: OpsPlanStep) -> dutiva_core::ops_work::OpsPlanStep {
     }
 }
 
-/// One recently changed record, for Home.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsRecentItem {
-    /// `document` or `knowledge`.
-    pub kind: String,
-    /// Its id.
-    pub id: String,
-    /// Its title.
-    pub title: String,
-    /// When it last changed (or was made).
-    pub at: String,
-}
-
-fn ops_recent_item_out(x: dutiva_core::ops::OpsRecentItem) -> OpsRecentItem {
-    OpsRecentItem {
-        kind: x.kind,
-        id: x.id,
-        title: x.title,
-        at: x.at,
-    }
-}
-
-/// A kind of record, as the server names its table: what the app asks the core instead of keeping its own list.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsRecordKind {
-    /// The core's code (`company`, `filing`): what a delete names.
-    pub kind: String,
-    /// The server's table (`crm_companies`): what a link or an approval names.
-    pub table: String,
-    /// The modules that reach it (an entity and a party: finance or governance).
-    pub modules: Vec<String>,
-    /// Whether a document may be linked to it (`document_links`).
-    pub linkable: bool,
-    /// Whether an approval may be asked of it (`approvals`).
-    pub approvable: bool,
-    /// What this member may do with it: `read`, `write` (add and edit), `delete`; empty out of reach.
-    pub reach: Vec<String>,
-}
-
-fn ops_record_kind_out(x: dutiva_core::ops::OpsRecordKind) -> OpsRecordKind {
-    OpsRecordKind {
-        kind: x.kind,
-        table: x.table,
-        modules: x.modules,
-        linkable: x.linkable,
-        approvable: x.approvable,
-        reach: x.reach,
-    }
-}
-
-/// A stored record by its id and what a person would call it.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsRecordRef {
-    /// Its id.
-    pub id: String,
-    /// Its title (a name, a subject, a party's name, an amount with its currency).
-    pub title: String,
-}
-
-fn ops_record_ref_out(x: dutiva_core::ops::OpsRecordRef) -> OpsRecordRef {
-    OpsRecordRef {
-        id: x.id,
-        title: x.title,
-    }
-}
-
 /// A shareholding (`gov_shareholders`).
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
 pub struct OpsShareholder {
@@ -18418,40 +18114,6 @@ fn ops_task_in(x: OpsTask) -> dutiva_core::ops_work::OpsTask {
     }
 }
 
-/// A member of the active organization's team, as the last sync read it.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsTeamMember {
-    /// The membership's id (`organization_members.id`): what an assignee, an owner or an author names.
-    pub id: String,
-    /// The person's account id: what the team's calls name.
-    pub user_id: String,
-    /// The address they sign in with.
-    pub email: String,
-    /// The name they give themselves (blank when not given).
-    pub display_name: String,
-    /// Their role.
-    pub role: String,
-    /// A consultant's modules.
-    pub granted_modules: Vec<String>,
-    /// When their access ends, if it does.
-    pub access_expires_at: Option<String>,
-    /// When they joined.
-    pub joined_at: Option<String>,
-}
-
-fn ops_team_member_out(x: dutiva_core::ops::OpsTeamMember) -> OpsTeamMember {
-    OpsTeamMember {
-        id: x.id,
-        user_id: x.user_id,
-        email: x.email,
-        display_name: x.display_name,
-        role: x.role,
-        granted_modules: x.granted_modules,
-        access_expires_at: x.access_expires_at,
-        joined_at: x.joined_at,
-    }
-}
-
 /// A workflow (`workflows`): steps that recur.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
 pub struct OpsWorkflow {
@@ -18506,44 +18168,30 @@ fn ops_workflow_in(x: OpsWorkflow) -> dutiva_core::ops_work::OpsWorkflow {
     }
 }
 
-/// One firing of a workflow (`workflow_runs`), written by the server.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsWorkflowRun {
-    /// Its id.
-    pub id: String,
-    /// Its workflow.
-    pub workflow_id: String,
-    /// When it fired.
-    pub fired_at: Option<String>,
-    /// `running`, `done`, `failed`.
-    pub status: String,
-    /// A failed run's error.
-    pub error: Option<String>,
-    /// What a run started by hand is about: a linkable table (`OPS_LINKABLE`)…
-    pub subject_type: Option<String>,
-    /// …and its row.
-    pub subject_id: Option<String>,
-    /// Who started it (an account id); none for the sweep.
-    pub created_by: Option<String>,
+pub use dutiva_types::ops::{
+    OpsAccountBalance, OpsAttachment, OpsAuditEvent, OpsChatLine, OpsExportFile, OpsHelmDraft,
+    OpsHelmMemory, OpsHelmMessage, OpsHelmOutcome, OpsHelmPlanStep, OpsHelmProposal, OpsHelmReply,
+    OpsHelmSettled, OpsHelmSource, OpsHelmSummary, OpsHelmThread, OpsHelmTool, OpsHelmTools,
+    OpsHelmTurn, OpsInvitation, OpsOwnModel, OpsRecentItem, OpsRecordKind, OpsRecordRef,
+    OpsTeamMember, OpsWorkflowRun,
+};
+
+// UniFFI's remote records mirror the shared Ops types. Their shapes
+// are compile-checked and no conversion glue is needed.
+
+/// An account's balance: the exact sum of its recorded movements.
+#[uniffi::remote(Record)]
+pub struct OpsAccountBalance {
+    /// The account.
+    pub account_id: String,
+    /// The sum, exact decimal text (`1234.50`, `-0.30`).
+    pub balance: String,
+    /// Its currency (ISO 4217).
+    pub currency: String,
 }
 
-fn ops_workflow_run_out(x: dutiva_core::ops_work::OpsWorkflowRun) -> OpsWorkflowRun {
-    OpsWorkflowRun {
-        id: x.id,
-        workflow_id: x.workflow_id,
-        fired_at: x.fired_at,
-        status: x.status,
-        error: x.error,
-        subject_type: x.subject_type,
-        subject_id: x.subject_id,
-        created_by: x.created_by,
-    }
-}
-
-// ------------------------------------------------- Helm (ops_helm.rs)
-
-/// A file attached to a message for Helm.
-#[derive(Debug, Clone, PartialEq, Eq, Default, uniffi::Record)]
+/// A file the member attaches to a message for Helm.
+#[uniffi::remote(Record)]
 pub struct OpsAttachment {
     /// Its file name (its extension says what it is).
     pub name: String,
@@ -18551,198 +18199,28 @@ pub struct OpsAttachment {
     pub bytes: Vec<u8>,
 }
 
-fn ops_attachments_in(files: Vec<OpsAttachment>) -> Vec<dutiva_core::ops_helm::OpsAttachment> {
-    files
-        .into_iter()
-        .map(|f| dutiva_core::ops_helm::OpsAttachment {
-            name: f.name,
-            bytes: f.bytes,
-        })
-        .collect()
-}
-
-/// The member's own model for Helm, as kept (never its key).
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsOwnModel {
-    /// The `OpenAI`-style base address.
-    pub url: String,
-    /// The model's name there.
-    pub model: String,
-    /// Whether a key is kept for it.
-    pub has_key: bool,
-    /// A cloud provider: what the member types goes to it.
-    pub cloud: bool,
-}
-
-fn ops_own_model_out(x: dutiva_core::ops_helm::OpsOwnModel) -> OpsOwnModel {
-    OpsOwnModel {
-        url: x.url,
-        model: x.model,
-        has_key: x.has_key,
-        cloud: x.cloud,
-    }
-}
-
-/// One conversation with Helm.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsHelmThread {
-    /// Its id (`local-…` for one kept on this device only).
+/// One entry of the organization's audit trail (owners and admins).
+#[uniffi::remote(Record)]
+pub struct OpsAuditEvent {
+    /// Its id.
     pub id: String,
-    /// Its title.
-    pub title: String,
-    /// When it last changed.
-    pub updated_at: Option<String>,
-    /// Kept on this device only.
-    pub local: bool,
-}
-
-fn ops_helm_thread_out(x: dutiva_core::ops_helm::OpsHelmThread) -> OpsHelmThread {
-    OpsHelmThread {
-        id: x.id,
-        title: x.title,
-        updated_at: x.updated_at,
-        local: x.local,
-    }
-}
-
-/// What Helm did with one action of a turn: a draft, a proposal or a refusal.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsHelmOutcome {
-    /// `draft`, `proposal` or `refused`.
-    pub kind: String,
-    /// The tool.
-    pub tool_id: String,
-    /// A draft went through.
-    pub ok: bool,
-    /// What it does, in English (from the tool and its params).
-    pub summary_en: String,
-    /// What it does, in French.
-    pub summary_fr: String,
-    /// The table a draft wrote.
-    pub ref_table: Option<String>,
-    /// The row a draft wrote.
-    pub ref_id: Option<String>,
-    /// A proposal's id, for its confirm.
-    pub proposal_id: Option<String>,
-    /// A proposal's status as last read.
-    pub status: String,
-    /// A refusal's or a failure's code.
-    pub error: Option<String>,
-    /// A draft undone since.
-    pub undone: bool,
-}
-
-fn ops_helm_outcome_out(x: dutiva_core::ops_helm::OpsHelmOutcome) -> OpsHelmOutcome {
-    OpsHelmOutcome {
-        kind: x.kind,
-        tool_id: x.tool_id,
-        ok: x.ok,
-        summary_en: x.summary_en,
-        summary_fr: x.summary_fr,
-        ref_table: x.ref_table,
-        ref_id: x.ref_id,
-        proposal_id: x.proposal_id,
-        status: x.status,
-        error: x.error,
-        undone: x.undone,
-    }
-}
-
-/// What a reply of Helm stood on.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsHelmSource {
-    /// `read` or `record`.
-    pub kind: String,
-    /// A read's tool.
-    pub tool_id: String,
-    /// How many rows a read found.
-    pub count: u32,
-    /// A record's table.
-    pub table: String,
-    /// A record's id.
-    pub id: String,
-    /// What a person would call the record.
-    pub label: String,
-}
-
-fn ops_helm_source_out(x: dutiva_core::ops_helm::OpsHelmSource) -> OpsHelmSource {
-    OpsHelmSource {
-        kind: x.kind,
-        tool_id: x.tool_id,
-        count: x.count,
-        table: x.table,
-        id: x.id,
-        label: x.label,
-    }
-}
-
-/// One message in a conversation with Helm.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsHelmMessage {
-    /// `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
+    /// Who did it (an account id), if known.
+    pub actor_user_id: Option<String>,
+    /// `insert`, `update`, `delete` or `export`.
+    pub action: String,
+    /// The table it touched.
+    pub entity_type: String,
+    /// The row it touched.
+    pub entity_id: Option<String>,
+    /// What changed, as the server's JSON (`{"changed": [...]}` and a
+    /// lifecycle column's from and to).
+    pub detail: String,
     /// When.
-    pub at: Option<String>,
-    /// The server's id for this message.
-    pub message_id: Option<String>,
-    /// What Helm did with the turn's actions.
-    pub outcomes: Vec<OpsHelmOutcome>,
-    /// What the reply stood on.
-    pub sources: Vec<OpsHelmSource>,
-    /// The member's rating: 1, -1, or none.
-    pub feedback: Option<i32>,
+    pub created_at: Option<String>,
 }
 
-fn ops_helm_message_out(x: dutiva_core::ops_helm::OpsHelmMessage) -> OpsHelmMessage {
-    OpsHelmMessage {
-        role: x.role,
-        content: x.content,
-        at: x.at,
-        message_id: x.message_id,
-        outcomes: x.outcomes.into_iter().map(ops_helm_outcome_out).collect(),
-        sources: x.sources.into_iter().map(ops_helm_source_out).collect(),
-        feedback: x.feedback,
-    }
-}
-
-/// What a message to Helm gave back.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsHelmReply {
-    /// `reply`, or `crisis` (the fixed reply and the crisis card; nothing sent).
-    pub kind: String,
-    /// The conversation it went into.
-    pub thread_id: Option<String>,
-    /// Helm's words.
-    pub reply: String,
-    /// The crisis is about someone else (911 first).
-    pub others: bool,
-    /// The assistant message's id on the server.
-    pub message_id: Option<String>,
-    /// What Helm did with the turn's actions.
-    pub outcomes: Vec<OpsHelmOutcome>,
-    /// What the reply stood on.
-    pub sources: Vec<OpsHelmSource>,
-    /// Next things to ask.
-    pub suggests: Vec<String>,
-}
-
-fn ops_helm_reply_out(x: dutiva_core::ops_helm::OpsHelmReply) -> OpsHelmReply {
-    OpsHelmReply {
-        kind: x.kind,
-        thread_id: x.thread_id,
-        reply: x.reply,
-        others: x.others,
-        message_id: x.message_id,
-        outcomes: x.outcomes.into_iter().map(ops_helm_outcome_out).collect(),
-        sources: x.sources.into_iter().map(ops_helm_source_out).collect(),
-        suggests: x.suggests,
-    }
-}
-
-/// One line of a turn for a model on this device.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+/// One line of a turn for a model on this device or the member's own.
+#[uniffi::remote(Record)]
 pub struct OpsChatLine {
     /// `system`, `user` or `assistant`.
     pub role: String,
@@ -18750,118 +18228,29 @@ pub struct OpsChatLine {
     pub content: String,
 }
 
-fn ops_chat_line_out(x: dutiva_core::ops_helm::OpsChatLine) -> OpsChatLine {
-    OpsChatLine {
-        role: x.role,
-        content: x.content,
-    }
+/// A file an export made, ready to share.
+#[uniffi::remote(Record)]
+pub struct OpsExportFile {
+    /// Its name (`crm_companies.csv`).
+    pub name: String,
+    /// Its media type (`text/csv`).
+    pub mime: String,
+    /// Its text.
+    pub text: String,
 }
 
-/// A turn to run on this device's model.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsHelmTurn {
-    /// `turn` or `crisis` (run nothing).
-    pub kind: String,
-    /// The crisis is about someone else.
-    pub others: bool,
-    /// The fixed reply for a crisis turn.
-    pub crisis_reply: Option<String>,
-    /// What the model reads.
-    pub lines: Vec<OpsChatLine>,
-}
-
-fn ops_helm_turn_out(x: dutiva_core::ops_helm::OpsHelmTurn) -> OpsHelmTurn {
-    OpsHelmTurn {
-        kind: x.kind,
-        others: x.others,
-        crisis_reply: x.crisis_reply,
-        lines: x.lines.into_iter().map(ops_chat_line_out).collect(),
-    }
-}
-
-/// One tool Helm is told of.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsHelmTool {
-    /// Its id.
-    pub id: String,
-    /// `read`, `draft` or `commit`.
-    pub risk: String,
-    /// Its module.
-    pub module: Option<String>,
-}
-
-fn ops_helm_tool_out(x: dutiva_core::ops_helm::OpsHelmTool) -> OpsHelmTool {
-    OpsHelmTool {
-        id: x.id,
-        risk: x.risk,
-        module: x.module,
-    }
-}
-
-/// What this member's Helm is told of (the server's choice, by tier).
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsHelmTools {
-    /// The member's role.
-    pub role: String,
-    /// `viewer`, `member`, `governing` or `consultant`.
-    pub tier: String,
-    /// The tools.
-    pub tools: Vec<OpsHelmTool>,
-}
-
-fn ops_helm_tools_out(x: dutiva_core::ops_helm::OpsHelmTools) -> OpsHelmTools {
-    OpsHelmTools {
-        role: x.role,
-        tier: x.tier,
-        tools: x.tools.into_iter().map(ops_helm_tool_out).collect(),
-    }
-}
-
-/// A proposal settled through Helm.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsHelmSettled {
-    /// The proposal.
-    pub proposal_id: String,
-    /// `executed`, `failed` or `dismissed`.
-    pub status: String,
-    /// A failure's code.
-    pub error: Option<String>,
-}
-
-fn ops_helm_settled_out(x: dutiva_core::ops_helm::OpsHelmSettled) -> OpsHelmSettled {
-    OpsHelmSettled {
-        proposal_id: x.proposal_id,
-        status: x.status,
-        error: x.error,
-    }
-}
-
-/// A plan step Helm drafted.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct OpsHelmPlanStep {
-    /// Its title.
-    pub title: String,
-    /// Days after the plan's start.
-    pub offset_days: i32,
-}
-
-fn ops_helm_plan_step_out(x: dutiva_core::ops_helm::OpsHelmPlanStep) -> OpsHelmPlanStep {
-    OpsHelmPlanStep {
-        title: x.title,
-        offset_days: x.offset_days,
-    }
-}
-
-/// Something Helm drafted for a form (or, for a crisis, nothing).
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+/// Something Helm drafted for a form: it landed as a draft on the server
+/// (read back here), or nothing at all for a crisis turn.
+#[uniffi::remote(Record)]
 pub struct OpsHelmDraft {
-    /// `comms`, `document`, `plan` or `crisis`.
+    /// `comms`, `document`, `plan`, or `crisis` (the fixed reply in
+    /// `crisis_reply`; nothing written).
     pub kind: String,
-    /// The draft's id.
+    /// The draft's id (a comms draft, a document, a plan).
     pub id: Option<String>,
     /// Its subject or title.
     pub title: String,
-    /// Its words in English.
+    /// Its words in English (a document's text).
     pub body_en: String,
     /// Its words in French.
     pub body_fr: String,
@@ -18869,7 +18258,7 @@ pub struct OpsHelmDraft {
     pub to_address: String,
     /// A comms draft's channel.
     pub channel: String,
-    /// The `mailto:` for the member's own mail.
+    /// The `mailto:` for the member's own mail (a comms draft).
     pub mailto: Option<String>,
     /// A document's first version.
     pub version_id: Option<String>,
@@ -18881,25 +18270,8 @@ pub struct OpsHelmDraft {
     pub others: bool,
 }
 
-fn ops_helm_draft_out(x: dutiva_core::ops_helm::OpsHelmDraft) -> OpsHelmDraft {
-    OpsHelmDraft {
-        kind: x.kind,
-        id: x.id,
-        title: x.title,
-        body_en: x.body_en,
-        body_fr: x.body_fr,
-        to_address: x.to_address,
-        channel: x.channel,
-        mailto: x.mailto,
-        version_id: x.version_id,
-        steps: x.steps.into_iter().map(ops_helm_plan_step_out).collect(),
-        crisis_reply: x.crisis_reply,
-        others: x.others,
-    }
-}
-
 /// A memory Helm proposes; a draft until a person keeps it.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct OpsHelmMemory {
     /// Its id.
     pub id: String,
@@ -18913,37 +18285,333 @@ pub struct OpsHelmMemory {
     pub scope: String,
 }
 
-fn ops_helm_memory_out(x: dutiva_core::ops_helm::OpsHelmMemory) -> OpsHelmMemory {
-    OpsHelmMemory {
-        id: x.id,
-        kind: x.kind,
-        key: x.key,
-        value: x.value,
-        scope: x.scope,
-    }
+/// One message in a conversation with Helm.
+#[uniffi::remote(Record)]
+pub struct OpsHelmMessage {
+    /// `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+    /// When (RFC 3339), if known.
+    pub at: Option<String>,
+    /// The server's id for this message (an assistant turn's undo and
+    /// feedback).
+    pub message_id: Option<String>,
+    /// What Helm did with the turn's actions.
+    pub outcomes: Vec<OpsHelmOutcome>,
+    /// What the reply stood on.
+    pub sources: Vec<OpsHelmSource>,
+    /// The member's rating: `1`, `-1`, or none.
+    pub feedback: Option<i32>,
+}
+
+/// What Helm did with one action of a turn (the server's outcome).
+#[uniffi::remote(Record)]
+pub struct OpsHelmOutcome {
+    /// `draft` (it ran and landed as a draft), `proposal` (a commit waiting
+    /// for a person's confirm) or `refused` (the gate's refusal).
+    pub kind: String,
+    /// The tool (`comms.draft`, `tasks.create`, …).
+    pub tool_id: String,
+    /// A draft went through.
+    pub ok: bool,
+    /// What it does, in English (written from the tool and its params,
+    /// never the model's prose).
+    pub summary_en: String,
+    /// What it does, in French.
+    pub summary_fr: String,
+    /// The table a draft wrote.
+    pub ref_table: Option<String>,
+    /// The row a draft wrote.
+    pub ref_id: Option<String>,
+    /// A proposal's id, for its confirm.
+    pub proposal_id: Option<String>,
+    /// A proposal's status as last read: `proposed`, `confirmed`,
+    /// `executed`, `failed`, `dismissed`.
+    pub status: String,
+    /// A refusal's or a failure's code (`not_in_tier`, `bad_params`, …).
+    pub error: Option<String>,
+    /// A draft undone since.
+    pub undone: bool,
+}
+
+/// A plan step Helm drafted.
+#[uniffi::remote(Record)]
+pub struct OpsHelmPlanStep {
+    /// Its title.
+    pub title: String,
+    /// Days after the plan's start.
+    pub offset_days: i32,
+}
+
+/// A proposal Helm filed (read here, synced read only; settled through Helm:
+/// [`Core::ops_helm_confirm`], [`Core::ops_helm_dismiss`]).
+#[uniffi::remote(Record)]
+pub struct OpsHelmProposal {
+    /// Its id.
+    pub id: String,
+    /// The member it is for; none for an organization-wide one.
+    pub member_id: Option<String>,
+    /// The tool it would run.
+    pub tool_id: String,
+    /// What it would do, in English.
+    pub summary_en: String,
+    /// What it would do, in French.
+    pub summary_fr: String,
+    /// `proposed`, `confirmed`, `dismissed`, `executed`, `failed`.
+    pub status: String,
+    /// `chat` or `sweep`.
+    pub origin: String,
+    /// When it was filed.
+    pub created_at: Option<String>,
+    /// When it left `proposed`.
+    pub decided_at: Option<String>,
+    /// The database's code for a proposal that `failed` (its `result.error`).
+    #[serde(skip)]
+    pub error: Option<String>,
+    /// Whether this member may confirm it: a commit is never a viewer's or a
+    /// consultant's (the server's gate runs again on the confirm).
+    #[serde(skip)]
+    pub may_confirm: bool,
+    /// Whether this member may dismiss it: their own, or an organization-wide
+    /// one unless they are a viewer or a consultant (`proposal_by_server`).
+    #[serde(skip)]
+    pub may_dismiss: bool,
+}
+
+/// What a message to Helm gave back.
+#[uniffi::remote(Record)]
+pub struct OpsHelmReply {
+    /// `reply`, or `crisis` (show the fixed reply and the crisis card;
+    /// nothing was sent or kept).
+    pub kind: String,
+    /// The conversation it went into (none for a crisis turn).
+    pub thread_id: Option<String>,
+    /// Helm's words (the fixed reply for a crisis turn).
+    pub reply: String,
+    /// The crisis is about someone else (911 first).
+    pub others: bool,
+    /// The assistant message's id on the server.
+    pub message_id: Option<String>,
+    /// What Helm did with the turn's actions.
+    pub outcomes: Vec<OpsHelmOutcome>,
+    /// What the reply stood on.
+    pub sources: Vec<OpsHelmSource>,
+    /// Next things to ask, as he offers them (not kept).
+    pub suggests: Vec<String>,
+}
+
+/// A proposal settled through Helm.
+#[uniffi::remote(Record)]
+pub struct OpsHelmSettled {
+    /// The proposal.
+    pub proposal_id: String,
+    /// `executed`, `failed` or `dismissed`.
+    pub status: String,
+    /// A failure's code (the database's, in the core's words).
+    pub error: Option<String>,
+}
+
+/// What a reply stood on.
+#[uniffi::remote(Record)]
+pub struct OpsHelmSource {
+    /// `read` (a read the turn made) or `record` (a record the reply names).
+    pub kind: String,
+    /// A read's tool.
+    pub tool_id: String,
+    /// How many rows a read found.
+    pub count: u32,
+    /// A record's table.
+    pub table: String,
+    /// A record's id.
+    pub id: String,
+    /// What a person would call the record.
+    pub label: String,
 }
 
 /// A module's or the organization's summary: the server's counts, worded.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+#[uniffi::remote(Record)]
 pub struct OpsHelmSummary {
     /// `overview` or a module.
     pub scope: String,
-    /// The server's counts, as its JSON.
+    /// The server's counts, as its JSON (money as decimal text per currency).
     pub stats: String,
     /// The opening words.
     pub intro: String,
-    /// `model` or `lines`.
+    /// `model` (a model worded the counts, every figure checked) or `lines`
+    /// (the fixed line over the counts).
     pub source: String,
 }
 
-fn ops_helm_summary_out(x: dutiva_core::ops_helm::OpsHelmSummary) -> OpsHelmSummary {
-    OpsHelmSummary {
-        scope: x.scope,
-        stats: x.stats,
-        intro: x.intro,
-        source: x.source,
-    }
+/// One conversation with Helm.
+#[uniffi::remote(Record)]
+pub struct OpsHelmThread {
+    /// Its id (`local-…` for one kept on this device only).
+    pub id: String,
+    /// Its title (the server's, the member's, or its first words).
+    pub title: String,
+    /// When it last changed (RFC 3339).
+    pub updated_at: Option<String>,
+    /// Kept on this device only (a `device` or `own` conversation).
+    pub local: bool,
 }
+
+/// One tool Helm is told of.
+#[uniffi::remote(Record)]
+pub struct OpsHelmTool {
+    /// Its id (`work.tasks`).
+    pub id: String,
+    /// `read`, `draft` or `commit`.
+    pub risk: String,
+    /// Its module, if it has one.
+    pub module: Option<String>,
+}
+
+/// What this member's Helm is told of (the server's choice, by tier).
+#[uniffi::remote(Record)]
+pub struct OpsHelmTools {
+    /// The member's role.
+    pub role: String,
+    /// `viewer`, `member`, `governing` or `consultant`.
+    pub tier: String,
+    /// The tools.
+    pub tools: Vec<OpsHelmTool>,
+}
+
+/// A turn to run on this device's model.
+#[uniffi::remote(Record)]
+pub struct OpsHelmTurn {
+    /// `turn` (run `lines` on the device's model) or `crisis` (show the
+    /// fixed reply; run nothing).
+    pub kind: String,
+    /// The crisis is about someone else.
+    pub others: bool,
+    /// The fixed reply for a crisis turn.
+    pub crisis_reply: Option<String>,
+    /// What the model reads.
+    pub lines: Vec<OpsChatLine>,
+}
+
+/// An invitation to the active organization, waiting to be claimed.
+#[uniffi::remote(Record)]
+pub struct OpsInvitation {
+    /// Its id.
+    pub id: String,
+    /// The address invited (lower-cased).
+    pub email: String,
+    /// The role it gives.
+    pub role: String,
+    /// A consultant's modules.
+    pub granted_modules: Vec<String>,
+    /// The membership's window once claimed.
+    pub access_expires_at: Option<String>,
+    /// When the invitation itself lapses.
+    pub expires_at: Option<String>,
+    /// When it was made.
+    pub created_at: Option<String>,
+}
+
+/// The member's own model for Helm, as kept (never its key).
+#[uniffi::remote(Record)]
+pub struct OpsOwnModel {
+    /// The `OpenAI`-style base address.
+    pub url: String,
+    /// The model's name there.
+    pub model: String,
+    /// Whether a key is kept for it.
+    pub has_key: bool,
+    /// A cloud provider: what the member types goes to it, under its terms.
+    pub cloud: bool,
+}
+
+/// One recently changed record, for Home.
+#[uniffi::remote(Record)]
+pub struct OpsRecentItem {
+    /// `document` or `knowledge`.
+    pub kind: String,
+    /// Its id.
+    pub id: String,
+    /// Its title.
+    pub title: String,
+    /// When it last changed (or was made).
+    pub at: String,
+}
+
+/// A kind of record, as the server names its table: what the app asks the
+/// core instead of keeping its own list.
+#[uniffi::remote(Record)]
+pub struct OpsRecordKind {
+    /// The core's code (`company`, `filing`): what a delete names.
+    pub kind: String,
+    /// The server's table (`crm_companies`): what a link or an approval names.
+    pub table: String,
+    /// The modules that reach it (an entity and a party: finance or
+    /// governance).
+    pub modules: Vec<String>,
+    /// Whether a document may be linked to it (`document_links`).
+    pub linkable: bool,
+    /// Whether an approval may be asked of it (`approvals`).
+    pub approvable: bool,
+    /// What this member may do with it: `read`, `write` (add and edit),
+    /// `delete`; empty out of reach.
+    pub reach: Vec<String>,
+}
+
+/// A stored record by its id and what a person would call it.
+#[uniffi::remote(Record)]
+pub struct OpsRecordRef {
+    /// Its id.
+    pub id: String,
+    /// Its title (a name, a subject, a party's name, an amount with its
+    /// currency).
+    pub title: String,
+}
+
+/// A member of the active organization's team, as the last sync read it.
+#[uniffi::remote(Record)]
+pub struct OpsTeamMember {
+    /// The membership's id (`organization_members.id`): what an assignee,
+    /// an owner or an author names.
+    pub id: String,
+    /// The person's account id: what the team's calls name.
+    pub user_id: String,
+    /// The address they sign in with.
+    pub email: String,
+    /// The name they give themselves (blank when not given).
+    pub display_name: String,
+    /// Their role.
+    pub role: String,
+    /// A consultant's modules.
+    pub granted_modules: Vec<String>,
+    /// When their access ends, if it does.
+    pub access_expires_at: Option<String>,
+    /// When they joined.
+    pub joined_at: Option<String>,
+}
+
+/// One firing of a workflow (`workflow_runs`), written by the server.
+#[uniffi::remote(Record)]
+pub struct OpsWorkflowRun {
+    /// Its id.
+    pub id: String,
+    /// Its workflow.
+    pub workflow_id: String,
+    /// When it fired.
+    pub fired_at: Option<String>,
+    /// `running`, `done`, `failed`.
+    pub status: String,
+    /// A failed run's error.
+    pub error: Option<String>,
+    /// What a run started by hand is about: a linkable table
+    /// (`OPS_LINKABLE`)…
+    pub subject_type: Option<String>,
+    /// …and its row.
+    pub subject_id: Option<String>,
+    /// Who started it (an account id); none for the sweep.
+    pub created_by: Option<String>,
+}
+
+// ------------------------------------------------- Helm (ops_helm.rs)
 
 // ── Dutiva Library (ADR-0028): the shelf ─────────────────────────────
 

@@ -30,6 +30,8 @@ use crate::ops::{
     optional_id, parse_instant, required, text,
 };
 
+pub use dutiva_types::ops::OpsWorkflowRun;
+
 const TASK_STATUSES: [&str; 5] = ["open", "in_progress", "blocked", "done", "cancelled"];
 const PRIORITIES: [&str; 4] = ["low", "normal", "high", "urgent"];
 const SOURCES: [&str; 3] = ["plan_step", "workflow_run", "filing"];
@@ -172,29 +174,6 @@ pub struct OpsWorkflow {
     /// Its sync state.
     #[serde(skip)]
     pub sync: OpsSyncState,
-}
-
-/// One firing of a workflow (`workflow_runs`), written by the server.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct OpsWorkflowRun {
-    /// Its id.
-    pub id: String,
-    /// Its workflow.
-    pub workflow_id: String,
-    /// When it fired.
-    pub fired_at: Option<String>,
-    /// `running`, `done`, `failed`.
-    pub status: String,
-    /// A failed run's error.
-    pub error: Option<String>,
-    /// What a run started by hand is about: a linkable table
-    /// (`OPS_LINKABLE`)…
-    pub subject_type: Option<String>,
-    /// …and its row.
-    pub subject_id: Option<String>,
-    /// Who started it (an account id); none for the sweep.
-    pub created_by: Option<String>,
 }
 
 /// An approval (`approvals`): the one path for the whole app.

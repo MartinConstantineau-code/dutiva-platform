@@ -51,7 +51,7 @@ press_workspace = ["sync", "safety", "dep:dutiva-types"]
 # the four modules' records cached on the device and synced through the
 # per-row revision outbox, and their lifecycles; money in decimal with its
 # currency. `sha2` is a document version's content hash (the dedupe warn).
-ops_workspace = ["sync", "safety", "dep:sha2"]
+ops_workspace = ["sync", "safety", "dep:sha2", "dep:dutiva-types"]
 # Dutiva Sentinel's estate (ADR-0024): the member's organizations, the door
 # that gets them one (self-serve), the register, checks and findings cached
 # on the device and synced through the per-row revision outbox, and the

@@ -47810,7 +47810,7 @@ public object FfiConverterTypeOpsApproval: FfiConverterRustBuffer<OpsApproval> {
 
 
 /**
- * A file attached to a message for Helm.
+ * A file the member attaches to a message for Helm.
  */
 data class OpsAttachment (
     /**
@@ -47886,7 +47886,8 @@ data class OpsAuditEvent (
     var `entityId`: kotlin.String?
     , 
     /**
-     * What changed, as the server's JSON (`{"changed": [...]}` and a lifecycle column's from and to).
+     * What changed, as the server's JSON (`{"changed": [...]}` and a
+     * lifecycle column's from and to).
      */
     var `detail`: kotlin.String
     , 
@@ -48063,7 +48064,7 @@ public object FfiConverterTypeOpsCapitalCall: FfiConverterRustBuffer<OpsCapitalC
 
 
 /**
- * One line of a turn for a model on this device.
+ * One line of a turn for a model on this device or the member's own.
  */
 data class OpsChatLine (
     /**
@@ -49846,16 +49847,18 @@ public object FfiConverterTypeOpsGovRecord: FfiConverterRustBuffer<OpsGovRecord>
 
 
 /**
- * Something Helm drafted for a form (or, for a crisis, nothing).
+ * Something Helm drafted for a form: it landed as a draft on the server
+ * (read back here), or nothing at all for a crisis turn.
  */
 data class OpsHelmDraft (
     /**
-     * `comms`, `document`, `plan` or `crisis`.
+     * `comms`, `document`, `plan`, or `crisis` (the fixed reply in
+     * `crisis_reply`; nothing written).
      */
     var `kind`: kotlin.String
     , 
     /**
-     * The draft's id.
+     * The draft's id (a comms draft, a document, a plan).
      */
     var `id`: kotlin.String?
     , 
@@ -49865,7 +49868,7 @@ data class OpsHelmDraft (
     var `title`: kotlin.String
     , 
     /**
-     * Its words in English.
+     * Its words in English (a document's text).
      */
     var `bodyEn`: kotlin.String
     , 
@@ -49885,7 +49888,7 @@ data class OpsHelmDraft (
     var `channel`: kotlin.String
     , 
     /**
-     * The `mailto:` for the member's own mail.
+     * The `mailto:` for the member's own mail (a comms draft).
      */
     var `mailto`: kotlin.String?
     , 
@@ -50058,12 +50061,13 @@ data class OpsHelmMessage (
     var `content`: kotlin.String
     , 
     /**
-     * When.
+     * When (RFC 3339), if known.
      */
     var `at`: kotlin.String?
     , 
     /**
-     * The server's id for this message.
+     * The server's id for this message (an assistant turn's undo and
+     * feedback).
      */
     var `messageId`: kotlin.String?
     , 
@@ -50078,7 +50082,7 @@ data class OpsHelmMessage (
     var `sources`: List<OpsHelmSource>
     , 
     /**
-     * The member's rating: 1, -1, or none.
+     * The member's rating: `1`, `-1`, or none.
      */
     var `feedback`: kotlin.Int?
     
@@ -50131,16 +50135,17 @@ public object FfiConverterTypeOpsHelmMessage: FfiConverterRustBuffer<OpsHelmMess
 
 
 /**
- * What Helm did with one action of a turn: a draft, a proposal or a refusal.
+ * What Helm did with one action of a turn (the server's outcome).
  */
 data class OpsHelmOutcome (
     /**
-     * `draft`, `proposal` or `refused`.
+     * `draft` (it ran and landed as a draft), `proposal` (a commit waiting
+     * for a person's confirm) or `refused` (the gate's refusal).
      */
     var `kind`: kotlin.String
     , 
     /**
-     * The tool.
+     * The tool (`comms.draft`, `tasks.create`, …).
      */
     var `toolId`: kotlin.String
     , 
@@ -50150,7 +50155,8 @@ data class OpsHelmOutcome (
     var `ok`: kotlin.Boolean
     , 
     /**
-     * What it does, in English (from the tool and its params).
+     * What it does, in English (written from the tool and its params,
+     * never the model's prose).
      */
     var `summaryEn`: kotlin.String
     , 
@@ -50175,12 +50181,13 @@ data class OpsHelmOutcome (
     var `proposalId`: kotlin.String?
     , 
     /**
-     * A proposal's status as last read.
+     * A proposal's status as last read: `proposed`, `confirmed`,
+     * `executed`, `failed`, `dismissed`.
      */
     var `status`: kotlin.String
     , 
     /**
-     * A refusal's or a failure's code.
+     * A refusal's or a failure's code (`not_in_tier`, `bad_params`, …).
      */
     var `error`: kotlin.String?
     , 
@@ -50297,7 +50304,8 @@ public object FfiConverterTypeOpsHelmPlanStep: FfiConverterRustBuffer<OpsHelmPla
 
 
 /**
- * A proposal Helm filed (synced read only; settled through Helm).
+ * A proposal Helm filed (read here, synced read only; settled through Helm:
+ * [`Core::ops_helm_confirm`], [`Core::ops_helm_dismiss`]).
  */
 data class OpsHelmProposal (
     /**
@@ -50346,17 +50354,19 @@ data class OpsHelmProposal (
     var `decidedAt`: kotlin.String?
     , 
     /**
-     * A failed proposal's code.
+     * The database's code for a proposal that `failed` (its `result.error`).
      */
     var `error`: kotlin.String?
     , 
     /**
-     * Whether this member may confirm it.
+     * Whether this member may confirm it: a commit is never a viewer's or a
+     * consultant's (the server's gate runs again on the confirm).
      */
     var `mayConfirm`: kotlin.Boolean
     , 
     /**
-     * Whether this member may dismiss it.
+     * Whether this member may dismiss it: their own, or an organization-wide
+     * one unless they are a viewer or a consultant (`proposal_by_server`).
      */
     var `mayDismiss`: kotlin.Boolean
     
@@ -50428,17 +50438,18 @@ public object FfiConverterTypeOpsHelmProposal: FfiConverterRustBuffer<OpsHelmPro
  */
 data class OpsHelmReply (
     /**
-     * `reply`, or `crisis` (the fixed reply and the crisis card; nothing sent).
+     * `reply`, or `crisis` (show the fixed reply and the crisis card;
+     * nothing was sent or kept).
      */
     var `kind`: kotlin.String
     , 
     /**
-     * The conversation it went into.
+     * The conversation it went into (none for a crisis turn).
      */
     var `threadId`: kotlin.String?
     , 
     /**
-     * Helm's words.
+     * Helm's words (the fixed reply for a crisis turn).
      */
     var `reply`: kotlin.String
     , 
@@ -50463,7 +50474,7 @@ data class OpsHelmReply (
     var `sources`: List<OpsHelmSource>
     , 
     /**
-     * Next things to ask.
+     * Next things to ask, as he offers them (not kept).
      */
     var `suggests`: List<kotlin.String>
     
@@ -50533,7 +50544,7 @@ data class OpsHelmSettled (
     var `status`: kotlin.String
     , 
     /**
-     * A failure's code.
+     * A failure's code (the database's, in the core's words).
      */
     var `error`: kotlin.String?
     
@@ -50574,11 +50585,11 @@ public object FfiConverterTypeOpsHelmSettled: FfiConverterRustBuffer<OpsHelmSett
 
 
 /**
- * What a reply of Helm stood on.
+ * What a reply stood on.
  */
 data class OpsHelmSource (
     /**
-     * `read` or `record`.
+     * `read` (a read the turn made) or `record` (a record the reply names).
      */
     var `kind`: kotlin.String
     , 
@@ -50662,7 +50673,7 @@ data class OpsHelmSummary (
     var `scope`: kotlin.String
     , 
     /**
-     * The server's counts, as its JSON.
+     * The server's counts, as its JSON (money as decimal text per currency).
      */
     var `stats`: kotlin.String
     , 
@@ -50672,7 +50683,8 @@ data class OpsHelmSummary (
     var `intro`: kotlin.String
     , 
     /**
-     * `model` or `lines`.
+     * `model` (a model worded the counts, every figure checked) or `lines`
+     * (the fixed line over the counts).
      */
     var `source`: kotlin.String
     
@@ -50725,17 +50737,17 @@ data class OpsHelmThread (
     var `id`: kotlin.String
     , 
     /**
-     * Its title.
+     * Its title (the server's, the member's, or its first words).
      */
     var `title`: kotlin.String
     , 
     /**
-     * When it last changed.
+     * When it last changed (RFC 3339).
      */
     var `updatedAt`: kotlin.String?
     , 
     /**
-     * Kept on this device only.
+     * Kept on this device only (a `device` or `own` conversation).
      */
     var `local`: kotlin.Boolean
     
@@ -50783,7 +50795,7 @@ public object FfiConverterTypeOpsHelmThread: FfiConverterRustBuffer<OpsHelmThrea
  */
 data class OpsHelmTool (
     /**
-     * Its id.
+     * Its id (`work.tasks`).
      */
     var `id`: kotlin.String
     , 
@@ -50793,7 +50805,7 @@ data class OpsHelmTool (
     var `risk`: kotlin.String
     , 
     /**
-     * Its module.
+     * Its module, if it has one.
      */
     var `module`: kotlin.String?
     
@@ -50893,7 +50905,8 @@ public object FfiConverterTypeOpsHelmTools: FfiConverterRustBuffer<OpsHelmTools>
  */
 data class OpsHelmTurn (
     /**
-     * `turn` or `crisis` (run nothing).
+     * `turn` (run `lines` on the device's model) or `crisis` (show the
+     * fixed reply; run nothing).
      */
     var `kind`: kotlin.String
     , 
@@ -52042,7 +52055,7 @@ data class OpsOwnModel (
     var `hasKey`: kotlin.Boolean
     , 
     /**
-     * A cloud provider: what the member types goes to it.
+     * A cloud provider: what the member types goes to it, under its terms.
      */
     var `cloud`: kotlin.Boolean
     
@@ -52458,7 +52471,8 @@ public object FfiConverterTypeOpsRecentItem: FfiConverterRustBuffer<OpsRecentIte
 
 
 /**
- * A kind of record, as the server names its table: what the app asks the core instead of keeping its own list.
+ * A kind of record, as the server names its table: what the app asks the
+ * core instead of keeping its own list.
  */
 data class OpsRecordKind (
     /**
@@ -52472,7 +52486,8 @@ data class OpsRecordKind (
     var `table`: kotlin.String
     , 
     /**
-     * The modules that reach it (an entity and a party: finance or governance).
+     * The modules that reach it (an entity and a party: finance or
+     * governance).
      */
     var `modules`: List<kotlin.String>
     , 
@@ -52487,7 +52502,8 @@ data class OpsRecordKind (
     var `approvable`: kotlin.Boolean
     , 
     /**
-     * What this member may do with it: `read`, `write` (add and edit), `delete`; empty out of reach.
+     * What this member may do with it: `read`, `write` (add and edit),
+     * `delete`; empty out of reach.
      */
     var `reach`: List<kotlin.String>
     
@@ -52546,7 +52562,8 @@ data class OpsRecordRef (
     var `id`: kotlin.String
     , 
     /**
-     * Its title (a name, a subject, a party's name, an amount with its currency).
+     * Its title (a name, a subject, a party's name, an amount with its
+     * currency).
      */
     var `title`: kotlin.String
     
@@ -52850,7 +52867,8 @@ public object FfiConverterTypeOpsTask: FfiConverterRustBuffer<OpsTask> {
  */
 data class OpsTeamMember (
     /**
-     * The membership's id (`organization_members.id`): what an assignee, an owner or an author names.
+     * The membership's id (`organization_members.id`): what an assignee,
+     * an owner or an author names.
      */
     var `id`: kotlin.String
     , 
@@ -53081,7 +53099,8 @@ data class OpsWorkflowRun (
     var `error`: kotlin.String?
     , 
     /**
-     * What a run started by hand is about: a linkable table (`OPS_LINKABLE`)…
+     * What a run started by hand is about: a linkable table
+     * (`OPS_LINKABLE`)…
      */
     var `subjectType`: kotlin.String?
     , 

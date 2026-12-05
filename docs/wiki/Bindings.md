@@ -147,11 +147,12 @@ width 80, and the repo's format check is at 100.
   ADR-0031 moves product by product. Library's shelf/own surface is only on
   its owned `LibraryCore` product object; the crate itself still depends on
   `all-products` and `preview`.
-- **Library's facade records, Careers', Press' and Sentinel's exact-shape
-  facade records, the shared assistant-autonomy records and the local/own-assistant records
+- **Library's facade records, Careers', Press', Sentinel's and Ops'
+  exact-shape facade records, the shared assistant-autonomy records and
+  the local/own-assistant records
   come from `core/dutiva-types`.** UniFFI's
   remote-record mirrors compile-check their shapes and pass the shared
-  records straight through, so no shelf/own, exact-shape Careers/Press/Sentinel,
+  records straight through, so no shelf/own, exact-shape Careers/Press/Sentinel/Ops,
   agent or local-assistant field-by-field conversion glue remains in the
   adapter. `AssistantEvent` is the exception by design: the core's enum
   is still flattened into the FFI streaming record. The generated integer types are the facade's

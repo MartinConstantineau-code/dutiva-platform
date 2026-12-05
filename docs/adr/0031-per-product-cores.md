@@ -346,8 +346,25 @@ unchanged, while flutter_rust_bridge no longer emits incidental
 `default_()` constructors for the external `SentinelAttachment`,
 `SentinelCheckParams`, `SentinelScope` and `SentinelStackItem` records;
 no Sentinel app call site used them. Sentinel's rebuilt release
-WebAssembly is 5,802,676 bytes (1,736,756 after gzip), 120,225 below the typed-stub measurement. UniFFI's `all-products`
-dependency, the remaining borrowing seam and product facades beyond
+WebAssembly is 5,802,676 bytes (1,736,756 after gzip), 120,225 below the
+typed-stub measurement. UniFFI's `all-products` dependency, the remaining borrowing seam and product facades beyond
+Library remain ahead.
+
+2026-12-05 — Ops' exact-shape facade records move into `dutiva-types`:
+account balances, audit/export/recent-item records, team and invitations,
+record references and workflow runs; attachments; and Helm's own-model,
+conversation, tool, turn, reply, proposal, outcome, drafting, memory,
+plan-step, settled and summary records. `dutiva-core` re-exports them at the same
+module paths, Flutter uses compile-checked mirrors and UniFFI remote
+records, deleting the matching field-by-field conversion glue from both
+adapters. Records that reshape sync state or derive membership/reach facts
+intentionally remain adapter conversions. Generated Kotlin/Swift shapes
+are unchanged apart from documentation. Generated Dart fields and
+constructors are unchanged, while flutter_rust_bridge no longer emits its
+incidental `OpsAttachment.default_()` convenience constructor for the
+external record; no Ops app call site used it. Ops' rebuilt release
+WebAssembly is 6,471,167 bytes (1,948,904 after gzip), 124,904 below the
+typed-stub measurement. UniFFI's `all-products` dependency, the remaining borrowing seam and product facades beyond
 Library remain ahead.
 
 ## Consequences
