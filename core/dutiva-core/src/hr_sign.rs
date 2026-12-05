@@ -14,9 +14,9 @@ use std::collections::BTreeMap;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::hr_documents::draw_stored;
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::invalid;
 
 /// Stored on the recipient's row with the signature; bumped when the
@@ -135,7 +135,7 @@ pub(crate) fn base64(bytes: &[u8]) -> String {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     /// What a signing link opens: the document and the signer's part.
     /// No session is needed or used.
     ///

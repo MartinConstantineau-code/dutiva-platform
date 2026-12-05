@@ -22,10 +22,11 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::brain::BrainSlot;
 use crate::error::{CoreError, Result};
 use crate::hr_attach::Staged;
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::{Kind, invalid};
 use crate::http::{Client, Method, Request};
 use crate::model_api::{chat_base, model_names, strip_thinking, turn_signal};
@@ -312,7 +313,7 @@ fn read_response(
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     pub(crate) fn advisor_here(&self) -> Result<crate::hr_work::HrMembership> {
         let m = self.hr_active_pub()?;
         if !m.modules().contains(&crate::hr_access::HrModule::Advisor) {

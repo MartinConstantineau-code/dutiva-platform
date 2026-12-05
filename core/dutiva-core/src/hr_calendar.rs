@@ -3,8 +3,8 @@
 //! device's copy. A case is open until resolved; a task until completed
 //! or cancelled. Nothing of its own is kept: the dates are the records'.
 
-use crate::api::Core;
 use crate::error::Result;
+use crate::hr_work::HrCoreRef;
 
 pub use dutiva_types::hr::HrDeadline;
 
@@ -23,7 +23,7 @@ fn day(due: &str) -> Option<String> {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     /// The open cases' and tasks' due dates, soonest first (offline). Only
     /// what the member may open: a scope without cases shows no cases.
     ///

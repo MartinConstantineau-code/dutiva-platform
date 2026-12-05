@@ -16,9 +16,9 @@ use uuid::Uuid;
 
 pub use dutiva_types::hr::{HrInvitation, HrOrganization, HrTeamMember};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::hr_access::{HrModule, HrRole};
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::{HR_JURISDICTIONS, Kind, invalid, one_of, required, text};
 
 fn s(v: &Value, k: &str) -> Option<String> {
@@ -48,7 +48,7 @@ fn modules(granted: &[String]) -> Result<Vec<String>> {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     /// The organization's settings, as last synced (offline).
     ///
     /// # Errors

@@ -20,8 +20,8 @@ use uuid::Uuid;
 
 pub use dutiva_types::hr::{HrNotification, HrScore, HrScoreComponent, HrScoreSnapshot};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::{HrSyncState, Kind, day, invalid, one_of, required, text};
 
 /// Score formula version, as the server's `SCORE_FORMULA_VERSION`.
@@ -346,7 +346,7 @@ fn stamp_when(done: bool, before: Option<&str>, was_done: bool) -> Option<String
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     fn hr_list<T>(
         &self,
         kind: Kind,

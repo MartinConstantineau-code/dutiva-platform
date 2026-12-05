@@ -16,9 +16,10 @@ use rust_decimal::Decimal;
 use serde_json::{Map, Value};
 use uuid::Uuid;
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::error::Result;
 use crate::hr_access::HrModule;
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::{Kind, day, invalid};
 
 /// What a field holds.
@@ -466,7 +467,7 @@ fn checked(f: &FieldSpec, raw: Option<&str>) -> Result<Value> {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     /// The records of `kind`, newest first (by its date where it has one),
     /// for one person when `person_id` is given (offline). Empty when the
     /// member may not open its module.

@@ -19,9 +19,10 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::error::Result;
 use crate::hr::{Jurisdiction, notice_weeks};
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::{Kind, invalid};
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -478,7 +479,7 @@ fn run_view(
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     fn flow_run(&self, id: &str) -> Result<(String, Value)> {
         let m = self
             .hr_reader(Kind::FlowRun)?
@@ -813,7 +814,7 @@ pub fn hr_guide(slug: &str, lang: &str) -> Result<HrGuide> {
 pub use dutiva_types::hr::HrLawUpdate;
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     /// The law changes Dutiva noticed, newest first (as last synced).
     ///
     /// # Errors

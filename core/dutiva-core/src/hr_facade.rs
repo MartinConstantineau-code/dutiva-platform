@@ -64,7 +64,7 @@ impl HrCore {
     /// revoked, expired or voided; `sign_limit` when the server has seen
     /// too many tries); `Offline`; `Server`.
     pub fn hr_signing_package(&self, token: &str) -> Result<HrSigningPackage> {
-        self.core.hr_signing_package(token)
+        self.core.hr().hr_signing_package(token)
     }
 
     /// Notes on the document's trail that the signer opened it. Best
@@ -73,7 +73,7 @@ impl HrCore {
     /// # Errors
     /// As `hr_signing_package`.
     pub fn hr_signing_viewed(&self, token: &str) -> Result<()> {
-        self.core.hr_signing_viewed(token)
+        self.core.hr().hr_signing_viewed(token)
     }
 
     /// Signs with the signer's typed name and the PNG of their signature
@@ -85,7 +85,7 @@ impl HrCore {
     /// that is not a PNG or is too large, `already_done`, `bad_link`,
     /// `sign_limit`); `Offline`; `Server`.
     pub fn hr_sign_by_token(&self, token: &str, signed_name: &str, png: &[u8]) -> Result<bool> {
-        self.core.hr_sign_by_token(token, signed_name, png)
+        self.core.hr().hr_sign_by_token(token, signed_name, png)
     }
 
     /// Declines to sign.
@@ -94,7 +94,7 @@ impl HrCore {
     /// `InvalidHr` (`already_done`, `bad_link`, `sign_limit`); `Offline`;
     /// `Server`.
     pub fn hr_decline_by_token(&self, token: &str) -> Result<()> {
-        self.core.hr_decline_by_token(token)
+        self.core.hr().hr_decline_by_token(token)
     }
 
     /// Asks to delete the active organization (online; its owner only),
@@ -108,7 +108,7 @@ impl HrCore {
     /// `wrong_name`, `already_requested`, `billing_active`, `legal_hold`;
     /// `Offline`, `SignedOut`, `Rejected`.
     pub fn hr_close_organization(&self, confirm_name: &str) -> Result<HrDoor> {
-        self.core.hr_close_organization(confirm_name)
+        self.core.hr().hr_close_organization(confirm_name)
     }
 
     /// The organizations the signed-in person owns and has asked to delete,
@@ -117,7 +117,7 @@ impl HrCore {
     /// # Errors
     /// `Offline`, `SignedOut`, `Rejected`.
     pub fn hr_closing_organizations(&self) -> Result<Vec<HrClosingOrganization>> {
-        self.core.hr_closing_organizations()
+        self.core.hr().hr_closing_organizations()
     }
 
     /// Keeps an organization its owner asked to delete (online; before its
@@ -127,7 +127,7 @@ impl HrCore {
     /// `InvalidHr`: `not_allowed`, `not_requested`, `too_late`; `Offline`,
     /// `SignedOut`, `Rejected`.
     pub fn hr_keep_organization(&self, organization_id: &str) -> Result<HrDoor> {
-        self.core.hr_keep_organization(organization_id)
+        self.core.hr().hr_keep_organization(organization_id)
     }
 
     /// Leaves the active organization (online): the member's own
@@ -139,7 +139,7 @@ impl HrCore {
     /// only owner; another must be named first); `Offline`, `SignedOut`,
     /// `Rejected`.
     pub fn hr_leave_organization(&self) -> Result<HrDoor> {
-        self.core.hr_leave_organization()
+        self.core.hr().hr_leave_organization()
     }
 
     /// The organizations this member belongs to, as last read (offline).
@@ -147,7 +147,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr("not_hr")` outside HR; a store failure.
     pub fn hr_memberships(&self) -> Result<Vec<HrMembership>> {
-        self.core.hr_memberships()
+        self.core.hr().hr_memberships()
     }
 
     /// The organization the member is working in: the one they chose, else
@@ -156,7 +156,7 @@ impl HrCore {
     /// # Errors
     /// As [`Core::hr_memberships`].
     pub fn hr_active_membership(&self) -> Result<Option<HrMembership>> {
-        self.core.hr_active_membership()
+        self.core.hr().hr_active_membership()
     }
 
     /// Works in another of the member's organizations.
@@ -164,7 +164,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr("not_a_member")` for an organization not theirs.
     pub fn set_hr_active_organization(&self, organization_id: &str) -> Result<()> {
-        self.core.set_hr_active_organization(organization_id)
+        self.core.hr().set_hr_active_organization(organization_id)
     }
 
     /// The door (online): claims any invitation waiting for this email,
@@ -173,7 +173,7 @@ impl HrCore {
     /// # Errors
     /// `SignedOut`, `Offline`, `Server`; `InvalidHr("not_hr")` outside HR.
     pub fn hr_door(&self) -> Result<HrDoor> {
-        self.core.hr_door()
+        self.core.hr().hr_door()
     }
 
     /// Creates the member's organization (self-serve) and lets them in.
@@ -183,7 +183,7 @@ impl HrCore {
     /// is at capacity and the member joined the waitlist,
     /// `Rejected("capacity_reached")` when it is full; the trait's errors.
     pub fn hr_create_organization(&self, name: &str, legal_name: Option<String>) -> Result<HrDoor> {
-        self.core.hr_create_organization(name, legal_name)
+        self.core.hr().hr_create_organization(name, legal_name)
     }
 
     /// The team, by name (offline). Empty when the member may not open
@@ -192,7 +192,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_people(&self) -> Result<Vec<HrPerson>> {
-        self.core.hr_people()
+        self.core.hr().hr_people()
     }
 
     /// Who may manage `person_id` (empty for someone new), by name: anyone
@@ -203,7 +203,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_manager_choices(&self, person_id: &str) -> Result<Vec<HrPerson>> {
-        self.core.hr_manager_choices(person_id)
+        self.core.hr().hr_manager_choices(person_id)
     }
 
     /// Adds a person (an empty `id`) or changes one; queued for the server.
@@ -214,7 +214,7 @@ impl HrCore {
     /// `bad_date`, `ends_before_start`, `bad_jurisdiction`…), or
     /// `not_allowed` for a member who does not write; a store failure.
     pub fn hr_save_person(&self, person: HrPerson) -> Result<String> {
-        self.core.hr_save_person(person)
+        self.core.hr().hr_save_person(person)
     }
 
     /// The cases: open ones first (by due date), resolved ones at the end
@@ -223,7 +223,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_cases(&self) -> Result<Vec<HrCase>> {
-        self.core.hr_cases()
+        self.core.hr().hr_cases()
     }
 
     /// Opens a case (an empty `id`) or changes one; queued. Returns its id.
@@ -232,7 +232,7 @@ impl HrCore {
     /// `InvalidHr` (`blank_title`, `bad_case_type`, `bad_status`,
     /// `bad_person`, `not_allowed`…); a store failure.
     pub fn hr_save_case(&self, case: HrCase) -> Result<String> {
-        self.core.hr_save_case(case)
+        self.core.hr().hr_save_case(case)
     }
 
     /// A case's notes, oldest first (offline).
@@ -240,7 +240,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_case_notes(&self, case_id: &str) -> Result<Vec<HrCaseNote>> {
-        self.core.hr_case_notes(case_id)
+        self.core.hr().hr_case_notes(case_id)
     }
 
     /// Adds a note to a case; queued. Returns its id.
@@ -248,7 +248,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr` (`blank_note`, `no_case`, `not_allowed`); a store failure.
     pub fn hr_add_case_note(&self, case_id: &str, body: &str) -> Result<String> {
-        self.core.hr_add_case_note(case_id, body)
+        self.core.hr().hr_add_case_note(case_id, body)
     }
 
     /// A signed document as a watermarked PDF (online; owners and admins):
@@ -258,7 +258,7 @@ impl HrCore {
     /// `InvalidHr` (`not_found`, `not_signed`, `export_limit`,
     /// `not_allowed`); `Offline`, `SignedOut`, `Rejected`.
     pub fn hr_export_document_pdf(&self, id: &str, lang: &str) -> Result<HrExportFile> {
-        self.core.hr_export_document_pdf(id, lang)
+        self.core.hr().hr_export_document_pdf(id, lang)
     }
 
     /// Any document's current version as a watermarked PDF or Word file
@@ -269,7 +269,7 @@ impl HrCore {
     /// `InvalidHr` (`not_found`, `bad_param` for a format other than `pdf`
     /// or `docx`, `export_limit`, `not_allowed`).
     pub fn hr_export_document(&self, id: &str, lang: &str, format: &str) -> Result<HrExportFile> {
-        self.core.hr_export_document(id, lang, format)
+        self.core.hr().hr_export_document(id, lang, format)
     }
 
     /// A document's stored copies, newest first (offline).
@@ -277,7 +277,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_document_exports(&self, id: &str) -> Result<Vec<HrStoredExport>> {
-        self.core.hr_document_exports(id)
+        self.core.hr().hr_document_exports(id)
     }
 
     /// A signed link to a stored copy, good for an hour (online), after
@@ -287,7 +287,7 @@ impl HrCore {
     /// `InvalidHr` (`not_found`, `export_limit`); `Offline`, `SignedOut`,
     /// `Rejected`.
     pub fn hr_stored_export_link(&self, export_id: &str, lang: &str) -> Result<String> {
-        self.core.hr_stored_export_link(export_id, lang)
+        self.core.hr().hr_stored_export_link(export_id, lang)
     }
 
     /// A signed document's completion record as text, after the guard and
@@ -296,7 +296,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr` (`not_found`, `not_signed`, `export_limit`).
     pub fn hr_completion_record(&self, id: &str, lang: &str) -> Result<HrExportFile> {
-        self.core.hr_completion_record(id, lang)
+        self.core.hr().hr_completion_record(id, lang)
     }
 
     /// As the corresponding method on [`Core`].
@@ -372,7 +372,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_tasks(&self) -> Result<Vec<HrTask>> {
-        self.core.hr_tasks()
+        self.core.hr().hr_tasks()
     }
 
     /// Adds (empty id) or changes a task; queued. Completing it stamps
@@ -383,7 +383,7 @@ impl HrCore {
     /// `InvalidHr` (`blank_title`, `too_long`, `bad_category`,
     /// `bad_priority`, `bad_status`, `bad_date`, `not_allowed`).
     pub fn hr_save_task(&self, task: HrTask) -> Result<String> {
-        self.core.hr_save_task(task)
+        self.core.hr().hr_save_task(task)
     }
 
     /// The policies, by name (offline).
@@ -391,7 +391,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_policies(&self) -> Result<Vec<HrPolicy>> {
-        self.core.hr_policies()
+        self.core.hr().hr_policies()
     }
 
     /// Adds or changes a policy; queued. Returns its id.
@@ -399,7 +399,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr` (`blank_name`, `bad_status`, `bad_date`, `not_allowed`).
     pub fn hr_save_policy(&self, policy: HrPolicy) -> Result<String> {
-        self.core.hr_save_policy(policy)
+        self.core.hr().hr_save_policy(policy)
     }
 
     /// The findings: open ones first, most severe first (offline).
@@ -407,7 +407,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_findings(&self) -> Result<Vec<HrFinding>> {
-        self.core.hr_findings()
+        self.core.hr().hr_findings()
     }
 
     /// Adds or changes a finding; queued. Resolving or dismissing it stamps
@@ -417,7 +417,7 @@ impl HrCore {
     /// `InvalidHr` (`blank_title`, `bad_severity`, `bad_status`,
     /// `too_long`, `not_allowed`).
     pub fn hr_save_finding(&self, finding: HrFinding) -> Result<String> {
-        self.core.hr_save_finding(finding)
+        self.core.hr().hr_save_finding(finding)
     }
 
     /// The obligations, by when they are next due (offline).
@@ -425,7 +425,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_obligations(&self) -> Result<Vec<HrObligation>> {
-        self.core.hr_obligations()
+        self.core.hr().hr_obligations()
     }
 
     /// Adds or changes an obligation; queued. Returns its id.
@@ -434,7 +434,7 @@ impl HrCore {
     /// `InvalidHr` (`blank_title`, `bad_status`, `bad_date`, `too_long`,
     /// `not_allowed`).
     pub fn hr_save_obligation(&self, o: HrObligation) -> Result<String> {
-        self.core.hr_save_obligation(o)
+        self.core.hr().hr_save_obligation(o)
     }
 
     /// HR's compliance score now, from the device's copy (offline).
@@ -442,7 +442,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_compliance_score(&self) -> Result<HrScore> {
-        self.core.hr_compliance_score()
+        self.core.hr().hr_compliance_score()
     }
 
     /// The score by month as the server recorded it, newest first.
@@ -450,7 +450,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_score_history(&self) -> Result<Vec<HrScoreSnapshot>> {
-        self.core.hr_score_history()
+        self.core.hr().hr_score_history()
     }
 
     /// The member's notifications, newest first (offline).
@@ -458,7 +458,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_notifications(&self) -> Result<Vec<HrNotification>> {
-        self.core.hr_notifications()
+        self.core.hr().hr_notifications()
     }
 
     /// Marks one notification read (online), or every one when `id` is
@@ -468,7 +468,7 @@ impl HrCore {
     /// `SignedOut`, `Offline`, `Server`, `Rejected`; `InvalidHr`
     /// (`not_found`, `no_organization`).
     pub fn hr_mark_notifications_read(&self, which: Option<&str>) -> Result<()> {
-        self.core.hr_mark_notifications_read(which)
+        self.core.hr().hr_mark_notifications_read(which)
     }
 
     /// The organization's settings, as last synced (offline).
@@ -476,7 +476,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr("no_organization")`; a store failure.
     pub fn hr_organization(&self) -> Result<HrOrganization> {
-        self.core.hr_organization()
+        self.core.hr().hr_organization()
     }
 
     /// Changes the organization's settings (queued). Billing stays the
@@ -486,7 +486,7 @@ impl HrCore {
     /// `InvalidHr` (`blank_name`, `too_long`, `bad_jurisdiction`,
     /// `bad_language`, `bad_module`, `bad_number`, `not_allowed`).
     pub fn hr_save_organization(&self, o: HrOrganization) -> Result<()> {
-        self.core.hr_save_organization(o)
+        self.core.hr().hr_save_organization(o)
     }
 
     /// The team, as the server lists it (online).
@@ -494,7 +494,7 @@ impl HrCore {
     /// # Errors
     /// `Offline`, `SignedOut`, `Rejected`; `InvalidHr("no_organization")`.
     pub fn hr_team(&self) -> Result<Vec<HrTeamMember>> {
-        self.core.hr_team()
+        self.core.hr().hr_team()
     }
 
     /// Invitations not yet accepted (online).
@@ -502,7 +502,7 @@ impl HrCore {
     /// # Errors
     /// `Offline`, `SignedOut`; `InvalidHr("not_allowed")`.
     pub fn hr_invitations(&self) -> Result<Vec<HrInvitation>> {
-        self.core.hr_invitations()
+        self.core.hr().hr_invitations()
     }
 
     /// Invites someone (online): the invitation, then its email. Returns
@@ -520,6 +520,7 @@ impl HrCore {
         access_expires_at: Option<&str>,
     ) -> Result<bool> {
         self.core
+            .hr()
             .hr_invite(email, role_code, granted_modules, access_expires_at)
     }
 
@@ -528,7 +529,7 @@ impl HrCore {
     /// # Errors
     /// `Offline`, `Rejected`; `InvalidHr` (`not_found`, `not_allowed`).
     pub fn hr_revoke_invitation(&self, id: &str) -> Result<()> {
-        self.core.hr_revoke_invitation(id)
+        self.core.hr().hr_revoke_invitation(id)
     }
 
     /// Changes a member's role (online).
@@ -537,7 +538,7 @@ impl HrCore {
     /// `InvalidHr` (`bad_role`, `not_yourself`, `not_allowed` for an
     /// owner's change by a non-owner, `not_found`); `Offline`, `Rejected`.
     pub fn hr_set_member_role(&self, member_id: &str, role_code: &str) -> Result<()> {
-        self.core.hr_set_member_role(member_id, role_code)
+        self.core.hr().hr_set_member_role(member_id, role_code)
     }
 
     /// Changes which modules a consultant or viewer may open, and until
@@ -552,6 +553,7 @@ impl HrCore {
         access_expires_at: Option<&str>,
     ) -> Result<()> {
         self.core
+            .hr()
             .hr_set_member_scope(member_id, granted_modules, access_expires_at)
     }
 
@@ -560,7 +562,7 @@ impl HrCore {
     /// # Errors
     /// As [`Self::hr_set_member_role`].
     pub fn hr_remove_member(&self, member_id: &str) -> Result<()> {
-        self.core.hr_remove_member(member_id)
+        self.core.hr().hr_remove_member(member_id)
     }
 
     /// Where to pay for a plan (online): Stripe's checkout, opened in the
@@ -570,7 +572,7 @@ impl HrCore {
     /// `InvalidHr` (`bad_plan`, `not_allowed`); `Offline`, `Rejected`,
     /// `Server`.
     pub fn hr_billing_checkout(&self, plan: &str, period: &str) -> Result<String> {
-        self.core.hr_billing_checkout(plan, period)
+        self.core.hr().hr_billing_checkout(plan, period)
     }
 
     /// Where to manage billing (online): Stripe's portal, in the browser.
@@ -578,7 +580,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr("not_allowed")`; `Offline`, `Rejected`, `Server`.
     pub fn hr_billing_portal(&self) -> Result<String> {
-        self.core.hr_billing_portal()
+        self.core.hr().hr_billing_portal()
     }
 
     /// Attaches a file to the next Advisor message: an image (PNG, JPEG,
@@ -591,22 +593,22 @@ impl HrCore {
     /// `too_much_text` (the message's documents already hold all they may),
     /// `not_allowed`.
     pub fn hr_advisor_attach(&self, name: &str, bytes: &[u8]) -> Result<HrAttachment> {
-        self.core.hr_advisor_attach(name, bytes)
+        self.core.hr().hr_advisor_attach(name, bytes)
     }
 
     /// As the corresponding method on [`Core`].
     pub fn hr_advisor_attachments(&self) -> Vec<HrAttachment> {
-        self.core.hr_advisor_attachments()
+        self.core.hr().hr_advisor_attachments()
     }
 
     /// Removes one attachment.
     pub fn hr_advisor_detach(&self, id: &str) {
-        self.core.hr_advisor_detach(id);
+        self.core.hr().hr_advisor_detach(id);
     }
 
     /// Removes every attachment (leaving the conversation).
     pub fn hr_advisor_clear_attachments(&self) {
-        self.core.hr_advisor_clear_attachments();
+        self.core.hr().hr_advisor_clear_attachments();
     }
 
     /// The applications to the organization's postings, newest first, from
@@ -616,7 +618,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_applications(&self) -> Result<Vec<HrApplication>> {
-        self.core.hr_applications()
+        self.core.hr().hr_applications()
     }
 
     /// Moves an application to `status`, drafted here and patched alone at
@@ -628,7 +630,7 @@ impl HrCore {
     /// `InvalidHr("bad_status")` for a status the employer may not set;
     /// `InvalidHr("application_withdrawn")` for one the candidate withdrew.
     pub fn hr_set_application_status(&self, id: &str, status: &str) -> Result<()> {
-        self.core.hr_set_application_status(id, status)
+        self.core.hr().hr_set_application_status(id, status)
     }
 
     /// The organization's documents: open ones first, newest first;
@@ -637,7 +639,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_documents(&self, lang: &str) -> Result<Vec<HrDocument>> {
-        self.core.hr_documents(lang)
+        self.core.hr().hr_documents(lang)
     }
 
     /// One document: its record, its current version drawn (as frozen), its
@@ -646,14 +648,14 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr("not_found")`; a store failure.
     pub fn hr_document(&self, id: &str, lang: &str) -> Result<HrDocumentDetail> {
-        self.core.hr_document(id, lang)
+        self.core.hr().hr_document(id, lang)
     }
 
     /// As the corresponding method on [`Core`].
     /// # Errors
     /// As [`Core::hr_create_document`].
     pub fn hr_create_document(&self, new: &HrNewDocument) -> Result<String> {
-        self.core.hr_create_document(new)
+        self.core.hr().hr_create_document(new)
     }
 
     /// Approves a draft (queued), as the web's review does.
@@ -662,7 +664,7 @@ impl HrCore {
     /// `InvalidHr` (`not_found`, `bad_status` for one that is not a draft,
     /// `not_allowed`).
     pub fn hr_approve_document(&self, id: &str) -> Result<()> {
-        self.core.hr_approve_document(id)
+        self.core.hr().hr_approve_document(id)
     }
 
     /// Archives a document (queued). A document out for signature is voided
@@ -672,14 +674,14 @@ impl HrCore {
     /// `InvalidHr` (`not_found`, `bad_status` while it is out for
     /// signature, `not_allowed`).
     pub fn hr_archive_document(&self, id: &str) -> Result<()> {
-        self.core.hr_archive_document(id)
+        self.core.hr().hr_archive_document(id)
     }
 
     /// As the corresponding method on [`Core`].
     /// # Errors
     /// As [`Core::hr_send_for_signature`].
     pub fn hr_send_for_signature(&self, id: &str, signers: &[HrSigner], lang: &str) -> Result<()> {
-        self.core.hr_send_for_signature(id, signers, lang)
+        self.core.hr().hr_send_for_signature(id, signers, lang)
     }
 
     /// Takes a document back from its signers (online): the server voids
@@ -688,7 +690,7 @@ impl HrCore {
     /// # Errors
     /// `Offline`, `SignedOut`, `Rejected`; `InvalidHr("not_allowed")`.
     pub fn hr_void_signature(&self, id: &str) -> Result<()> {
-        self.core.hr_void_signature(id)
+        self.core.hr().hr_void_signature(id)
     }
 
     /// Every analytics figure for the active organization as of `today`
@@ -699,7 +701,7 @@ impl HrCore {
     /// `InvalidHr`: `no_organization`, `not_allowed` (Analytics is not one
     /// of the member's modules), `bad_date`; a store failure.
     pub fn hr_analytics(&self, today: &str) -> Result<HrAnalytics> {
-        self.core.hr_analytics(today)
+        self.core.hr().hr_analytics(today)
     }
 
     /// Where the Advisor thinks on this device: `dutiva` (the default),
@@ -708,7 +710,7 @@ impl HrCore {
     /// # Errors
     /// A vault read.
     pub fn hr_advisor_brain(&self) -> Result<String> {
-        self.core.hr_advisor_brain()
+        self.core.hr().hr_advisor_brain()
     }
 
     /// Chooses where the Advisor thinks. `own` needs the model kept first.
@@ -716,7 +718,7 @@ impl HrCore {
     /// # Errors
     /// `Rejected` `unknown_brain` or `no_own_model`; a vault write.
     pub fn set_hr_advisor_brain(&self, brain: &str) -> Result<()> {
-        self.core.set_hr_advisor_brain(brain)
+        self.core.hr().set_hr_advisor_brain(brain)
     }
 
     /// The member's own model, if one is kept.
@@ -724,7 +726,7 @@ impl HrCore {
     /// # Errors
     /// A vault read.
     pub fn hr_advisor_own_model(&self) -> Result<Option<HrOwnModel>> {
-        self.core.hr_advisor_own_model()
+        self.core.hr().hr_advisor_own_model()
     }
 
     /// Keeps the member's own model: its address (`https` anywhere, `http`
@@ -741,7 +743,7 @@ impl HrCore {
         model: &str,
         key: Option<String>,
     ) -> Result<()> {
-        self.core.set_hr_advisor_own_model(url, model, key)
+        self.core.hr().set_hr_advisor_own_model(url, model, key)
     }
 
     /// Forgets the member's own model and its key; the Advisor goes back to
@@ -750,7 +752,7 @@ impl HrCore {
     /// # Errors
     /// A vault write.
     pub fn clear_hr_advisor_own_model(&self) -> Result<()> {
-        self.core.clear_hr_advisor_own_model()
+        self.core.hr().clear_hr_advisor_own_model()
     }
 
     /// The models an address serves, sorted ("Find it for me").
@@ -759,7 +761,7 @@ impl HrCore {
     /// The address's refusals; `Rejected` `needs_key`; `Offline` when
     /// nothing answers.
     pub fn hr_advisor_own_probe(&self, url: &str, key: Option<String>) -> Result<Vec<String>> {
-        self.core.hr_advisor_own_probe(url, key)
+        self.core.hr().hr_advisor_own_probe(url, key)
     }
 
     /// The member's conversations in the active organization, newest
@@ -768,7 +770,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_advisor_threads(&self) -> Result<Vec<HrAdvisorThread>> {
-        self.core.hr_advisor_threads()
+        self.core.hr().hr_advisor_threads()
     }
 
     /// One conversation's messages, oldest first, each reply with what it
@@ -783,7 +785,7 @@ impl HrCore {
         thread_id: &str,
         lang: &str,
     ) -> Result<Vec<HrAdvisorMessage>> {
-        self.core.hr_advisor_messages(thread_id, lang)
+        self.core.hr().hr_advisor_messages(thread_id, lang)
     }
 
     /// Names a conversation, on this device; an empty name goes back to
@@ -793,7 +795,7 @@ impl HrCore {
     /// `Rejected` `thread_not_found` or `title_too_long`; `InvalidHr`
     /// `not_allowed`; a vault write.
     pub fn rename_hr_advisor_thread(&self, thread_id: &str, title: &str) -> Result<()> {
-        self.core.rename_hr_advisor_thread(thread_id, title)
+        self.core.hr().rename_hr_advisor_thread(thread_id, title)
     }
 
     /// Sends the member's words to wherever the Advisor thinks: `dutiva`
@@ -814,7 +816,7 @@ impl HrCore {
         text: &str,
         lang: &str,
     ) -> Result<HrAdvisorReply> {
-        self.core.hr_advisor_send(thread_id, text, lang)
+        self.core.hr().hr_advisor_send(thread_id, text, lang)
     }
 
     /// Builds a turn for a model on this device. The crisis rule runs
@@ -829,7 +831,7 @@ impl HrCore {
         text: &str,
         lang: &str,
     ) -> Result<HrAdvisorTurn> {
-        self.core.hr_advisor_local_turn(thread_id, text, lang)
+        self.core.hr().hr_advisor_local_turn(thread_id, text, lang)
     }
 
     /// Files a device model's reply to `text` (a new conversation when
@@ -844,7 +846,9 @@ impl HrCore {
         text: &str,
         reply: &str,
     ) -> Result<HrAdvisorReply> {
-        self.core.hr_advisor_local_answer(thread_id, text, reply)
+        self.core
+            .hr()
+            .hr_advisor_local_answer(thread_id, text, reply)
     }
 
     /// Deletes one conversation: one kept on this device here; one on
@@ -854,7 +858,7 @@ impl HrCore {
     /// `Rejected` `thread_not_found` or the server's refusal; `Offline`,
     /// `SignedOut` for a server conversation; a vault write.
     pub fn forget_hr_advisor_thread(&self, thread_id: &str) -> Result<()> {
-        self.core.forget_hr_advisor_thread(thread_id)
+        self.core.hr().forget_hr_advisor_thread(thread_id)
     }
 
     /// The records of `kind`, newest first (by its date where it has one),
@@ -864,7 +868,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr("no_kind")`; a store failure.
     pub fn hr_records(&self, kind: &str, person_id: Option<&str>) -> Result<Vec<HrGenericRecord>> {
-        self.core.hr_records(kind, person_id)
+        self.core.hr().hr_records(kind, person_id)
     }
 
     /// Adds (empty id) or changes a record of `kind`, checked against its
@@ -882,7 +886,7 @@ impl HrCore {
         person_id: Option<&str>,
         values: &[HrFieldValue],
     ) -> Result<String> {
-        self.core.hr_save_record(kind, id, person_id, values)
+        self.core.hr().hr_save_record(kind, id, person_id, values)
     }
 
     /// The open cases' and tasks' due dates, soonest first (offline). Only
@@ -891,7 +895,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_deadlines(&self) -> Result<Vec<HrDeadline>> {
-        self.core.hr_deadlines()
+        self.core.hr().hr_deadlines()
     }
 
     /// The person's choices.
@@ -1059,7 +1063,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr("no_organization")`; a store failure.
     pub fn hr_export(&self) -> Result<String> {
-        self.core.hr_export()
+        self.core.hr().hr_export()
     }
 
     /// Asks Dutiva for help (online). Returns the request's reference.
@@ -1075,6 +1079,7 @@ impl HrCore {
         lang: &str,
     ) -> Result<HrTicket> {
         self.core
+            .hr()
             .hr_support_request(category, subject, description, lang)
     }
 
@@ -1089,7 +1094,7 @@ impl HrCore {
         entity_id: Option<&str>,
         lang: &str,
     ) -> Result<Vec<HrMemoryFact>> {
-        self.core.hr_memory_facts(scope, entity_id, lang)
+        self.core.hr().hr_memory_facts(scope, entity_id, lang)
     }
 
     /// Confirms a fact the Advisor inferred (queued).
@@ -1097,7 +1102,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr` (`not_found`, `not_allowed`).
     pub fn hr_confirm_memory(&self, id: &str) -> Result<()> {
-        self.core.hr_confirm_memory(id)
+        self.core.hr().hr_confirm_memory(id)
     }
 
     /// Corrects a fact's words (queued); the same words in both languages,
@@ -1106,7 +1111,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr` (`blank_note`, `too_long`, `not_found`, `not_allowed`).
     pub fn hr_correct_memory(&self, id: &str, statement: &str) -> Result<()> {
-        self.core.hr_correct_memory(id, statement)
+        self.core.hr().hr_correct_memory(id, statement)
     }
 
     /// Forgets a fact (queued): the Advisor no longer reads it.
@@ -1114,7 +1119,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr` (`legal_hold`, `not_found`, `not_allowed`).
     pub fn hr_forget_memory(&self, id: &str) -> Result<()> {
-        self.core.hr_forget_memory(id)
+        self.core.hr().hr_forget_memory(id)
     }
 
     /// Starts a run of a workflow, kept on this device. Returns it.
@@ -1122,7 +1127,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr` (`no_flow`, `not_allowed`, `no_organization`).
     pub fn hr_flow_start(&self, slug: &str, lang: &str) -> Result<HrFlowRun> {
-        self.core.hr_flow_start(slug, lang)
+        self.core.hr().hr_flow_start(slug, lang)
     }
 
     /// A run, where it stands.
@@ -1130,7 +1135,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr("not_found")`.
     pub fn hr_flow_run(&self, id: &str, lang: &str) -> Result<HrFlowRun> {
-        self.core.hr_flow_run(id, lang)
+        self.core.hr().hr_flow_run(id, lang)
     }
 
     /// The runs on this device, newest first.
@@ -1138,7 +1143,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_flow_runs(&self, lang: &str) -> Result<Vec<HrFlowRun>> {
-        self.core.hr_flow_runs(lang)
+        self.core.hr().hr_flow_runs(lang)
     }
 
     /// Answers the step a run is at: a choice's id, a number for an input
@@ -1154,7 +1159,7 @@ impl HrCore {
         answer: Option<String>,
         lang: &str,
     ) -> Result<HrFlowRun> {
-        self.core.hr_flow_answer(id, answer, lang)
+        self.core.hr().hr_flow_answer(id, answer, lang)
     }
 
     /// Goes back one step, dropping the answer that led on.
@@ -1162,7 +1167,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr("not_found")`.
     pub fn hr_flow_back(&self, id: &str, lang: &str) -> Result<HrFlowRun> {
-        self.core.hr_flow_back(id, lang)
+        self.core.hr().hr_flow_back(id, lang)
     }
 
     /// Forgets a run.
@@ -1170,7 +1175,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn forget_hr_flow_run(&self, id: &str) -> Result<()> {
-        self.core.forget_hr_flow_run(id)
+        self.core.hr().forget_hr_flow_run(id)
     }
 
     /// The law changes Dutiva noticed, newest first (as last synced).
@@ -1178,7 +1183,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_law_updates(&self, lang: &str) -> Result<Vec<HrLawUpdate>> {
-        self.core.hr_law_updates(lang)
+        self.core.hr().hr_law_updates(lang)
     }
 
     /// Whether the signed-in person is Dutiva staff, who manage where the
@@ -1187,7 +1192,7 @@ impl HrCore {
     /// # Errors
     /// `Offline`, `SignedOut`, `Rejected`.
     pub fn hr_is_staff(&self) -> Result<bool> {
-        self.core.hr_is_staff()
+        self.core.hr().hr_is_staff()
     }
 
     /// The model providers, by name (online; staff only).
@@ -1195,7 +1200,7 @@ impl HrCore {
     /// # Errors
     /// `InvalidHr("not_allowed")`; `Offline`, `SignedOut`, `Rejected`.
     pub fn hr_model_providers(&self) -> Result<Vec<HrModelProvider>> {
-        self.core.hr_model_providers()
+        self.core.hr().hr_model_providers()
     }
 
     /// The model routes, by key (online; staff only).
@@ -1203,7 +1208,7 @@ impl HrCore {
     /// # Errors
     /// As [`Self::hr_model_providers`].
     pub fn hr_model_routes(&self) -> Result<Vec<HrModelRoute>> {
-        self.core.hr_model_routes()
+        self.core.hr().hr_model_routes()
     }
 
     /// Registers a provider the Advisor may use: an `https` address
@@ -1224,6 +1229,7 @@ impl HrCore {
         accepts: &[String],
     ) -> Result<String> {
         self.core
+            .hr()
             .hr_register_model_provider(name, base_url, secret, accepts)
     }
 
@@ -1243,6 +1249,7 @@ impl HrCore {
         accepts: &[String],
     ) -> Result<()> {
         self.core
+            .hr()
             .hr_assign_model_route(route_id, provider_id, model, accepts)
     }
 
@@ -1252,7 +1259,9 @@ impl HrCore {
     /// `InvalidHr` (`not_found`, `not_allowed`); `Offline`, `SignedOut`,
     /// `Rejected`.
     pub fn hr_set_model_provider_active(&self, provider_id: &str, active: bool) -> Result<()> {
-        self.core.hr_set_model_provider_active(provider_id, active)
+        self.core
+            .hr()
+            .hr_set_model_provider_active(provider_id, active)
     }
 
     /// Runs an action the member confirmed, checked again whole: the
@@ -1274,7 +1283,7 @@ impl HrCore {
         lang: &str,
         today: &str,
     ) -> Result<HrActionOutcome> {
-        self.core.hr_run_action(tool_id, params, lang, today)
+        self.core.hr().hr_run_action(tool_id, params, lang, today)
     }
 
     /// How far the organization lets its members' assistants go, kind by
@@ -1284,7 +1293,7 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_agent_ceiling(&self) -> Result<Vec<crate::agent::AgentCap>> {
-        self.core.hr_agent_ceiling()
+        self.core.hr().hr_agent_ceiling()
     }
 
     /// Sets the organization's ceiling (an admin's), replacing the one
@@ -1298,7 +1307,7 @@ impl HrCore {
         &self,
         caps: &[crate::agent::AgentCap],
     ) -> Result<Vec<crate::agent::AgentCap>> {
-        self.core.hr_set_agent_ceiling(caps)
+        self.core.hr().hr_set_agent_ceiling(caps)
     }
 
     /// The vault's bytes at rest, for the app to keep (see the module).
@@ -1321,6 +1330,6 @@ impl HrCore {
     /// # Errors
     /// A store failure.
     pub fn hr_candidate_assessment(&self, candidate_id: &str) -> Result<HrAssessment> {
-        self.core.hr_candidate_assessment(candidate_id)
+        self.core.hr().hr_candidate_assessment(candidate_id)
     }
 }

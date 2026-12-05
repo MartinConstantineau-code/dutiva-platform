@@ -989,8 +989,112 @@ impl Store {
 
 // ------------------------------------------------------------------- core
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+/// HR's product implementation context (ADR-0031). It borrows the shared
+/// core but exposes only shared store/account/session/model services and
+/// HR's remote; it never dereferences to the whole crate-private core.
+pub(crate) struct HrCoreRef<'a> {
+    core: &'a Core,
+    pub(crate) remote: &'a dyn crate::remote::Remote,
+}
+
+impl<'a> HrCoreRef<'a> {
+    pub(crate) fn new(core: &'a Core) -> Self {
+        Self {
+            core,
+            remote: &*core.remote,
+        }
+    }
+
+    pub(crate) fn db(&self) -> std::sync::MutexGuard<'_, Store> {
+        self.core.db()
+    }
+
+    pub(crate) fn fresh_session(&self) -> Result<Session> {
+        self.core.fresh_session()
+    }
+
+    pub(crate) fn renew(&self, session: &Session) -> Result<Session> {
+        self.core.renew(session)
+    }
+
+    pub(crate) fn signed_in_email(&self) -> Result<Option<String>> {
+        self.core.signed_in_email()
+    }
+
+    pub(crate) fn with_renewal(
+        &self,
+        session: &mut Session,
+        push: impl Fn(&str) -> Result<()>,
+    ) -> Result<Option<String>> {
+        self.core.with_renewal(session, push)
+    }
+
+    #[cfg(feature = "agent")]
+    pub(crate) fn agent_effective(&self, kind: &str) -> Result<crate::agent::Level> {
+        self.core.agent_effective(kind)
+    }
+
+    #[cfg(feature = "agent")]
+    pub(crate) fn agent_file(&self, candidate: &crate::agent::Candidate) -> Result<()> {
+        self.core.agent_file(candidate)
+    }
+
+    #[cfg(feature = "agent")]
+    pub(crate) fn agent_settle_by_key(&self, dedupe: &str) -> Result<()> {
+        self.core.agent_settle_by_key(dedupe)
+    }
+
+    pub(crate) fn hr_tray_with<T>(
+        &self,
+        f: impl FnOnce(&mut Vec<crate::hr_attach::Staged>) -> T,
+    ) -> T {
+        self.core.hr_tray.with(f)
+    }
+
+    pub(crate) fn brain_of(&self, slot: &crate::brain::BrainSlot) -> Result<String> {
+        self.core.brain_of(slot)
+    }
+
+    pub(crate) fn set_brain_of(&self, slot: &crate::brain::BrainSlot, brain: &str) -> Result<()> {
+        self.core.set_brain_of(slot, brain)
+    }
+
+    pub(crate) fn own_model_of(
+        &self,
+        slot: &crate::brain::BrainSlot,
+    ) -> Result<Option<crate::brain::KeptModel>> {
+        self.core.own_model_of(slot)
+    }
+
+    pub(crate) fn set_own_model_of(
+        &self,
+        slot: &crate::brain::BrainSlot,
+        url: &str,
+        model: &str,
+        key: Option<String>,
+        blank: impl FnOnce() -> CoreError,
+    ) -> Result<()> {
+        self.core.set_own_model_of(slot, url, model, key, blank)
+    }
+
+    pub(crate) fn clear_own_model_of(&self, slot: &crate::brain::BrainSlot) -> Result<()> {
+        self.core.clear_own_model_of(slot)
+    }
+
+    pub(crate) fn agent_withdraw_capped(&self, caps: &[crate::agent::AgentCap]) -> Result<()> {
+        self.core.agent_withdraw_capped(caps)
+    }
+}
+
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core seam
 impl Core {
+    pub(crate) fn hr(&self) -> HrCoreRef<'_> {
+        HrCoreRef::new(self)
+    }
+}
+
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+impl HrCoreRef<'_> {
     pub(crate) fn hr_product(&self) -> Result<()> {
         if self.remote.domain() == "hr" {
             Ok(())
@@ -1924,16 +2028,17 @@ mod tests {
     fn the_door_creates_an_organization_and_lets_the_owner_in() {
         let fake = Fake::default();
         let core = core(&fake);
-        assert_eq!(core.hr_door().unwrap(), HrDoor::NeedsOrganization);
-        assert!(core.hr_active_membership().unwrap().is_none());
+        assert_eq!(core.hr().hr_door().unwrap(), HrDoor::NeedsOrganization);
+        assert!(core.hr().hr_active_membership().unwrap().is_none());
         let door = core
+            .hr()
             .hr_create_organization("  Maple Bakery ", None)
             .unwrap();
         let HrDoor::Member(m) = door else {
             panic!("not in")
         };
         assert_eq!(m[0].organization_name, "Maple Bakery");
-        let active = core.hr_active_membership().unwrap().unwrap();
+        let active = core.hr().hr_active_membership().unwrap().unwrap();
         assert!(active.writes());
         assert_eq!(active.modules().len(), HrModule::ALL.len());
     }
@@ -1944,7 +2049,7 @@ mod tests {
         fake.0.lock().unwrap().waitlist = true;
         let core = core(&fake);
         assert!(matches!(
-            core.hr_create_organization("Maple", None),
+            core.hr().hr_create_organization("Maple", None),
             Err(CoreError::Rejected(c)) if c == "waitlist"
         ));
     }
@@ -1953,28 +2058,32 @@ mod tests {
     fn a_manager_is_someone_else_on_the_team_and_never_a_loop() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
-        let ada = core.hr_save_person(person("Ada Lovelace")).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let ada = core.hr().hr_save_person(person("Ada Lovelace")).unwrap();
         let grace = core
+            .hr()
             .hr_save_person(HrPerson {
                 manager_id: Some(ada.clone()),
                 ..person("Grace Hopper")
             })
             .unwrap();
         let alan = core
+            .hr()
             .hr_save_person(HrPerson {
                 manager_id: Some(grace.clone()),
                 ..person("Alan Turing")
             })
             .unwrap();
-        core.hr_save_person(HrPerson {
-            status: "terminated".into(),
-            termination_date: Some("2026-10-01".into()),
-            ..person("Barbara Liskov")
-        })
-        .unwrap();
+        core.hr()
+            .hr_save_person(HrPerson {
+                status: "terminated".into(),
+                termination_date: Some("2026-10-01".into()),
+                ..person("Barbara Liskov")
+            })
+            .unwrap();
         let names = |id: &str| -> Vec<String> {
-            core.hr_manager_choices(id)
+            core.hr()
+                .hr_manager_choices(id)
                 .unwrap()
                 .into_iter()
                 .map(|p| p.name)
@@ -1986,6 +2095,7 @@ mod tests {
         assert_eq!(names(&ada), Vec::<String>::new());
         assert_eq!(names(&alan), ["Ada Lovelace", "Grace Hopper"]);
         let mut top = core
+            .hr()
             .hr_people()
             .unwrap()
             .into_iter()
@@ -1993,12 +2103,12 @@ mod tests {
             .unwrap();
         top.manager_id = Some(alan.clone());
         assert!(matches!(
-            core.hr_save_person(top.clone()),
+            core.hr().hr_save_person(top.clone()),
             Err(CoreError::InvalidHr(c)) if c == "bad_manager"
         ));
         top.manager_id = Some(ada.clone());
         assert!(matches!(
-            core.hr_save_person(top),
+            core.hr().hr_save_person(top),
             Err(CoreError::InvalidHr(c)) if c == "bad_manager"
         ));
     }
@@ -2007,10 +2117,11 @@ mod tests {
     fn people_and_cases_are_drafted_offline_then_synced() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
 
-        let ada = core.hr_save_person(person("Ada Lovelace")).unwrap();
+        let ada = core.hr().hr_save_person(person("Ada Lovelace")).unwrap();
         let case = core
+            .hr()
             .hr_save_case(HrCase {
                 title: "Accommodation request".into(),
                 case_type: "Accommodation".into(),
@@ -2020,20 +2131,21 @@ mod tests {
                 ..HrCase::default()
             })
             .unwrap();
-        core.hr_add_case_note(&case, "Met; an ergonomic chair is ordered.")
+        core.hr()
+            .hr_add_case_note(&case, "Met; an ergonomic chair is ordered.")
             .unwrap();
-        assert!(core.hr_people().unwrap()[0].sync.pending);
+        assert!(core.hr().hr_people().unwrap()[0].sync.pending);
 
         let report = core.sync().unwrap();
         assert_eq!(report.pushed, 3);
-        let people = core.hr_people().unwrap();
+        let people = core.hr().hr_people().unwrap();
         assert_eq!(people.len(), 1);
         assert!(!people[0].sync.pending);
         assert_eq!(
-            core.hr_cases().unwrap()[0].employee_id.as_deref(),
+            core.hr().hr_cases().unwrap()[0].employee_id.as_deref(),
             Some(ada.as_str())
         );
-        let notes = core.hr_case_notes(&case).unwrap();
+        let notes = core.hr().hr_case_notes(&case).unwrap();
         assert_eq!(notes[0].created_by.as_deref(), Some(USER));
 
         // The server's copy carries the organization, not the device's guess.
@@ -2047,20 +2159,20 @@ mod tests {
     fn a_refused_change_keeps_its_reason_and_a_new_edit_retries_it() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
-        let id = core.hr_save_person(person("Ada")).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let id = core.hr().hr_save_person(person("Ada")).unwrap();
         fake.0.lock().unwrap().refuse = Some("42501".into());
         core.sync().unwrap();
-        let p = core.hr_people().unwrap()[0].clone();
+        let p = core.hr().hr_people().unwrap()[0].clone();
         assert_eq!(p.sync.error.as_deref(), Some("42501"));
         assert!(!p.sync.pending);
 
         fake.0.lock().unwrap().refuse = None;
         let mut again = p;
         again.title = Some("Engineer".into());
-        core.hr_save_person(again).unwrap();
+        core.hr().hr_save_person(again).unwrap();
         core.sync().unwrap();
-        let p = &core.hr_people().unwrap()[0];
+        let p = &core.hr().hr_people().unwrap()[0];
         assert_eq!(p.id, id);
         assert_eq!(p.title.as_deref(), Some("Engineer"));
         assert_eq!(p.sync.error, None);
@@ -2070,17 +2182,17 @@ mod tests {
     fn a_reader_cannot_write_and_a_scoped_consultant_sees_only_their_module() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
-        core.hr_save_person(person("Ada")).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_save_person(person("Ada")).unwrap();
         core.sync().unwrap();
 
         fake.0.lock().unwrap().role = "manager".into();
         core.sync().unwrap();
         assert!(matches!(
-            core.hr_save_person(person("Grace")),
+            core.hr().hr_save_person(person("Grace")),
             Err(CoreError::InvalidHr(c)) if c == "not_allowed"
         ));
-        assert_eq!(core.hr_people().unwrap().len(), 1);
+        assert_eq!(core.hr().hr_people().unwrap().len(), 1);
 
         let org = fake.0.lock().unwrap().orgs[0].0.clone();
         core.db()
@@ -2092,7 +2204,7 @@ mod tests {
                 access_expires_at: None,
             }])
             .unwrap();
-        assert_eq!(core.hr_people().unwrap().len(), 0);
+        assert_eq!(core.hr().hr_people().unwrap().len(), 0);
     }
 
     #[test]
@@ -2100,7 +2212,7 @@ mod tests {
         use crate::hr_compliance::HrTask;
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         let org = fake.0.lock().unwrap().orgs[0].0.clone();
         let id = Uuid::new_v4().to_string();
         fake.0
@@ -2118,16 +2230,17 @@ mod tests {
                        "created_at": "2026-11-01T00:00:00Z"}),
             );
         core.sync().unwrap();
-        let t = core.hr_tasks().unwrap().remove(0);
+        let t = core.hr().hr_tasks().unwrap().remove(0);
         assert_eq!(t.due_date.as_deref(), Some("2026-12-01"));
         assert_eq!(t.linked_kind.as_deref(), Some("policy_review"));
 
-        core.hr_save_task(HrTask {
-            status: "completed".into(),
-            ..t
-        })
-        .unwrap();
-        assert!(core.hr_tasks().unwrap()[0].completed_at.is_some());
+        core.hr()
+            .hr_save_task(HrTask {
+                status: "completed".into(),
+                ..t
+            })
+            .unwrap();
+        assert!(core.hr().hr_tasks().unwrap()[0].completed_at.is_some());
         core.sync().unwrap();
         let s = fake.0.lock().unwrap();
         let row = &s.tables["compliance_tasks"][&id];
@@ -2142,19 +2255,20 @@ mod tests {
         use crate::hr_compliance::{HrPolicy, HrTask};
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         fake.0.lock().unwrap().role = "member".into();
         core.sync().unwrap();
-        core.hr_save_task(HrTask {
-            title: "Post the ESA poster".into(),
-            category: "general".into(),
-            priority: "medium".into(),
-            status: "open".into(),
-            ..HrTask::default()
-        })
-        .unwrap();
+        core.hr()
+            .hr_save_task(HrTask {
+                title: "Post the ESA poster".into(),
+                category: "general".into(),
+                priority: "medium".into(),
+                status: "open".into(),
+                ..HrTask::default()
+            })
+            .unwrap();
         assert!(matches!(
-            core.hr_save_policy(HrPolicy {
+            core.hr().hr_save_policy(HrPolicy {
                 name: "Leave".into(),
                 status: "up_to_date".into(),
                 ..HrPolicy::default()
@@ -2167,7 +2281,7 @@ mod tests {
     fn notifications_are_read_and_marked_read() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         let org = fake.0.lock().unwrap().orgs[0].0.clone();
         let id = Uuid::new_v4().to_string();
         fake.0
@@ -2183,11 +2297,11 @@ mod tests {
                        "read_at": null, "created_at": "2026-11-22T10:00:00Z"}),
             );
         core.sync().unwrap();
-        let n = core.hr_notifications().unwrap();
+        let n = core.hr().hr_notifications().unwrap();
         assert_eq!(n.len(), 1);
         assert!(n[0].read_at.is_none());
-        core.hr_mark_notifications_read(Some(&id)).unwrap();
-        assert!(core.hr_notifications().unwrap()[0].read_at.is_some());
+        core.hr().hr_mark_notifications_read(Some(&id)).unwrap();
+        assert!(core.hr().hr_notifications().unwrap()[0].read_at.is_some());
         // Marking read queues nothing.
         assert_eq!(core.sync().unwrap().pushed, 0);
     }
@@ -2196,9 +2310,10 @@ mod tests {
     fn the_advisor_asks_the_server_and_keeps_the_turn_for_offline_reading() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
-        assert_eq!(core.hr_advisor_brain().unwrap(), "dutiva");
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        assert_eq!(core.hr().hr_advisor_brain().unwrap(), "dutiva");
         let r = core
+            .hr()
             .hr_advisor_send(None, "Notice for 8 years in Ontario?", "fr")
             .unwrap();
         assert_eq!(r.kind, "reply");
@@ -2212,36 +2327,37 @@ mod tests {
             assert_eq!(body["organization_id"], json!(s.orgs[0].0));
             assert!(body.get("workspace").is_none());
         }
-        let threads = core.hr_advisor_threads().unwrap();
+        let threads = core.hr().hr_advisor_threads().unwrap();
         assert_eq!(threads.len(), 1);
         assert!(!threads[0].local);
         // Reopened, the reply keeps what it showed when it came.
-        let kept = core.hr_advisor_messages(&thread, "fr").unwrap();
+        let kept = core.hr().hr_advisor_messages(&thread, "fr").unwrap();
         assert_eq!(kept.len(), 2);
         assert_eq!(kept[1].legal_basis, vec!["LNE art. 57"]);
         assert_eq!(kept[1].jurisdiction.as_deref(), Some("Ontario"));
         assert!(!kept[1].cut_short);
         // Named on this device, then back to its first words.
-        core.rename_hr_advisor_thread(&thread, "  Notice periods  ")
+        core.hr()
+            .rename_hr_advisor_thread(&thread, "  Notice periods  ")
             .unwrap();
         assert_eq!(
-            core.hr_advisor_threads().unwrap()[0].title,
+            core.hr().hr_advisor_threads().unwrap()[0].title,
             "Notice periods"
         );
         assert!(matches!(
-            core.rename_hr_advisor_thread(&thread, &"x".repeat(81)),
+            core.hr().rename_hr_advisor_thread(&thread, &"x".repeat(81)),
             Err(CoreError::Rejected(c)) if c == "title_too_long"
         ));
-        core.rename_hr_advisor_thread(&thread, "").unwrap();
+        core.hr().rename_hr_advisor_thread(&thread, "").unwrap();
         assert_eq!(
-            core.hr_advisor_threads().unwrap()[0].title,
+            core.hr().hr_advisor_threads().unwrap()[0].title,
             "Notice for 8 years in Ontario?"
         );
         // Deleted on the server, then here.
-        core.forget_hr_advisor_thread(&thread).unwrap();
-        assert_eq!(core.hr_advisor_threads().unwrap().len(), 0);
+        core.hr().forget_hr_advisor_thread(&thread).unwrap();
+        assert_eq!(core.hr().hr_advisor_threads().unwrap().len(), 0);
         assert!(matches!(
-            core.forget_hr_advisor_thread(&thread),
+            core.hr().forget_hr_advisor_thread(&thread),
             Err(CoreError::Rejected(c)) if c == "thread_not_found"
         ));
     }
@@ -2250,15 +2366,19 @@ mod tests {
     fn a_crisis_turn_reaches_no_model_and_is_not_sent() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
-        let r = core.hr_advisor_send(None, "I want to die", "en").unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let r = core
+            .hr()
+            .hr_advisor_send(None, "I want to die", "en")
+            .unwrap();
         assert_eq!(r.kind, "crisis");
         assert!(r.reply.contains("9‑8‑8"));
         assert_eq!(fake.0.lock().unwrap().advisor_calls.len(), 0);
-        assert_eq!(core.hr_advisor_threads().unwrap().len(), 0);
+        assert_eq!(core.hr().hr_advisor_threads().unwrap().len(), 0);
         // The same on the device: no lines for a model.
-        core.set_hr_advisor_brain("device").unwrap();
+        core.hr().set_hr_advisor_brain("device").unwrap();
         let turn = core
+            .hr()
             .hr_advisor_local_turn(None, "je veux mourir", "fr")
             .unwrap();
         assert_eq!(turn.kind, "crisis");
@@ -2270,13 +2390,14 @@ mod tests {
     fn a_device_conversation_stays_on_the_device() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
-        core.set_hr_advisor_brain("device").unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        core.hr().set_hr_advisor_brain("device").unwrap();
         assert!(matches!(
-            core.hr_advisor_send(None, "Hello", "en"),
+            core.hr().hr_advisor_send(None, "Hello", "en"),
             Err(CoreError::Rejected(c)) if c == "use_device"
         ));
         let turn = core
+            .hr()
             .hr_advisor_local_turn(None, "How do I document a warning?", "en")
             .unwrap();
         assert_eq!(turn.lines[0].role, "system");
@@ -2286,6 +2407,7 @@ mod tests {
                 .contains("Never assume a jurisdiction")
         );
         let r = core
+            .hr()
             .hr_advisor_local_answer(
                 None,
                 "How do I document a warning?",
@@ -2296,26 +2418,28 @@ mod tests {
         assert!(id.starts_with(crate::hr_advisor::HR_LOCAL_PREFIX));
         assert_eq!(r.reply, "Write it down, dated.");
         let next = core
+            .hr()
             .hr_advisor_local_turn(Some(&id), "And then?", "en")
             .unwrap();
         assert_eq!(next.lines.len(), 4);
         // A sync neither sends nor drops it.
         core.sync().unwrap();
         assert_eq!(fake.0.lock().unwrap().advisor_calls.len(), 0);
-        assert!(core.hr_advisor_threads().unwrap()[0].local);
-        core.forget_hr_advisor_thread(&id).unwrap();
-        assert_eq!(core.hr_advisor_threads().unwrap().len(), 0);
+        assert!(core.hr().hr_advisor_threads().unwrap()[0].local);
+        core.hr().forget_hr_advisor_thread(&id).unwrap();
+        assert_eq!(core.hr().hr_advisor_threads().unwrap().len(), 0);
         // An own model needs one kept; a public http address is refused.
         assert!(
-            matches!(core.set_hr_advisor_brain("own"), Err(CoreError::Rejected(c)) if c == "no_own_model")
+            matches!(core.hr().set_hr_advisor_brain("own"), Err(CoreError::Rejected(c)) if c == "no_own_model")
         );
         assert!(matches!(
-            core.set_hr_advisor_own_model("http://example.com", "m", None),
+            core.hr().set_hr_advisor_own_model("http://example.com", "m", None),
             Err(CoreError::Rejected(c)) if c == "not_private"
         ));
-        core.set_hr_advisor_own_model("https://openrouter.ai/api/v1", "m", Some("k".into()))
+        core.hr()
+            .set_hr_advisor_own_model("https://openrouter.ai/api/v1", "m", Some("k".into()))
             .unwrap();
-        let own = core.hr_advisor_own_model().unwrap().unwrap();
+        let own = core.hr().hr_advisor_own_model().unwrap().unwrap();
         assert!(own.cloud && own.has_key);
     }
 
@@ -2325,8 +2449,10 @@ mod tests {
         use crate::hr_documents::{HrAnswer, HrNewDocument, HrSigner};
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple Bakery", None).unwrap();
-        let ada = core.hr_save_person(person("Ada Lovelace")).unwrap();
+        core.hr()
+            .hr_create_organization("Maple Bakery", None)
+            .unwrap();
+        let ada = core.hr().hr_save_person(person("Ada Lovelace")).unwrap();
         let answers: Vec<HrAnswer> = crate::hr_documents::hr_document_questions("T06", "en")
             .unwrap()
             .into_iter()
@@ -2347,8 +2473,8 @@ mod tests {
             employee_id: Some(ada),
             case_id: None,
         };
-        let id = core.hr_create_document(&new).unwrap();
-        let d = core.hr_document(&id, "fr").unwrap();
+        let id = core.hr().hr_create_document(&new).unwrap();
+        let d = core.hr().hr_document(&id, "fr").unwrap();
         assert!(d.document.pending_sync);
         assert_ne!(d.blocks.len(), 0);
         let text: String = d
@@ -2359,7 +2485,7 @@ mod tests {
         assert!(text.contains("Maple Bakery"));
         // Not before it is on the server.
         assert!(matches!(
-            core.hr_send_for_signature(&id, &[], "fr"),
+            core.hr().hr_send_for_signature(&id, &[], "fr"),
             Err(CoreError::InvalidHr(c)) if c == "pending_sync"
         ));
         assert_eq!(core.sync().unwrap().pushed, 4);
@@ -2379,12 +2505,14 @@ mod tests {
             signed_at: None,
         };
         assert!(matches!(
-            core.hr_send_for_signature(&id, std::slice::from_ref(&signer), "fr"),
+            core.hr().hr_send_for_signature(&id, std::slice::from_ref(&signer), "fr"),
             Err(CoreError::InvalidHr(c)) if c == "bad_status"
         ));
-        core.hr_approve_document(&id).unwrap();
+        core.hr().hr_approve_document(&id).unwrap();
         core.sync().unwrap();
-        core.hr_send_for_signature(&id, &[signer], "fr").unwrap();
+        core.hr()
+            .hr_send_for_signature(&id, &[signer], "fr")
+            .unwrap();
         let s = fake.0.lock().unwrap();
         let sig = s.tables["hr_document_signatures"].values().next().unwrap();
         assert_eq!(sig["content_hash"].as_str().unwrap().len(), 64);
@@ -2396,21 +2524,21 @@ mod tests {
         assert_eq!(s.invites, 1);
         drop(s);
         assert_eq!(
-            core.hr_document(&id, "en").unwrap().document.status,
+            core.hr().hr_document(&id, "en").unwrap().document.status,
             "sent_for_signature"
         );
         assert!(matches!(
-            core.hr_archive_document(&id),
+            core.hr().hr_archive_document(&id),
             Err(CoreError::InvalidHr(c)) if c == "bad_status"
         ));
 
         // Not signed yet: nothing to export.
         assert!(matches!(
-            core.hr_export_document_pdf(&id, "fr"),
+            core.hr().hr_export_document_pdf(&id, "fr"),
             Err(CoreError::InvalidHr(c)) if c == "not_signed"
         ));
         // Any document exports as text, Word or PDF, and nothing is stored.
-        let word = core.hr_export_document(&id, "fr", "docx").unwrap();
+        let word = core.hr().hr_export_document(&id, "fr", "docx").unwrap();
         assert_eq!(
             std::path::Path::new(&word.name).extension().unwrap(),
             "docx"
@@ -2420,13 +2548,13 @@ mod tests {
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         );
         let text = crate::doc_text::docx_text(&word.bytes).unwrap();
-        assert!(text.contains(&core.hr_document(&id, "fr").unwrap().document.title));
+        assert!(text.contains(&core.hr().hr_document(&id, "fr").unwrap().document.title));
         assert!(text.contains("Exporté de Dutiva — Maple Bakery"));
         assert!(text.contains(&word.export_id));
-        let pdf = core.hr_export_document(&id, "en", "pdf").unwrap();
+        let pdf = core.hr().hr_export_document(&id, "en", "pdf").unwrap();
         assert!(String::from_utf8_lossy(&pdf.bytes).starts_with("%PDF-1.7"));
         assert!(matches!(
-            core.hr_export_document(&id, "en", "rtf"),
+            core.hr().hr_export_document(&id, "en", "rtf"),
             Err(CoreError::InvalidHr(c)) if c == "bad_param"
         ));
         assert!(fake.0.lock().unwrap().uploads.is_empty());
@@ -2456,7 +2584,7 @@ mod tests {
             doc["signature_status"] = json!("signed");
         }
         core.sync().unwrap();
-        let file = core.hr_export_document_pdf(&id, "fr").unwrap();
+        let file = core.hr().hr_export_document_pdf(&id, "fr").unwrap();
         assert!(file.name.starts_with("dutiva-"));
         assert_eq!(std::path::Path::new(&file.name).extension().unwrap(), "pdf");
         assert_eq!(file.mime, "application/pdf");
@@ -2484,14 +2612,17 @@ mod tests {
             );
         }
         assert_eq!(
-            core.hr_document(&id, "en").unwrap().document.status,
+            core.hr().hr_document(&id, "en").unwrap().document.status,
             "exported"
         );
-        let stored = core.hr_document_exports(&id).unwrap();
+        let stored = core.hr().hr_document_exports(&id).unwrap();
         assert_eq!(stored.len(), 1);
-        let link = core.hr_stored_export_link(&stored[0].id, "fr").unwrap();
+        let link = core
+            .hr()
+            .hr_stored_export_link(&stored[0].id, "fr")
+            .unwrap();
         assert!(link.starts_with("https://files.example/hr-document-exports/"));
-        let record = core.hr_completion_record(&id, "fr").unwrap();
+        let record = core.hr().hr_completion_record(&id, "fr").unwrap();
         assert!(record.name.ends_with("-completion.txt"));
         let text = String::from_utf8(record.bytes).unwrap();
         assert!(text.contains("Signataires :"));
@@ -2501,7 +2632,7 @@ mod tests {
         // The server's refusal is final.
         fake.0.lock().unwrap().refuse_claim = true;
         assert!(matches!(
-            core.hr_completion_record(&id, "fr"),
+            core.hr().hr_completion_record(&id, "fr"),
             Err(CoreError::InvalidHr(c)) if c == "export_limit"
         ));
     }
@@ -2534,20 +2665,23 @@ mod tests {
     fn an_owner_deletes_their_organization_and_may_keep_it() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple Bakery", None).unwrap();
+        core.hr()
+            .hr_create_organization("Maple Bakery", None)
+            .unwrap();
         let other = Uuid::new_v4().to_string();
         fake.0
             .lock()
             .unwrap()
             .orgs
             .push((other.clone(), "Zinc Co".into()));
-        core.hr_door().unwrap();
+        core.hr().hr_door().unwrap();
         let maple = core
+            .hr()
             .hr_active_membership()
             .unwrap()
             .unwrap()
             .organization_id;
-        core.hr_save_person(person("Ada Lovelace")).unwrap();
+        core.hr().hr_save_person(person("Ada Lovelace")).unwrap();
         core.sync().unwrap();
         let refused = |r: Result<HrDoor>| match r {
             Err(CoreError::InvalidHr(c)) => c,
@@ -2555,49 +2689,53 @@ mod tests {
         };
 
         // The name must be typed; the server's refusals come through.
-        assert_eq!(refused(core.hr_close_organization("Maple")), "wrong_name");
-        assert_eq!(refused(core.hr_close_organization("  ")), "wrong_name");
+        assert_eq!(
+            refused(core.hr().hr_close_organization("Maple")),
+            "wrong_name"
+        );
+        assert_eq!(refused(core.hr().hr_close_organization("  ")), "wrong_name");
         fake.0.lock().unwrap().refuse_close = Some("billing_active".into());
         assert_eq!(
-            refused(core.hr_close_organization("maple bakery")),
+            refused(core.hr().hr_close_organization("maple bakery")),
             "billing_active"
         );
 
         // Asked: Maple leaves the list and the device; Zinc is the one left.
-        let door = core.hr_close_organization(" maple bakery ").unwrap();
+        let door = core.hr().hr_close_organization(" maple bakery ").unwrap();
         let HrDoor::Member(left) = door else {
             panic!("{door:?}")
         };
         assert_eq!(left.len(), 1);
         assert_eq!(left[0].organization_id, other);
         assert_eq!(core.db().records(Kind::Person, &maple).unwrap().len(), 0);
-        let closing = core.hr_closing_organizations().unwrap();
+        let closing = core.hr().hr_closing_organizations().unwrap();
         assert_eq!(closing.len(), 1);
         assert_eq!(closing[0].organization_id, maple);
         assert_eq!(closing[0].name, "Maple Bakery");
         assert_eq!(closing[0].purge_after, "2026-12-23T12:00:00+00:00");
 
         // Kept: back, and the one worked in.
-        let door = core.hr_keep_organization(&maple).unwrap();
+        let door = core.hr().hr_keep_organization(&maple).unwrap();
         assert!(matches!(door, HrDoor::Member(ref all) if all.len() == 2));
         assert_eq!(
-            core.hr_active_membership()
+            core.hr()
+                .hr_active_membership()
                 .unwrap()
                 .unwrap()
                 .organization_id,
             maple
         );
-        assert_eq!(core.hr_closing_organizations().unwrap().len(), 0);
+        assert_eq!(core.hr().hr_closing_organizations().unwrap().len(), 0);
         assert!(matches!(
-            core.hr_keep_organization(&maple),
+            core.hr().hr_keep_organization(&maple),
             Err(CoreError::InvalidHr(c)) if c == "not_requested"
         ));
 
         // Only an owner may ask.
         fake.0.lock().unwrap().role = "admin".into();
-        core.hr_door().unwrap();
+        core.hr().hr_door().unwrap();
         assert_eq!(
-            refused(core.hr_close_organization("Maple Bakery")),
+            refused(core.hr().hr_close_organization("Maple Bakery")),
             "not_allowed"
         );
     }
@@ -2607,7 +2745,7 @@ mod tests {
         use crate::hr_compliance::HrTask;
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         let case = |title: &str, status: &str, due: Option<&str>| HrCase {
             title: title.into(),
             case_type: "Accommodation".into(),
@@ -2616,11 +2754,15 @@ mod tests {
             due_date: due.map(str::to_owned),
             ..HrCase::default()
         };
-        core.hr_save_case(case("Chair", "open", Some("2026-12-10")))
+        core.hr()
+            .hr_save_case(case("Chair", "open", Some("2026-12-10")))
             .unwrap();
-        core.hr_save_case(case("Closed", "resolved", Some("2026-12-01")))
+        core.hr()
+            .hr_save_case(case("Closed", "resolved", Some("2026-12-01")))
             .unwrap();
-        core.hr_save_case(case("Undated", "open", None)).unwrap();
+        core.hr()
+            .hr_save_case(case("Undated", "open", None))
+            .unwrap();
         let task = |title: &str, status: &str, due: &str| HrTask {
             title: title.into(),
             status: status.into(),
@@ -2629,11 +2771,14 @@ mod tests {
             due_date: Some(due.into()),
             ..HrTask::default()
         };
-        core.hr_save_task(task("Review policy", "open", "2026-12-02"))
+        core.hr()
+            .hr_save_task(task("Review policy", "open", "2026-12-02"))
             .unwrap();
-        core.hr_save_task(task("Done", "completed", "2026-12-03"))
+        core.hr()
+            .hr_save_task(task("Done", "completed", "2026-12-03"))
             .unwrap();
         let got: Vec<(String, String, String)> = core
+            .hr()
             .hr_deadlines()
             .unwrap()
             .into_iter()
@@ -2652,32 +2797,35 @@ mod tests {
     fn a_member_leaves_but_the_last_owner_stays() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple Bakery", None).unwrap();
+        core.hr()
+            .hr_create_organization("Maple Bakery", None)
+            .unwrap();
         let maple = core
+            .hr()
             .hr_active_membership()
             .unwrap()
             .unwrap()
             .organization_id;
-        core.hr_save_person(person("Ada Lovelace")).unwrap();
+        core.hr().hr_save_person(person("Ada Lovelace")).unwrap();
         assert!(matches!(
-            core.hr_leave_organization(),
+            core.hr().hr_leave_organization(),
             Err(CoreError::InvalidHr(c)) if c == "last_owner"
         ));
         fake.0.lock().unwrap().role = "member".into();
-        core.hr_door().unwrap();
+        core.hr().hr_door().unwrap();
         assert_eq!(
-            core.hr_leave_organization().unwrap(),
+            core.hr().hr_leave_organization().unwrap(),
             HrDoor::NeedsOrganization
         );
         assert_eq!(core.db().records(Kind::Person, &maple).unwrap().len(), 0);
-        assert!(core.hr_active_membership().unwrap().is_none());
+        assert!(core.hr().hr_active_membership().unwrap().is_none());
     }
 
     #[test]
     fn only_staff_change_where_the_advisor_runs() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         let route = "44444444-4444-4444-8444-444444444444";
         fake.0.lock().unwrap().tables.insert(
             "ai_model_routes".into(),
@@ -2693,22 +2841,23 @@ mod tests {
             other => panic!("{other:?}"),
         };
         // An owner of an organization is not staff: nothing to see or change.
-        assert!(!core.hr_is_staff().unwrap());
+        assert!(!core.hr().hr_is_staff().unwrap());
         assert!(
-            matches!(core.hr_model_routes(), Err(CoreError::InvalidHr(c)) if c == "not_allowed")
+            matches!(core.hr().hr_model_routes(), Err(CoreError::InvalidHr(c)) if c == "not_allowed")
         );
         assert_eq!(
-            refused(core.hr_set_model_provider_active(route, false)),
+            refused(core.hr().hr_set_model_provider_active(route, false)),
             "not_allowed"
         );
 
         fake.0.lock().unwrap().staff = true;
         let accepts = vec!["image".to_owned()];
         assert!(matches!(
-            core.hr_register_model_provider("Office", "http://10.0.0.4:11434/v1", None, &accepts),
+            core.hr().hr_register_model_provider("Office", "http://10.0.0.4:11434/v1", None, &accepts),
             Err(CoreError::InvalidHr(c)) if c == "bad_address"
         ));
         let id = core
+            .hr()
             .hr_register_model_provider(
                 " Office Ollama ",
                 "https://llm.maple.ca/v1/",
@@ -2716,7 +2865,7 @@ mod tests {
                 &accepts,
             )
             .unwrap();
-        let providers = core.hr_model_providers().unwrap();
+        let providers = core.hr().hr_model_providers().unwrap();
         assert_eq!(providers.len(), 1);
         let p = &providers[0];
         assert_eq!(
@@ -2736,9 +2885,10 @@ mod tests {
         assert_eq!(p.modalities, ["text", "image"]);
 
         // Pointing the Advisor at it keeps the route's time limit.
-        core.hr_assign_model_route(route, &id, " llama3.1:8b ", &[])
+        core.hr()
+            .hr_assign_model_route(route, &id, " llama3.1:8b ", &[])
             .unwrap();
-        let r = &core.hr_model_routes().unwrap()[0];
+        let r = &core.hr().hr_model_routes().unwrap()[0];
         assert_eq!(
             (
                 r.provider_id.as_deref(),
@@ -2752,39 +2902,43 @@ mod tests {
             json!(30000)
         );
         assert_eq!(
-            refused(core.hr_assign_model_route(route, &Uuid::new_v4().to_string(), "x", &[])),
+            refused(
+                core.hr()
+                    .hr_assign_model_route(route, &Uuid::new_v4().to_string(), "x", &[])
+            ),
             "not_found"
         );
-        core.hr_set_model_provider_active(&id, false).unwrap();
-        assert!(!core.hr_model_providers().unwrap()[0].active);
+        core.hr().hr_set_model_provider_active(&id, false).unwrap();
+        assert!(!core.hr().hr_model_providers().unwrap()[0].active);
     }
 
     #[test]
     fn files_go_with_an_advisor_message_and_only_their_names_are_kept() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         let png = [0x89, b'P', b'N', b'G', 13, 10, 26, 10, 1, 2];
         let refused = |r: Result<crate::hr_attach::HrAttachment>| match r {
             Err(CoreError::InvalidHr(c)) => c,
             other => panic!("{other:?}"),
         };
-        core.hr_advisor_attach("policy.txt", b"Leave: two weeks.")
+        core.hr()
+            .hr_advisor_attach("policy.txt", b"Leave: two weeks.")
             .unwrap();
-        core.hr_advisor_attach("photo.png", &png).unwrap();
-        let extra = core.hr_advisor_attach("a.md", b"a").unwrap();
-        core.hr_advisor_attach("b.md", b"b").unwrap();
+        core.hr().hr_advisor_attach("photo.png", &png).unwrap();
+        let extra = core.hr().hr_advisor_attach("a.md", b"a").unwrap();
+        core.hr().hr_advisor_attach("b.md", b"b").unwrap();
         assert_eq!(
-            refused(core.hr_advisor_attach("c.md", b"c")),
+            refused(core.hr().hr_advisor_attach("c.md", b"c")),
             "too_many_files"
         );
-        core.hr_advisor_detach(&extra.id);
-        let last = core.hr_advisor_attachments().pop().unwrap();
-        core.hr_advisor_detach(&last.id);
-        assert_eq!(core.hr_advisor_attachments().len(), 2);
+        core.hr().hr_advisor_detach(&extra.id);
+        let last = core.hr().hr_advisor_attachments().pop().unwrap();
+        core.hr().hr_advisor_detach(&last.id);
+        assert_eq!(core.hr().hr_advisor_attachments().len(), 2);
 
         // Files alone are a message.
-        let r = core.hr_advisor_send(None, " ", "en").unwrap();
+        let r = core.hr().hr_advisor_send(None, " ", "en").unwrap();
         {
             let s = fake.0.lock().unwrap();
             let body = s.advisor_calls.last().unwrap();
@@ -2801,8 +2955,9 @@ mod tests {
                     .starts_with("data:image/png;base64,")
             );
         }
-        assert_eq!(core.hr_advisor_attachments(), []);
+        assert_eq!(core.hr().hr_advisor_attachments(), []);
         let kept = core
+            .hr()
             .hr_advisor_messages(&r.thread_id.unwrap(), "en")
             .unwrap();
         assert_eq!(
@@ -2811,15 +2966,19 @@ mod tests {
 [Attached image: photo.png]"
         );
         assert!(matches!(
-            core.hr_advisor_send(None, " ", "en"),
+            core.hr().hr_advisor_send(None, " ", "en"),
             Err(CoreError::Rejected(c)) if c == "empty_message"
         ));
 
         // On this device a document is read inline; an image is Dutiva's.
-        core.set_hr_advisor_brain("device").unwrap();
-        core.hr_advisor_attach("policy.txt", b"Leave: two weeks.")
+        core.hr().set_hr_advisor_brain("device").unwrap();
+        core.hr()
+            .hr_advisor_attach("policy.txt", b"Leave: two weeks.")
             .unwrap();
-        let turn = core.hr_advisor_local_turn(None, "Summarize", "en").unwrap();
+        let turn = core
+            .hr()
+            .hr_advisor_local_turn(None, "Summarize", "en")
+            .unwrap();
         assert_eq!(
             turn.lines.last().unwrap().content,
             "Summarize
@@ -2829,17 +2988,18 @@ Attached document \"policy.txt\":
 Leave: two weeks.
 ---"
         );
-        core.hr_advisor_attach("photo.png", &png).unwrap();
+        core.hr().hr_advisor_attach("photo.png", &png).unwrap();
         assert!(matches!(
-            core.hr_advisor_local_turn(None, "What is this?", "en"),
+            core.hr().hr_advisor_local_turn(None, "What is this?", "en"),
             Err(CoreError::InvalidHr(c)) if c == "image_dutiva_only"
         ));
         // A crisis turn sends nothing, the files included.
         let turn = core
+            .hr()
             .hr_advisor_local_turn(None, "I want to die", "en")
             .unwrap();
         assert_eq!(turn.kind, "crisis");
-        assert_eq!(core.hr_advisor_attachments(), []);
+        assert_eq!(core.hr().hr_advisor_attachments(), []);
     }
 
     #[test]
@@ -2848,7 +3008,7 @@ Leave: two weeks.
     fn the_advisors_proposed_actions_run_only_as_the_core_allows() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         let propose = |allowed: bool, crisis: bool| {
             fake.0.lock().unwrap().advisor_extra = Some(json!({
                 "route": {"responseMode": "hr", "actionsAllowed": allowed},
@@ -2865,6 +3025,7 @@ Leave: two weeks.
         };
         propose(true, false);
         let r = core
+            .hr()
             .hr_advisor_send(None, "Add a task to renew the kit", "fr")
             .unwrap();
         let tools: Vec<_> = r.actions.iter().map(|a| a.tool.as_str()).collect();
@@ -2877,14 +3038,16 @@ Leave: two weeks.
         // Withheld by the route, or on a crisis turn: none.
         propose(false, false);
         assert_eq!(
-            core.hr_advisor_send(None, "Add a task", "en")
+            core.hr()
+                .hr_advisor_send(None, "Add a task", "en")
                 .unwrap()
                 .actions,
             []
         );
         propose(true, true);
         assert_eq!(
-            core.hr_advisor_send(None, "Add a task", "en")
+            core.hr()
+                .hr_advisor_send(None, "Add a task", "en")
                 .unwrap()
                 .actions,
             []
@@ -2892,10 +3055,12 @@ Leave: two weeks.
 
         // Confirmed: the same write the Tasks screen makes, queued.
         let created = core
+            .hr()
             .hr_run_action("tasks.create", &r.actions[0].params, "en", "2026-11-23")
             .unwrap();
         assert_eq!(created.status, "done");
         let task = core
+            .hr()
             .hr_tasks()
             .unwrap()
             .into_iter()
@@ -2905,22 +3070,26 @@ Leave: two weeks.
         assert_eq!(task.priority, "medium");
         let finish = r#"{"title":"first-aid kit"}"#;
         assert_eq!(
-            core.hr_run_action("tasks.complete", finish, "en", "2026-11-23")
+            core.hr()
+                .hr_run_action("tasks.complete", finish, "en", "2026-11-23")
                 .unwrap()
                 .status,
             "done"
         );
         assert_eq!(
-            core.hr_run_action("tasks.complete", finish, "en", "2026-11-23")
+            core.hr()
+                .hr_run_action("tasks.complete", finish, "en", "2026-11-23")
                 .unwrap()
                 .status,
             "already"
         );
         let open = core
+            .hr()
             .hr_run_action("tasks.list", "{}", "en", "2026-11-23")
             .unwrap();
         assert_eq!(open.status, "none");
         let finished = core
+            .hr()
             .hr_run_action("tasks.list", r#"{"status":"done"}"#, "en", "2026-11-23")
             .unwrap();
         assert_eq!(
@@ -2930,6 +3099,7 @@ Leave: two weeks.
 
         // The message log records; marking one sent stamps the member's day.
         let logged = core
+            .hr()
             .hr_run_action(
                 "communications.log",
                 r#"{"title":"Holiday hours","audience":"All staff"}"#,
@@ -2938,14 +3108,15 @@ Leave: two weeks.
             )
             .unwrap();
         assert_eq!(logged.items[0].detail.as_deref(), Some("draft"));
-        core.hr_run_action(
-            "communications.mark_sent",
-            r#"{"title":"holiday"}"#,
-            "en",
-            "2026-11-23",
-        )
-        .unwrap();
-        let rec = &core.hr_records("communication", None).unwrap()[0];
+        core.hr()
+            .hr_run_action(
+                "communications.mark_sent",
+                r#"{"title":"holiday"}"#,
+                "en",
+                "2026-11-23",
+            )
+            .unwrap();
+        let rec = &core.hr().hr_records("communication", None).unwrap()[0];
         let value = |k: &str| {
             rec.values
                 .iter()
@@ -2958,11 +3129,15 @@ Leave: two weeks.
         );
 
         // Nothing by that name, a field it does not take, a tool it lacks.
-        let refused =
-            |tool: &str, params: &str| match core.hr_run_action(tool, params, "en", "2026-11-23") {
-                Err(CoreError::InvalidHr(c)) => c,
-                other => panic!("{other:?}"),
-            };
+        let refused = |tool: &str, params: &str| match core.hr().hr_run_action(
+            tool,
+            params,
+            "en",
+            "2026-11-23",
+        ) {
+            Err(CoreError::InvalidHr(c)) => c,
+            other => panic!("{other:?}"),
+        };
         assert_eq!(
             refused("documents.approve", r#"{"title":"Offer"}"#),
             "not_found"
@@ -2989,6 +3164,7 @@ Leave: two weeks.
         core.sync().unwrap();
         propose(true, false);
         let r = core
+            .hr()
             .hr_advisor_send(None, "Approve the offer", "en")
             .unwrap();
         assert!(r.actions[0].allowed && !r.actions[1].allowed);
@@ -3001,7 +3177,8 @@ Leave: two weeks.
             "not_allowed"
         );
         assert_eq!(
-            core.hr_run_action("tasks.list", r#"{"status":"all"}"#, "en", "2026-11-23")
+            core.hr()
+                .hr_run_action("tasks.list", r#"{"status":"all"}"#, "en", "2026-11-23")
                 .unwrap()
                 .count,
             1
@@ -3018,7 +3195,7 @@ Leave: two weeks.
         );
         let token = "6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a99";
         fake.0.lock().unwrap().signing = Some(signing_package(1, "pending"));
-        let p = core.hr_signing_package(token).unwrap();
+        let p = core.hr().hr_signing_package(token).unwrap();
         assert_eq!(p.title, "Lettre d’offre");
         assert_eq!(p.language, "fr");
         assert_eq!(p.blocks.len(), 1);
@@ -3027,20 +3204,24 @@ Leave: two weeks.
         assert!(!p.document_signed);
         // Their turn arrives.
         fake.0.lock().unwrap().signing = Some(signing_package(2, "viewed"));
-        let p = core.hr_signing_package(token).unwrap();
+        let p = core.hr().hr_signing_package(token).unwrap();
         assert!(p.can_sign);
         assert_eq!(p.waiting_name, None);
-        core.hr_signing_viewed(token).unwrap();
+        core.hr().hr_signing_viewed(token).unwrap();
         let png = b"\x89PNG\r\n\x1a\nIHDR";
         assert!(matches!(
-            core.hr_sign_by_token(token, "  ", png),
+            core.hr().hr_sign_by_token(token, "  ", png),
             Err(CoreError::InvalidHr(c)) if c == "blank_name"
         ));
         assert!(matches!(
-            core.hr_sign_by_token(token, "Grace Hopper", b"GIF89a"),
+            core.hr().hr_sign_by_token(token, "Grace Hopper", b"GIF89a"),
             Err(CoreError::InvalidHr(c)) if c == "no_signature"
         ));
-        assert!(core.hr_sign_by_token(token, " Grace Hopper ", png).unwrap());
+        assert!(
+            core.hr()
+                .hr_sign_by_token(token, " Grace Hopper ", png)
+                .unwrap()
+        );
         {
             let s = fake.0.lock().unwrap();
             let (name, args) = s.public_calls.last().unwrap();
@@ -3059,36 +3240,36 @@ Leave: two weeks.
         }
         // Signed: their part shows done and the page offers nothing more.
         fake.0.lock().unwrap().signing = Some(signing_package(3, "signed"));
-        assert!(!core.hr_signing_package(token).unwrap().can_sign);
-        core.hr_decline_by_token(token).unwrap();
+        assert!(!core.hr().hr_signing_package(token).unwrap().can_sign);
+        core.hr().hr_decline_by_token(token).unwrap();
         // The server's refusals, in the page's words.
         fake.0.lock().unwrap().refuse_link = Some("Signing link has expired".into());
         assert!(matches!(
-            core.hr_signing_package(token),
+            core.hr().hr_signing_package(token),
             Err(CoreError::InvalidHr(c)) if c == "bad_link"
         ));
         fake.0.lock().unwrap().refuse_link =
             Some("Too many signing requests. Please try again shortly.".into());
         assert!(matches!(
-            core.hr_sign_by_token(token, "Grace Hopper", png),
+            core.hr().hr_sign_by_token(token, "Grace Hopper", png),
             Err(CoreError::InvalidHr(c)) if c == "sign_limit"
         ));
         // A malformed link is never sent.
         let before = fake.0.lock().unwrap().public_calls.len();
         assert!(matches!(
-            core.hr_signing_package("../etc"),
+            core.hr().hr_signing_package("../etc"),
             Err(CoreError::InvalidHr(c)) if c == "bad_link"
         ));
         assert_eq!(fake.0.lock().unwrap().public_calls.len(), before);
         // No session was made or kept.
-        assert_eq!(core.signed_in_user_id(), None);
+        assert_eq!(core.hr().signed_in_user_id(), None);
     }
 
     #[test]
     fn the_device_guard_stops_a_burst_of_exports() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         let org = fake.0.lock().unwrap().orgs[0].0.clone();
         for i in 0..12 {
             core.db()
@@ -3101,7 +3282,7 @@ Leave: two weeks.
                 .unwrap();
         }
         assert!(matches!(
-            core.claim_export_for_test(&org),
+            core.hr().claim_export_for_test(&org),
             Err(CoreError::InvalidHr(c)) if c == "export_limit"
         ));
         // The server was never asked.
@@ -3113,7 +3294,7 @@ Leave: two weeks.
         use crate::hr_documents::{HrNewDocument, HrSigner};
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         let new = HrNewDocument {
             tid: "T30".into(),
             answers: crate::hr_documents::hr_document_questions("T30", "en")
@@ -3130,8 +3311,8 @@ Leave: two weeks.
             employee_id: None,
             case_id: None,
         };
-        let id = core.hr_create_document(&new).unwrap();
-        core.hr_approve_document(&id).unwrap();
+        let id = core.hr().hr_create_document(&new).unwrap();
+        core.hr().hr_approve_document(&id).unwrap();
         core.sync().unwrap();
         fake.0.lock().unwrap().refuse_table = Some("hr_document_recipients".into());
         let signer = HrSigner {
@@ -3142,7 +3323,11 @@ Leave: two weeks.
             status: String::new(),
             signed_at: None,
         };
-        assert!(core.hr_send_for_signature(&id, &[signer], "en").is_err());
+        assert!(
+            core.hr()
+                .hr_send_for_signature(&id, &[signer], "en")
+                .is_err()
+        );
         let s = fake.0.lock().unwrap();
         assert_eq!(
             s.tables
@@ -3161,8 +3346,9 @@ Leave: two weeks.
     fn a_resent_note_that_already_arrived_counts_as_sent() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         let case = core
+            .hr()
             .hr_save_case(HrCase {
                 title: "Leave".into(),
                 case_type: "Accommodation".into(),
@@ -3171,7 +3357,7 @@ Leave: two weeks.
                 ..HrCase::default()
             })
             .unwrap();
-        let note = core.hr_add_case_note(&case, "Met today.").unwrap();
+        let note = core.hr().hr_add_case_note(&case, "Met today.").unwrap();
         // The note reached the server, but its answer was lost.
         let org = fake.0.lock().unwrap().orgs[0].0.clone();
         fake.0
@@ -3185,7 +3371,7 @@ Leave: two weeks.
                 json!({"id": note, "organization_id": org, "case_id": case, "body": "Met today."}),
             );
         core.sync().unwrap();
-        let n = core.hr_case_notes(&case).unwrap();
+        let n = core.hr().hr_case_notes(&case).unwrap();
         assert_eq!(n.len(), 1);
         assert_eq!(n[0].sync.error, None);
     }
@@ -3194,8 +3380,9 @@ Leave: two weeks.
     fn a_workflow_runs_on_the_device_and_the_law_feed_syncs() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         let run = core
+            .hr()
             .hr_flow_start("statutory-notice-ontario", "en")
             .unwrap();
         assert_eq!(run.step.kind, "choice");
@@ -3209,13 +3396,17 @@ Leave: two weeks.
             .unwrap()
             .id
             .clone();
-        let run = core.hr_flow_answer(&run.id, Some(typed), "en").unwrap();
+        let run = core
+            .hr()
+            .hr_flow_answer(&run.id, Some(typed), "en")
+            .unwrap();
         assert_eq!(run.step.kind, "input");
         assert!(matches!(
-            core.hr_flow_answer(&run.id, Some("6.5".into()), "en"),
+            core.hr().hr_flow_answer(&run.id, Some("6.5".into()), "en"),
             Err(CoreError::InvalidHr(c)) if c == "bad_answer"
         ));
         let run = core
+            .hr()
             .hr_flow_answer(&run.id, Some("72".into()), "en")
             .unwrap();
         assert!(run.complete);
@@ -3228,9 +3419,9 @@ Leave: two weeks.
                 .map(|a| a.starts_with("72")),
             Some(true)
         );
-        let back = core.hr_flow_back(&run.id, "fr").unwrap();
+        let back = core.hr().hr_flow_back(&run.id, "fr").unwrap();
         assert_eq!(back.step.kind, "input");
-        assert_eq!(core.hr_flow_runs("en").unwrap().len(), 1);
+        assert_eq!(core.hr().hr_flow_runs("en").unwrap().len(), 1);
 
         let org = fake.0.lock().unwrap().orgs[0].0.clone();
         let _ = org;
@@ -3247,7 +3438,7 @@ Leave: two weeks.
                        "detected_at": "2026-11-20T00:00:00Z"}),
             );
         core.sync().unwrap();
-        let laws = core.hr_law_updates("fr").unwrap();
+        let laws = core.hr().hr_law_updates("fr").unwrap();
         assert_eq!(laws.len(), 1);
         assert_eq!(laws[0].summary.as_deref(), Some("Changement"));
         assert!(laws[0].machine);
@@ -3260,7 +3451,7 @@ Leave: two weeks.
     fn a_candidates_assessments_are_read_by_admins_only_and_never_written() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         core.sync().unwrap();
         let org = fake.0.lock().unwrap().orgs[0].0.clone();
         let other = Uuid::new_v4().to_string();
@@ -3297,7 +3488,7 @@ Leave: two weeks.
             .unwrap();
         assert!(asked.contains("hr_candidates!inner(organization_id)"));
         assert!(asked.contains(&format!("hr_candidates.organization_id=eq.{org}")));
-        let a = core.hr_candidate_assessment("c1").unwrap();
+        let a = core.hr().hr_candidate_assessment("c1").unwrap();
         let scores = a.scores.unwrap();
         assert_eq!(
             (scores.reasoning.as_str(), scores.overall.as_str()),
@@ -3309,7 +3500,13 @@ Leave: two weeks.
         assert_eq!(w.evaluation.len(), 0);
         assert!(a.screening.is_none() && a.interview.is_none());
         // Another organization's candidate never arrives.
-        assert!(core.hr_candidate_assessment("c9").unwrap().scores.is_none());
+        assert!(
+            core.hr()
+                .hr_candidate_assessment("c9")
+                .unwrap()
+                .scores
+                .is_none()
+        );
         // Nothing was drafted: a sync sends nothing back.
         assert_eq!(core.sync().unwrap().pushed, 0);
 
@@ -3319,7 +3516,13 @@ Leave: two weeks.
         core.sync().unwrap();
         let reads = fake.0.lock().unwrap().reads.clone();
         assert!(!reads.iter().any(|p| p.contains("hr_authenticity_scores")));
-        assert!(core.hr_candidate_assessment("c1").unwrap().scores.is_none());
+        assert!(
+            core.hr()
+                .hr_candidate_assessment("c1")
+                .unwrap()
+                .scores
+                .is_none()
+        );
         let org_id = fake.0.lock().unwrap().orgs[0].0.clone();
         assert_eq!(
             core.db()
@@ -3334,7 +3537,7 @@ Leave: two weeks.
     fn applications_arrive_through_their_posting_and_only_their_status_moves() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         core.sync().unwrap();
         let org = fake.0.lock().unwrap().orgs[0].0.clone();
         let other = Uuid::new_v4().to_string();
@@ -3373,7 +3576,7 @@ Leave: two weeks.
         assert!(asked.contains("hr_job_postings!inner(organization_id,title)"));
         assert!(asked.contains(&format!("hr_job_postings.organization_id=eq.{org}")));
         // Newest first; another organization's never arrives.
-        let apps = core.hr_applications().unwrap();
+        let apps = core.hr().hr_applications().unwrap();
         assert_eq!(
             apps.iter().map(|a| a.id.as_str()).collect::<Vec<_>>(),
             [a2.as_str(), a1.as_str()]
@@ -3383,20 +3586,23 @@ Leave: two weeks.
 
         // The employer never withdraws, and never moves a withdrawn one.
         assert!(matches!(
-            core.hr_set_application_status(&a1, "withdrawn"),
+            core.hr().hr_set_application_status(&a1, "withdrawn"),
             Err(CoreError::InvalidHr(c)) if c == "bad_status"
         ));
         assert!(matches!(
-            core.hr_set_application_status(&a2, "interview"),
+            core.hr().hr_set_application_status(&a2, "interview"),
             Err(CoreError::InvalidHr(c)) if c == "application_withdrawn"
         ));
         assert!(matches!(
-            core.hr_set_application_status(&a3, "interview"),
+            core.hr().hr_set_application_status(&a3, "interview"),
             Err(CoreError::InvalidHr(c)) if c == "not_found"
         ));
         // Offline: drafted here, shown at once, pending.
-        core.hr_set_application_status(&a1, "interview").unwrap();
+        core.hr()
+            .hr_set_application_status(&a1, "interview")
+            .unwrap();
         let moved = core
+            .hr()
             .hr_applications()
             .unwrap()
             .into_iter()
@@ -3411,13 +3617,13 @@ Leave: two weeks.
         assert_eq!(row["status"], json!("interview"));
         assert_eq!(row["submitted_resume"], json!("Ten years of bread"));
         drop(s);
-        assert!(!core.hr_applications().unwrap()[1].sync.pending);
+        assert!(!core.hr().hr_applications().unwrap()[1].sync.pending);
 
         // A reader sees the inbox but cannot move anyone.
         fake.0.lock().unwrap().role = "viewer".into();
         core.sync().unwrap();
         assert!(matches!(
-            core.hr_set_application_status(&a1, "hired"),
+            core.hr().hr_set_application_status(&a1, "hired"),
             Err(CoreError::InvalidHr(c)) if c == "not_allowed"
         ));
     }
@@ -3431,28 +3637,30 @@ Leave: two weeks.
         };
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
-        let ada = core.hr_save_person(person("Ada")).unwrap();
-        core.hr_save_record(
-            "expiry",
-            "",
-            Some(&ada),
-            &[
-                v("name", "First aid"),
-                v("kind", "certification"),
-                v("expiry_date", "2026-10-01"),
-            ],
-        )
-        .unwrap();
-        core.hr_save_record(
-            "leave",
-            "",
-            Some(&ada),
-            &[v("leave_type", "Parental"), v("is_protected", "true")],
-        )
-        .unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let ada = core.hr().hr_save_person(person("Ada")).unwrap();
+        core.hr()
+            .hr_save_record(
+                "expiry",
+                "",
+                Some(&ada),
+                &[
+                    v("name", "First aid"),
+                    v("kind", "certification"),
+                    v("expiry_date", "2026-10-01"),
+                ],
+            )
+            .unwrap();
+        core.hr()
+            .hr_save_record(
+                "leave",
+                "",
+                Some(&ada),
+                &[v("leave_type", "Parental"), v("is_protected", "true")],
+            )
+            .unwrap();
         // Offline, before any sync.
-        let a = core.hr_analytics("2026-11-22").unwrap();
+        let a = core.hr().hr_analytics("2026-11-22").unwrap();
         assert_eq!(a.active, 1);
         assert_eq!(a.certifications.expired, 1);
         assert_eq!(a.attention_total, 1);
@@ -3460,7 +3668,7 @@ Leave: two weeks.
         assert_eq!(a.on_leave.len(), 1);
         assert!(a.on_leave[0].protected);
         assert!(matches!(
-            core.hr_analytics("22/11/2026"),
+            core.hr().hr_analytics("22/11/2026"),
             Err(CoreError::InvalidHr(c)) if c == "bad_date"
         ));
         core.sync().unwrap();
@@ -3475,7 +3683,7 @@ Leave: two weeks.
             }])
             .unwrap();
         assert!(matches!(
-            core.hr_analytics("2026-11-22"),
+            core.hr().hr_analytics("2026-11-22"),
             Err(CoreError::InvalidHr(c)) if c == "not_allowed"
         ));
     }
@@ -3489,31 +3697,34 @@ Leave: two weeks.
         };
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
-        let ada = core.hr_save_person(person("Ada")).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let ada = core.hr().hr_save_person(person("Ada")).unwrap();
         assert!(matches!(
-            core.hr_save_record("leave", "", Some(&ada), &[]),
+            core.hr().hr_save_record("leave", "", Some(&ada), &[]),
             Err(CoreError::InvalidHr(c)) if c == "missing_answers"
         ));
-        core.hr_save_record(
-            "leave",
-            "",
-            Some(&ada),
-            &[
-                v("leave_type", "Parental"),
-                v("is_protected", "true"),
-                v("start_date", "2026-12-01"),
-            ],
-        )
-        .unwrap();
-        core.hr_save_record(
-            "compensation",
-            "",
-            Some(&ada),
-            &[v("base_salary", "62400.5")],
-        )
-        .unwrap();
+        core.hr()
+            .hr_save_record(
+                "leave",
+                "",
+                Some(&ada),
+                &[
+                    v("leave_type", "Parental"),
+                    v("is_protected", "true"),
+                    v("start_date", "2026-12-01"),
+                ],
+            )
+            .unwrap();
+        core.hr()
+            .hr_save_record(
+                "compensation",
+                "",
+                Some(&ada),
+                &[v("base_salary", "62400.5")],
+            )
+            .unwrap();
         let note = core
+            .hr()
             .hr_save_record(
                 "employee_note",
                 "",
@@ -3522,7 +3733,7 @@ Leave: two weeks.
             )
             .unwrap();
         assert!(matches!(
-            core.hr_save_record("employee_note", &note, Some(&ada), &[v("body", "x")]),
+            core.hr().hr_save_record("employee_note", &note, Some(&ada), &[v("body", "x")]),
             Err(CoreError::InvalidHr(c)) if c == "not_allowed"
         ));
         assert_eq!(core.sync().unwrap().pushed, 4);
@@ -3534,7 +3745,7 @@ Leave: two weeks.
             let pay = s.tables["hr_compensation_records"].values().next().unwrap();
             assert_eq!(pay["base_salary"], json!("62400.50"));
         }
-        let leaves = core.hr_records("leave", Some(&ada)).unwrap();
+        let leaves = core.hr().hr_records("leave", Some(&ada)).unwrap();
         assert_eq!(leaves.len(), 1);
         assert!(
             leaves[0]
@@ -3543,12 +3754,13 @@ Leave: two weeks.
                 .any(|x| x.key == "start_date" && x.value == "2026-12-01")
         );
         assert_eq!(
-            core.hr_records("leave", Some("someone-else"))
+            core.hr()
+                .hr_records("leave", Some("someone-else"))
                 .unwrap()
                 .len(),
             0
         );
-        let pay = core.hr_records("compensation", None).unwrap();
+        let pay = core.hr().hr_records("compensation", None).unwrap();
         assert!(
             pay[0]
                 .values
@@ -3562,7 +3774,7 @@ Leave: two weeks.
         use crate::hr_settings::HrOrganization;
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         let org = fake.0.lock().unwrap().orgs[0].0.clone();
         fake.0
             .lock()
@@ -3578,23 +3790,24 @@ Leave: two weeks.
                        "policy_review_days": 90, "signing_reminder_days": 3}),
             );
         core.sync().unwrap();
-        let o = core.hr_organization().unwrap();
+        let o = core.hr().hr_organization().unwrap();
         assert_eq!(
             (o.plan.as_str(), o.modules_off.clone()),
             ("growth", vec!["hiring".to_owned()])
         );
         assert!(matches!(
-            core.hr_save_organization(HrOrganization { policy_review_days: 10, ..o.clone() }),
+            core.hr().hr_save_organization(HrOrganization { policy_review_days: 10, ..o.clone() }),
             Err(CoreError::InvalidHr(c)) if c == "bad_number"
         ));
-        core.hr_save_organization(HrOrganization {
-            name: "Maple Bakery".into(),
-            jurisdictions: vec!["Ontario".into(), "Quebec".into()],
-            modules_off: vec![],
-            plan: "pro".into(),
-            ..o
-        })
-        .unwrap();
+        core.hr()
+            .hr_save_organization(HrOrganization {
+                name: "Maple Bakery".into(),
+                jurisdictions: vec!["Ontario".into(), "Quebec".into()],
+                modules_off: vec![],
+                plan: "pro".into(),
+                ..o
+            })
+            .unwrap();
         core.sync().unwrap();
         {
             let s = fake.0.lock().unwrap();
@@ -3609,7 +3822,7 @@ Leave: two weeks.
         // their own membership.
         fake.0.lock().unwrap().role = "admin".into();
         core.sync().unwrap();
-        let team = core.hr_team().unwrap();
+        let team = core.hr().hr_team().unwrap();
         assert!(
             team.iter()
                 .find(|m| m.email == "owner@example.ca")
@@ -3617,45 +3830,49 @@ Leave: two weeks.
                 .me
         );
         assert!(matches!(
-            core.hr_set_member_role("11111111-1111-4111-8111-111111111111", "viewer"),
+            core.hr().hr_set_member_role("11111111-1111-4111-8111-111111111111", "viewer"),
             Err(CoreError::InvalidHr(c)) if c == "not_yourself"
         ));
         assert!(matches!(
-            core.hr_remove_member("22222222-2222-4222-8222-222222222222"),
+            core.hr().hr_remove_member("22222222-2222-4222-8222-222222222222"),
             Err(CoreError::InvalidHr(c)) if c == "not_allowed"
         ));
         assert!(matches!(
-            core.hr_invite("new@example.ca", "owner", &[], None),
+            core.hr().hr_invite("new@example.ca", "owner", &[], None),
             Err(CoreError::InvalidHr(c)) if c == "not_allowed"
         ));
-        core.hr_set_member_role("33333333-3333-4333-8333-333333333333", "manager")
+        core.hr()
+            .hr_set_member_role("33333333-3333-4333-8333-333333333333", "manager")
             .unwrap();
         assert!(
-            core.hr_invite(
-                "Consultant@Example.ca",
-                "consultant",
-                &["cases".to_owned()],
-                None
-            )
-            .unwrap()
+            core.hr()
+                .hr_invite(
+                    "Consultant@Example.ca",
+                    "consultant",
+                    &["cases".to_owned()],
+                    None
+                )
+                .unwrap()
         );
-        let inv = core.hr_invitations().unwrap();
+        let inv = core.hr().hr_invitations().unwrap();
         assert_eq!(inv[0].email, "consultant@example.ca");
-        core.hr_revoke_invitation(&inv[0].id).unwrap();
-        assert_eq!(core.hr_invitations().unwrap().len(), 0);
+        core.hr().hr_revoke_invitation(&inv[0].id).unwrap();
+        assert_eq!(core.hr().hr_invitations().unwrap().len(), 0);
 
         assert!(
-            core.hr_billing_portal()
+            core.hr()
+                .hr_billing_portal()
                 .unwrap()
                 .starts_with("https://billing.stripe.com")
         );
         assert!(
-            core.hr_billing_checkout("pro", "annual")
+            core.hr()
+                .hr_billing_checkout("pro", "annual")
                 .unwrap()
                 .starts_with("https://")
         );
         assert!(matches!(
-            core.hr_billing_checkout("enterprise", "annual"),
+            core.hr().hr_billing_checkout("enterprise", "annual"),
             Err(CoreError::InvalidHr(c)) if c == "bad_plan"
         ));
     }
@@ -3664,7 +3881,7 @@ Leave: two weeks.
     fn memory_is_confirmed_and_forgotten_with_its_audit_and_the_export_carries_it_all() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
         let org = fake.0.lock().unwrap().orgs[0].0.clone();
         let (f1, f2) = (Uuid::new_v4().to_string(), Uuid::new_v4().to_string());
         {
@@ -3686,23 +3903,26 @@ Leave: two weeks.
             );
         }
         core.sync().unwrap();
-        let facts = core.hr_memory_facts(None, None, "fr").unwrap();
+        let facts = core.hr().hr_memory_facts(None, None, "fr").unwrap();
         assert_eq!(facts.len(), 2);
         // Inferred facts first: they wait on a person.
         assert!(!facts[0].confirmed);
         assert_eq!(facts[0].statement, "Préfère le matin");
         assert_eq!(
-            core.hr_memory_facts(Some("person"), Some("p1"), "en")
+            core.hr()
+                .hr_memory_facts(Some("person"), Some("p1"), "en")
                 .unwrap()
                 .len(),
             1
         );
 
-        core.hr_confirm_memory(&f1).unwrap();
+        core.hr().hr_confirm_memory(&f1).unwrap();
         assert!(
-            matches!(core.hr_forget_memory(&f2), Err(CoreError::InvalidHr(c)) if c == "legal_hold")
+            matches!(core.hr().hr_forget_memory(&f2), Err(CoreError::InvalidHr(c)) if c == "legal_hold")
         );
-        core.hr_correct_memory(&f1, "Prefers early shifts").unwrap();
+        core.hr()
+            .hr_correct_memory(&f1, "Prefers early shifts")
+            .unwrap();
         core.sync().unwrap();
         {
             let s = fake.0.lock().unwrap();
@@ -3711,23 +3931,25 @@ Leave: two weeks.
             assert_eq!(row["statement_en"], json!("Prefers early shifts"));
             assert_eq!(s.tables["hr_advisor_memory_audit"].len(), 2);
         }
-        core.hr_forget_memory(&f1).unwrap();
+        core.hr().hr_forget_memory(&f1).unwrap();
         // Gone from the Advisor's view at once, before it is sent.
         assert_eq!(
-            core.hr_memory_facts(Some("person"), None, "en")
+            core.hr()
+                .hr_memory_facts(Some("person"), None, "en")
                 .unwrap()
                 .len(),
             0
         );
 
-        core.hr_save_person(person("Ada")).unwrap();
-        let export: Value = serde_json::from_str(&core.hr_export().unwrap()).unwrap();
+        core.hr().hr_save_person(person("Ada")).unwrap();
+        let export: Value = serde_json::from_str(&core.hr().hr_export().unwrap()).unwrap();
         assert_eq!(export["format"], json!("dutiva-hr-export@1"));
         assert_eq!(export["records"]["person"].as_array().unwrap().len(), 1);
         assert!(export["records"]["memory_fact"].is_array());
         assert!(export["records"].get("law_update").is_none());
 
         let t = core
+            .hr()
             .hr_support_request(
                 "privacy",
                 "Delete our data",
@@ -3737,7 +3959,7 @@ Leave: two weeks.
             .unwrap();
         assert_eq!(t.reference, "DUT-1234");
         assert!(matches!(
-            core.hr_support_request("gossip", "x", "y", "en"),
+            core.hr().hr_support_request("gossip", "x", "y", "en"),
             Err(CoreError::InvalidHr(c)) if c == "bad_category"
         ));
     }
@@ -3746,11 +3968,11 @@ Leave: two weeks.
     fn signing_out_wipes_the_organizations_records() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.hr_create_organization("Maple", None).unwrap();
-        core.hr_save_person(person("Ada")).unwrap();
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_save_person(person("Ada")).unwrap();
         core.sign_out().unwrap();
-        assert_eq!(core.hr_memberships().unwrap().len(), 0);
-        assert_eq!(core.hr_people().unwrap().len(), 0);
+        assert_eq!(core.hr().hr_memberships().unwrap().len(), 0);
+        assert_eq!(core.hr().hr_people().unwrap().len(), 0);
     }
 
     fn person(name: &str) -> HrPerson {
@@ -3846,64 +4068,70 @@ Leave: two weeks.
         /// of 2026-12-01.
         fn seeded(fake: &Fake) -> Core {
             let core = core(fake);
-            core.hr_create_organization("Maple", None).unwrap();
-            let ada = core.hr_save_person(person("Ada")).unwrap();
-            core.hr_save_record(
-                "expiry",
-                "",
-                Some(&ada),
-                &[
-                    v("name", "First aid"),
-                    v("kind", "certification"),
-                    v("expiry_date", "2026-12-20"),
-                ],
-            )
-            .unwrap();
+            core.hr().hr_create_organization("Maple", None).unwrap();
+            let ada = core.hr().hr_save_person(person("Ada")).unwrap();
+            core.hr()
+                .hr_save_record(
+                    "expiry",
+                    "",
+                    Some(&ada),
+                    &[
+                        v("name", "First aid"),
+                        v("kind", "certification"),
+                        v("expiry_date", "2026-12-20"),
+                    ],
+                )
+                .unwrap();
             // Far off: nothing yet.
-            core.hr_save_record(
-                "expiry",
-                "",
-                Some(&ada),
-                &[
-                    v("name", "Forklift"),
-                    v("kind", "certification"),
-                    v("expiry_date", "2027-06-01"),
-                ],
-            )
-            .unwrap();
-            core.hr_save_record(
-                "review",
-                "",
-                Some(&ada),
-                &[
-                    v("review_date", "2026-06-10"),
-                    v("next_review_date", "2026-12-10"),
-                ],
-            )
-            .unwrap();
-            core.hr_save_policy(HrPolicy {
-                name: "Leave".into(),
-                status: "up_to_date".into(),
-                last_reviewed: Some("2026-01-15".into()),
-                ..HrPolicy::default()
-            })
-            .unwrap();
-            core.hr_save_policy(HrPolicy {
-                name: "Harassment".into(),
-                status: "up_to_date".into(),
-                last_reviewed: Some("2026-11-01".into()),
-                ..HrPolicy::default()
-            })
-            .unwrap();
-            core.hr_save_task(HrTask {
-                title: "Post the ESA poster".into(),
-                category: "general".into(),
-                priority: "medium".into(),
-                status: "open".into(),
-                due_date: Some("2026-11-20".into()),
-                ..HrTask::default()
-            })
-            .unwrap();
+            core.hr()
+                .hr_save_record(
+                    "expiry",
+                    "",
+                    Some(&ada),
+                    &[
+                        v("name", "Forklift"),
+                        v("kind", "certification"),
+                        v("expiry_date", "2027-06-01"),
+                    ],
+                )
+                .unwrap();
+            core.hr()
+                .hr_save_record(
+                    "review",
+                    "",
+                    Some(&ada),
+                    &[
+                        v("review_date", "2026-06-10"),
+                        v("next_review_date", "2026-12-10"),
+                    ],
+                )
+                .unwrap();
+            core.hr()
+                .hr_save_policy(HrPolicy {
+                    name: "Leave".into(),
+                    status: "up_to_date".into(),
+                    last_reviewed: Some("2026-01-15".into()),
+                    ..HrPolicy::default()
+                })
+                .unwrap();
+            core.hr()
+                .hr_save_policy(HrPolicy {
+                    name: "Harassment".into(),
+                    status: "up_to_date".into(),
+                    last_reviewed: Some("2026-11-01".into()),
+                    ..HrPolicy::default()
+                })
+                .unwrap();
+            core.hr()
+                .hr_save_task(HrTask {
+                    title: "Post the ESA poster".into(),
+                    category: "general".into(),
+                    priority: "medium".into(),
+                    status: "open".into(),
+                    due_date: Some("2026-11-20".into()),
+                    ..HrTask::default()
+                })
+                .unwrap();
             core
         }
 
@@ -3912,18 +4140,20 @@ Leave: two weeks.
             use crate::agent::{HR_ONBOARDING, HR_TASK_STEP};
             let fake = Fake::default();
             let core = seeded(&fake);
-            core.hr_save_person(HrPerson {
-                start_date: Some("2026-12-07".into()),
-                probation_end_date: Some("2027-03-07".into()),
-                ..person("Bea")
-            })
-            .unwrap();
+            core.hr()
+                .hr_save_person(HrPerson {
+                    start_date: Some("2026-12-07".into()),
+                    probation_end_date: Some("2027-03-07".into()),
+                    ..person("Bea")
+                })
+                .unwrap();
             // Long gone: nothing for them.
-            core.hr_save_person(HrPerson {
-                start_date: Some("2026-09-01".into()),
-                ..person("Cy")
-            })
-            .unwrap();
+            core.hr()
+                .hr_save_person(HrPerson {
+                    start_date: Some("2026-09-01".into()),
+                    ..person("Cy")
+                })
+                .unwrap();
             core.agent_set_level("prepare").unwrap();
             core.agent_run_at(at("2026-12-01")).unwrap();
             let ps = core.agent_proposals_at(at("2026-12-01")).unwrap();
@@ -3937,9 +4167,9 @@ Leave: two weeks.
             assert_eq!(g.steps[0].args, ["Prepare Bea's first day", "2026-12-06"]);
             assert_eq!(g.steps[3].args, ["Probation review: Bea", "2027-03-07"]);
             // Approved: four tasks at once; undone: the untouched cancelled.
-            let before = core.hr_tasks().unwrap().len();
+            let before = core.hr().hr_tasks().unwrap().len();
             assert_eq!(core.agent_approve(&g.id).unwrap().state, "done");
-            let tasks = core.hr_tasks().unwrap();
+            let tasks = core.hr().hr_tasks().unwrap();
             assert_eq!(tasks.len(), before + 4);
             let mut started = tasks
                 .iter()
@@ -3947,11 +4177,11 @@ Leave: two weeks.
                 .unwrap()
                 .clone();
             started.status = "in_progress".into();
-            core.hr_save_task(started).unwrap();
+            core.hr().hr_save_task(started).unwrap();
             let log = core.agent_log(10).unwrap();
             assert!(log[0].undoable);
             core.agent_undo(&log[0].id).unwrap();
-            let tasks = core.hr_tasks().unwrap();
+            let tasks = core.hr().hr_tasks().unwrap();
             let bea: Vec<_> = tasks.iter().filter(|t| t.title.contains("Bea")).collect();
             assert_eq!(bea.iter().filter(|t| t.status == "cancelled").count(), 3);
             assert_eq!(bea.iter().filter(|t| t.status == "in_progress").count(), 1);
@@ -3978,15 +4208,16 @@ Leave: two weeks.
             assert_eq!(s.muted[0].args, moved.args);
             assert_eq!(core.agent_log(10).unwrap()[0].state, "declined");
             // Another late task: not suggested, even when asked.
-            core.hr_save_task(HrTask {
-                title: "File the report".into(),
-                category: "general".into(),
-                priority: "medium".into(),
-                status: "open".into(),
-                due_date: Some("2026-11-25".into()),
-                ..HrTask::default()
-            })
-            .unwrap();
+            core.hr()
+                .hr_save_task(HrTask {
+                    title: "File the report".into(),
+                    category: "general".into(),
+                    priority: "medium".into(),
+                    status: "open".into(),
+                    due_date: Some("2026-11-25".into()),
+                    ..HrTask::default()
+                })
+                .unwrap();
             core.agent_run_at(now).unwrap();
             core.agent_ask().unwrap();
             assert!(
@@ -4103,7 +4334,7 @@ Leave: two weeks.
             assert_eq!(policy.args[0], "Leave");
             assert_eq!(policy.args[1], "overdue");
             // Nothing was written until a person approves.
-            assert_eq!(core.hr_tasks().unwrap().len(), 1);
+            assert_eq!(core.hr().hr_tasks().unwrap().len(), 1);
             // A second look proposes nothing new.
             assert_eq!(core.agent_run_at(at("2026-12-01")).unwrap().proposed, 0);
         }
@@ -4125,6 +4356,7 @@ Leave: two weeks.
             assert_eq!(done.state, "done");
             assert!(done.undoable);
             let t = core
+                .hr()
                 .hr_tasks()
                 .unwrap()
                 .into_iter()
@@ -4138,6 +4370,7 @@ Leave: two weeks.
             assert_eq!(undone.state, "undone");
             let id = t.id;
             let t = core
+                .hr()
                 .hr_tasks()
                 .unwrap()
                 .into_iter()
@@ -4152,14 +4385,15 @@ Leave: two weeks.
         fn a_task_already_there_is_not_proposed_and_a_touched_one_stays() {
             let fake = Fake::default();
             let core = seeded(&fake);
-            core.hr_save_task(HrTask {
-                title: "Performance review: Ada".into(),
-                category: "review".into(),
-                priority: "medium".into(),
-                status: "in_progress".into(),
-                ..HrTask::default()
-            })
-            .unwrap();
+            core.hr()
+                .hr_save_task(HrTask {
+                    title: "Performance review: Ada".into(),
+                    category: "review".into(),
+                    priority: "medium".into(),
+                    status: "in_progress".into(),
+                    ..HrTask::default()
+                })
+                .unwrap();
             core.agent_set_level("prepare").unwrap();
             core.agent_run_at(at("2026-12-01")).unwrap();
             let ps = core.agent_proposals().unwrap();
@@ -4170,6 +4404,7 @@ Leave: two weeks.
             assert_eq!(mv.args[1..], ["2026-11-20", "2026-12-08"]);
             core.agent_approve(&mv.id).unwrap();
             let mut poster = core
+                .hr()
                 .hr_tasks()
                 .unwrap()
                 .into_iter()
@@ -4177,7 +4412,7 @@ Leave: two weeks.
                 .unwrap();
             assert_eq!(poster.due_date.as_deref(), Some("2026-12-08"));
             poster.status = "completed".into();
-            core.hr_save_task(poster).unwrap();
+            core.hr().hr_save_task(poster).unwrap();
             assert!(matches!(
                 core.agent_undo(&mv.id),
                 Err(CoreError::Rejected(c)) if c == "cannot_undo"
@@ -4189,12 +4424,13 @@ Leave: two weeks.
             use crate::hr_settings::HrOrganization;
             let fake = Fake::default();
             let core = seeded(&fake);
-            let org = core.hr_organization().unwrap();
-            core.hr_save_organization(HrOrganization {
-                default_language: "FR".into(),
-                ..org
-            })
-            .unwrap();
+            let org = core.hr().hr_organization().unwrap();
+            core.hr()
+                .hr_save_organization(HrOrganization {
+                    default_language: "FR".into(),
+                    ..org
+                })
+                .unwrap();
             core.agent_set_level("prepare").unwrap();
             core.agent_run_at(at("2026-12-01")).unwrap();
             let review = core
@@ -4205,7 +4441,8 @@ Leave: two weeks.
                 .unwrap();
             core.agent_approve(&review.id).unwrap();
             assert!(
-                core.hr_tasks()
+                core.hr()
+                    .hr_tasks()
                     .unwrap()
                     .iter()
                     .any(|t| t.title == "Évaluation du rendement : Ada")
@@ -4217,7 +4454,7 @@ Leave: two weeks.
             use crate::hr_actions::HR_ADVISOR_ACTION;
             let fake = Fake::default();
             let core = core(&fake);
-            core.hr_create_organization("Maple", None).unwrap();
+            core.hr().hr_create_organization("Maple", None).unwrap();
             let propose = |title: &str| {
                 fake.0.lock().unwrap().advisor_extra = Some(json!({
                     "route": {"responseMode": "hr", "actionsAllowed": true},
@@ -4232,10 +4469,10 @@ Leave: two weeks.
             // Off: the card only.
             core.agent_set_level("off").unwrap();
             propose("Post the poster");
-            core.hr_advisor_send(None, "Add a task", "en").unwrap();
+            core.hr().hr_advisor_send(None, "Add a task", "en").unwrap();
             assert_eq!(core.agent_proposals().unwrap().len(), 0);
             core.agent_set_level("suggest").unwrap();
-            let r = core.hr_advisor_send(None, "Add a task", "en").unwrap();
+            let r = core.hr().hr_advisor_send(None, "Add a task", "en").unwrap();
             let ps = core.agent_proposals().unwrap();
             assert_eq!(ps.len(), 1);
             assert_eq!(
@@ -4243,17 +4480,21 @@ Leave: two weeks.
                 ("record", HR_ADVISOR_ACTION)
             );
             // Confirmed on its card: done in the queue too.
-            core.hr_run_action("tasks.create", &r.actions[0].params, "en", "2026-11-23")
+            core.hr()
+                .hr_run_action("tasks.create", &r.actions[0].params, "en", "2026-11-23")
                 .unwrap();
             assert_eq!(core.agent_proposals().unwrap().len(), 0);
             assert_eq!(core.agent_log(10).unwrap()[0].state, "done");
             // Another, approved from the queue: the same write.
             propose("Order the first-aid kit");
-            core.hr_advisor_send(None, "And the kit", "en").unwrap();
+            core.hr()
+                .hr_advisor_send(None, "And the kit", "en")
+                .unwrap();
             let p = core.agent_proposals().unwrap().remove(0);
             assert_eq!(core.agent_approve(&p.id).unwrap().state, "done");
             assert!(
-                core.hr_tasks()
+                core.hr()
+                    .hr_tasks()
                     .unwrap()
                     .iter()
                     .any(|t| t.title == "Order the first-aid kit")
@@ -4265,15 +4506,16 @@ Leave: two weeks.
             use crate::hr_actions::{HR_ADVISOR_ACTION, HR_ADVISOR_PLAN};
             let fake = Fake::default();
             let core = core(&fake);
-            core.hr_create_organization("Maple", None).unwrap();
-            core.hr_save_task(HrTask {
-                title: "Prepare payroll".into(),
-                category: "general".into(),
-                priority: "medium".into(),
-                status: "open".into(),
-                ..HrTask::default()
-            })
-            .unwrap();
+            core.hr().hr_create_organization("Maple", None).unwrap();
+            core.hr()
+                .hr_save_task(HrTask {
+                    title: "Prepare payroll".into(),
+                    category: "general".into(),
+                    priority: "medium".into(),
+                    status: "open".into(),
+                    ..HrTask::default()
+                })
+                .unwrap();
             fake.0.lock().unwrap().advisor_extra = Some(json!({
                 "route": {"responseMode": "hr", "actionsAllowed": true},
                 "proposedActions": [
@@ -4285,6 +4527,7 @@ Leave: two weeks.
             }));
             core.agent_set_level("prepare").unwrap();
             let r = core
+                .hr()
                 .hr_advisor_send(None, "Onboard Bea next Monday", "en")
                 .unwrap();
             assert_eq!(r.actions.len(), 2);
@@ -4307,7 +4550,7 @@ Leave: two weeks.
             let done = core.agent_approve(&plan.id).unwrap();
             assert_eq!(done.state, "done");
             assert!(done.undoable);
-            let tasks = core.hr_tasks().unwrap();
+            let tasks = core.hr().hr_tasks().unwrap();
             assert_eq!(
                 tasks
                     .iter()
@@ -4322,7 +4565,7 @@ Leave: two weeks.
 
             let back = core.agent_undo(&done.id).unwrap();
             assert_eq!(back.state, "undone");
-            let tasks = core.hr_tasks().unwrap();
+            let tasks = core.hr().hr_tasks().unwrap();
             assert_eq!(
                 tasks
                     .iter()
@@ -4346,7 +4589,7 @@ Leave: two weeks.
             use crate::hr_actions::HR_ADVISOR_PLAN;
             let fake = Fake::default();
             let core = core(&fake);
-            core.hr_create_organization("Maple", None).unwrap();
+            core.hr().hr_create_organization("Maple", None).unwrap();
             fake.0.lock().unwrap().advisor_extra = Some(json!({
                 "route": {"responseMode": "hr", "actionsAllowed": true},
                 "proposedActions": [
@@ -4359,7 +4602,8 @@ Leave: two weeks.
                 ]
             }));
             core.agent_set_level("prepare").unwrap();
-            core.hr_advisor_send(None, "Do these together", "en")
+            core.hr()
+                .hr_advisor_send(None, "Do these together", "en")
                 .unwrap();
             let plan = core.agent_proposals().unwrap().remove(0);
             assert_eq!(plan.action, HR_ADVISOR_PLAN);
@@ -4368,7 +4612,7 @@ Leave: two weeks.
             let done = core.agent_approve(&plan.id).unwrap();
             assert_eq!(done.state, "done");
             assert!(done.undoable);
-            let tasks = core.hr_tasks().unwrap();
+            let tasks = core.hr().hr_tasks().unwrap();
             assert_eq!(
                 tasks
                     .iter()
@@ -4381,7 +4625,8 @@ Leave: two weeks.
 
             core.agent_undo(&done.id).unwrap();
             assert_eq!(
-                core.hr_tasks()
+                core.hr()
+                    .hr_tasks()
                     .unwrap()
                     .iter()
                     .find(|t| t.title == "First task")
@@ -4401,7 +4646,7 @@ Leave: two weeks.
             };
             let fake = Fake::default();
             let core = core(&fake);
-            core.hr_create_organization("Maple", None).unwrap();
+            core.hr().hr_create_organization("Maple", None).unwrap();
             core.agent_set_level("prepare").unwrap();
             // A record the advisor proposed waits in the queue.
             fake.0.lock().unwrap().advisor_extra = Some(json!({
@@ -4409,15 +4654,24 @@ Leave: two weeks.
                 "proposedActions": [{"toolId": "tasks.create", "summary": "Add a task",
                                      "params": {"title": "Post the poster"}}]
             }));
-            core.hr_advisor_send(None, "Add a task", "en").unwrap();
+            core.hr().hr_advisor_send(None, "Add a task", "en").unwrap();
             let waiting = core.agent_proposals().unwrap().remove(0);
             core.agent_set_act("organize", true).unwrap();
 
             // Unknown names are refused; a level at the kind's own ceiling
             // changes nothing and is not kept.
-            assert!(core.hr_set_agent_ceiling(&[cap("spend", "off")]).is_err());
-            assert!(core.hr_set_agent_ceiling(&[cap("send", "always")]).is_err());
+            assert!(
+                core.hr()
+                    .hr_set_agent_ceiling(&[cap("spend", "off")])
+                    .is_err()
+            );
+            assert!(
+                core.hr()
+                    .hr_set_agent_ceiling(&[cap("send", "always")])
+                    .is_err()
+            );
             let set = core
+                .hr()
                 .hr_set_agent_ceiling(&[
                     cap("record", "off"),
                     cap("organize", "prepare"),
@@ -4433,7 +4687,7 @@ Leave: two weeks.
                 core.agent_approve(&waiting.id),
                 Err(CoreError::Rejected(c)) if c == "org_ceiling"
             ));
-            core.hr_advisor_send(None, "Add a task", "en").unwrap();
+            core.hr().hr_advisor_send(None, "Add a task", "en").unwrap();
             assert!(
                 core.agent_proposals()
                     .unwrap()
@@ -4459,14 +4713,14 @@ Leave: two weeks.
             );
             // Synced with the organization's settings.
             core.sync().unwrap();
-            assert_eq!(core.hr_agent_ceiling().unwrap(), set);
+            assert_eq!(core.hr().hr_agent_ceiling().unwrap(), set);
             let org = fake.0.lock().unwrap().orgs[0].0.clone();
             assert_eq!(
                 fake.0.lock().unwrap().tables["organizations"][&org]["agent_ceiling"],
                 json!({"organize": "prepare", "record": "off"})
             );
             // Lifted: back to the person's own choices.
-            core.hr_set_agent_ceiling(&[]).unwrap();
+            core.hr().hr_set_agent_ceiling(&[]).unwrap();
             assert_eq!(
                 core.agent_effective("organize").unwrap(),
                 crate::agent::Level::Act

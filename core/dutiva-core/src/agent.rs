@@ -402,8 +402,8 @@ impl Core {
     )]
     fn agent_org_caps(&self) -> Result<Vec<AgentCap>> {
         #[cfg(feature = "hr_workspace")]
-        if self.hr_product().is_ok() {
-            return self.hr_agent_ceiling();
+        if self.hr().hr_product().is_ok() {
+            return self.hr().hr_agent_ceiling();
         }
         #[cfg(feature = "ops_workspace")]
         if self.ops().ops_product().is_ok() {
@@ -1060,8 +1060,8 @@ impl Core {
             return self.library().shelf_candidates();
         }
         #[cfg(feature = "hr_workspace")]
-        if self.hr_product().is_ok() {
-            return self.hr_agent_candidates(now.date());
+        if self.hr().hr_product().is_ok() {
+            return self.hr().hr_agent_candidates(now.date());
         }
         #[cfg(feature = "sentinel_workspace")]
         if self.sentinel().sentinel_product().is_ok() {
@@ -1110,7 +1110,7 @@ impl Core {
             #[cfg(feature = "shelf")]
             a if a.starts_with("shelf.") => self.library().shelf_agent_do(a, payload),
             #[cfg(feature = "hr_workspace")]
-            a if a.starts_with("hr.") => self.hr_agent_do(a, payload),
+            a if a.starts_with("hr.") => self.hr().hr_agent_do(a, payload),
             #[cfg(feature = "sentinel_workspace")]
             a if a.starts_with("sentinel.") => self.sentinel().sentinel_agent_do(a, payload),
             #[cfg(feature = "careers_core")]
@@ -1148,7 +1148,7 @@ impl Core {
             #[cfg(feature = "shelf")]
             a if a.starts_with("shelf.") => self.library().shelf_agent_can_undo(a, undo),
             #[cfg(feature = "hr_workspace")]
-            a if a.starts_with("hr.") => self.hr_agent_can_undo(a, undo),
+            a if a.starts_with("hr.") => self.hr().hr_agent_can_undo(a, undo),
             #[cfg(feature = "sentinel_workspace")]
             a if a.starts_with("sentinel.") => self.sentinel().sentinel_agent_can_undo(a, undo),
             #[cfg(feature = "ops_workspace")]
@@ -1208,7 +1208,7 @@ impl Core {
             #[cfg(feature = "shelf")]
             a if a.starts_with("shelf.") => self.library().shelf_agent_undo(a, undo),
             #[cfg(feature = "hr_workspace")]
-            a if a.starts_with("hr.") => self.hr_agent_undo(a, undo),
+            a if a.starts_with("hr.") => self.hr().hr_agent_undo(a, undo),
             #[cfg(feature = "sentinel_workspace")]
             a if a.starts_with("sentinel.") => self.sentinel().sentinel_agent_undo(a, undo),
             #[cfg(feature = "ops_workspace")]

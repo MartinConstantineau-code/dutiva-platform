@@ -894,6 +894,16 @@ exposed as a shared sync service. `InvestCore` delegates those methods to
 the context. This completes Invest's direct product-rule ownership except
 for the shared assistant persona seam documented above.
 
+
+2026-12-05 — HR moves behind its borrowing implementation context. Its
+organization/member, record, document/signing, hiring, analytics,
+compliance, export/delete, support, model-route and Advisor rules now
+implement `HrCoreRef`, with only shared store/session/sync, brain/model and
+assistant-action services visible. `HrCore` delegates product methods to
+that context; shared account/sync/vault and assistant-autonomy methods still
+use the shared core, and assistant/sync orchestration enters HR through the
+narrow seam.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
