@@ -8,6 +8,7 @@ section records the measurements. This page says where each one stands.
 
 | When | What |
 |---|---|
+| 2026-12-05 | Invest gets its generated Flutter product surface ([ADR-0031](../adr/0031-per-product-cores.md), step 6): the app uses `RustLibInvest`/`InvestCore`, including memory and the shared local-assistant surface, while shared record identity still comes from the monolithic adapter during migration. |
 | 2026-12-05 | Invest gets its owned core facade ([ADR-0031](../adr/0031-per-product-cores.md), step 5): `dutiva_core::InvestCore` narrows the product object to account, sync, vault, ledger, portfolio, checkups, trades, Charter, news, shared assistant and Tally methods. It still delegates internally and no adapter calls it yet. |
 | 2026-12-05 | Ops leaves the monolithic compatibility surface ([ADR-0031](../adr/0031-per-product-cores.md), step 5): core constructor/product methods become crate-private, Flutter and UniFFI monoliths lose those methods, and Ops records generate as product-owned Dart types. Ops’s WebAssembly runtime is 4,944,883 bytes (gzip 1,749,865), 1,651,188 bytes below the typed-stub build. |
 | 2026-12-05 | Kotlin and Swift expose Ops’s product core ([ADR-0031](../adr/0031-per-product-cores.md), step 5): UniFFI `OpsCore` carries account, sync, shared assistant, organization, records, relationships, work, finance, governance and Helm methods while the monolithic compatibility surface remains. |

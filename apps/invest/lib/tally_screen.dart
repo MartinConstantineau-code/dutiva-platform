@@ -13,7 +13,7 @@ import 'dart:convert';
 
 import 'package:dutiva_assistant/dutiva_assistant.dart'
     show AnswerWidth, ConversationFollow, ReplyTools, SendOnEnter;
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/dutiva_design.dart';

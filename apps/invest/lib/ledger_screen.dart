@@ -1,4 +1,4 @@
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart';

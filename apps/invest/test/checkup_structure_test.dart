@@ -8,7 +8,7 @@
 // topics written, changed and removed. Phone and laptop, English and
 // French, light and dark.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_invest/checkup_forms.dart';
 import 'package:dutiva_invest/checkups_screen.dart';
 import 'package:dutiva_l10n/invest.dart';

@@ -675,6 +675,14 @@ portfolio, checkups, trades, Charter, news, shared-assistant and Tally
 methods. Internally it still delegates to monolithic `Core`; no adapter or
 behavior changes, so no WebAssembly size change is expected.
 
+2026-12-05 — Invest has a generated Flutter product surface. The app uses
+`RustLibInvest`/`InvestCore`; unlike the workspace products, Invest also
+needs the shared memory and local-assistant methods on its facade. Shared
+record identity still comes from the monolithic adapter during migration,
+and the preview constructor remains debug-only. Invest WebAssembly is
+5,612,697 bytes (2,065,296 gzip), 1,567,125 bytes below the typed-stub
+7,179,822-byte build.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

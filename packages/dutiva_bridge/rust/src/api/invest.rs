@@ -1,0 +1,1422 @@
+//! Invest's product surface (ADR-0031): steadying, the portfolio, check-ups,
+//! trades, the Charter, headlines, Tally, and the shared account/sync/assistant
+//! services. It adapts the owned `dutiva_core::InvestCore`; no rule lives here.
+
+use crate::api::core::{
+    Account, AgentProposal, AgentRun, AgentSettings, AssistantEvent, AssistantReply, AssistantTurn,
+    CashMove, CashTotal, Charter, CharterDecision, CharterDraft, CharterGoalRead, CharterRule,
+    CharterWaiting, ChatLine, CheckInput, CheckupHistoryDiff, CheckupHistoryEntry, CheckupInput,
+    Checkups, Entry, Failure, FailureKind, GoalInput, InvestCalls, LocalProposal, Memory,
+    NewMemory, NewPastTrade, NewTrade, News, NewsDay, OvernightItem, OwnModel, Portfolio,
+    RecordTrade, RecurringInput, ReviewAnswer, RuleInput, Steady, Stress, StressShock, SyncResult,
+    Tally, TallyMessage, TallySent, TallySuggestion, TallyThread, ThesisArchetype, TopicInput,
+    TradeOutcome, Trades, ValueTrend, assistant_event, checkups_of, draft_charter_draft, drop_line,
+    headline, invest_calls, memory, portfolio, shocks_in, steady, stress_of, trades_of,
+    value_trend,
+};
+use crate::frb_generated::StreamSink;
+use dutiva_core::CashKind;
+use flutter_rust_bridge::frb;
+use std::path::Path;
+
+/// The memory words carried in from another Dutiva app, or none when what
+/// was pasted is not one carried item.
+#[frb(sync)]
+#[must_use]
+pub fn carried_text(raw: String) -> Option<String> {
+    dutiva_core::memory::carried_text(&raw)
+}
+
+/// Where a person's own model usually listens (Ollama, LM Studio, and the
+/// common local ports), for "find it for me".
+#[frb(sync)]
+#[must_use]
+pub fn own_model_suggestions() -> Vec<String> {
+    dutiva_core::assistant::OWN_MODEL_SUGGESTIONS
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect()
+}
+
+/// A model's address as the core would keep it, or why not.
+#[frb(sync)]
+pub fn own_model_address(url: String) -> Result<String, Failure> {
+    Ok(dutiva_core::assistant::chat_base(&url)?.0)
+}
+
+/// Whether an address is a cloud provider's.
+#[frb(sync)]
+#[must_use]
+pub fn own_model_is_cloud(url: String) -> bool {
+    dutiva_core::assistant::chat_base(&url).is_ok_and(|(_, cloud)| cloud)
+}
+
+/// The core's version, for the app's "about" line.
+#[frb(sync)]
+#[must_use]
+pub fn core_version() -> String {
+    dutiva_core::version().to_owned()
+}
+
+// ------------------------------------------------- Dutiva Invest
+
+/// The Invest product core. Thread-safe; hold one for the app's lifetime.
+#[frb(opaque)]
+pub struct InvestCore(dutiva_core::InvestCore);
+
+impl InvestCore {
+    /// Puts a vault's saved bytes back before it is opened (the browser).
+    pub fn restore_vault_snapshot(db_path: String, bytes: Vec<u8>) -> Result<(), Failure> {
+        dutiva_core::InvestCore::restore_vault_snapshot(Path::new(&db_path), &bytes)
+            .map_err(Into::into)
+    }
+
+    /// Opens Dutiva Invest: the holder's account, portfolio and assistant memory.
+    pub fn open_invest(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<InvestCore, Failure> {
+        let key: [u8; 32] = key
+            .try_into()
+            .map_err(|_| Failure::of(FailureKind::StoreLocked))?;
+        dutiva_core::InvestCore::open(Path::new(&db_path), &key, &supabase_url, &anon_key)
+            .map(Self)
+            .map_err(Into::into)
+    }
+
+    /// Invest's preview book: seeded local rows, nobody signed in, no network.
+    #[cfg(feature = "preview")]
+    pub fn preview() -> Result<InvestCore, Failure> {
+        dutiva_core::InvestCore::open_preview()
+            .map(Self)
+            .map_err(Into::into)
+    }
+
+    /// Preview is out of release builds (ADR-0031).
+    #[cfg(not(feature = "preview"))]
+    #[allow(unused_variables, clippy::unused_self)]
+    pub fn preview() -> Result<InvestCore, Failure> {
+        Err(Failure {
+            kind: FailureKind::Server,
+            code: "unsupported_product".to_owned(),
+        })
+    }
+
+    /// How many changes the vault has taken since it opened.
+    pub fn vault_changes(&self) -> u64 {
+        self.0.vault_changes()
+    }
+
+    /// The vault's bytes at rest, still encrypted, for the browser to keep.
+    pub fn vault_snapshot(&self) -> Result<Vec<u8>, Failure> {
+        Ok(self.0.vault_snapshot()?)
+    }
+    /// Starts a sign-in code for the candidate's email.
+    pub fn request_code(&self, email: String) -> Result<(), Failure> {
+        Ok(self.0.request_code(&email)?)
+    }
+    /// Verifies the emailed sign-in code.
+    pub fn verify_code(&self, email: String, code: String) -> Result<(), Failure> {
+        Ok(self.0.verify_code(&email, &code)?)
+    }
+    /// Accepts the emailed sign-in link's landing URL.
+    pub fn accept_link(&self, url: String) -> Result<(), Failure> {
+        Ok(self.0.accept_link(&url)?)
+    }
+    /// The signed-in email, if there is one.
+    pub fn signed_in_email(&self) -> Result<Option<String>, Failure> {
+        Ok(self.0.signed_in_email()?)
+    }
+    /// Signs out and wipes this product's copy.
+    pub fn sign_out(&self) -> Result<(), Failure> {
+        Ok(self.0.sign_out()?)
+    }
+    /// Sends queued changes and reads the candidate's records again.
+    pub fn sync(&self) -> Result<SyncResult, Failure> {
+        let r = self.0.sync()?;
+        Ok(SyncResult {
+            pushed: r.pushed,
+            rejected: r.rejected,
+            accounts: r.accounts,
+            events: r.events,
+        })
+    }
+    /// The person's choices for this app's assistant.
+    pub fn agent_settings(&self) -> Result<AgentSettings, Failure> {
+        Ok(self.0.agent_settings()?)
+    }
+    /// Sets how far the assistant may go.
+    pub fn agent_set_level(&self, level: String) -> Result<AgentSettings, Failure> {
+        Ok(self.0.agent_set_level(&level)?)
+    }
+    /// Pauses or resumes the assistant.
+    pub fn agent_set_paused(&self, paused: bool) -> Result<AgentSettings, Failure> {
+        Ok(self.0.agent_set_paused(paused)?)
+    }
+    /// Lets a kind of action run on its own, or stops it.
+    pub fn agent_set_act(&self, kind: String, on: bool) -> Result<AgentSettings, Failure> {
+        Ok(self.0.agent_set_act(&kind, on)?)
+    }
+    /// Runs the assistant's due sweep.
+    pub fn agent_run(&self) -> Result<AgentRun, Failure> {
+        Ok(self.0.agent_run()?)
+    }
+    /// Looks now because the person asked.
+    pub fn agent_ask(&self) -> Result<AgentRun, Failure> {
+        Ok(self.0.agent_ask()?)
+    }
+    /// Proposals waiting for the person.
+    pub fn agent_proposals(&self) -> Result<Vec<AgentProposal>, Failure> {
+        Ok(self.0.agent_proposals()?)
+    }
+    /// The assistant's recent log.
+    pub fn agent_log(&self, limit: u32) -> Result<Vec<AgentProposal>, Failure> {
+        Ok(self.0.agent_log(limit)?)
+    }
+    /// Approves a proposal.
+    pub fn agent_approve(&self, id: String) -> Result<AgentProposal, Failure> {
+        Ok(self.0.agent_approve(&id)?)
+    }
+    /// Declines a proposal.
+    pub fn agent_decline(&self, id: String) -> Result<AgentProposal, Failure> {
+        Ok(self.0.agent_decline(&id)?)
+    }
+    /// Undoes a settled proposal where Invest can.
+    pub fn agent_undo(&self, id: String) -> Result<AgentProposal, Failure> {
+        Ok(self.0.agent_undo(&id)?)
+    }
+    /// Brings a proposal back later.
+    pub fn agent_later(&self, id: String, days: u32) -> Result<AgentProposal, Failure> {
+        Ok(self.0.agent_later(&id, days)?)
+    }
+    /// Mutes the kind of act a proposal belongs to.
+    pub fn agent_mute(&self, id: String) -> Result<AgentSettings, Failure> {
+        Ok(self.0.agent_mute(&id)?)
+    }
+    /// Unmutes one kind of act.
+    pub fn agent_unmute(&self, action: String) -> Result<AgentSettings, Failure> {
+        Ok(self.0.agent_unmute(&action)?)
+    }
+    /// Sets the assistant's weekly review day, or clears it.
+    pub fn agent_set_weekly(&self, day: Option<u32>) -> Result<AgentSettings, Failure> {
+        Ok(self.0.agent_set_weekly(day)?)
+    }
+
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn memories(&self) -> Result<Vec<Memory>, Failure> {
+        Ok(self.0.memories()?.into_iter().map(memory).collect())
+    }
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn memory(&self, id: String) -> Result<Memory, Failure> {
+        Ok(memory(self.0.memory(&id)?))
+    }
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn remember(&self, new: NewMemory) -> Result<String, Failure> {
+        Ok(self.0.remember(&new)?)
+    }
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn edit_memory(&self, id: String, text: String, kind: String) -> Result<(), Failure> {
+        Ok(self.0.edit_memory(&id, &text, &kind)?)
+    }
+    /// The words to carry to another Dutiva app (a confirmed memory, not
+    /// one kept on this device only).
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn carry_text(&self, id: String) -> Result<String, Failure> {
+        Ok(self.0.carry_text(&id)?)
+    }
+    /// Keeps what the member carried in: `imported`, no assistant consent.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn keep_carried(
+        &self,
+        text: String,
+        kind: String,
+        device_only: bool,
+    ) -> Result<String, Failure> {
+        Ok(self.0.keep_carried(&text, &kind, device_only)?)
+    }
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn confirm_memory(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.confirm_memory(&id)?)
+    }
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn decline_memory(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.decline_memory(&id)?)
+    }
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn set_memory_consent(&self, id: String, allow: bool) -> Result<(), Failure> {
+        Ok(self.0.set_memory_consent(&id, allow)?)
+    }
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn revoke_all_memory_consent(&self) -> Result<(), Failure> {
+        Ok(self.0.revoke_all_memory_consent()?)
+    }
+    /// Returns the memory's id afterwards: moving it to the device gives it a new one.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn set_memory_device_only(&self, id: String, device_only: bool) -> Result<String, Failure> {
+        Ok(self.0.set_memory_device_only(&id, device_only)?)
+    }
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn forget_memory(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.forget_memory(&id)?)
+    }
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn memories_due_for_review(&self) -> Result<Vec<Memory>, Failure> {
+        Ok(self
+            .0
+            .memories_due_for_review()?
+            .into_iter()
+            .map(memory)
+            .collect())
+    }
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn answer_memory_review(&self, id: String, still_true: bool) -> Result<(), Failure> {
+        Ok(self.0.answer_memory_review(&id, still_true)?)
+    }
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn assistant_context(&self, limit: u32) -> Result<Vec<Memory>, Failure> {
+        Ok(self
+            .0
+            .assistant_context(limit)?
+            .into_iter()
+            .map(memory)
+            .collect())
+    }
+    /// Where the assistant thinks on this device: `dutiva`, `device` or
+    /// `own`.
+    ///
+    /// # Errors
+    /// A product without an assistant; a vault read.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn assistant_brain(&self) -> Result<String, Failure> {
+        Ok(self.0.assistant_brain()?)
+    }
+    /// Chooses where the assistant thinks.
+    ///
+    /// # Errors
+    /// `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn set_assistant_brain(&self, brain: String) -> Result<(), Failure> {
+        Ok(self.0.set_assistant_brain(&brain)?)
+    }
+    /// The person's own model, if one is kept.
+    ///
+    /// # Errors
+    /// A product without an assistant; a vault read.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn own_model(&self) -> Result<Option<OwnModel>, Failure> {
+        Ok(self.0.own_model()?)
+    }
+    /// Keeps the person's own model and key or token (`Some("")` forgets
+    /// it, `None` keeps the one kept for the same address).
+    ///
+    /// # Errors
+    /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+    /// empty model name; a vault write.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn set_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self.0.set_own_model(&url, &model, key)?)
+    }
+    /// Forgets the person's own model and its key; the conversations kept
+    /// here go too when `forget_talks`.
+    ///
+    /// # Errors
+    /// A vault write.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn clear_own_model(&self, forget_talks: bool) -> Result<(), Failure> {
+        Ok(self.0.clear_own_model(forget_talks)?)
+    }
+    /// The models an address serves.
+    ///
+    /// # Errors
+    /// `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn own_model_probe(
+        &self,
+        url: String,
+        key: Option<String>,
+    ) -> Result<Vec<String>, Failure> {
+        Ok(self.0.own_model_probe(&url, key)?)
+    }
+    /// Builds a turn for a model on this device, after the crisis check;
+    /// the person's words are filed (a crisis turn files the fixed reply,
+    /// or nothing).
+    ///
+    /// # Errors
+    /// `Rejected` (`empty_message`, `message_too_long`,
+    /// `thread_not_found`, `dutiva_brain`); another product or language.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn assistant_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<AssistantTurn, Failure> {
+        Ok(self.0.assistant_turn(thread_id.as_deref(), &text, &lang)?)
+    }
+    /// Files a device model's whole reply, kept on this device only.
+    ///
+    /// # Errors
+    /// `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+    /// write.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn assistant_answer(
+        &self,
+        thread_id: String,
+        message_id: String,
+        reply: String,
+    ) -> Result<AssistantReply, Failure> {
+        Ok(self.0.assistant_answer(&thread_id, &message_id, &reply)?)
+    }
+    /// A turn with the person's own model, streamed: `turn`, the reply's
+    /// pieces as the model writes them, then `done` with the reply as
+    /// filed. A crisis turn ends after `turn` and reaches no model.
+    /// Cancelling the stream stops it; what arrived is filed.
+    ///
+    /// # Errors
+    /// `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
+    /// `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn assistant_own_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        sink: StreamSink<AssistantEvent>,
+    ) -> Result<(), Failure> {
+        self.0
+            .assistant_own_send(thread_id.as_deref(), &text, &lang, &mut |e| {
+                sink.add(assistant_event(e)).is_ok()
+            })?;
+        Ok(())
+    }
+    /// Takes back the person's words (the model could not answer); returns
+    /// them.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for words not in that thread; a vault write.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn assistant_take_back(
+        &self,
+        thread_id: String,
+        message_id: String,
+    ) -> Result<String, Failure> {
+        Ok(self.0.assistant_take_back(&thread_id, &message_id)?)
+    }
+    /// What a local model proposed in one conversation, oldest first.
+    ///
+    /// # Errors
+    /// A vault read.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn assistant_proposals(&self, thread_id: String) -> Result<Vec<LocalProposal>, Failure> {
+        Ok(self.0.assistant_proposals(&thread_id)?)
+    }
+    /// A one-off ask for a model on this device (`greeting`, `letter` on
+    /// `today`): its lines, or none when there is nothing to ask.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for an unknown ask, language or day.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn assistant_ask(
+        &self,
+        kind: String,
+        lang: String,
+        today: String,
+    ) -> Result<Vec<ChatLine>, Failure> {
+        Ok(self.0.assistant_ask(&kind, &lang, &today)?)
+    }
+    /// Files a device model's answer to a one-off ask: the greeting's line,
+    /// or the letter, kept.
+    ///
+    /// # Errors
+    /// As `assistant_ask`; a vault write.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn assistant_asked(
+        &self,
+        kind: String,
+        lang: String,
+        today: String,
+        reply: String,
+    ) -> Result<Option<String>, Failure> {
+        Ok(self.0.assistant_asked(&kind, &lang, &today, &reply)?)
+    }
+    /// A copy of everything the member owns, as JSON.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn export_data(&self) -> Result<String, Failure> {
+        Ok(self.0.export_data()?)
+    }
+    /// Erases the account on the server, then forgets this device's copy.
+    #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn delete_account(&self) -> Result<(), Failure> {
+        Ok(self.0.delete_account()?)
+    }
+
+    pub fn last_sync_at(&self) -> Result<Option<String>, Failure> {
+        Ok(self.0.last_sync_at()?)
+    }
+
+    /// Whether Dutiva cloud AI answers on this build.
+    pub fn cloud_ai_on(&self) -> Result<bool, Failure> {
+        Ok(self.0.cloud_ai_on())
+    }
+
+    #[cfg(feature = "invest")]
+    pub fn accounts(&self) -> Result<Vec<Account>, Failure> {
+        Ok(self
+            .0
+            .accounts()?
+            .into_iter()
+            .map(|a| Account {
+                id: a.id,
+                name: a.name,
+                kind: a.kind,
+                currency: a.currency,
+                synced_balance: a.synced_balance,
+                projected_balance: a.projected_balance,
+                pending_count: a.pending_count,
+            })
+            .collect())
+    }
+    #[cfg(feature = "invest")]
+    pub fn entries(&self, account_id: String) -> Result<Vec<Entry>, Failure> {
+        Ok(self
+            .0
+            .entries(&account_id)?
+            .into_iter()
+            .map(|e| Entry {
+                id: e.id,
+                kind: e.kind,
+                amount: e.amount,
+                currency: e.currency,
+                balance_after: e.balance_after,
+                note: e.note,
+                created_at: e.created_at,
+                state: e.state,
+                error: e.error,
+                cancellable: e.cancellable,
+            })
+            .collect())
+    }
+    #[cfg(feature = "invest")]
+    pub fn record_cash(
+        &self,
+        account_id: String,
+        kind: CashMove,
+        amount: String,
+        note: Option<String>,
+    ) -> Result<String, Failure> {
+        let kind = match kind {
+            CashMove::Deposit => CashKind::Deposit,
+            CashMove::Withdrawal => CashKind::Withdrawal,
+        };
+        Ok(self
+            .0
+            .record_cash(&account_id, kind, &amount, note.as_deref())?)
+    }
+    #[cfg(feature = "invest")]
+    pub fn cash_totals(&self) -> Result<Vec<CashTotal>, Failure> {
+        Ok(self
+            .0
+            .cash_totals()?
+            .into_iter()
+            .map(|t| CashTotal {
+                currency: t.currency,
+                synced: t.synced,
+                projected: t.projected,
+                pending_count: t.pending_count,
+                accounts: t.accounts,
+            })
+            .collect())
+    }
+    /// Takes back an entry that has never left the device.
+    #[cfg(feature = "invest")]
+    pub fn cancel_pending(&self, op_id: String) -> Result<(), Failure> {
+        Ok(self.0.cancel_pending(&op_id)?)
+    }
+    #[cfg(feature = "invest")]
+    pub fn dismiss_rejected(&self, op_id: String) -> Result<(), Failure> {
+        Ok(self.0.dismiss_rejected(&op_id)?)
+    }
+    /// Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
+    #[cfg(feature = "invest")]
+    pub fn steady(&self, day: String) -> Result<Steady, Failure> {
+        Ok(steady(self.0.steady(&day)?))
+    }
+    /// How the holder feels about money today: `settled`, `uneasy`, `anxious`,
+    /// or `skipped`. Stays on this device.
+    #[cfg(feature = "invest")]
+    pub fn set_money_feeling(&self, day: String, feeling: String) -> Result<Steady, Failure> {
+        Ok(steady(self.0.set_money_feeling(&day, &feeling)?))
+    }
+    /// "Show amounts anyway", for this day only.
+    #[cfg(feature = "invest")]
+    pub fn show_amounts_today(&self, day: String) -> Result<Steady, Failure> {
+        Ok(steady(self.0.show_amounts_today(&day)?))
+    }
+    /// The daily check-in on or off, and "Hide dollar amounts".
+    #[cfg(feature = "invest")]
+    pub fn set_steady_settings(&self, checkin_on: bool, hide_amounts: bool) -> Result<(), Failure> {
+        Ok(self.0.set_steady_settings(checkin_on, hide_amounts)?)
+    }
+    /// Deletes every money check-in on this device; the settings stay.
+    #[cfg(feature = "invest")]
+    pub fn forget_money_feelings(&self) -> Result<(), Failure> {
+        Ok(self.0.forget_money_feelings()?)
+    }
+    /// The book marked at the last prices the device read.
+    #[cfg(feature = "invest")]
+    pub fn portfolio(&self) -> Result<Portfolio, Failure> {
+        Ok(portfolio(self.0.portfolio()?))
+    }
+    /// Invest's server-computed calls and their measured track record
+    /// (ADR-0036); empty where the server refuses the tier.
+    #[cfg(feature = "invest")]
+    pub fn invest_calls(&self) -> Result<InvestCalls, Failure> {
+        Ok(invest_calls(self.0.invest_calls()?))
+    }
+    /// Asks Tally to research ideas now (internal tier only).
+    #[cfg(feature = "invest")]
+    pub fn request_invest_ideas(&self) -> Result<(), Failure> {
+        Ok(self.0.request_invest_ideas()?)
+    }
+    /// Replaces the themes Tally researches (internal tier only).
+    #[cfg(feature = "invest")]
+    pub fn save_invest_idea_themes(&self, themes: Vec<String>) -> Result<(), Failure> {
+        Ok(self.0.save_invest_idea_themes(&themes)?)
+    }
+    /// The whole book's value over the last `days` daily checks (2 to
+    /// 400), with the market index over the same days.
+    #[cfg(feature = "invest")]
+    pub fn value_trend(&self, days: u32) -> Result<ValueTrend, Failure> {
+        Ok(value_trend(self.0.value_trend(days)?))
+    }
+    /// What changed overnight, in `lang` (`en` or `fr`), at most five.
+    #[cfg(feature = "invest")]
+    pub fn overnight(&self, lang: String) -> Result<Vec<OvernightItem>, Failure> {
+        Ok(self.0.overnight(&lang)?)
+    }
+    /// Everything Check-ups shows, in `lang`, as of `now` (RFC 3339;
+    /// empty for the device's clock).
+    ///
+    /// # Errors
+    /// Another product, a bad language or time; a store failure.
+    #[cfg(feature = "invest")]
+    pub fn checkups(&self, lang: String, now: String) -> Result<Checkups, Failure> {
+        Ok(checkups_of(self.0.checkups(&lang, &now)?))
+    }
+    /// Answers one business check (`yes`, `no` or `unsure`) through the
+    /// server; the check-up's new status.
+    ///
+    /// # Errors
+    /// `Rejected` (`invalid_answer`, `check_not_found`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn answer_check(
+        &self,
+        thesis_id: String,
+        check_id: String,
+        answer: String,
+    ) -> Result<String, Failure> {
+        Ok(self.0.answer_check(&thesis_id, &check_id, &answer)?)
+    }
+    /// Adds a question (`break` or `drift`) to a check-up.
+    ///
+    /// # Errors
+    /// `Rejected` (`check_question`, `check_bucket`, `check_max`), the
+    /// online errors.
+    #[cfg(feature = "invest")]
+    pub fn add_check(
+        &self,
+        thesis_id: String,
+        question: String,
+        bucket: String,
+    ) -> Result<(), Failure> {
+        Ok(self.0.add_check(&thesis_id, &question, &bucket)?)
+    }
+    /// Removes a question; one that was reached needs a reason.
+    ///
+    /// # Errors
+    /// `Rejected` (`rewrite_reason_required`, `check_not_found`), the
+    /// online errors.
+    #[cfg(feature = "invest")]
+    pub fn remove_check(
+        &self,
+        thesis_id: String,
+        check_id: String,
+        reason: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .remove_check(&thesis_id, &check_id, reason.as_deref())?)
+    }
+    /// Writes a check-up: a new one for a holding, or a change to its
+    /// reason or role; its id. One that is off track needs a reason.
+    ///
+    /// # Errors
+    /// `Rejected` (`checkup_text`, `invalid_intent`, `invalid_symbol`,
+    /// `invalid_asset_class`, `checkup_exists`, `thesis_not_found`,
+    /// `rewrite_reason_required`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn save_checkup(&self, checkup: CheckupInput) -> Result<String, Failure> {
+        Ok(self.0.save_checkup(&dutiva_core::CheckupInput {
+            id: checkup.id,
+            asset_class: checkup.asset_class,
+            symbol: checkup.symbol,
+            thesis: checkup.thesis,
+            intent: checkup.intent,
+            reason: checkup.reason,
+            archetype: checkup.archetype,
+            drivers: checkup.drivers,
+            drawdown_min: checkup.drawdown_min,
+            drawdown_max: checkup.drawdown_max,
+            review_kind: checkup.review_kind,
+            review_date: checkup.review_date,
+            not_betting_on: checkup.not_betting_on,
+        })?)
+    }
+    /// Writes a business check with how it is measured: a new one, or a
+    /// change (a reached one loosened needs a reason).
+    ///
+    /// # Errors
+    /// `Rejected` (`check_question`, `check_bucket`, `check_driver`,
+    /// `check_operator`, `check_source`, `check_max`, `check_not_found`,
+    /// `rewrite_reason_required`, …), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn save_check(
+        &self,
+        thesis_id: String,
+        check: CheckInput,
+        reason: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self.0.save_check(&thesis_id, &check, reason.as_deref())?)
+    }
+    /// A check-up's history in `lang`, newest first, days in `now`'s
+    /// offset.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `Rejected("thesis_not_found")`, a store failure.
+    #[cfg(feature = "invest")]
+    pub fn checkup_history(
+        &self,
+        thesis_id: String,
+        lang: String,
+        now: String,
+    ) -> Result<Vec<CheckupHistoryEntry>, Failure> {
+        Ok(self
+            .0
+            .checkup_history(&thesis_id, &lang, &now)?
+            .into_iter()
+            .map(|e| CheckupHistoryEntry {
+                id: e.id,
+                kind: e.kind,
+                created_at: e.created_at,
+                saves: e.saves,
+                fields: e.fields,
+                intent: e.intent,
+                answer: e.answer,
+                question: e.question,
+                reason: e.reason,
+                status_from: e.status_from,
+                status_to: e.status_to,
+                diffs: e
+                    .diffs
+                    .into_iter()
+                    .map(|d| CheckupHistoryDiff {
+                        field: d.field,
+                        added: d.added,
+                        removed: d.removed,
+                        changed: d.changed,
+                    })
+                    .collect(),
+                marked: e.marked,
+            })
+            .collect())
+    }
+    /// Every kind of bet with its starting points.
+    #[cfg(feature = "invest")]
+    pub fn thesis_archetypes(&self) -> Vec<ThesisArchetype> {
+        self.0
+            .thesis_archetypes()
+            .into_iter()
+            .map(|a| ThesisArchetype {
+                archetype: a.archetype,
+                min_pct: a.min_pct,
+                max_pct: a.max_pct,
+                role: a.role,
+            })
+            .collect()
+    }
+    /// Writes a goal; its id.
+    ///
+    /// # Errors
+    /// `Rejected` (`goal_title`, `goal_metric`, `goal_op`, `goal_target`,
+    /// `invalid_date`, `goal_not_found`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn save_goal(&self, goal: GoalInput) -> Result<String, Failure> {
+        Ok(self.0.save_goal(&goal)?)
+    }
+    /// Deletes a goal.
+    ///
+    /// # Errors
+    /// `Rejected("goal_not_found")`, the online errors.
+    #[cfg(feature = "invest")]
+    pub fn delete_goal(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.delete_goal(&id)?)
+    }
+    /// Writes a topic; its id.
+    ///
+    /// # Errors
+    /// `Rejected` (`topic_theme`, `topic_direction`, `invalid_symbol`,
+    /// `topic_symbols`, `topic_note`, `topic_not_found`), the online
+    /// errors.
+    #[cfg(feature = "invest")]
+    pub fn save_topic(&self, topic: TopicInput) -> Result<String, Failure> {
+        Ok(self.0.save_topic(&topic)?)
+    }
+    /// Marks a topic as looked at today.
+    ///
+    /// # Errors
+    /// `Rejected("topic_not_found")`, the online errors.
+    #[cfg(feature = "invest")]
+    pub fn review_topic(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.review_topic(&id)?)
+    }
+    /// Deletes a topic.
+    ///
+    /// # Errors
+    /// `Rejected("topic_not_found")`, the online errors.
+    #[cfg(feature = "invest")]
+    pub fn delete_topic(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.delete_topic(&id)?)
+    }
+    /// Deletes a check-up and its questions.
+    ///
+    /// # Errors
+    /// `Rejected("thesis_not_found")`, the online errors.
+    #[cfg(feature = "invest")]
+    pub fn delete_checkup(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.delete_checkup(&id)?)
+    }
+    /// Writes an alert rule: a new one, or a change to an editable one.
+    ///
+    /// # Errors
+    /// `Rejected` (`rule_name`, `invalid_cadence`, `rule_conditions`,
+    /// `rule_metric`, `rule_op`, `rule_value`, `rule_title`,
+    /// `invalid_symbol`, `rule_scope`, `rule_not_found`,
+    /// `rule_not_editable`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn save_rule(&self, rule: RuleInput) -> Result<(), Failure> {
+        Ok(self.0.save_rule(&rule)?)
+    }
+    /// Turns an alert rule on or off.
+    ///
+    /// # Errors
+    /// `Rejected("rule_not_found")`, the online errors.
+    #[cfg(feature = "invest")]
+    pub fn set_rule_enabled(&self, id: String, enabled: bool) -> Result<(), Failure> {
+        Ok(self.0.set_rule_enabled(&id, enabled)?)
+    }
+    /// Deletes an alert rule.
+    ///
+    /// # Errors
+    /// `Rejected("rule_not_found")`, the online errors.
+    #[cfg(feature = "invest")]
+    pub fn delete_rule(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.delete_rule(&id)?)
+    }
+    /// Adds an account (`external` or `paper`, in `CAD` or `USD`); its id.
+    ///
+    /// # Errors
+    /// `Rejected` (`account_name`, `invalid_kind`, `invalid_currency`),
+    /// the online errors.
+    #[cfg(feature = "invest")]
+    pub fn add_account(
+        &self,
+        name: String,
+        kind: String,
+        currency: String,
+    ) -> Result<String, Failure> {
+        Ok(self.0.add_account(&name, &kind, &currency)?)
+    }
+    /// Renames an account.
+    ///
+    /// # Errors
+    /// `Rejected("account_name")`, `AccountNotFound`, the online errors.
+    #[cfg(feature = "invest")]
+    pub fn rename_account(&self, id: String, name: String) -> Result<(), Failure> {
+        Ok(self.0.rename_account(&id, &name)?)
+    }
+    /// An alert's triage: `new`, `acknowledged` or `dismissed`.
+    ///
+    /// # Errors
+    /// `Rejected("invalid_status")`, the online errors.
+    #[cfg(feature = "invest")]
+    pub fn set_alert_status(&self, id: String, status: String) -> Result<(), Failure> {
+        Ok(self.0.set_alert_status(&id, &status)?)
+    }
+    /// Everything the Trades screen shows, as of `now` (RFC 3339; empty
+    /// for the device's clock).
+    ///
+    /// # Errors
+    /// Another product or a bad time; a store failure.
+    #[cfg(feature = "invest")]
+    pub fn trades(&self, now: String) -> Result<Trades, Failure> {
+        Ok(trades_of(self.0.trades(&now)?))
+    }
+    /// Drafts a trade for the holder to review; its id.
+    ///
+    /// # Errors
+    /// `Rejected` (`invalid_side`, `invalid_quantity`, `invalid_price`,
+    /// `invalid_symbol`, `limit_price_required`, `account_not_found`, …),
+    /// the online errors.
+    #[cfg(feature = "invest")]
+    pub fn draft_trade(&self, trade: NewTrade) -> Result<String, Failure> {
+        Ok(self.0.draft_trade(&trade)?)
+    }
+    /// Approves a draft for later.
+    ///
+    /// # Errors
+    /// `Rejected` (`order_not_found`, `order_not_open`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn approve_trade(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.approve_trade(&id)?)
+    }
+    /// Cancels an open trade.
+    ///
+    /// # Errors
+    /// `Rejected` (`order_not_found`, `order_not_open`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn cancel_trade(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.cancel_trade(&id)?)
+    }
+    /// "I made this trade", through the server and its Charter.
+    ///
+    /// # Errors
+    /// `Rejected` (`order_not_open`, `invalid_price`, the server's own),
+    /// the online errors.
+    #[cfg(feature = "invest")]
+    pub fn record_trade(&self, id: String, record: RecordTrade) -> Result<TradeOutcome, Failure> {
+        Ok(self.0.record_trade(&id, &record)?)
+    }
+    /// Records a trade already made elsewhere.
+    ///
+    /// # Errors
+    /// `Rejected` (as a draft, `invalid_date`, the server's own), the
+    /// online errors.
+    #[cfg(feature = "invest")]
+    pub fn record_past_trade(&self, trade: NewPastTrade) -> Result<(), Failure> {
+        Ok(self.0.record_past_trade(&trade)?)
+    }
+    /// A dividend paid on a holding.
+    ///
+    /// # Errors
+    /// `InvalidAmount`; `Rejected` (`position_not_found`), the online
+    /// errors.
+    #[cfg(feature = "invest")]
+    pub fn record_dividend(
+        &self,
+        account_id: String,
+        symbol: String,
+        amount: String,
+    ) -> Result<(), Failure> {
+        Ok(self.0.record_dividend(&account_id, &symbol, &amount)?)
+    }
+    /// A split on a holding: `ratio` new units for each one held.
+    ///
+    /// # Errors
+    /// `Rejected` (`invalid_ratio`, `position_not_found`), the online
+    /// errors.
+    #[cfg(feature = "invest")]
+    pub fn record_split(
+        &self,
+        account_id: String,
+        symbol: String,
+        ratio: String,
+    ) -> Result<(), Failure> {
+        Ok(self.0.record_split(&account_id, &symbol, &ratio)?)
+    }
+    /// Adds an instrument to the watchlist.
+    ///
+    /// # Errors
+    /// `Rejected` (`invalid_symbol`, `already_watched`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn watch(&self, symbol: String, asset_class: String) -> Result<(), Failure> {
+        Ok(self.0.watch(&symbol, &asset_class)?)
+    }
+    /// Takes an instrument off the watchlist.
+    ///
+    /// # Errors
+    /// The online errors.
+    #[cfg(feature = "invest")]
+    pub fn unwatch(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.unwatch(&id)?)
+    }
+    /// Adds or changes a recurring contribution.
+    ///
+    /// # Errors
+    /// `InvalidAmount`; `Rejected` (`invalid_cadence`, `invalid_date`,
+    /// `account_not_found`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn save_recurring(&self, recurring: RecurringInput) -> Result<(), Failure> {
+        Ok(self.0.save_recurring(&recurring)?)
+    }
+    /// Stops a recurring contribution.
+    ///
+    /// # Errors
+    /// The online errors.
+    #[cfg(feature = "invest")]
+    pub fn delete_recurring(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.delete_recurring(&id)?)
+    }
+    /// The book under `shocks`, beside the book as it is.
+    ///
+    /// # Errors
+    /// `Rejected("invalid_shock")`; a store failure.
+    #[cfg(feature = "invest")]
+    pub fn stress(&self, shocks: Vec<StressShock>) -> Result<Stress, Failure> {
+        Ok(stress_of(self.0.stress(&shocks_in(shocks))?))
+    }
+    /// Keeps a "what if" by name.
+    ///
+    /// # Errors
+    /// `Rejected` (`scenario_name`, `invalid_shock`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn save_scenario(&self, name: String, shocks: Vec<StressShock>) -> Result<(), Failure> {
+        Ok(self.0.save_scenario(&name, &shocks_in(shocks))?)
+    }
+    /// Forgets a saved "what if".
+    ///
+    /// # Errors
+    /// The online errors.
+    #[cfg(feature = "invest")]
+    pub fn delete_scenario(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.delete_scenario(&id)?)
+    }
+    /// This year's realized gains on sales, as CSV text, in `now`'s
+    /// calendar year (RFC 3339 with the device's offset).
+    ///
+    /// # Errors
+    /// A bad time; a store failure.
+    #[cfg(feature = "invest")]
+    pub fn realized_csv(&self, now: String) -> Result<String, Failure> {
+        Ok(self.0.realized_csv(&now)?)
+    }
+    /// The Charter as of `now` (RFC 3339; empty for the device's clock).
+    ///
+    /// # Errors
+    /// Another product or a bad time; a store failure.
+    #[cfg(feature = "invest")]
+    pub fn charter(&self, now: String) -> Result<Charter, Failure> {
+        let v = self.0.charter(&now)?;
+        Ok(Charter {
+            state: v.state,
+            version: v.version,
+            signed_at: v.signed_at,
+            signed_name: v.signed_name,
+            stale: v.stale,
+            drawdown_pct: v.drawdown_pct,
+            fired: v.fired.map(drop_line),
+            drop_lines: v.drop_lines.into_iter().map(drop_line).collect(),
+            rules: v
+                .monitors
+                .into_iter()
+                .map(|m| CharterRule {
+                    key: m.key,
+                    subject: m.subject,
+                    status: m.status,
+                    now: m.now,
+                    limit: m.limit,
+                    op: m.op,
+                })
+                .collect(),
+            cooling_off_hours: v.cooling_off_hours,
+            annual_review: v.annual_review,
+            review_due: v.review_due,
+            waiting: v.waiting.map(|w| CharterWaiting {
+                id: w.id,
+                version: w.version,
+                effective_at: w.effective_at,
+                can_confirm: w.can_confirm,
+                reason: w.reason,
+            }),
+            draft_id: v.draft_id,
+            needs_reason: v.needs_reason,
+            decisions: v
+                .decisions
+                .into_iter()
+                .map(|d| CharterDecision {
+                    id: d.id,
+                    kind: d.kind,
+                    what: d.what,
+                    why: d.why,
+                    expected: d.expected,
+                    check_at: d.check_at,
+                    due: d.due,
+                    outcome: d.outcome,
+                    note: d.note,
+                    created_at: d.created_at,
+                })
+                .collect(),
+            due: v.due,
+            goals: v
+                .goals
+                .into_iter()
+                .map(|g| CharterGoalRead {
+                    id: g.id,
+                    name: g.name,
+                    status: g.status,
+                    funded_pct: g.funded_pct,
+                    required_pct: g.required_pct,
+                    base_pct: g.base_pct,
+                })
+                .collect(),
+            read_at: v.read_at,
+        })
+    }
+    /// Signs the draft with the holder's name (a reason from version 2).
+    ///
+    /// # Errors
+    /// `Rejected` (`draft_not_found`, `name_required`, `reason_required`,
+    /// the server's own), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn sign_charter(
+        &self,
+        draft_id: String,
+        name: String,
+        reason: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self.0.sign_charter(&draft_id, &name, reason.as_deref())?)
+    }
+    /// Signs the draft as the annual review: every test answered.
+    ///
+    /// # Errors
+    /// `Rejected` (`review_incomplete`, `name_required`,
+    /// `reason_required`, the server's own), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn sign_charter_review(
+        &self,
+        draft_id: String,
+        name: String,
+        reason: Option<String>,
+        answers: Vec<ReviewAnswer>,
+    ) -> Result<(), Failure> {
+        let answers: Vec<(String, String)> =
+            answers.into_iter().map(|a| (a.id, a.result)).collect();
+        Ok(self
+            .0
+            .sign_charter_review(&draft_id, &name, reason.as_deref(), &answers)?)
+    }
+    /// Confirms a risk edit once its wait is over.
+    ///
+    /// # Errors
+    /// `Rejected` (`nothing_waiting`, `still_waiting`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn confirm_charter(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.confirm_charter(&id)?)
+    }
+    /// Drops a risk edit still waiting.
+    ///
+    /// # Errors
+    /// `Rejected` (`nothing_waiting`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn withdraw_charter(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.withdraw_charter(&id)?)
+    }
+    /// How a logged decision went.
+    ///
+    /// # Errors
+    /// `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`),
+    /// the online errors.
+    #[cfg(feature = "invest")]
+    pub fn answer_decision(
+        &self,
+        id: String,
+        outcome: String,
+        note: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self.0.answer_decision(&id, &outcome, note.as_deref())?)
+    }
+    /// The draft as of `now` (RFC 3339 with the holder's offset; empty for
+    /// the device's clock); none when there is no draft.
+    ///
+    /// # Errors
+    /// Another product or a bad time; a store failure.
+    #[cfg(feature = "invest")]
+    pub fn charter_draft(&self, now: String) -> Result<Option<CharterDraft>, Failure> {
+        Ok(self.0.charter_draft(&now)?.map(draft_charter_draft))
+    }
+    /// Starts a draft on the server, from the Charter in force or blank.
+    ///
+    /// # Errors
+    /// The online errors.
+    #[cfg(feature = "invest")]
+    pub fn start_charter_draft(&self, now: String) -> Result<CharterDraft, Failure> {
+        Ok(draft_charter_draft(self.0.start_charter_draft(&now)?))
+    }
+    /// One edit to the draft, on this device at once: `set`, `add`,
+    /// `remove`, `up`, `down`.
+    ///
+    /// # Errors
+    /// `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
+    #[cfg(feature = "invest")]
+    pub fn edit_charter_draft(
+        &self,
+        op: String,
+        path: String,
+        value: String,
+        now: String,
+    ) -> Result<CharterDraft, Failure> {
+        Ok(draft_charter_draft(
+            self.0.edit_charter_draft(&op, &path, &value, &now)?,
+        ))
+    }
+    /// Sends the draft's unsent changes.
+    ///
+    /// # Errors
+    /// The online errors; the changes stay for the next try.
+    #[cfg(feature = "invest")]
+    pub fn save_charter_draft(&self) -> Result<(), Failure> {
+        Ok(self.0.save_charter_draft()?)
+    }
+    /// Deletes the draft; the Charter in force stays.
+    ///
+    /// # Errors
+    /// `Rejected` (`no_draft`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn discard_charter_draft(&self) -> Result<(), Failure> {
+        Ok(self.0.discard_charter_draft()?)
+    }
+    /// Tally interviews the holder on one article of the draft.
+    ///
+    /// # Errors
+    /// `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`)
+    /// and `tally_send`'s.
+    #[cfg(feature = "invest")]
+    pub fn tally_interview(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        article: String,
+    ) -> Result<TallySent, Failure> {
+        Ok(self
+            .0
+            .tally_interview(thread_id.as_deref(), &text, &lang, &article)?)
+    }
+    /// Headlines for Today (`symbol` empty) or one holding, as of `now`
+    /// (RFC 3339 with the holder's offset; empty for the device's clock).
+    /// `expanded` shows a holding's rows past the first ones.
+    ///
+    /// # Errors
+    /// Another product or a bad time; a store failure.
+    #[cfg(feature = "invest")]
+    pub fn news(&self, symbol: String, now: String, expanded: bool) -> Result<News, Failure> {
+        let v = self.0.news(&symbol, &now, expanded)?;
+        Ok(News {
+            scope: v.scope,
+            hidden: v.hidden,
+            empty: v.empty,
+            days: v
+                .days
+                .into_iter()
+                .map(|d| NewsDay {
+                    when: d.when,
+                    day: d.day,
+                    rows: d.rows.into_iter().map(headline).collect(),
+                })
+                .collect(),
+            more: v.more,
+            can_show_fewer: v.can_show_fewer,
+            price: v.price.into_iter().map(headline).collect(),
+            no_business: v.no_business,
+            paywalled_hidden: v.paywalled_hidden,
+            paywalled_sources: v.paywalled_sources,
+            show_paywalled: v.show_paywalled,
+            muted: v.muted,
+            read_at: v.read_at,
+        })
+    }
+    /// Hides a publisher's headlines (through the server).
+    ///
+    /// # Errors
+    /// `Rejected` (`source_required`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn mute_news_source(&self, source: String) -> Result<(), Failure> {
+        Ok(self.0.mute_news_source(&source)?)
+    }
+    /// Shows a muted publisher's headlines again (through the server).
+    ///
+    /// # Errors
+    /// The online errors.
+    #[cfg(feature = "invest")]
+    pub fn unmute_news_source(&self, source: String) -> Result<(), Failure> {
+        Ok(self.0.unmute_news_source(&source)?)
+    }
+    /// Shows or hides hard-paywalled sources, on this device only.
+    ///
+    /// # Errors
+    /// Another product; a store failure.
+    #[cfg(feature = "invest")]
+    pub fn set_show_paywalled(&self, show: bool) -> Result<(), Failure> {
+        Ok(self.0.set_show_paywalled(show)?)
+    }
+    /// Tally's tab in `lang`: conversations and the review inbox.
+    ///
+    /// # Errors
+    /// Another product or language; a store failure.
+    #[cfg(feature = "invest")]
+    pub fn tally(&self, lang: String) -> Result<Tally, Failure> {
+        let v = self.0.tally(&lang)?;
+        Ok(Tally {
+            threads: v
+                .threads
+                .into_iter()
+                .map(|t| TallyThread {
+                    id: t.id,
+                    title: t.title,
+                    updated_at: t.updated_at,
+                    closed: t.closed,
+                    on_device: t.on_device,
+                })
+                .collect(),
+            suggestions: v
+                .suggestions
+                .into_iter()
+                .map(|s| TallySuggestion {
+                    id: s.id,
+                    kind: s.kind,
+                    title: s.title,
+                    payload: s.payload,
+                    created_at: s.created_at,
+                })
+                .collect(),
+            read_at: v.read_at,
+        })
+    }
+    /// One conversation's messages, oldest first, in `lang`.
+    ///
+    /// # Errors
+    /// Another product or language; a store failure.
+    #[cfg(feature = "invest")]
+    pub fn tally_messages(
+        &self,
+        thread_id: String,
+        lang: String,
+    ) -> Result<Vec<TallyMessage>, Failure> {
+        Ok(self
+            .0
+            .tally_messages(&thread_id, &lang)?
+            .into_iter()
+            .map(|m| TallyMessage {
+                id: m.id,
+                role: m.role,
+                text: m.text,
+                proposed: m.proposed,
+                warnings: m.warnings,
+                undone: m.undone,
+                can_undo: m.can_undo,
+                feedback: m.feedback,
+                crisis: m.crisis,
+                created_at: m.created_at,
+            })
+            .collect())
+    }
+    /// Sends a message to Tally, asked in `lang`; a crisis turn is never
+    /// sent. It goes where Tally thinks (`assistant_brain`).
+    ///
+    /// # Errors
+    /// `Rejected` (`empty_message`, `message_too_long`, `device_brain`,
+    /// `thread_on_device`, `no_own_model`, `needs_key`, the server's own),
+    /// the online errors.
+    #[cfg(feature = "invest")]
+    pub fn tally_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<TallySent, Failure> {
+        Ok(self.0.tally_send(thread_id.as_deref(), &text, &lang)?)
+    }
+    /// The person's say on one proposal: keeping a fact writes the memory;
+    /// keeping a symbol only marks it (the app watches it).
+    ///
+    /// # Errors
+    /// `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
+    /// refusals.
+    #[cfg(feature = "invest")]
+    pub fn settle_assistant_proposal(
+        &self,
+        message_id: String,
+        index: u32,
+        keep: bool,
+    ) -> Result<(), Failure> {
+        Ok(self.0.settle_assistant_proposal(&message_id, index, keep)?)
+    }
+    /// Forgets one conversation kept on this device.
+    ///
+    /// # Errors
+    /// `Rejected` (`thread_not_found`); a vault write.
+    #[cfg(feature = "invest")]
+    pub fn forget_assistant_thread(&self, thread_id: String) -> Result<(), Failure> {
+        Ok(self.0.forget_assistant_thread(&thread_id)?)
+    }
+    /// `helpful`, `incorrect`, `unclear` or `risky` on one answer.
+    ///
+    /// # Errors
+    /// `Rejected` (`unknown_reaction`, `message_not_found`), the online
+    /// errors.
+    #[cfg(feature = "invest")]
+    pub fn tally_react(
+        &self,
+        thread_id: String,
+        message_id: String,
+        event: String,
+    ) -> Result<(), Failure> {
+        Ok(self.0.tally_react(&thread_id, &message_id, &event)?)
+    }
+    /// Takes back the proposals one answer filed.
+    ///
+    /// # Errors
+    /// `Rejected` (`already_undone`), the online errors.
+    #[cfg(feature = "invest")]
+    pub fn tally_undo(&self, thread_id: String, message_id: String) -> Result<(), Failure> {
+        Ok(self.0.tally_undo(&thread_id, &message_id)?)
+    }
+    /// Accepts a proposal from the review inbox.
+    ///
+    /// # Errors
+    /// `Rejected` (`suggestion_not_found`, the server's own), the online
+    /// errors.
+    #[cfg(feature = "invest")]
+    pub fn accept_suggestion(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.accept_suggestion(&id)?)
+    }
+    /// Dismisses a proposal.
+    ///
+    /// # Errors
+    /// The online errors.
+    #[cfg(feature = "invest")]
+    pub fn dismiss_suggestion(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.dismiss_suggestion(&id)?)
+    }
+    /// Whether Tally can answer now.
+    ///
+    /// # Errors
+    /// The online errors.
+    #[cfg(feature = "invest")]
+    pub fn tally_available(&self) -> Result<bool, Failure> {
+        Ok(self.0.tally_available()?)
+    }
+
+    /// Words in a reason, as the server counts them.
+    #[frb(sync)]
+    #[must_use]
+    pub fn reason_words(&self, text: String) -> u32 {
+        self.0.reason_words(&text)
+    }
+}

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dutiva_assistant/stand_in.dart';
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_invest/core_port.dart';
 
 /// Two CAD accounts; TFSA has one pending deposit of 50 not yet sent.

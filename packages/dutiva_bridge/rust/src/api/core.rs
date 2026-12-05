@@ -1709,7 +1709,7 @@ pub struct Steady {
 }
 
 #[cfg(feature = "invest")]
-fn steady(v: dutiva_core::SteadyView) -> Steady {
+pub(crate) fn steady(v: dutiva_core::SteadyView) -> Steady {
     Steady {
         day: v.day,
         feeling: v.feeling,
@@ -1803,7 +1803,7 @@ pub struct Portfolio {
 }
 
 #[cfg(feature = "invest")]
-fn portfolio(p: dutiva_core::PortfolioView) -> Portfolio {
+pub(crate) fn portfolio(p: dutiva_core::PortfolioView) -> Portfolio {
     Portfolio {
         base_currency: p.base_currency,
         total: p.total,
@@ -2034,7 +2034,7 @@ pub struct InvestCalls {
 }
 
 #[cfg(feature = "invest")]
-fn invest_calls(v: dutiva_core::InvestCallsView) -> InvestCalls {
+pub(crate) fn invest_calls(v: dutiva_core::InvestCallsView) -> InvestCalls {
     InvestCalls {
         current: v.current.into_iter().map(invest_call).collect(),
         scores: v.scores.into_iter().map(invest_score).collect(),
@@ -2413,7 +2413,7 @@ pub struct ValueTrend {
 }
 
 #[cfg(feature = "invest")]
-fn value_trend(t: dutiva_core::ValueTrend) -> ValueTrend {
+pub(crate) fn value_trend(t: dutiva_core::ValueTrend) -> ValueTrend {
     ValueTrend {
         currency: t.currency,
         latest: t.latest,
@@ -2475,7 +2475,7 @@ pub struct News {
 }
 
 #[cfg(feature = "invest")]
-fn headline(h: dutiva_core::HeadlineView) -> Headline {
+pub(crate) fn headline(h: dutiva_core::HeadlineView) -> Headline {
     Headline {
         id: h.id,
         title: h.title,
@@ -2748,7 +2748,7 @@ fn draft_charter_math(v: dutiva_core::CharterMathView) -> CharterMath {
 }
 
 #[cfg(feature = "invest")]
-fn draft_charter_draft(v: dutiva_core::CharterDraftView) -> CharterDraft {
+pub(crate) fn draft_charter_draft(v: dutiva_core::CharterDraftView) -> CharterDraft {
     CharterDraft {
         id: v.id,
         body: v.body,
@@ -2853,7 +2853,7 @@ pub struct Charter {
 }
 
 #[cfg(feature = "invest")]
-fn drop_line(l: dutiva_core::DropLineView) -> DropLine {
+pub(crate) fn drop_line(l: dutiva_core::DropLineView) -> DropLine {
     DropLine {
         drawdown_pct: l.drawdown_pct,
         words: l.words,
@@ -2950,7 +2950,7 @@ pub struct AssistantEvent {
 }
 
 #[cfg(any(feature = "invest", feature = "wellness"))]
-fn assistant_event(e: dutiva_core::AssistantEvent) -> AssistantEvent {
+pub(crate) fn assistant_event(e: dutiva_core::AssistantEvent) -> AssistantEvent {
     let (kind, text, turn, reply) = match e {
         dutiva_core::AssistantEvent::Turn(t) => ("turn", String::new(), Some(t), None),
         dutiva_core::AssistantEvent::Piece(p) => ("piece", p, None, None),
@@ -3170,7 +3170,7 @@ fn shock_of(s: dutiva_core::Shock) -> StressShock {
 }
 
 #[cfg(feature = "invest")]
-fn shocks_in(shocks: Vec<StressShock>) -> Vec<dutiva_core::Shock> {
+pub(crate) fn shocks_in(shocks: Vec<StressShock>) -> Vec<dutiva_core::Shock> {
     shocks
         .into_iter()
         .map(|s| dutiva_core::Shock {
@@ -3182,7 +3182,7 @@ fn shocks_in(shocks: Vec<StressShock>) -> Vec<dutiva_core::Shock> {
 }
 
 #[cfg(feature = "invest")]
-fn trades_of(v: dutiva_core::TradesView) -> Trades {
+pub(crate) fn trades_of(v: dutiva_core::TradesView) -> Trades {
     let list = |l: Vec<dutiva_core::OrderView>| l.into_iter().map(trade_of).collect();
     Trades {
         waiting: list(v.waiting),
@@ -3231,7 +3231,7 @@ fn trades_of(v: dutiva_core::TradesView) -> Trades {
 }
 
 #[cfg(feature = "invest")]
-fn stress_of(s: dutiva_core::StressView) -> Stress {
+pub(crate) fn stress_of(s: dutiva_core::StressView) -> Stress {
     Stress {
         base_currency: s.base_currency,
         before: s.before,
@@ -3522,7 +3522,7 @@ pub struct Checkups {
 }
 
 #[cfg(feature = "invest")]
-fn checkups_of(v: dutiva_core::CheckupsView) -> Checkups {
+pub(crate) fn checkups_of(v: dutiva_core::CheckupsView) -> Checkups {
     Checkups {
         checkups: v.checkups.into_iter().map(checkup).collect(),
         goals: v
@@ -3630,7 +3630,7 @@ pub struct _NewMemory {
 }
 
 #[cfg(any(feature = "invest", feature = "wellness"))]
-fn memory(m: dutiva_core::MemoryView) -> Memory {
+pub(crate) fn memory(m: dutiva_core::MemoryView) -> Memory {
     Memory {
         id: m.id,
         kind: m.kind,
@@ -7233,7 +7233,10 @@ impl DutivaCore {
     /// # Errors
     /// `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
     /// `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
-    #[cfg(any(feature = "invest", feature = "wellness"))]
+    #[cfg(all(
+        any(feature = "invest", feature = "wellness"),
+        feature = "all-products"
+    ))]
     pub fn assistant_own_send(
         &self,
         thread_id: Option<String>,
@@ -7248,7 +7251,10 @@ impl DutivaCore {
         Ok(())
     }
 
-    #[cfg(not(any(feature = "invest", feature = "wellness")))]
+    #[cfg(not(all(
+        any(feature = "invest", feature = "wellness"),
+        feature = "all-products"
+    )))]
     #[allow(unused_variables, clippy::unused_self)]
     pub fn assistant_own_send(
         &self,

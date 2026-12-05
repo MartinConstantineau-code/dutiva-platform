@@ -4,7 +4,7 @@
 // muted sources and the paywall choice. Phone and laptop, English and
 // French, light and dark. The list's rules are the core's (news.rs).
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_invest/plan_screen.dart';
 import 'package:dutiva_invest/strings.dart';
 import 'package:dutiva_l10n/invest.dart';

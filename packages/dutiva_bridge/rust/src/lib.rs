@@ -10,7 +10,8 @@ pub mod api;
         feature = "careers",
         feature = "press",
         feature = "sentinel",
-        feature = "ops"
+        feature = "ops",
+        feature = "invest"
     ))
 ))]
 mod frb_generated;
@@ -47,6 +48,14 @@ mod frb_generated_sentinel;
 #[cfg(all(feature = "sentinel", not(feature = "all-products")))]
 mod frb_generated {
     pub use crate::frb_generated_sentinel::*;
+}
+
+// Invest's product-only build carries only its generated surface (ADR-0031).
+#[cfg(all(feature = "invest", not(feature = "all-products")))]
+mod frb_generated_invest;
+#[cfg(all(feature = "invest", not(feature = "all-products")))]
+mod frb_generated {
+    pub use crate::frb_generated_invest::*;
 }
 
 // Ops's product-only build carries only its generated surface (ADR-0031).

@@ -6,7 +6,7 @@
 // again. With a device or own model, the conversations stay on this
 // device.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:material_ui/material_ui.dart';

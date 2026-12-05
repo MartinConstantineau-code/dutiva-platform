@@ -3,7 +3,7 @@
 // normal drop and the next review. The core decides what's left to
 // finish; these only say it.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart';
 import 'package:material_ui/material_ui.dart';

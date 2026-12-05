@@ -5,7 +5,7 @@
 // sent, as its words alone; what arrives is shown in full and kept only by
 // "Keep it", as a copy Tally does not read until the holder allows it.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';

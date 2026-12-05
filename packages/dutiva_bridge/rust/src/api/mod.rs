@@ -3,6 +3,9 @@
 
 pub mod core;
 
+#[cfg(feature = "invest")]
+pub mod invest;
+
 #[cfg(feature = "library")]
 pub mod library;
 

@@ -2,7 +2,7 @@
 // ever drafted (never a trade), a reminder opening what it is about, and
 // the settings on the You tab with no switch to act alone.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart' show NewTrade;
+import 'package:dutiva_bridge/invest.dart' show NewTrade;
 import 'package:dutiva_invest/strings.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart';

@@ -9,7 +9,7 @@ import 'background_sync.dart';
 
 import 'dart:math';
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' show PlatformDeviceAi, setGemmaMirror;
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -68,7 +68,7 @@ Future<void> main() async {
   // Edge to edge, as native apps draw: the app paints behind the status and
   // navigation bars, and each screen keeps its content clear of them.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
-  await RustLib.init();
+  await RustLibInvest.init();
   // Text shared into the app waits here until the signed-in app shows it.
   unawaited(CarryInbox.instance.start());
   // Read before the first frame, so the app opens in the chosen theme and
@@ -128,7 +128,7 @@ Future<void> main() async {
 Future<Book> _boot(String? link, {required bool preserveDeviceCopy}) async {
   if (_preview) {
     final book = Book(
-      RustCore(await DutivaCore.preview()),
+      RustCore(await InvestCore.preview()),
       preview: true,
       deviceAi: const PlatformDeviceAi(),
     );
@@ -179,7 +179,7 @@ Future<Book> _boot(String? link, {required bool preserveDeviceCopy}) async {
     List.generate(32, (i) => int.parse(hex!.substring(i * 2, i * 2 + 2), radix: 16)),
   );
   final dir = await getApplicationSupportDirectory();
-  final core = await DutivaCore.open(
+  final core = await InvestCore.openInvest(
     dbPath: '${dir.path}/invest.db',
     key: key,
     supabaseUrl: _supabaseUrl,

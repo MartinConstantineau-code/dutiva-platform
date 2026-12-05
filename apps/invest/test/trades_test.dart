@@ -4,7 +4,7 @@
 // recurring contributions and "what if prices moved?". Phone and laptop,
 // English and French, light and dark.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_invest/strings.dart';
 import 'package:dutiva_invest/trades_screen.dart';
 import 'package:dutiva_l10n/invest.dart';
