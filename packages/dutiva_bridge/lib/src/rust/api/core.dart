@@ -7,14 +7,16 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-import 'wellness_voice.dart';
-
 // These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `business_check`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_profile`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `exercise`, `feed_item`, `guide_view`, `headline`, `holding`, `hr_aged_case_out`, `hr_analytics_out`, `hr_application_out`, `hr_attention_out`, `hr_case_in`, `hr_case_out`, `hr_door`, `hr_finding_in`, `hr_finding_out`, `hr_membership`, `hr_milestone_out`, `hr_note_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_overtime`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_termination`, `invest_call`, `invest_calls`, `invest_score`, `journey_privacy`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `of`, `paths_view`, `portfolio`, `private_moment`, `review_desk`, `review_evidence`, `shared_checkin`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
+Future<PersonalTypeCodecSeam?> personalTypeCodecSeam() =>
+    RustLib.instance.api.crateApiCorePersonalTypeCodecSeam();
+
 /// Where a person's own model usually listens (Ollama, LM Studio, and the
 /// common local ports), for "find it for me".
-List<String> ownModelSuggestions() => RustLib.instance.api.crateApiCoreOwnModelSuggestions();
+List<String> ownModelSuggestions() =>
+    RustLib.instance.api.crateApiCoreOwnModelSuggestions();
 
 /// A model's address as the core would keep it, or why not
 /// (`not_private`, `bad_address`): the app checks as the person types.
@@ -32,10 +34,13 @@ String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
 /// Statutory minimum weeks of notice for `completed_months` of service
 /// in `jurisdiction` (`ON`, `QC`, `FED`); `None` where it is not
 /// encoded, which the app shows as a hedge, never as zero.
-int? hrNoticeWeeks({required String jurisdiction, required int completedMonths}) => RustLib
-    .instance
-    .api
-    .crateApiCoreHrNoticeWeeks(jurisdiction: jurisdiction, completedMonths: completedMonths);
+int? hrNoticeWeeks({
+  required String jurisdiction,
+  required int completedMonths,
+}) => RustLib.instance.api.crateApiCoreHrNoticeWeeks(
+  jurisdiction: jurisdiction,
+  completedMonths: completedMonths,
+);
 
 /// Statutory termination pay in lieu of notice; `None` where the
 /// jurisdiction is not encoded.
@@ -87,7 +92,10 @@ List<HrTemplateCategory> hrDocumentCategories({required String lang}) =>
 ///
 /// # Errors
 /// `InvalidHr("no_template")`.
-List<HrTemplateQuestion> hrDocumentQuestions({required String tid, required String lang}) =>
+List<HrTemplateQuestion> hrDocumentQuestions({
+  required String tid,
+  required String lang,
+}) =>
     RustLib.instance.api.crateApiCoreHrDocumentQuestions(tid: tid, lang: lang);
 
 /// A template filled with `answers` for `ctx`.
@@ -98,7 +106,11 @@ HrRendered hrRenderDocument({
   required String tid,
   required List<HrAnswer> answers,
   required HrDocContext ctx,
-}) => RustLib.instance.api.crateApiCoreHrRenderDocument(tid: tid, answers: answers, ctx: ctx);
+}) => RustLib.instance.api.crateApiCoreHrRenderDocument(
+  tid: tid,
+  answers: answers,
+  ctx: ctx,
+);
 
 /// Every HR workflow, in `lang`.
 List<HrFlowSummary> hrFlows({required String lang}) =>
@@ -116,7 +128,8 @@ HrGuide hrGuide({required String slug, required String lang}) =>
     RustLib.instance.api.crateApiCoreHrGuide(slug: slug, lang: lang);
 
 /// Every schema-driven HR record kind, with its fields.
-List<HrRecordSpec> hrRecordSpecs() => RustLib.instance.api.crateApiCoreHrRecordSpecs();
+List<HrRecordSpec> hrRecordSpecs() =>
+    RustLib.instance.api.crateApiCoreHrRecordSpecs();
 
 /// The statuses an employer may choose for an application now in
 /// `status` (none for one the candidate withdrew).
@@ -129,62 +142,6 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// passes the page's address when it opens with session tokens in the
   /// fragment.
   Future<void> acceptLink({required String url});
-
-  /// Accepts a proposal from the review inbox.
-  ///
-  /// # Errors
-  /// `Rejected` (`suggestion_not_found`, the server's own), the online
-  /// errors.
-  Future<void> acceptSuggestion({required String id});
-
-  Future<List<Account>> accounts();
-
-  /// Adds an account (`external` or `paper`, in `CAD` or `USD`); its id.
-  ///
-  /// # Errors
-  /// `Rejected` (`account_name`, `invalid_kind`, `invalid_currency`),
-  /// the online errors.
-  Future<String> addAccount({required String name, required String kind, required String currency});
-
-  /// Adds a question (`break` or `drift`) to a check-up.
-  ///
-  /// # Errors
-  /// `Rejected` (`check_question`, `check_bucket`, `check_max`), the
-  /// online errors.
-  Future<void> addCheck({
-    required String thesisId,
-    required String question,
-    required String bucket,
-  });
-
-  /// Adds a line in the member's words; returns its id. `kind` defaults
-  /// to the section's first, `mode` (s4 only) to steady.
-  Future<String> addGuideLine({
-    required String section,
-    String? kind,
-    required String body,
-    String? mode,
-  });
-
-  /// Adds a habit; its id.
-  Future<String> addHabit({required String name});
-
-  /// Writes a private journal entry; its id.
-  Future<String> addJournalEntry({required String body});
-
-  /// Adds an item to Your record; its id.
-  Future<String> addRecordItem({
-    required String kind,
-    required String title,
-    String? note,
-    String? occurredOn,
-  });
-
-  /// Pick a topic (`source` `member` or `mira`).
-  Future<void> addTopic({required String key, required String source});
-
-  /// "Still true?" — yes.
-  Future<void> affirmGuideLine({required String id});
 
   /// Applies a pending proposal, as the person. `Rejected` (`not_found`,
   /// `not_pending`); a refusal from the product's rules comes back on
@@ -251,376 +208,18 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Suggests that kind (an action) again.
   Future<AgentSettings> agentUnmute({required String action});
 
-  /// Answers one business check (`yes`, `no` or `unsure`) through the
-  /// server; the check-up's new status.
-  ///
-  /// # Errors
-  /// `Rejected` (`invalid_answer`, `check_not_found`), the online errors.
-  Future<String> answerCheck({
-    required String thesisId,
-    required String checkId,
-    required String answer,
-  });
-
-  /// How a logged decision went.
-  ///
-  /// # Errors
-  /// `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`),
-  /// the online errors.
-  Future<void> answerDecision({required String id, required String outcome, String? note});
-
-  Future<void> answerMemoryReview({required String id, required bool stillTrue});
-
-  /// Asks a person to look again (`post`, `note` or `request`).
-  Future<void> appeal({required String kind, required String id, String? note});
-
-  /// Approves a draft for later.
-  ///
-  /// # Errors
-  /// `Rejected` (`order_not_found`, `order_not_open`), the online errors.
-  Future<void> approveTrade({required String id});
-
-  /// Files a device model's whole reply, kept on this device only.
-  ///
-  /// # Errors
-  /// `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
-  /// write.
-  Future<AssistantReply> assistantAnswer({
-    required String threadId,
-    required String messageId,
-    required String reply,
-  });
-
-  /// A one-off ask for a model on this device (`greeting`, `letter` on
-  /// `today`): its lines, or none when there is nothing to ask.
-  ///
-  /// # Errors
-  /// `InvalidMessage` for an unknown ask, language or day.
-  Future<List<ChatLine>> assistantAsk({
-    required String kind,
-    required String lang,
-    required String today,
-  });
-
-  /// Files a device model's answer to a one-off ask: the greeting's line,
-  /// or the letter, kept.
-  ///
-  /// # Errors
-  /// As `assistant_ask`; a vault write.
-  Future<String?> assistantAsked({
-    required String kind,
-    required String lang,
-    required String today,
-    required String reply,
-  });
-
-  /// Where the assistant thinks on this device: `dutiva`, `device` or
-  /// `own`.
-  ///
-  /// # Errors
-  /// A product without an assistant; a vault read.
-  Future<String> assistantBrain();
-
-  Future<List<Memory>> assistantContext({required int limit});
-
-  /// A turn with the person's own model, streamed: `turn`, the reply's
-  /// pieces as the model writes them, then `done` with the reply as
-  /// filed. A crisis turn ends after `turn` and reaches no model.
-  /// Cancelling the stream stops it; what arrived is filed.
-  ///
-  /// # Errors
-  /// `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
-  /// `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
-  Stream<AssistantEvent> assistantOwnSend({
-    String? threadId,
-    required String text,
-    required String lang,
-  });
-
-  /// What a local model proposed in one conversation, oldest first.
-  ///
-  /// # Errors
-  /// A vault read.
-  Future<List<LocalProposal>> assistantProposals({required String threadId});
-
-  /// Takes back the person's words (the model could not answer); returns
-  /// them.
-  ///
-  /// # Errors
-  /// `InvalidMessage` for words not in that thread; a vault write.
-  Future<String> assistantTakeBack({required String threadId, required String messageId});
-
-  /// Builds a turn for a model on this device, after the crisis check;
-  /// the person's words are filed (a crisis turn files the fixed reply,
-  /// or nothing).
-  ///
-  /// # Errors
-  /// `Rejected` (`empty_message`, `message_too_long`,
-  /// `thread_not_found`, `dutiva_brain`); another product or language.
-  Future<AssistantTurn> assistantTurn({
-    String? threadId,
-    required String text,
-    required String lang,
-  });
-
-  /// Blocks the other member in a thread.
-  Future<void> blockInThread({required String threadId});
-
-  /// "Not interested in this topic".
-  Future<void> blockTopic({required String key});
-
-  /// Takes back an entry that has never left the device.
-  Future<void> cancelPending({required String opId});
-
-  /// Cancels an open trade.
-  ///
-  /// # Errors
-  /// `Rejected` (`order_not_found`, `order_not_open`), the online errors.
-  Future<void> cancelTrade({required String id});
-
-  /// The words to carry to another Dutiva app (a confirmed memory, not
-  /// one kept on this device only).
-  Future<String> carryText({required String id});
-
-  Future<List<CashTotal>> cashTotals();
-
-  /// The Charter as of `now` (RFC 3339; empty for the device's clock).
-  ///
-  /// # Errors
-  /// Another product or a bad time; a store failure.
-  Future<Charter> charter({required String now});
-
-  /// The draft as of `now` (RFC 3339 with the holder's offset; empty for
-  /// the device's clock); none when there is no draft.
-  ///
-  /// # Errors
-  /// Another product or a bad time; a store failure.
-  Future<CharterDraft?> charterDraft({required String now});
-
-  /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
-  Future<Checkin?> checkin({required String day});
-
-  /// A check-up's history in `lang`, newest first, days in `now`'s
-  /// offset.
-  ///
-  /// # Errors
-  /// `InvalidMessage`, `Rejected("thesis_not_found")`, a store failure.
-  Future<List<CheckupHistoryEntry>> checkupHistory({
-    required String thesisId,
-    required String lang,
-    required String now,
-  });
-
-  /// Everything Check-ups shows, in `lang`, as of `now` (RFC 3339;
-  /// empty for the device's clock).
-  ///
-  /// # Errors
-  /// Another product, a bad language or time; a store failure.
-  Future<Checkups> checkups({required String lang, required String now});
-
   /// Forgets the member's own model and its key.
   Future<void> clearHrAdvisorOwnModel();
-
-  /// Forgets the person's own model and its key; the conversations kept
-  /// here go too when `forget_talks`.
-  ///
-  /// # Errors
-  /// A vault write.
-  Future<void> clearOwnModel({required bool forgetTalks});
-
-  /// Forgets the member's provider, its key and both switches.
-  Future<void> clearOwnVoice();
-
-  /// Whether the product's server lets this member use its cloud AI
-  /// (invite-only for now, ADR-0011): the server decides.
-  Future<bool> cloudAiAccess();
-
-  /// Whether Mira may use services outside Canada (online).
-  Future<bool> cloudAiConsent();
 
   /// Whether Dutiva's cloud AI answers on this build at all (off for now):
   /// "where it thinks" shows Dutiva's choice off while it does not.
   Future<bool> cloudAiOn();
-
-  /// The member's handle, standing and rooms.
-  Future<CommunityMe> communityMe();
-
-  /// The community on Today: the square's newest posts by people, this
-  /// week's count, and up to two joined rooms' newest.
-  Future<CommunityPulse> communityPulse();
-
-  /// Confirms a risk edit once its wait is over.
-  ///
-  /// # Errors
-  /// `Rejected` (`nothing_waiting`, `still_waiting`), the online errors.
-  Future<void> confirmCharter({required String id});
-
-  Future<void> confirmMemory({required String id});
-
-  /// Chooses the member's handle.
-  Future<void> createHandle({required String handle});
-
-  Future<void> declineMemory({required String id});
-
-  /// Declines a proposal.
-  Future<void> declineMiraProposal({required String messageId, required int index});
-
-  /// Erases the account on the server, then forgets this device's copy.
-  Future<void> deleteAccount();
-
-  /// Deletes a check-up and its questions.
-  ///
-  /// # Errors
-  /// `Rejected("thesis_not_found")`, the online errors.
-  Future<void> deleteCheckup({required String id});
-
-  /// Deletes a goal.
-  ///
-  /// # Errors
-  /// `Rejected("goal_not_found")`, the online errors.
-  Future<void> deleteGoal({required String id});
-
-  /// Deletes an entry.
-  Future<void> deleteJournalEntry({required String id});
-
-  /// Deletes a conversation and its messages.
-  Future<void> deleteMiraThread({required String threadId});
-
-  /// Deletes one of the member's own posts.
-  Future<void> deletePost({required String postId});
-
-  /// Stops a recurring contribution.
-  ///
-  /// # Errors
-  /// The online errors.
-  Future<void> deleteRecurring({required String id});
-
-  /// Deletes an alert rule.
-  ///
-  /// # Errors
-  /// `Rejected("rule_not_found")`, the online errors.
-  Future<void> deleteRule({required String id});
-
-  /// Forgets a saved "what if".
-  ///
-  /// # Errors
-  /// The online errors.
-  Future<void> deleteScenario({required String id});
-
-  /// Deletes a topic.
-  ///
-  /// # Errors
-  /// `Rejected("topic_not_found")`, the online errors.
-  Future<void> deleteTopic({required String id});
-
-  /// Deletes the draft; the Charter in force stays.
-  ///
-  /// # Errors
-  /// `Rejected` (`no_draft`), the online errors.
-  Future<void> discardCharterDraft();
-
-  Future<void> dismissRejected({required String opId});
-
-  /// Dismisses a proposal.
-  ///
-  /// # Errors
-  /// The online errors.
-  Future<void> dismissSuggestion({required String id});
-
-  /// Drafts a trade for the holder to review; its id.
-  ///
-  /// # Errors
-  /// `Rejected` (`invalid_side`, `invalid_quantity`, `invalid_price`,
-  /// `invalid_symbol`, `limit_price_required`, `account_not_found`, …),
-  /// the online errors.
-  Future<String> draftTrade({required NewTrade trade});
-
-  /// Forgets a native device's push address.
-  Future<void> dropDeviceToken({required String token});
-
-  /// Forgets a push endpoint on the server.
-  Future<void> dropPushEndpoint({required String endpoint});
-
-  /// One edit to the draft, on this device at once: `set`, `add`,
-  /// `remove`, `up`, `down`.
-  ///
-  /// # Errors
-  /// `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
-  Future<CharterDraft> editCharterDraft({
-    required String op,
-    required String path,
-    required String value,
-    required String now,
-  });
-
-  /// Changes a line's words and kind; new words re-affirm it.
-  Future<void> editGuideLine({required String id, required String body, required String kind});
-
-  /// Replaces an entry's words.
-  Future<void> editJournalEntry({required String id, required String body});
-
-  Future<void> editMemory({required String id, required String text, required String kind});
-
-  /// Changes the words of the member's own post; the server decides again.
-  Future<PostOutcome> editPost({required String postId, required String body});
-
-  Future<List<Entry>> entries({required String accountId});
-
-  /// The guided-exercise catalogue.
-  Future<List<Exercise>> exercises();
-
-  /// A copy of everything the member owns, as JSON.
-  Future<String> exportData();
-
-  /// Finishes a run, keeping what the member wrote.
-  Future<void> finishExercise({
-    required String runId,
-    required List<ExerciseAnswer> answers,
-    String? closing,
-  });
-
-  Future<List<FeedItemView>> followingFeed({required String today});
-
-  /// Following's next older page, thirty posts per tap.
-  Future<List<FeedItemView>> followingFeedPage({required String today, String? before});
-
-  /// For you, ranked on the device.
-  Future<List<RankedPost>> forYou();
-
-  /// For you, whole: ranked posts with private moments woven in.
-  Future<List<FeedItemView>> forYouFeed({required String today});
-
-  /// Forgets one conversation kept on this device.
-  ///
-  /// # Errors
-  /// `Rejected` (`thread_not_found`); a vault write.
-  Future<void> forgetAssistantThread({required String threadId});
 
   /// Deletes one conversation: here, or on the server first (online).
   Future<void> forgetHrAdvisorThread({required String threadId});
 
   /// Forgets a run.
   Future<void> forgetHrFlowRun({required String id});
-
-  Future<void> forgetMemory({required String id});
-
-  /// Deletes every money check-in on this device; the settings stay.
-  Future<void> forgetMoneyFeelings();
-
-  /// The glance for the seven days ending `today`.
-  Future<Glance> glance({required String today});
-
-  /// The member's field guide.
-  Future<Guide> guide();
-
-  /// The guide's earlier versions, newest first.
-  Future<List<GuideVersion>> guideVersions();
-
-  /// The member's habits, each ticked or not on `day`.
-  Future<List<Habit>> habits({required String day});
-
-  /// Whether the house bot's posts are hidden ("Bot replies" off).
-  Future<bool> hideBots();
 
   /// The organization the member is working in.
   Future<HrMembership?> hrActiveMembership();
@@ -629,7 +228,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<String> hrAddCaseNote({required String caseId, required String body});
 
   /// Attaches a file to the next Advisor message, read on this device.
-  Future<HrAttachment> hrAdvisorAttach({required String name, required List<int> bytes});
+  Future<HrAttachment> hrAdvisorAttach({
+    required String name,
+    required List<int> bytes,
+  });
 
   /// What is attached to the next message, in order.
   Future<List<HrAttachment>> hrAdvisorAttachments();
@@ -707,7 +309,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Stripe's checkout for a plan (online), to open in the browser.
-  Future<String> hrBillingCheckout({required String plan, required String period});
+  Future<String> hrBillingCheckout({
+    required String plan,
+    required String period,
+  });
 
   /// Stripe's billing portal (online), to open in the browser.
   Future<String> hrBillingPortal();
@@ -730,7 +335,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<HrClosingOrganization>> hrClosingOrganizations();
 
   /// A signed document's completion record as text.
-  Future<HrExportFile> hrCompletionRecord({required String id, required String lang});
+  Future<HrExportFile> hrCompletionRecord({
+    required String id,
+    required String lang,
+  });
 
   /// HR's compliance score now, from the device's copy.
   Future<HrScore> hrComplianceScore();
@@ -747,7 +355,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Creates the member's organization (self-serve) and lets them in.
   /// `Rejected("waitlist")` or `Rejected("capacity_reached")` when the
   /// platform is full.
-  Future<HrDoor> hrCreateOrganization({required String name, String? legalName});
+  Future<HrDoor> hrCreateOrganization({
+    required String name,
+    String? legalName,
+  });
 
   /// The open cases' and tasks' due dates, soonest first (offline).
   Future<List<HrDeadline>> hrDeadlines();
@@ -756,7 +367,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> hrDeclineByToken({required String token});
 
   /// One document, its current version drawn, its trail and signers.
-  Future<HrDocumentDetail> hrDocument({required String id, required String lang});
+  Future<HrDocumentDetail> hrDocument({
+    required String id,
+    required String lang,
+  });
 
   /// A document's stored copies, newest first (offline).
   Future<List<HrStoredExport>> hrDocumentExports({required String id});
@@ -780,13 +394,20 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// A signed document as a watermarked PDF (online; owners and admins).
-  Future<HrExportFile> hrExportDocumentPdf({required String id, required String lang});
+  Future<HrExportFile> hrExportDocumentPdf({
+    required String id,
+    required String lang,
+  });
 
   /// The findings: open first, most severe first.
   Future<List<HrFinding>> hrFindings();
 
   /// Answers the step a run is at.
-  Future<HrFlowRun> hrFlowAnswer({required String id, String? answer, required String lang});
+  Future<HrFlowRun> hrFlowAnswer({
+    required String id,
+    String? answer,
+    required String lang,
+  });
 
   /// Goes back one step.
   Future<HrFlowRun> hrFlowBack({required String id, required String lang});
@@ -837,7 +458,11 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<HrMembership>> hrMemberships();
 
   /// The Advisor's facts, for one person, case or conversation when given.
-  Future<List<HrMemoryFact>> hrMemoryFacts({String? scope, String? entityId, required String lang});
+  Future<List<HrMemoryFact>> hrMemoryFacts({
+    String? scope,
+    String? entityId,
+    required String lang,
+  });
 
   /// The model providers, by name (online; staff only).
   Future<List<HrModelProvider>> hrModelProviders();
@@ -861,7 +486,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<HrPolicy>> hrPolicies();
 
   /// The records of `kind`, for one person when given.
-  Future<List<HrGenericRecord>> hrRecords({required String kind, String? personId});
+  Future<List<HrGenericRecord>> hrRecords({
+    required String kind,
+    String? personId,
+  });
 
   /// Registers a provider; its id (online; staff only).
   Future<String> hrRegisterModelProvider({
@@ -932,10 +560,16 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<AgentCap>> hrSetAgentCeiling({required List<AgentCap> caps});
 
   /// Moves an application to `status`, sent at the next sync.
-  Future<void> hrSetApplicationStatus({required String id, required String status});
+  Future<void> hrSetApplicationStatus({
+    required String id,
+    required String status,
+  });
 
   /// Changes a member's role (online).
-  Future<void> hrSetMemberRole({required String memberId, required String role});
+  Future<void> hrSetMemberRole({
+    required String memberId,
+    required String role,
+  });
 
   /// Changes a scoped member's modules and end date (online).
   Future<void> hrSetMemberScope({
@@ -945,7 +579,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Turns a provider on or off (online; staff only).
-  Future<void> hrSetModelProviderActive({required String providerId, required bool active});
+  Future<void> hrSetModelProviderActive({
+    required String providerId,
+    required bool active,
+  });
 
   /// Signs with the typed name and the signature's PNG; whether the
   /// document is now signed by everyone.
@@ -962,7 +599,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> hrSigningViewed({required String token});
 
   /// A signed link to a stored copy, good for an hour (online).
-  Future<String> hrStoredExportLink({required String exportId, required String lang});
+  Future<String> hrStoredExportLink({
+    required String exportId,
+    required String lang,
+  });
 
   /// Asks Dutiva for help (online); the request's reference.
   Future<HrTicket> hrSupportRequest({
@@ -981,207 +621,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Takes a document back from its signers (online).
   Future<void> hrVoidSignature({required String id});
 
-  /// Makes reviewed knowledge findable by Mira; how many are left.
-  Future<int> indexReviewedKnowledge();
-
-  /// Invest's server-computed calls and their measured track record
-  /// (ADR-0036); empty where the server refuses the tier.
-  Future<InvestCalls> investCalls();
-
-  /// The journal, newest first.
-  Future<List<JournalEntry>> journalEntries();
-
-  /// Which parts of the journey Mira may read (S7).
-  Future<JourneyPrivacy> journeyPrivacy();
-
-  /// Keeps what the member carried in: `imported`, no assistant consent.
-  Future<String> keepCarried({
-    required String text,
-    required String kind,
-    required bool deviceOnly,
-  });
-
-  /// Starts an exercise Mira suggested, on the member's yes.
-  Future<ExerciseRun> keepMiraExercise({required String messageId, required int index});
-
-  /// Adds a line Mira proposed, in the member's final words; returns its id.
-  Future<String> keepMiraGuideLine({
-    required String messageId,
-    required int index,
-    required String body,
-  });
-
-  /// Starts a path Mira suggested, on the member's yes.
-  Future<String> keepMiraPath({required String messageId, required int index});
-
-  /// Keeps a memory Mira proposed; returns the memory's id.
-  Future<String> keepMiraProposal({
-    required String messageId,
-    required int index,
-    required bool deviceOnly,
-  });
-
-  /// The review desk (staff only).
-  Future<ReviewDesk> knowledgeReview();
-
-  /// Whether the member is staff (the way to the review desk).
-  Future<bool> knowledgeStaff();
-
-  /// The Knowledge Centre's topics (members see published ones only).
-  Future<List<KnowledgeTopic>> knowledgeTopics();
-
   Future<String?> lastSyncAt();
-
-  /// Leaves the active path.
-  Future<void> leavePath({required String enrollmentId});
-
-  /// The library's reads in `lang`.
-  Future<List<LibraryRead>> libraryReads({required String lang});
-
-  /// Watches `topic` (`space`/`note_thread` with an id, `member`
-  /// without): `live` when joined and with each heartbeat, `changed`
-  /// when the screen should fetch again, `ended` last. The watch runs on
-  /// its own thread; cancelling the stream stops it within a heartbeat.
-  Stream<LiveEvent> liveWatch({required String topic, String? id});
-
-  /// Marks a circle opened; kept on this device only.
-  Future<void> markCheckinOpened({required String id});
-
-  /// Marks a milestone: the member's words and the day they chose.
-  Future<String> markMilestone({required String text, required String day});
-
-  /// The name on the member's account, if they gave one.
-  Future<String?> memberName();
-
-  Future<List<Memory>> memories();
-
-  Future<List<Memory>> memoriesDueForReview();
-
-  Future<Memory> memory({required String id});
-
-  /// Notes the milestone became a post.
-  Future<void> milestoneShared({required String id, required String postId});
-
-  /// The milestones the member marked in Story, newest first.
-  Future<List<MilestoneView>> milestones();
-
-  /// Mira's reflection on the check-in just saved, or `None`.
-  Future<String?> miraCheckinReflection({
-    int? mood,
-    int? energy,
-    int? sensoryLoad,
-    required String note,
-    required String lang,
-  });
-
-  /// Forgets the held turn: the send landed, or the member removed it.
-  Future<void> miraClearUnsent({required String threadId});
-
-  /// `helpful` or `unhelpful` on one of Mira's replies.
-  Future<void> miraFeedback({required String messageId, required String signal});
-
-  /// The member's answers on these replies.
-  Future<List<MiraFeedback>> miraFeedbackFor({required List<String> messageIds});
-
-  /// Mira's greeting for the member arriving, or `None`.
-  Future<String?> miraGreeting({required String lang});
-
-  /// Holds a crisis turn in the vault before its send is tried
-  /// (ADR-0005, decision 3), so the words survive a restart. One per
-  /// thread; a new one replaces the old. `InvalidMessage` when the
-  /// signal is not a crisis.
-  Future<void> miraHoldUnsent({
-    required String threadId,
-    required String message,
-    required String lang,
-    required List<Uint8List> photos,
-    required CrisisSignal signal,
-  });
-
-  /// A page of the conversation, oldest first.
-  Future<MiraPage> miraMessages({required String threadId, String? before});
-
-  /// A new conversation (the newest is reused while empty); its id.
-  Future<String> miraNewThread();
-
-  /// Sends the held turn when it still needs sending — on the
-  /// network's return, a foreground or a backoff, and on the member's
-  /// "Send now" (`force`). No double send: a newest page already
-  /// holding the words clears the hold instead. Streams like
-  /// `mira_send`.
-  Stream<MiraEvent> miraRetryUnsent({required String threadId, required bool force});
-
-  /// Sends the member's message; Mira's answer arrives on the stream.
-  /// Cancelling the stream stops reading (the server still saves the
-  /// reply). A failure arrives as the stream's error.
-  Stream<MiraEvent> miraSend({
-    required String threadId,
-    required String message,
-    required String lang,
-  });
-
-  /// As `mira_send`, with one to three photos (re-encoded on the device,
-  /// sent with this turn only); the words may be empty.
-  Stream<MiraEvent> miraSendWithPhotos({
-    required String threadId,
-    required String message,
-    required String lang,
-    required List<Uint8List> photos,
-  });
-
-  /// Takes back the member's message and what followed; its words.
-  Future<String> miraTakeBack({required String threadId, required String messageId});
-
-  /// The member's conversation with Mira (the newest, or a new one).
-  Future<String> miraThread();
-
-  /// The member's conversations, most recently active first.
-  Future<List<MiraThreadSummary>> miraThreads();
-
-  /// The unsent crisis turn the device holds: the thread's, or the
-  /// newest held one when none is named. Local — reads before any
-  /// network call, so the words and the route come back offline.
-  Future<MiraUnsent?> miraUnsent({String? threadId});
-
-  /// Today's private moments, in priority order.
-  Future<List<PrivateMomentView>> moments({required String today});
-
-  /// Hides a publisher's headlines (through the server).
-  ///
-  /// # Errors
-  /// `Rejected` (`source_required`), the online errors.
-  Future<void> muteNewsSource({required String source});
-
-  /// Muted handles, on the device.
-  Future<List<String>> mutedHandles();
-
-  /// Headlines for Today (`symbol` empty) or one holding, as of `now`
-  /// (RFC 3339 with the holder's offset; empty for the device's clock).
-  /// `expanded` shows a holding's rows past the first ones.
-  ///
-  /// # Errors
-  /// Another product or a bad time; a store failure.
-  Future<News> news({required String symbol, required String now, required bool expanded});
-
-  /// A thread's notes, oldest first; older with `before`.
-  Future<NoteThreadView> noteThread({required String threadId, String? before});
-
-  /// The notes inbox.
-  Future<NotesInbox> notes();
-
-  /// Opens (or creates) the encrypted database. `key` is 32 random bytes
-  /// the app keeps in the platform's secure store.
-  static Future<DutivaCore> open({
-    required String dbPath,
-    required List<int> key,
-    required String supabaseUrl,
-    required String anonKey,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpen(
-    dbPath: dbPath,
-    key: key,
-    supabaseUrl: supabaseUrl,
-    anonKey: anonKey,
-  );
 
   /// Dutiva HR's core (ADR-0020): an organization's records, no cash
   /// ledger, no personal vault. A database file and key of its own.
@@ -1197,375 +637,25 @@ abstract class DutivaCore implements RustOpaqueInterface {
     anonKey: anonKey,
   );
 
-  /// Wellness's core: its own account and memory vault, no cash ledger
-  /// (ADR-0002). Give it a database file and key of its own.
-  static Future<DutivaCore> openWellness({
-    required String dbPath,
-    required List<int> key,
-    required String supabaseUrl,
-    required String anonKey,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpenWellness(
-    dbPath: dbPath,
-    key: key,
-    supabaseUrl: supabaseUrl,
-    anonKey: anonKey,
-  );
-
-  /// What changed overnight, in `lang` (`en` or `fr`), at most five.
-  Future<List<OvernightItem>> overnight({required String lang});
-
-  /// The person's own model, if one is kept.
-  ///
-  /// # Errors
-  /// A product without an assistant; a vault read.
-  Future<OwnModel?> ownModel();
-
-  /// The models an address serves.
-  ///
-  /// # Errors
-  /// `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
-  Future<List<String>> ownModelProbe({required String url, String? key});
-
-  /// What Mira says in the member's voice: one part per sentence, in order.
-  Future<List<OwnSpeechPart>> ownSpeech({required String text, required String lang});
-
-  /// The member's own speech provider, if one is kept.
-  Future<OwnVoice?> ownVoice();
-
-  /// Pairs a move in s5 with the sign it answers, or unpairs it.
-  Future<void> pairGuideLine({required String id, String? signId});
-
-  /// The paths and the member's place on them.
-  Future<Paths> paths();
-
-  /// A link to show a photo, good for an hour.
-  Future<String> photoUrl({required String path});
-
-  /// The book marked at the last prices the device read.
-  Future<Portfolio> portfolio();
-
-  /// Posts or replies; the server decides what happens to it.
-  Future<PostOutcome> post({
-    required String spaceId,
-    String? parentId,
-    required String body,
-    String? mediaPath,
-    required String audience,
-  });
-
-  /// The seeded, always-offline preview book (two CAD accounts, nobody
-  /// signed in). For demos and previews; nothing reaches a network.
-  static Future<DutivaCore> preview() => RustLib.instance.api.crateApiCoreDutivaCorePreview();
-
-  /// Whether "Private moments in my feed" is on.
-  Future<bool> privateMomentsOn();
-
-  /// A handle's profile, with shared milestones and posts.
-  Future<CommunityProfile> profile({required String handle});
-
-  /// What the provider notes hold for the `days` days ending `today`.
-  Future<ProviderNote> providerNote({required String today, required int days});
-
-  /// This year's realized gains on sales, as CSV text, in `now`'s
-  /// calendar year (RFC 3339 with the device's offset).
-  ///
-  /// # Errors
-  /// A bad time; a store failure.
-  Future<String> realizedCsv({required String now});
-
-  /// Words in a reason, as the server counts them.
-  int reasonWords({required String text});
-
-  /// The device's recent check-ins, newest day first.
-  Future<List<Checkin>> recentCheckins();
-
-  Future<String> recordCash({
-    required String accountId,
-    required CashMove kind,
-    required String amount,
-    String? note,
-  });
-
-  /// A dividend paid on a holding.
-  ///
-  /// # Errors
-  /// `InvalidAmount`; `Rejected` (`position_not_found`), the online
-  /// errors.
-  Future<void> recordDividend({
-    required String accountId,
-    required String symbol,
-    required String amount,
-  });
-
-  /// Your record, newest first.
-  Future<List<RecordItem>> recordItems();
-
-  /// Records a trade already made elsewhere.
-  ///
-  /// # Errors
-  /// `Rejected` (as a draft, `invalid_date`, the server's own), the
-  /// online errors.
-  Future<void> recordPastTrade({required NewPastTrade trade});
-
-  /// A split on a holding: `ratio` new units for each one held.
-  ///
-  /// # Errors
-  /// `Rejected` (`invalid_ratio`, `position_not_found`), the online
-  /// errors.
-  Future<void> recordSplit({
-    required String accountId,
-    required String symbol,
-    required String ratio,
-  });
-
-  /// "I made this trade", through the server and its Charter.
-  ///
-  /// # Errors
-  /// `Rejected` (`order_not_open`, `invalid_price`, the server's own),
-  /// the online errors.
-  Future<TradeOutcome> recordTrade({required String id, required RecordTrade record});
-
-  Future<String> remember({required NewMemory new_});
-
-  /// The member's reminder settings, or the web's defaults.
-  Future<ReminderPrefs> reminderPrefs();
-
-  /// Removes a question; one that was reached needs a reason.
-  ///
-  /// # Errors
-  /// `Rejected` (`rewrite_reason_required`, `check_not_found`), the
-  /// online errors.
-  Future<void> removeCheck({required String thesisId, required String checkId, String? reason});
-
-  /// Removes a line (archived).
-  Future<void> removeGuideLine({required String id});
-
-  /// Removes a habit (archived).
-  Future<void> removeHabit({required String id});
-
-  /// Removes a record item.
-  Future<void> removeRecordItem({required String id});
-
-  /// Take a topic off.
-  Future<void> removeTopic({required String key});
-
-  /// Renames an account.
-  ///
-  /// # Errors
-  /// `Rejected("account_name")`, `AccountNotFound`, the online errors.
-  Future<void> renameAccount({required String id, required String name});
-
   /// Names a conversation on this device; an empty name goes back to
   /// its first words.
-  Future<void> renameHrAdvisorThread({required String threadId, required String title});
-
-  /// Gives a conversation the member's own title; empty resets it.
-  Future<void> renameMiraThread({required String threadId, required String title});
-
-  /// Reports a note.
-  Future<void> reportNote({required String messageId, required String reason, String? note});
-
-  /// Reports a post.
-  Future<void> reportPost({required String postId, required String reason, String? note});
+  Future<void> renameHrAdvisorThread({
+    required String threadId,
+    required String title,
+  });
 
   Future<void> requestCode({required String email});
-
-  /// Asks Tally to research ideas now (internal tier only).
-  Future<void> requestInvestIdeas();
-
-  /// Asks to write to a post's author.
-  Future<NoteRequestOutcome> requestNote({
-    required String postId,
-    required String body,
-    String? mediaPath,
-  });
-
-  /// Asks to write to a handle directly, from a profile or check-in.
-  Future<NoteRequestOutcome> requestNoteToHandle({
-    required String handle,
-    required String body,
-    String? mediaPath,
-  });
-
-  /// Accepts a request (the new thread's id) or lets it go.
-  Future<String?> respondNote({required String requestId, required bool accept});
-
-  /// Brings an earlier version back; the result is kept as a new one.
-  Future<void> restoreGuideVersion({required String versionId});
 
   /// Puts a vault's saved bytes back at `db_path` before it is opened
   /// there (the browser, ADR-0008); never over a vault already there.
   /// The bytes stay encrypted: only the key that wrote them opens them.
-  static Future<void> restoreVaultSnapshot({required String dbPath, required List<int> bytes}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreRestoreVaultSnapshot(dbPath: dbPath, bytes: bytes);
-
-  /// Decides one item: approve, publish, send back (with a note), retire.
-  Future<void> reviewKnowledgeItem({
-    required String kind,
-    required String key,
-    required String action,
-    String? note,
-  });
-
-  /// Marks a topic as looked at today.
-  ///
-  /// # Errors
-  /// `Rejected("topic_not_found")`, the online errors.
-  Future<void> reviewTopic({required String id});
-
-  Future<void> revokeAllMemoryConsent();
-
-  /// Sends the draft's unsent changes.
-  ///
-  /// # Errors
-  /// The online errors; the changes stay for the next try.
-  Future<void> saveCharterDraft();
-
-  /// Writes a business check with how it is measured: a new one, or a
-  /// change (a reached one loosened needs a reason).
-  ///
-  /// # Errors
-  /// `Rejected` (`check_question`, `check_bucket`, `check_driver`,
-  /// `check_operator`, `check_source`, `check_max`, `check_not_found`,
-  /// `rewrite_reason_required`, …), the online errors.
-  Future<void> saveCheck({required String thesisId, required CheckInput check, String? reason});
-
-  /// Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
-  Future<Checkin> saveCheckin({
-    required String day,
-    int? mood,
-    int? energy,
-    String? note,
-    int? sensoryLoad,
-    required bool miraReads,
-  });
-
-  /// Writes a check-up: a new one for a holding, or a change to its
-  /// reason or role; its id. One that is off track needs a reason.
-  ///
-  /// # Errors
-  /// `Rejected` (`checkup_text`, `invalid_intent`, `invalid_symbol`,
-  /// `invalid_asset_class`, `checkup_exists`, `thesis_not_found`,
-  /// `rewrite_reason_required`), the online errors.
-  Future<String> saveCheckup({required CheckupInput checkup});
-
-  /// Keeps a native device's push address (`apns` or `fcm`), saved
-  /// again whenever the OS rotates the token.
-  Future<void> saveDeviceToken({required String platform, required String token});
-
-  /// Writes a goal; its id.
-  ///
-  /// # Errors
-  /// `Rejected` (`goal_title`, `goal_metric`, `goal_op`, `goal_target`,
-  /// `invalid_date`, `goal_not_found`), the online errors.
-  Future<String> saveGoal({required GoalInput goal});
-
-  /// Keeps a version of the guide as it is now.
-  Future<void> saveGuideVersion();
-
-  /// Replaces the themes Tally researches (internal tier only).
-  Future<void> saveInvestIdeaThemes({required List<String> themes});
-
-  /// Keeps where to reach this browser or device for reminders: its push
-  /// endpoint and keys.
-  Future<void> savePushEndpoint({
-    required String endpoint,
-    required String p256Dh,
-    required String auth,
-  });
-
-  /// Adds or changes a recurring contribution.
-  ///
-  /// # Errors
-  /// `InvalidAmount`; `Rejected` (`invalid_cadence`, `invalid_date`,
-  /// `account_not_found`), the online errors.
-  Future<void> saveRecurring({required RecurringInput recurring});
-
-  /// Saves the member's reminder settings.
-  Future<void> saveReminderPrefs({required ReminderPrefs prefs});
-
-  /// Writes an alert rule: a new one, or a change to an editable one.
-  ///
-  /// # Errors
-  /// `Rejected` (`rule_name`, `invalid_cadence`, `rule_conditions`,
-  /// `rule_metric`, `rule_op`, `rule_value`, `rule_title`,
-  /// `invalid_symbol`, `rule_scope`, `rule_not_found`,
-  /// `rule_not_editable`), the online errors.
-  Future<void> saveRule({required RuleInput rule});
-
-  /// Keeps a "what if" by name.
-  ///
-  /// # Errors
-  /// `Rejected` (`scenario_name`, `invalid_shock`), the online errors.
-  Future<void> saveScenario({required String name, required List<StressShock> shocks});
-
-  /// Writes a topic; its id.
-  ///
-  /// # Errors
-  /// `Rejected` (`topic_theme`, `topic_direction`, `invalid_symbol`,
-  /// `topic_symbols`, `topic_note`, `topic_not_found`), the online
-  /// errors.
-  Future<String> saveTopic({required TopicInput topic});
-
-  /// The shelf: saved posts, newest save first.
-  Future<List<CommunityPost>> savedPosts();
-
-  /// Published posts in a room containing the words (two characters or more).
-  Future<List<CommunityPost>> searchRoom({required String spaceId, required String query});
-
-  /// Sends a note; the server decides it.
-  Future<PostOutcome> sendNote({required String threadId, required String body, String? mediaPath});
-
-  /// Saves the profile's one about line; the server moderates it.
-  Future<PostOutcome> setAbout({required String about});
-
-  /// An alert's triage: `new`, `acknowledged` or `dismissed`.
-  ///
-  /// # Errors
-  /// `Rejected("invalid_status")`, the online errors.
-  Future<void> setAlertStatus({required String id, required String status});
-
-  /// Chooses where the assistant thinks.
-  ///
-  /// # Errors
-  /// `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
-  Future<void> setAssistantBrain({required String brain});
-
-  /// Holds a shared check-in, or unholds it.
-  Future<void> setCheckinHeld({required String checkinId, required bool held});
-
-  /// Gives or takes back consent to services outside Canada.
-  Future<void> setCloudAiConsent({required bool allow});
-
-  /// The day's mode, as the member picks it (`None` clears it).
-  Future<Checkin> setDayMode({required String day, String? mode});
-
-  /// Points a line at one thing, or at nothing when both are `None`.
-  Future<void> setGuideLineLink({required String id, String? linkType, String? linkRef});
-
-  /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
-  Future<void> setGuideLineProvider({required String id, required bool include});
-
-  /// Lets Mira read a section, or stops her (never `s6`).
-  Future<void> setGuideSectionShared({required String section, required bool shared});
-
-  /// Ticks a habit on `day`, or unticks it.
-  Future<void> setHabitDone({required String id, required String day, required bool done});
-
-  /// Sets a habit's low-battery version; empty clears it.
-  Future<void> setHabitSmallVersion({required String id, required String text});
-
-  /// Blocks a handle, or unblocks it. Quiet — they are never told.
-  Future<void> setHandleBlocked({required String handle, required bool blocked});
-
-  /// Follows a handle, or unfollows it. Quiet — they are never told.
-  Future<void> setHandleFollowing({required String handle, required bool following});
-
-  /// Mutes a handle, or unmutes it. Quiet — they are never told.
-  Future<void> setHandleMuted({required String handle, required bool muted});
-
-  /// Hides or shows the house bot's posts (the device keeps it at once).
-  Future<void> setHideBots({required bool hidden});
+  static Future<void> restoreVaultSnapshot({
+    required String dbPath,
+    required List<int> bytes,
+  }) => RustLib.instance.api.crateApiCoreDutivaCoreRestoreVaultSnapshot(
+    dbPath: dbPath,
+    bytes: bytes,
+  );
 
   /// Works in another of the member's organizations.
   Future<void> setHrActiveOrganization({required String organizationId});
@@ -1574,303 +664,17 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> setHrAdvisorBrain({required String brain});
 
   /// Keeps the member's own model (`key`: `Some("")` forgets it).
-  Future<void> setHrAdvisorOwnModel({required String url, required String model, String? key});
-
-  /// Opens or closes one part of the journey to Mira (S7).
-  Future<void> setJourneyPrivacy({required String part_, required bool allowed});
-
-  Future<void> setMemoryConsent({required String id, required bool allow});
-
-  /// Returns the memory's id afterwards: moving it to the device gives it a new one.
-  Future<String> setMemoryDeviceOnly({required String id, required bool deviceOnly});
-
-  /// How the holder feels about money today: `settled`, `uneasy`, `anxious`,
-  /// or `skipped`. Stays on this device.
-  Future<Steady> setMoneyFeeling({required String day, required String feeling});
-
-  /// Keeps the person's own model and key or token (`Some("")` forgets
-  /// it, `None` keeps the one kept for the same address).
-  ///
-  /// # Errors
-  /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
-  /// empty model name; a vault write.
-  Future<void> setOwnModel({required String url, required String model, String? key});
-
-  /// Keeps the member's own provider: `https` anywhere or `http` at a private
-  /// address, the models and the voice's name, and their key (`None` keeps
-  /// the kept one, empty forgets it). A new address turns both switches off.
-  Future<void> setOwnVoice({
+  Future<void> setHrAdvisorOwnModel({
     required String url,
+    required String model,
     String? key,
-    required String ttsModel,
-    required String voice,
-    required String sttModel,
-  });
-
-  /// Her voice (`speak`) and her ears (`listen`) on the member's provider.
-  Future<void> setOwnVoiceUse({required bool speak, required bool listen});
-
-  /// Checks or unchecks a step of the active path.
-  Future<void> setPathStep({
-    required String enrollmentId,
-    required int position,
-    required bool done,
-  });
-
-  /// Holds a post, or unholds it — the feed's one gesture.
-  Future<void> setPostHeld({required String postId, required bool held});
-
-  /// Saves a post to the private shelf, or takes it off.
-  Future<void> setPostSaved({required String postId, required bool saved});
-
-  /// Turns private moments in the feed on or off.
-  Future<void> setPrivateMomentsOn({required bool on_});
-
-  /// Turns an alert rule on or off.
-  ///
-  /// # Errors
-  /// `Rejected("rule_not_found")`, the online errors.
-  Future<void> setRuleEnabled({required String id, required bool enabled});
-
-  /// Shows or hides hard-paywalled sources, on this device only.
-  ///
-  /// # Errors
-  /// Another product; a store failure.
-  Future<void> setShowPaywalled({required bool show_});
-
-  /// Joins or leaves a room.
-  Future<void> setSpaceJoined({required String spaceId, required bool joined});
-
-  /// The daily check-in on or off, and "Hide dollar amounts".
-  Future<void> setSteadySettings({required bool checkinOn, required bool hideAmounts});
-
-  /// Sets where the member's own records are kept. `Rejected`
-  /// (`unknown_storage`).
-  Future<void> setStorageMode({required String mode});
-
-  /// The person's say on one proposal: keeping a fact writes the memory;
-  /// keeping a symbol only marks it (the app watches it).
-  ///
-  /// # Errors
-  /// `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
-  /// refusals.
-  Future<void> settleAssistantProposal({
-    required String messageId,
-    required int index,
-    required bool keep,
-  });
-
-  /// Shares today's check-in to the row; the server decides its status.
-  Future<PostOutcome> shareCheckin({required String mood, String? line, required String lang});
-
-  /// Lets Mira read an entry, or takes that back.
-  Future<void> shareJournalEntry({required String id, required bool shared});
-
-  /// Shares a vault milestone as its own kind of post.
-  Future<PostOutcome> shareMilestone({
-    required String spaceId,
-    required String milestoneId,
-    required String audience,
-  });
-
-  /// Lets Mira read a record item, or takes that back.
-  Future<void> shareRecordItem({required String id, required bool shared});
-
-  /// Shares a check-in's note to the public square; the server decides it.
-  Future<PostOutcome> shareToSquare({required String note});
-
-  /// Today's shared check-in row: the member's own circle first.
-  Future<List<SharedCheckin>> sharedCheckins();
-
-  /// How many pages, record items and check-ins Mira may read, on this
-  /// device (S7: the count includes check-ins, and a part whose
-  /// journey switch is off counts nothing).
-  Future<int> sharedWithMiraCount();
-
-  /// "Show amounts anyway", for this day only.
-  Future<Steady> showAmountsToday({required String day});
-
-  /// Signs the draft with the holder's name (a reason from version 2).
-  ///
-  /// # Errors
-  /// `Rejected` (`draft_not_found`, `name_required`, `reason_required`,
-  /// the server's own), the online errors.
-  Future<void> signCharter({required String draftId, required String name, String? reason});
-
-  /// Signs the draft as the annual review: every test answered.
-  ///
-  /// # Errors
-  /// `Rejected` (`review_incomplete`, `name_required`,
-  /// `reason_required`, the server's own), the online errors.
-  Future<void> signCharterReview({
-    required String draftId,
-    required String name,
-    String? reason,
-    required List<ReviewAnswer> answers,
   });
 
   Future<void> signOut();
 
   Future<String?> signedInEmail();
 
-  /// The rooms, in order.
-  Future<List<CommunitySpace>> spaces();
-
-  /// Starts a draft on the server, from the Charter in force or blank.
-  ///
-  /// # Errors
-  /// The online errors.
-  Future<CharterDraft> startCharterDraft({required String now});
-
-  /// Starts a run of an exercise; returns its id.
-  Future<String> startExercise({required String exerciseId, required bool proposedByMira});
-
-  /// Starts a path (one active at a time); returns the enrolment's id.
-  Future<String> startPath({required String pathId});
-
-  /// Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
-  Future<Steady> steady({required String day});
-
-  /// Stops Mira reading every page, record item and check-in; how many
-  /// there were.
-  Future<int> stopSharingEverything();
-
-  /// Where the member's own records are kept: `synced` or `device`.
-  Future<String> storageMode();
-
-  /// The book under `shocks`, beside the book as it is.
-  ///
-  /// # Errors
-  /// `Rejected("invalid_shock")`; a store failure.
-  Future<Stress> stress({required List<StressShock> shocks});
-
-  /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
-  Future<Letter?> sundayLetter({required String today, required String lang, required bool write});
-
   Future<SyncResult> sync_();
-
-  /// A text said aloud by the product's own service: the audio.
-  Future<Uint8List> synthesize({required String text, required String lang});
-
-  /// Takes the member's own shared check-in down.
-  Future<void> takeDownCheckin({required String checkinId});
-
-  /// Tally's tab in `lang`: conversations and the review inbox.
-  ///
-  /// # Errors
-  /// Another product or language; a store failure.
-  Future<Tally> tally({required String lang});
-
-  /// Whether Tally can answer now.
-  ///
-  /// # Errors
-  /// The online errors.
-  Future<bool> tallyAvailable();
-
-  /// Tally interviews the holder on one article of the draft.
-  ///
-  /// # Errors
-  /// `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`)
-  /// and `tally_send`'s.
-  Future<TallySent> tallyInterview({
-    String? threadId,
-    required String text,
-    required String lang,
-    required String article,
-  });
-
-  /// One conversation's messages, oldest first, in `lang`.
-  ///
-  /// # Errors
-  /// Another product or language; a store failure.
-  Future<List<TallyMessage>> tallyMessages({required String threadId, required String lang});
-
-  /// `helpful`, `incorrect`, `unclear` or `risky` on one answer.
-  ///
-  /// # Errors
-  /// `Rejected` (`unknown_reaction`, `message_not_found`), the online
-  /// errors.
-  Future<void> tallyReact({
-    required String threadId,
-    required String messageId,
-    required String event,
-  });
-
-  /// Sends a message to Tally, asked in `lang`; a crisis turn is never
-  /// sent. It goes where Tally thinks (`assistant_brain`).
-  ///
-  /// # Errors
-  /// `Rejected` (`empty_message`, `message_too_long`, `device_brain`,
-  /// `thread_on_device`, `no_own_model`, `needs_key`, the server's own),
-  /// the online errors.
-  Future<TallySent> tallySend({String? threadId, required String text, required String lang});
-
-  /// Takes back the proposals one answer filed.
-  ///
-  /// # Errors
-  /// `Rejected` (`already_undone`), the online errors.
-  Future<void> tallyUndo({required String threadId, required String messageId});
-
-  /// Every kind of bet with its starting points.
-  Future<List<ThesisArchetype>> thesisArchetypes();
-
-  /// A thread with its replies.
-  Future<CommunityThread> thread({required String postId});
-
-  Future<List<CommunityPost>> threads({required String spaceId, String? before});
-
-  /// The "not interested" keys.
-  Future<List<String>> topicBlocks();
-
-  /// A room's threads, 30 at a time.
-  /// The server's fixed topic list, in order.
-  Future<List<CommunityTopic>> topicList();
-
-  /// The member's topics, oldest first — never sent anywhere.
-  Future<List<TopicView>> topics();
-
-  /// Everything the Trades screen shows, as of `now` (RFC 3339; empty
-  /// for the device's clock).
-  ///
-  /// # Errors
-  /// Another product or a bad time; a store failure.
-  Future<Trades> trades({required String now});
-
-  /// One phrase (16-bit mono PCM at `sample_rate`) to text, through the
-  /// product's own service; nothing is kept.
-  Future<String> transcribe({
-    required List<int> pcm,
-    required int sampleRate,
-    required String lang,
-  });
-
-  /// Unblocks someone, by the inbox's key.
-  Future<void> unblock({required String key});
-
-  /// Undo a "not interested".
-  Future<void> unblockTopic({required String key});
-
-  /// Takes a milestone mark off.
-  Future<void> unmarkMilestone({required String id});
-
-  /// Shows a muted publisher's headlines again (through the server).
-  ///
-  /// # Errors
-  /// The online errors.
-  Future<void> unmuteNewsSource({required String source});
-
-  /// Takes an instrument off the watchlist.
-  ///
-  /// # Errors
-  /// The online errors.
-  Future<void> unwatch({required String id});
-
-  /// Uploads a photo the member picked (re-encoded, no metadata); its path.
-  Future<String> uploadPhoto({required List<int> bytes});
-
-  /// The whole book's value over the last `days` daily checks (2 to
-  /// 400), with the market index over the same days.
-  Future<ValueTrend> valueTrend({required int days});
 
   /// How many changes the vault has taken since it opened; a new
   /// snapshot is worth keeping when this moves.
@@ -1881,39 +685,6 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<Uint8List> vaultSnapshot();
 
   Future<void> verifyCode({required String email, required String code});
-
-  /// What the product's speech service can do.
-  Future<VoiceCaps> voiceCaps();
-
-  /// The voice the service speaks a call in: `own@1` while the member's
-  /// provider speaks, else empty.
-  Future<String> voiceServerVoice({required String lang});
-
-  /// Adds an instrument to the watchlist.
-  ///
-  /// # Errors
-  /// `Rejected` (`invalid_symbol`, `already_watched`), the online errors.
-  Future<void> watch({required String symbol, required String assetClass});
-
-  /// Wellness's seeded, always-offline preview vault: sample memories in
-  /// every state, no ledger, nobody signed in.
-  static Future<DutivaCore> wellnessPreview() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreWellnessPreview();
-
-  /// Drops a risk edit still waiting.
-  ///
-  /// # Errors
-  /// `Rejected` (`nothing_waiting`), the online errors.
-  Future<void> withdrawCharter({required String id});
-
-  /// "Your days": earlier days with a check-in, a habit kept or a journal
-  /// entry, and today for its entries; newest first. `offset_minutes` is
-  /// the member's offset east of UTC.
-  Future<List<DayCard>> yourDays({
-    required String today,
-    required int count,
-    required int offsetMinutes,
-  });
 }
 
 /// One account on the ledger screen.
@@ -2115,7 +886,11 @@ class AgentRun {
   /// Pending proposals that expired.
   final int expired;
 
-  const AgentRun({required this.proposed, required this.done, required this.expired});
+  const AgentRun({
+    required this.proposed,
+    required this.done,
+    required this.expired,
+  });
 
   @override
   int get hashCode => proposed.hashCode ^ done.hashCode ^ expired.hashCode;
@@ -2305,10 +1080,16 @@ class AssistantEvent {
   final AssistantTurn? turn;
   final AssistantReply? reply;
 
-  const AssistantEvent({required this.kind, required this.text, this.turn, this.reply});
+  const AssistantEvent({
+    required this.kind,
+    required this.text,
+    this.turn,
+    this.reply,
+  });
 
   @override
-  int get hashCode => kind.hashCode ^ text.hashCode ^ turn.hashCode ^ reply.hashCode;
+  int get hashCode =>
+      kind.hashCode ^ text.hashCode ^ turn.hashCode ^ reply.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2336,7 +1117,11 @@ class AssistantReply {
   });
 
   @override
-  int get hashCode => threadId.hashCode ^ messageId.hashCode ^ text.hashCode ^ proposals.hashCode;
+  int get hashCode =>
+      threadId.hashCode ^
+      messageId.hashCode ^
+      text.hashCode ^
+      proposals.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2414,7 +1199,10 @@ class BiText {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is BiText && runtimeType == other.runtimeType && en == other.en && fr == other.fr;
+      other is BiText &&
+          runtimeType == other.runtimeType &&
+          en == other.en &&
+          fr == other.fr;
 }
 
 /// Someone the member blocked.
@@ -2785,7 +1573,11 @@ class CapacityFactor {
   final int points;
   final int max;
 
-  const CapacityFactor({required this.id, required this.points, required this.max});
+  const CapacityFactor({
+    required this.id,
+    required this.points,
+    required this.max,
+  });
 
   @override
   int get hashCode => id.hashCode ^ points.hashCode ^ max.hashCode;
@@ -2954,7 +1746,8 @@ class CharterArticle {
   });
 
   @override
-  int get hashCode => id.hashCode ^ errors.hashCode ^ warns.hashCode ^ compiled.hashCode;
+  int get hashCode =>
+      id.hashCode ^ errors.hashCode ^ warns.hashCode ^ compiled.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3095,7 +1888,11 @@ class CharterFinding {
 
   @override
   int get hashCode =>
-      id.hashCode ^ severity.hashCode ^ article.hashCode ^ subject.hashCode ^ count.hashCode;
+      id.hashCode ^
+      severity.hashCode ^
+      article.hashCode ^
+      subject.hashCode ^
+      count.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3311,7 +2108,11 @@ class CharterWaiting {
 
   @override
   int get hashCode =>
-      id.hashCode ^ version.hashCode ^ effectiveAt.hashCode ^ canConfirm.hashCode ^ reason.hashCode;
+      id.hashCode ^
+      version.hashCode ^
+      effectiveAt.hashCode ^
+      canConfirm.hashCode ^
+      reason.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3635,7 +2436,11 @@ class CheckupDriver {
 
   @override
   int get hashCode =>
-      id.hashCode ^ text.hashCode ^ ownText.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
+      id.hashCode ^
+      text.hashCode ^
+      ownText.hashCode ^
+      category.hashCode ^
+      checkpointDate.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3664,7 +2469,8 @@ class CheckupHistoryDiff {
   });
 
   @override
-  int get hashCode => field.hashCode ^ added.hashCode ^ removed.hashCode ^ changed.hashCode;
+  int get hashCode =>
+      field.hashCode ^ added.hashCode ^ removed.hashCode ^ changed.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -4155,7 +2961,8 @@ class CommunityPulse {
   });
 
   @override
-  int get hashCode => square.hashCode ^ posts.hashCode ^ weekCount.hashCode ^ rooms.hashCode;
+  int get hashCode =>
+      square.hashCode ^ posts.hashCode ^ weekCount.hashCode ^ rooms.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -4286,7 +3093,8 @@ class CommunityTopic {
   });
 
   @override
-  int get hashCode => key.hashCode ^ nameEn.hashCode ^ nameFr.hashCode ^ position.hashCode;
+  int get hashCode =>
+      key.hashCode ^ nameEn.hashCode ^ nameFr.hashCode ^ position.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -4312,7 +3120,11 @@ class CompiledLine {
   /// What fills it, in order.
   final List<String> args;
 
-  const CompiledLine({required this.kind, required this.key, required this.args});
+  const CompiledLine({
+    required this.kind,
+    required this.key,
+    required this.args,
+  });
 
   @override
   int get hashCode => kind.hashCode ^ key.hashCode ^ args.hashCode;
@@ -4399,10 +3211,16 @@ class DriverInput {
   /// A milestone's date to check it by (`YYYY-MM-DD`).
   final String? checkpointDate;
 
-  const DriverInput({this.id, required this.text, required this.category, this.checkpointDate});
+  const DriverInput({
+    this.id,
+    required this.text,
+    required this.category,
+    this.checkpointDate,
+  });
 
   @override
-  int get hashCode => id.hashCode ^ text.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
+  int get hashCode =>
+      id.hashCode ^ text.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -4731,7 +3549,8 @@ class FeedItemView {
   const FeedItemView({required this.kind, this.post, this.reason, this.moment});
 
   @override
-  int get hashCode => kind.hashCode ^ post.hashCode ^ reason.hashCode ^ moment.hashCode;
+  int get hashCode =>
+      kind.hashCode ^ post.hashCode ^ reason.hashCode ^ moment.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -4770,7 +3589,10 @@ class GentleChecks {
 
   @override
   int get hashCode =>
-      tooLong.hashCode ^ kinder.hashCode ^ namesLabel.hashCode ^ needsFullDay.hashCode;
+      tooLong.hashCode ^
+      kinder.hashCode ^
+      namesLabel.hashCode ^
+      needsFullDay.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5137,7 +3959,8 @@ class GuideVersion {
   });
 
   @override
-  int get hashCode => id.hashCode ^ createdAt.hashCode ^ reason.hashCode ^ lineCount.hashCode;
+  int get hashCode =>
+      id.hashCode ^ createdAt.hashCode ^ reason.hashCode ^ lineCount.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5177,7 +4000,11 @@ class Habit {
 
   @override
   int get hashCode =>
-      id.hashCode ^ name.hashCode ^ smallVersion.hashCode ^ done.hashCode ^ pendingSync.hashCode;
+      id.hashCode ^
+      name.hashCode ^
+      smallVersion.hashCode ^
+      done.hashCode ^
+      pendingSync.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5309,7 +4136,11 @@ class HeldState {
   });
 
   @override
-  int get hashCode => symbol.hashCode ^ assetClass.hashCode ^ state.hashCode ^ checkupId.hashCode;
+  int get hashCode =>
+      symbol.hashCode ^
+      assetClass.hashCode ^
+      state.hashCode ^
+      checkupId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5450,7 +4281,8 @@ class HrActionOutcome {
   });
 
   @override
-  int get hashCode => status.hashCode ^ entityId.hashCode ^ count.hashCode ^ items.hashCode;
+  int get hashCode =>
+      status.hashCode ^ entityId.hashCode ^ count.hashCode ^ items.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5636,7 +4468,8 @@ class HrAdvisorThread {
   });
 
   @override
-  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
+  int get hashCode =>
+      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5672,7 +4505,8 @@ class HrAdvisorTurn {
   });
 
   @override
-  int get hashCode => kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
+  int get hashCode =>
+      kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5977,11 +4811,19 @@ class HrAssessment {
   /// The authenticity scores.
   final HrAuthenticity? scores;
 
-  const HrAssessment({this.screening, this.workSample, this.interview, this.scores});
+  const HrAssessment({
+    this.screening,
+    this.workSample,
+    this.interview,
+    this.scores,
+  });
 
   @override
   int get hashCode =>
-      screening.hashCode ^ workSample.hashCode ^ interview.hashCode ^ scores.hashCode;
+      screening.hashCode ^
+      workSample.hashCode ^
+      interview.hashCode ^
+      scores.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6021,7 +4863,11 @@ class HrAttachment {
 
   @override
   int get hashCode =>
-      id.hashCode ^ kind.hashCode ^ name.hashCode ^ size.hashCode ^ truncated.hashCode;
+      id.hashCode ^
+      kind.hashCode ^
+      name.hashCode ^
+      size.hashCode ^
+      truncated.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6212,7 +5058,8 @@ class HrCase {
     this.syncError,
   });
 
-  static Future<HrCase> default_() => RustLib.instance.api.crateApiCoreHrCaseDefault();
+  static Future<HrCase> default_() =>
+      RustLib.instance.api.crateApiCoreHrCaseDefault();
 
   @override
   int get hashCode =>
@@ -6398,7 +5245,10 @@ class HrClosingOrganization {
 
   @override
   int get hashCode =>
-      organizationId.hashCode ^ name.hashCode ^ requestedAt.hashCode ^ purgeAfter.hashCode;
+      organizationId.hashCode ^
+      name.hashCode ^
+      requestedAt.hashCode ^
+      purgeAfter.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6469,10 +5319,16 @@ class HrDeadline {
   /// The day it is due (`YYYY-MM-DD`).
   final String date;
 
-  const HrDeadline({required this.kind, required this.id, required this.title, required this.date});
+  const HrDeadline({
+    required this.kind,
+    required this.id,
+    required this.title,
+    required this.date,
+  });
 
   @override
-  int get hashCode => kind.hashCode ^ id.hashCode ^ title.hashCode ^ date.hashCode;
+  int get hashCode =>
+      kind.hashCode ^ id.hashCode ^ title.hashCode ^ date.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6627,10 +5483,16 @@ class HrDocEvent {
   /// When (RFC 3339).
   final String? at;
 
-  const HrDocEvent({required this.event, required this.actor, this.meta, this.at});
+  const HrDocEvent({
+    required this.event,
+    required this.actor,
+    this.meta,
+    this.at,
+  });
 
   @override
-  int get hashCode => event.hashCode ^ actor.hashCode ^ meta.hashCode ^ at.hashCode;
+  int get hashCode =>
+      event.hashCode ^ actor.hashCode ^ meta.hashCode ^ at.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6778,7 +5640,8 @@ class HrDocumentDetail {
   });
 
   @override
-  int get hashCode => document.hashCode ^ blocks.hashCode ^ events.hashCode ^ signers.hashCode;
+  int get hashCode =>
+      document.hashCode ^ blocks.hashCode ^ events.hashCode ^ signers.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6944,7 +5807,8 @@ class HrExportFile {
   });
 
   @override
-  int get hashCode => name.hashCode ^ mime.hashCode ^ bytes.hashCode ^ exportId.hashCode;
+  int get hashCode =>
+      name.hashCode ^ mime.hashCode ^ bytes.hashCode ^ exportId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -6985,7 +5849,11 @@ class HrFieldSpec {
 
   @override
   int get hashCode =>
-      key.hashCode ^ kind.hashCode ^ required_.hashCode ^ options.hashCode ^ max.hashCode;
+      key.hashCode ^
+      kind.hashCode ^
+      required_.hashCode ^
+      options.hashCode ^
+      max.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -7070,7 +5938,8 @@ class HrFinding {
     this.syncError,
   });
 
-  static Future<HrFinding> default_() => RustLib.instance.api.crateApiCoreHrFindingDefault();
+  static Future<HrFinding> default_() =>
+      RustLib.instance.api.crateApiCoreHrFindingDefault();
 
   @override
   int get hashCode =>
@@ -7137,7 +6006,11 @@ class HrFlowDomain {
   /// Points available.
   final int max;
 
-  const HrFlowDomain({required this.domain, required this.total, required this.max});
+  const HrFlowDomain({
+    required this.domain,
+    required this.total,
+    required this.max,
+  });
 
   @override
   int get hashCode => domain.hashCode ^ total.hashCode ^ max.hashCode;
@@ -7558,7 +6431,11 @@ class HrGuideBlock {
 
   @override
   int get hashCode =>
-      kind.hashCode ^ text.hashCode ^ items.hashCode ^ instead.hashCode ^ notThis.hashCode;
+      kind.hashCode ^
+      text.hashCode ^
+      items.hashCode ^
+      instead.hashCode ^
+      notThis.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -7738,10 +6615,16 @@ class HrInvitation {
   /// When it expires (RFC 3339).
   final String? expiresAt;
 
-  const HrInvitation({required this.id, required this.email, required this.role, this.expiresAt});
+  const HrInvitation({
+    required this.id,
+    required this.email,
+    required this.role,
+    this.expiresAt,
+  });
 
   @override
-  int get hashCode => id.hashCode ^ email.hashCode ^ role.hashCode ^ expiresAt.hashCode;
+  int get hashCode =>
+      id.hashCode ^ email.hashCode ^ role.hashCode ^ expiresAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8380,7 +7263,8 @@ class HrObligation {
     this.syncError,
   });
 
-  static Future<HrObligation> default_() => RustLib.instance.api.crateApiCoreHrObligationDefault();
+  static Future<HrObligation> default_() =>
+      RustLib.instance.api.crateApiCoreHrObligationDefault();
 
   @override
   int get hashCode =>
@@ -8542,7 +7426,8 @@ class HrOvertimePay {
   });
 
   @override
-  int get hashCode => hours.hashCode ^ threshold.hashCode ^ rate.hashCode ^ pay.hashCode;
+  int get hashCode =>
+      hours.hashCode ^ threshold.hashCode ^ rate.hashCode ^ pay.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8578,7 +7463,8 @@ class HrOwnModel {
   });
 
   @override
-  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+  int get hashCode =>
+      url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8660,7 +7546,8 @@ class HrPerson {
     this.syncError,
   });
 
-  static Future<HrPerson> default_() => RustLib.instance.api.crateApiCoreHrPersonDefault();
+  static Future<HrPerson> default_() =>
+      RustLib.instance.api.crateApiCoreHrPersonDefault();
 
   @override
   int get hashCode =>
@@ -8737,7 +7624,8 @@ class HrPolicy {
     this.syncError,
   });
 
-  static Future<HrPolicy> default_() => RustLib.instance.api.crateApiCoreHrPolicyDefault();
+  static Future<HrPolicy> default_() =>
+      RustLib.instance.api.crateApiCoreHrPolicyDefault();
 
   @override
   int get hashCode =>
@@ -8792,7 +7680,11 @@ class HrProposedAction {
 
   @override
   int get hashCode =>
-      tool.hashCode ^ summary.hashCode ^ params.hashCode ^ writes.hashCode ^ allowed.hashCode;
+      tool.hashCode ^
+      summary.hashCode ^
+      params.hashCode ^
+      writes.hashCode ^
+      allowed.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8890,7 +7782,11 @@ class HrRendered {
   /// Merge fields in all.
   final int total;
 
-  const HrRendered({required this.blocks, required this.filled, required this.total});
+  const HrRendered({
+    required this.blocks,
+    required this.filled,
+    required this.total,
+  });
 
   @override
   int get hashCode => blocks.hashCode ^ filled.hashCode ^ total.hashCode;
@@ -8928,7 +7824,10 @@ class HrScore {
 
   @override
   int get hashCode =>
-      score.hashCode ^ capped.hashCode ^ openCritical.hashCode ^ components.hashCode;
+      score.hashCode ^
+      capped.hashCode ^
+      openCritical.hashCode ^
+      components.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8955,10 +7854,16 @@ class HrScoreComponent {
   /// The share done, 0 to 100; `None` when nothing counts.
   final int? pct;
 
-  const HrScoreComponent({required this.key, required this.done, required this.total, this.pct});
+  const HrScoreComponent({
+    required this.key,
+    required this.done,
+    required this.total,
+    this.pct,
+  });
 
   @override
-  int get hashCode => key.hashCode ^ done.hashCode ^ total.hashCode ^ pct.hashCode;
+  int get hashCode =>
+      key.hashCode ^ done.hashCode ^ total.hashCode ^ pct.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -8982,7 +7887,11 @@ class HrScoreSnapshot {
   /// The organization's headcount that month, if known.
   final int? headcount;
 
-  const HrScoreSnapshot({required this.month, required this.score, this.headcount});
+  const HrScoreSnapshot({
+    required this.month,
+    required this.score,
+    this.headcount,
+  });
 
   @override
   int get hashCode => month.hashCode ^ score.hashCode ^ headcount.hashCode;
@@ -9298,7 +8207,10 @@ class HrSkill {
 
   @override
   int get hashCode =>
-      skill.hashCode ^ demonstrated.hashCode ^ evidence.hashCode ^ proficiency.hashCode;
+      skill.hashCode ^
+      demonstrated.hashCode ^
+      evidence.hashCode ^
+      proficiency.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9325,10 +8237,16 @@ class HrStoredExport {
   /// When.
   final String? createdAt;
 
-  const HrStoredExport({required this.id, required this.version, this.sizeBytes, this.createdAt});
+  const HrStoredExport({
+    required this.id,
+    required this.version,
+    this.sizeBytes,
+    this.createdAt,
+  });
 
   @override
-  int get hashCode => id.hashCode ^ version.hashCode ^ sizeBytes.hashCode ^ createdAt.hashCode;
+  int get hashCode =>
+      id.hashCode ^ version.hashCode ^ sizeBytes.hashCode ^ createdAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -9398,7 +8316,8 @@ class HrTask {
     this.syncError,
   });
 
-  static Future<HrTask> default_() => RustLib.instance.api.crateApiCoreHrTaskDefault();
+  static Future<HrTask> default_() =>
+      RustLib.instance.api.crateApiCoreHrTaskDefault();
 
   @override
   int get hashCode =>
@@ -9516,7 +8435,11 @@ class HrTemplateCategory {
   /// What it holds.
   final String description;
 
-  const HrTemplateCategory({required this.id, required this.name, required this.description});
+  const HrTemplateCategory({
+    required this.id,
+    required this.name,
+    required this.description,
+  });
 
   @override
   int get hashCode => id.hashCode ^ name.hashCode ^ description.hashCode;
@@ -9694,7 +8617,11 @@ class HrTerminationPay {
   final String weeklyWage;
   final String pay;
 
-  const HrTerminationPay({required this.weeks, required this.weeklyWage, required this.pay});
+  const HrTerminationPay({
+    required this.weeks,
+    required this.weeklyWage,
+    required this.pay,
+  });
 
   @override
   int get hashCode => weeks.hashCode ^ weeklyWage.hashCode ^ pay.hashCode;
@@ -9832,7 +8759,11 @@ class InvestAlert {
 
   @override
   int get hashCode =>
-      id.hashCode ^ symbol.hashCode ^ text.hashCode ^ status.hashCode ^ createdAt.hashCode;
+      id.hashCode ^
+      symbol.hashCode ^
+      text.hashCode ^
+      status.hashCode ^
+      createdAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -10154,7 +9085,10 @@ class JourneyPrivacy {
 
   @override
   int get hashCode =>
-      moodChart.hashCode ^ milestones.hashCode ^ journal.hashCode ^ patterns.hashCode;
+      moodChart.hashCode ^
+      milestones.hashCode ^
+      journal.hashCode ^
+      patterns.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -10398,7 +9332,11 @@ class LinkCandidate {
   /// What it is called (a habit's name, an exercise's title; a pause's id).
   final String label;
 
-  const LinkCandidate({required this.linkType, required this.linkRef, required this.label});
+  const LinkCandidate({
+    required this.linkType,
+    required this.linkRef,
+    required this.label,
+  });
 
   @override
   int get hashCode => linkType.hashCode ^ linkRef.hashCode ^ label.hashCode;
@@ -10440,7 +9378,11 @@ class LocalProposal {
 
   @override
   int get hashCode =>
-      messageId.hashCode ^ index.hashCode ^ kind.hashCode ^ value.hashCode ^ state.hashCode;
+      messageId.hashCode ^
+      index.hashCode ^
+      kind.hashCode ^
+      value.hashCode ^
+      state.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -10556,7 +9498,11 @@ class MilestoneView {
 
   @override
   int get hashCode =>
-      id.hashCode ^ text.hashCode ^ day.hashCode ^ createdAt.hashCode ^ sharedPostId.hashCode;
+      id.hashCode ^
+      text.hashCode ^
+      day.hashCode ^
+      createdAt.hashCode ^
+      sharedPostId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -10856,7 +9802,11 @@ class MiraSource {
 
   @override
   int get hashCode =>
-      slug.hashCode ^ title.hashCode ^ kind.hashCode ^ sourceLabel.hashCode ^ sourceUrl.hashCode;
+      slug.hashCode ^
+      title.hashCode ^
+      kind.hashCode ^
+      sourceLabel.hashCode ^
+      sourceUrl.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -11428,7 +10378,11 @@ class NoteRequestOutcome {
   final String? reason;
   final bool crisis;
 
-  const NoteRequestOutcome({required this.status, this.reason, required this.crisis});
+  const NoteRequestOutcome({
+    required this.status,
+    this.reason,
+    required this.crisis,
+  });
 
   @override
   int get hashCode => status.hashCode ^ reason.hashCode ^ crisis.hashCode;
@@ -11466,7 +10420,11 @@ class NoteThread {
   });
 
   @override
-  int get hashCode => id.hashCode ^ otherHandle.hashCode ^ lastAt.hashCode ^ lastFromThem.hashCode;
+  int get hashCode =>
+      id.hashCode ^
+      otherHandle.hashCode ^
+      lastAt.hashCode ^
+      lastFromThem.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -11502,7 +10460,10 @@ class NoteThreadView {
 
   @override
   int get hashCode =>
-      otherHandle.hashCode ^ blocked.hashCode ^ messages.hashCode ^ hasMore.hashCode;
+      otherHandle.hashCode ^
+      blocked.hashCode ^
+      messages.hashCode ^
+      hasMore.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -11537,7 +10498,8 @@ class NotesInbox {
   });
 
   @override
-  int get hashCode => incoming.hashCode ^ sent.hashCode ^ threads.hashCode ^ blocked.hashCode;
+  int get hashCode =>
+      incoming.hashCode ^ sent.hashCode ^ threads.hashCode ^ blocked.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -11589,7 +10551,8 @@ class OwnModel {
   });
 
   @override
-  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+  int get hashCode =>
+      url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -11818,6 +10781,704 @@ class Paths {
           enrollments == other.enrollments;
 }
 
+/// Keeps the shared adapter record codecs in the transitional monolithic
+/// glue while product surfaces still share their Dart type identity. This is
+/// data-only: the monolith no longer exposes Invest or Wellness behavior.
+class PersonalTypeCodecSeam {
+  final Account? account;
+  final AgentCap? agentCap;
+  final AgentProposal? agentProposal;
+  final AgentRun? agentRun;
+  final AgentSettings? agentSettings;
+  final AgentStep? agentStep;
+  final AlertRule? alertRule;
+  final AssistantEvent? assistantEvent;
+  final AssistantReply? assistantReply;
+  final AssistantTurn? assistantTurn;
+  final BusinessCheck? businessCheck;
+  final CallExit? callExit;
+  final CallPlacement? callPlacement;
+  final CallReason? callReason;
+  final CallSize? callSize;
+  final CallTaxEstimate? callTaxEstimate;
+  final CallTranche? callTranche;
+  final CapacityFactor? capacityFactor;
+  final CashMove? cashMove;
+  final CashTotal? cashTotal;
+  final Charter? charter;
+  final CharterArticle? charterArticle;
+  final CharterDecision? charterDecision;
+  final CharterDraft? charterDraft;
+  final CharterFinding? charterFinding;
+  final CharterGoalRead? charterGoalRead;
+  final CharterMath? charterMath;
+  final CharterRule? charterRule;
+  final CharterWaiting? charterWaiting;
+  final ChatLine? chatLine;
+  final CheckInput? checkInput;
+  final Checkup? checkup;
+  final CheckupDriver? checkupDriver;
+  final CheckupHistoryDiff? checkupHistoryDiff;
+  final CheckupHistoryEntry? checkupHistoryEntry;
+  final CheckupInput? checkupInput;
+  final CheckupReason? checkupReason;
+  final Checkups? checkups;
+  final CompiledLine? compiledLine;
+  final DriverInput? driverInput;
+  final DropLine? dropLine;
+  final Entry? entry;
+  final Failure? failure;
+  final FailureKind? failureKind;
+  final GoalInput? goalInput;
+  final GoalMath? goalMath;
+  final Headline? headline;
+  final HeldState? heldState;
+  final Holding? holding;
+  final InvestAlert? investAlert;
+  final InvestCall? investCall;
+  final InvestCallScore? investCallScore;
+  final InvestCalls? investCalls;
+  final InvestGoal? investGoal;
+  final LocalProposal? localProposal;
+  final Memory? memory;
+  final NewMemory? newMemory;
+  final NewPastTrade? newPastTrade;
+  final NewTrade? newTrade;
+  final News? news;
+  final NewsDay? newsDay;
+  final OvernightItem? overnightItem;
+  final OwnModel? ownModel;
+  final OwnRule? ownRule;
+  final Portfolio? portfolio;
+  final RecordTrade? recordTrade;
+  final Recurring? recurring;
+  final RecurringInput? recurringInput;
+  final RehearsalDrop? rehearsalDrop;
+  final ReviewAnswer? reviewAnswer;
+  final RiskRead? riskRead;
+  final RuleCondition? ruleCondition;
+  final RuleConditionInput? ruleConditionInput;
+  final RuleInput? ruleInput;
+  final RulesPack? rulesPack;
+  final ScanTopic? scanTopic;
+  final Scenario? scenario;
+  final Steady? steady;
+  final Stress? stress;
+  final StressLeg? stressLeg;
+  final StressShock? stressShock;
+  final SyncResult? syncResult;
+  final Tally? tally;
+  final TallyMessage? tallyMessage;
+  final TallySent? tallySent;
+  final TallySuggestion? tallySuggestion;
+  final TallyThread? tallyThread;
+  final ThesisArchetype? thesisArchetype;
+  final ThesisFinding? thesisFinding;
+  final TopicInput? topicInput;
+  final Trade? trade;
+  final TradeBreak? tradeBreak;
+  final TradeFill? tradeFill;
+  final TradeOutcome? tradeOutcome;
+  final Trades? trades;
+  final TrendPoint? trendPoint;
+  final ValueChange? valueChange;
+  final ValueTrend? valueTrend;
+  final WatchItem? watchItem;
+  final BiText? biText;
+  final BlockedMember? blockedMember;
+  final Checkin? checkin;
+  final CommunityMe? communityMe;
+  final CommunityPost? communityPost;
+  final CommunityProfile? communityProfile;
+  final CommunityPulse? communityPulse;
+  final CommunityRoomPulse? communityRoomPulse;
+  final CommunitySpace? communitySpace;
+  final CommunityThread? communityThread;
+  final CommunityTopic? communityTopic;
+  final DayCard? dayCard;
+  final Exercise? exercise;
+  final ExerciseAnswer? exerciseAnswer;
+  final ExerciseRun? exerciseRun;
+  final FeedItemView? feedItemView;
+  final GentleChecks? gentleChecks;
+  final Glance? glance;
+  final GlanceDay? glanceDay;
+  final GrowthPath? growthPath;
+  final Guide? guide;
+  final GuideLine? guideLine;
+  final GuideVersion? guideVersion;
+  final Habit? habit;
+  final HabitItem? habitItem;
+  final HabitKeep? habitKeep;
+  final JournalEntry? journalEntry;
+  final JourneyPrivacy? journeyPrivacy;
+  final KnowledgeSource? knowledgeSource;
+  final KnowledgeTopic? knowledgeTopic;
+  final Letter? letter;
+  final LibraryRead? libraryRead;
+  final LinkCandidate? linkCandidate;
+  final LiveEvent? liveEvent;
+  final MilestoneView? milestoneView;
+  final MiraEvent? miraEvent;
+  final MiraEventKind? miraEventKind;
+  final MiraFeedback? miraFeedback;
+  final MiraMessage? miraMessage;
+  final MiraPage? miraPage;
+  final MiraProposal? miraProposal;
+  final MiraRetry? miraRetry;
+  final MiraSource? miraSource;
+  final MiraThreadSummary? miraThreadSummary;
+  final MiraUnsent? miraUnsent;
+  final NoteLine? noteLine;
+  final NoteMessage? noteMessage;
+  final NoteRequest? noteRequest;
+  final NoteRequestOutcome? noteRequestOutcome;
+  final NoteThread? noteThread;
+  final NoteThreadView? noteThreadView;
+  final NotesInbox? notesInbox;
+  final OwnSpeechPart? ownSpeechPart;
+  final OwnVoice? ownVoice;
+  final PathEnrollment? pathEnrollment;
+  final PathStep? pathStep;
+  final Paths? paths;
+  final PostOutcome? postOutcome;
+  final PrivateMomentView? privateMomentView;
+  final ProviderNote? providerNote;
+  final RankedPost? rankedPost;
+  final RecordItem? recordItem;
+  final RecordLine? recordLine;
+  final ReminderPrefs? reminderPrefs;
+  final ReviewAppraisal? reviewAppraisal;
+  final ReviewDesk? reviewDesk;
+  final ReviewEvidence? reviewEvidence;
+  final ReviewSource? reviewSource;
+  final ReviewTopic? reviewTopic;
+  final SharedCheckin? sharedCheckin;
+  final TopicView? topicView;
+
+  const PersonalTypeCodecSeam({
+    this.account,
+    this.agentCap,
+    this.agentProposal,
+    this.agentRun,
+    this.agentSettings,
+    this.agentStep,
+    this.alertRule,
+    this.assistantEvent,
+    this.assistantReply,
+    this.assistantTurn,
+    this.businessCheck,
+    this.callExit,
+    this.callPlacement,
+    this.callReason,
+    this.callSize,
+    this.callTaxEstimate,
+    this.callTranche,
+    this.capacityFactor,
+    this.cashMove,
+    this.cashTotal,
+    this.charter,
+    this.charterArticle,
+    this.charterDecision,
+    this.charterDraft,
+    this.charterFinding,
+    this.charterGoalRead,
+    this.charterMath,
+    this.charterRule,
+    this.charterWaiting,
+    this.chatLine,
+    this.checkInput,
+    this.checkup,
+    this.checkupDriver,
+    this.checkupHistoryDiff,
+    this.checkupHistoryEntry,
+    this.checkupInput,
+    this.checkupReason,
+    this.checkups,
+    this.compiledLine,
+    this.driverInput,
+    this.dropLine,
+    this.entry,
+    this.failure,
+    this.failureKind,
+    this.goalInput,
+    this.goalMath,
+    this.headline,
+    this.heldState,
+    this.holding,
+    this.investAlert,
+    this.investCall,
+    this.investCallScore,
+    this.investCalls,
+    this.investGoal,
+    this.localProposal,
+    this.memory,
+    this.newMemory,
+    this.newPastTrade,
+    this.newTrade,
+    this.news,
+    this.newsDay,
+    this.overnightItem,
+    this.ownModel,
+    this.ownRule,
+    this.portfolio,
+    this.recordTrade,
+    this.recurring,
+    this.recurringInput,
+    this.rehearsalDrop,
+    this.reviewAnswer,
+    this.riskRead,
+    this.ruleCondition,
+    this.ruleConditionInput,
+    this.ruleInput,
+    this.rulesPack,
+    this.scanTopic,
+    this.scenario,
+    this.steady,
+    this.stress,
+    this.stressLeg,
+    this.stressShock,
+    this.syncResult,
+    this.tally,
+    this.tallyMessage,
+    this.tallySent,
+    this.tallySuggestion,
+    this.tallyThread,
+    this.thesisArchetype,
+    this.thesisFinding,
+    this.topicInput,
+    this.trade,
+    this.tradeBreak,
+    this.tradeFill,
+    this.tradeOutcome,
+    this.trades,
+    this.trendPoint,
+    this.valueChange,
+    this.valueTrend,
+    this.watchItem,
+    this.biText,
+    this.blockedMember,
+    this.checkin,
+    this.communityMe,
+    this.communityPost,
+    this.communityProfile,
+    this.communityPulse,
+    this.communityRoomPulse,
+    this.communitySpace,
+    this.communityThread,
+    this.communityTopic,
+    this.dayCard,
+    this.exercise,
+    this.exerciseAnswer,
+    this.exerciseRun,
+    this.feedItemView,
+    this.gentleChecks,
+    this.glance,
+    this.glanceDay,
+    this.growthPath,
+    this.guide,
+    this.guideLine,
+    this.guideVersion,
+    this.habit,
+    this.habitItem,
+    this.habitKeep,
+    this.journalEntry,
+    this.journeyPrivacy,
+    this.knowledgeSource,
+    this.knowledgeTopic,
+    this.letter,
+    this.libraryRead,
+    this.linkCandidate,
+    this.liveEvent,
+    this.milestoneView,
+    this.miraEvent,
+    this.miraEventKind,
+    this.miraFeedback,
+    this.miraMessage,
+    this.miraPage,
+    this.miraProposal,
+    this.miraRetry,
+    this.miraSource,
+    this.miraThreadSummary,
+    this.miraUnsent,
+    this.noteLine,
+    this.noteMessage,
+    this.noteRequest,
+    this.noteRequestOutcome,
+    this.noteThread,
+    this.noteThreadView,
+    this.notesInbox,
+    this.ownSpeechPart,
+    this.ownVoice,
+    this.pathEnrollment,
+    this.pathStep,
+    this.paths,
+    this.postOutcome,
+    this.privateMomentView,
+    this.providerNote,
+    this.rankedPost,
+    this.recordItem,
+    this.recordLine,
+    this.reminderPrefs,
+    this.reviewAppraisal,
+    this.reviewDesk,
+    this.reviewEvidence,
+    this.reviewSource,
+    this.reviewTopic,
+    this.sharedCheckin,
+    this.topicView,
+  });
+
+  @override
+  int get hashCode =>
+      account.hashCode ^
+      agentCap.hashCode ^
+      agentProposal.hashCode ^
+      agentRun.hashCode ^
+      agentSettings.hashCode ^
+      agentStep.hashCode ^
+      alertRule.hashCode ^
+      assistantEvent.hashCode ^
+      assistantReply.hashCode ^
+      assistantTurn.hashCode ^
+      businessCheck.hashCode ^
+      callExit.hashCode ^
+      callPlacement.hashCode ^
+      callReason.hashCode ^
+      callSize.hashCode ^
+      callTaxEstimate.hashCode ^
+      callTranche.hashCode ^
+      capacityFactor.hashCode ^
+      cashMove.hashCode ^
+      cashTotal.hashCode ^
+      charter.hashCode ^
+      charterArticle.hashCode ^
+      charterDecision.hashCode ^
+      charterDraft.hashCode ^
+      charterFinding.hashCode ^
+      charterGoalRead.hashCode ^
+      charterMath.hashCode ^
+      charterRule.hashCode ^
+      charterWaiting.hashCode ^
+      chatLine.hashCode ^
+      checkInput.hashCode ^
+      checkup.hashCode ^
+      checkupDriver.hashCode ^
+      checkupHistoryDiff.hashCode ^
+      checkupHistoryEntry.hashCode ^
+      checkupInput.hashCode ^
+      checkupReason.hashCode ^
+      checkups.hashCode ^
+      compiledLine.hashCode ^
+      driverInput.hashCode ^
+      dropLine.hashCode ^
+      entry.hashCode ^
+      failure.hashCode ^
+      failureKind.hashCode ^
+      goalInput.hashCode ^
+      goalMath.hashCode ^
+      headline.hashCode ^
+      heldState.hashCode ^
+      holding.hashCode ^
+      investAlert.hashCode ^
+      investCall.hashCode ^
+      investCallScore.hashCode ^
+      investCalls.hashCode ^
+      investGoal.hashCode ^
+      localProposal.hashCode ^
+      memory.hashCode ^
+      newMemory.hashCode ^
+      newPastTrade.hashCode ^
+      newTrade.hashCode ^
+      news.hashCode ^
+      newsDay.hashCode ^
+      overnightItem.hashCode ^
+      ownModel.hashCode ^
+      ownRule.hashCode ^
+      portfolio.hashCode ^
+      recordTrade.hashCode ^
+      recurring.hashCode ^
+      recurringInput.hashCode ^
+      rehearsalDrop.hashCode ^
+      reviewAnswer.hashCode ^
+      riskRead.hashCode ^
+      ruleCondition.hashCode ^
+      ruleConditionInput.hashCode ^
+      ruleInput.hashCode ^
+      rulesPack.hashCode ^
+      scanTopic.hashCode ^
+      scenario.hashCode ^
+      steady.hashCode ^
+      stress.hashCode ^
+      stressLeg.hashCode ^
+      stressShock.hashCode ^
+      syncResult.hashCode ^
+      tally.hashCode ^
+      tallyMessage.hashCode ^
+      tallySent.hashCode ^
+      tallySuggestion.hashCode ^
+      tallyThread.hashCode ^
+      thesisArchetype.hashCode ^
+      thesisFinding.hashCode ^
+      topicInput.hashCode ^
+      trade.hashCode ^
+      tradeBreak.hashCode ^
+      tradeFill.hashCode ^
+      tradeOutcome.hashCode ^
+      trades.hashCode ^
+      trendPoint.hashCode ^
+      valueChange.hashCode ^
+      valueTrend.hashCode ^
+      watchItem.hashCode ^
+      biText.hashCode ^
+      blockedMember.hashCode ^
+      checkin.hashCode ^
+      communityMe.hashCode ^
+      communityPost.hashCode ^
+      communityProfile.hashCode ^
+      communityPulse.hashCode ^
+      communityRoomPulse.hashCode ^
+      communitySpace.hashCode ^
+      communityThread.hashCode ^
+      communityTopic.hashCode ^
+      dayCard.hashCode ^
+      exercise.hashCode ^
+      exerciseAnswer.hashCode ^
+      exerciseRun.hashCode ^
+      feedItemView.hashCode ^
+      gentleChecks.hashCode ^
+      glance.hashCode ^
+      glanceDay.hashCode ^
+      growthPath.hashCode ^
+      guide.hashCode ^
+      guideLine.hashCode ^
+      guideVersion.hashCode ^
+      habit.hashCode ^
+      habitItem.hashCode ^
+      habitKeep.hashCode ^
+      journalEntry.hashCode ^
+      journeyPrivacy.hashCode ^
+      knowledgeSource.hashCode ^
+      knowledgeTopic.hashCode ^
+      letter.hashCode ^
+      libraryRead.hashCode ^
+      linkCandidate.hashCode ^
+      liveEvent.hashCode ^
+      milestoneView.hashCode ^
+      miraEvent.hashCode ^
+      miraEventKind.hashCode ^
+      miraFeedback.hashCode ^
+      miraMessage.hashCode ^
+      miraPage.hashCode ^
+      miraProposal.hashCode ^
+      miraRetry.hashCode ^
+      miraSource.hashCode ^
+      miraThreadSummary.hashCode ^
+      miraUnsent.hashCode ^
+      noteLine.hashCode ^
+      noteMessage.hashCode ^
+      noteRequest.hashCode ^
+      noteRequestOutcome.hashCode ^
+      noteThread.hashCode ^
+      noteThreadView.hashCode ^
+      notesInbox.hashCode ^
+      ownSpeechPart.hashCode ^
+      ownVoice.hashCode ^
+      pathEnrollment.hashCode ^
+      pathStep.hashCode ^
+      paths.hashCode ^
+      postOutcome.hashCode ^
+      privateMomentView.hashCode ^
+      providerNote.hashCode ^
+      rankedPost.hashCode ^
+      recordItem.hashCode ^
+      recordLine.hashCode ^
+      reminderPrefs.hashCode ^
+      reviewAppraisal.hashCode ^
+      reviewDesk.hashCode ^
+      reviewEvidence.hashCode ^
+      reviewSource.hashCode ^
+      reviewTopic.hashCode ^
+      sharedCheckin.hashCode ^
+      topicView.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PersonalTypeCodecSeam &&
+          runtimeType == other.runtimeType &&
+          account == other.account &&
+          agentCap == other.agentCap &&
+          agentProposal == other.agentProposal &&
+          agentRun == other.agentRun &&
+          agentSettings == other.agentSettings &&
+          agentStep == other.agentStep &&
+          alertRule == other.alertRule &&
+          assistantEvent == other.assistantEvent &&
+          assistantReply == other.assistantReply &&
+          assistantTurn == other.assistantTurn &&
+          businessCheck == other.businessCheck &&
+          callExit == other.callExit &&
+          callPlacement == other.callPlacement &&
+          callReason == other.callReason &&
+          callSize == other.callSize &&
+          callTaxEstimate == other.callTaxEstimate &&
+          callTranche == other.callTranche &&
+          capacityFactor == other.capacityFactor &&
+          cashMove == other.cashMove &&
+          cashTotal == other.cashTotal &&
+          charter == other.charter &&
+          charterArticle == other.charterArticle &&
+          charterDecision == other.charterDecision &&
+          charterDraft == other.charterDraft &&
+          charterFinding == other.charterFinding &&
+          charterGoalRead == other.charterGoalRead &&
+          charterMath == other.charterMath &&
+          charterRule == other.charterRule &&
+          charterWaiting == other.charterWaiting &&
+          chatLine == other.chatLine &&
+          checkInput == other.checkInput &&
+          checkup == other.checkup &&
+          checkupDriver == other.checkupDriver &&
+          checkupHistoryDiff == other.checkupHistoryDiff &&
+          checkupHistoryEntry == other.checkupHistoryEntry &&
+          checkupInput == other.checkupInput &&
+          checkupReason == other.checkupReason &&
+          checkups == other.checkups &&
+          compiledLine == other.compiledLine &&
+          driverInput == other.driverInput &&
+          dropLine == other.dropLine &&
+          entry == other.entry &&
+          failure == other.failure &&
+          failureKind == other.failureKind &&
+          goalInput == other.goalInput &&
+          goalMath == other.goalMath &&
+          headline == other.headline &&
+          heldState == other.heldState &&
+          holding == other.holding &&
+          investAlert == other.investAlert &&
+          investCall == other.investCall &&
+          investCallScore == other.investCallScore &&
+          investCalls == other.investCalls &&
+          investGoal == other.investGoal &&
+          localProposal == other.localProposal &&
+          memory == other.memory &&
+          newMemory == other.newMemory &&
+          newPastTrade == other.newPastTrade &&
+          newTrade == other.newTrade &&
+          news == other.news &&
+          newsDay == other.newsDay &&
+          overnightItem == other.overnightItem &&
+          ownModel == other.ownModel &&
+          ownRule == other.ownRule &&
+          portfolio == other.portfolio &&
+          recordTrade == other.recordTrade &&
+          recurring == other.recurring &&
+          recurringInput == other.recurringInput &&
+          rehearsalDrop == other.rehearsalDrop &&
+          reviewAnswer == other.reviewAnswer &&
+          riskRead == other.riskRead &&
+          ruleCondition == other.ruleCondition &&
+          ruleConditionInput == other.ruleConditionInput &&
+          ruleInput == other.ruleInput &&
+          rulesPack == other.rulesPack &&
+          scanTopic == other.scanTopic &&
+          scenario == other.scenario &&
+          steady == other.steady &&
+          stress == other.stress &&
+          stressLeg == other.stressLeg &&
+          stressShock == other.stressShock &&
+          syncResult == other.syncResult &&
+          tally == other.tally &&
+          tallyMessage == other.tallyMessage &&
+          tallySent == other.tallySent &&
+          tallySuggestion == other.tallySuggestion &&
+          tallyThread == other.tallyThread &&
+          thesisArchetype == other.thesisArchetype &&
+          thesisFinding == other.thesisFinding &&
+          topicInput == other.topicInput &&
+          trade == other.trade &&
+          tradeBreak == other.tradeBreak &&
+          tradeFill == other.tradeFill &&
+          tradeOutcome == other.tradeOutcome &&
+          trades == other.trades &&
+          trendPoint == other.trendPoint &&
+          valueChange == other.valueChange &&
+          valueTrend == other.valueTrend &&
+          watchItem == other.watchItem &&
+          biText == other.biText &&
+          blockedMember == other.blockedMember &&
+          checkin == other.checkin &&
+          communityMe == other.communityMe &&
+          communityPost == other.communityPost &&
+          communityProfile == other.communityProfile &&
+          communityPulse == other.communityPulse &&
+          communityRoomPulse == other.communityRoomPulse &&
+          communitySpace == other.communitySpace &&
+          communityThread == other.communityThread &&
+          communityTopic == other.communityTopic &&
+          dayCard == other.dayCard &&
+          exercise == other.exercise &&
+          exerciseAnswer == other.exerciseAnswer &&
+          exerciseRun == other.exerciseRun &&
+          feedItemView == other.feedItemView &&
+          gentleChecks == other.gentleChecks &&
+          glance == other.glance &&
+          glanceDay == other.glanceDay &&
+          growthPath == other.growthPath &&
+          guide == other.guide &&
+          guideLine == other.guideLine &&
+          guideVersion == other.guideVersion &&
+          habit == other.habit &&
+          habitItem == other.habitItem &&
+          habitKeep == other.habitKeep &&
+          journalEntry == other.journalEntry &&
+          journeyPrivacy == other.journeyPrivacy &&
+          knowledgeSource == other.knowledgeSource &&
+          knowledgeTopic == other.knowledgeTopic &&
+          letter == other.letter &&
+          libraryRead == other.libraryRead &&
+          linkCandidate == other.linkCandidate &&
+          liveEvent == other.liveEvent &&
+          milestoneView == other.milestoneView &&
+          miraEvent == other.miraEvent &&
+          miraEventKind == other.miraEventKind &&
+          miraFeedback == other.miraFeedback &&
+          miraMessage == other.miraMessage &&
+          miraPage == other.miraPage &&
+          miraProposal == other.miraProposal &&
+          miraRetry == other.miraRetry &&
+          miraSource == other.miraSource &&
+          miraThreadSummary == other.miraThreadSummary &&
+          miraUnsent == other.miraUnsent &&
+          noteLine == other.noteLine &&
+          noteMessage == other.noteMessage &&
+          noteRequest == other.noteRequest &&
+          noteRequestOutcome == other.noteRequestOutcome &&
+          noteThread == other.noteThread &&
+          noteThreadView == other.noteThreadView &&
+          notesInbox == other.notesInbox &&
+          ownSpeechPart == other.ownSpeechPart &&
+          ownVoice == other.ownVoice &&
+          pathEnrollment == other.pathEnrollment &&
+          pathStep == other.pathStep &&
+          paths == other.paths &&
+          postOutcome == other.postOutcome &&
+          privateMomentView == other.privateMomentView &&
+          providerNote == other.providerNote &&
+          rankedPost == other.rankedPost &&
+          recordItem == other.recordItem &&
+          recordLine == other.recordLine &&
+          reminderPrefs == other.reminderPrefs &&
+          reviewAppraisal == other.reviewAppraisal &&
+          reviewDesk == other.reviewDesk &&
+          reviewEvidence == other.reviewEvidence &&
+          reviewSource == other.reviewSource &&
+          reviewTopic == other.reviewTopic &&
+          sharedCheckin == other.sharedCheckin &&
+          topicView == other.topicView;
+}
+
 /// The book marked at the last prices (Invest): the total, holdings and
 /// cash, what the holdings cost, and every holding, biggest share first.
 class Portfolio {
@@ -11894,10 +11555,16 @@ class PostOutcome {
   final String? reason;
   final bool crisis;
 
-  const PostOutcome({required this.status, this.postId, this.reason, required this.crisis});
+  const PostOutcome({
+    required this.status,
+    this.postId,
+    this.reason,
+    required this.crisis,
+  });
 
   @override
-  int get hashCode => status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
+  int get hashCode =>
+      status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12116,10 +11783,16 @@ class RecordLine {
   /// The member's note, if any.
   final String? note;
 
-  const RecordLine({required this.kind, required this.title, this.occurredOn, this.note});
+  const RecordLine({
+    required this.kind,
+    required this.title,
+    this.occurredOn,
+    this.note,
+  });
 
   @override
-  int get hashCode => kind.hashCode ^ title.hashCode ^ occurredOn.hashCode ^ note.hashCode;
+  int get hashCode =>
+      kind.hashCode ^ title.hashCode ^ occurredOn.hashCode ^ note.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12159,7 +11832,11 @@ class RecordTrade {
 
   @override
   int get hashCode =>
-      price.hashCode ^ reason.hashCode ^ expected.hashCode ^ glassReason.hashCode ^ glass.hashCode;
+      price.hashCode ^
+      reason.hashCode ^
+      expected.hashCode ^
+      glassReason.hashCode ^
+      glass.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12293,7 +11970,11 @@ class RehearsalDrop {
 
   @override
   int get hashCode =>
-      level.hashCode ^ loss.hashCode ^ after.hashCode ^ months.hashCode ^ answer.hashCode;
+      level.hashCode ^
+      loss.hashCode ^
+      after.hashCode ^
+      months.hashCode ^
+      answer.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12327,7 +12008,11 @@ class ReminderPrefs {
 
   @override
   int get hashCode =>
-      checkin.hashCode ^ habits.hashCode ^ timeLocal.hashCode ^ days.hashCode ^ quietUntil.hashCode;
+      checkin.hashCode ^
+      habits.hashCode ^
+      timeLocal.hashCode ^
+      days.hashCode ^
+      quietUntil.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12459,7 +12144,11 @@ class ReviewEvidence {
   final int? line;
   final String supports;
 
-  const ReviewEvidence({required this.quote, this.line, required this.supports});
+  const ReviewEvidence({
+    required this.quote,
+    this.line,
+    required this.supports,
+  });
 
   @override
   int get hashCode => quote.hashCode ^ line.hashCode ^ supports.hashCode;
@@ -12489,7 +12178,8 @@ class ReviewSource {
   });
 
   @override
-  int get hashCode => key.hashCode ^ title.hashCode ^ license.hashCode ^ approved.hashCode;
+  int get hashCode =>
+      key.hashCode ^ title.hashCode ^ license.hashCode ^ approved.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13069,11 +12759,21 @@ class StressLeg {
   /// After less before, signed.
   final String? change;
 
-  const StressLeg({required this.symbol, required this.name, this.before, this.after, this.change});
+  const StressLeg({
+    required this.symbol,
+    required this.name,
+    this.before,
+    this.after,
+    this.change,
+  });
 
   @override
   int get hashCode =>
-      symbol.hashCode ^ name.hashCode ^ before.hashCode ^ after.hashCode ^ change.hashCode;
+      symbol.hashCode ^
+      name.hashCode ^
+      before.hashCode ^
+      after.hashCode ^
+      change.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13094,7 +12794,11 @@ class StressShock {
   final String pct;
   final bool fx;
 
-  const StressShock({required this.symbol, required this.pct, required this.fx});
+  const StressShock({
+    required this.symbol,
+    required this.pct,
+    required this.fx,
+  });
 
   @override
   int get hashCode => symbol.hashCode ^ pct.hashCode ^ fx.hashCode;
@@ -13124,7 +12828,8 @@ class SyncResult {
   });
 
   @override
-  int get hashCode => pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
+  int get hashCode =>
+      pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13267,7 +12972,11 @@ class TallySuggestion {
 
   @override
   int get hashCode =>
-      id.hashCode ^ kind.hashCode ^ title.hashCode ^ payload.hashCode ^ createdAt.hashCode;
+      id.hashCode ^
+      kind.hashCode ^
+      title.hashCode ^
+      payload.hashCode ^
+      createdAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13302,7 +13011,11 @@ class TallyThread {
 
   @override
   int get hashCode =>
-      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ closed.hashCode ^ onDevice.hashCode;
+      id.hashCode ^
+      title.hashCode ^
+      updatedAt.hashCode ^
+      closed.hashCode ^
+      onDevice.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13331,7 +13044,8 @@ class ThesisArchetype {
   });
 
   @override
-  int get hashCode => archetype.hashCode ^ minPct.hashCode ^ maxPct.hashCode ^ role.hashCode;
+  int get hashCode =>
+      archetype.hashCode ^ minPct.hashCode ^ maxPct.hashCode ^ role.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13393,7 +13107,11 @@ class TopicInput {
 
   @override
   int get hashCode =>
-      id.hashCode ^ theme.hashCode ^ direction.hashCode ^ symbols.hashCode ^ note.hashCode;
+      id.hashCode ^
+      theme.hashCode ^
+      direction.hashCode ^
+      symbols.hashCode ^
+      note.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13418,7 +13136,11 @@ class TopicView {
   /// RFC 3339.
   final String createdAt;
 
-  const TopicView({required this.key, required this.source, required this.createdAt});
+  const TopicView({
+    required this.key,
+    required this.source,
+    required this.createdAt,
+  });
 
   @override
   int get hashCode => key.hashCode ^ source.hashCode ^ createdAt.hashCode;
@@ -13677,7 +13399,11 @@ class TradeFill {
   final String price;
   final String filledAt;
 
-  const TradeFill({required this.quantity, required this.price, required this.filledAt});
+  const TradeFill({
+    required this.quantity,
+    required this.price,
+    required this.filledAt,
+  });
 
   @override
   int get hashCode => quantity.hashCode ^ price.hashCode ^ filledAt.hashCode;

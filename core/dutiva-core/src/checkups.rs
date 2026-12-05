@@ -2157,6 +2157,7 @@ fn check_status(s: &str) -> Result<String> {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn invest_only(&self) -> Result<()> {
         if self.remote.domain() == "invest" {
@@ -2191,7 +2192,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for an unknown language, a bad time
     /// or another product; a store failure.
-    pub fn checkups(&self, lang: &str, now: &str) -> Result<CheckupsView> {
+    pub(crate) fn checkups(&self, lang: &str, now: &str) -> Result<CheckupsView> {
         self.invest_only()?;
         let lang = check_lang(lang)?;
         let now = if now.is_empty() {
@@ -2209,7 +2210,12 @@ impl Core {
     /// # Errors
     /// `Rejected`: `invalid_answer`, `check_not_found`, `thesis_not_found`;
     /// the online errors (an answer is never queued: no operation id).
-    pub fn answer_check(&self, thesis_id: &str, check_id: &str, answer: &str) -> Result<String> {
+    pub(crate) fn answer_check(
+        &self,
+        thesis_id: &str,
+        check_id: &str,
+        answer: &str,
+    ) -> Result<String> {
         self.invest_only()?;
         if !matches!(answer, "yes" | "no" | "unsure") {
             return Err(CoreError::Rejected("invalid_answer".into()));
@@ -2240,7 +2246,7 @@ impl Core {
     /// `Rejected`: `check_question` (blank or over 200 characters),
     /// `check_bucket`, `check_max` (eight already), `thesis_not_found`;
     /// the online errors.
-    pub fn add_check(&self, thesis_id: &str, question: &str, bucket: &str) -> Result<()> {
+    pub(crate) fn add_check(&self, thesis_id: &str, question: &str, bucket: &str) -> Result<()> {
         self.invest_only()?;
         let question = checked_question(question, bucket)?;
         let c = self
@@ -2267,7 +2273,7 @@ impl Core {
     /// `check_persistence`, `check_source`, `check_max`,
     /// `check_not_found`, `thesis_not_found`, `rewrite_reason_required`;
     /// the online errors.
-    pub fn save_check(
+    pub(crate) fn save_check(
         &self,
         thesis_id: &str,
         check: &crate::thesis_spec::CheckInput,
@@ -2309,7 +2315,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `rewrite_reason_required` (reached; say why),
     /// `check_not_found`, `thesis_not_found`; the online errors.
-    pub fn remove_check(
+    pub(crate) fn remove_check(
         &self,
         thesis_id: &str,
         check_id: &str,
@@ -2346,7 +2352,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("invalid_status")` for another word; the online errors.
-    pub fn set_alert_status(&self, id: &str, status: &str) -> Result<()> {
+    pub(crate) fn set_alert_status(&self, id: &str, status: &str) -> Result<()> {
         self.invest_only()?;
         if !matches!(status, "new" | "acknowledged" | "dismissed") {
             return Err(CoreError::Rejected("invalid_status".into()));
@@ -2388,7 +2394,7 @@ impl Core {
     /// holding has one), `thesis_not_found`, `rewrite_reason_required`;
     /// the online errors.
     #[allow(clippy::too_many_lines)]
-    pub fn save_checkup(&self, c: &CheckupInput) -> Result<String> {
+    pub(crate) fn save_checkup(&self, c: &CheckupInput) -> Result<String> {
         use crate::thesis_spec as spec;
         self.invest_only()?;
         let thesis = checked_thesis(&c.thesis)?;
@@ -2538,7 +2544,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("thesis_not_found")`; the online errors.
-    pub fn delete_checkup(&self, id: &str) -> Result<()> {
+    pub(crate) fn delete_checkup(&self, id: &str) -> Result<()> {
         self.invest_only()?;
         if self.db().stored_checkup(id)?.is_none() {
             return Err(CoreError::Rejected("thesis_not_found".into()));
@@ -2559,7 +2565,7 @@ impl Core {
     /// over 120 characters), `invalid_symbol`, `rule_scope` (nothing to
     /// watch, or over 50 tickers), `rule_not_found`,
     /// `rule_not_editable`; the online errors.
-    pub fn save_rule(&self, r: &RuleInput) -> Result<()> {
+    pub(crate) fn save_rule(&self, r: &RuleInput) -> Result<()> {
         self.invest_only()?;
         let name = r.name.trim();
         if name.is_empty() || name.chars().count() > RULE_NAME_MAX {
@@ -2609,7 +2615,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("rule_not_found")`; the online errors.
-    pub fn set_rule_enabled(&self, id: &str, enabled: bool) -> Result<()> {
+    pub(crate) fn set_rule_enabled(&self, id: &str, enabled: bool) -> Result<()> {
         self.invest_only()?;
         if self.db().stored_rule(id)?.is_none() {
             return Err(CoreError::Rejected("rule_not_found".into()));
@@ -2630,7 +2636,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("rule_not_found")`; the online errors.
-    pub fn delete_rule(&self, id: &str) -> Result<()> {
+    pub(crate) fn delete_rule(&self, id: &str) -> Result<()> {
         self.invest_only()?;
         if self.db().stored_rule(id)?.is_none() {
             return Err(CoreError::Rejected("rule_not_found".into()));
@@ -2651,7 +2657,7 @@ impl Core {
     /// [`CoreError::InvalidMessage`] for an unknown language, a bad time
     /// or another product; `Rejected("thesis_not_found")`; a store
     /// failure.
-    pub fn checkup_history(
+    pub(crate) fn checkup_history(
         &self,
         thesis_id: &str,
         lang: &str,
@@ -2677,7 +2683,8 @@ impl Core {
     /// Every kind of bet with the drop that is normal for it and the role
     /// it usually plays: starting points the holder tunes (§4).
     #[must_use]
-    pub fn thesis_archetypes(&self) -> Vec<crate::thesis_spec::ArchetypeDefault> {
+    #[allow(clippy::unused_self)] // the facade keeps one method shape for holders
+    pub(crate) fn thesis_archetypes(&self) -> Vec<crate::thesis_spec::ArchetypeDefault> {
         crate::thesis_spec::archetype_defaults()
     }
 
@@ -2690,7 +2697,7 @@ impl Core {
     /// `Rejected`: `goal_title` (blank or over 200 characters),
     /// `goal_metric`, `goal_op`, `goal_target`, `invalid_date`,
     /// `goal_not_found`; the online errors.
-    pub fn save_goal(&self, g: &GoalInput) -> Result<String> {
+    pub(crate) fn save_goal(&self, g: &GoalInput) -> Result<String> {
         self.invest_only()?;
         let title = g.title.trim();
         if title.is_empty() || title.chars().count() > GOAL_TITLE_MAX {
@@ -2753,7 +2760,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("goal_not_found")`; the online errors.
-    pub fn delete_goal(&self, id: &str) -> Result<()> {
+    pub(crate) fn delete_goal(&self, id: &str) -> Result<()> {
         self.invest_only()?;
         if !self.db().has_row("goals", id)? {
             return Err(CoreError::Rejected("goal_not_found".into()));
@@ -2770,7 +2777,7 @@ impl Core {
     /// `Rejected`: `topic_theme`, `topic_direction`, `invalid_symbol`,
     /// `topic_symbols` (over 50), `topic_note` (over 200 characters),
     /// `topic_not_found`; the online errors.
-    pub fn save_topic(&self, t: &TopicInput) -> Result<String> {
+    pub(crate) fn save_topic(&self, t: &TopicInput) -> Result<String> {
         self.invest_only()?;
         if !TOPIC_THEMES.contains(&t.theme.as_str()) {
             return Err(CoreError::Rejected("topic_theme".into()));
@@ -2832,7 +2839,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("topic_not_found")`; the online errors.
-    pub fn review_topic(&self, id: &str) -> Result<()> {
+    pub(crate) fn review_topic(&self, id: &str) -> Result<()> {
         self.invest_only()?;
         if !self.db().has_row("topics", id)? {
             return Err(CoreError::Rejected("topic_not_found".into()));
@@ -2853,7 +2860,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("topic_not_found")`; the online errors.
-    pub fn delete_topic(&self, id: &str) -> Result<()> {
+    pub(crate) fn delete_topic(&self, id: &str) -> Result<()> {
         self.invest_only()?;
         if !self.db().has_row("topics", id)? {
             return Err(CoreError::Rejected("topic_not_found".into()));

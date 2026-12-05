@@ -241,6 +241,7 @@ impl Store {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn journal_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
@@ -254,7 +255,7 @@ impl Core {
     ///
     /// # Errors
     /// Any store failure.
-    pub fn journal_entries(&self) -> Result<Vec<JournalEntry>> {
+    pub(crate) fn journal_entries(&self) -> Result<Vec<JournalEntry>> {
         self.db().journal_entries()
     }
 
@@ -263,7 +264,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for an empty or long entry, or a
     /// product without a journal.
-    pub fn add_journal_entry(&self, body: &str) -> Result<String> {
+    pub(crate) fn add_journal_entry(&self, body: &str) -> Result<String> {
         self.journal_product()?;
         let body = clean_body(body)?;
         self.db().add_entry(&body)
@@ -274,7 +275,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for empty or long words or an entry
     /// that is gone.
-    pub fn edit_journal_entry(&self, id: &str, body: &str) -> Result<()> {
+    pub(crate) fn edit_journal_entry(&self, id: &str, body: &str) -> Result<()> {
         let body = clean_body(body)?;
         let now = stamp(OffsetDateTime::now_utc());
         let db = self.db();
@@ -292,7 +293,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for an entry that is gone.
-    pub fn share_journal_entry(&self, id: &str, shared: bool) -> Result<()> {
+    pub(crate) fn share_journal_entry(&self, id: &str, shared: bool) -> Result<()> {
         let at = shared.then(|| stamp(OffsetDateTime::now_utc()));
         let db = self.db();
         db.change_entry(id, "shared_at = ?2", &at)?;
@@ -305,7 +306,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for an entry that is gone.
-    pub fn delete_journal_entry(&self, id: &str) -> Result<()> {
+    pub(crate) fn delete_journal_entry(&self, id: &str) -> Result<()> {
         self.db().change_entry(id, "deleted = ?2", &true)
     }
 
@@ -316,7 +317,12 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a malformed day or an unknown
     /// language; any store failure.
-    pub fn sunday_letter(&self, today: &str, lang: &str, write: bool) -> Result<Option<Letter>> {
+    pub(crate) fn sunday_letter(
+        &self,
+        today: &str,
+        lang: &str,
+        write: bool,
+    ) -> Result<Option<Letter>> {
         let day = Date::parse(
             today,
             time::macros::format_description!("[year]-[month]-[day]"),

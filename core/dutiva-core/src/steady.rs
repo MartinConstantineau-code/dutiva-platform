@@ -158,6 +158,7 @@ impl Store {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn steady_allowed(&self, day: &str) -> Result<()> {
         if self.remote.domain() != "invest" || !valid_day(day) {
@@ -172,7 +173,7 @@ impl Core {
     /// # Errors
     /// `InvalidCheckin` for a malformed day or another product; a store
     /// failure.
-    pub fn steady(&self, day: &str) -> Result<SteadyView> {
+    pub(crate) fn steady(&self, day: &str) -> Result<SteadyView> {
         self.steady_allowed(day)?;
         self.db().steady(day)
     }
@@ -184,7 +185,7 @@ impl Core {
     /// # Errors
     /// `InvalidCheckin` for a malformed day, an unknown feeling or another
     /// product; a store failure.
-    pub fn set_money_feeling(&self, day: &str, feeling: &str) -> Result<SteadyView> {
+    pub(crate) fn set_money_feeling(&self, day: &str, feeling: &str) -> Result<SteadyView> {
         self.steady_allowed(day)?;
         if !FEELINGS.contains(&feeling) {
             return Err(CoreError::InvalidCheckin);
@@ -199,7 +200,7 @@ impl Core {
     /// # Errors
     /// `InvalidCheckin` for a malformed day or another product; a store
     /// failure.
-    pub fn show_amounts_today(&self, day: &str) -> Result<SteadyView> {
+    pub(crate) fn show_amounts_today(&self, day: &str) -> Result<SteadyView> {
         self.steady_allowed(day)?;
         let db = self.db();
         db.show_amounts_today(day)?;
@@ -210,7 +211,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidCheckin` for another product; a store failure.
-    pub fn set_steady_settings(&self, checkin_on: bool, hide_amounts: bool) -> Result<()> {
+    pub(crate) fn set_steady_settings(&self, checkin_on: bool, hide_amounts: bool) -> Result<()> {
         if self.remote.domain() != "invest" {
             return Err(CoreError::InvalidCheckin);
         }
@@ -221,7 +222,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn forget_money_feelings(&self) -> Result<()> {
+    pub(crate) fn forget_money_feelings(&self) -> Result<()> {
         self.db().forget_money_feelings()
     }
 }

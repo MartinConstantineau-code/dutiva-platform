@@ -108,6 +108,7 @@ fn check_body(body: &str) -> Result<&str> {
     Ok(b)
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn rows<T: for<'de> Deserialize<'de>>(&self, path: &str) -> Result<Vec<T>> {
         let v = self.online_call(|t| self.remote.get_rows(t, path))?;
@@ -123,7 +124,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn notes(&self) -> Result<NotesInbox> {
+    pub(crate) fn notes(&self) -> Result<NotesInbox> {
         self.community_ready()?;
         let me = self.me_id()?;
         let reqs: Vec<RequestRow> = self.rows(&format!(
@@ -206,7 +207,11 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidPost`] for a thread that is not there; the
     /// online errors.
-    pub fn note_thread(&self, thread_id: &str, before: Option<&str>) -> Result<NoteThreadView> {
+    pub(crate) fn note_thread(
+        &self,
+        thread_id: &str,
+        before: Option<&str>,
+    ) -> Result<NoteThreadView> {
         self.community_ready()?;
         let me = self.me_id()?;
         let t = self.thread_row(thread_id)?;
@@ -252,7 +257,7 @@ impl Core {
     /// [`CoreError::InvalidPost`] for an empty or long note, or a post that
     /// is gone; [`CoreError::Rejected`] (`tier_gate`, `request_pending`,
     /// `unavailable`, `rate_limited`, `self_note`); the online errors.
-    pub fn request_note(
+    pub(crate) fn request_note(
         &self,
         post_id: &str,
         body: &str,
@@ -296,7 +301,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::request_note`].
-    pub fn request_note_to_handle(
+    pub(crate) fn request_note_to_handle(
         &self,
         handle: &str,
         body: &str,
@@ -333,7 +338,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn respond_note(&self, request_id: &str, accept: bool) -> Result<Option<String>> {
+    pub(crate) fn respond_note(&self, request_id: &str, accept: bool) -> Result<Option<String>> {
         self.community_ready()?;
         let v = self.online_call(|t| {
             self.remote.community_submit(
@@ -349,7 +354,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidPost`]; [`CoreError::Rejected`] (`unavailable`,
     /// `muted`, `suspended`, `rate_limited`); the online errors.
-    pub fn send_note(
+    pub(crate) fn send_note(
         &self,
         thread_id: &str,
         body: &str,
@@ -378,7 +383,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn block_in_thread(&self, thread_id: &str) -> Result<()> {
+    pub(crate) fn block_in_thread(&self, thread_id: &str) -> Result<()> {
         self.community_ready()?;
         let me = self.me_id()?;
         let t = self.thread_row(thread_id)?;
@@ -394,7 +399,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn unblock(&self, key: &str) -> Result<()> {
+    pub(crate) fn unblock(&self, key: &str) -> Result<()> {
         self.community_ready()?;
         self.online_call(|t| self.remote.unblock(t, key))
     }
@@ -404,7 +409,12 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidPost`] for an unknown reason or a long note; the
     /// online errors.
-    pub fn report_note(&self, message_id: &str, reason: &str, note: Option<&str>) -> Result<()> {
+    pub(crate) fn report_note(
+        &self,
+        message_id: &str,
+        reason: &str,
+        note: Option<&str>,
+    ) -> Result<()> {
         self.community_ready()?;
         let note = note.map(str::trim).filter(|n| !n.is_empty());
         if !REPORT_REASONS.contains(&reason) || note.is_some_and(|n| n.chars().count() > MAX_NOTE) {

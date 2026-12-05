@@ -453,6 +453,7 @@ fn refusal(body: &Value) -> CoreError {
     )
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn tally_only(&self) -> Result<()> {
         if self.remote.domain() == "invest" {
@@ -483,7 +484,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for another language or product; a
     /// store failure.
-    pub fn tally(&self, lang: &str) -> Result<TallyView> {
+    pub(crate) fn tally(&self, lang: &str) -> Result<TallyView> {
         self.tally_only()?;
         let french = lang_ok(lang)?;
         let db = self.db();
@@ -516,7 +517,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for another language or product; a
     /// store failure.
-    pub fn tally_messages(&self, thread_id: &str, lang: &str) -> Result<Vec<MessageView>> {
+    pub(crate) fn tally_messages(&self, thread_id: &str, lang: &str) -> Result<Vec<MessageView>> {
         self.tally_only()?;
         let french = lang_ok(lang)?;
         if is_local_thread(thread_id) {
@@ -564,7 +565,12 @@ impl Core {
     /// `needs_key`, `own_model_unreachable`, `own_model_missing` for the
     /// holder's own; the online errors. A failed turn is never sent again
     /// on its own.
-    pub fn tally_send(&self, thread_id: Option<&str>, text: &str, lang: &str) -> Result<TallySent> {
+    pub(crate) fn tally_send(
+        &self,
+        thread_id: Option<&str>,
+        text: &str,
+        lang: &str,
+    ) -> Result<TallySent> {
         self.tally_only()?;
         lang_ok(lang)?;
         let local_thread = thread_id.is_some_and(is_local_thread);
@@ -594,7 +600,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `unknown_article`, `interview_on_server` (Tally thinks
     /// elsewhere), `no_draft`, and [`Core::tally_send`]'s.
-    pub fn tally_interview(
+    pub(crate) fn tally_interview(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -681,7 +687,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `unknown_reaction`, `message_not_found`; the online
     /// errors.
-    pub fn tally_react(&self, thread_id: &str, message_id: &str, event: &str) -> Result<()> {
+    pub(crate) fn tally_react(&self, thread_id: &str, message_id: &str, event: &str) -> Result<()> {
         self.tally_only()?;
         if !REACTIONS.contains(&event) {
             return Err(CoreError::Rejected("unknown_reaction".into()));
@@ -698,7 +704,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `message_not_found`, `already_undone`; the online
     /// errors.
-    pub fn tally_undo(&self, thread_id: &str, message_id: &str) -> Result<()> {
+    pub(crate) fn tally_undo(&self, thread_id: &str, message_id: &str) -> Result<()> {
         self.tally_only()?;
         let body = json!({ "action": "undo-chat-action", "messageId": message_id });
         self.ai_ok(&body)?;
@@ -728,7 +734,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `suggestion_not_found` and the server's own refusals
     /// (a conflict, a Charter flag); the online errors.
-    pub fn accept_suggestion(&self, id: &str) -> Result<()> {
+    pub(crate) fn accept_suggestion(&self, id: &str) -> Result<()> {
         self.tally_only()?;
         if !self.db().has_suggestion(id)? {
             return Err(CoreError::Rejected("suggestion_not_found".into()));
@@ -747,7 +753,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn dismiss_suggestion(&self, id: &str) -> Result<()> {
+    pub(crate) fn dismiss_suggestion(&self, id: &str) -> Result<()> {
         self.tally_only()?;
         self.tally_online(|token| self.remote.dismiss_suggestion(token, id))?;
         self.db().drop_suggestion(id)
@@ -758,7 +764,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn tally_available(&self) -> Result<bool> {
+    pub(crate) fn tally_available(&self) -> Result<bool> {
         self.tally_only()?;
         let answer = self.ai_ok(&json!({ "action": "model-status" }))?;
         Ok(answer

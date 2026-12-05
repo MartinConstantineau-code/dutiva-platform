@@ -1108,6 +1108,7 @@ impl Store {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn news_only(&self) -> Result<()> {
         if self.remote.domain() == "invest" {
@@ -1134,7 +1135,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for a bad time or another product; a
     /// store failure.
-    pub fn news(&self, symbol: &str, now: &str, expanded: bool) -> Result<NewsView> {
+    pub(crate) fn news(&self, symbol: &str, now: &str, expanded: bool) -> Result<NewsView> {
         self.news_only()?;
         let now = if now.is_empty() {
             OffsetDateTime::now_utc()
@@ -1190,7 +1191,7 @@ impl Core {
     ///
     /// # Errors
     /// Another product; a store failure.
-    pub fn set_show_paywalled(&self, show: bool) -> Result<()> {
+    pub(crate) fn set_show_paywalled(&self, show: bool) -> Result<()> {
         self.news_only()?;
         self.db().meta_set(SHOW_PAYWALLED, show.then_some("1"))
     }
@@ -1212,7 +1213,7 @@ impl Core {
     /// # Errors
     /// `Rejected("source_required")` for an empty name; another product;
     /// the online errors.
-    pub fn mute_news_source(&self, source: &str) -> Result<()> {
+    pub(crate) fn mute_news_source(&self, source: &str) -> Result<()> {
         self.news_only()?;
         let source = source.trim();
         if source.is_empty() {
@@ -1230,7 +1231,7 @@ impl Core {
     ///
     /// # Errors
     /// Another product; the online errors.
-    pub fn unmute_news_source(&self, source: &str) -> Result<()> {
+    pub(crate) fn unmute_news_source(&self, source: &str) -> Result<()> {
         self.news_only()?;
         let source = source.trim();
         self.news_online(|token, user| self.remote.delete_news_mute(token, user, source))?;

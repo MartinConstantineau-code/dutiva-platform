@@ -62,6 +62,7 @@ impl Drop for Sending<'_> {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Whether Dutiva's cloud AI answers on this build. While it does not,
     /// every "where it thinks" page shows Dutiva's own choice off. No
@@ -96,7 +97,7 @@ impl Core {
     /// # Errors
     /// As [`Core::open`].
     #[cfg(feature = "sync")]
-    pub fn open_supabase(
+    pub(crate) fn open_supabase(
         db_path: &Path,
         key: &[u8; 32],
         url: &str,
@@ -116,7 +117,7 @@ impl Core {
     /// # Errors
     /// As [`Core::open`].
     #[cfg(feature = "sync")]
-    pub fn open_wellness(
+    pub(crate) fn open_wellness(
         db_path: &Path,
         key: &[u8; 32],
         url: &str,
@@ -342,7 +343,7 @@ impl Core {
     ///
     /// # Errors
     /// Any store failure.
-    pub fn accounts(&self) -> Result<Vec<AccountView>> {
+    pub(crate) fn accounts(&self) -> Result<Vec<AccountView>> {
         self.db().accounts()
     }
 
@@ -350,7 +351,7 @@ impl Core {
     ///
     /// # Errors
     /// Any store failure.
-    pub fn entries(&self, account_id: &str) -> Result<Vec<EntryView>> {
+    pub(crate) fn entries(&self, account_id: &str) -> Result<Vec<EntryView>> {
         self.db().entries(account_id, EVENTS_KEPT)
     }
 
@@ -358,7 +359,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidAmount`], [`CoreError::Overdraft`], [`CoreError::AccountNotFound`].
-    pub fn record_cash(
+    pub(crate) fn record_cash(
         &self,
         account_id: &str,
         kind: CashKind,
@@ -372,7 +373,7 @@ impl Core {
     ///
     /// # Errors
     /// Any store failure.
-    pub fn cash_totals(&self) -> Result<Vec<CashTotal>> {
+    pub(crate) fn cash_totals(&self) -> Result<Vec<CashTotal>> {
         self.db().cash_totals()
     }
 
@@ -381,7 +382,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::AlreadySent`] while a sync is sending it, or once a
     /// send has been tried: the server may already hold it.
-    pub fn cancel_pending(&self, op_id: &str) -> Result<()> {
+    pub(crate) fn cancel_pending(&self, op_id: &str) -> Result<()> {
         let db = self.db();
         if self.sending_now().as_deref() == Some(op_id) {
             return Err(CoreError::AlreadySent);
@@ -400,7 +401,7 @@ impl Core {
     ///
     /// # Errors
     /// Any store failure.
-    pub fn dismiss_rejected(&self, op_id: &str) -> Result<()> {
+    pub(crate) fn dismiss_rejected(&self, op_id: &str) -> Result<()> {
         self.db().dismiss_rejected(op_id)
     }
 
@@ -418,7 +419,7 @@ impl Core {
     /// # Errors
     /// Any store failure.
     #[cfg(all(feature = "portfolio", feature = "tally"))]
-    pub fn invest_calls(&self) -> Result<crate::calls::InvestCallsView> {
+    pub(crate) fn invest_calls(&self) -> Result<crate::calls::InvestCallsView> {
         self.invest_calls_view()
     }
 
@@ -427,7 +428,7 @@ impl Core {
     /// # Errors
     /// The server's refusal (`forbidden`, `cloud_off`…), an online error or a store failure.
     #[cfg(all(feature = "portfolio", feature = "tally"))]
-    pub fn request_invest_ideas(&self) -> Result<()> {
+    pub(crate) fn request_invest_ideas(&self) -> Result<()> {
         self.invest_request_ideas()
     }
 
@@ -436,7 +437,7 @@ impl Core {
     /// # Errors
     /// The server's refusal (`invalid_theme`, `forbidden`…), an online error or a store failure.
     #[cfg(all(feature = "portfolio", feature = "tally"))]
-    pub fn save_invest_idea_themes(&self, themes: &[String]) -> Result<()> {
+    pub(crate) fn save_invest_idea_themes(&self, themes: &[String]) -> Result<()> {
         self.invest_save_idea_themes(themes)
     }
 

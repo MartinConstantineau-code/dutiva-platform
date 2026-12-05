@@ -99,7 +99,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// The person's choices for this app's assistant.
   Future<AgentSettings> agentSettings();
 
-  /// Undoes a settled proposal where Invest can.
+  /// Undoes a settled proposal where Wellness can.
   Future<AgentProposal> agentUndo({required String id});
 
   /// Unmutes one kind of act.
@@ -562,7 +562,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// Reports a post.
   Future<void> reportPost({required String postId, required String reason, String? note});
 
-  /// Starts a sign-in code for the candidate's email.
+  /// Starts a sign-in code for the member's email.
   Future<void> requestCode({required String email});
 
   /// Asks to write to a post's author.
@@ -787,7 +787,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
   Future<Letter?> sundayLetter({required String today, required String lang, required bool write});
 
-  /// Sends queued changes and reads the candidate's records again.
+  /// Sends queued changes and reads the member's records again.
   Future<SyncResult> sync_();
 
   /// A text said aloud by the product's own service: the audio.

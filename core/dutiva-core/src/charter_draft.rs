@@ -2822,6 +2822,7 @@ impl Store {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn draft_only(&self) -> Result<()> {
         if self.remote.domain() == "invest" {
@@ -2882,7 +2883,7 @@ impl Core {
     /// # Errors
     /// `InvalidMessage` for another product or a bad time; a store
     /// failure.
-    pub fn charter_draft(&self, now: &str) -> Result<Option<CharterDraftView>> {
+    pub(crate) fn charter_draft(&self, now: &str) -> Result<Option<CharterDraftView>> {
         self.draft_only()?;
         let now = Self::when(now)?;
         let Some((id, raw)) = self.db().draft_row()? else {
@@ -2913,7 +2914,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors; a store failure.
-    pub fn start_charter_draft(&self, now: &str) -> Result<CharterDraftView> {
+    pub(crate) fn start_charter_draft(&self, now: &str) -> Result<CharterDraftView> {
         self.draft_only()?;
         let at = Self::when(now)?;
         if let Some(v) = self.charter_draft(now)? {
@@ -2957,7 +2958,7 @@ impl Core {
     /// `Rejected`: `no_draft`, `unknown_field`, `unknown_list`,
     /// `unknown_edit`, `bad_number`, `bad_date`, `bad_time`,
     /// `bad_choice`; a store failure.
-    pub fn edit_charter_draft(
+    pub(crate) fn edit_charter_draft(
         &self,
         op: &str,
         path: &str,
@@ -2986,7 +2987,7 @@ impl Core {
     /// # Errors
     /// The online errors; the changes stay on the device for the next
     /// try.
-    pub fn save_charter_draft(&self) -> Result<()> {
+    pub(crate) fn save_charter_draft(&self) -> Result<()> {
         self.draft_only()?;
         let dirty = self.db().meta_get(DIRTY)?;
         let Some(id) = dirty else {
@@ -3012,7 +3013,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("no_draft")`; the online errors.
-    pub fn discard_charter_draft(&self) -> Result<()> {
+    pub(crate) fn discard_charter_draft(&self) -> Result<()> {
         self.draft_only()?;
         let (id, _) = self.db().draft_row()?.ok_or_else(|| bad("no_draft"))?;
         self.charter_online(|token, _| {

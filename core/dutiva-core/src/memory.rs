@@ -1141,12 +1141,13 @@ fn apply_patch(tx: &Transaction<'_>, id: &str, fields: &Map<String, Value>) -> R
 
 // ── the Core's memory calls ──────────────────────────────────────────────
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl crate::Core {
     /// Live memories, newest first, drafts included.
     ///
     /// # Errors
     /// Any store failure.
-    pub fn memories(&self) -> Result<Vec<MemoryView>> {
+    pub(crate) fn memories(&self) -> Result<Vec<MemoryView>> {
         self.db().memories()
     }
 
@@ -1154,7 +1155,7 @@ impl crate::Core {
     ///
     /// # Errors
     /// [`CoreError::MemoryNotFound`].
-    pub fn memory(&self, id: &str) -> Result<MemoryView> {
+    pub(crate) fn memory(&self, id: &str) -> Result<MemoryView> {
         self.db().memory(id)
     }
 
@@ -1162,7 +1163,7 @@ impl crate::Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidMemory`].
-    pub fn remember(&self, new: &NewMemory) -> Result<String> {
+    pub(crate) fn remember(&self, new: &NewMemory) -> Result<String> {
         self.db().remember(self.domain(), new)
     }
 
@@ -1170,7 +1171,7 @@ impl crate::Core {
     ///
     /// # Errors
     /// [`CoreError::MemoryNotFound`], [`CoreError::InvalidMemory`].
-    pub fn edit_memory(&self, id: &str, text: &str, kind: &str) -> Result<()> {
+    pub(crate) fn edit_memory(&self, id: &str, text: &str, kind: &str) -> Result<()> {
         self.db().edit_memory(id, text, kind)
     }
 
@@ -1182,7 +1183,7 @@ impl crate::Core {
     /// # Errors
     /// [`CoreError::MemoryNotFound`]; [`CoreError::InvalidMemory`] for a
     /// draft or a device-only memory.
-    pub fn carry_text(&self, id: &str) -> Result<String> {
+    pub(crate) fn carry_text(&self, id: &str) -> Result<String> {
         let m = self.db().memory(id)?;
         if !m.confirmed || m.device_only {
             return Err(CoreError::InvalidMemory);
@@ -1198,7 +1199,7 @@ impl crate::Core {
     /// # Errors
     /// [`CoreError::InvalidMemory`]: nothing left after cleaning, over
     /// 4,000 characters, or an unknown kind.
-    pub fn keep_carried(&self, text: &str, kind: &str, device_only: bool) -> Result<String> {
+    pub(crate) fn keep_carried(&self, text: &str, kind: &str, device_only: bool) -> Result<String> {
         let text = carried_text(text).ok_or(CoreError::InvalidMemory)?;
         self.remember(&NewMemory {
             text,
@@ -1214,7 +1215,7 @@ impl crate::Core {
     ///
     /// # Errors
     /// [`CoreError::MemoryNotFound`].
-    pub fn confirm_memory(&self, id: &str) -> Result<()> {
+    pub(crate) fn confirm_memory(&self, id: &str) -> Result<()> {
         self.db().confirm_memory(id)
     }
 
@@ -1222,7 +1223,7 @@ impl crate::Core {
     ///
     /// # Errors
     /// [`CoreError::MemoryNotFound`], [`CoreError::InvalidMemory`].
-    pub fn decline_memory(&self, id: &str) -> Result<()> {
+    pub(crate) fn decline_memory(&self, id: &str) -> Result<()> {
         self.db().decline_memory(id)
     }
 
@@ -1230,7 +1231,7 @@ impl crate::Core {
     ///
     /// # Errors
     /// [`CoreError::MemoryNotFound`], [`CoreError::InvalidMemory`].
-    pub fn set_memory_consent(&self, id: &str, allow: bool) -> Result<()> {
+    pub(crate) fn set_memory_consent(&self, id: &str, allow: bool) -> Result<()> {
         self.db().set_memory_consent(id, allow)
     }
 
@@ -1238,7 +1239,7 @@ impl crate::Core {
     ///
     /// # Errors
     /// Any store failure.
-    pub fn revoke_all_memory_consent(&self) -> Result<()> {
+    pub(crate) fn revoke_all_memory_consent(&self) -> Result<()> {
         self.db().revoke_all_memory_consent()
     }
 
@@ -1246,7 +1247,7 @@ impl crate::Core {
     ///
     /// # Errors
     /// [`CoreError::MemoryNotFound`], [`CoreError::InvalidMemory`].
-    pub fn set_memory_device_only(&self, id: &str, device_only: bool) -> Result<String> {
+    pub(crate) fn set_memory_device_only(&self, id: &str, device_only: bool) -> Result<String> {
         self.db().set_memory_device_only(id, device_only)
     }
 
@@ -1254,7 +1255,7 @@ impl crate::Core {
     ///
     /// # Errors
     /// [`CoreError::MemoryNotFound`].
-    pub fn forget_memory(&self, id: &str) -> Result<()> {
+    pub(crate) fn forget_memory(&self, id: &str) -> Result<()> {
         self.db().forget_memory(id)
     }
 
@@ -1262,7 +1263,7 @@ impl crate::Core {
     ///
     /// # Errors
     /// Any store failure.
-    pub fn memories_due_for_review(&self) -> Result<Vec<MemoryView>> {
+    pub(crate) fn memories_due_for_review(&self) -> Result<Vec<MemoryView>> {
         self.db().memories_due_for_review()
     }
 
@@ -1270,7 +1271,7 @@ impl crate::Core {
     ///
     /// # Errors
     /// [`CoreError::MemoryNotFound`].
-    pub fn answer_memory_review(&self, id: &str, still_true: bool) -> Result<()> {
+    pub(crate) fn answer_memory_review(&self, id: &str, still_true: bool) -> Result<()> {
         self.db().answer_memory_review(id, still_true)
     }
 
@@ -1278,7 +1279,7 @@ impl crate::Core {
     ///
     /// # Errors
     /// Any store failure.
-    pub fn assistant_context(&self, limit: u32) -> Result<Vec<MemoryView>> {
+    pub(crate) fn assistant_context(&self, limit: u32) -> Result<Vec<MemoryView>> {
         self.db().assistant_context(limit)
     }
 }

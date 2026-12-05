@@ -18,13 +18,13 @@
 
 import 'dart:io';
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 
-Future<DutivaCore> openVault(String dbPath, Uint8List key) => DutivaCore.openWellness(
+Future<WellnessCore> openVault(String dbPath, Uint8List key) => WellnessCore.openWellness(
   dbPath: dbPath,
   key: key,
   supabaseUrl: 'http://10.0.2.2:9', // nothing answers: the emulator's "offline"
@@ -35,7 +35,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('a held crisis turn survives a force-stop and reopen', (tester) async {
-    await RustLib.init();
+    await RustLibWellness.init();
     final dir = await getApplicationSupportDirectory();
     final dbPath = '${dir.path}${Platform.pathSeparator}crisis_it.db';
     final flag = File('${dir.path}${Platform.pathSeparator}crisis_it.flag');

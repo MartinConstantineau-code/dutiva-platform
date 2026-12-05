@@ -347,6 +347,7 @@ pub fn wav(pcm: &[u8], sample_rate: u32) -> Vec<u8> {
     out
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn voice_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
@@ -369,7 +370,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for another product; the online
     /// errors.
-    pub fn voice_caps(&self) -> Result<VoiceCaps> {
+    pub(crate) fn voice_caps(&self) -> Result<VoiceCaps> {
         self.voice_product()?;
         // The member's own provider (ADR-0014) answers for itself; the
         // product's service is asked only for what it doesn't cover.
@@ -401,7 +402,7 @@ impl Core {
     /// more than a minute, or another product; `Server`
     /// (`voice_not_configured`) when the service has no ear; the online
     /// errors.
-    pub fn transcribe(&self, pcm: &[u8], sample_rate: u32, lang: &str) -> Result<String> {
+    pub(crate) fn transcribe(&self, pcm: &[u8], sample_rate: u32, lang: &str) -> Result<String> {
         self.voice_product()?;
         if !matches!(lang, "en" | "fr")
             || pcm.is_empty()
@@ -429,7 +430,7 @@ impl Core {
     /// [`CoreError::InvalidMessage`] for an unknown language, nothing to
     /// say, or another product; `Server` (`voice_not_configured`) when the
     /// service has no voice; the online errors.
-    pub fn synthesize(&self, text: &str, lang: &str) -> Result<Vec<u8>> {
+    pub(crate) fn synthesize(&self, text: &str, lang: &str) -> Result<Vec<u8>> {
         self.voice_product()?;
         let said: String = spoken_text(text).chars().take(MAX_SPEAK_CHARS).collect();
         if !matches!(lang, "en" | "fr") || said.is_empty() {

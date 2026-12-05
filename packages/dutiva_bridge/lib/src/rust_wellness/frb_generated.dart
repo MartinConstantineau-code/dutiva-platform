@@ -17113,7 +17113,7 @@ class WellnessCoreImpl extends RustOpaque implements WellnessCore {
   Future<AgentSettings> agentSettings() =>
       RustLibWellness.instance.api.crateApiWellnessWellnessCoreAgentSettings(that: this);
 
-  /// Undoes a settled proposal where Invest can.
+  /// Undoes a settled proposal where Wellness can.
   Future<AgentProposal> agentUndo({required String id}) =>
       RustLibWellness.instance.api.crateApiWellnessWellnessCoreAgentUndo(that: this, id: id);
 
@@ -17822,7 +17822,7 @@ class WellnessCoreImpl extends RustOpaque implements WellnessCore {
         note: note,
       );
 
-  /// Starts a sign-in code for the candidate's email.
+  /// Starts a sign-in code for the member's email.
   Future<void> requestCode({required String email}) => RustLibWellness.instance.api
       .crateApiWellnessWellnessCoreRequestCode(that: this, email: email);
 
@@ -18220,7 +18220,7 @@ class WellnessCoreImpl extends RustOpaque implements WellnessCore {
     write: write,
   );
 
-  /// Sends queued changes and reads the candidate's records again.
+  /// Sends queued changes and reads the member's records again.
   Future<SyncResult> sync_() =>
       RustLibWellness.instance.api.crateApiWellnessWellnessCoreSync(that: this);
 

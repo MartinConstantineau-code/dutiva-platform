@@ -346,12 +346,13 @@ impl Store {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The check-in for `day` (`YYYY-MM-DD`), if the member made one.
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a malformed day; any store failure.
-    pub fn checkin(&self, day: &str) -> Result<Option<CheckinView>> {
+    pub(crate) fn checkin(&self, day: &str) -> Result<Option<CheckinView>> {
         if !valid_day(day) {
             return Err(CoreError::InvalidCheckin);
         }
@@ -362,7 +363,7 @@ impl Core {
     ///
     /// # Errors
     /// Any store failure.
-    pub fn recent_checkins(&self) -> Result<Vec<CheckinView>> {
+    pub(crate) fn recent_checkins(&self) -> Result<Vec<CheckinView>> {
         self.db().recent_checkins()
     }
 
@@ -374,7 +375,7 @@ impl Core {
     /// [`CoreError::InvalidCheckin`] for a malformed day, a mood, energy or
     /// sensory load outside 1 to 5, or nothing said at all (no mood,
     /// energy, sensory load, note or day mode); any store failure.
-    pub fn save_checkin(
+    pub(crate) fn save_checkin(
         &self,
         day: &str,
         mood: Option<u8>,
@@ -425,7 +426,7 @@ impl Core {
     /// [`CoreError::InvalidCheckin`] for a malformed day, an unknown mode,
     /// or a product without check-ins.
     #[cfg(feature = "guide")]
-    pub fn set_day_mode(&self, day: &str, mode: Option<&str>) -> Result<CheckinView> {
+    pub(crate) fn set_day_mode(&self, day: &str, mode: Option<&str>) -> Result<CheckinView> {
         if self.remote.domain() != "wellness"
             || !valid_day(day)
             || mode.is_some_and(|m| !DAY_MODES.contains(&m))

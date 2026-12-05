@@ -864,6 +864,7 @@ impl Store {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn guide_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
@@ -878,7 +879,7 @@ impl Core {
     ///
     /// # Errors
     /// Any store failure.
-    pub fn guide(&self) -> Result<GuideView> {
+    pub(crate) fn guide(&self) -> Result<GuideView> {
         self.db().guide(now())
     }
 
@@ -890,7 +891,7 @@ impl Core {
     /// [`CoreError::InvalidGuide`] for an unknown section, a kind the
     /// section does not take, blank or long words, a mode outside s4 or an
     /// unknown one, or a product without a guide.
-    pub fn add_guide_line(
+    pub(crate) fn add_guide_line(
         &self,
         section: &str,
         kind: Option<&str>,
@@ -918,7 +919,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidGuide`] for a line that is gone, a kind its
     /// section does not take, or blank or long words.
-    pub fn edit_guide_line(&self, id: &str, body: &str, kind: &str) -> Result<()> {
+    pub(crate) fn edit_guide_line(&self, id: &str, body: &str, kind: &str) -> Result<()> {
         let db = self.db();
         let (section, _, old) = db.live_line(id)?;
         if !section_kinds(&section).contains(&kind) {
@@ -940,7 +941,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidGuide`] for a line that is gone.
-    pub fn affirm_guide_line(&self, id: &str) -> Result<()> {
+    pub(crate) fn affirm_guide_line(&self, id: &str) -> Result<()> {
         self.db().change_line(id, "affirmed_at = ?2", &[])
     }
 
@@ -951,7 +952,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidGuide`] for a kind without a reference (or the
     /// other way round), an unknown kind, or a line that is gone.
-    pub fn set_guide_line_link(
+    pub(crate) fn set_guide_line_link(
         &self,
         id: &str,
         link_type: Option<&str>,
@@ -974,7 +975,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidGuide`] unless the line is a live move in s5 and
     /// the sign a live sign in s5.
-    pub fn pair_guide_line(&self, id: &str, sign_id: Option<&str>) -> Result<()> {
+    pub(crate) fn pair_guide_line(&self, id: &str, sign_id: Option<&str>) -> Result<()> {
         self.guide_product()?;
         let db = self.db();
         let (section, kind, _) = db.live_line(id)?;
@@ -994,7 +995,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidGuide`] for a line elsewhere, or gone.
-    pub fn set_guide_line_provider(&self, id: &str, include: bool) -> Result<()> {
+    pub(crate) fn set_guide_line_provider(&self, id: &str, include: bool) -> Result<()> {
         self.guide_product()?;
         let db = self.db();
         let (section, _, _) = db.live_line(id)?;
@@ -1012,7 +1013,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidGuide`] for a malformed day or window; any store
     /// failure.
-    pub fn provider_note(&self, today: &str, days: u32) -> Result<ProviderNote> {
+    pub(crate) fn provider_note(&self, today: &str, days: u32) -> Result<ProviderNote> {
         let end = time::Date::parse(
             today,
             time::macros::format_description!("[year]-[month]-[day]"),
@@ -1109,7 +1110,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn save_guide_version(&self) -> Result<()> {
+    pub(crate) fn save_guide_version(&self) -> Result<()> {
         self.guide_product()?;
         let snapshot = self.db().snapshot()?;
         self.online_call(|t| {
@@ -1125,7 +1126,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn guide_versions(&self) -> Result<Vec<GuideVersion>> {
+    pub(crate) fn guide_versions(&self) -> Result<Vec<GuideVersion>> {
         self.guide_product()?;
         let v = self.online_call(|t| {
             self.remote.get_rows(
@@ -1157,7 +1158,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidGuide`] for a version that is not there; the
     /// online errors.
-    pub fn restore_guide_version(&self, version_id: &str) -> Result<()> {
+    pub(crate) fn restore_guide_version(&self, version_id: &str) -> Result<()> {
         self.guide_product()?;
         if version_id.is_empty()
             || !version_id
@@ -1192,7 +1193,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidGuide`] for a line that is gone.
-    pub fn remove_guide_line(&self, id: &str) -> Result<()> {
+    pub(crate) fn remove_guide_line(&self, id: &str) -> Result<()> {
         self.db().change_line(id, "archived_at = ?2", &[])
     }
 
@@ -1200,7 +1201,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidGuide`] for `s6` or an unknown section.
-    pub fn set_guide_section_shared(&self, section: &str, shared: bool) -> Result<()> {
+    pub(crate) fn set_guide_section_shared(&self, section: &str, shared: bool) -> Result<()> {
         self.guide_product()?;
         if !SECTIONS.contains(&section) || section == HARD_DAY {
             return Err(CoreError::InvalidGuide);

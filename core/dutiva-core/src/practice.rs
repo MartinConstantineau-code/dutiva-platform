@@ -152,6 +152,7 @@ fn now() -> String {
         .unwrap_or_default()
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn practice_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
@@ -165,7 +166,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors; [`CoreError::InvalidPractice`] without them.
-    pub fn exercises(&self) -> Result<Vec<Exercise>> {
+    pub(crate) fn exercises(&self) -> Result<Vec<Exercise>> {
         self.practice_product()?;
         self.online_call(|t| self.remote.fetch_exercises(t))
     }
@@ -175,7 +176,11 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn start_exercise(&self, exercise_id: &str, proposed_by_mira: bool) -> Result<String> {
+    pub(crate) fn start_exercise(
+        &self,
+        exercise_id: &str,
+        proposed_by_mira: bool,
+    ) -> Result<String> {
         self.practice_product()?;
         let by = if proposed_by_mira { "mira" } else { "member" };
         self.online_call(|t| {
@@ -192,7 +197,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn finish_exercise(
+    pub(crate) fn finish_exercise(
         &self,
         run_id: &str,
         answers: &[ExerciseAnswer],
@@ -214,7 +219,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn paths(&self) -> Result<PathsView> {
+    pub(crate) fn paths(&self) -> Result<PathsView> {
         self.practice_product()?;
         let (mut paths, mut enrollments) = self.online_call(|t| self.remote.fetch_paths(t))?;
         for p in &mut paths {
@@ -229,7 +234,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidPractice`] while a path is active; the online
     /// errors.
-    pub fn start_path(&self, path_id: &str) -> Result<String> {
+    pub(crate) fn start_path(&self, path_id: &str) -> Result<String> {
         let view = self.paths()?;
         if view.enrollments.iter().any(|e| e.status == "active") {
             return Err(CoreError::InvalidPractice);
@@ -246,7 +251,12 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidPractice`] for a path that is not active or a
     /// step it does not have; the online errors.
-    pub fn set_path_step(&self, enrollment_id: &str, position: u32, done: bool) -> Result<()> {
+    pub(crate) fn set_path_step(
+        &self,
+        enrollment_id: &str,
+        position: u32,
+        done: bool,
+    ) -> Result<()> {
         let view = self.paths()?;
         let e = view
             .enrollments
@@ -278,7 +288,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn leave_path(&self, enrollment_id: &str) -> Result<()> {
+    pub(crate) fn leave_path(&self, enrollment_id: &str) -> Result<()> {
         self.practice_product()?;
         self.online_call(|t| {
             self.remote.update_row(

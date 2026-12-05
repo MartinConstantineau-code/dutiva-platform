@@ -97,12 +97,13 @@ fn tenths(values: &[u8]) -> Option<u32> {
     Some((sum * 10 * 2 + n) / (2 * n))
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The glance for the seven days ending `today` (the member's own day).
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a malformed day; any store failure.
-    pub fn glance(&self, today: &str) -> Result<Glance> {
+    pub(crate) fn glance(&self, today: &str) -> Result<Glance> {
         let end = parse(today)?;
         let start = (end - Duration::days(6)).to_string();
         let month = &today[..7];
@@ -181,7 +182,12 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a malformed day or offset; any
     /// store failure.
-    pub fn your_days(&self, today: &str, count: u32, offset_minutes: i32) -> Result<Vec<DayCard>> {
+    pub(crate) fn your_days(
+        &self,
+        today: &str,
+        count: u32,
+        offset_minutes: i32,
+    ) -> Result<Vec<DayCard>> {
         parse(today)?;
         if offset_minutes.abs() > 18 * 60 {
             return Err(CoreError::InvalidCheckin);

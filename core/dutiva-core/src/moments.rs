@@ -179,6 +179,7 @@ pub fn weave(posts: Vec<RankedPost>, moments: Vec<PrivateMoment>) -> Vec<FeedIte
     out
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Today's private moments, in priority order, drawn from the
     /// vault. With "Private moments in my feed" off, empty — the app
@@ -186,7 +187,7 @@ impl Core {
     ///
     /// # Errors
     /// The store errors.
-    pub fn moments(&self, today: &str) -> Result<Vec<PrivateMoment>> {
+    pub(crate) fn moments(&self, today: &str) -> Result<Vec<PrivateMoment>> {
         let mut out = Vec::new();
         let done = self.checkin(today)?.is_some_and(|c| c.mood.is_some());
         out.push(PrivateMoment::CheckinToday { done });
@@ -268,7 +269,7 @@ impl Core {
     ///
     /// # Errors
     /// The online and store errors.
-    pub fn for_you_feed(&self, today: &str) -> Result<Vec<FeedItem>> {
+    pub(crate) fn for_you_feed(&self, today: &str) -> Result<Vec<FeedItem>> {
         let posts = self.for_you()?;
         self.finish_feed(posts, today)
     }
@@ -282,7 +283,7 @@ impl Core {
     ///
     /// # Errors
     /// The online and store errors.
-    pub fn following_feed(&self, today: &str) -> Result<Vec<FeedItem>> {
+    pub(crate) fn following_feed(&self, today: &str) -> Result<Vec<FeedItem>> {
         self.following_feed_page(today, None)
     }
 
@@ -291,7 +292,11 @@ impl Core {
     ///
     /// # Errors
     /// The online and store errors.
-    pub fn following_feed_page(&self, today: &str, before: Option<&str>) -> Result<Vec<FeedItem>> {
+    pub(crate) fn following_feed_page(
+        &self,
+        today: &str,
+        before: Option<&str>,
+    ) -> Result<Vec<FeedItem>> {
         self.community_product()?;
         let mut pool = self.online_call(|t| self.remote.fetch_following_pool(t, before, 30))?;
         let me = self.member_id()?;
@@ -315,7 +320,7 @@ impl Core {
     ///
     /// # Errors
     /// The store errors.
-    pub fn private_moments_on(&self) -> Result<bool> {
+    pub(crate) fn private_moments_on(&self) -> Result<bool> {
         Ok(self.db().meta_get(MOMENTS_OFF_KEY)?.is_none())
     }
 
@@ -324,7 +329,7 @@ impl Core {
     ///
     /// # Errors
     /// The store errors.
-    pub fn set_private_moments_on(&self, on: bool) -> Result<()> {
+    pub(crate) fn set_private_moments_on(&self, on: bool) -> Result<()> {
         self.db().meta_set(MOMENTS_OFF_KEY, (!on).then_some("off"))
     }
 
@@ -332,7 +337,7 @@ impl Core {
     ///
     /// # Errors
     /// The store errors.
-    pub fn milestones(&self) -> Result<Vec<MilestoneView>> {
+    pub(crate) fn milestones(&self) -> Result<Vec<MilestoneView>> {
         self.db().vault_milestones()
     }
 
@@ -342,7 +347,7 @@ impl Core {
     /// # Errors
     /// [`crate::CoreError::InvalidMemory`] on empty words or a bad day;
     /// the store errors.
-    pub fn mark_milestone(&self, text: &str, day: &str) -> Result<String> {
+    pub(crate) fn mark_milestone(&self, text: &str, day: &str) -> Result<String> {
         if text.trim().is_empty() || parse_day(day).is_none() {
             return Err(crate::CoreError::InvalidMemory);
         }
@@ -353,7 +358,7 @@ impl Core {
     ///
     /// # Errors
     /// The store errors.
-    pub fn unmark_milestone(&self, id: &str) -> Result<()> {
+    pub(crate) fn unmark_milestone(&self, id: &str) -> Result<()> {
         self.db().remove_vault_milestone(id)
     }
 
@@ -362,7 +367,7 @@ impl Core {
     ///
     /// # Errors
     /// The store errors.
-    pub fn milestone_shared(&self, id: &str, post_id: &str) -> Result<()> {
+    pub(crate) fn milestone_shared(&self, id: &str, post_id: &str) -> Result<()> {
         self.db().share_vault_milestone(id, post_id)
     }
 }
