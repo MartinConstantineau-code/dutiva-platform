@@ -8,6 +8,7 @@ section records the measurements. This page says where each one stands.
 
 | When | What |
 |---|---|
+| 2026-12-05 | ADR-0031 is complete: the monolithic behavior surface is gone; every product's behavior sits behind owned product objects in the core, Flutter and UniFFI, adapter type ownership is product-local, duplicate free functions are retired, native UniFFI builds compose per product feature, and implementation rules run through narrow borrowing product contexts (the shared-assistant persona seam closed). Quick gates pass on the merged tree. |
 | 2026-12-05 | Invest reaches Kotlin and Swift as a product object ([ADR-0031](../adr/0031-per-product-cores.md), step 7): UniFFI exposes `InvestCore` while the monolithic compatibility object remains. |
 | 2026-12-05 | Invest gets its generated Flutter product surface ([ADR-0031](../adr/0031-per-product-cores.md), step 6): the app uses `RustLibInvest`/`InvestCore`, including memory and the shared local-assistant surface, while shared record identity still comes from the monolithic adapter during migration. |
 | 2026-12-05 | Invest gets its owned core facade ([ADR-0031](../adr/0031-per-product-cores.md), step 5): `dutiva_core::InvestCore` narrows the product object to account, sync, vault, ledger, portfolio, checkups, trades, Charter, news, shared assistant and Tally methods. It still delegates internally and no adapter calls it yet. |
