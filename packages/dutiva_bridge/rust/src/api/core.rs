@@ -6024,7 +6024,6 @@ impl DutivaCore {
             .0
             .sentinel_verifications(&asset_id)?
             .into_iter()
-            .map(sentinel_verification_out)
             .collect())
     }
 
@@ -6047,7 +6046,6 @@ impl DutivaCore {
             .0
             .sentinel_address_proofs(&asset_id)?
             .into_iter()
-            .map(sentinel_address_proof_out)
             .collect())
     }
 
@@ -6067,9 +6065,7 @@ impl DutivaCore {
         asset_id: String,
         method: String,
     ) -> Result<SentinelChallenge, Failure> {
-        Ok(sentinel_challenge_out(
-            self.0.sentinel_start_verification(&asset_id, &method)?,
-        ))
+        Ok(self.0.sentinel_start_verification(&asset_id, &method)?)
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6088,9 +6084,7 @@ impl DutivaCore {
         &self,
         asset_id: String,
     ) -> Result<SentinelVerifyOutcome, Failure> {
-        Ok(sentinel_verify_outcome_out(
-            self.0.sentinel_check_verification(&asset_id)?,
-        ))
+        Ok(self.0.sentinel_check_verification(&asset_id)?)
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6167,9 +6161,7 @@ impl DutivaCore {
         asset_id: String,
         check_kind: String,
     ) -> Result<SentinelGate, Failure> {
-        Ok(sentinel_gate_out(
-            self.0.sentinel_gate(&asset_id, &check_kind)?,
-        ))
+        Ok(self.0.sentinel_gate(&asset_id, &check_kind)?)
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6221,7 +6213,6 @@ impl DutivaCore {
             .0
             .sentinel_finding_events(&finding_id)?
             .into_iter()
-            .map(sentinel_finding_event_out)
             .collect())
     }
 
@@ -6345,12 +6336,7 @@ impl DutivaCore {
     /// The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
     #[cfg(feature = "sentinel")]
     pub fn sentinel_intel(&self) -> Result<Vec<SentinelIntelItem>, Failure> {
-        Ok(self
-            .0
-            .sentinel_intel()?
-            .into_iter()
-            .map(sentinel_intel_item_out)
-            .collect())
+        Ok(self.0.sentinel_intel()?.into_iter().collect())
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6446,12 +6432,7 @@ impl DutivaCore {
     /// The posture marks, newest first (offline): the Standing curve.
     #[cfg(feature = "sentinel")]
     pub fn sentinel_posture_marks(&self) -> Result<Vec<SentinelPostureMark>, Failure> {
-        Ok(self
-            .0
-            .sentinel_posture_marks()?
-            .into_iter()
-            .map(sentinel_posture_mark_out)
-            .collect())
+        Ok(self.0.sentinel_posture_marks()?.into_iter().collect())
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6463,12 +6444,7 @@ impl DutivaCore {
     /// The sweep's runs, newest first (offline).
     #[cfg(feature = "sentinel")]
     pub fn sentinel_sweep_runs(&self) -> Result<Vec<SentinelSweepRun>, Failure> {
-        Ok(self
-            .0
-            .sentinel_sweep_runs()?
-            .into_iter()
-            .map(sentinel_sweep_run_out)
-            .collect())
+        Ok(self.0.sentinel_sweep_runs()?.into_iter().collect())
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6487,7 +6463,6 @@ impl DutivaCore {
             .0
             .sentinel_probe_runs(asset_id.as_deref())?
             .into_iter()
-            .map(sentinel_probe_run_out)
             .collect())
     }
 
@@ -6503,12 +6478,7 @@ impl DutivaCore {
     /// The imported reports, newest first (offline).
     #[cfg(feature = "sentinel")]
     pub fn sentinel_imports(&self) -> Result<Vec<SentinelImport>, Failure> {
-        Ok(self
-            .0
-            .sentinel_imports()?
-            .into_iter()
-            .map(sentinel_import_out)
-            .collect())
+        Ok(self.0.sentinel_imports()?.into_iter().collect())
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6561,9 +6531,7 @@ impl DutivaCore {
     /// What Watch shows at `now` (RFC 3339), from the stored rows only.
     #[cfg(feature = "sentinel")]
     pub fn sentinel_watch_summary(&self, now: String) -> Result<SentinelWatchSummary, Failure> {
-        Ok(sentinel_watch_summary_out(
-            self.0.sentinel_watch_summary(&now)?,
-        ))
+        Ok(self.0.sentinel_watch_summary(&now)?)
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6608,9 +6576,7 @@ impl DutivaCore {
         file_name: String,
         content: String,
     ) -> Result<SentinelImport, Failure> {
-        Ok(sentinel_import_out(
-            self.0.sentinel_import_report(&file_name, &content)?,
-        ))
+        Ok(self.0.sentinel_import_report(&file_name, &content)?)
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6638,12 +6604,7 @@ impl DutivaCore {
     /// The team (online): every member with their email and role.
     #[cfg(feature = "sentinel")]
     pub fn sentinel_team(&self) -> Result<Vec<SentinelTeamMember>, Failure> {
-        Ok(self
-            .0
-            .sentinel_team()?
-            .into_iter()
-            .map(sentinel_team_member_out)
-            .collect())
+        Ok(self.0.sentinel_team()?.into_iter().collect())
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6655,12 +6616,7 @@ impl DutivaCore {
     /// The invitations waiting to be claimed (online): an owner's or admin's view.
     #[cfg(feature = "sentinel")]
     pub fn sentinel_invites(&self) -> Result<Vec<SentinelInvite>, Failure> {
-        Ok(self
-            .0
-            .sentinel_invites()?
-            .into_iter()
-            .map(sentinel_invite_out)
-            .collect())
+        Ok(self.0.sentinel_invites()?.into_iter().collect())
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6833,10 +6789,7 @@ impl DutivaCore {
     /// The member's own model, if set.
     #[cfg(feature = "sentinel")]
     pub fn sentinel_vigil_own_model(&self) -> Result<Option<SentinelOwnModel>, Failure> {
-        Ok(self
-            .0
-            .sentinel_vigil_own_model()?
-            .map(sentinel_own_model_out))
+        Ok(self.0.sentinel_vigil_own_model()?)
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6902,12 +6855,7 @@ impl DutivaCore {
     /// The member's conversations with Vigil in the active organization, newest first (offline).
     #[cfg(feature = "sentinel")]
     pub fn sentinel_vigil_threads(&self) -> Result<Vec<SentinelVigilThread>, Failure> {
-        Ok(self
-            .0
-            .sentinel_vigil_threads()?
-            .into_iter()
-            .map(sentinel_vigil_thread_out)
-            .collect())
+        Ok(self.0.sentinel_vigil_threads()?.into_iter().collect())
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6926,7 +6874,6 @@ impl DutivaCore {
             .0
             .sentinel_vigil_messages(&thread_id)?
             .into_iter()
-            .map(sentinel_vigil_message_out)
             .collect())
     }
 
@@ -6948,17 +6895,12 @@ impl DutivaCore {
         lang: String,
         files: Vec<SentinelAttachment>,
     ) -> Result<SentinelVigilReply, Failure> {
-        Ok(sentinel_vigil_reply_out(
-            self.0.sentinel_vigil_send(
-                thread_id.as_deref(),
-                &text,
-                &lang,
-                &files
-                    .into_iter()
-                    .map(sentinel_attachment_in)
-                    .collect::<Vec<_>>(),
-            )?,
-        ))
+        Ok(self.0.sentinel_vigil_send(
+            thread_id.as_deref(),
+            &text,
+            &lang,
+            &files.into_iter().collect::<Vec<_>>(),
+        )?)
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -6982,17 +6924,12 @@ impl DutivaCore {
         lang: String,
         files: Vec<SentinelAttachment>,
     ) -> Result<SentinelVigilTurn, Failure> {
-        Ok(sentinel_vigil_turn_out(
-            self.0.sentinel_vigil_local_turn(
-                thread_id.as_deref(),
-                &text,
-                &lang,
-                &files
-                    .into_iter()
-                    .map(sentinel_attachment_in)
-                    .collect::<Vec<_>>(),
-            )?,
-        ))
+        Ok(self.0.sentinel_vigil_local_turn(
+            thread_id.as_deref(),
+            &text,
+            &lang,
+            &files.into_iter().collect::<Vec<_>>(),
+        )?)
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -7016,10 +6953,9 @@ impl DutivaCore {
         reply: String,
         file_names: Vec<String>,
     ) -> Result<SentinelVigilReply, Failure> {
-        Ok(sentinel_vigil_reply_out(
-            self.0
-                .sentinel_vigil_local_answer(thread_id.as_deref(), &text, &reply, &file_names)?,
-        ))
+        Ok(self
+            .0
+            .sentinel_vigil_local_answer(thread_id.as_deref(), &text, &reply, &file_names)?)
     }
 
     #[cfg(not(feature = "sentinel"))]
@@ -21787,35 +21723,6 @@ fn sentinel_membership_out(x: dutiva_core::sentinel::SentinelMembership) -> Sent
     }
 }
 
-/// One item of an asset's declared stack, for vulnerability matching.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct SentinelStackItem {
-    /// `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`, `packagist`, `deb`, `rpm` or `product`.
-    pub ecosystem: String,
-    /// The package or product name.
-    pub name: String,
-    /// Its version, if declared.
-    pub version: Option<String>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_stack_item_out(x: dutiva_core::sentinel::SentinelStackItem) -> SentinelStackItem {
-    SentinelStackItem {
-        ecosystem: x.ecosystem,
-        name: x.name,
-        version: x.version,
-    }
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_stack_item_in(x: SentinelStackItem) -> dutiva_core::sentinel::SentinelStackItem {
-    dutiva_core::sentinel::SentinelStackItem {
-        ecosystem: x.ecosystem,
-        name: x.name,
-        version: x.version,
-    }
-}
-
 /// An asset in the register (`sentinel_assets`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct SentinelAsset {
@@ -21869,7 +21776,7 @@ fn sentinel_asset_out(x: dutiva_core::sentinel::SentinelAsset) -> SentinelAsset 
         verification_method: x.verification_method,
         verified_at: x.verified_at,
         criticality: x.criticality,
-        stack: x.stack.into_iter().map(sentinel_stack_item_out).collect(),
+        stack: x.stack.into_iter().collect(),
         probe_max_tier: x.probe_max_tier,
         probe_ports: x.probe_ports,
         internal: x.internal,
@@ -21891,7 +21798,7 @@ fn sentinel_asset_in(x: SentinelAsset) -> dutiva_core::sentinel::SentinelAsset {
         verification_method: x.verification_method,
         verified_at: x.verified_at,
         criticality: x.criticality,
-        stack: x.stack.into_iter().map(sentinel_stack_item_in).collect(),
+        stack: x.stack.into_iter().collect(),
         probe_max_tier: x.probe_max_tier,
         probe_ports: x.probe_ports,
         internal: x.internal,
@@ -21901,177 +21808,6 @@ fn sentinel_asset_in(x: SentinelAsset) -> dutiva_core::sentinel::SentinelAsset {
         archived_at: x.archived_at,
         created_at: x.created_at,
         sync: dutiva_core::sentinel::SentinelSyncState::default(),
-    }
-}
-
-/// A verification challenge (`sentinel_verifications`), read only.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelVerification {
-    /// Its id.
-    pub id: String,
-    /// The asset it proves.
-    pub asset_id: String,
-    /// `dns_txt` or `file_challenge`.
-    pub method: String,
-    /// The token to publish.
-    pub token: String,
-    /// When it was minted.
-    pub issued_at: Option<String>,
-    /// When it lapses.
-    pub expires_at: Option<String>,
-    /// When the server found it, if it did.
-    pub verified_at: Option<String>,
-    /// The last check's outcome: `not_found`, `mismatch`, `unreachable`…
-    pub last_result: Option<String>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_verification_out(
-    x: dutiva_core::sentinel::SentinelVerification,
-) -> SentinelVerification {
-    SentinelVerification {
-        id: x.id,
-        asset_id: x.asset_id,
-        method: x.method,
-        token: x.token,
-        issued_at: x.issued_at,
-        expires_at: x.expires_at,
-        verified_at: x.verified_at,
-        last_result: x.last_result,
-    }
-}
-
-/// An address proof (`sentinel_address_proofs`), read only.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelAddressProof {
-    /// Its id.
-    pub id: String,
-    /// The asset whose challenge answered.
-    pub asset_id: String,
-    /// The address that answered (`203.0.113.7`).
-    pub address: String,
-    /// When.
-    pub proven_at: Option<String>,
-    /// When it lapses (30 days on).
-    pub expires_at: Option<String>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_address_proof_out(
-    x: dutiva_core::sentinel::SentinelAddressProof,
-) -> SentinelAddressProof {
-    SentinelAddressProof {
-        id: x.id,
-        asset_id: x.asset_id,
-        address: x.address,
-        proven_at: x.proven_at,
-        expires_at: x.expires_at,
-    }
-}
-
-/// What a check looks at: assets by id, by kind or by tag. Empty: idle.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct SentinelScope {
-    /// These assets.
-    pub asset_ids: Vec<String>,
-    /// Every asset of these kinds.
-    pub kinds: Vec<String>,
-    /// Every asset with one of these tags.
-    pub tags: Vec<String>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_scope_out(x: dutiva_core::sentinel::SentinelScope) -> SentinelScope {
-    SentinelScope {
-        asset_ids: x.asset_ids,
-        kinds: x.kinds,
-        tags: x.tags,
-    }
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_scope_in(x: SentinelScope) -> dutiva_core::sentinel::SentinelScope {
-    dutiva_core::sentinel::SentinelScope {
-        asset_ids: x.asset_ids,
-        kinds: x.kinds,
-        tags: x.tags,
-    }
-}
-
-/// A check's thresholds; each kind reads its own (`ENGINE.md`, the check model). Stored camelCase.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct SentinelCheckParams {
-    /// `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`, `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`. `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`, `firewall`.
-    pub assert: String,
-    /// `dns_record` with `expected_mx` or `expected_ns`: the expected hosts.
-    pub expected: Vec<String>,
-    /// `tls_cert`: warn this many days before expiry (default 30).
-    pub days_to_expiry: Option<u32>,
-    /// `tls_cert`: a change of issuer is a finding.
-    pub issuer_changed: bool,
-    /// `http_surface`: the headers that must be sent.
-    pub require_headers: Vec<String>,
-    /// `http_surface`: plain HTTP must redirect to HTTPS.
-    pub https_redirect: bool,
-    /// `http_surface`: the server must not name its software.
-    pub no_server_leak: bool,
-    /// `http_surface`: paths that must not answer (`/.env`, `/.git/HEAD`).
-    pub forbidden_paths: Vec<String>,
-    /// `port_surface`: the ports meant to answer.
-    pub allowed_ports: Vec<u32>,
-    /// `vuln_match`: the least severity that files (default `medium`).
-    pub min_severity: String,
-    /// `vuln_match`: only actively exploited vulnerabilities (KEV).
-    pub kev_only: bool,
-    /// `vuln_match`: these ecosystems only (empty: all).
-    pub ecosystems: Vec<String>,
-    /// `hygiene` with `patch_window`: the longest a device goes unpatched.
-    pub max_patch_age_days: Option<u32>,
-    /// `attestation_due`: the claims to keep current.
-    pub claims: Vec<String>,
-    /// `attestation_due`: warn this many days before a claim lapses.
-    pub warn_days: Option<u32>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_check_params_out(x: dutiva_core::sentinel::SentinelCheckParams) -> SentinelCheckParams {
-    SentinelCheckParams {
-        assert: x.assert,
-        expected: x.expected,
-        days_to_expiry: x.days_to_expiry,
-        issuer_changed: x.issuer_changed,
-        require_headers: x.require_headers,
-        https_redirect: x.https_redirect,
-        no_server_leak: x.no_server_leak,
-        forbidden_paths: x.forbidden_paths,
-        allowed_ports: x.allowed_ports,
-        min_severity: x.min_severity,
-        kev_only: x.kev_only,
-        ecosystems: x.ecosystems,
-        max_patch_age_days: x.max_patch_age_days,
-        claims: x.claims,
-        warn_days: x.warn_days,
-    }
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_check_params_in(x: SentinelCheckParams) -> dutiva_core::sentinel::SentinelCheckParams {
-    dutiva_core::sentinel::SentinelCheckParams {
-        assert: x.assert,
-        expected: x.expected,
-        days_to_expiry: x.days_to_expiry,
-        issuer_changed: x.issuer_changed,
-        require_headers: x.require_headers,
-        https_redirect: x.https_redirect,
-        no_server_leak: x.no_server_leak,
-        forbidden_paths: x.forbidden_paths,
-        allowed_ports: x.allowed_ports,
-        min_severity: x.min_severity,
-        kev_only: x.kev_only,
-        ecosystems: x.ecosystems,
-        max_patch_age_days: x.max_patch_age_days,
-        claims: x.claims,
-        warn_days: x.warn_days,
     }
 }
 
@@ -22114,8 +21850,8 @@ fn sentinel_check_out(x: dutiva_core::sentinel::SentinelCheck) -> SentinelCheck 
         id: x.id,
         kind: x.kind,
         title: x.title,
-        scope: sentinel_scope_out(x.scope),
-        params: sentinel_check_params_out(x.params),
+        scope: x.scope,
+        params: x.params,
         severity: x.severity,
         enabled: x.enabled,
         cadence: x.cadence,
@@ -22131,8 +21867,8 @@ fn sentinel_check_in(x: SentinelCheck) -> dutiva_core::sentinel::SentinelCheck {
         id: x.id,
         kind: x.kind,
         title: x.title,
-        scope: sentinel_scope_in(x.scope),
-        params: sentinel_check_params_in(x.params),
+        scope: x.scope,
+        params: x.params,
         severity: x.severity,
         enabled: x.enabled,
         cadence: x.cadence,
@@ -22229,40 +21965,6 @@ fn sentinel_finding_out(x: dutiva_core::sentinel::SentinelFinding) -> SentinelFi
     }
 }
 
-/// A line of a finding's history (`sentinel_finding_events`).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelFindingEvent {
-    /// Its id.
-    pub id: String,
-    /// The finding.
-    pub finding_id: String,
-    /// When.
-    pub at: Option<String>,
-    /// From this status (none when it was filed).
-    pub from_status: Option<String>,
-    /// To this one.
-    pub to_status: String,
-    /// `sweep` or `user`.
-    pub actor: String,
-    /// The note, or `risk_accepted`.
-    pub note: String,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_finding_event_out(
-    x: dutiva_core::sentinel::SentinelFindingEvent,
-) -> SentinelFindingEvent {
-    SentinelFindingEvent {
-        id: x.id,
-        finding_id: x.finding_id,
-        at: x.at,
-        from_status: x.from_status,
-        to_status: x.to_status,
-        actor: x.actor,
-        note: x.note,
-    }
-}
-
 /// A risk-accept (`sentinel_risk_accepts`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SentinelRiskAccept {
@@ -22335,56 +22037,6 @@ fn sentinel_watch_item_in(x: SentinelWatchItem) -> dutiva_core::sentinel::Sentin
         value: x.value,
         min_severity: x.min_severity,
         sync: dutiva_core::sentinel::SentinelSyncState::default(),
-    }
-}
-
-/// An item of the shared intel feed (`sentinel_intel`).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelIntelItem {
-    /// Its id.
-    pub id: String,
-    /// `nvd`, `kev`, `ghsa`, `advisory`.
-    pub source: String,
-    /// Its identifier there (`CVE-2026-0001`).
-    pub external_id: String,
-    /// `cve`, `kev`, `advisory`.
-    pub kind: String,
-    /// Its severity.
-    pub severity: String,
-    /// Its CVSS score as published (`9.8`), if any.
-    pub cvss: Option<String>,
-    /// Known to be exploited.
-    pub exploited: bool,
-    /// When it was published.
-    pub published_at: Option<String>,
-    /// Where it is described.
-    pub url: String,
-    /// Its title in English.
-    pub title_en: String,
-    /// Its title in French (empty when the feed has none).
-    pub title_fr: String,
-    /// Its summary, as the feed wrote it.
-    pub summary: String,
-    /// The assets whose open findings cite it: the estate's relevance.
-    pub matched_asset_ids: Vec<String>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_intel_item_out(x: dutiva_core::sentinel::SentinelIntelItem) -> SentinelIntelItem {
-    SentinelIntelItem {
-        id: x.id,
-        source: x.source,
-        external_id: x.external_id,
-        kind: x.kind,
-        severity: x.severity,
-        cvss: x.cvss,
-        exploited: x.exploited,
-        published_at: x.published_at,
-        url: x.url,
-        title_en: x.title_en,
-        title_fr: x.title_fr,
-        summary: x.summary,
-        matched_asset_ids: x.matched_asset_ids,
     }
 }
 
@@ -22499,176 +22151,6 @@ fn sentinel_attestation_in(x: SentinelAttestation) -> dutiva_core::sentinel::Sen
     }
 }
 
-/// A day's posture mark (`sentinel_posture_marks`), the server's.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelPostureMark {
-    /// The day (`YYYY-MM-DD`).
-    pub mark_date: String,
-    /// The score, 0–100.
-    pub score: u32,
-    /// `strong`, `guarded`, `exposed`, `critical`.
-    pub band: String,
-    /// The exposure component, 0–100.
-    pub exposure: u32,
-    /// The vulnerabilities component.
-    pub vulnerabilities: u32,
-    /// The hygiene component.
-    pub hygiene: u32,
-    /// The compliance component.
-    pub compliance: u32,
-    /// Open critical findings it was computed from.
-    pub critical: u32,
-    /// Open high ones.
-    pub high: u32,
-    /// Open medium ones.
-    pub medium: u32,
-    /// Open low ones.
-    pub low: u32,
-    /// Open info ones.
-    pub info: u32,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_posture_mark_out(x: dutiva_core::sentinel::SentinelPostureMark) -> SentinelPostureMark {
-    SentinelPostureMark {
-        mark_date: x.mark_date,
-        score: x.score,
-        band: x.band,
-        exposure: x.exposure,
-        vulnerabilities: x.vulnerabilities,
-        hygiene: x.hygiene,
-        compliance: x.compliance,
-        critical: x.critical,
-        high: x.high,
-        medium: x.medium,
-        low: x.low,
-        info: x.info,
-    }
-}
-
-/// A sweep run (`sentinel_sweep_runs`), the server's.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelSweepRun {
-    /// Its id.
-    pub id: String,
-    /// `schedule` or `manual`.
-    pub trigger: String,
-    /// When it started.
-    pub started_at: Option<String>,
-    /// How many checks it evaluated.
-    pub checks_evaluated: u32,
-    /// Findings it filed new.
-    pub findings_new: u32,
-    /// Findings a passing check resolved.
-    pub findings_resolved: u32,
-    /// Its warnings' codes (`feed_stalled`, `probe_refused`, `no_targets`…).
-    pub warnings: Vec<String>,
-    /// How long it took.
-    pub duration_ms: Option<u32>,
-    /// `ok`, `partial`, `failed`.
-    pub status: String,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_sweep_run_out(x: dutiva_core::sentinel::SentinelSweepRun) -> SentinelSweepRun {
-    SentinelSweepRun {
-        id: x.id,
-        trigger: x.trigger,
-        started_at: x.started_at,
-        checks_evaluated: x.checks_evaluated,
-        findings_new: x.findings_new,
-        findings_resolved: x.findings_resolved,
-        warnings: x.warnings,
-        duration_ms: x.duration_ms,
-        status: x.status,
-    }
-}
-
-/// A line of the probe log (`sentinel_probe_runs`), the server's.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelProbeRun {
-    /// Its id.
-    pub id: String,
-    /// The check it served, if any.
-    pub check_id: Option<String>,
-    /// The asset.
-    pub asset_id: String,
-    /// Its tier.
-    pub tier: u32,
-    /// The asset's identifier as stored.
-    pub target: String,
-    /// What was contacted (none on a refusal).
-    pub addresses: Vec<String>,
-    /// The ports tried.
-    pub ports: Vec<u32>,
-    /// `sweep` or `user`.
-    pub actor: String,
-    /// `ok`, `partial`, `failed`, `refused`.
-    pub status: String,
-    /// On a refusal, why (`not_verified`, `no_proof`, `private_address`…).
-    pub reason: Option<String>,
-    /// When.
-    pub ran_at: Option<String>,
-    /// How long it took.
-    pub duration_ms: Option<u32>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_probe_run_out(x: dutiva_core::sentinel::SentinelProbeRun) -> SentinelProbeRun {
-    SentinelProbeRun {
-        id: x.id,
-        check_id: x.check_id,
-        asset_id: x.asset_id,
-        tier: x.tier,
-        target: x.target,
-        addresses: x.addresses,
-        ports: x.ports,
-        actor: x.actor,
-        status: x.status,
-        reason: x.reason,
-        ran_at: x.ran_at,
-        duration_ms: x.duration_ms,
-    }
-}
-
-/// An imported scan report (`sentinel_imports`), the server's.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelImport {
-    /// Its id.
-    pub id: String,
-    /// `nmap_xml`.
-    pub format: String,
-    /// The file's name.
-    pub file_name: String,
-    /// `ok` or `failed`.
-    pub status: String,
-    /// Hosts it held.
-    pub hosts: u32,
-    /// Open ports it held.
-    pub ports: u32,
-    /// Findings it filed or touched.
-    pub findings: u32,
-    /// Its parse errors, if it failed.
-    pub errors: Vec<String>,
-    /// When.
-    pub created_at: Option<String>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_import_out(x: dutiva_core::sentinel::SentinelImport) -> SentinelImport {
-    SentinelImport {
-        id: x.id,
-        format: x.format,
-        file_name: x.file_name,
-        status: x.status,
-        hosts: x.hosts,
-        ports: x.ports,
-        findings: x.findings,
-        errors: x.errors,
-        created_at: x.created_at,
-    }
-}
-
 /// An item of the review queue (`sentinel_suggestions`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SentinelSuggestion {
@@ -22755,340 +22237,6 @@ fn sentinel_memory_in(x: SentinelMemory) -> dutiva_core::sentinel::SentinelMemor
     }
 }
 
-/// The probe gate's answer for one check on one asset.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelGate {
-    /// Whether the probe may run.
-    pub allowed: bool,
-    /// The tier the check needs.
-    pub tier: u32,
-    /// The tier the asset and the organization allow.
-    pub allowed_tier: u32,
-    /// Why not: `internal`, `not_verified`, `over_policy`, `no_ports`, `no_proof`.
-    pub reason: Option<String>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_gate_out(x: dutiva_core::sentinel::SentinelGate) -> SentinelGate {
-    SentinelGate {
-        allowed: x.allowed,
-        tier: x.tier,
-        allowed_tier: x.allowed_tier,
-        reason: x.reason,
-    }
-}
-
-/// A challenge to publish, as `sentinel_start_verification` minted it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelChallenge {
-    /// The challenge's id.
-    pub verification_id: String,
-    /// The token.
-    pub token: String,
-    /// For `dns_txt`: the TXT record's name (`_sentinel-verify.maple.ca`).
-    pub record_name: Option<String>,
-    /// For `dns_txt`: its value (`sentinel-verification=<token>`).
-    pub record_value: Option<String>,
-    /// For `file_challenge`: where to serve the token (`/.well-known/sentinel-verify.txt`).
-    pub file_path: Option<String>,
-    /// When it lapses (48 hours on).
-    pub expires_at: Option<String>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_challenge_out(x: dutiva_core::sentinel_book::SentinelChallenge) -> SentinelChallenge {
-    SentinelChallenge {
-        verification_id: x.verification_id,
-        token: x.token,
-        record_name: x.record_name,
-        record_value: x.record_value,
-        file_path: x.file_path,
-        expires_at: x.expires_at,
-    }
-}
-
-/// What a verification check found.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelVerifyOutcome {
-    /// Whether the asset is now verified.
-    pub verified: bool,
-    /// Otherwise why: `not_found`, `mismatch`, `unreachable`, `expired`.
-    pub result: Option<String>,
-    /// The addresses proven by a file challenge.
-    pub proven_addresses: Vec<String>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_verify_outcome_out(
-    x: dutiva_core::sentinel_book::SentinelVerifyOutcome,
-) -> SentinelVerifyOutcome {
-    SentinelVerifyOutcome {
-        verified: x.verified,
-        result: x.result,
-        proven_addresses: x.proven_addresses,
-    }
-}
-
-/// A member of the organization's team.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelTeamMember {
-    /// Their account.
-    pub user_id: String,
-    /// Their email.
-    pub email: String,
-    /// `owner`, `admin`, `member`.
-    pub role: String,
-    /// When they joined.
-    pub joined_at: Option<String>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_team_member_out(
-    x: dutiva_core::sentinel_book::SentinelTeamMember,
-) -> SentinelTeamMember {
-    SentinelTeamMember {
-        user_id: x.user_id,
-        email: x.email,
-        role: x.role,
-        joined_at: x.joined_at,
-    }
-}
-
-/// An invitation waiting to be claimed.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelInvite {
-    /// Its id.
-    pub id: String,
-    /// Who it is for.
-    pub email: String,
-    /// `admin` or `member`.
-    pub role: String,
-    /// When it lapses.
-    pub expires_at: Option<String>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_invite_out(x: dutiva_core::sentinel_book::SentinelInvite) -> SentinelInvite {
-    SentinelInvite {
-        id: x.id,
-        email: x.email,
-        role: x.role,
-        expires_at: x.expires_at,
-    }
-}
-
-/// What Watch shows, from the stored rows only.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelWatchSummary {
-    /// The latest posture mark, if the sweep has written one.
-    pub mark: Option<SentinelPostureMark>,
-    /// The mark before it, for the change.
-    pub previous_score: Option<u32>,
-    /// Open findings (new, acknowledged, reopened) by severity, worst first.
-    pub open_by_severity: Vec<u32>,
-    /// Findings first seen in the last 24 hours.
-    pub new_today: u32,
-    /// Findings reopened and still open.
-    pub reopened: u32,
-    /// Findings a passing check resolved in the last 24 hours.
-    pub resolved_today: u32,
-    /// Attestations within 14 days of their end.
-    pub attestations_expiring: u32,
-    /// Risk-accepts within 14 days of their end.
-    pub risk_accepts_expiring: u32,
-    /// Items waiting in the review queue.
-    pub pending_suggestions: u32,
-    /// Assets registered and not yet verified.
-    pub unverified_assets: u32,
-    /// When the last sweep ran.
-    pub last_run_at: Option<String>,
-    /// No sweep in 26 hours (or none yet): the heartbeat is late.
-    pub heartbeat_late: bool,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_watch_summary_out(
-    x: dutiva_core::sentinel_book::SentinelWatchSummary,
-) -> SentinelWatchSummary {
-    SentinelWatchSummary {
-        mark: x.mark.map(sentinel_posture_mark_out),
-        previous_score: x.previous_score,
-        open_by_severity: x.open_by_severity,
-        new_today: x.new_today,
-        reopened: x.reopened,
-        resolved_today: x.resolved_today,
-        attestations_expiring: x.attestations_expiring,
-        risk_accepts_expiring: x.risk_accepts_expiring,
-        pending_suggestions: x.pending_suggestions,
-        unverified_assets: x.unverified_assets,
-        last_run_at: x.last_run_at,
-        heartbeat_late: x.heartbeat_late,
-    }
-}
-
-/// A file the member attaches to a message for Vigil.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct SentinelAttachment {
-    /// Its file name (its extension says what it is).
-    pub name: String,
-    /// Its bytes.
-    pub bytes: Vec<u8>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_attachment_in(
-    x: SentinelAttachment,
-) -> dutiva_core::sentinel_vigil::SentinelAttachment {
-    dutiva_core::sentinel_vigil::SentinelAttachment {
-        name: x.name,
-        bytes: x.bytes,
-    }
-}
-
-/// The member's own model, as kept (the key never leaves the vault through this view).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelOwnModel {
-    /// The `OpenAI`-style base address.
-    pub url: String,
-    /// The model's name there.
-    pub model: String,
-    /// Whether a key is kept for it.
-    pub has_key: bool,
-    /// A cloud provider: what the member types goes to it, under its terms.
-    pub cloud: bool,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_own_model_out(x: dutiva_core::sentinel_vigil::SentinelOwnModel) -> SentinelOwnModel {
-    SentinelOwnModel {
-        url: x.url,
-        model: x.model,
-        has_key: x.has_key,
-        cloud: x.cloud,
-    }
-}
-
-/// One conversation with Vigil.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelVigilThread {
-    /// Its id (`local-…` for one kept on this device only).
-    pub id: String,
-    /// Its first words, as a title.
-    pub title: String,
-    /// When it last changed (RFC 3339).
-    pub updated_at: Option<String>,
-    /// Kept on this device only (a `device` or `own` conversation).
-    pub local: bool,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_vigil_thread_out(
-    x: dutiva_core::sentinel_vigil::SentinelVigilThread,
-) -> SentinelVigilThread {
-    SentinelVigilThread {
-        id: x.id,
-        title: x.title,
-        updated_at: x.updated_at,
-        local: x.local,
-    }
-}
-
-/// One message in a conversation.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelVigilMessage {
-    /// `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-    /// When (RFC 3339), if known.
-    pub at: Option<String>,
-    /// The review-queue item an assistant turn proposed, if any.
-    pub suggestion_id: Option<String>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_vigil_message_out(
-    x: dutiva_core::sentinel_vigil::SentinelVigilMessage,
-) -> SentinelVigilMessage {
-    SentinelVigilMessage {
-        role: x.role,
-        content: x.content,
-        at: x.at,
-        suggestion_id: x.suggestion_id,
-    }
-}
-
-/// What a send gave back.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelVigilReply {
-    /// `reply`, or `crisis` (show the fixed reply and the 988 card; nothing was sent or kept).
-    pub kind: String,
-    /// The conversation it went into (none for a crisis turn).
-    pub thread_id: Option<String>,
-    /// Vigil's words (the fixed reply for a crisis turn).
-    pub reply: String,
-    /// The crisis is about someone else (911 first).
-    pub others: bool,
-    /// The action Vigil proposed, waiting in the review queue, if any.
-    pub suggestion_id: Option<String>,
-    /// What its answer stood on, as the server named it.
-    pub sources: Vec<String>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_vigil_reply_out(
-    x: dutiva_core::sentinel_vigil::SentinelVigilReply,
-) -> SentinelVigilReply {
-    SentinelVigilReply {
-        kind: x.kind,
-        thread_id: x.thread_id,
-        reply: x.reply,
-        others: x.others,
-        suggestion_id: x.suggestion_id,
-        sources: x.sources,
-    }
-}
-
-/// One line of a turn for a model on this device or the member's own.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelChatLine {
-    /// `system`, `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_chat_line_out(x: dutiva_core::sentinel_vigil::SentinelChatLine) -> SentinelChatLine {
-    SentinelChatLine {
-        role: x.role,
-        content: x.content,
-    }
-}
-
-/// A turn to run on this device's model.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SentinelVigilTurn {
-    /// `turn` (run `lines` on the device's model) or `crisis` (show the fixed reply; run nothing).
-    pub kind: String,
-    /// The crisis is about someone else.
-    pub others: bool,
-    /// The fixed reply for a crisis turn.
-    pub crisis_reply: Option<String>,
-    /// What the model reads.
-    pub lines: Vec<SentinelChatLine>,
-}
-
-#[cfg(feature = "sentinel")]
-fn sentinel_vigil_turn_out(x: dutiva_core::sentinel_vigil::SentinelVigilTurn) -> SentinelVigilTurn {
-    SentinelVigilTurn {
-        kind: x.kind,
-        others: x.others,
-        crisis_reply: x.crisis_reply,
-        lines: x.lines.into_iter().map(sentinel_chat_line_out).collect(),
-    }
-}
-
 /// An asset's identifier in the canonical form the server keeps (ADR-0024).
 #[frb(sync)]
 #[allow(unused_variables)] // the typed-stub half does not use every input
@@ -23161,6 +22309,458 @@ pub fn sentinel_address_public(address: String) -> bool {
     {
         false
     }
+}
+
+pub use dutiva_types::sentinel::{
+    SentinelAddressProof, SentinelAttachment, SentinelChallenge, SentinelChatLine,
+    SentinelCheckParams, SentinelFindingEvent, SentinelGate, SentinelImport, SentinelIntelItem,
+    SentinelInvite, SentinelOwnModel, SentinelPostureMark, SentinelProbeRun, SentinelScope,
+    SentinelStackItem, SentinelSweepRun, SentinelTeamMember, SentinelVerification,
+    SentinelVerifyOutcome, SentinelVigilMessage, SentinelVigilReply, SentinelVigilThread,
+    SentinelVigilTurn, SentinelWatchSummary,
+};
+
+// flutter_rust_bridge's mirrors compile-check these shared Sentinel records
+// and let the monolithic surface pass the core's own types.
+
+/// An address proof (`sentinel_address_proofs`), read only.
+#[frb(mirror(SentinelAddressProof))]
+pub struct _SentinelAddressProof {
+    /// Its id.
+    pub id: String,
+    /// The asset whose challenge answered.
+    pub asset_id: String,
+    /// The address that answered (`203.0.113.7`).
+    pub address: String,
+    /// When.
+    pub proven_at: Option<String>,
+    /// When it lapses (30 days on).
+    pub expires_at: Option<String>,
+}
+
+/// A file the member attaches to a message for Vigil.
+#[frb(mirror(SentinelAttachment))]
+pub struct _SentinelAttachment {
+    /// Its file name (its extension says what it is).
+    pub name: String,
+    /// Its bytes.
+    pub bytes: Vec<u8>,
+}
+
+/// A challenge to publish, as `sentinel_start_verification` minted it.
+#[frb(mirror(SentinelChallenge))]
+pub struct _SentinelChallenge {
+    /// The challenge's id.
+    pub verification_id: String,
+    /// The token.
+    pub token: String,
+    /// For `dns_txt`: the TXT record's name (`_sentinel-verify.maple.ca`).
+    pub record_name: Option<String>,
+    /// For `dns_txt`: its value (`sentinel-verification=<token>`).
+    pub record_value: Option<String>,
+    /// For `file_challenge`: where to serve the token
+    /// (`/.well-known/sentinel-verify.txt`).
+    pub file_path: Option<String>,
+    /// When it lapses (48 hours on).
+    pub expires_at: Option<String>,
+}
+
+/// One line of a turn for a model on this device or the member's own.
+#[frb(mirror(SentinelChatLine))]
+pub struct _SentinelChatLine {
+    /// `system`, `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+}
+
+/// A check's thresholds; each kind reads its own (`ENGINE.md`, the check
+/// model). Stored camelCase.
+#[frb(mirror(SentinelCheckParams))]
+pub struct _SentinelCheckParams {
+    /// `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`,
+    /// `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`.
+    /// `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`,
+    /// `firewall`.
+    pub assert: String,
+    /// `dns_record` with `expected_mx` or `expected_ns`: the expected hosts.
+    pub expected: Vec<String>,
+    /// `tls_cert`: warn this many days before expiry (default 30).
+    pub days_to_expiry: Option<u32>,
+    /// `tls_cert`: a change of issuer is a finding.
+    pub issuer_changed: bool,
+    /// `http_surface`: the headers that must be sent.
+    pub require_headers: Vec<String>,
+    /// `http_surface`: plain HTTP must redirect to HTTPS.
+    pub https_redirect: bool,
+    /// `http_surface`: the server must not name its software.
+    pub no_server_leak: bool,
+    /// `http_surface`: paths that must not answer (`/.env`, `/.git/HEAD`).
+    pub forbidden_paths: Vec<String>,
+    /// `port_surface`: the ports meant to answer.
+    pub allowed_ports: Vec<u32>,
+    /// `vuln_match`: the least severity that files (default `medium`).
+    pub min_severity: String,
+    /// `vuln_match`: only actively exploited vulnerabilities (KEV).
+    pub kev_only: bool,
+    /// `vuln_match`: these ecosystems only (empty: all).
+    pub ecosystems: Vec<String>,
+    /// `hygiene` with `patch_window`: the longest a device goes unpatched.
+    pub max_patch_age_days: Option<u32>,
+    /// `attestation_due`: the claims to keep current.
+    pub claims: Vec<String>,
+    /// `attestation_due`: warn this many days before a claim lapses.
+    pub warn_days: Option<u32>,
+}
+
+/// A line of a finding's history (`sentinel_finding_events`).
+#[frb(mirror(SentinelFindingEvent))]
+pub struct _SentinelFindingEvent {
+    /// Its id.
+    pub id: String,
+    /// The finding.
+    pub finding_id: String,
+    /// When.
+    pub at: Option<String>,
+    /// From this status (none when it was filed).
+    pub from_status: Option<String>,
+    /// To this one.
+    pub to_status: String,
+    /// `sweep` or `user`.
+    pub actor: String,
+    /// The note, or `risk_accepted`.
+    pub note: String,
+}
+
+/// The probe gate's answer for one check on one asset.
+#[frb(mirror(SentinelGate))]
+pub struct _SentinelGate {
+    /// Whether the probe may run.
+    pub allowed: bool,
+    /// The tier the check needs.
+    pub tier: u32,
+    /// The tier the asset and the organization allow.
+    pub allowed_tier: u32,
+    /// Why not: `internal`, `not_verified`, `over_policy`, `no_ports`,
+    /// `no_proof`.
+    pub reason: Option<String>,
+}
+
+/// An imported scan report (`sentinel_imports`), the server's.
+#[frb(mirror(SentinelImport))]
+pub struct _SentinelImport {
+    /// Its id.
+    pub id: String,
+    /// `nmap_xml`.
+    pub format: String,
+    /// The file's name.
+    pub file_name: String,
+    /// `ok` or `failed`.
+    pub status: String,
+    /// Hosts it held.
+    pub hosts: u32,
+    /// Open ports it held.
+    pub ports: u32,
+    /// Findings it filed or touched.
+    pub findings: u32,
+    /// Its parse errors, if it failed.
+    pub errors: Vec<String>,
+    /// When.
+    pub created_at: Option<String>,
+}
+
+/// An item of the shared intel feed (`sentinel_intel`).
+#[frb(mirror(SentinelIntelItem))]
+pub struct _SentinelIntelItem {
+    /// Its id.
+    pub id: String,
+    /// `nvd`, `kev`, `ghsa`, `advisory`.
+    pub source: String,
+    /// Its identifier there (`CVE-2026-0001`).
+    pub external_id: String,
+    /// `cve`, `kev`, `advisory`.
+    pub kind: String,
+    /// Its severity.
+    pub severity: String,
+    /// Its CVSS score as published (`9.8`), if any.
+    pub cvss: Option<String>,
+    /// Known to be exploited.
+    pub exploited: bool,
+    /// When it was published.
+    pub published_at: Option<String>,
+    /// Where it is described.
+    pub url: String,
+    /// Its title in English.
+    pub title_en: String,
+    /// Its title in French (empty when the feed has none).
+    pub title_fr: String,
+    /// Its summary, as the feed wrote it.
+    pub summary: String,
+    /// The assets whose open findings cite it: the estate's relevance.
+    pub matched_asset_ids: Vec<String>,
+}
+
+/// An invitation waiting to be claimed.
+#[frb(mirror(SentinelInvite))]
+pub struct _SentinelInvite {
+    /// Its id.
+    pub id: String,
+    /// Who it is for.
+    pub email: String,
+    /// `admin` or `member`.
+    pub role: String,
+    /// When it lapses.
+    pub expires_at: Option<String>,
+}
+
+/// The member's own model, as kept (the key never leaves the vault through
+/// this view).
+#[frb(mirror(SentinelOwnModel))]
+pub struct _SentinelOwnModel {
+    /// The `OpenAI`-style base address.
+    pub url: String,
+    /// The model's name there.
+    pub model: String,
+    /// Whether a key is kept for it.
+    pub has_key: bool,
+    /// A cloud provider: what the member types goes to it, under its terms.
+    pub cloud: bool,
+}
+
+/// A day's posture mark (`sentinel_posture_marks`), the server's.
+#[frb(mirror(SentinelPostureMark))]
+pub struct _SentinelPostureMark {
+    /// The day (`YYYY-MM-DD`).
+    pub mark_date: String,
+    /// The score, 0–100.
+    pub score: u32,
+    /// `strong`, `guarded`, `exposed`, `critical`.
+    pub band: String,
+    /// The exposure component, 0–100.
+    pub exposure: u32,
+    /// The vulnerabilities component.
+    pub vulnerabilities: u32,
+    /// The hygiene component.
+    pub hygiene: u32,
+    /// The compliance component.
+    pub compliance: u32,
+    /// Open critical findings it was computed from.
+    pub critical: u32,
+    /// Open high ones.
+    pub high: u32,
+    /// Open medium ones.
+    pub medium: u32,
+    /// Open low ones.
+    pub low: u32,
+    /// Open info ones.
+    pub info: u32,
+}
+
+/// A line of the probe log (`sentinel_probe_runs`), the server's.
+#[frb(mirror(SentinelProbeRun))]
+pub struct _SentinelProbeRun {
+    /// Its id.
+    pub id: String,
+    /// The check it served, if any.
+    pub check_id: Option<String>,
+    /// The asset.
+    pub asset_id: String,
+    /// Its tier.
+    pub tier: u32,
+    /// The asset's identifier as stored.
+    pub target: String,
+    /// What was contacted (none on a refusal).
+    pub addresses: Vec<String>,
+    /// The ports tried.
+    pub ports: Vec<u32>,
+    /// `sweep` or `user`.
+    pub actor: String,
+    /// `ok`, `partial`, `failed`, `refused`.
+    pub status: String,
+    /// On a refusal, why (`not_verified`, `no_proof`, `private_address`…).
+    pub reason: Option<String>,
+    /// When.
+    pub ran_at: Option<String>,
+    /// How long it took.
+    pub duration_ms: Option<u32>,
+}
+
+/// What a check looks at: assets by id, by kind or by tag. Empty: idle.
+#[frb(mirror(SentinelScope))]
+pub struct _SentinelScope {
+    /// These assets.
+    pub asset_ids: Vec<String>,
+    /// Every asset of these kinds.
+    pub kinds: Vec<String>,
+    /// Every asset with one of these tags.
+    pub tags: Vec<String>,
+}
+
+/// One item of an asset's declared stack, for vulnerability matching.
+#[frb(mirror(SentinelStackItem))]
+pub struct _SentinelStackItem {
+    /// `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`,
+    /// `packagist`, `deb`, `rpm` or `product`.
+    pub ecosystem: String,
+    /// The package or product name.
+    pub name: String,
+    /// Its version, if declared.
+    pub version: Option<String>,
+}
+
+/// A sweep run (`sentinel_sweep_runs`), the server's.
+#[frb(mirror(SentinelSweepRun))]
+pub struct _SentinelSweepRun {
+    /// Its id.
+    pub id: String,
+    /// `schedule` or `manual`.
+    pub trigger: String,
+    /// When it started.
+    pub started_at: Option<String>,
+    /// How many checks it evaluated.
+    pub checks_evaluated: u32,
+    /// Findings it filed new.
+    pub findings_new: u32,
+    /// Findings a passing check resolved.
+    pub findings_resolved: u32,
+    /// Its warnings' codes (`feed_stalled`, `probe_refused`, `no_targets`…).
+    pub warnings: Vec<String>,
+    /// How long it took.
+    pub duration_ms: Option<u32>,
+    /// `ok`, `partial`, `failed`.
+    pub status: String,
+}
+
+/// A member of the organization's team.
+#[frb(mirror(SentinelTeamMember))]
+pub struct _SentinelTeamMember {
+    /// Their account.
+    pub user_id: String,
+    /// Their email.
+    pub email: String,
+    /// `owner`, `admin`, `member`.
+    pub role: String,
+    /// When they joined.
+    pub joined_at: Option<String>,
+}
+
+/// A verification challenge (`sentinel_verifications`), read only.
+#[frb(mirror(SentinelVerification))]
+pub struct _SentinelVerification {
+    /// Its id.
+    pub id: String,
+    /// The asset it proves.
+    pub asset_id: String,
+    /// `dns_txt` or `file_challenge`.
+    pub method: String,
+    /// The token to publish.
+    pub token: String,
+    /// When it was minted.
+    pub issued_at: Option<String>,
+    /// When it lapses.
+    pub expires_at: Option<String>,
+    /// When the server found it, if it did.
+    pub verified_at: Option<String>,
+    /// The last check's outcome: `not_found`, `mismatch`, `unreachable`…
+    pub last_result: Option<String>,
+}
+
+/// What a verification check found.
+#[frb(mirror(SentinelVerifyOutcome))]
+pub struct _SentinelVerifyOutcome {
+    /// Whether the asset is now verified.
+    pub verified: bool,
+    /// Otherwise why: `not_found`, `mismatch`, `unreachable`, `expired`.
+    pub result: Option<String>,
+    /// The addresses proven by a file challenge.
+    pub proven_addresses: Vec<String>,
+}
+
+/// One message in a conversation.
+#[frb(mirror(SentinelVigilMessage))]
+pub struct _SentinelVigilMessage {
+    /// `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+    /// When (RFC 3339), if known.
+    pub at: Option<String>,
+    /// The review-queue item an assistant turn proposed, if any.
+    pub suggestion_id: Option<String>,
+}
+
+/// What a send gave back.
+#[frb(mirror(SentinelVigilReply))]
+pub struct _SentinelVigilReply {
+    /// `reply`, or `crisis` (show the fixed reply and the 988 card; nothing
+    /// was sent or kept).
+    pub kind: String,
+    /// The conversation it went into (none for a crisis turn).
+    pub thread_id: Option<String>,
+    /// Vigil's words (the fixed reply for a crisis turn).
+    pub reply: String,
+    /// The crisis is about someone else (911 first).
+    pub others: bool,
+    /// The action Vigil proposed, waiting in the review queue, if any.
+    pub suggestion_id: Option<String>,
+    /// What its answer stood on, as the server named it.
+    pub sources: Vec<String>,
+}
+
+/// One conversation with Vigil.
+#[frb(mirror(SentinelVigilThread))]
+pub struct _SentinelVigilThread {
+    /// Its id (`local-…` for one kept on this device only).
+    pub id: String,
+    /// Its first words, as a title.
+    pub title: String,
+    /// When it last changed (RFC 3339).
+    pub updated_at: Option<String>,
+    /// Kept on this device only (a `device` or `own` conversation).
+    pub local: bool,
+}
+
+/// A turn to run on this device's model.
+#[frb(mirror(SentinelVigilTurn))]
+pub struct _SentinelVigilTurn {
+    /// `turn` (run `lines` on the device's model) or `crisis` (show the
+    /// fixed reply; run nothing).
+    pub kind: String,
+    /// The crisis is about someone else.
+    pub others: bool,
+    /// The fixed reply for a crisis turn.
+    pub crisis_reply: Option<String>,
+    /// What the model reads.
+    pub lines: Vec<SentinelChatLine>,
+}
+
+/// What Watch shows, from the stored rows only.
+#[frb(mirror(SentinelWatchSummary))]
+pub struct _SentinelWatchSummary {
+    /// The latest posture mark, if the sweep has written one.
+    pub mark: Option<SentinelPostureMark>,
+    /// The mark before it, for the change.
+    pub previous_score: Option<u32>,
+    /// Open findings (new, acknowledged, reopened) by severity, worst first.
+    pub open_by_severity: Vec<u32>,
+    /// Findings first seen in the last 24 hours.
+    pub new_today: u32,
+    /// Findings reopened and still open.
+    pub reopened: u32,
+    /// Findings a passing check resolved in the last 24 hours.
+    pub resolved_today: u32,
+    /// Attestations within 14 days of their end.
+    pub attestations_expiring: u32,
+    /// Risk-accepts within 14 days of their end.
+    pub risk_accepts_expiring: u32,
+    /// Items waiting in the review queue.
+    pub pending_suggestions: u32,
+    /// Assets registered and not yet verified.
+    pub unverified_assets: u32,
+    /// When the last sweep ran.
+    pub last_run_at: Option<String>,
+    /// No sweep in 26 hours (or none yet): the heartbeat is late.
+    pub heartbeat_late: bool,
 }
 
 // ------------------------------------------------- Dutiva Ops (ADR-0023)

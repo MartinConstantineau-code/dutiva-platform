@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 955440907;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1799284669;
 
 // Section: executor
 
@@ -42888,38 +42888,6 @@ fn wire__crate__api__core__sentinel_asset_default_impl(
         },
     )
 }
-fn wire__crate__api__core__sentinel_attachment_default_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "sentinel_attachment_default",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>(crate::api::core::SentinelAttachment::default())?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
 fn wire__crate__api__core__sentinel_attestation_default_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -43016,38 +42984,6 @@ fn wire__crate__api__core__sentinel_check_default_impl(
         },
     )
 }
-fn wire__crate__api__core__sentinel_check_params_default_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "sentinel_check_params_default",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>(crate::api::core::SentinelCheckParams::default())?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
 fn wire__crate__api__core__sentinel_check_tier_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -43137,70 +43073,6 @@ fn wire__crate__api__core__sentinel_posture_band_impl(
                 let output_ok = Ok::<_, ()>(crate::api::core::sentinel_posture_band(api_score))?;
                 std::result::Result::Ok(output_ok)
             })())
-        },
-    )
-}
-fn wire__crate__api__core__sentinel_scope_default_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "sentinel_scope_default",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>(crate::api::core::SentinelScope::default())?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__crate__api__core__sentinel_stack_item_default_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "sentinel_stack_item_default",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>(crate::api::core::SentinelStackItem::default())?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
         },
     )
 }
@@ -43932,6 +43804,233 @@ const _: fn() = || {
         let _: String = PressSuggestion.payload;
         let _: String = PressSuggestion.source;
         let _: Option<String> = PressSuggestion.created_at;
+    }
+    {
+        let SentinelAddressProof = None::<crate::api::core::SentinelAddressProof>.unwrap();
+        let _: String = SentinelAddressProof.id;
+        let _: String = SentinelAddressProof.asset_id;
+        let _: String = SentinelAddressProof.address;
+        let _: Option<String> = SentinelAddressProof.proven_at;
+        let _: Option<String> = SentinelAddressProof.expires_at;
+    }
+    {
+        let SentinelAttachment = None::<crate::api::core::SentinelAttachment>.unwrap();
+        let _: String = SentinelAttachment.name;
+        let _: Vec<u8> = SentinelAttachment.bytes;
+    }
+    {
+        let SentinelChallenge = None::<crate::api::core::SentinelChallenge>.unwrap();
+        let _: String = SentinelChallenge.verification_id;
+        let _: String = SentinelChallenge.token;
+        let _: Option<String> = SentinelChallenge.record_name;
+        let _: Option<String> = SentinelChallenge.record_value;
+        let _: Option<String> = SentinelChallenge.file_path;
+        let _: Option<String> = SentinelChallenge.expires_at;
+    }
+    {
+        let SentinelChatLine = None::<crate::api::core::SentinelChatLine>.unwrap();
+        let _: String = SentinelChatLine.role;
+        let _: String = SentinelChatLine.content;
+    }
+    {
+        let SentinelCheckParams = None::<crate::api::core::SentinelCheckParams>.unwrap();
+        let _: String = SentinelCheckParams.assert;
+        let _: Vec<String> = SentinelCheckParams.expected;
+        let _: Option<u32> = SentinelCheckParams.days_to_expiry;
+        let _: bool = SentinelCheckParams.issuer_changed;
+        let _: Vec<String> = SentinelCheckParams.require_headers;
+        let _: bool = SentinelCheckParams.https_redirect;
+        let _: bool = SentinelCheckParams.no_server_leak;
+        let _: Vec<String> = SentinelCheckParams.forbidden_paths;
+        let _: Vec<u32> = SentinelCheckParams.allowed_ports;
+        let _: String = SentinelCheckParams.min_severity;
+        let _: bool = SentinelCheckParams.kev_only;
+        let _: Vec<String> = SentinelCheckParams.ecosystems;
+        let _: Option<u32> = SentinelCheckParams.max_patch_age_days;
+        let _: Vec<String> = SentinelCheckParams.claims;
+        let _: Option<u32> = SentinelCheckParams.warn_days;
+    }
+    {
+        let SentinelFindingEvent = None::<crate::api::core::SentinelFindingEvent>.unwrap();
+        let _: String = SentinelFindingEvent.id;
+        let _: String = SentinelFindingEvent.finding_id;
+        let _: Option<String> = SentinelFindingEvent.at;
+        let _: Option<String> = SentinelFindingEvent.from_status;
+        let _: String = SentinelFindingEvent.to_status;
+        let _: String = SentinelFindingEvent.actor;
+        let _: String = SentinelFindingEvent.note;
+    }
+    {
+        let SentinelGate = None::<crate::api::core::SentinelGate>.unwrap();
+        let _: bool = SentinelGate.allowed;
+        let _: u32 = SentinelGate.tier;
+        let _: u32 = SentinelGate.allowed_tier;
+        let _: Option<String> = SentinelGate.reason;
+    }
+    {
+        let SentinelImport = None::<crate::api::core::SentinelImport>.unwrap();
+        let _: String = SentinelImport.id;
+        let _: String = SentinelImport.format;
+        let _: String = SentinelImport.file_name;
+        let _: String = SentinelImport.status;
+        let _: u32 = SentinelImport.hosts;
+        let _: u32 = SentinelImport.ports;
+        let _: u32 = SentinelImport.findings;
+        let _: Vec<String> = SentinelImport.errors;
+        let _: Option<String> = SentinelImport.created_at;
+    }
+    {
+        let SentinelIntelItem = None::<crate::api::core::SentinelIntelItem>.unwrap();
+        let _: String = SentinelIntelItem.id;
+        let _: String = SentinelIntelItem.source;
+        let _: String = SentinelIntelItem.external_id;
+        let _: String = SentinelIntelItem.kind;
+        let _: String = SentinelIntelItem.severity;
+        let _: Option<String> = SentinelIntelItem.cvss;
+        let _: bool = SentinelIntelItem.exploited;
+        let _: Option<String> = SentinelIntelItem.published_at;
+        let _: String = SentinelIntelItem.url;
+        let _: String = SentinelIntelItem.title_en;
+        let _: String = SentinelIntelItem.title_fr;
+        let _: String = SentinelIntelItem.summary;
+        let _: Vec<String> = SentinelIntelItem.matched_asset_ids;
+    }
+    {
+        let SentinelInvite = None::<crate::api::core::SentinelInvite>.unwrap();
+        let _: String = SentinelInvite.id;
+        let _: String = SentinelInvite.email;
+        let _: String = SentinelInvite.role;
+        let _: Option<String> = SentinelInvite.expires_at;
+    }
+    {
+        let SentinelOwnModel = None::<crate::api::core::SentinelOwnModel>.unwrap();
+        let _: String = SentinelOwnModel.url;
+        let _: String = SentinelOwnModel.model;
+        let _: bool = SentinelOwnModel.has_key;
+        let _: bool = SentinelOwnModel.cloud;
+    }
+    {
+        let SentinelPostureMark = None::<crate::api::core::SentinelPostureMark>.unwrap();
+        let _: String = SentinelPostureMark.mark_date;
+        let _: u32 = SentinelPostureMark.score;
+        let _: String = SentinelPostureMark.band;
+        let _: u32 = SentinelPostureMark.exposure;
+        let _: u32 = SentinelPostureMark.vulnerabilities;
+        let _: u32 = SentinelPostureMark.hygiene;
+        let _: u32 = SentinelPostureMark.compliance;
+        let _: u32 = SentinelPostureMark.critical;
+        let _: u32 = SentinelPostureMark.high;
+        let _: u32 = SentinelPostureMark.medium;
+        let _: u32 = SentinelPostureMark.low;
+        let _: u32 = SentinelPostureMark.info;
+    }
+    {
+        let SentinelProbeRun = None::<crate::api::core::SentinelProbeRun>.unwrap();
+        let _: String = SentinelProbeRun.id;
+        let _: Option<String> = SentinelProbeRun.check_id;
+        let _: String = SentinelProbeRun.asset_id;
+        let _: u32 = SentinelProbeRun.tier;
+        let _: String = SentinelProbeRun.target;
+        let _: Vec<String> = SentinelProbeRun.addresses;
+        let _: Vec<u32> = SentinelProbeRun.ports;
+        let _: String = SentinelProbeRun.actor;
+        let _: String = SentinelProbeRun.status;
+        let _: Option<String> = SentinelProbeRun.reason;
+        let _: Option<String> = SentinelProbeRun.ran_at;
+        let _: Option<u32> = SentinelProbeRun.duration_ms;
+    }
+    {
+        let SentinelScope = None::<crate::api::core::SentinelScope>.unwrap();
+        let _: Vec<String> = SentinelScope.asset_ids;
+        let _: Vec<String> = SentinelScope.kinds;
+        let _: Vec<String> = SentinelScope.tags;
+    }
+    {
+        let SentinelStackItem = None::<crate::api::core::SentinelStackItem>.unwrap();
+        let _: String = SentinelStackItem.ecosystem;
+        let _: String = SentinelStackItem.name;
+        let _: Option<String> = SentinelStackItem.version;
+    }
+    {
+        let SentinelSweepRun = None::<crate::api::core::SentinelSweepRun>.unwrap();
+        let _: String = SentinelSweepRun.id;
+        let _: String = SentinelSweepRun.trigger;
+        let _: Option<String> = SentinelSweepRun.started_at;
+        let _: u32 = SentinelSweepRun.checks_evaluated;
+        let _: u32 = SentinelSweepRun.findings_new;
+        let _: u32 = SentinelSweepRun.findings_resolved;
+        let _: Vec<String> = SentinelSweepRun.warnings;
+        let _: Option<u32> = SentinelSweepRun.duration_ms;
+        let _: String = SentinelSweepRun.status;
+    }
+    {
+        let SentinelTeamMember = None::<crate::api::core::SentinelTeamMember>.unwrap();
+        let _: String = SentinelTeamMember.user_id;
+        let _: String = SentinelTeamMember.email;
+        let _: String = SentinelTeamMember.role;
+        let _: Option<String> = SentinelTeamMember.joined_at;
+    }
+    {
+        let SentinelVerification = None::<crate::api::core::SentinelVerification>.unwrap();
+        let _: String = SentinelVerification.id;
+        let _: String = SentinelVerification.asset_id;
+        let _: String = SentinelVerification.method;
+        let _: String = SentinelVerification.token;
+        let _: Option<String> = SentinelVerification.issued_at;
+        let _: Option<String> = SentinelVerification.expires_at;
+        let _: Option<String> = SentinelVerification.verified_at;
+        let _: Option<String> = SentinelVerification.last_result;
+    }
+    {
+        let SentinelVerifyOutcome = None::<crate::api::core::SentinelVerifyOutcome>.unwrap();
+        let _: bool = SentinelVerifyOutcome.verified;
+        let _: Option<String> = SentinelVerifyOutcome.result;
+        let _: Vec<String> = SentinelVerifyOutcome.proven_addresses;
+    }
+    {
+        let SentinelVigilMessage = None::<crate::api::core::SentinelVigilMessage>.unwrap();
+        let _: String = SentinelVigilMessage.role;
+        let _: String = SentinelVigilMessage.content;
+        let _: Option<String> = SentinelVigilMessage.at;
+        let _: Option<String> = SentinelVigilMessage.suggestion_id;
+    }
+    {
+        let SentinelVigilReply = None::<crate::api::core::SentinelVigilReply>.unwrap();
+        let _: String = SentinelVigilReply.kind;
+        let _: Option<String> = SentinelVigilReply.thread_id;
+        let _: String = SentinelVigilReply.reply;
+        let _: bool = SentinelVigilReply.others;
+        let _: Option<String> = SentinelVigilReply.suggestion_id;
+        let _: Vec<String> = SentinelVigilReply.sources;
+    }
+    {
+        let SentinelVigilThread = None::<crate::api::core::SentinelVigilThread>.unwrap();
+        let _: String = SentinelVigilThread.id;
+        let _: String = SentinelVigilThread.title;
+        let _: Option<String> = SentinelVigilThread.updated_at;
+        let _: bool = SentinelVigilThread.local;
+    }
+    {
+        let SentinelVigilTurn = None::<crate::api::core::SentinelVigilTurn>.unwrap();
+        let _: String = SentinelVigilTurn.kind;
+        let _: bool = SentinelVigilTurn.others;
+        let _: Option<String> = SentinelVigilTurn.crisis_reply;
+        let _: Vec<crate::api::core::SentinelChatLine> = SentinelVigilTurn.lines;
+    }
+    {
+        let SentinelWatchSummary = None::<crate::api::core::SentinelWatchSummary>.unwrap();
+        let _: Option<crate::api::core::SentinelPostureMark> = SentinelWatchSummary.mark;
+        let _: Option<u32> = SentinelWatchSummary.previous_score;
+        let _: Vec<u32> = SentinelWatchSummary.open_by_severity;
+        let _: u32 = SentinelWatchSummary.new_today;
+        let _: u32 = SentinelWatchSummary.reopened;
+        let _: u32 = SentinelWatchSummary.resolved_today;
+        let _: u32 = SentinelWatchSummary.attestations_expiring;
+        let _: u32 = SentinelWatchSummary.risk_accepts_expiring;
+        let _: u32 = SentinelWatchSummary.pending_suggestions;
+        let _: u32 = SentinelWatchSummary.unverified_assets;
+        let _: Option<String> = SentinelWatchSummary.last_run_at;
+        let _: bool = SentinelWatchSummary.heartbeat_late;
     }
 };
 
@@ -60755,40 +60854,19 @@ fn pde_ffi_dispatcher_primary_impl(
         849 => {
             wire__crate__api__core__sentinel_asset_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        850 => wire__crate__api__core__sentinel_attachment_default_impl(
+        850 => wire__crate__api__core__sentinel_attestation_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        851 => wire__crate__api__core__sentinel_attestation_default_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        853 => {
+        852 => {
             wire__crate__api__core__sentinel_check_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        854 => wire__crate__api__core__sentinel_check_params_default_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        856 => {
+        854 => {
             wire__crate__api__core__sentinel_memory_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        858 => {
-            wire__crate__api__core__sentinel_scope_default_impl(port, ptr, rust_vec_len, data_len)
-        }
-        859 => wire__crate__api__core__sentinel_stack_item_default_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        861 => wire__crate__api__core__sentinel_watch_item_default_impl(
+        857 => wire__crate__api__core__sentinel_watch_item_default_impl(
             port,
             ptr,
             rust_vec_len,
@@ -60872,22 +60950,22 @@ fn pde_ffi_dispatcher_sync_impl(
         832 => wire__crate__api__core__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
         833 => wire__crate__api__core__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
         848 => wire__crate__api__core__sentinel_address_public_impl(ptr, rust_vec_len, data_len),
-        852 => {
+        851 => {
             wire__crate__api__core__sentinel_canonical_identifier_impl(ptr, rust_vec_len, data_len)
         }
-        855 => wire__crate__api__core__sentinel_check_tier_impl(ptr, rust_vec_len, data_len),
-        857 => wire__crate__api__core__sentinel_posture_band_impl(ptr, rust_vec_len, data_len),
-        860 => wire__crate__api__core__sentinel_triage_allowed_impl(ptr, rust_vec_len, data_len),
-        862 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
-        863 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
-        864 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
-        865 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
-        866 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
-        867 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
-        868 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
-        869 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
-        870 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
-        871 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
+        853 => wire__crate__api__core__sentinel_check_tier_impl(ptr, rust_vec_len, data_len),
+        855 => wire__crate__api__core__sentinel_posture_band_impl(ptr, rust_vec_len, data_len),
+        856 => wire__crate__api__core__sentinel_triage_allowed_impl(ptr, rust_vec_len, data_len),
+        858 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
+        859 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
+        860 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
+        861 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
+        862 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
+        863 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
+        864 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
+        865 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
+        866 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
+        867 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -69387,27 +69465,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Scenario> for crate::ap
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelAddressProof {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelAddressProof> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.asset_id.into_into_dart().into_dart(),
-            self.address.into_into_dart().into_dart(),
-            self.proven_at.into_into_dart().into_dart(),
-            self.expires_at.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.asset_id.into_into_dart().into_dart(),
+            self.0.address.into_into_dart().into_dart(),
+            self.0.proven_at.into_into_dart().into_dart(),
+            self.0.expires_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelAddressProof
+    for FrbWrapper<crate::api::core::SentinelAddressProof>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelAddressProof>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelAddressProof>>
     for crate::api::core::SentinelAddressProof
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelAddressProof {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelAddressProof> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -69448,24 +69526,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelAsset>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelAttachment {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelAttachment> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.name.into_into_dart().into_dart(),
-            self.bytes.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.bytes.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelAttachment
+    for FrbWrapper<crate::api::core::SentinelAttachment>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelAttachment>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelAttachment>>
     for crate::api::core::SentinelAttachment
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelAttachment {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelAttachment> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -69497,49 +69575,49 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelAttestation>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelChallenge {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelChallenge> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.verification_id.into_into_dart().into_dart(),
-            self.token.into_into_dart().into_dart(),
-            self.record_name.into_into_dart().into_dart(),
-            self.record_value.into_into_dart().into_dart(),
-            self.file_path.into_into_dart().into_dart(),
-            self.expires_at.into_into_dart().into_dart(),
+            self.0.verification_id.into_into_dart().into_dart(),
+            self.0.token.into_into_dart().into_dart(),
+            self.0.record_name.into_into_dart().into_dart(),
+            self.0.record_value.into_into_dart().into_dart(),
+            self.0.file_path.into_into_dart().into_dart(),
+            self.0.expires_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelChallenge
+    for FrbWrapper<crate::api::core::SentinelChallenge>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelChallenge>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelChallenge>>
     for crate::api::core::SentinelChallenge
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelChallenge {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelChallenge> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelChatLine {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelChatLine> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.role.into_into_dart().into_dart(),
-            self.content.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.content.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelChatLine
+    for FrbWrapper<crate::api::core::SentinelChatLine>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelChatLine>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelChatLine>>
     for crate::api::core::SentinelChatLine
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelChatLine {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelChatLine> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -69575,37 +69653,37 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelCheck>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelCheckParams {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelCheckParams> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.assert.into_into_dart().into_dart(),
-            self.expected.into_into_dart().into_dart(),
-            self.days_to_expiry.into_into_dart().into_dart(),
-            self.issuer_changed.into_into_dart().into_dart(),
-            self.require_headers.into_into_dart().into_dart(),
-            self.https_redirect.into_into_dart().into_dart(),
-            self.no_server_leak.into_into_dart().into_dart(),
-            self.forbidden_paths.into_into_dart().into_dart(),
-            self.allowed_ports.into_into_dart().into_dart(),
-            self.min_severity.into_into_dart().into_dart(),
-            self.kev_only.into_into_dart().into_dart(),
-            self.ecosystems.into_into_dart().into_dart(),
-            self.max_patch_age_days.into_into_dart().into_dart(),
-            self.claims.into_into_dart().into_dart(),
-            self.warn_days.into_into_dart().into_dart(),
+            self.0.assert.into_into_dart().into_dart(),
+            self.0.expected.into_into_dart().into_dart(),
+            self.0.days_to_expiry.into_into_dart().into_dart(),
+            self.0.issuer_changed.into_into_dart().into_dart(),
+            self.0.require_headers.into_into_dart().into_dart(),
+            self.0.https_redirect.into_into_dart().into_dart(),
+            self.0.no_server_leak.into_into_dart().into_dart(),
+            self.0.forbidden_paths.into_into_dart().into_dart(),
+            self.0.allowed_ports.into_into_dart().into_dart(),
+            self.0.min_severity.into_into_dart().into_dart(),
+            self.0.kev_only.into_into_dart().into_dart(),
+            self.0.ecosystems.into_into_dart().into_dart(),
+            self.0.max_patch_age_days.into_into_dart().into_dart(),
+            self.0.claims.into_into_dart().into_dart(),
+            self.0.warn_days.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelCheckParams
+    for FrbWrapper<crate::api::core::SentinelCheckParams>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelCheckParams>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelCheckParams>>
     for crate::api::core::SentinelCheckParams
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelCheckParams {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelCheckParams> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -69709,135 +69787,135 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelFinding>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelFindingEvent {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelFindingEvent> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.finding_id.into_into_dart().into_dart(),
-            self.at.into_into_dart().into_dart(),
-            self.from_status.into_into_dart().into_dart(),
-            self.to_status.into_into_dart().into_dart(),
-            self.actor.into_into_dart().into_dart(),
-            self.note.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.finding_id.into_into_dart().into_dart(),
+            self.0.at.into_into_dart().into_dart(),
+            self.0.from_status.into_into_dart().into_dart(),
+            self.0.to_status.into_into_dart().into_dart(),
+            self.0.actor.into_into_dart().into_dart(),
+            self.0.note.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::SentinelFindingEvent>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelFindingEvent>>
     for crate::api::core::SentinelFindingEvent
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelFindingEvent>
-    for crate::api::core::SentinelFindingEvent
-{
-    fn into_into_dart(self) -> crate::api::core::SentinelFindingEvent {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelFindingEvent> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelGate {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelGate> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.allowed.into_into_dart().into_dart(),
-            self.tier.into_into_dart().into_dart(),
-            self.allowed_tier.into_into_dart().into_dart(),
-            self.reason.into_into_dart().into_dart(),
+            self.0.allowed.into_into_dart().into_dart(),
+            self.0.tier.into_into_dart().into_dart(),
+            self.0.allowed_tier.into_into_dart().into_dart(),
+            self.0.reason.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::SentinelGate>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelGate>>
     for crate::api::core::SentinelGate
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelGate>
-    for crate::api::core::SentinelGate
-{
-    fn into_into_dart(self) -> crate::api::core::SentinelGate {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelGate> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelImport {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelImport> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.format.into_into_dart().into_dart(),
-            self.file_name.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.hosts.into_into_dart().into_dart(),
-            self.ports.into_into_dart().into_dart(),
-            self.findings.into_into_dart().into_dart(),
-            self.errors.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.format.into_into_dart().into_dart(),
+            self.0.file_name.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.hosts.into_into_dart().into_dart(),
+            self.0.ports.into_into_dart().into_dart(),
+            self.0.findings.into_into_dart().into_dart(),
+            self.0.errors.into_into_dart().into_dart(),
+            self.0.created_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::SentinelImport>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelImport>>
     for crate::api::core::SentinelImport
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelImport>
-    for crate::api::core::SentinelImport
-{
-    fn into_into_dart(self) -> crate::api::core::SentinelImport {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelImport> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelIntelItem {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelIntelItem> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.source.into_into_dart().into_dart(),
-            self.external_id.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.severity.into_into_dart().into_dart(),
-            self.cvss.into_into_dart().into_dart(),
-            self.exploited.into_into_dart().into_dart(),
-            self.published_at.into_into_dart().into_dart(),
-            self.url.into_into_dart().into_dart(),
-            self.title_en.into_into_dart().into_dart(),
-            self.title_fr.into_into_dart().into_dart(),
-            self.summary.into_into_dart().into_dart(),
-            self.matched_asset_ids.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.source.into_into_dart().into_dart(),
+            self.0.external_id.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.severity.into_into_dart().into_dart(),
+            self.0.cvss.into_into_dart().into_dart(),
+            self.0.exploited.into_into_dart().into_dart(),
+            self.0.published_at.into_into_dart().into_dart(),
+            self.0.url.into_into_dart().into_dart(),
+            self.0.title_en.into_into_dart().into_dart(),
+            self.0.title_fr.into_into_dart().into_dart(),
+            self.0.summary.into_into_dart().into_dart(),
+            self.0.matched_asset_ids.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelIntelItem
+    for FrbWrapper<crate::api::core::SentinelIntelItem>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelIntelItem>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelIntelItem>>
     for crate::api::core::SentinelIntelItem
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelIntelItem {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelIntelItem> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelInvite {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelInvite> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.email.into_into_dart().into_dart(),
-            self.role.into_into_dart().into_dart(),
-            self.expires_at.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.email.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.expires_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelInvite
+    for FrbWrapper<crate::api::core::SentinelInvite>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelInvite>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelInvite>>
     for crate::api::core::SentinelInvite
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelInvite {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelInvite> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -69893,88 +69971,88 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelMemory>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelOwnModel {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelOwnModel> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.url.into_into_dart().into_dart(),
-            self.model.into_into_dart().into_dart(),
-            self.has_key.into_into_dart().into_dart(),
-            self.cloud.into_into_dart().into_dart(),
+            self.0.url.into_into_dart().into_dart(),
+            self.0.model.into_into_dart().into_dart(),
+            self.0.has_key.into_into_dart().into_dart(),
+            self.0.cloud.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelOwnModel
+    for FrbWrapper<crate::api::core::SentinelOwnModel>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelOwnModel>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelOwnModel>>
     for crate::api::core::SentinelOwnModel
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelOwnModel {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelOwnModel> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelPostureMark {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelPostureMark> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.mark_date.into_into_dart().into_dart(),
-            self.score.into_into_dart().into_dart(),
-            self.band.into_into_dart().into_dart(),
-            self.exposure.into_into_dart().into_dart(),
-            self.vulnerabilities.into_into_dart().into_dart(),
-            self.hygiene.into_into_dart().into_dart(),
-            self.compliance.into_into_dart().into_dart(),
-            self.critical.into_into_dart().into_dart(),
-            self.high.into_into_dart().into_dart(),
-            self.medium.into_into_dart().into_dart(),
-            self.low.into_into_dart().into_dart(),
-            self.info.into_into_dart().into_dart(),
+            self.0.mark_date.into_into_dart().into_dart(),
+            self.0.score.into_into_dart().into_dart(),
+            self.0.band.into_into_dart().into_dart(),
+            self.0.exposure.into_into_dart().into_dart(),
+            self.0.vulnerabilities.into_into_dart().into_dart(),
+            self.0.hygiene.into_into_dart().into_dart(),
+            self.0.compliance.into_into_dart().into_dart(),
+            self.0.critical.into_into_dart().into_dart(),
+            self.0.high.into_into_dart().into_dart(),
+            self.0.medium.into_into_dart().into_dart(),
+            self.0.low.into_into_dart().into_dart(),
+            self.0.info.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelPostureMark
+    for FrbWrapper<crate::api::core::SentinelPostureMark>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelPostureMark>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelPostureMark>>
     for crate::api::core::SentinelPostureMark
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelPostureMark {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelPostureMark> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelProbeRun {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelProbeRun> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.check_id.into_into_dart().into_dart(),
-            self.asset_id.into_into_dart().into_dart(),
-            self.tier.into_into_dart().into_dart(),
-            self.target.into_into_dart().into_dart(),
-            self.addresses.into_into_dart().into_dart(),
-            self.ports.into_into_dart().into_dart(),
-            self.actor.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.reason.into_into_dart().into_dart(),
-            self.ran_at.into_into_dart().into_dart(),
-            self.duration_ms.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.check_id.into_into_dart().into_dart(),
+            self.0.asset_id.into_into_dart().into_dart(),
+            self.0.tier.into_into_dart().into_dart(),
+            self.0.target.into_into_dart().into_dart(),
+            self.0.addresses.into_into_dart().into_dart(),
+            self.0.ports.into_into_dart().into_dart(),
+            self.0.actor.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.reason.into_into_dart().into_dart(),
+            self.0.ran_at.into_into_dart().into_dart(),
+            self.0.duration_ms.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelProbeRun
+    for FrbWrapper<crate::api::core::SentinelProbeRun>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelProbeRun>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelProbeRun>>
     for crate::api::core::SentinelProbeRun
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelProbeRun {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelProbeRun> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -70005,47 +70083,47 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelRiskAccept>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelScope {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelScope> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.asset_ids.into_into_dart().into_dart(),
-            self.kinds.into_into_dart().into_dart(),
-            self.tags.into_into_dart().into_dart(),
+            self.0.asset_ids.into_into_dart().into_dart(),
+            self.0.kinds.into_into_dart().into_dart(),
+            self.0.tags.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelScope
+    for FrbWrapper<crate::api::core::SentinelScope>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelScope>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelScope>>
     for crate::api::core::SentinelScope
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelScope {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelScope> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelStackItem {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelStackItem> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.ecosystem.into_into_dart().into_dart(),
-            self.name.into_into_dart().into_dart(),
-            self.version.into_into_dart().into_dart(),
+            self.0.ecosystem.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.version.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelStackItem
+    for FrbWrapper<crate::api::core::SentinelStackItem>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelStackItem>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelStackItem>>
     for crate::api::core::SentinelStackItem
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelStackItem {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelStackItem> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -70077,197 +70155,197 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelSuggestion>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelSweepRun {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelSweepRun> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.trigger.into_into_dart().into_dart(),
-            self.started_at.into_into_dart().into_dart(),
-            self.checks_evaluated.into_into_dart().into_dart(),
-            self.findings_new.into_into_dart().into_dart(),
-            self.findings_resolved.into_into_dart().into_dart(),
-            self.warnings.into_into_dart().into_dart(),
-            self.duration_ms.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.trigger.into_into_dart().into_dart(),
+            self.0.started_at.into_into_dart().into_dart(),
+            self.0.checks_evaluated.into_into_dart().into_dart(),
+            self.0.findings_new.into_into_dart().into_dart(),
+            self.0.findings_resolved.into_into_dart().into_dart(),
+            self.0.warnings.into_into_dart().into_dart(),
+            self.0.duration_ms.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::SentinelSweepRun>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelSweepRun>>
     for crate::api::core::SentinelSweepRun
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelSweepRun>
-    for crate::api::core::SentinelSweepRun
-{
-    fn into_into_dart(self) -> crate::api::core::SentinelSweepRun {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelSweepRun> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelTeamMember {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelTeamMember> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.user_id.into_into_dart().into_dart(),
-            self.email.into_into_dart().into_dart(),
-            self.role.into_into_dart().into_dart(),
-            self.joined_at.into_into_dart().into_dart(),
+            self.0.user_id.into_into_dart().into_dart(),
+            self.0.email.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.joined_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::SentinelTeamMember>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelTeamMember>>
     for crate::api::core::SentinelTeamMember
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelTeamMember>
-    for crate::api::core::SentinelTeamMember
-{
-    fn into_into_dart(self) -> crate::api::core::SentinelTeamMember {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelTeamMember> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelVerification {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVerification> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.asset_id.into_into_dart().into_dart(),
-            self.method.into_into_dart().into_dart(),
-            self.token.into_into_dart().into_dart(),
-            self.issued_at.into_into_dart().into_dart(),
-            self.expires_at.into_into_dart().into_dart(),
-            self.verified_at.into_into_dart().into_dart(),
-            self.last_result.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.asset_id.into_into_dart().into_dart(),
+            self.0.method.into_into_dart().into_dart(),
+            self.0.token.into_into_dart().into_dart(),
+            self.0.issued_at.into_into_dart().into_dart(),
+            self.0.expires_at.into_into_dart().into_dart(),
+            self.0.verified_at.into_into_dart().into_dart(),
+            self.0.last_result.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::SentinelVerification>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelVerification>>
     for crate::api::core::SentinelVerification
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelVerification>
-    for crate::api::core::SentinelVerification
-{
-    fn into_into_dart(self) -> crate::api::core::SentinelVerification {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelVerification> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelVerifyOutcome {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVerifyOutcome> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.verified.into_into_dart().into_dart(),
-            self.result.into_into_dart().into_dart(),
-            self.proven_addresses.into_into_dart().into_dart(),
+            self.0.verified.into_into_dart().into_dart(),
+            self.0.result.into_into_dart().into_dart(),
+            self.0.proven_addresses.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::SentinelVerifyOutcome>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelVerifyOutcome>>
     for crate::api::core::SentinelVerifyOutcome
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelVerifyOutcome>
-    for crate::api::core::SentinelVerifyOutcome
-{
-    fn into_into_dart(self) -> crate::api::core::SentinelVerifyOutcome {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelVerifyOutcome> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelVigilMessage {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVigilMessage> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.role.into_into_dart().into_dart(),
-            self.content.into_into_dart().into_dart(),
-            self.at.into_into_dart().into_dart(),
-            self.suggestion_id.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.content.into_into_dart().into_dart(),
+            self.0.at.into_into_dart().into_dart(),
+            self.0.suggestion_id.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::SentinelVigilMessage>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelVigilMessage>>
     for crate::api::core::SentinelVigilMessage
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelVigilMessage>
-    for crate::api::core::SentinelVigilMessage
-{
-    fn into_into_dart(self) -> crate::api::core::SentinelVigilMessage {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelVigilMessage> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelVigilReply {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVigilReply> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.thread_id.into_into_dart().into_dart(),
-            self.reply.into_into_dart().into_dart(),
-            self.others.into_into_dart().into_dart(),
-            self.suggestion_id.into_into_dart().into_dart(),
-            self.sources.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.thread_id.into_into_dart().into_dart(),
+            self.0.reply.into_into_dart().into_dart(),
+            self.0.others.into_into_dart().into_dart(),
+            self.0.suggestion_id.into_into_dart().into_dart(),
+            self.0.sources.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::SentinelVigilReply>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelVigilReply>>
     for crate::api::core::SentinelVigilReply
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelVigilReply>
-    for crate::api::core::SentinelVigilReply
-{
-    fn into_into_dart(self) -> crate::api::core::SentinelVigilReply {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelVigilReply> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelVigilThread {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVigilThread> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.updated_at.into_into_dart().into_dart(),
-            self.local.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.updated_at.into_into_dart().into_dart(),
+            self.0.local.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelVigilThread
+    for FrbWrapper<crate::api::core::SentinelVigilThread>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelVigilThread>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelVigilThread>>
     for crate::api::core::SentinelVigilThread
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelVigilThread {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelVigilThread> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelVigilTurn {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVigilTurn> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.others.into_into_dart().into_dart(),
-            self.crisis_reply.into_into_dart().into_dart(),
-            self.lines.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.others.into_into_dart().into_dart(),
+            self.0.crisis_reply.into_into_dart().into_dart(),
+            self.0.lines.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelVigilTurn
+    for FrbWrapper<crate::api::core::SentinelVigilTurn>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelVigilTurn>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelVigilTurn>>
     for crate::api::core::SentinelVigilTurn
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelVigilTurn {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelVigilTurn> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -70296,34 +70374,34 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelWatchItem>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelWatchSummary {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelWatchSummary> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.mark.into_into_dart().into_dart(),
-            self.previous_score.into_into_dart().into_dart(),
-            self.open_by_severity.into_into_dart().into_dart(),
-            self.new_today.into_into_dart().into_dart(),
-            self.reopened.into_into_dart().into_dart(),
-            self.resolved_today.into_into_dart().into_dart(),
-            self.attestations_expiring.into_into_dart().into_dart(),
-            self.risk_accepts_expiring.into_into_dart().into_dart(),
-            self.pending_suggestions.into_into_dart().into_dart(),
-            self.unverified_assets.into_into_dart().into_dart(),
-            self.last_run_at.into_into_dart().into_dart(),
-            self.heartbeat_late.into_into_dart().into_dart(),
+            self.0.mark.into_into_dart().into_dart(),
+            self.0.previous_score.into_into_dart().into_dart(),
+            self.0.open_by_severity.into_into_dart().into_dart(),
+            self.0.new_today.into_into_dart().into_dart(),
+            self.0.reopened.into_into_dart().into_dart(),
+            self.0.resolved_today.into_into_dart().into_dart(),
+            self.0.attestations_expiring.into_into_dart().into_dart(),
+            self.0.risk_accepts_expiring.into_into_dart().into_dart(),
+            self.0.pending_suggestions.into_into_dart().into_dart(),
+            self.0.unverified_assets.into_into_dart().into_dart(),
+            self.0.last_run_at.into_into_dart().into_dart(),
+            self.0.heartbeat_late.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelWatchSummary
+    for FrbWrapper<crate::api::core::SentinelWatchSummary>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelWatchSummary>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelWatchSummary>>
     for crate::api::core::SentinelWatchSummary
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelWatchSummary {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelWatchSummary> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs

@@ -31,89 +31,10 @@ use crate::sentinel::{
     sentinel_triage_allowed, text,
 };
 
-/// A challenge to publish, as `sentinel_start_verification` minted it.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SentinelChallenge {
-    /// The challenge's id.
-    pub verification_id: String,
-    /// The token.
-    pub token: String,
-    /// For `dns_txt`: the TXT record's name (`_sentinel-verify.maple.ca`).
-    pub record_name: Option<String>,
-    /// For `dns_txt`: its value (`sentinel-verification=<token>`).
-    pub record_value: Option<String>,
-    /// For `file_challenge`: where to serve the token
-    /// (`/.well-known/sentinel-verify.txt`).
-    pub file_path: Option<String>,
-    /// When it lapses (48 hours on).
-    pub expires_at: Option<String>,
-}
-
-/// What a verification check found.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SentinelVerifyOutcome {
-    /// Whether the asset is now verified.
-    pub verified: bool,
-    /// Otherwise why: `not_found`, `mismatch`, `unreachable`, `expired`.
-    pub result: Option<String>,
-    /// The addresses proven by a file challenge.
-    pub proven_addresses: Vec<String>,
-}
-
-/// A member of the organization's team.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SentinelTeamMember {
-    /// Their account.
-    pub user_id: String,
-    /// Their email.
-    pub email: String,
-    /// `owner`, `admin`, `member`.
-    pub role: String,
-    /// When they joined.
-    pub joined_at: Option<String>,
-}
-
-/// An invitation waiting to be claimed.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SentinelInvite {
-    /// Its id.
-    pub id: String,
-    /// Who it is for.
-    pub email: String,
-    /// `admin` or `member`.
-    pub role: String,
-    /// When it lapses.
-    pub expires_at: Option<String>,
-}
-
-/// What Watch shows, from the stored rows only.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SentinelWatchSummary {
-    /// The latest posture mark, if the sweep has written one.
-    pub mark: Option<SentinelPostureMark>,
-    /// The mark before it, for the change.
-    pub previous_score: Option<u32>,
-    /// Open findings (new, acknowledged, reopened) by severity, worst first.
-    pub open_by_severity: Vec<u32>,
-    /// Findings first seen in the last 24 hours.
-    pub new_today: u32,
-    /// Findings reopened and still open.
-    pub reopened: u32,
-    /// Findings a passing check resolved in the last 24 hours.
-    pub resolved_today: u32,
-    /// Attestations within 14 days of their end.
-    pub attestations_expiring: u32,
-    /// Risk-accepts within 14 days of their end.
-    pub risk_accepts_expiring: u32,
-    /// Items waiting in the review queue.
-    pub pending_suggestions: u32,
-    /// Assets registered and not yet verified.
-    pub unverified_assets: u32,
-    /// When the last sweep ran.
-    pub last_run_at: Option<String>,
-    /// No sweep in 26 hours (or none yet): the heartbeat is late.
-    pub heartbeat_late: bool,
-}
+pub use dutiva_types::sentinel::{
+    SentinelChallenge, SentinelInvite, SentinelTeamMember, SentinelVerifyOutcome,
+    SentinelWatchSummary,
+};
 
 const ECOSYSTEMS: [&str; 11] = [
     "npm",
