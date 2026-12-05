@@ -21,6 +21,8 @@ use serde_json::{Value, json};
 use crate::api::Core;
 use crate::error::{CoreError, Result};
 
+pub use dutiva_types::wellness::{CommunityMe, CommunityTopic};
+
 /// The longest post, in characters.
 pub const MAX_POST: usize = 1200;
 /// The longest report note, in characters.
@@ -78,39 +80,6 @@ pub fn handle_problem(handle: &str) -> Option<&'static str> {
         return Some("contact");
     }
     None
-}
-
-/// The member's place in the community.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct CommunityMe {
-    /// Their handle, if they chose one.
-    pub handle: Option<String>,
-    /// `active`, `held` or `rejected`.
-    pub handle_status: Option<String>,
-    /// `new`, `established` or `restricted`.
-    pub tier: String,
-    /// Posting is paused until this time (RFC 3339).
-    pub muted_until: Option<String>,
-    /// The account cannot post.
-    pub suspended: bool,
-    /// The rooms they joined.
-    pub joined: Vec<String>,
-}
-
-/// One topic in the server's fixed, moderated list (ADR-0009). The
-/// member picks theirs in Story; the pick itself never leaves the
-/// device.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-pub struct CommunityTopic {
-    /// Stable key (`sleep`, `grief`…).
-    pub key: String,
-    /// Its name, English.
-    pub name_en: String,
-    /// Its name, French.
-    pub name_fr: String,
-    /// Its place in the list.
-    #[serde(default)]
-    pub position: i64,
 }
 
 /// A room.

@@ -31526,11 +31526,17 @@ public object FfiConverterTypeBiText: FfiConverterRustBuffer<BiText> {
 
 
 /**
- * Someone the member blocked; `key` is what unblocking takes.
+ * Someone the member blocked.
  */
 data class BlockedMember (
+    /**
+     * Opaque: what `unblock` takes. Not shown.
+     */
     var `key`: kotlin.String
     , 
+    /**
+     * Their handle, if known.
+     */
     var `handle`: kotlin.String?
     
 ){
@@ -35482,19 +35488,37 @@ public object FfiConverterTypeCheckups: FfiConverterRustBuffer<Checkups> {
 
 
 /**
- * The member's handle, standing and rooms.
+ * The member's place in the community.
  */
 data class CommunityMe (
+    /**
+     * Their handle, if they chose one.
+     */
     var `handle`: kotlin.String?
     , 
+    /**
+     * `active`, `held` or `rejected`.
+     */
     var `handleStatus`: kotlin.String?
     , 
+    /**
+     * `new`, `established` or `restricted`.
+     */
     var `tier`: kotlin.String
     , 
+    /**
+     * Posting is paused until this time (RFC 3339).
+     */
     var `mutedUntil`: kotlin.String?
     , 
+    /**
+     * The account cannot post.
+     */
     var `suspended`: kotlin.Boolean
     , 
+    /**
+     * The rooms they joined.
+     */
     var `joined`: List<kotlin.String>
     
 ){
@@ -35994,15 +36018,29 @@ public object FfiConverterTypeCommunityThread: FfiConverterRustBuffer<CommunityT
 
 
 /**
- * One topic in the server's fixed, moderated list (ADR-0009).
+ * One topic in the server's fixed, moderated list (ADR-0009). The
+ * member picks theirs in Story; the pick itself never leaves the
+ * device.
  */
 data class CommunityTopic (
+    /**
+     * Stable key (`sleep`, `grief`…).
+     */
     var `key`: kotlin.String
     , 
+    /**
+     * Its name, English.
+     */
     var `nameEn`: kotlin.String
     , 
+    /**
+     * Its name, French.
+     */
     var `nameFr`: kotlin.String
     , 
+    /**
+     * Its place in the list.
+     */
     var `position`: kotlin.Long
     
 ){
@@ -37275,15 +37313,21 @@ public object FfiConverterTypeGuideVersion: FfiConverterRustBuffer<GuideVersion>
 
 
 /**
- * One habit on a day (Wellness).
+ * One habit, as the day shows it.
  */
 data class Habit (
+    /**
+     * The device's id, kept by the server.
+     */
     var `id`: kotlin.String
     , 
+    /**
+     * Its name.
+     */
     var `name`: kotlin.String
     , 
     /**
-     * Its low-battery version, if any.
+     * Its low-battery version, if the member gave one.
      */
     var `smallVersion`: kotlin.String?
     , 
@@ -37292,6 +37336,9 @@ data class Habit (
      */
     var `done`: kotlin.Boolean
     , 
+    /**
+     * Saved here; the server does not have this version yet.
+     */
     var `pendingSync`: kotlin.Boolean
     
 ){
@@ -45499,8 +45546,14 @@ data class Letter (
      */
     var `weekKey`: kotlin.String
     , 
+    /**
+     * Mira's words.
+     */
     var `body`: kotlin.String
     , 
+    /**
+     * The language it was written in.
+     */
     var `lang`: kotlin.String
     
 ){
@@ -47281,20 +47334,44 @@ public object FfiConverterTypeNoteLine: FfiConverterRustBuffer<NoteLine> {
  * One note in a thread.
  */
 data class NoteMessage (
+    /**
+     * The note's id.
+     */
     var `id`: kotlin.String
     , 
+    /**
+     * Its author's handle.
+     */
     var `handleText`: kotlin.String
     , 
+    /**
+     * The words.
+     */
     var `body`: kotlin.String
     , 
+    /**
+     * `published`, or the member's own `held`, `removed`, `rejected`…
+     */
     var `status`: kotlin.String
     , 
+    /**
+     * Why, for the member's own unpublished note.
+     */
     var `statusReason`: kotlin.String?
     , 
+    /**
+     * The member wrote it.
+     */
     var `mine`: kotlin.Boolean
     , 
+    /**
+     * RFC 3339.
+     */
     var `createdAt`: kotlin.String
     , 
+    /**
+     * A photo with it, if any.
+     */
     var `mediaPath`: kotlin.String?
     
 ){
@@ -47349,20 +47426,37 @@ public object FfiConverterTypeNoteMessage: FfiConverterRustBuffer<NoteMessage> {
 
 
 /**
- * A request to write (incoming pending, or the member's own refused or
- * expired one).
+ * A request to write, as the member may see it.
  */
 data class NoteRequest (
+    /**
+     * The request's id.
+     */
     var `id`: kotlin.String
     , 
+    /**
+     * Who asked.
+     */
     var `senderHandle`: kotlin.String
     , 
+    /**
+     * Why they are reaching out.
+     */
     var `body`: kotlin.String
     , 
+    /**
+     * `pending` (incoming), or `rejected` / `expired` (the member's own).
+     */
     var `status`: kotlin.String
     , 
+    /**
+     * When it was sent (RFC 3339).
+     */
     var `createdAt`: kotlin.String
     , 
+    /**
+     * A photo with it, if any.
+     */
     var `mediaPath`: kotlin.String?
     
 ){
@@ -47457,15 +47551,28 @@ public object FfiConverterTypeNoteRequestOutcome: FfiConverterRustBuffer<NoteReq
 
 
 /**
- * A conversation in the inbox.
+ * A thread in the inbox.
  */
 data class NoteThread (
+    /**
+     * The thread's id.
+     */
     var `id`: kotlin.String
     , 
+    /**
+     * The other member's handle.
+     */
     var `otherHandle`: kotlin.String
     , 
+    /**
+     * The newest message's time, if any.
+     */
     var `lastAt`: kotlin.String?
     , 
+    /**
+     * The newest message is from the other member (the app compares it
+     * with when the member last looked).
+     */
     var `lastFromThem`: kotlin.Boolean
     
 ){
@@ -47508,15 +47615,27 @@ public object FfiConverterTypeNoteThread: FfiConverterRustBuffer<NoteThread> {
 
 
 /**
- * A thread opened.
+ * A thread opened: the other member and the notes, oldest first.
  */
 data class NoteThreadView (
+    /**
+     * The other member's handle.
+     */
     var `otherHandle`: kotlin.String
     , 
+    /**
+     * The member blocked them.
+     */
     var `blocked`: kotlin.Boolean
     , 
+    /**
+     * The notes, oldest first.
+     */
     var `messages`: List<NoteMessage>
     , 
+    /**
+     * Older notes exist (ask with `before` = the first one's time).
+     */
     var `hasMore`: kotlin.Boolean
     
 ){
@@ -47562,12 +47681,24 @@ public object FfiConverterTypeNoteThreadView: FfiConverterRustBuffer<NoteThreadV
  * The notes inbox.
  */
 data class NotesInbox (
+    /**
+     * Requests waiting for the member's answer.
+     */
     var `incoming`: List<NoteRequest>
     , 
+    /**
+     * The member's own requests that were refused or expired.
+     */
     var `sent`: List<NoteRequest>
     , 
+    /**
+     * Conversations, newest first.
+     */
     var `threads`: List<NoteThread>
     , 
+    /**
+     * People the member blocked.
+     */
     var `blocked`: List<BlockedMember>
     
 ){

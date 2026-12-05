@@ -43507,6 +43507,11 @@ const _: fn() = || {
         let _: Option<String> = AssistantTurn.safety_reply;
     }
     {
+        let BlockedMember = None::<crate::api::core::BlockedMember>.unwrap();
+        let _: String = BlockedMember.key;
+        let _: Option<String> = BlockedMember.handle;
+    }
+    {
         let CareersAgentScan = None::<crate::api::core::CareersAgentScan>.unwrap();
         let _: u32 = CareersAgentScan.discovered;
         let _: u32 = CareersAgentScan.scored;
@@ -43646,6 +43651,22 @@ const _: fn() = || {
         let _: u32 = CheckupReason.heal_left;
     }
     {
+        let CommunityMe = None::<crate::api::core::CommunityMe>.unwrap();
+        let _: Option<String> = CommunityMe.handle;
+        let _: Option<String> = CommunityMe.handle_status;
+        let _: String = CommunityMe.tier;
+        let _: Option<String> = CommunityMe.muted_until;
+        let _: bool = CommunityMe.suspended;
+        let _: Vec<String> = CommunityMe.joined;
+    }
+    {
+        let CommunityTopic = None::<crate::api::core::CommunityTopic>.unwrap();
+        let _: String = CommunityTopic.key;
+        let _: String = CommunityTopic.name_en;
+        let _: String = CommunityTopic.name_fr;
+        let _: i64 = CommunityTopic.position;
+    }
+    {
         let DriverInput = None::<crate::api::core::DriverInput>.unwrap();
         let _: Option<String> = DriverInput.id;
         let _: String = DriverInput.text;
@@ -43689,11 +43710,25 @@ const _: fn() = || {
         let _: u32 = GuideVersion.line_count;
     }
     {
+        let Habit = None::<crate::api::core::Habit>.unwrap();
+        let _: String = Habit.id;
+        let _: String = Habit.name;
+        let _: Option<String> = Habit.small_version;
+        let _: bool = Habit.done;
+        let _: bool = Habit.pending_sync;
+    }
+    {
         let HeldState = None::<crate::api::core::HeldState>.unwrap();
         let _: String = HeldState.symbol;
         let _: String = HeldState.asset_class;
         let _: String = HeldState.state;
         let _: Option<String> = HeldState.checkup_id;
+    }
+    {
+        let Letter = None::<crate::api::core::Letter>.unwrap();
+        let _: String = Letter.week_key;
+        let _: String = Letter.body;
+        let _: String = Letter.lang;
     }
     {
         let LocalProposal = None::<crate::api::core::LocalProposal>.unwrap();
@@ -43780,6 +43815,47 @@ const _: fn() = || {
         let _: Option<String> = NewTrade.limit_price;
         let _: Option<String> = NewTrade.requested_price;
         let _: Option<String> = NewTrade.note;
+    }
+    {
+        let NoteMessage = None::<crate::api::core::NoteMessage>.unwrap();
+        let _: String = NoteMessage.id;
+        let _: String = NoteMessage.handle_text;
+        let _: String = NoteMessage.body;
+        let _: String = NoteMessage.status;
+        let _: Option<String> = NoteMessage.status_reason;
+        let _: bool = NoteMessage.mine;
+        let _: String = NoteMessage.created_at;
+        let _: Option<String> = NoteMessage.media_path;
+    }
+    {
+        let NoteRequest = None::<crate::api::core::NoteRequest>.unwrap();
+        let _: String = NoteRequest.id;
+        let _: String = NoteRequest.sender_handle;
+        let _: String = NoteRequest.body;
+        let _: String = NoteRequest.status;
+        let _: String = NoteRequest.created_at;
+        let _: Option<String> = NoteRequest.media_path;
+    }
+    {
+        let NoteThread = None::<crate::api::core::NoteThread>.unwrap();
+        let _: String = NoteThread.id;
+        let _: String = NoteThread.other_handle;
+        let _: Option<String> = NoteThread.last_at;
+        let _: bool = NoteThread.last_from_them;
+    }
+    {
+        let NoteThreadView = None::<crate::api::core::NoteThreadView>.unwrap();
+        let _: String = NoteThreadView.other_handle;
+        let _: bool = NoteThreadView.blocked;
+        let _: Vec<crate::api::core::NoteMessage> = NoteThreadView.messages;
+        let _: bool = NoteThreadView.has_more;
+    }
+    {
+        let NotesInbox = None::<crate::api::core::NotesInbox>.unwrap();
+        let _: Vec<crate::api::core::NoteRequest> = NotesInbox.incoming;
+        let _: Vec<crate::api::core::NoteRequest> = NotesInbox.sent;
+        let _: Vec<crate::api::core::NoteThread> = NotesInbox.threads;
+        let _: Vec<crate::api::core::BlockedMember> = NotesInbox.blocked;
     }
     {
         let OpsAccountBalance = None::<crate::api::core::OpsAccountBalance>.unwrap();
@@ -61767,24 +61843,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::BiText> for crate::api:
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::BlockedMember {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::BlockedMember> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.key.into_into_dart().into_dart(),
-            self.handle.into_into_dart().into_dart(),
+            self.0.key.into_into_dart().into_dart(),
+            self.0.handle.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::BlockedMember
+    for FrbWrapper<crate::api::core::BlockedMember>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::BlockedMember>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::BlockedMember>>
     for crate::api::core::BlockedMember
 {
-    fn into_into_dart(self) -> crate::api::core::BlockedMember {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::BlockedMember> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -63010,25 +63086,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Checkups> for crate::ap
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CommunityMe {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CommunityMe> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.handle.into_into_dart().into_dart(),
-            self.handle_status.into_into_dart().into_dart(),
-            self.tier.into_into_dart().into_dart(),
-            self.muted_until.into_into_dart().into_dart(),
-            self.suspended.into_into_dart().into_dart(),
-            self.joined.into_into_dart().into_dart(),
+            self.0.handle.into_into_dart().into_dart(),
+            self.0.handle_status.into_into_dart().into_dart(),
+            self.0.tier.into_into_dart().into_dart(),
+            self.0.muted_until.into_into_dart().into_dart(),
+            self.0.suspended.into_into_dart().into_dart(),
+            self.0.joined.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::CommunityMe {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CommunityMe>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::CommunityMe>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CommunityMe>>
     for crate::api::core::CommunityMe
 {
-    fn into_into_dart(self) -> crate::api::core::CommunityMe {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CommunityMe> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -63193,26 +63272,26 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CommunityThread>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CommunityTopic {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CommunityTopic> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.key.into_into_dart().into_dart(),
-            self.name_en.into_into_dart().into_dart(),
-            self.name_fr.into_into_dart().into_dart(),
-            self.position.into_into_dart().into_dart(),
+            self.0.key.into_into_dart().into_dart(),
+            self.0.name_en.into_into_dart().into_dart(),
+            self.0.name_fr.into_into_dart().into_dart(),
+            self.0.position.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CommunityTopic
+    for FrbWrapper<crate::api::core::CommunityTopic>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CommunityTopic>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CommunityTopic>>
     for crate::api::core::CommunityTopic
 {
-    fn into_into_dart(self) -> crate::api::core::CommunityTopic {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CommunityTopic> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -63694,22 +63773,27 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::GuideVersion
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::Habit {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::Habit> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.name.into_into_dart().into_dart(),
-            self.small_version.into_into_dart().into_dart(),
-            self.done.into_into_dart().into_dart(),
-            self.pending_sync.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.small_version.into_into_dart().into_dart(),
+            self.0.done.into_into_dart().into_dart(),
+            self.0.pending_sync.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Habit {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Habit> for crate::api::core::Habit {
-    fn into_into_dart(self) -> crate::api::core::Habit {
-        self
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::Habit>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::Habit>>
+    for crate::api::core::Habit
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::Habit> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -66114,20 +66198,25 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::KnowledgeTopic>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::Letter {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::Letter> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.week_key.into_into_dart().into_dart(),
-            self.body.into_into_dart().into_dart(),
-            self.lang.into_into_dart().into_dart(),
+            self.0.week_key.into_into_dart().into_dart(),
+            self.0.body.into_into_dart().into_dart(),
+            self.0.lang.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Letter {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Letter> for crate::api::core::Letter {
-    fn into_into_dart(self) -> crate::api::core::Letter {
-        self
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::Letter>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::Letter>>
+    for crate::api::core::Letter
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::Letter> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -66731,49 +66820,55 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::NoteLine> for crate::ap
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::NoteMessage {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::NoteMessage> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.handle_text.into_into_dart().into_dart(),
-            self.body.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.status_reason.into_into_dart().into_dart(),
-            self.mine.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
-            self.media_path.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.handle_text.into_into_dart().into_dart(),
+            self.0.body.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.status_reason.into_into_dart().into_dart(),
+            self.0.mine.into_into_dart().into_dart(),
+            self.0.created_at.into_into_dart().into_dart(),
+            self.0.media_path.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::NoteMessage {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::NoteMessage>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::NoteMessage>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::NoteMessage>>
     for crate::api::core::NoteMessage
 {
-    fn into_into_dart(self) -> crate::api::core::NoteMessage {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::NoteMessage> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::NoteRequest {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::NoteRequest> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.sender_handle.into_into_dart().into_dart(),
-            self.body.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
-            self.media_path.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.sender_handle.into_into_dart().into_dart(),
+            self.0.body.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.created_at.into_into_dart().into_dart(),
+            self.0.media_path.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::NoteRequest {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::NoteRequest>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::NoteRequest>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::NoteRequest>>
     for crate::api::core::NoteRequest
 {
-    fn into_into_dart(self) -> crate::api::core::NoteRequest {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::NoteRequest> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -66799,66 +66894,72 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::NoteRequestOutcome>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::NoteThread {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::NoteThread> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.other_handle.into_into_dart().into_dart(),
-            self.last_at.into_into_dart().into_dart(),
-            self.last_from_them.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::NoteThread {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::NoteThread>
-    for crate::api::core::NoteThread
-{
-    fn into_into_dart(self) -> crate::api::core::NoteThread {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::NoteThreadView {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.other_handle.into_into_dart().into_dart(),
-            self.blocked.into_into_dart().into_dart(),
-            self.messages.into_into_dart().into_dart(),
-            self.has_more.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.other_handle.into_into_dart().into_dart(),
+            self.0.last_at.into_into_dart().into_dart(),
+            self.0.last_from_them.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::NoteThreadView
+    for FrbWrapper<crate::api::core::NoteThread>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::NoteThreadView>
-    for crate::api::core::NoteThreadView
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::NoteThread>>
+    for crate::api::core::NoteThread
 {
-    fn into_into_dart(self) -> crate::api::core::NoteThreadView {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::NoteThread> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::NotesInbox {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::NoteThreadView> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.incoming.into_into_dart().into_dart(),
-            self.sent.into_into_dart().into_dart(),
-            self.threads.into_into_dart().into_dart(),
-            self.blocked.into_into_dart().into_dart(),
+            self.0.other_handle.into_into_dart().into_dart(),
+            self.0.blocked.into_into_dart().into_dart(),
+            self.0.messages.into_into_dart().into_dart(),
+            self.0.has_more.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::NotesInbox {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::NotesInbox>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::NoteThreadView>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::NoteThreadView>>
+    for crate::api::core::NoteThreadView
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::NoteThreadView> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::NotesInbox> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.incoming.into_into_dart().into_dart(),
+            self.0.sent.into_into_dart().into_dart(),
+            self.0.threads.into_into_dart().into_dart(),
+            self.0.blocked.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::NotesInbox>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::NotesInbox>>
     for crate::api::core::NotesInbox
 {
-    fn into_into_dart(self) -> crate::api::core::NotesInbox {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::NotesInbox> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs

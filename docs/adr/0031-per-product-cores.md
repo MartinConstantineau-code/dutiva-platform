@@ -400,6 +400,22 @@ from the shared records. Wellness's rebuilt release WebAssembly is
 measurement. UniFFI's `all-products` dependency, the remaining borrowing
 seam and product facades beyond Library remain ahead.
 
+2026-12-05 — More of Wellness's exact-shape facade records move into
+`dutiva-types`: the member's community standing and fixed topics; private
+notes' request, thread, block, inbox, message and thread-view records; the
+Sunday letter; and habits. `dutiva-core` re-exports them at the same module
+paths, Flutter uses compile-checked mirrors and UniFFI remote records,
+deleting the matching field-by-field conversion glue from both adapters.
+`PostOutcome` and `ReminderPrefs` stay in the core because they carry
+behavior or domain defaults; `SharedCheckin` and `NoteRequestOutcome` stay
+adapter conversions because their FFI shapes intentionally hide fields.
+Generated Kotlin/Swift shapes are unchanged apart from documentation and
+ordering; generated Dart fields and constructors are unchanged. Wellness's
+rebuilt release WebAssembly is 7,160,947 bytes (2,276,949 after gzip),
+117,823 below the typed-stub measurement. UniFFI's `all-products`
+dependency, the remaining borrowing seam and product facades beyond
+Library remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

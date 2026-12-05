@@ -107,10 +107,10 @@ mira = ["sync", "safety", "dep:dutiva-types"]
 guide = ["checkin", "dep:dutiva-types"]
 # Habits (Wellness): small kindnesses ticked on the day, each with a
 # low-battery version. Syncs through `sync`.
-habits = ["checkin"]
+habits = ["checkin", "dep:dutiva-types"]
 # The journal, Your record and the Sunday letter (Wellness): entries and
 # record items sync through `sync`; Mira writes the letter on the server.
-journal = ["habits", "mira"]
+journal = ["habits", "mira", "dep:dutiva-types"]
 # Mira's lips (Wellness): mouth curves from a speech track, a track
 # estimated from the spelling for a device voice, captions, and the
 # line's clock. Pure: nothing beyond serde, so a figure-only or watch
@@ -132,7 +132,7 @@ voice = ["mira", "lipsync"]
 practice = ["sync", "dep:dutiva-types"]
 # The community (Wellness): rooms, posts and handles through
 # `community-submit`. Online only.
-community = ["sync"]
+community = ["sync", "dep:dutiva-types"]
 # Photos in the community: re-encoded to JPEG on the device (no metadata
 # leaves it), uploaded to the private bucket. Pulls in `image`.
 photo = ["community", "dep:image"]
