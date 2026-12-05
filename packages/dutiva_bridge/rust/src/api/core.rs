@@ -33,12 +33,6 @@ pub struct PersonalTypeCodecSeam {
     pub assistant_reply: Option<AssistantReply>,
     pub assistant_turn: Option<AssistantTurn>,
     pub business_check: Option<BusinessCheck>,
-    pub call_exit: Option<CallExit>,
-    pub call_placement: Option<CallPlacement>,
-    pub call_reason: Option<CallReason>,
-    pub call_size: Option<CallSize>,
-    pub call_tax_estimate: Option<CallTaxEstimate>,
-    pub call_tranche: Option<CallTranche>,
     pub chat_line: Option<ChatLine>,
     pub check_input: Option<CheckInput>,
     pub checkup: Option<Checkup>,
@@ -53,11 +47,7 @@ pub struct PersonalTypeCodecSeam {
     pub failure_kind: Option<FailureKind>,
     pub goal_input: Option<GoalInput>,
     pub held_state: Option<HeldState>,
-    pub holding: Option<Holding>,
     pub invest_alert: Option<InvestAlert>,
-    pub invest_call: Option<InvestCall>,
-    pub invest_call_score: Option<InvestCallScore>,
-    pub invest_calls: Option<InvestCalls>,
     pub invest_goal: Option<InvestGoal>,
     pub local_proposal: Option<LocalProposal>,
     pub memory: Option<Memory>,
@@ -66,7 +56,6 @@ pub struct PersonalTypeCodecSeam {
     pub new_trade: Option<NewTrade>,
     pub overnight_item: Option<OvernightItem>,
     pub own_model: Option<OwnModel>,
-    pub portfolio: Option<Portfolio>,
     pub record_trade: Option<RecordTrade>,
     pub recurring: Option<Recurring>,
     pub recurring_input: Option<RecurringInput>,
@@ -93,9 +82,6 @@ pub struct PersonalTypeCodecSeam {
     pub trade_fill: Option<TradeFill>,
     pub trade_outcome: Option<TradeOutcome>,
     pub trades: Option<Trades>,
-    pub trend_point: Option<TrendPoint>,
-    pub value_change: Option<ValueChange>,
-    pub value_trend: Option<ValueTrend>,
     pub watch_item: Option<WatchItem>,
     pub bi_text: Option<BiText>,
     pub blocked_member: Option<BlockedMember>,
@@ -1785,329 +1771,6 @@ pub(crate) fn steady(v: dutiva_core::SteadyView) -> Steady {
     }
 }
 
-/// A change said in words (Invest): `up`, `down` or `flat` (under
-/// 0.05 %), and its size in percent, one decimal, never signed.
-#[derive(Debug, Clone)]
-pub struct ValueChange {
-    pub direction: String,
-    pub pct: String,
-}
-
-#[cfg(feature = "invest")]
-fn value_change(c: dutiva_core::Change) -> ValueChange {
-    ValueChange {
-        direction: c.direction,
-        pct: c.pct,
-    }
-}
-
-/// One holding, marked at the last price the device read (Invest).
-/// Amounts are in the portfolio's base currency.
-#[derive(Debug, Clone)]
-pub struct Holding {
-    pub id: String,
-    pub account_id: String,
-    pub account_name: String,
-    pub symbol: String,
-    /// The company or fund's name; the ticker when the feed has none.
-    pub name: String,
-    pub asset_class: String,
-    pub quantity: String,
-    /// None without an exchange rate.
-    pub value: Option<String>,
-    /// Value less what was paid, signed.
-    pub gain: Option<String>,
-    pub gain_change: Option<ValueChange>,
-    /// Share of the whole book, cash included, in percent.
-    pub share_pct: Option<String>,
-    /// The share the holder aims for.
-    pub target_pct: Option<String>,
-    /// `snapshot`, `last_price` or `avg_cost`.
-    pub price_source: String,
-}
-
-#[cfg(feature = "invest")]
-pub(crate) fn holding(h: dutiva_core::HoldingView) -> Holding {
-    Holding {
-        id: h.id,
-        account_id: h.account_id,
-        account_name: h.account_name,
-        symbol: h.symbol,
-        name: h.name,
-        asset_class: h.asset_class,
-        quantity: h.quantity,
-        value: h.value,
-        gain: h.gain,
-        gain_change: h.gain_change.map(value_change),
-        share_pct: h.share_pct,
-        target_pct: h.target_pct,
-        price_source: h.price_source,
-    }
-}
-
-/// The book marked at the last prices (Invest): the total, holdings and
-/// cash, what the holdings cost, and every holding, biggest share first.
-#[derive(Debug, Clone)]
-pub struct Portfolio {
-    pub base_currency: String,
-    /// None when any part has no exchange rate.
-    pub total: Option<String>,
-    pub holdings_value: Option<String>,
-    pub cash: Option<String>,
-    pub paid: Option<String>,
-    pub vs_paid: Option<ValueChange>,
-    pub holdings: Vec<Holding>,
-    /// Symbols with no price, valued at what was paid.
-    pub unpriced: Vec<String>,
-    /// Currencies with no rate to the base currency.
-    pub unconverted: Vec<String>,
-    pub prices_at: Option<String>,
-    /// None before the first sync.
-    pub read_at: Option<String>,
-}
-
-#[cfg(feature = "invest")]
-pub(crate) fn portfolio(p: dutiva_core::PortfolioView) -> Portfolio {
-    Portfolio {
-        base_currency: p.base_currency,
-        total: p.total,
-        holdings_value: p.holdings_value,
-        cash: p.cash,
-        paid: p.paid,
-        vs_paid: p.vs_paid.map(value_change),
-        holdings: p.holdings.into_iter().map(holding).collect(),
-        unpriced: p.unpriced,
-        unconverted: p.unconverted,
-        prices_at: p.prices_at,
-        read_at: p.read_at,
-    }
-}
-
-/// One entry tranche in a server-computed call (Invest, ADR-0036).
-#[derive(Debug, Clone)]
-pub struct CallTranche {
-    pub n: u32,
-    pub level: Option<String>,
-    pub basis: String,
-    pub when: String,
-    pub open: bool,
-    pub amount_base: Option<String>,
-    pub quantity: Option<String>,
-}
-
-/// Non-registered sell context kept with a call.
-#[derive(Debug, Clone)]
-pub struct CallTaxEstimate {
-    pub quantity: Option<String>,
-    pub estimated_gain_base: Option<String>,
-    pub base_currency: String,
-    pub estimated_gain_listing: Option<String>,
-    pub listing_currency: String,
-    pub superficial_loss_start: Option<String>,
-    pub superficial_loss_end: Option<String>,
-}
-
-/// One call's exit lines.
-#[derive(Debug, Clone)]
-pub struct CallExit {
-    pub trailing_line: Option<String>,
-    pub reference_high: Option<String>,
-    pub normal_drop_pct: Option<String>,
-    pub trim_above_pct: Option<String>,
-    pub trim_to_pct: Option<String>,
-    pub let_run: bool,
-    pub review_date: Option<String>,
-    pub tax: Option<CallTaxEstimate>,
-}
-
-/// What sized a call.
-#[derive(Debug, Clone)]
-pub struct CallSize {
-    pub budget_base: Option<String>,
-    pub bound: String,
-    pub tier: String,
-    pub cost_cap_pct: Option<String>,
-    pub market_cap_pct: Option<String>,
-    pub sell_quantity: Option<String>,
-}
-
-/// Where the server would place a call.
-#[derive(Debug, Clone)]
-pub struct CallPlacement {
-    pub account_id: Option<String>,
-    pub account_type: Option<String>,
-    pub rule: Option<String>,
-    pub prefers: Option<String>,
-    pub listing_currency: String,
-    pub conversion: bool,
-    pub orderable: bool,
-}
-
-/// Why the server stands where it does.
-#[derive(Debug, Clone)]
-pub struct CallReason {
-    pub code: String,
-    pub value: Option<String>,
-    pub limit: Option<String>,
-}
-
-/// One live server-computed call.
-#[derive(Debug, Clone)]
-pub struct InvestCall {
-    pub id: String,
-    pub symbol: String,
-    pub asset_class: String,
-    pub stance: String,
-    pub reasons: Vec<CallReason>,
-    pub entry: Vec<CallTranche>,
-    pub exit: Option<CallExit>,
-    pub size: CallSize,
-    pub placement: CallPlacement,
-    pub defaults_used: bool,
-    pub missing: Vec<String>,
-    pub mark: Option<String>,
-    pub mark_as_of: Option<String>,
-    pub sleeve: Option<String>,
-    pub benchmark_symbol: Option<String>,
-    pub benchmark_mark: Option<String>,
-    pub issued_at: String,
-}
-
-#[cfg(feature = "invest")]
-fn invest_call(c: dutiva_core::InvestCallView) -> InvestCall {
-    InvestCall {
-        id: c.id,
-        symbol: c.symbol,
-        asset_class: c.asset_class,
-        stance: c.stance,
-        reasons: c
-            .reasons
-            .into_iter()
-            .map(|r| CallReason {
-                code: r.code,
-                value: r.value,
-                limit: r.limit,
-            })
-            .collect(),
-        entry: c
-            .entry
-            .into_iter()
-            .map(|t| CallTranche {
-                n: t.n,
-                level: t.level,
-                basis: t.basis,
-                when: t.when,
-                open: t.open,
-                amount_base: t.amount_base,
-                quantity: t.quantity,
-            })
-            .collect(),
-        exit: c.exit.map(|x| CallExit {
-            trailing_line: x.trailing_line,
-            reference_high: x.reference_high,
-            normal_drop_pct: x.normal_drop_pct,
-            trim_above_pct: x.trim_above_pct,
-            trim_to_pct: x.trim_to_pct,
-            let_run: x.let_run,
-            review_date: x.review_date,
-            tax: x.tax.map(|t| CallTaxEstimate {
-                quantity: t.quantity,
-                estimated_gain_base: t.estimated_gain_base,
-                base_currency: t.base_currency,
-                estimated_gain_listing: t.estimated_gain_listing,
-                listing_currency: t.listing_currency,
-                superficial_loss_start: t.superficial_loss_start,
-                superficial_loss_end: t.superficial_loss_end,
-            }),
-        }),
-        size: CallSize {
-            budget_base: c.size.budget_base,
-            bound: c.size.bound,
-            tier: c.size.tier,
-            cost_cap_pct: c.size.cost_cap_pct,
-            market_cap_pct: c.size.market_cap_pct,
-            sell_quantity: c.size.sell_quantity,
-        },
-        placement: CallPlacement {
-            account_id: c.placement.account_id,
-            account_type: c.placement.account_type,
-            rule: c.placement.rule,
-            prefers: c.placement.prefers,
-            listing_currency: c.placement.listing_currency,
-            conversion: c.placement.conversion,
-            orderable: c.placement.orderable,
-        },
-        defaults_used: c.defaults_used,
-        missing: c.missing,
-        mark: c.mark,
-        mark_as_of: c.mark_as_of,
-        sleeve: c.sleeve,
-        benchmark_symbol: c.benchmark_symbol,
-        benchmark_mark: c.benchmark_mark,
-        issued_at: c.issued_at,
-    }
-}
-
-/// One call's measured result at a horizon.
-#[derive(Debug, Clone)]
-pub struct InvestCallScore {
-    pub call_id: String,
-    pub horizon_months: u32,
-    pub symbol: String,
-    pub asset_class: String,
-    pub stance: String,
-    pub reasons: Vec<String>,
-    pub sleeve: Option<String>,
-    pub benchmark_symbol: Option<String>,
-    pub symbol_return_pct: Option<String>,
-    pub benchmark_return_pct: Option<String>,
-    pub excess_vs_benchmark_pct: Option<String>,
-    pub excess_vs_doing_nothing_pct: Option<String>,
-    pub measured_at: String,
-}
-
-#[cfg(feature = "invest")]
-fn invest_score(s: dutiva_core::InvestCallScoreView) -> InvestCallScore {
-    InvestCallScore {
-        call_id: s.call_id,
-        horizon_months: s.horizon_months,
-        symbol: s.symbol,
-        asset_class: s.asset_class,
-        stance: s.stance,
-        reasons: s.reasons,
-        sleeve: s.sleeve,
-        benchmark_symbol: s.benchmark_symbol,
-        symbol_return_pct: s.symbol_return_pct,
-        benchmark_return_pct: s.benchmark_return_pct,
-        excess_vs_benchmark_pct: s.excess_vs_benchmark_pct,
-        excess_vs_doing_nothing_pct: s.excess_vs_doing_nothing_pct,
-        measured_at: s.measured_at,
-    }
-}
-
-/// Invest's calls and their measured track record.
-#[derive(Debug, Clone)]
-pub struct InvestCalls {
-    pub current: Vec<InvestCall>,
-    pub scores: Vec<InvestCallScore>,
-    /// The themes Tally researches.
-    pub idea_themes: Vec<String>,
-    /// Whether the holder edited the themes.
-    pub idea_themes_customized: bool,
-    pub read_at: Option<String>,
-}
-
-#[cfg(feature = "invest")]
-pub(crate) fn invest_calls(v: dutiva_core::InvestCallsView) -> InvestCalls {
-    InvestCalls {
-        current: v.current.into_iter().map(invest_call).collect(),
-        scores: v.scores.into_iter().map(invest_score).collect(),
-        idea_themes: v.idea_themes,
-        idea_themes_customized: v.idea_themes_customized,
-        read_at: v.read_at,
-    }
-}
-
 pub use dutiva_types::invest::{
     CheckInput, CheckupReason, CompiledLine, DriverInput, GoalInput, HeldState, NewPastTrade,
     NewTrade, OvernightItem, RecordTrade, RecurringInput, RuleCondition, RuleConditionInput,
@@ -2116,15 +1779,6 @@ pub use dutiva_types::invest::{
 
 // flutter_rust_bridge's mirrors compile-check these shared Invest records
 // and let the monolithic surface pass the core's own types.
-
-/// One day on the trend.
-#[frb(mirror(TrendPoint))]
-pub struct _TrendPoint {
-    /// `YYYY-MM-DD`.
-    pub day: String,
-    /// The book's value that day, exact.
-    pub value: String,
-}
 
 /// One thing that changed overnight, in the holder's language.
 #[frb(mirror(OvernightItem))]
@@ -2458,36 +2112,6 @@ pub struct _TallySent {
     pub thread_id: Option<String>,
     /// A crisis turn about someone else being hurt: 911 first.
     pub others: bool,
-}
-
-/// The whole book's value over the daily checks (Invest).
-#[derive(Debug, Clone)]
-pub struct ValueTrend {
-    pub currency: Option<String>,
-    pub latest: Option<String>,
-    pub latest_day: Option<String>,
-    /// The latest value against the one before.
-    pub since_last: Option<ValueChange>,
-    pub points: Vec<TrendPoint>,
-    /// The first point against the last.
-    pub over: Option<ValueChange>,
-    /// The market index over the same days, said in words.
-    pub index: Option<ValueChange>,
-    pub index_symbol: String,
-}
-
-#[cfg(feature = "invest")]
-pub(crate) fn value_trend(t: dutiva_core::ValueTrend) -> ValueTrend {
-    ValueTrend {
-        currency: t.currency,
-        latest: t.latest,
-        latest_day: t.latest_day,
-        since_last: t.since_last.map(value_change),
-        points: t.points,
-        over: t.over.map(value_change),
-        index: t.index.map(value_change),
-        index_symbol: t.index_symbol,
-    }
 }
 
 /// One conversation with Tally (Invest).
