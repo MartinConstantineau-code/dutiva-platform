@@ -457,6 +457,12 @@ impl Core {
         Ok(tasks)
     }
 
+    /// One task by id, when it is in the member's active organization.
+    #[cfg(feature = "agent")]
+    pub(crate) fn hr_task_by_id(&self, id: &str) -> Result<Option<HrTask>> {
+        Ok(self.hr_tasks()?.into_iter().find(|t| t.id == id))
+    }
+
     /// Adds (empty id) or changes a task; queued. Completing it stamps
     /// `completed_at`; reopening clears it. Any member who may open
     /// Compliance writes tasks (`is_org_member`). Returns its id.
