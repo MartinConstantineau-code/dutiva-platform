@@ -53,7 +53,7 @@ table, not this page, when a version moves.
   the browser target when wasm32 is installed. The Flutter bridge has an
   empty default feature set: each app's web and native build names its own
   product feature, and `all-products` is only an explicit aggregate check
-  surface while implementation ownership finishes moving.
+  surface.
 
 - **The web (ADR-0008):** `rustup target add wasm32-unknown-unknown`.
   The core's check (`cargo clippy -p dutiva-core --target
