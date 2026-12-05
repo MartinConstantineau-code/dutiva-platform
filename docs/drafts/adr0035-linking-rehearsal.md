@@ -223,6 +223,16 @@ deleted that record, and a later sign-in recreated it only through a fresh
 flow. This closes the local proof-of-mechanism gap, but it is still not a
 product implementation or a Supabase validation.
 
+`tool/rehearse_keycloak_erasure_outage.py` completed the remaining local
+outage/erasure-ordering control with six of six checks passing. A bounded
+token lifetime was present; a mock product-local erasure completed while the
+provider was stopped; new federated sign-in failed closed during the outage;
+the provider link survived until explicit deletion rather than disappearing
+or merging silently; and the provider link was deleted after product erasure
+was confirmed. Together with the pairwise, lifecycle and PKCE rehearsals,
+this completes the free local Keycloak evidence. Supabase acceptance,
+residency/contracts, production operations and cost remain external gates.
+
 ## Remaining provider-specific gates
 
 Local Keycloak has already passed pairwise subject issuance, claim
