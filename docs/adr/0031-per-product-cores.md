@@ -687,6 +687,12 @@ and the preview constructor remains debug-only. Invest WebAssembly is
 `InvestCore` with Invest's account, memory, ledger, portfolio, assistant
 and shared sync methods; the monolithic object remains during migration.
 
+2026-12-05 — Wellness has an owned core facade. `dutiva_core::WellnessCore`
+opens the Wellness vault and exposes only account, sync, vault, memory,
+check-in, community, journey, guide, Mira, voice, reminder, habit and
+shared-assistant methods. It still delegates internally to `Core`; no
+adapter or behavior changes.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

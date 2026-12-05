@@ -254,6 +254,8 @@ pub mod topics;
 pub mod trades;
 #[cfg(feature = "voice")]
 pub mod voice;
+#[cfg(feature = "wellness")]
+pub mod wellness_facade;
 
 // Linked for its C library (SQLCipher, built by its build script), not
 // for any Rust item: named here so Cargo counts it as used.
@@ -332,6 +334,8 @@ pub use trades::{
     FillView, NewPastTrade, NewTrade, OrderView, RecurringInput, RecurringView, ScenarioView,
     Shock, StressLeg, StressView, TradeOutcome, TradesView, WatchView,
 };
+#[cfg(feature = "wellness")]
+pub use wellness_facade::WellnessCore;
 
 /// The core's version, as built. Every app shows it in its "about" view
 /// and every sync request carries it, so the server can refuse a client
