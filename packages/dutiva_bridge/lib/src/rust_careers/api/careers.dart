@@ -50,6 +50,9 @@ abstract class CareersCore implements RustOpaqueInterface {
   /// Runs the assistant's due sweep.
   Future<AgentRun> agentRun();
 
+  /// Lets a kind of action run on its own, or stops it.
+  Future<AgentSettings> agentSetAct({required String kind, required bool on_});
+
   /// Sets how far the assistant may go.
   Future<AgentSettings> agentSetLevel({required String level});
 

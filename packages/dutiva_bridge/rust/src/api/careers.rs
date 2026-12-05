@@ -82,6 +82,10 @@ impl CareersCore {
     pub fn agent_set_paused(&self, paused: bool) -> Result<AgentSettings, Failure> {
         Ok(self.0.agent_set_paused(paused)?)
     }
+    /// Lets a kind of action run on its own, or stops it.
+    pub fn agent_set_act(&self, kind: String, on: bool) -> Result<AgentSettings, Failure> {
+        Ok(self.0.agent_set_act(&kind, on)?)
+    }
     /// Runs the assistant's due sweep.
     pub fn agent_run(&self) -> Result<AgentRun, Failure> {
         Ok(self.0.agent_run()?)

@@ -179,6 +179,8 @@ delegate! {
     pub fn agent_set_level(&self, level: &str) -> Result<crate::agent::AgentSettings>;
     /// Pauses or resumes the assistant.
     pub fn agent_set_paused(&self, paused: bool) -> Result<crate::agent::AgentSettings>;
+    /// Lets a kind of action run on its own, or stops it.
+    pub fn agent_set_act(&self, kind: &str, on: bool) -> Result<crate::agent::AgentSettings>;
     /// Runs the assistant's due sweep.
     pub fn agent_run(&self) -> Result<crate::agent::AgentRun>;
     /// Asks the assistant to look now.

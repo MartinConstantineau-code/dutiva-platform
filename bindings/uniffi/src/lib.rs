@@ -18023,6 +18023,378 @@ impl DutivaCore {
     }
 }
 
+/// Careers' product core (ADR-0031). Thread-safe; hold one for the app's
+/// lifetime. This is Careers' owned facade; the monolithic [`DutivaCore`]
+/// remains while the other products and compatibility surface move.
+#[derive(uniffi::Object)]
+pub struct CareersCore(dutiva_core::CareersCore);
+
+#[uniffi::export]
+impl CareersCore {
+    /// Opens Dutiva Careers against HR's project: a candidate's own records
+    /// and the public board, in a vault of its own.
+    ///
+    /// # Errors
+    /// `StoreLocked` for a wrong or malformed key.
+    #[uniffi::constructor]
+    pub fn open(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<Arc<Self>> {
+        let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
+        let core =
+            dutiva_core::CareersCore::open(Path::new(&db_path), &key, &supabase_url, &anon_key)?;
+        Ok(Arc::new(Self(core)))
+    }
+
+    /// Emails a sign-in code.
+    ///
+    /// # Errors
+    /// `Offline`, `Rejected`.
+    pub fn request_code(&self, email: String) -> Result<()> {
+        Ok(self.0.request_code(&email)?)
+    }
+
+    /// Signs in with the emailed code.
+    ///
+    /// # Errors
+    /// `Rejected` for a wrong or expired code.
+    pub fn verify_code(&self, email: String, code: String) -> Result<()> {
+        Ok(self.0.verify_code(&email, &code)?)
+    }
+
+    /// Signs in from the emailed link's landing URL — its fragment carries
+    /// the session tokens.
+    ///
+    /// # Errors
+    /// `Rejected` when the URL has no usable tokens, `SignedOut` when the
+    /// server refuses them.
+    pub fn accept_link(&self, url: String) -> Result<()> {
+        Ok(self.0.accept_link(&url)?)
+    }
+
+    /// The signed-in email, if any. Works offline.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn signed_in_email(&self) -> Result<Option<String>> {
+        Ok(self.0.signed_in_email()?)
+    }
+
+    /// Signs out and erases this device's copy, unsynced entries included.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn sign_out(&self) -> Result<()> {
+        Ok(self.0.sign_out()?)
+    }
+
+    /// Sends queued entries in order, then refreshes the device's copy.
+    ///
+    /// # Errors
+    /// `SignedOut`, `Offline`, `Server`.
+    pub fn sync(&self) -> Result<SyncResult> {
+        let r = self.0.sync()?;
+        Ok(SyncResult {
+            pushed: r.pushed,
+            rejected: r.rejected,
+            accounts: r.accounts,
+            events: r.events,
+        })
+    }
+
+    /// The person's choices for this app's assistant.
+    pub fn agent_settings(&self) -> Result<AgentSettings> {
+        Ok(self.0.agent_settings()?)
+    }
+
+    /// Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+    /// withdraws what is pending. `rejected` (`unknown_level`).
+    pub fn agent_set_level(&self, level: String) -> Result<AgentSettings> {
+        Ok(self.0.agent_set_level(&level)?)
+    }
+
+    /// Pauses the assistant, or picks up again.
+    pub fn agent_set_paused(&self, paused: bool) -> Result<AgentSettings> {
+        Ok(self.0.agent_set_paused(paused)?)
+    }
+
+    /// Lets a kind of action run on its own, or stops it.
+    /// `rejected` (`unknown_kind`, `above_ceiling`).
+    pub fn agent_set_act(&self, kind: String, on: bool) -> Result<AgentSettings> {
+        Ok(self.0.agent_set_act(&kind, on)?)
+    }
+
+    /// Works through what the assistant can prepare: expires what waited
+    /// too long, makes proposals, applies those whose kind may act.
+    pub fn agent_run(&self) -> Result<AgentRun> {
+        Ok(self.0.agent_run()?)
+    }
+
+    /// Looks now, because the person asked: proposals only, at `suggest`
+    /// or above; nothing acts on its own.
+    pub fn agent_ask(&self) -> Result<AgentRun> {
+        Ok(self.0.agent_ask()?)
+    }
+
+    /// What waits for the person, oldest first.
+    pub fn agent_proposals(&self) -> Result<Vec<AgentProposal>> {
+        Ok(self.0.agent_proposals()?)
+    }
+
+    /// What became of every decided proposal, newest first.
+    pub fn agent_log(&self, limit: u32) -> Result<Vec<AgentProposal>> {
+        Ok(self.0.agent_log(limit)?)
+    }
+
+    /// Applies a pending proposal, as the person. `rejected` (`not_found`,
+    /// `not_pending`); a refusal from the product's rules comes back on
+    /// the proposal (`failed`, with its code).
+    pub fn agent_approve(&self, id: String) -> Result<AgentProposal> {
+        Ok(self.0.agent_approve(&id)?)
+    }
+
+    /// Declines a pending proposal: nothing changes, and it isn't made
+    /// again. `rejected` (`not_found`, `not_pending`).
+    pub fn agent_decline(&self, id: String) -> Result<AgentProposal> {
+        Ok(self.0.agent_decline(&id)?)
+    }
+
+    /// Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+    /// `cannot_undo`).
+    pub fn agent_undo(&self, id: String) -> Result<AgentProposal> {
+        Ok(self.0.agent_undo(&id)?)
+    }
+
+    /// Puts a pending proposal off ("Later"): out of sight for `days` (3
+    /// when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+    /// `out_of_range`).
+    pub fn agent_later(&self, id: String, days: u32) -> Result<AgentProposal> {
+        Ok(self.0.agent_later(&id, days)?)
+    }
+
+    /// "Fewer like this": declines it and stops that kind of suggestion on
+    /// this device. `rejected` (`not_found`, `not_pending`).
+    pub fn agent_mute(&self, id: String) -> Result<AgentSettings> {
+        Ok(self.0.agent_mute(&id)?)
+    }
+
+    /// Suggests that kind (an action) again.
+    pub fn agent_unmute(&self, action: String) -> Result<AgentSettings> {
+        Ok(self.0.agent_unmute(&action)?)
+    }
+
+    /// The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+    /// (`out_of_range`).
+    pub fn agent_set_weekly(&self, day: Option<u32>) -> Result<AgentSettings> {
+        Ok(self.0.agent_set_weekly(day)?)
+    }
+
+    /// The candidate's profile (offline); none before they make one.
+    pub fn careers_profile(&self) -> Result<Option<CareersProfile>> {
+        Ok(self.0.careers_profile()?.map(careers_profile_out))
+    }
+    /// Saves the candidate's profile, queued; its id.
+    pub fn careers_save_profile(&self, profile: CareersProfile) -> Result<String> {
+        Ok(self.0.careers_save_profile(careers_profile_in(profile))?)
+    }
+    /// The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
+    pub fn careers_board(
+        &self,
+        filter: CareersBoardFilter,
+        today: String,
+    ) -> Result<Vec<CareersPosting>> {
+        Ok(self.0.careers_board(&filter, &today)?)
+    }
+    /// The board's filter choices, from the postings open on `today`.
+    pub fn careers_board_facets(&self, today: String) -> Result<CareersFacets> {
+        Ok(self.0.careers_board_facets(&today)?)
+    }
+    /// One posting as last read; none once it has left the board.
+    pub fn careers_posting(&self, id: String) -> Result<Option<CareersPosting>> {
+        Ok(self.0.careers_posting(&id)?)
+    }
+    /// The candidate's applications, newest first (offline).
+    pub fn careers_applications(&self) -> Result<Vec<CareersApplication>> {
+        Ok(self
+            .0
+            .careers_applications()?
+            .into_iter()
+            .map(careers_application_out)
+            .collect())
+    }
+    /// Applies to a posting open on `today`, queued; an empty `resume`
+    /// sends the profile's. The application's id.
+    pub fn careers_apply(
+        &self,
+        posting_id: String,
+        cover_letter: Option<String>,
+        resume: String,
+        today: String,
+    ) -> Result<String> {
+        Ok(self
+            .0
+            .careers_apply(&posting_id, cover_letter, &resume, &today)?)
+    }
+    /// Everything the candidate has here, as one JSON file (offline).
+    pub fn careers_export(&self) -> Result<String> {
+        Ok(self.0.careers_export()?)
+    }
+    /// Deletes the candidate's profile and its applications (online).
+    pub fn careers_delete_profile(&self) -> Result<()> {
+        Ok(self.0.careers_delete_profile()?)
+    }
+    /// The job-search agent's settings, as last read.
+    pub fn careers_agent_settings(&self) -> Result<CareersAgentSettings> {
+        Ok(careers_agent_out(self.0.careers_agent_settings()?))
+    }
+    /// Saves the agent's settings, queued.
+    pub fn careers_save_agent_settings(&self, settings: CareersAgentSettings) -> Result<()> {
+        Ok(self
+            .0
+            .careers_save_agent_settings(&careers_agent_in(settings))?)
+    }
+    /// The candidate agrees, in the consent wording of `version`, to
+    /// applications sent on their behalf, up to `daily_cap` a day.
+    pub fn careers_consent_auto_submit(&self, version: String, daily_cap: u32) -> Result<()> {
+        Ok(self.0.careers_consent_auto_submit(&version, daily_cap)?)
+    }
+    /// Withdraws that consent: back to review.
+    pub fn careers_withdraw_auto_submit(&self) -> Result<()> {
+        Ok(self.0.careers_withdraw_auto_submit()?)
+    }
+    /// The packages the agent prepared, newest first.
+    pub fn careers_agent_applications(&self) -> Result<Vec<CareersAgentApplication>> {
+        Ok(self
+            .0
+            .careers_agent_applications()?
+            .into_iter()
+            .map(careers_package_out)
+            .collect())
+    }
+    /// Skips a package still waiting, queued.
+    pub fn careers_agent_skip(&self, id: String) -> Result<()> {
+        Ok(self.0.careers_agent_skip(&id)?)
+    }
+    /// Asks the agent to search now (online).
+    pub fn careers_agent_scan(&self) -> Result<CareersAgentScan> {
+        Ok(self.0.careers_agent_scan()?)
+    }
+    /// Approves a package waiting for review (online); its new status.
+    pub fn careers_agent_submit(&self, id: String) -> Result<String> {
+        Ok(self.0.careers_agent_submit(&id)?)
+    }
+    /// One of the four tools on Dutiva's server (online).
+    pub fn careers_tool(
+        &self,
+        tool: String,
+        job_title: String,
+        job_description: String,
+        requirements: Vec<String>,
+        resume: String,
+    ) -> Result<CareersToolResult> {
+        Ok(self
+            .0
+            .careers_tool(&tool, &job_title, &job_description, &requirements, &resume)?)
+    }
+    /// Where Claire thinks: `dutiva`, `device` or `own`.
+    pub fn careers_claire_brain(&self) -> Result<String> {
+        Ok(self.0.careers_claire_brain()?)
+    }
+    /// Chooses where Claire thinks.
+    pub fn set_careers_claire_brain(&self, brain: String) -> Result<()> {
+        Ok(self.0.set_careers_claire_brain(&brain)?)
+    }
+    /// Whether a local model may read the candidate's profile.
+    pub fn careers_claire_shares_profile(&self) -> Result<bool> {
+        Ok(self.0.careers_claire_shares_profile()?)
+    }
+    /// Turns sharing the profile with a local model on or off.
+    pub fn set_careers_claire_shares_profile(&self, on: bool) -> Result<()> {
+        Ok(self.0.set_careers_claire_shares_profile(on)?)
+    }
+    /// The candidate's own model, if one is kept.
+    pub fn careers_claire_own_model(&self) -> Result<Option<CareersOwnModel>> {
+        Ok(self.0.careers_claire_own_model()?)
+    }
+    /// Keeps the candidate's own model and, if given, their key.
+    pub fn set_careers_claire_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<()> {
+        Ok(self.0.set_careers_claire_own_model(&url, &model, key)?)
+    }
+    /// Forgets the candidate's own model and its key.
+    pub fn clear_careers_claire_own_model(&self) -> Result<()> {
+        Ok(self.0.clear_careers_claire_own_model()?)
+    }
+    /// The models an address serves.
+    pub fn careers_claire_own_probe(
+        &self,
+        url: String,
+        key: Option<String>,
+    ) -> Result<Vec<String>> {
+        Ok(self.0.careers_claire_own_probe(&url, key)?)
+    }
+    /// Claire's conversations, newest first.
+    pub fn careers_claire_threads(&self) -> Result<Vec<CareersClaireThread>> {
+        Ok(self.0.careers_claire_threads()?)
+    }
+    /// One conversation's messages, oldest first.
+    pub fn careers_claire_messages(&self, thread_id: String) -> Result<Vec<CareersClaireMessage>> {
+        Ok(self.0.careers_claire_messages(&thread_id)?)
+    }
+    /// Reads Claire's conversations on Dutiva's server again (online).
+    pub fn careers_claire_refresh(&self) -> Result<()> {
+        Ok(self.0.careers_claire_refresh()?)
+    }
+    /// Sends the candidate's words to Claire; a crisis turn goes nowhere.
+    pub fn careers_claire_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<CareersClaireReply> {
+        Ok(self
+            .0
+            .careers_claire_send(thread_id.as_deref(), &text, &lang)?)
+    }
+    /// A turn for a model on this device; a crisis turn has no lines.
+    pub fn careers_claire_local_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<CareersClaireTurn> {
+        Ok(self
+            .0
+            .careers_claire_local_turn(thread_id.as_deref(), &text, &lang)?)
+    }
+    /// Files a device model's reply, kept on this device only.
+    pub fn careers_claire_local_answer(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        reply: String,
+    ) -> Result<CareersClaireReply> {
+        Ok(self
+            .0
+            .careers_claire_local_answer(thread_id.as_deref(), &text, &reply)?)
+    }
+    /// Forgets one conversation kept on this device.
+    pub fn forget_careers_claire_thread(&self, thread_id: String) -> Result<()> {
+        Ok(self.0.forget_careers_claire_thread(&thread_id)?)
+    }
+    /// Withdraws one of the candidate's applications, queued.
+    pub fn careers_withdraw(&self, id: String) -> Result<()> {
+        Ok(self.0.careers_withdraw(&id)?)
+    }
+}
+
 /// Library's product core (ADR-0031). Thread-safe; hold one for the app's
 /// lifetime. This is Library's owned facade; the monolithic [`DutivaCore`]
 /// remains while the other products and compatibility surface move.

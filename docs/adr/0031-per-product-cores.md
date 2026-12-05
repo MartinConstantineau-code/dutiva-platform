@@ -537,6 +537,19 @@ while the compatibility surface remains. Careers' release WebAssembly is
 measurement and 1,843,527 below the shared-types build. The monolithic
 compatibility methods and UniFFI's Careers surface remain ahead.
 
+2026-12-05 — Careers' UniFFI surface catches up with Flutter. The adapter
+now exposes a `CareersCore` object over the owned facade for account,
+sync, shared-assistant, board, application, job-search-agent, Claire and
+export/delete calls; Kotlin and Swift are regenerated. The stateless résumé
+read/prefill helpers remain free functions in both adapters, and the
+browser-only vault snapshot/change calls stay Flutter-only under ADR-0008.
+While aligning the product object, `agent_set_act` was added to the Careers
+facade and Flutter product surface so the shared-assistant controls match
+Library's. Careers' rebuilt release WebAssembly is 4,805,923 bytes
+(1,888,556 after gzip), 6,527 above the previous product-surface measurement;
+the monolithic compatibility methods and UniFFI's `all-products` dependency
+remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

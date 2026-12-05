@@ -825,6 +825,116 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_assistantlistener_on_event(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_accept_link(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_approve(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_ask(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_decline(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_later(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_log(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_mute(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_proposals(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_run(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_set_act(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_set_level(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_set_paused(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_set_weekly(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_settings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_undo(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_agent_unmute(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_applications(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_scan(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_settings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_skip(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_submit(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_applications(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_apply(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_board(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_board_facets(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_local_answer(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_local_turn(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_messages(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_own_probe(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_refresh(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_send(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_shares_profile(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_threads(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_consent_auto_submit(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_delete_profile(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_export(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_posting(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_profile(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_save_agent_settings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_save_profile(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_tool(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_withdraw(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_withdraw_auto_submit(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_clear_careers_claire_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_forget_careers_claire_thread(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_request_code(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_set_careers_claire_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_set_careers_claire_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_set_careers_claire_shares_profile(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_sign_out(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_signed_in_email(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_sync(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_verify_code(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_link(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_suggestion(
@@ -2457,6 +2567,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_voicecall_view(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_careerscore_open(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_careers(
@@ -2520,6 +2632,122 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_assistantlistener_on_event(`ptr`: Long,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
+    external fun uniffi_dutiva_uniffi_fn_clone_careerscore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_free_careerscore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_constructor_careerscore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_accept_link(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_approve(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_ask(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_decline(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_later(`ptr`: Long,`id`: RustBuffer.ByValue,`days`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_log(`ptr`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_mute(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_proposals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_run(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_set_act(`ptr`: Long,`kind`: RustBuffer.ByValue,`on`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_set_level(`ptr`: Long,`level`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_set_paused(`ptr`: Long,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_set_weekly(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_settings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_undo(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_agent_unmute(`ptr`: Long,`action`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_applications(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_scan(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_settings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_skip(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_submit(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_applications(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_apply(`ptr`: Long,`postingId`: RustBuffer.ByValue,`coverLetter`: RustBuffer.ByValue,`resume`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_board(`ptr`: Long,`filter`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_board_facets(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_own_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_refresh(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_shares_profile(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_consent_auto_submit(`ptr`: Long,`version`: RustBuffer.ByValue,`dailyCap`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_delete_profile(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_export(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_posting(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_profile(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_save_agent_settings(`ptr`: Long,`settings`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_save_profile(`ptr`: Long,`profile`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_tool(`ptr`: Long,`tool`: RustBuffer.ByValue,`jobTitle`: RustBuffer.ByValue,`jobDescription`: RustBuffer.ByValue,`requirements`: RustBuffer.ByValue,`resume`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_withdraw(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_withdraw_auto_submit(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_clear_careers_claire_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_forget_careers_claire_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_request_code(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_set_careers_claire_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_set_careers_claire_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_set_careers_claire_shares_profile(`ptr`: Long,`on`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_signed_in_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_sync(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_verify_code(`ptr`: Long,`email`: RustBuffer.ByValue,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_clone_dutivacore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_free_dutivacore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -4545,6 +4773,171 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_assistantlistener_on_event() and 0xFFFF) != 56089) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_accept_link() and 0xFFFF) != 11975) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_approve() and 0xFFFF) != 56714) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_ask() and 0xFFFF) != 25776) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_decline() and 0xFFFF) != 45940) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_later() and 0xFFFF) != 41211) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_log() and 0xFFFF) != 34093) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_mute() and 0xFFFF) != 59921) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_proposals() and 0xFFFF) != 7403) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_run() and 0xFFFF) != 4695) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_set_act() and 0xFFFF) != 15145) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_set_level() and 0xFFFF) != 12442) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_set_paused() and 0xFFFF) != 15879) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_set_weekly() and 0xFFFF) != 28494) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_settings() and 0xFFFF) != 57566) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_undo() and 0xFFFF) != 6373) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_agent_unmute() and 0xFFFF) != 59260) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_applications() and 0xFFFF) != 40299) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_scan() and 0xFFFF) != 22227) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_settings() and 0xFFFF) != 53049) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_skip() and 0xFFFF) != 6021) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_submit() and 0xFFFF) != 63792) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_applications() and 0xFFFF) != 27482) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_apply() and 0xFFFF) != 28010) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_board() and 0xFFFF) != 26877) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_board_facets() and 0xFFFF) != 50262) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_brain() and 0xFFFF) != 65237) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_local_answer() and 0xFFFF) != 29877) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_local_turn() and 0xFFFF) != 2831) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_messages() and 0xFFFF) != 14028) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_own_model() and 0xFFFF) != 52222) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_own_probe() and 0xFFFF) != 56659) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_refresh() and 0xFFFF) != 1859) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_send() and 0xFFFF) != 20316) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_shares_profile() and 0xFFFF) != 1796) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_threads() and 0xFFFF) != 64971) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_consent_auto_submit() and 0xFFFF) != 52002) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_delete_profile() and 0xFFFF) != 28465) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_export() and 0xFFFF) != 15196) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_posting() and 0xFFFF) != 34861) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_profile() and 0xFFFF) != 3531) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_save_agent_settings() and 0xFFFF) != 35497) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_save_profile() and 0xFFFF) != 38945) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_tool() and 0xFFFF) != 6097) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_withdraw() and 0xFFFF) != 58296) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_withdraw_auto_submit() and 0xFFFF) != 26102) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_clear_careers_claire_own_model() and 0xFFFF) != 20310) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_forget_careers_claire_thread() and 0xFFFF) != 55847) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_request_code() and 0xFFFF) != 53036) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_set_careers_claire_brain() and 0xFFFF) != 48620) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_set_careers_claire_own_model() and 0xFFFF) != 41804) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_set_careers_claire_shares_profile() and 0xFFFF) != 44603) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_sign_out() and 0xFFFF) != 52204) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_signed_in_email() and 0xFFFF) != 30113) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_sync() and 0xFFFF) != 47690) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_verify_code() and 0xFFFF) != 26460) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_link() and 0xFFFF) != 39338) {
@@ -6995,6 +7388,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_view() and 0xFFFF) != 56665) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_careerscore_open() and 0xFFFF) != 52628) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open() and 0xFFFF) != 27677) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -7792,6 +8188,1594 @@ public object FfiConverterTypeAssistantListener: FfiConverter<AssistantListener,
     override fun allocationSize(value: AssistantListener) = 8UL
 
     override fun write(value: AssistantListener, buf: ByteBuffer) {
+        buf.putLong(lower(value))
+    }
+}
+
+
+// This template implements a class for working with a Rust struct via a handle
+// to the live Rust struct on the other side of the FFI.
+//
+// There's some subtlety here, because we have to be careful not to operate on a Rust
+// struct after it has been dropped, and because we must expose a public API for freeing
+// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
+//
+//   * Each instance holds an opaque handle to the underlying Rust struct.
+//     Method calls need to read this handle from the object's state and pass it in to
+//     the Rust FFI.
+//
+//   * When an instance is no longer needed, its handle should be passed to a
+//     special destructor function provided by the Rust FFI, which will drop the
+//     underlying Rust struct.
+//
+//   * Given an instance, calling code is expected to call the special
+//     `destroy` method in order to free it after use, either by calling it explicitly
+//     or by using a higher-level helper like the `use` method. Failing to do so risks
+//     leaking the underlying Rust struct.
+//
+//   * We can't assume that calling code will do the right thing, and must be prepared
+//     to handle Kotlin method calls executing concurrently with or even after a call to
+//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
+//
+//   * We must never allow Rust code to operate on the underlying Rust struct after
+//     the destructor has been called, and must never call the destructor more than once.
+//     Doing so may trigger memory unsafety.
+//
+//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
+//     is implemented to call the destructor when the Kotlin object becomes unreachable.
+//     This is done in a background thread. This is not a panacea, and client code should be aware that
+//      1. the thread may starve if some there are objects that have poorly performing
+//     `drop` methods or do significant work in their `drop` methods.
+//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
+//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
+//
+// If we try to implement this with mutual exclusion on access to the handle, there is the
+// possibility of a race between a method call and a concurrent call to `destroy`:
+//
+//    * Thread A starts a method call, reads the value of the handle, but is interrupted
+//      before it can pass the handle over the FFI to Rust.
+//    * Thread B calls `destroy` and frees the underlying Rust struct.
+//    * Thread A resumes, passing the already-read handle value to Rust and triggering
+//      a use-after-free.
+//
+// One possible solution would be to use a `ReadWriteLock`, with each method call taking
+// a read lock (and thus allowed to run concurrently) and the special `destroy` method
+// taking a write lock (and thus blocking on live method calls). However, we aim not to
+// generate methods with any hidden blocking semantics, and a `destroy` method that might
+// block if called incorrectly seems to meet that bar.
+//
+// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
+// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
+// has been called. These are updated according to the following rules:
+//
+//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
+//      The initial value for the flag is false.
+//
+//    * At the start of each method call, we atomically check the counter.
+//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
+//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
+//
+//    * At the end of each method call, we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+//    * When `destroy` is called, we atomically flip the flag from false to true.
+//      If the flag was already true we silently fail.
+//      Otherwise we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
+// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
+//
+// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
+// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
+// of the underlying Rust code.
+//
+// This makes a cleaner a better alternative to _not_ calling `destroy()` as
+// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
+// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
+// thread may be starved, and the app will leak memory.
+//
+// In this case, `destroy`ing manually may be a better solution.
+//
+// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
+// with Rust peers are reclaimed:
+//
+// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
+// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
+// 3. The memory is reclaimed when the process terminates.
+//
+// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
+//
+
+
+/**
+ * Careers' product core (ADR-0031). Thread-safe; hold one for the app's
+ * lifetime. This is Careers' owned facade; the monolithic [`DutivaCore`]
+ * remains while the other products and compatibility surface move.
+ */
+public interface CareersCoreInterface {
+
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+    fun `acceptLink`(`url`: kotlin.String)
+
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+    fun `agentApprove`(`id`: kotlin.String): AgentProposal
+
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+    fun `agentAsk`(): AgentRun
+
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+    fun `agentDecline`(`id`: kotlin.String): AgentProposal
+
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+    fun `agentLater`(`id`: kotlin.String, `days`: kotlin.UInt): AgentProposal
+
+    /**
+     * What became of every decided proposal, newest first.
+     */
+    fun `agentLog`(`limit`: kotlin.UInt): List<AgentProposal>
+
+    /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+    fun `agentMute`(`id`: kotlin.String): AgentSettings
+
+    /**
+     * What waits for the person, oldest first.
+     */
+    fun `agentProposals`(): List<AgentProposal>
+
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+    fun `agentRun`(): AgentRun
+
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+    fun `agentSetAct`(`kind`: kotlin.String, `on`: kotlin.Boolean): AgentSettings
+
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+    fun `agentSetLevel`(`level`: kotlin.String): AgentSettings
+
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+    fun `agentSetPaused`(`paused`: kotlin.Boolean): AgentSettings
+
+    /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+    fun `agentSetWeekly`(`day`: kotlin.UInt?): AgentSettings
+
+    /**
+     * The person's choices for this app's assistant.
+     */
+    fun `agentSettings`(): AgentSettings
+
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+    fun `agentUndo`(`id`: kotlin.String): AgentProposal
+
+    /**
+     * Suggests that kind (an action) again.
+     */
+    fun `agentUnmute`(`action`: kotlin.String): AgentSettings
+
+    /**
+     * The packages the agent prepared, newest first.
+     */
+    fun `careersAgentApplications`(): List<CareersAgentApplication>
+
+    /**
+     * Asks the agent to search now (online).
+     */
+    fun `careersAgentScan`(): CareersAgentScan
+
+    /**
+     * The job-search agent's settings, as last read.
+     */
+    fun `careersAgentSettings`(): CareersAgentSettings
+
+    /**
+     * Skips a package still waiting, queued.
+     */
+    fun `careersAgentSkip`(`id`: kotlin.String)
+
+    /**
+     * Approves a package waiting for review (online); its new status.
+     */
+    fun `careersAgentSubmit`(`id`: kotlin.String): kotlin.String
+
+    /**
+     * The candidate's applications, newest first (offline).
+     */
+    fun `careersApplications`(): List<CareersApplication>
+
+    /**
+     * Applies to a posting open on `today`, queued; an empty `resume`
+     * sends the profile's. The application's id.
+     */
+    fun `careersApply`(`postingId`: kotlin.String, `coverLetter`: kotlin.String?, `resume`: kotlin.String, `today`: kotlin.String): kotlin.String
+
+    /**
+     * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
+     */
+    fun `careersBoard`(`filter`: CareersBoardFilter, `today`: kotlin.String): List<CareersPosting>
+
+    /**
+     * The board's filter choices, from the postings open on `today`.
+     */
+    fun `careersBoardFacets`(`today`: kotlin.String): CareersFacets
+
+    /**
+     * Where Claire thinks: `dutiva`, `device` or `own`.
+     */
+    fun `careersClaireBrain`(): kotlin.String
+
+    /**
+     * Files a device model's reply, kept on this device only.
+     */
+    fun `careersClaireLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): CareersClaireReply
+
+    /**
+     * A turn for a model on this device; a crisis turn has no lines.
+     */
+    fun `careersClaireLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): CareersClaireTurn
+
+    /**
+     * One conversation's messages, oldest first.
+     */
+    fun `careersClaireMessages`(`threadId`: kotlin.String): List<CareersClaireMessage>
+
+    /**
+     * The candidate's own model, if one is kept.
+     */
+    fun `careersClaireOwnModel`(): CareersOwnModel?
+
+    /**
+     * The models an address serves.
+     */
+    fun `careersClaireOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String>
+
+    /**
+     * Reads Claire's conversations on Dutiva's server again (online).
+     */
+    fun `careersClaireRefresh`()
+
+    /**
+     * Sends the candidate's words to Claire; a crisis turn goes nowhere.
+     */
+    fun `careersClaireSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): CareersClaireReply
+
+    /**
+     * Whether a local model may read the candidate's profile.
+     */
+    fun `careersClaireSharesProfile`(): kotlin.Boolean
+
+    /**
+     * Claire's conversations, newest first.
+     */
+    fun `careersClaireThreads`(): List<CareersClaireThread>
+
+    /**
+     * The candidate agrees, in the consent wording of `version`, to
+     * applications sent on their behalf, up to `daily_cap` a day.
+     */
+    fun `careersConsentAutoSubmit`(`version`: kotlin.String, `dailyCap`: kotlin.UInt)
+
+    /**
+     * Deletes the candidate's profile and its applications (online).
+     */
+    fun `careersDeleteProfile`()
+
+    /**
+     * Everything the candidate has here, as one JSON file (offline).
+     */
+    fun `careersExport`(): kotlin.String
+
+    /**
+     * One posting as last read; none once it has left the board.
+     */
+    fun `careersPosting`(`id`: kotlin.String): CareersPosting?
+
+    /**
+     * The candidate's profile (offline); none before they make one.
+     */
+    fun `careersProfile`(): CareersProfile?
+
+    /**
+     * Saves the agent's settings, queued.
+     */
+    fun `careersSaveAgentSettings`(`settings`: CareersAgentSettings)
+
+    /**
+     * Saves the candidate's profile, queued; its id.
+     */
+    fun `careersSaveProfile`(`profile`: CareersProfile): kotlin.String
+
+    /**
+     * One of the four tools on Dutiva's server (online).
+     */
+    fun `careersTool`(`tool`: kotlin.String, `jobTitle`: kotlin.String, `jobDescription`: kotlin.String, `requirements`: List<kotlin.String>, `resume`: kotlin.String): CareersToolResult
+
+    /**
+     * Withdraws one of the candidate's applications, queued.
+     */
+    fun `careersWithdraw`(`id`: kotlin.String)
+
+    /**
+     * Withdraws that consent: back to review.
+     */
+    fun `careersWithdrawAutoSubmit`()
+
+    /**
+     * Forgets the candidate's own model and its key.
+     */
+    fun `clearCareersClaireOwnModel`()
+
+    /**
+     * Forgets one conversation kept on this device.
+     */
+    fun `forgetCareersClaireThread`(`threadId`: kotlin.String)
+
+    /**
+     * Emails a sign-in code.
+     *
+     * # Errors
+     * `Offline`, `Rejected`.
+     */
+    fun `requestCode`(`email`: kotlin.String)
+
+    /**
+     * Chooses where Claire thinks.
+     */
+    fun `setCareersClaireBrain`(`brain`: kotlin.String)
+
+    /**
+     * Keeps the candidate's own model and, if given, their key.
+     */
+    fun `setCareersClaireOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+
+    /**
+     * Turns sharing the profile with a local model on or off.
+     */
+    fun `setCareersClaireSharesProfile`(`on`: kotlin.Boolean)
+
+    /**
+     * Signs out and erases this device's copy, unsynced entries included.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `signOut`()
+
+    /**
+     * The signed-in email, if any. Works offline.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `signedInEmail`(): kotlin.String?
+
+    /**
+     * Sends queued entries in order, then refreshes the device's copy.
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`.
+     */
+    fun `sync`(): SyncResult
+
+    /**
+     * Signs in with the emailed code.
+     *
+     * # Errors
+     * `Rejected` for a wrong or expired code.
+     */
+    fun `verifyCode`(`email`: kotlin.String, `code`: kotlin.String)
+
+    companion object
+}
+
+/**
+ * Careers' product core (ADR-0031). Thread-safe; hold one for the app's
+ * lifetime. This is Careers' owned facade; the monolithic [`DutivaCore`]
+ * remains while the other products and compatibility surface move.
+ */
+open class CareersCore: Disposable, AutoCloseable, CareersCoreInterface
+{
+
+    @Suppress("UNUSED_PARAMETER")
+    /**
+     * @suppress
+     */
+    constructor(withHandle: UniffiWithHandle, handle: Long) {
+        this.handle = handle
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
+    }
+
+    /**
+     * @suppress
+     *
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(noHandle: NoHandle) {
+        this.handle = 0
+        this.cleanable = null
+    }
+
+    protected val handle: Long
+    protected val cleanable: UniffiCleaner.Cleanable?
+
+    private val wasDestroyed = AtomicBoolean(false)
+    private val callCounter = AtomicLong(1)
+
+    /**
+     * Whether the current object has been destroyed and its reference is gone in the Rust side.
+     */
+    val uniffiIsDestroyed: Boolean get() = wasDestroyed.get()
+
+    override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        this.destroy()
+    }
+
+    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.get()
+            if (c == 0L) {
+                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the handle being freed concurrently.
+        try {
+            return block(this.uniffiCloneHandle())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiCleanAction(private val handle: Long) : Runnable {
+        override fun run() {
+            if (handle == 0.toLong()) {
+                // Fake object created with `NoHandle`, don't try to free.
+                return;
+            }
+            uniffiRustCall { status ->
+                UniffiLib.uniffi_dutiva_uniffi_fn_free_careerscore(handle, status)
+            }
+        }
+    }
+
+    /**
+     * @suppress
+     */
+    fun uniffiCloneHandle(): Long {
+        if (handle == 0.toLong()) {
+            throw InternalException("uniffiCloneHandle() called on NoHandle object");
+        }
+        return uniffiRustCall() { status ->
+            UniffiLib.uniffi_dutiva_uniffi_fn_clone_careerscore(handle, status)
+        }
+    }
+
+
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+    @Throws(DutivaException::class)override fun `acceptLink`(`url`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_accept_link(
+        it,
+
+        FfiConverterString.lower(`url`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+    @Throws(DutivaException::class)override fun `agentApprove`(`id`: kotlin.String): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_approve(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+    @Throws(DutivaException::class)override fun `agentAsk`(): AgentRun {
+            return FfiConverterTypeAgentRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_ask(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+    @Throws(DutivaException::class)override fun `agentDecline`(`id`: kotlin.String): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_decline(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+    @Throws(DutivaException::class)override fun `agentLater`(`id`: kotlin.String, `days`: kotlin.UInt): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_later(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterUInt.lower(`days`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * What became of every decided proposal, newest first.
+     */
+    @Throws(DutivaException::class)override fun `agentLog`(`limit`: kotlin.UInt): List<AgentProposal> {
+            return FfiConverterSequenceTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_log(
+        it,
+
+        FfiConverterUInt.lower(`limit`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+    @Throws(DutivaException::class)override fun `agentMute`(`id`: kotlin.String): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_mute(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * What waits for the person, oldest first.
+     */
+    @Throws(DutivaException::class)override fun `agentProposals`(): List<AgentProposal> {
+            return FfiConverterSequenceTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_proposals(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+    @Throws(DutivaException::class)override fun `agentRun`(): AgentRun {
+            return FfiConverterTypeAgentRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_run(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+    @Throws(DutivaException::class)override fun `agentSetAct`(`kind`: kotlin.String, `on`: kotlin.Boolean): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_set_act(
+        it,
+
+        FfiConverterString.lower(`kind`),
+        FfiConverterBoolean.lower(`on`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+    @Throws(DutivaException::class)override fun `agentSetLevel`(`level`: kotlin.String): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_set_level(
+        it,
+
+        FfiConverterString.lower(`level`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+    @Throws(DutivaException::class)override fun `agentSetPaused`(`paused`: kotlin.Boolean): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_set_paused(
+        it,
+
+        FfiConverterBoolean.lower(`paused`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+    @Throws(DutivaException::class)override fun `agentSetWeekly`(`day`: kotlin.UInt?): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_set_weekly(
+        it,
+
+        FfiConverterOptionalUInt.lower(`day`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The person's choices for this app's assistant.
+     */
+    @Throws(DutivaException::class)override fun `agentSettings`(): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_settings(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+    @Throws(DutivaException::class)override fun `agentUndo`(`id`: kotlin.String): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_undo(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Suggests that kind (an action) again.
+     */
+    @Throws(DutivaException::class)override fun `agentUnmute`(`action`: kotlin.String): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_agent_unmute(
+        it,
+
+        FfiConverterString.lower(`action`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The packages the agent prepared, newest first.
+     */
+    @Throws(DutivaException::class)override fun `careersAgentApplications`(): List<CareersAgentApplication> {
+            return FfiConverterSequenceTypeCareersAgentApplication.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_applications(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Asks the agent to search now (online).
+     */
+    @Throws(DutivaException::class)override fun `careersAgentScan`(): CareersAgentScan {
+            return FfiConverterTypeCareersAgentScan.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_scan(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The job-search agent's settings, as last read.
+     */
+    @Throws(DutivaException::class)override fun `careersAgentSettings`(): CareersAgentSettings {
+            return FfiConverterTypeCareersAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_settings(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Skips a package still waiting, queued.
+     */
+    @Throws(DutivaException::class)override fun `careersAgentSkip`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_skip(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Approves a package waiting for review (online); its new status.
+     */
+    @Throws(DutivaException::class)override fun `careersAgentSubmit`(`id`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_submit(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The candidate's applications, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `careersApplications`(): List<CareersApplication> {
+            return FfiConverterSequenceTypeCareersApplication.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_applications(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Applies to a posting open on `today`, queued; an empty `resume`
+     * sends the profile's. The application's id.
+     */
+    @Throws(DutivaException::class)override fun `careersApply`(`postingId`: kotlin.String, `coverLetter`: kotlin.String?, `resume`: kotlin.String, `today`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_apply(
+        it,
+
+        FfiConverterString.lower(`postingId`),
+        FfiConverterOptionalString.lower(`coverLetter`),
+        FfiConverterString.lower(`resume`),
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
+     */
+    @Throws(DutivaException::class)override fun `careersBoard`(`filter`: CareersBoardFilter, `today`: kotlin.String): List<CareersPosting> {
+            return FfiConverterSequenceTypeCareersPosting.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_board(
+        it,
+
+        FfiConverterTypeCareersBoardFilter.lower(`filter`),
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The board's filter choices, from the postings open on `today`.
+     */
+    @Throws(DutivaException::class)override fun `careersBoardFacets`(`today`: kotlin.String): CareersFacets {
+            return FfiConverterTypeCareersFacets.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_board_facets(
+        it,
+
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Where Claire thinks: `dutiva`, `device` or `own`.
+     */
+    @Throws(DutivaException::class)override fun `careersClaireBrain`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_brain(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Files a device model's reply, kept on this device only.
+     */
+    @Throws(DutivaException::class)override fun `careersClaireLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): CareersClaireReply {
+            return FfiConverterTypeCareersClaireReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_local_answer(
+        it,
+
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`reply`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * A turn for a model on this device; a crisis turn has no lines.
+     */
+    @Throws(DutivaException::class)override fun `careersClaireLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): CareersClaireTurn {
+            return FfiConverterTypeCareersClaireTurn.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_local_turn(
+        it,
+
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * One conversation's messages, oldest first.
+     */
+    @Throws(DutivaException::class)override fun `careersClaireMessages`(`threadId`: kotlin.String): List<CareersClaireMessage> {
+            return FfiConverterSequenceTypeCareersClaireMessage.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_messages(
+        it,
+
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The candidate's own model, if one is kept.
+     */
+    @Throws(DutivaException::class)override fun `careersClaireOwnModel`(): CareersOwnModel? {
+            return FfiConverterOptionalTypeCareersOwnModel.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_own_model(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The models an address serves.
+     */
+    @Throws(DutivaException::class)override fun `careersClaireOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_own_probe(
+        it,
+
+        FfiConverterString.lower(`url`),
+        FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Reads Claire's conversations on Dutiva's server again (online).
+     */
+    @Throws(DutivaException::class)override fun `careersClaireRefresh`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_refresh(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    /**
+     * Sends the candidate's words to Claire; a crisis turn goes nowhere.
+     */
+    @Throws(DutivaException::class)override fun `careersClaireSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): CareersClaireReply {
+            return FfiConverterTypeCareersClaireReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_send(
+        it,
+
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Whether a local model may read the candidate's profile.
+     */
+    @Throws(DutivaException::class)override fun `careersClaireSharesProfile`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_shares_profile(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Claire's conversations, newest first.
+     */
+    @Throws(DutivaException::class)override fun `careersClaireThreads`(): List<CareersClaireThread> {
+            return FfiConverterSequenceTypeCareersClaireThread.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_threads(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The candidate agrees, in the consent wording of `version`, to
+     * applications sent on their behalf, up to `daily_cap` a day.
+     */
+    @Throws(DutivaException::class)override fun `careersConsentAutoSubmit`(`version`: kotlin.String, `dailyCap`: kotlin.UInt)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_consent_auto_submit(
+        it,
+
+        FfiConverterString.lower(`version`),
+        FfiConverterUInt.lower(`dailyCap`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Deletes the candidate's profile and its applications (online).
+     */
+    @Throws(DutivaException::class)override fun `careersDeleteProfile`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_delete_profile(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    /**
+     * Everything the candidate has here, as one JSON file (offline).
+     */
+    @Throws(DutivaException::class)override fun `careersExport`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_export(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * One posting as last read; none once it has left the board.
+     */
+    @Throws(DutivaException::class)override fun `careersPosting`(`id`: kotlin.String): CareersPosting? {
+            return FfiConverterOptionalTypeCareersPosting.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_posting(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The candidate's profile (offline); none before they make one.
+     */
+    @Throws(DutivaException::class)override fun `careersProfile`(): CareersProfile? {
+            return FfiConverterOptionalTypeCareersProfile.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_profile(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Saves the agent's settings, queued.
+     */
+    @Throws(DutivaException::class)override fun `careersSaveAgentSettings`(`settings`: CareersAgentSettings)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_save_agent_settings(
+        it,
+
+        FfiConverterTypeCareersAgentSettings.lower(`settings`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Saves the candidate's profile, queued; its id.
+     */
+    @Throws(DutivaException::class)override fun `careersSaveProfile`(`profile`: CareersProfile): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_save_profile(
+        it,
+
+        FfiConverterTypeCareersProfile.lower(`profile`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * One of the four tools on Dutiva's server (online).
+     */
+    @Throws(DutivaException::class)override fun `careersTool`(`tool`: kotlin.String, `jobTitle`: kotlin.String, `jobDescription`: kotlin.String, `requirements`: List<kotlin.String>, `resume`: kotlin.String): CareersToolResult {
+            return FfiConverterTypeCareersToolResult.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_tool(
+        it,
+
+        FfiConverterString.lower(`tool`),
+        FfiConverterString.lower(`jobTitle`),
+        FfiConverterString.lower(`jobDescription`),
+        FfiConverterSequenceString.lower(`requirements`),
+        FfiConverterString.lower(`resume`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Withdraws one of the candidate's applications, queued.
+     */
+    @Throws(DutivaException::class)override fun `careersWithdraw`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_withdraw(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Withdraws that consent: back to review.
+     */
+    @Throws(DutivaException::class)override fun `careersWithdrawAutoSubmit`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_withdraw_auto_submit(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    /**
+     * Forgets the candidate's own model and its key.
+     */
+    @Throws(DutivaException::class)override fun `clearCareersClaireOwnModel`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_clear_careers_claire_own_model(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    /**
+     * Forgets one conversation kept on this device.
+     */
+    @Throws(DutivaException::class)override fun `forgetCareersClaireThread`(`threadId`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_forget_careers_claire_thread(
+        it,
+
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Emails a sign-in code.
+     *
+     * # Errors
+     * `Offline`, `Rejected`.
+     */
+    @Throws(DutivaException::class)override fun `requestCode`(`email`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_request_code(
+        it,
+
+        FfiConverterString.lower(`email`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Chooses where Claire thinks.
+     */
+    @Throws(DutivaException::class)override fun `setCareersClaireBrain`(`brain`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_set_careers_claire_brain(
+        it,
+
+        FfiConverterString.lower(`brain`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Keeps the candidate's own model and, if given, their key.
+     */
+    @Throws(DutivaException::class)override fun `setCareersClaireOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_set_careers_claire_own_model(
+        it,
+
+        FfiConverterString.lower(`url`),
+        FfiConverterString.lower(`model`),
+        FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Turns sharing the profile with a local model on or off.
+     */
+    @Throws(DutivaException::class)override fun `setCareersClaireSharesProfile`(`on`: kotlin.Boolean)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_set_careers_claire_shares_profile(
+        it,
+
+        FfiConverterBoolean.lower(`on`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Signs out and erases this device's copy, unsynced entries included.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `signOut`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_sign_out(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    /**
+     * The signed-in email, if any. Works offline.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `signedInEmail`(): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_signed_in_email(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Sends queued entries in order, then refreshes the device's copy.
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`.
+     */
+    @Throws(DutivaException::class)override fun `sync`(): SyncResult {
+            return FfiConverterTypeSyncResult.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_sync(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Signs in with the emailed code.
+     *
+     * # Errors
+     * `Rejected` for a wrong or expired code.
+     */
+    @Throws(DutivaException::class)override fun `verifyCode`(`email`: kotlin.String, `code`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_verify_code(
+        it,
+
+        FfiConverterString.lower(`email`),
+        FfiConverterString.lower(`code`),_status)
+}
+    }
+
+
+
+
+
+
+
+
+
+    companion object {
+
+    /**
+     * Opens Dutiva Careers against HR's project: a candidate's own records
+     * and the public board, in a vault of its own.
+     *
+     * # Errors
+     * `StoreLocked` for a wrong or malformed key.
+     */
+    @Throws(DutivaException::class) fun `open`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `supabaseUrl`: kotlin.String, `anonKey`: kotlin.String): CareersCore {
+            return FfiConverterTypeCareersCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_careerscore_open(
+
+
+        FfiConverterString.lower(`dbPath`),
+        FfiConverterByteArray.lower(`key`),
+        FfiConverterString.lower(`supabaseUrl`),
+        FfiConverterString.lower(`anonKey`),_status)
+}
+    )
+    }
+
+
+
+    }
+
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCareersCore: FfiConverter<CareersCore, Long> {
+    override fun lower(value: CareersCore): Long {
+        return value.uniffiCloneHandle()
+    }
+
+    override fun lift(value: Long): CareersCore {
+        return CareersCore(UniffiWithHandle, value)
+    }
+
+    override fun read(buf: ByteBuffer): CareersCore {
+        return lift(buf.getLong())
+    }
+
+    override fun allocationSize(value: CareersCore) = 8UL
+
+    override fun write(value: CareersCore, buf: ByteBuffer) {
         buf.putLong(lower(value))
     }
 }

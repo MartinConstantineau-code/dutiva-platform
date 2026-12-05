@@ -67,7 +67,7 @@ class RustLibCareers
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1360301245;
+  int get rustContentHash => -1220196735;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -114,6 +114,12 @@ abstract class RustLibCareersApi extends BaseApi {
   Future<List<AgentProposal>> crateApiCareersCareersCoreAgentProposals({required CareersCore that});
 
   Future<AgentRun> crateApiCareersCareersCoreAgentRun({required CareersCore that});
+
+  Future<AgentSettings> crateApiCareersCareersCoreAgentSetAct({
+    required CareersCore that,
+    required String kind,
+    required bool on_,
+  });
 
   Future<AgentSettings> crateApiCareersCareersCoreAgentSetLevel({
     required CareersCore that,
@@ -616,6 +622,40 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
       const TaskConstMeta(debugName: "CareersCore_agent_run", argNames: ["that"]);
 
   @override
+  Future<AgentSettings> crateApiCareersCareersCoreAgentSetAct({
+    required CareersCore that,
+    required String kind,
+    required bool on_,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(kind, serializer);
+          sse_encode_bool(on_, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10, port: port_);
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_agent_settings,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCareersCareersCoreAgentSetActConstMeta,
+        argValues: [that, kind, on_],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCareersCareersCoreAgentSetActConstMeta => const TaskConstMeta(
+    debugName: "CareersCore_agent_set_act",
+    argNames: ["that", "kind", "on_"],
+  );
+
+  @override
   Future<AgentSettings> crateApiCareersCareersCoreAgentSetLevel({
     required CareersCore that,
     required String level,
@@ -629,7 +669,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(level, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_settings,
@@ -659,7 +699,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_bool(paused, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_settings,
@@ -689,7 +729,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_opt_box_autoadd_u_32(day, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_settings,
@@ -715,7 +755,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_settings,
@@ -745,7 +785,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_proposal,
@@ -775,7 +815,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(action, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_settings,
@@ -803,7 +843,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_careers_agent_application,
@@ -829,7 +869,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_agent_scan,
@@ -857,7 +897,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_agent_settings,
@@ -887,7 +927,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreCareersAgentSkipConstMeta,
@@ -914,7 +954,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreCareersAgentSubmitConstMeta,
@@ -939,7 +979,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_careers_application,
@@ -975,7 +1015,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_opt_String(coverLetter, serializer);
           sse_encode_String(resume, serializer);
           sse_encode_String(today, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreCareersApplyConstMeta,
@@ -1006,7 +1046,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           );
           sse_encode_box_autoadd_careers_board_filter(filter, serializer);
           sse_encode_String(today, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_careers_posting,
@@ -1038,7 +1078,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(today, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 25, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_facets,
@@ -1066,7 +1106,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 25, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreCareersClaireBrainConstMeta,
@@ -1097,7 +1137,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_opt_String(threadId, serializer);
           sse_encode_String(text, serializer);
           sse_encode_String(reply, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_claire_reply,
@@ -1134,7 +1174,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_opt_String(threadId, serializer);
           sse_encode_String(text, serializer);
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_claire_turn,
@@ -1167,7 +1207,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(threadId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 29, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_careers_claire_message,
@@ -1198,7 +1238,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 29, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_careers_own_model,
@@ -1230,7 +1270,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           );
           sse_encode_String(url, serializer);
           sse_encode_opt_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 31, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_String,
@@ -1259,7 +1299,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 31, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 32, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreCareersClaireRefreshConstMeta,
@@ -1290,7 +1330,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_opt_String(threadId, serializer);
           sse_encode_String(text, serializer);
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 32, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 33, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_claire_reply,
@@ -1318,7 +1358,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 33, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 34, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreCareersClaireSharesProfileConstMeta,
@@ -1346,7 +1386,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 34, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 35, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_careers_claire_thread,
@@ -1378,7 +1418,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           );
           sse_encode_String(version, serializer);
           sse_encode_u_32(dailyCap, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 35, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreCareersConsentAutoSubmitConstMeta,
@@ -1404,7 +1444,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 37, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreCareersDeleteProfileConstMeta,
@@ -1427,7 +1467,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 37, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 38, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreCareersExportConstMeta,
@@ -1454,7 +1494,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 38, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_careers_posting,
@@ -1480,7 +1520,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_careers_profile,
@@ -1510,7 +1550,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_box_autoadd_careers_agent_settings(settings, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreCareersSaveAgentSettingsConstMeta,
@@ -1540,7 +1580,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_box_autoadd_careers_profile(profile, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreCareersSaveProfileConstMeta,
@@ -1577,7 +1617,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_String(jobDescription, serializer);
           sse_encode_list_String(requirements, serializer);
           sse_encode_String(resume, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_tool_result,
@@ -1609,7 +1649,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreCareersWithdrawConstMeta,
@@ -1632,7 +1672,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 45, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreCareersWithdrawAutoSubmitConstMeta,
@@ -1658,7 +1698,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 45, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreClearCareersClaireOwnModelConstMeta,
@@ -1688,7 +1728,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(threadId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 47, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreForgetCareersClaireThreadConstMeta,
@@ -1719,7 +1759,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_list_prim_u_8_loose(key, serializer);
           sse_encode_String(supabaseUrl, serializer);
           sse_encode_String(anonKey, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 47, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 48, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -1752,7 +1792,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(email, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 48, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreRequestCodeConstMeta,
@@ -1776,7 +1816,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(dbPath, serializer);
           sse_encode_list_prim_u_8_loose(bytes, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 50, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreRestoreVaultSnapshotConstMeta,
@@ -1805,7 +1845,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(brain, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 50, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreSetCareersClaireBrainConstMeta,
@@ -1839,7 +1879,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_String(url, serializer);
           sse_encode_String(model, serializer);
           sse_encode_opt_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 52, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreSetCareersClaireOwnModelConstMeta,
@@ -1869,7 +1909,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_bool(on_, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 52, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 53, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreSetCareersClaireSharesProfileConstMeta,
@@ -1895,7 +1935,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 53, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 54, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreSignOutConstMeta,
@@ -1918,7 +1958,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 54, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 55, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -1944,7 +1984,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 55, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 56, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sync_result,
@@ -1970,7 +2010,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 56, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 57, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_CastedPrimitive_u_64, decodeErrorData: null),
         constMeta: kCrateApiCareersCareersCoreVaultChangesConstMeta,
@@ -1993,7 +2033,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 57, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 58, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
@@ -2025,7 +2065,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           );
           sse_encode_String(email, serializer);
           sse_encode_String(code, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 58, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 59, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCareersCareersCoreVerifyCodeConstMeta,
@@ -2051,7 +2091,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_careers_profile(profile, serializer);
           sse_encode_box_autoadd_careers_resume_fields(read, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 59)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 60)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_careers_profile, decodeErrorData: null),
         constMeta: kCrateApiCareersCareersPrefillProfileConstMeta,
@@ -2075,7 +2115,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(name, serializer);
           sse_encode_list_prim_u_8_loose(bytes, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 60)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 61)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_resume_fields,
@@ -4175,6 +4215,12 @@ class CareersCoreImpl extends RustOpaque implements CareersCore {
   /// Runs the assistant's due sweep.
   Future<AgentRun> agentRun() =>
       RustLibCareers.instance.api.crateApiCareersCareersCoreAgentRun(that: this);
+
+  /// Lets a kind of action run on its own, or stops it.
+  Future<AgentSettings> agentSetAct({required String kind, required bool on_}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreAgentSetAct(that: this, kind: kind, on_: on_);
 
   /// Sets how far the assistant may go.
   Future<AgentSettings> agentSetLevel({required String level}) =>
