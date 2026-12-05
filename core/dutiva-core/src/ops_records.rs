@@ -18,9 +18,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::error::Result;
-use crate::ops::{Kind, OpsSyncState, invalid, one_of, one_of_or, optional_id, required, text};
+use crate::ops::{
+    Kind, OpsCoreRef, OpsSyncState, invalid, one_of, one_of_or, optional_id, required, text,
+};
 
 /// A version's text at most (`document_versions.content`): 1 MiB of UTF-8.
 const MAX_CONTENT: usize = 1_048_576;
@@ -193,7 +195,7 @@ fn record_moves(from: &str, to: &str) -> bool {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl OpsCoreRef<'_> {
     /// The documents, the latest changed first (offline).
     ///
     /// # Errors
@@ -468,7 +470,7 @@ mod tests {
         let fake = Fake::default();
         let (core, org) = org(&fake);
         assert_eq!(
-            refused(core.ops_save_document(&OpsDocument {
+            refused(core.ops().ops_save_document(&OpsDocument {
                 title: "Lease".into(),
                 folder_path: "contracts".into(),
                 ..Default::default()
@@ -476,6 +478,7 @@ mod tests {
             "bad_folder"
         );
         let doc = core
+            .ops()
             .ops_save_document(&OpsDocument {
                 title: "Lease".into(),
                 folder_path: "/contracts".into(),
@@ -488,19 +491,21 @@ mod tests {
                 ..Default::default()
             })
             .unwrap();
-        let d = core.ops_documents().unwrap().remove(0);
+        let d = core.ops().ops_documents().unwrap().remove(0);
         assert_eq!(d.tags, vec!["lease", "2026"]);
         assert_eq!((d.kind.as_str(), d.status.as_str()), ("other", "draft"));
         let mut active = d.clone();
         active.status = "active".into();
-        assert_eq!(refused(core.ops_save_document(&active)), "no_version");
+        assert_eq!(refused(core.ops().ops_save_document(&active)), "no_version");
         let v1 = core
+            .ops()
             .ops_add_document_version(&doc, "", "First text")
             .unwrap();
         let v2 = core
+            .ops()
             .ops_add_document_version(&doc, "", "Second text")
             .unwrap();
-        let versions = core.ops_document_versions(&doc).unwrap();
+        let versions = core.ops().ops_document_versions(&doc).unwrap();
         assert_eq!(
             versions.iter().map(|v| v.version_no).collect::<Vec<_>>(),
             vec![1, 2]
@@ -508,22 +513,25 @@ mod tests {
         assert_eq!(versions[1].storage_path, format!("{org}/{doc}/v2"));
         assert_eq!(versions[1].content, "Second text");
         assert_eq!(
-            refused(core.ops_add_document_version(&doc, "", &"x".repeat(1_048_577))),
+            refused(
+                core.ops()
+                    .ops_add_document_version(&doc, "", &"x".repeat(1_048_577))
+            ),
             "too_long"
         );
         assert_eq!(
             versions[1].content_hash.as_deref(),
             Some(ops_content_hash("Second text").as_str())
         );
-        let d = core.ops_documents().unwrap().remove(0);
+        let d = core.ops().ops_documents().unwrap().remove(0);
         assert_eq!(d.current_version_id.as_deref(), Some(v2.as_str()));
-        core.ops_save_document(&active).unwrap();
+        core.ops().ops_save_document(&active).unwrap();
         let mut back = active.clone();
         back.status = "draft".into();
-        assert_eq!(refused(core.ops_save_document(&back)), "bad_status");
+        assert_eq!(refused(core.ops().ops_save_document(&back)), "bad_status");
         // Immutable: a version is never saved over or deleted on its own.
         assert_eq!(
-            refused(core.ops_delete_record("document_version", &v1)),
+            refused(core.ops().ops_delete_record("document_version", &v1)),
             "immutable"
         );
         // Sent in order: the document first (as a draft, no version), then
@@ -544,22 +552,32 @@ mod tests {
         let fake = Fake::default();
         let (core, _) = org(&fake);
         let a = core
+            .ops()
             .ops_save_document(&OpsDocument {
                 title: "Bylaws".into(),
                 ..Default::default()
             })
             .unwrap();
         let b = core
+            .ops()
             .ops_save_document(&OpsDocument {
                 title: "Bylaws (copy)".into(),
                 ..Default::default()
             })
             .unwrap();
-        core.ops_add_document_version(&a, "", "Same words").unwrap();
-        core.ops_add_document_version(&b, "", "Same words").unwrap();
-        assert_eq!(core.ops_document_duplicates(&a).unwrap(), vec![b.clone()]);
-        assert_eq!(core.ops_documents().unwrap().len(), 2, "never merged");
+        core.ops()
+            .ops_add_document_version(&a, "", "Same words")
+            .unwrap();
+        core.ops()
+            .ops_add_document_version(&b, "", "Same words")
+            .unwrap();
+        assert_eq!(
+            core.ops().ops_document_duplicates(&a).unwrap(),
+            vec![b.clone()]
+        );
+        assert_eq!(core.ops().ops_documents().unwrap().len(), 2, "never merged");
         let task = core
+            .ops()
             .ops_save_task(&crate::ops_work::OpsTask {
                 title: "Adopt".into(),
                 ..Default::default()
@@ -571,20 +589,26 @@ mod tests {
             entity_id: task.clone(),
             ..Default::default()
         };
-        core.ops_save_document_link(&link).unwrap();
-        assert_eq!(refused(core.ops_save_document_link(&link)), "duplicate");
+        core.ops().ops_save_document_link(&link).unwrap();
         assert_eq!(
-            refused(core.ops_save_document_link(&OpsDocumentLink {
+            refused(core.ops().ops_save_document_link(&link)),
+            "duplicate"
+        );
+        assert_eq!(
+            refused(core.ops().ops_save_document_link(&OpsDocumentLink {
                 entity_type: "payroll".into(),
                 ..link.clone()
             })),
             "bad_entity"
         );
-        assert_eq!(core.ops_documents_for("tasks", &task).unwrap()[0].id, a);
+        assert_eq!(
+            core.ops().ops_documents_for("tasks", &task).unwrap()[0].id,
+            a
+        );
         // A document's deletion takes its versions and links.
-        core.ops_delete_record("document", &a).unwrap();
-        assert_eq!(core.ops_document_links().unwrap().len(), 0);
-        assert_eq!(core.ops_document_versions(&a).unwrap().len(), 0);
+        core.ops().ops_delete_record("document", &a).unwrap();
+        assert_eq!(core.ops().ops_document_links().unwrap().len(), 0);
+        assert_eq!(core.ops().ops_document_versions(&a).unwrap().len(), 0);
     }
 
     #[test]
@@ -592,6 +616,7 @@ mod tests {
         let fake = Fake::default();
         let (core, _) = org(&fake);
         let id = core
+            .ops()
             .ops_save_knowledge(&OpsKnowledgeEntry {
                 title: "Month-end close".into(),
                 kind: "sop".into(),
@@ -602,22 +627,22 @@ mod tests {
             })
             .unwrap();
         assert_eq!(
-            refused(core.ops_save_knowledge(&OpsKnowledgeEntry {
+            refused(core.ops().ops_save_knowledge(&OpsKnowledgeEntry {
                 title: "x".into(),
                 kind: "faq".into(),
                 ..Default::default()
             })),
             "bad_kind"
         );
-        let mut k = core.ops_knowledge().unwrap().remove(0);
+        let mut k = core.ops().ops_knowledge().unwrap().remove(0);
         assert!(k.reviewed_at.is_none());
-        core.ops_mark_knowledge_reviewed(&id).unwrap();
-        assert!(core.ops_knowledge().unwrap()[0].reviewed_at.is_some());
+        core.ops().ops_mark_knowledge_reviewed(&id).unwrap();
+        assert!(core.ops().ops_knowledge().unwrap()[0].reviewed_at.is_some());
         k.status = "draft".into();
-        assert_eq!(refused(core.ops_save_knowledge(&k)), "bad_status");
+        assert_eq!(refused(core.ops().ops_save_knowledge(&k)), "bad_status");
         k.status = "archived".into();
-        core.ops_save_knowledge(&k).unwrap();
-        let home = core.ops_home("").unwrap();
+        core.ops().ops_save_knowledge(&k).unwrap();
+        let home = core.ops().ops_home("").unwrap();
         assert_eq!(home.recent_records[0].kind, "knowledge");
     }
 }

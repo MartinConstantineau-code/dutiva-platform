@@ -23,11 +23,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use time::OffsetDateTime;
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::error::Result;
 use crate::ops::{
-    Kind, OpsSyncState, day, day_opt, instant, invalid, one_of, one_of_or, ops_role_rank,
-    optional_id, parse_instant, required, text,
+    Kind, OpsCoreRef, OpsSyncState, day, day_opt, instant, invalid, one_of, one_of_or,
+    ops_role_rank, optional_id, parse_instant, required, text,
 };
 
 pub use dutiva_types::ops::OpsWorkflowRun;
@@ -243,7 +243,7 @@ fn plan_moves(from: &str, to: &str) -> bool {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl OpsCoreRef<'_> {
     /// The tasks, with `overdue` as of now (offline): open ones by due
     /// date, then the closed.
     ///
@@ -705,7 +705,7 @@ pub const OPS_APPROVAL_DAYS: i64 = 2;
 
 #[cfg(feature = "agent")]
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl OpsCoreRef<'_> {
     /// Helm's proposals, from the organization's work on the device at
     /// `now`: each task of the member's (theirs, or no one's) open and past
     /// its due date, a new date a week on (`record`, undone while the task
@@ -833,8 +833,9 @@ mod tests {
     fn a_task_moves_as_work_does_and_overdue_is_derived() {
         let fake = Fake::default();
         let (core, _) = org(&fake);
-        let me = core.ops_my_member_id().unwrap();
+        let me = core.ops().ops_my_member_id().unwrap();
         let id = core
+            .ops()
             .ops_save_task(&OpsTask {
                 title: "Renew insurance".into(),
                 assignee_member_id: me.clone(),
@@ -844,7 +845,7 @@ mod tests {
                 ..Default::default()
             })
             .unwrap();
-        let t = core.ops_tasks().unwrap().remove(0);
+        let t = core.ops().ops_tasks().unwrap().remove(0);
         assert!(t.overdue && t.is_open());
         assert_eq!(t.due_at.as_deref(), Some("2020-01-01T12:00:00Z"));
         assert_eq!(
@@ -852,7 +853,7 @@ mod tests {
             (Some(1), "year")
         );
         assert_eq!(
-            refused(core.ops_save_task(&OpsTask {
+            refused(core.ops().ops_save_task(&OpsTask {
                 title: "x".into(),
                 status: "done".into(),
                 ..Default::default()
@@ -860,7 +861,7 @@ mod tests {
             "bad_status"
         );
         assert_eq!(
-            refused(core.ops_save_task(&OpsTask {
+            refused(core.ops().ops_save_task(&OpsTask {
                 title: "x".into(),
                 source_type: Some("plan_step".into()),
                 ..Default::default()
@@ -868,18 +869,21 @@ mod tests {
             "bad_source"
         );
         assert_eq!(
-            refused(core.ops_save_task(&OpsTask {
+            refused(core.ops().ops_save_task(&OpsTask {
                 title: "x".into(),
                 recurrence_every: Some(0),
                 ..Default::default()
             })),
             "bad_recurrence"
         );
-        core.ops_set_task_status(&id, "blocked").unwrap();
-        core.ops_set_task_status(&id, "done").unwrap();
-        let t = core.ops_tasks().unwrap().remove(0);
+        core.ops().ops_set_task_status(&id, "blocked").unwrap();
+        core.ops().ops_set_task_status(&id, "done").unwrap();
+        let t = core.ops().ops_tasks().unwrap().remove(0);
         assert!(!t.overdue, "a done task is never late");
-        assert_eq!(refused(core.ops_set_task_status(&id, "open")), "bad_status");
+        assert_eq!(
+            refused(core.ops().ops_set_task_status(&id, "open")),
+            "bad_status"
+        );
         // Overdue is never stored.
         core.sync().unwrap();
         let s = fake.0.lock().unwrap();
@@ -896,15 +900,16 @@ mod tests {
     fn a_plan_activates_into_dated_tasks_and_its_steps_keep_their_places() {
         let fake = Fake::default();
         let (core, _) = org(&fake);
-        let me = core.ops_my_member_id().unwrap();
+        let me = core.ops().ops_my_member_id().unwrap();
         let plan = core
+            .ops()
             .ops_save_plan(&OpsPlan {
                 title: "Onboard a client".into(),
                 ..Default::default()
             })
             .unwrap();
         assert_eq!(
-            refused(core.ops_activate_plan(&plan, "2026-12-01")),
+            refused(core.ops().ops_activate_plan(&plan, "2026-12-01")),
             "no_steps"
         );
         let step = |title: &str, offset: u32| OpsPlanStep {
@@ -914,24 +919,29 @@ mod tests {
             default_assignee_member_id: me.clone(),
             ..Default::default()
         };
-        let kick = core.ops_save_plan_step(&step("Kick-off", 0)).unwrap();
+        let kick = core.ops().ops_save_plan_step(&step("Kick-off", 0)).unwrap();
         let collect = core
+            .ops()
             .ops_save_plan_step(&step("Collect documents", 7))
             .unwrap();
-        let review_step = core.ops_save_plan_step(&step("First review", 30)).unwrap();
+        let review_step = core
+            .ops()
+            .ops_save_plan_step(&step("First review", 30))
+            .unwrap();
         assert_eq!(
-            refused(core.ops_save_plan_step(&OpsPlanStep {
+            refused(core.ops().ops_save_plan_step(&OpsPlanStep {
                 position: 2,
                 ..step("Clash", 1)
             })),
             "bad_position"
         );
         assert_eq!(
-            refused(core.ops_save_plan_step(&step("Too far", 3651))),
+            refused(core.ops().ops_save_plan_step(&step("Too far", 3651))),
             "bad_offset"
         );
-        core.ops_move_plan_step(&review_step, 1).unwrap();
+        core.ops().ops_move_plan_step(&review_step, 1).unwrap();
         let order: Vec<_> = core
+            .ops()
             .ops_plan_steps(&plan)
             .unwrap()
             .into_iter()
@@ -947,7 +957,7 @@ mod tests {
         );
         // A save can't activate: the act dates and assigns the steps.
         assert_eq!(
-            refused(core.ops_save_plan(&OpsPlan {
+            refused(core.ops().ops_save_plan(&OpsPlan {
                 id: plan.clone(),
                 title: "x".into(),
                 status: "active".into(),
@@ -955,19 +965,19 @@ mod tests {
             })),
             "bad_status"
         );
-        let tasks = core.ops_activate_plan(&plan, "2026-12-01").unwrap();
+        let tasks = core.ops().ops_activate_plan(&plan, "2026-12-01").unwrap();
         assert_eq!(tasks.len(), 3);
-        let all = core.ops_tasks().unwrap();
+        let all = core.ops().ops_tasks().unwrap();
         let review = all.iter().find(|t| t.title == "First review").unwrap();
         assert_eq!(review.due_at.as_deref(), Some("2026-12-31T12:00:00Z"));
         assert_eq!(review.source_type.as_deref(), Some("plan_step"));
         assert_eq!(review.source_id.as_deref(), Some(review_step.as_str()));
         assert_eq!(review.assignee_member_id, me);
-        let p = core.ops_plans().unwrap().remove(0);
+        let p = core.ops().ops_plans().unwrap().remove(0);
         assert_eq!(p.status, "active");
         assert!(p.activated_at.is_some());
         assert_eq!(
-            refused(core.ops_activate_plan(&plan, "2026-12-01")),
+            refused(core.ops().ops_activate_plan(&plan, "2026-12-01")),
             "bad_status"
         );
         // Sent: new steps land past every other, then the order is set
@@ -985,9 +995,9 @@ mod tests {
             assert_eq!(steps[&kick]["position"], json!(2));
             assert_eq!(steps[&collect]["position"], json!(3));
         }
-        core.ops_move_plan_step(&kick, 1).unwrap();
+        core.ops().ops_move_plan_step(&kick, 1).unwrap();
         // A new step at the end, offline, while the others move.
-        let wrap = core.ops_save_plan_step(&step("Wrap up", 40)).unwrap();
+        let wrap = core.ops().ops_save_plan_step(&step("Wrap up", 40)).unwrap();
         fake.0.lock().unwrap().log.clear();
         core.sync().unwrap();
         let s = fake.0.lock().unwrap();
@@ -1005,22 +1015,24 @@ mod tests {
         );
         drop(s);
         assert_eq!(
-            core.ops_plan_steps(&plan)
+            core.ops()
+                .ops_plan_steps(&plan)
                 .unwrap()
                 .iter()
                 .map(|s| s.position)
                 .collect::<Vec<_>>(),
             vec![1, 2, 3, 4]
         );
-        core.ops_save_plan(&OpsPlan {
-            id: plan.clone(),
-            title: "Onboard".into(),
-            status: "archived".into(),
-            ..Default::default()
-        })
-        .unwrap();
+        core.ops()
+            .ops_save_plan(&OpsPlan {
+                id: plan.clone(),
+                title: "Onboard".into(),
+                status: "archived".into(),
+                ..Default::default()
+            })
+            .unwrap();
         assert_eq!(
-            refused(core.ops_save_plan(&OpsPlan {
+            refused(core.ops().ops_save_plan(&OpsPlan {
                 id: plan,
                 title: "x".into(),
                 status: "draft".into(),
@@ -1035,24 +1047,30 @@ mod tests {
         let fake = Fake::default();
         let (core, org) = org(&fake);
         let task = core
+            .ops()
             .ops_save_task(&OpsTask {
                 title: "Sign the lease".into(),
                 ..Default::default()
             })
             .unwrap();
         assert_eq!(
-            refused(core.ops_request_approval("payroll", &task, "")),
+            refused(core.ops().ops_request_approval("payroll", &task, "")),
             "bad_subject"
         );
         assert_eq!(
-            refused(core.ops_request_approval("tasks", &uuid::Uuid::new_v4().to_string(), "")),
+            refused(core.ops().ops_request_approval(
+                "tasks",
+                &uuid::Uuid::new_v4().to_string(),
+                ""
+            )),
             "not_found"
         );
         let mine = core
+            .ops()
             .ops_request_approval("tasks", &task, "Please sign off")
             .unwrap();
         assert_eq!(
-            refused(core.ops_decide_approval(&mine, true, "")),
+            refused(core.ops().ops_decide_approval(&mine, true, "")),
             "approval_not_own"
         );
         core.sync().unwrap();
@@ -1068,17 +1086,18 @@ mod tests {
         core.sync().unwrap();
         become_(&core, &fake, &org, "professional", &[], None);
         assert_eq!(
-            refused(core.ops_decide_approval(&theirs, true, "")),
+            refused(core.ops().ops_decide_approval(&theirs, true, "")),
             "approval_needs_manager"
         );
         become_(&core, &fake, &org, "manager", &[], None);
-        let home = core.ops_home("").unwrap();
+        let home = core.ops().ops_home("").unwrap();
         assert_eq!(home.approvals_waiting.len(), 1);
         assert_eq!(home.approvals_waiting[0].id, theirs);
-        core.ops_decide_approval(&theirs, false, "Not this quarter")
+        core.ops()
+            .ops_decide_approval(&theirs, false, "Not this quarter")
             .unwrap();
         assert_eq!(
-            refused(core.ops_decide_approval(&theirs, true, "")),
+            refused(core.ops().ops_decide_approval(&theirs, true, "")),
             "approval_decided"
         );
         core.sync().unwrap();
@@ -1106,6 +1125,7 @@ mod tests {
         let fake = Fake::default();
         let (core, org) = org(&fake);
         let w = core
+            .ops()
             .ops_save_workflow(&OpsWorkflow {
                 title: "Month-end".into(),
                 steps: vec!["Reconcile".into(), "Report".into()],
@@ -1129,21 +1149,21 @@ mod tests {
                    "error": "no assignee", "fired_at": "2026-11-01T06:00:00Z"}),
             );
         core.sync().unwrap();
-        let runs = core.ops_workflow_runs().unwrap();
+        let runs = core.ops().ops_workflow_runs().unwrap();
         assert_eq!(
             (runs[0].status.as_str(), runs[0].error.as_deref()),
             ("failed", Some("no assignee"))
         );
         assert_eq!(
-            refused(core.ops_delete_record("workflow_run", &run)),
+            refused(core.ops().ops_delete_record("workflow_run", &run)),
             "not_allowed"
         );
-        let wf = core.ops_workflows().unwrap().remove(0);
+        let wf = core.ops().ops_workflows().unwrap().remove(0);
         assert_eq!(wf.steps, vec!["Reconcile", "Report"]);
         assert_eq!(wf.recurrence_unit, "month");
         // A workflow's deletion takes its runs, here as on the server.
-        core.ops_delete_record("workflow", &w).unwrap();
-        assert_eq!(core.ops_workflow_runs().unwrap().len(), 0);
+        core.ops().ops_delete_record("workflow", &w).unwrap();
+        assert_eq!(core.ops().ops_workflow_runs().unwrap().len(), 0);
     }
 
     #[test]
@@ -1151,6 +1171,7 @@ mod tests {
         let fake = Fake::default();
         let (core, org) = org(&fake);
         let w = core
+            .ops()
             .ops_save_workflow(&OpsWorkflow {
                 title: "Close the month".into(),
                 steps: vec!["Reconcile".into(), "Report".into()],
@@ -1159,6 +1180,7 @@ mod tests {
             })
             .unwrap();
         let paused = core
+            .ops()
             .ops_save_workflow(&OpsWorkflow {
                 title: "Paused".into(),
                 steps: vec!["x".into()],
@@ -1167,33 +1189,41 @@ mod tests {
             })
             .unwrap();
         let task = core
+            .ops()
             .ops_save_task(&OpsTask {
                 title: "Year-end".into(),
                 ..Default::default()
             })
             .unwrap();
         assert_eq!(
-            refused(core.ops_start_workflow(&paused, None, None)),
+            refused(core.ops().ops_start_workflow(&paused, None, None)),
             "workflow_paused"
         );
         assert_eq!(
-            refused(core.ops_start_workflow(&w, Some("tasks"), None)),
+            refused(core.ops().ops_start_workflow(&w, Some("tasks"), None)),
             "bad_subject"
         );
         assert_eq!(
-            refused(core.ops_start_workflow(&w, Some("payroll"), Some(&task))),
+            refused(
+                core.ops()
+                    .ops_start_workflow(&w, Some("payroll"), Some(&task))
+            ),
             "bad_subject"
         );
         assert_eq!(
-            refused(core.ops_start_workflow(&uuid::Uuid::new_v4().to_string(), None, None)),
+            refused(
+                core.ops()
+                    .ops_start_workflow(&uuid::Uuid::new_v4().to_string(), None, None)
+            ),
             "not_found"
         );
         // Offline-made, the workflow is sent first; the run and its tasks
         // come back.
         let run = core
+            .ops()
             .ops_start_workflow(&w, Some("tasks"), Some(&task))
             .unwrap();
-        let runs = core.ops_workflow_runs().unwrap();
+        let runs = core.ops().ops_workflow_runs().unwrap();
         let r = runs.iter().find(|r| r.id == run).unwrap();
         assert_eq!(
             (
@@ -1205,6 +1235,7 @@ mod tests {
             ("done", Some("tasks"), Some(task.as_str()), Some(USER))
         );
         let made: Vec<_> = core
+            .ops()
             .ops_tasks()
             .unwrap()
             .into_iter()
@@ -1224,7 +1255,7 @@ mod tests {
         become_(&core, &fake, &org, "viewer", &[], None);
         let before = fake.0.lock().unwrap().log.len();
         assert_eq!(
-            refused(core.ops_start_workflow(&w, None, None)),
+            refused(core.ops().ops_start_workflow(&w, None, None)),
             "not_allowed"
         );
         assert_eq!(fake.0.lock().unwrap().log.len(), before);
@@ -1235,14 +1266,15 @@ mod tests {
     fn helm_moves_an_overdue_task_of_mine_and_takes_it_back() {
         let fake = Fake::default();
         let (core, _) = org(&fake);
-        let me = core.ops_my_member_id().unwrap();
-        core.ops_save_task(&OpsTask {
-            title: "Renew insurance".into(),
-            assignee_member_id: me,
-            due_at: Some("2020-01-01".into()),
-            ..Default::default()
-        })
-        .unwrap();
+        let me = core.ops().ops_my_member_id().unwrap();
+        core.ops()
+            .ops_save_task(&OpsTask {
+                title: "Renew insurance".into(),
+                assignee_member_id: me,
+                due_at: Some("2020-01-01".into()),
+                ..Default::default()
+            })
+            .unwrap();
         core.agent_set_level("prepare").unwrap();
         assert_eq!(core.agent_run().unwrap().proposed, 1);
         let p = core.agent_proposals().unwrap().remove(0);
@@ -1255,6 +1287,7 @@ mod tests {
         let done = core.agent_approve(&p.id).unwrap();
         assert!(done.undoable);
         let t = core
+            .ops()
             .ops_tasks()
             .unwrap()
             .into_iter()
@@ -1263,6 +1296,7 @@ mod tests {
         assert!(!t.overdue);
         core.agent_undo(&p.id).unwrap();
         let t = core
+            .ops()
             .ops_tasks()
             .unwrap()
             .into_iter()
@@ -1281,24 +1315,31 @@ mod tests {
         };
         let fake = Fake::default();
         let (core, _) = org(&fake);
-        let me = core.ops_my_member_id().unwrap();
-        core.ops_save_task(&OpsTask {
-            title: "Renew insurance".into(),
-            assignee_member_id: me,
-            due_at: Some("2020-01-01".into()),
-            ..Default::default()
-        })
-        .unwrap();
+        let me = core.ops().ops_my_member_id().unwrap();
+        core.ops()
+            .ops_save_task(&OpsTask {
+                title: "Renew insurance".into(),
+                assignee_member_id: me,
+                due_at: Some("2020-01-01".into()),
+                ..Default::default()
+            })
+            .unwrap();
         core.agent_set_level("prepare").unwrap();
         assert_eq!(core.agent_run().unwrap().proposed, 1);
         let waiting = core.agent_proposals().unwrap().remove(0);
 
-        assert!(core.ops_set_agent_ceiling(&[cap("spend", "off")]).is_err());
         assert!(
-            core.ops_set_agent_ceiling(&[cap("send", "always")])
+            core.ops()
+                .ops_set_agent_ceiling(&[cap("spend", "off")])
+                .is_err()
+        );
+        assert!(
+            core.ops()
+                .ops_set_agent_ceiling(&[cap("send", "always")])
                 .is_err()
         );
         let set = core
+            .ops()
             .ops_set_agent_ceiling(&[cap("record", "off"), cap("remind", "prepare")])
             .unwrap();
         assert_eq!(set, vec![cap("remind", "prepare"), cap("record", "off")]);
@@ -1317,7 +1358,7 @@ mod tests {
             fake.0.lock().unwrap().patches.last().unwrap().1,
             json!({"agent_ceiling": {"record": "off", "remind": "prepare"}})
         );
-        core.ops_set_agent_ceiling(&[]).unwrap();
+        core.ops().ops_set_agent_ceiling(&[]).unwrap();
         assert_eq!(
             core.agent_effective("record").unwrap(),
             crate::agent::Level::Prepare

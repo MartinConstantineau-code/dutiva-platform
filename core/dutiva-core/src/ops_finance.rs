@@ -22,11 +22,12 @@ use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+#[cfg(test)]
 use crate::api::Core;
 use crate::error::Result;
 use crate::ops::{
-    Kind, OpsSign, OpsSyncState, day, day_opt, day_text, decimal, invalid, money_opt, one_of_or,
-    ops_currency, ops_money, percent, plausible_email, required, shares, text, today,
+    Kind, OpsCoreRef, OpsSign, OpsSyncState, day, day_opt, day_text, decimal, invalid, money_opt,
+    one_of_or, ops_currency, ops_money, percent, plausible_email, required, shares, text, today,
 };
 
 pub use dutiva_types::ops::OpsAccountBalance;
@@ -301,7 +302,7 @@ fn call_moves(from: &str, to: &str) -> bool {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl OpsCoreRef<'_> {
     /// The entities, by legal name (offline).
     ///
     /// # Errors
@@ -801,12 +802,13 @@ mod tests {
     use crate::ops::testkit::*;
 
     fn entity(core: &Core, name: &str, parent: Option<&str>) -> String {
-        core.ops_save_entity(&OpsEntity {
-            legal_name: name.into(),
-            parent_entity_id: parent.map(str::to_owned),
-            ..Default::default()
-        })
-        .unwrap()
+        core.ops()
+            .ops_save_entity(&OpsEntity {
+                legal_name: name.into(),
+                parent_entity_id: parent.map(str::to_owned),
+                ..Default::default()
+            })
+            .unwrap()
     }
 
     #[test]
@@ -817,22 +819,24 @@ mod tests {
         let mid = entity(&core, "Maple Ops", Some(&top));
         let low = entity(&core, "Maple West", Some(&mid));
         let mut t: OpsEntity = core
+            .ops()
             .ops_entities()
             .unwrap()
             .into_iter()
             .find(|e| e.id == top)
             .unwrap();
         t.parent_entity_id = Some(low.clone());
-        assert_eq!(refused(core.ops_save_entity(&t)), "entity_cycle");
+        assert_eq!(refused(core.ops().ops_save_entity(&t)), "entity_cycle");
         t.parent_entity_id = Some(top.clone());
-        assert_eq!(refused(core.ops_save_entity(&t)), "entity_cycle");
+        assert_eq!(refused(core.ops().ops_save_entity(&t)), "entity_cycle");
         t.parent_entity_id = None;
         t.ownership_pct = Some("100.001".into());
-        assert_eq!(refused(core.ops_save_entity(&t)), "bad_percent");
+        assert_eq!(refused(core.ops().ops_save_entity(&t)), "bad_percent");
         t.ownership_pct = Some("62,5".into());
-        core.ops_save_entity(&t).unwrap();
+        core.ops().ops_save_entity(&t).unwrap();
         assert_eq!(
-            core.ops_entities()
+            core.ops()
+                .ops_entities()
                 .unwrap()
                 .into_iter()
                 .find(|e| e.id == top)
@@ -856,13 +860,14 @@ mod tests {
         let (core, _) = org(&fake);
         let e = entity(&core, "Maple", None);
         assert_eq!(
-            refused(core.ops_save_account(&OpsAccount {
+            refused(core.ops().ops_save_account(&OpsAccount {
                 name: "x".into(),
                 ..Default::default()
             })),
             "no_entity"
         );
         let acct = core
+            .ops()
             .ops_save_account(&OpsAccount {
                 entity_id: e.clone(),
                 name: "US operating".into(),
@@ -877,38 +882,45 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            refused(core.ops_save_movement(&mv("10", "CAD"))),
+            refused(core.ops().ops_save_movement(&mv("10", "CAD"))),
             "wrong_currency"
         );
-        assert_eq!(refused(core.ops_save_movement(&mv("0", ""))), "bad_amount");
         assert_eq!(
-            refused(core.ops_save_movement(&mv("10.005", ""))),
+            refused(core.ops().ops_save_movement(&mv("0", ""))),
             "bad_amount"
         );
         assert_eq!(
-            refused(core.ops_save_movement(&mv("10", "usdollars"))),
+            refused(core.ops().ops_save_movement(&mv("10.005", ""))),
+            "bad_amount"
+        );
+        assert_eq!(
+            refused(core.ops().ops_save_movement(&mv("10", "usdollars"))),
             "bad_currency"
         );
-        core.ops_save_movement(&mv("0.10", "")).unwrap();
-        core.ops_save_movement(&mv("0.20", "usd")).unwrap();
-        core.ops_save_movement(&mv("-0.05", "")).unwrap();
+        core.ops().ops_save_movement(&mv("0.10", "")).unwrap();
+        core.ops().ops_save_movement(&mv("0.20", "usd")).unwrap();
+        core.ops().ops_save_movement(&mv("-0.05", "")).unwrap();
         // Exact: 0.1 + 0.2 − 0.05 is 0.25, never 0.25000000000000006.
-        assert_eq!(core.ops_account_balance(&acct).unwrap(), "0.25");
-        let m = core.ops_movements().unwrap().remove(0);
+        assert_eq!(core.ops().ops_account_balance(&acct).unwrap(), "0.25");
+        let m = core.ops().ops_movements().unwrap().remove(0);
         assert_eq!(m.currency, "USD");
         assert!(m.booked_at.is_some());
-        let mut a: OpsAccount = core.ops_accounts().unwrap().remove(0);
+        let mut a: OpsAccount = core.ops().ops_accounts().unwrap().remove(0);
         a.currency = "CAD".into();
-        assert_eq!(refused(core.ops_save_account(&a)), "currency_fixed");
+        assert_eq!(refused(core.ops().ops_save_account(&a)), "currency_fixed");
         // As a member, finance is read only.
         let org = core
+            .ops()
             .ops_active_membership()
             .unwrap()
             .unwrap()
             .organization_id;
         become_(&core, &fake, &org, "member", &[], None);
-        assert_eq!(refused(core.ops_save_movement(&mv("1", ""))), "not_allowed");
-        assert_eq!(core.ops_movements().unwrap().len(), 3);
+        assert_eq!(
+            refused(core.ops().ops_save_movement(&mv("1", ""))),
+            "not_allowed"
+        );
+        assert_eq!(core.ops().ops_movements().unwrap().len(), 3);
     }
 
     #[test]
@@ -918,6 +930,7 @@ mod tests {
         let (core, _) = org(&fake);
         let e = entity(&core, "Maple Fund I", None);
         let p = core
+            .ops()
             .ops_save_party(&OpsParty {
                 name: "Birch Capital".into(),
                 party_type: "investor".into(),
@@ -925,7 +938,7 @@ mod tests {
             })
             .unwrap();
         assert_eq!(
-            refused(core.ops_save_party(&OpsParty {
+            refused(core.ops().ops_save_party(&OpsParty {
                 name: "x".into(),
                 party_type: "friend".into(),
                 ..Default::default()
@@ -933,6 +946,7 @@ mod tests {
             "bad_type"
         );
         let c = core
+            .ops()
             .ops_save_commitment(&OpsCommitment {
                 party_id: p.clone(),
                 entity_id: e.clone(),
@@ -941,7 +955,7 @@ mod tests {
                 ..Default::default()
             })
             .unwrap();
-        assert_eq!(core.ops_commitments().unwrap()[0].called, "0.00");
+        assert_eq!(core.ops().ops_commitments().unwrap()[0].called, "0.00");
         let call = |amount: &str, status: &str| OpsCapitalCall {
             commitment_id: c.clone(),
             amount: amount.into(),
@@ -950,58 +964,72 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            refused(core.ops_save_capital_call(&OpsCapitalCall {
+            refused(core.ops().ops_save_capital_call(&OpsCapitalCall {
                 currency: "USD".into(),
                 ..call("10", "")
             })),
             "wrong_currency"
         );
         assert_eq!(
-            refused(core.ops_save_capital_call(&OpsCapitalCall {
+            refused(core.ops().ops_save_capital_call(&OpsCapitalCall {
                 due_date: String::new(),
                 ..call("10", "")
             })),
             "bad_date"
         );
-        let first = core.ops_save_capital_call(&call("60000", "")).unwrap();
+        let first = core
+            .ops()
+            .ops_save_capital_call(&call("60000", ""))
+            .unwrap();
         let second = core
+            .ops()
             .ops_save_capital_call(&call("40000.01", "notified"))
             .unwrap();
         let mut one = core
+            .ops()
             .ops_capital_calls()
             .unwrap()
             .into_iter()
             .find(|x| x.id == first)
             .unwrap();
         one.status = "received".into();
-        core.ops_save_capital_call(&one).unwrap();
+        core.ops().ops_save_capital_call(&one).unwrap();
         let one = core
+            .ops()
             .ops_capital_calls()
             .unwrap()
             .into_iter()
             .find(|x| x.id == first)
             .unwrap();
         assert!(one.received_at.is_some());
-        assert_eq!(core.ops_commitments().unwrap()[0].called, "60000.00");
+        assert_eq!(core.ops().ops_commitments().unwrap()[0].called, "60000.00");
         let mut two = core
+            .ops()
             .ops_capital_calls()
             .unwrap()
             .into_iter()
             .find(|x| x.id == second)
             .unwrap();
         two.status = "received".into();
-        assert_eq!(refused(core.ops_save_capital_call(&two)), "over_committed");
+        assert_eq!(
+            refused(core.ops().ops_save_capital_call(&two)),
+            "over_committed"
+        );
         // A commitment can't drop under what came in.
-        let mut com = core.ops_commitments().unwrap().remove(0);
+        let mut com = core.ops().ops_commitments().unwrap().remove(0);
         com.committed = "50000".into();
-        assert_eq!(refused(core.ops_save_commitment(&com)), "over_committed");
+        assert_eq!(
+            refused(core.ops().ops_save_commitment(&com)),
+            "over_committed"
+        );
         // Taken back, it comes off; cancelled, it is final.
         let mut back = one.clone();
         back.status = "notified".into();
-        core.ops_save_capital_call(&back).unwrap();
-        assert_eq!(core.ops_commitments().unwrap()[0].called, "0.00");
+        core.ops().ops_save_capital_call(&back).unwrap();
+        assert_eq!(core.ops().ops_commitments().unwrap()[0].called, "0.00");
         assert!(
-            core.ops_capital_calls()
+            core.ops()
+                .ops_capital_calls()
                 .unwrap()
                 .iter()
                 .find(|x| x.id == first)
@@ -1010,9 +1038,12 @@ mod tests {
                 .is_none()
         );
         two.status = "cancelled".into();
-        core.ops_save_capital_call(&two).unwrap();
+        core.ops().ops_save_capital_call(&two).unwrap();
         two.status = "scheduled".into();
-        assert_eq!(refused(core.ops_save_capital_call(&two)), "bad_status");
+        assert_eq!(
+            refused(core.ops().ops_save_capital_call(&two)),
+            "bad_status"
+        );
         core.sync().unwrap();
         let s = fake.0.lock().unwrap();
         let sent = s
@@ -1029,6 +1060,7 @@ mod tests {
         let (core, _) = org(&fake);
         let e = entity(&core, "Maple", None);
         let deal = core
+            .ops()
             .ops_save_deal(&OpsDeal {
                 entity_id: e.clone(),
                 title: "Buy Birch".into(),
@@ -1037,16 +1069,17 @@ mod tests {
                 ..Default::default()
             })
             .unwrap();
-        let mut d = core.ops_deals().unwrap().remove(0);
+        let mut d = core.ops().ops_deals().unwrap().remove(0);
         assert_eq!(
             (d.stage.as_str(), d.value.as_deref(), d.currency.as_str()),
             ("sourcing", Some("2500000.00"), "CAD")
         );
         d.stage = "closed".into();
-        core.ops_save_deal(&d).unwrap();
+        core.ops().ops_save_deal(&d).unwrap();
         d.stage = "negotiation".into();
-        assert_eq!(refused(core.ops_save_deal(&d)), "terminal_stage");
+        assert_eq!(refused(core.ops().ops_save_deal(&d)), "terminal_stage");
         let h = core
+            .ops()
             .ops_save_holding(&OpsHolding {
                 entity_id: e.clone(),
                 quantity: Some("1000.5".into()),
@@ -1058,25 +1091,26 @@ mod tests {
             })
             .unwrap();
         assert_eq!(
-            refused(core.ops_save_holding(&OpsHolding {
+            refused(core.ops().ops_save_holding(&OpsHolding {
                 entity_id: e.clone(),
                 quantity: Some("1.00001".into()),
                 ..Default::default()
             })),
             "bad_number"
         );
-        let held = core.ops_holdings().unwrap().remove(0);
+        let held = core.ops().ops_holdings().unwrap().remove(0);
         assert_eq!(held.quantity.as_deref(), Some("1000.5000"));
         assert_eq!(held.value.as_deref(), Some("2600000.10"));
         assert_eq!(held.currency, "CAD");
-        core.ops_save_finance_decision(&OpsFinanceDecision {
-            deal_id: Some(deal.clone()),
-            title: "Close at 2.5M".into(),
-            ..Default::default()
-        })
-        .unwrap();
+        core.ops()
+            .ops_save_finance_decision(&OpsFinanceDecision {
+                deal_id: Some(deal.clone()),
+                title: "Close at 2.5M".into(),
+                ..Default::default()
+            })
+            .unwrap();
         assert!(
-            core.ops_finance_decisions().unwrap()[0]
+            core.ops().ops_finance_decisions().unwrap()[0]
                 .decided_at
                 .is_some()
         );
