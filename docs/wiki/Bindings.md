@@ -5,9 +5,9 @@ Flutter apps, one for native Swift and Kotlin clients. Neither holds a
 rule; each converts types and errors. Product facades still delegate
 internally to the monolithic `dutiva_core::Core` during ADR-0031. In Flutter,
 every product uses a product object over its owned core facade. In UniFFI,
-Library, Careers, Press, Sentinel, Ops, Invest and Wellness have product
-objects; HR remains on the monolithic object until its native product object
-lands. Careers' stateless résumé helpers remain free functions.
+every product has a product object. The monolithic object remains only as a transitional compatibility
+surface while implementation ownership moves off `Core`. Careers' stateless
+résumé helpers remain free functions.
 
 ## The parity rule
 
@@ -160,11 +160,10 @@ width 80, and the repo's format check is at 100.
   `cdylib` (Android, Wear OS, Android XR, the JVM check), a `staticlib`
   (Apple platforms link it into the app) and an `rlib` for the
   generator.
-- **It is still the monolithic native slice** for HR and the shared
-  account/sync/assistant base while ADR-0031 moves product by product.
-  Library's, Careers', Press', Sentinel's, Ops', Invest's and Wellness's
-  product surfaces are only on their owned product objects. The crate itself
-  still depends on `all-products` and `preview`.
+- **It keeps the monolithic native slice transitionally** while ADR-0031
+  finishes moving implementation ownership off `Core`. Every product surface
+  is on its owned product object. The crate itself still depends on
+  `all-products` and `preview`.
 - **Library's facade records, Wellness's extracted exact-shape records, HR's
   extracted exact-shape records, Careers', Press', Sentinel's, Ops' and
   Invest's exact-shape facade records, the shared assistant-autonomy records and the

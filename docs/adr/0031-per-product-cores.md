@@ -735,6 +735,12 @@ build carries only HR's generated glue. `dutiva_web` and `dutiva_notice`
 use their already generalized product forms. HR WebAssembly is 7,287,704 bytes
 (2,676,678 gzip), 1,766,959 bytes below the typed-stub 9,054,663-byte build.
 
+2026-12-05 — HR has a UniFFI product object. Kotlin and Swift expose
+`HrCore` with HR's account, sync, shared assistant-autonomy, organization,
+records, documents, hiring, analytics, compliance, export/delete, support
+and Advisor methods; browser-only vault snapshot/change calls stay
+Flutter-only, and the monolithic object remains during migration.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
