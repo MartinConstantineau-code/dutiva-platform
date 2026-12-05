@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `break_of`, `business_check`, `call_action`, `careers_agent_in`, `careers_agent_out`, `careers_application_out`, `careers_package_out`, `careers_profile_in`, `careers_profile_out`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_profile`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `driver_inputs`, `drop_line`, `ear_failure`, `exercise`, `feed_item`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_application_out`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `invest_call`, `invest_calls`, `invest_score`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `ops_account_in`, `ops_account_out`, `ops_activity_in`, `ops_activity_out`, `ops_approval_out`, `ops_capital_call_in`, `ops_capital_call_out`, `ops_commitment_in`, `ops_commitment_out`, `ops_comms_draft_in`, `ops_comms_draft_out`, `ops_comms_log_in`, `ops_comms_log_out`, `ops_company_in`, `ops_company_out`, `ops_contact_in`, `ops_contact_out`, `ops_deal_in`, `ops_deal_out`, `ops_document_in`, `ops_document_link_in`, `ops_document_link_out`, `ops_document_out`, `ops_document_version_out`, `ops_door_out`, `ops_entity_in`, `ops_entity_out`, `ops_filing_in`, `ops_filing_out`, `ops_finance_decision_in`, `ops_finance_decision_out`, `ops_gov_decision_in`, `ops_gov_decision_out`, `ops_gov_record_in`, `ops_gov_record_out`, `ops_holding_in`, `ops_holding_out`, `ops_home_out`, `ops_knowledge_entry_in`, `ops_knowledge_entry_out`, `ops_membership_out`, `ops_movement_in`, `ops_movement_out`, `ops_notification_out`, `ops_officer_in`, `ops_officer_out`, `ops_opportunity_in`, `ops_opportunity_out`, `ops_party_in`, `ops_party_out`, `ops_plan_in`, `ops_plan_out`, `ops_plan_step_in`, `ops_plan_step_out`, `ops_shareholder_in`, `ops_shareholder_out`, `ops_task_in`, `ops_task_out`, `ops_workflow_in`, `ops_workflow_out`, `outcome_of`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_campaign_in`, `press_campaign_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_door_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `private_moment`, `proposal`, `review_desk`, `review_evidence`, `run`, `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_risk_accept_out`, `sentinel_suggestion_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`, `shared_checkin`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `business_check`, `call_action`, `careers_agent_in`, `careers_agent_out`, `careers_application_out`, `careers_package_out`, `careers_profile_in`, `careers_profile_out`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_profile`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `feed_item`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_application_out`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `invest_call`, `invest_calls`, `invest_score`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `ops_account_in`, `ops_account_out`, `ops_activity_in`, `ops_activity_out`, `ops_approval_out`, `ops_capital_call_in`, `ops_capital_call_out`, `ops_commitment_in`, `ops_commitment_out`, `ops_comms_draft_in`, `ops_comms_draft_out`, `ops_comms_log_in`, `ops_comms_log_out`, `ops_company_in`, `ops_company_out`, `ops_contact_in`, `ops_contact_out`, `ops_deal_in`, `ops_deal_out`, `ops_document_in`, `ops_document_link_in`, `ops_document_link_out`, `ops_document_out`, `ops_document_version_out`, `ops_door_out`, `ops_entity_in`, `ops_entity_out`, `ops_filing_in`, `ops_filing_out`, `ops_finance_decision_in`, `ops_finance_decision_out`, `ops_gov_decision_in`, `ops_gov_decision_out`, `ops_gov_record_in`, `ops_gov_record_out`, `ops_holding_in`, `ops_holding_out`, `ops_home_out`, `ops_knowledge_entry_in`, `ops_knowledge_entry_out`, `ops_membership_out`, `ops_movement_in`, `ops_movement_out`, `ops_notification_out`, `ops_officer_in`, `ops_officer_out`, `ops_opportunity_in`, `ops_opportunity_out`, `ops_party_in`, `ops_party_out`, `ops_plan_in`, `ops_plan_out`, `ops_plan_step_in`, `ops_plan_step_out`, `ops_shareholder_in`, `ops_shareholder_out`, `ops_task_in`, `ops_task_out`, `ops_workflow_in`, `ops_workflow_out`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_campaign_in`, `press_campaign_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_door_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `private_moment`, `proposal`, `review_desk`, `review_evidence`, `run`, `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_risk_accept_out`, `sentinel_suggestion_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`, `shared_checkin`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -6012,19 +6012,40 @@ class ChatLine {
           content == other.content;
 }
 
-/// A business check with how it is measured, to write (no `id`) or
-/// change.
+/// A business check (a deal-breaker or an early warning) as the holder
+/// writes it: the question asked, and how its condition is measured.
 class CheckInput {
+  /// The check being changed; `None` for a new one.
   final String? id;
+
+  /// `break` (a deal-breaker) or `drift` (an early warning).
   final String bucket;
+
+  /// The question (yes means the reason still holds).
   final String question;
+
+  /// The condition in the holder's own words, when they give some.
   final String? label;
+
+  /// The driver it tests.
   final String? driverId;
+
+  /// What it measures ("Gross margin").
   final String? metric;
+
+  /// One of `TRIGGER_OPERATORS`.
   final String? operator_;
+
+  /// The level, as typed (a number, or a few words).
   final String? threshold;
+
+  /// Its unit ("%").
   final String? unit;
+
+  /// One of `TRIGGER_PERSISTENCE`.
   final String? persistence;
+
+  /// One of `TRIGGER_SOURCES`.
   final String? source;
 
   const CheckInput({
@@ -6466,12 +6487,25 @@ class CheckupInput {
 
 /// Why a check-up shows what it shows, as parts the app puts in words.
 class CheckupReason {
-  /// `none`, `waiting`, `ok_waiting`, `reached` or `healing`.
+  /// `none` (nothing to add), `waiting` (questions waiting, nothing
+  /// checked yet), `ok_waiting` (nothing reached, but questions are
+  /// waiting), `reached` (a check was reached) or `healing` (nothing
+  /// reached now; it heals after more clean checks).
   final String kind;
+
+  /// Questions waiting for an answer.
   final int waiting;
+
+  /// For `reached`: `break` or `drift`.
   final String? bucket;
+
+  /// For `reached`: `no`, or `unsure` (twice).
   final String? answer;
+
+  /// For `reached`: the question.
   final String? question;
+
+  /// For `healing`: clean checks still to come.
   final int healLeft;
 
   const CheckupReason({
@@ -7002,11 +7036,18 @@ class DayCard {
           entries == other.entries;
 }
 
-/// One thing that must go right, to write (no `id`) or keep.
+/// One thing that must go right, as the holder writes it.
 class DriverInput {
+  /// The driver being kept; `None` for a new one.
   final String? id;
+
+  /// In the holder's words (240 characters at most).
   final String text;
+
+  /// One of `DRIVER_CATEGORIES`.
   final String category;
+
+  /// A milestone's date to check it by (`YYYY-MM-DD`).
   final String? checkpointDate;
 
   const DriverInput({this.id, required this.text, required this.category, this.checkpointDate});
@@ -7460,13 +7501,25 @@ class GlanceDay {
           mood == other.mood;
 }
 
-/// A goal to write (no `id`) or change (Invest).
+/// A goal as the holder writes it.
 class GoalInput {
+  /// The goal being changed; `None` for a new one.
   final String? id;
+
+  /// The holder's name for it.
   final String title;
+
+  /// What it measures: `book_value`, `cash_pct`, `max_weight_pct`,
+  /// `unrealized_gain_pct`, `thesis_coverage` or `position_count`.
   final String metric;
+
+  /// `gte` (at least) or `lte` (at most).
   final String op;
+
+  /// The target, as typed.
   final String target;
+
+  /// By when (`YYYY-MM-DD`), when there is a day.
   final String? deadline;
 
   const GoalInput({
@@ -7859,11 +7912,18 @@ class Headline {
           viaTheme == other.viaTheme;
 }
 
-/// A holding and its check-up's state, for Today (Invest).
+/// A holding and the state of its check-up, for Today.
 class HeldState {
+  /// Ticker.
   final String symbol;
+
+  /// As on the server.
   final String assetClass;
+
+  /// Its check-up's shown status; `unscanned` without one.
   final String state;
+
+  /// Its check-up, when there is one.
   final String? checkupId;
 
   const HeldState({
@@ -13742,16 +13802,27 @@ class NewMemory {
           imported == other.imported;
 }
 
-/// A trade already made elsewhere (Invest).
+/// A trade already made elsewhere, recorded after the fact.
 class NewPastTrade {
+  /// An active account.
   final String accountId;
+
+  /// Ticker.
   final String symbol;
+
+  /// As on the server.
   final String assetClass;
+
+  /// `buy` or `sell`.
   final String side;
+
+  /// Units.
   final String quantity;
+
+  /// The price per unit it went through at.
   final String price;
 
-  /// `YYYY-MM-DD`; today when none.
+  /// The day, `YYYY-MM-DD`, never in the future; today when none.
   final String? filledOn;
 
   const NewPastTrade({
@@ -13788,17 +13859,36 @@ class NewPastTrade {
           filledOn == other.filledOn;
 }
 
-/// A trade the holder drafts (Invest).
+/// A trade the holder drafts.
 class NewTrade {
+  /// An active account.
   final String accountId;
+
+  /// Ticker.
   final String symbol;
+
+  /// As on the server.
   final String assetClass;
+
+  /// `buy` or `sell`.
   final String side;
+
+  /// Units.
   final String quantity;
+
+  /// `paper` (practice) or `live` (real).
   final String mode;
+
+  /// `market` or `limit`.
   final String orderType;
+
+  /// Needed for a limit order.
   final String? limitPrice;
+
+  /// The price the holder expects.
   final String? requestedPrice;
+
+  /// The holder's own words.
   final String? note;
 
   const NewTrade({
@@ -16091,7 +16181,7 @@ class OpsHelmPlanStep {
 }
 
 /// A proposal Helm filed (read here, synced read only; settled through Helm:
-/// [`Core::ops_helm_confirm`], [`Core::ops_helm_dismiss`]).
+/// `Core::ops_helm_confirm`, `Core::ops_helm_dismiss`).
 class OpsHelmProposal {
   /// Its id.
   final String id;
@@ -17966,9 +18056,12 @@ class OpsWorkflowRun {
           createdBy == other.createdBy;
 }
 
-/// One thing the daily check found overnight, in the holder's language.
+/// One thing that changed overnight, in the holder's language.
 class OvernightItem {
+  /// Server id.
   final String id;
+
+  /// The server's words.
   final String text;
 
   const OvernightItem({required this.id, required this.text});
@@ -20347,12 +20440,21 @@ class RecordLine {
           note == other.note;
 }
 
-/// What "I made this trade" sends (Invest).
+/// What the holder sends with "I made this trade".
 class RecordTrade {
+  /// The price they got; the price asked when none.
   final String? price;
+
+  /// Their reason, for a trade outside the plan.
   final String? reason;
+
+  /// What they expect to happen (optional).
   final String? expected;
+
+  /// Their reason for going past a rule they set.
   final String? glassReason;
+
+  /// The rules that reason is for (the outcome's `needs`).
   final List<String> glass;
 
   const RecordTrade({
@@ -20429,13 +20531,25 @@ class Recurring {
           enabled == other.enabled;
 }
 
-/// A recurring contribution to add (no `id`) or change (Invest).
+/// A recurring contribution to add (no `id`) or change.
 class RecurringInput {
+  /// The one to change; none to add one.
   final String? id;
+
+  /// An active account.
   final String accountId;
+
+  /// In the account's currency.
   final String amount;
+
+  /// `weekly` or `monthly`.
   final String cadence;
+
+  /// The first (or next) day, `YYYY-MM-DD`; unchanged when none, today
+  /// for a new one. Its day of the month anchors the schedule.
   final String? nextRunOn;
+
+  /// Paused when false.
   final bool enabled;
 
   const RecurringInput({
@@ -20812,16 +20926,25 @@ class RiskRead {
           mismatches == other.mismatches;
 }
 
-/// One condition of an alert rule (Invest): a measure below, above or
-/// between its thresholds.
+/// One condition of an alert rule.
 class RuleCondition {
+  /// Its id within the rule (alerts follow it, so a renamed condition
+  /// doesn't fire again).
   final String id;
+
+  /// One of `RULE_METRICS`.
   final String metric;
 
-  /// `lt`, `gt` or `between`.
+  /// `lt` (below), `gt` (above) or `between`.
   final String op;
+
+  /// The threshold, as a plain number (`5.5`, `-3`).
   final String value;
+
+  /// The other end, for `between`.
   final String? value2;
+
+  /// What the alert says when it fires.
   final String title;
 
   const RuleCondition({
@@ -20855,13 +20978,24 @@ class RuleCondition {
           title == other.title;
 }
 
-/// One condition to write (no `id`) or change (Invest).
+/// One condition as the holder writes it.
 class RuleConditionInput {
+  /// The condition being changed; `None` for a new one.
   final String? id;
+
+  /// One of `RULE_METRICS`.
   final String metric;
+
+  /// `lt`, `gt` or `between`.
   final String op;
+
+  /// The threshold, as typed (`5,5` reads as 5.5).
   final String value;
+
+  /// The other end, for `between`.
   final String? value2;
+
+  /// What the alert says when it fires.
   final String title;
 
   const RuleConditionInput({
@@ -20895,14 +21029,27 @@ class RuleConditionInput {
           title == other.title;
 }
 
-/// An alert rule to write (no `id`) or change (Invest).
+/// An alert rule as the holder writes it.
 class RuleInput {
+  /// The rule being changed; `None` for a new one.
   final String? id;
+
+  /// The holder's name for it.
   final String name;
+
+  /// `manual`, `daily`, `weekly` or `monthly`.
   final String cadence;
+
+  /// Whether it runs.
   final bool enabled;
+
+  /// Everything held and watched.
   final bool watchlist;
+
+  /// Tickers it watches by name.
   final List<String> symbols;
+
+  /// Its conditions, one to six.
   final List<RuleConditionInput> conditions;
 
   const RuleInput({
@@ -23504,12 +23651,21 @@ class Stress {
           legs == other.legs;
 }
 
-/// One holding under a "what if" (Invest).
+/// One holding under a "what if".
 class StressLeg {
+  /// Ticker.
   final String symbol;
+
+  /// The company or fund's name.
   final String name;
+
+  /// Its value now, in the base currency.
   final String? before;
+
+  /// Its value under the shocks.
   final String? after;
+
+  /// After less before, signed.
   final String? change;
 
   const StressLeg({required this.symbol, required this.name, this.before, this.after, this.change});
@@ -23661,12 +23817,18 @@ class TallyMessage {
           createdAt == other.createdAt;
 }
 
-/// How sending a message went (Invest): `reply` or `crisis`.
+/// How sending a message went.
 class TallySent {
+  /// `reply` (Tally answered; the thread is read again) or `crisis`
+  /// (the message carried a crisis signal: it was not sent, or the
+  /// server answered with its fixed words).
   final String kind;
+
+  /// The thread it landed in; none for a crisis turn kept on the
+  /// device.
   final String? threadId;
 
-  /// A crisis about someone else being hurt: 911 first.
+  /// A crisis turn about someone else being hurt: 911 first.
   final bool others;
 
   const TallySent({required this.kind, this.threadId, required this.others});
@@ -23819,12 +23981,22 @@ enum ThinkSource {
   offline,
 }
 
-/// A topic to write (no `id`) or change (Invest).
+/// A topic as the holder writes it.
 class TopicInput {
+  /// The topic being changed; `None` for a new one.
   final String? id;
+
+  /// `economy`, `policy`, `sector`, `currency`, `geopolitical` or
+  /// `company`.
   final String theme;
+
+  /// `tailwind`, `headwind` or `monitor`.
   final String direction;
+
+  /// The holdings it touches; none for the whole portfolio.
   final List<String> symbols;
+
+  /// What to keep an eye on, in the holder's words.
   final String? note;
 
   const TopicInput({
@@ -24021,19 +24193,47 @@ class Trade {
           averagePrice == other.averagePrice;
 }
 
-/// One part of the Charter's answer (Invest).
+/// One part of the Charter's answer: a way the trade is outside the plan,
+/// or a rule it goes past (`PlanBreak`, the Invest repo's
+/// `src/data/charterTypes.ts`). Each field is set only for the keys that
+/// carry it.
 class TradeBreak {
+  /// `tier_cap`, `unchecked`, `drawdown_sell`, `monthly_limit`,
+  /// `momentum`, `momentum_unknown`, `headline` or `quiet_hours`.
   final String key;
+
+  /// The instrument.
   final String? symbol;
+
+  /// Its share of the portfolio after the trade (`tier_cap`).
   final String? afterPct;
+
+  /// The share the Charter allows new money to take it to (`tier_cap`).
   final String? limitPct;
+
+  /// How far the portfolio is below its high (`drawdown_sell`).
   final String? drawdownPct;
+
+  /// Out-of-plan trades passed this month, and the cap
+  /// (`monthly_limit`).
   final int? used;
+
+  /// The cap.
   final int? limit;
+
+  /// The run's length in days (`momentum`, `momentum_unknown`).
   final int? days;
+
+  /// How much it rose (`momentum`).
   final String? rosePct;
+
+  /// How fresh the headline is (`headline`).
   final int? hours;
+
+  /// Quiet hours, `HH:MM` (`quiet_hours`).
   final String? from;
+
+  /// Quiet hours' end.
   final String? to;
 
   const TradeBreak({
@@ -24106,15 +24306,31 @@ class TradeFill {
           filledAt == other.filledAt;
 }
 
-/// How "I made this trade" went (Invest): `done`, `cooling`,
-/// `needs_reason`, `reason_short`, `waiting` or `guardrail`.
+/// How "I made this trade" went: the server's answer, in parts.
 class TradeOutcome {
+  /// `done` (recorded; the book is read again), `cooling` (the wait has
+  /// started, until `cooling_until`), `needs_reason` (outside the plan:
+  /// say why), `reason_short` (fewer than `min_words`), `waiting` (the
+  /// wait isn't over), `guardrail` (it goes past a rule the holder set:
+  /// say why, for each of `needs`).
   final String kind;
+
+  /// The end of the cooling-off.
   final String? coolingUntil;
+
+  /// The fewest words a reason takes.
   final int minWords;
+
+  /// What the holder wrote in their Charter about these, to read again.
   final List<String> words;
+
+  /// How it is outside the plan.
   final List<TradeBreak> breaks;
+
+  /// The rules it goes past.
   final List<TradeBreak> glass;
+
+  /// The rules still needing a reason.
   final List<String> needs;
 
   const TradeOutcome({
@@ -24203,9 +24419,12 @@ class Trades {
           readAt == other.readAt;
 }
 
-/// One day on the trend: the server's value of the whole book.
+/// One day on the trend.
 class TrendPoint {
+  /// `YYYY-MM-DD`.
   final String day;
+
+  /// The book's value that day, exact.
   final String value;
 
   const TrendPoint({required this.day, required this.value});

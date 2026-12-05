@@ -2002,11 +2002,356 @@ fn invest_calls(v: dutiva_core::InvestCallsView) -> InvestCalls {
     }
 }
 
-/// One day on the trend: the server's value of the whole book.
-#[derive(Debug, Clone)]
-pub struct TrendPoint {
+pub use dutiva_types::invest::{
+    CheckInput, CheckupReason, DriverInput, GoalInput, HeldState, NewPastTrade, NewTrade,
+    OvernightItem, RecordTrade, RecurringInput, RuleCondition, RuleConditionInput, RuleInput,
+    StressLeg, TallySent, TopicInput, TradeBreak, TradeOutcome, TrendPoint,
+};
+
+// flutter_rust_bridge's mirrors compile-check these shared Invest records
+// and let the monolithic surface pass the core's own types.
+
+/// One day on the trend.
+#[frb(mirror(TrendPoint))]
+pub struct _TrendPoint {
+    /// `YYYY-MM-DD`.
     pub day: String,
+    /// The book's value that day, exact.
     pub value: String,
+}
+
+/// One thing that changed overnight, in the holder's language.
+#[frb(mirror(OvernightItem))]
+pub struct _OvernightItem {
+    /// Server id.
+    pub id: String,
+    /// The server's words.
+    pub text: String,
+}
+
+/// One holding under a "what if".
+#[frb(mirror(StressLeg))]
+pub struct _StressLeg {
+    /// Ticker.
+    pub symbol: String,
+    /// The company or fund's name.
+    pub name: String,
+    /// Its value now, in the base currency.
+    pub before: Option<String>,
+    /// Its value under the shocks.
+    pub after: Option<String>,
+    /// After less before, signed.
+    pub change: Option<String>,
+}
+
+/// A trade the holder drafts.
+#[frb(mirror(NewTrade))]
+pub struct _NewTrade {
+    /// An active account.
+    pub account_id: String,
+    /// Ticker.
+    pub symbol: String,
+    /// As on the server.
+    pub asset_class: String,
+    /// `buy` or `sell`.
+    pub side: String,
+    /// Units.
+    pub quantity: String,
+    /// `paper` (practice) or `live` (real).
+    pub mode: String,
+    /// `market` or `limit`.
+    pub order_type: String,
+    /// Needed for a limit order.
+    pub limit_price: Option<String>,
+    /// The price the holder expects.
+    pub requested_price: Option<String>,
+    /// The holder's own words.
+    pub note: Option<String>,
+}
+
+/// A trade already made elsewhere, recorded after the fact.
+#[frb(mirror(NewPastTrade))]
+pub struct _NewPastTrade {
+    /// An active account.
+    pub account_id: String,
+    /// Ticker.
+    pub symbol: String,
+    /// As on the server.
+    pub asset_class: String,
+    /// `buy` or `sell`.
+    pub side: String,
+    /// Units.
+    pub quantity: String,
+    /// The price per unit it went through at.
+    pub price: String,
+    /// The day, `YYYY-MM-DD`, never in the future; today when none.
+    pub filled_on: Option<String>,
+}
+
+/// What the holder sends with "I made this trade".
+#[frb(mirror(RecordTrade))]
+pub struct _RecordTrade {
+    /// The price they got; the price asked when none.
+    pub price: Option<String>,
+    /// Their reason, for a trade outside the plan.
+    pub reason: Option<String>,
+    /// What they expect to happen (optional).
+    pub expected: Option<String>,
+    /// Their reason for going past a rule they set.
+    pub glass_reason: Option<String>,
+    /// The rules that reason is for (the outcome's `needs`).
+    pub glass: Vec<String>,
+}
+
+/// One part of the Charter's answer: a way the trade is outside the plan,
+/// or a rule it goes past (`PlanBreak`, the Invest repo's
+/// `src/data/charterTypes.ts`). Each field is set only for the keys that
+/// carry it.
+#[frb(mirror(TradeBreak))]
+pub struct _TradeBreak {
+    /// `tier_cap`, `unchecked`, `drawdown_sell`, `monthly_limit`,
+    /// `momentum`, `momentum_unknown`, `headline` or `quiet_hours`.
+    pub key: String,
+    /// The instrument.
+    pub symbol: Option<String>,
+    /// Its share of the portfolio after the trade (`tier_cap`).
+    pub after_pct: Option<String>,
+    /// The share the Charter allows new money to take it to (`tier_cap`).
+    pub limit_pct: Option<String>,
+    /// How far the portfolio is below its high (`drawdown_sell`).
+    pub drawdown_pct: Option<String>,
+    /// Out-of-plan trades passed this month, and the cap
+    /// (`monthly_limit`).
+    pub used: Option<u32>,
+    /// The cap.
+    pub limit: Option<u32>,
+    /// The run's length in days (`momentum`, `momentum_unknown`).
+    pub days: Option<u32>,
+    /// How much it rose (`momentum`).
+    pub rose_pct: Option<String>,
+    /// How fresh the headline is (`headline`).
+    pub hours: Option<u32>,
+    /// Quiet hours, `HH:MM` (`quiet_hours`).
+    pub from: Option<String>,
+    /// Quiet hours' end.
+    pub to: Option<String>,
+}
+
+/// How "I made this trade" went: the server's answer, in parts.
+#[frb(mirror(TradeOutcome))]
+pub struct _TradeOutcome {
+    /// `done` (recorded; the book is read again), `cooling` (the wait has
+    /// started, until `cooling_until`), `needs_reason` (outside the plan:
+    /// say why), `reason_short` (fewer than `min_words`), `waiting` (the
+    /// wait isn't over), `guardrail` (it goes past a rule the holder set:
+    /// say why, for each of `needs`).
+    pub kind: String,
+    /// The end of the cooling-off.
+    pub cooling_until: Option<String>,
+    /// The fewest words a reason takes.
+    pub min_words: u32,
+    /// What the holder wrote in their Charter about these, to read again.
+    pub words: Vec<String>,
+    /// How it is outside the plan.
+    pub breaks: Vec<TradeBreak>,
+    /// The rules it goes past.
+    pub glass: Vec<TradeBreak>,
+    /// The rules still needing a reason.
+    pub needs: Vec<String>,
+}
+
+/// A recurring contribution to add (no `id`) or change.
+#[frb(mirror(RecurringInput))]
+pub struct _RecurringInput {
+    /// The one to change; none to add one.
+    pub id: Option<String>,
+    /// An active account.
+    pub account_id: String,
+    /// In the account's currency.
+    pub amount: String,
+    /// `weekly` or `monthly`.
+    pub cadence: String,
+    /// The first (or next) day, `YYYY-MM-DD`; unchanged when none, today
+    /// for a new one. Its day of the month anchors the schedule.
+    pub next_run_on: Option<String>,
+    /// Paused when false.
+    pub enabled: bool,
+}
+
+/// Why a check-up shows what it shows, as parts the app puts in words.
+#[frb(mirror(CheckupReason))]
+pub struct _CheckupReason {
+    /// `none` (nothing to add), `waiting` (questions waiting, nothing
+    /// checked yet), `ok_waiting` (nothing reached, but questions are
+    /// waiting), `reached` (a check was reached) or `healing` (nothing
+    /// reached now; it heals after more clean checks).
+    pub kind: String,
+    /// Questions waiting for an answer.
+    pub waiting: u32,
+    /// For `reached`: `break` or `drift`.
+    pub bucket: Option<String>,
+    /// For `reached`: `no`, or `unsure` (twice).
+    pub answer: Option<String>,
+    /// For `reached`: the question.
+    pub question: Option<String>,
+    /// For `healing`: clean checks still to come.
+    pub heal_left: u32,
+}
+
+/// A goal as the holder writes it.
+#[frb(mirror(GoalInput))]
+pub struct _GoalInput {
+    /// The goal being changed; `None` for a new one.
+    pub id: Option<String>,
+    /// The holder's name for it.
+    pub title: String,
+    /// What it measures: `book_value`, `cash_pct`, `max_weight_pct`,
+    /// `unrealized_gain_pct`, `thesis_coverage` or `position_count`.
+    pub metric: String,
+    /// `gte` (at least) or `lte` (at most).
+    pub op: String,
+    /// The target, as typed.
+    pub target: String,
+    /// By when (`YYYY-MM-DD`), when there is a day.
+    pub deadline: Option<String>,
+}
+
+/// A topic as the holder writes it.
+#[frb(mirror(TopicInput))]
+pub struct _TopicInput {
+    /// The topic being changed; `None` for a new one.
+    pub id: Option<String>,
+    /// `economy`, `policy`, `sector`, `currency`, `geopolitical` or
+    /// `company`.
+    pub theme: String,
+    /// `tailwind`, `headwind` or `monitor`.
+    pub direction: String,
+    /// The holdings it touches; none for the whole portfolio.
+    pub symbols: Vec<String>,
+    /// What to keep an eye on, in the holder's words.
+    pub note: Option<String>,
+}
+
+/// One condition of an alert rule.
+#[frb(mirror(RuleCondition))]
+pub struct _RuleCondition {
+    /// Its id within the rule (alerts follow it, so a renamed condition
+    /// doesn't fire again).
+    pub id: String,
+    /// One of `RULE_METRICS`.
+    pub metric: String,
+    /// `lt` (below), `gt` (above) or `between`.
+    pub op: String,
+    /// The threshold, as a plain number (`5.5`, `-3`).
+    pub value: String,
+    /// The other end, for `between`.
+    pub value2: Option<String>,
+    /// What the alert says when it fires.
+    pub title: String,
+}
+
+/// One condition as the holder writes it.
+#[frb(mirror(RuleConditionInput))]
+pub struct _RuleConditionInput {
+    /// The condition being changed; `None` for a new one.
+    pub id: Option<String>,
+    /// One of `RULE_METRICS`.
+    pub metric: String,
+    /// `lt`, `gt` or `between`.
+    pub op: String,
+    /// The threshold, as typed (`5,5` reads as 5.5).
+    pub value: String,
+    /// The other end, for `between`.
+    pub value2: Option<String>,
+    /// What the alert says when it fires.
+    pub title: String,
+}
+
+/// An alert rule as the holder writes it.
+#[frb(mirror(RuleInput))]
+pub struct _RuleInput {
+    /// The rule being changed; `None` for a new one.
+    pub id: Option<String>,
+    /// The holder's name for it.
+    pub name: String,
+    /// `manual`, `daily`, `weekly` or `monthly`.
+    pub cadence: String,
+    /// Whether it runs.
+    pub enabled: bool,
+    /// Everything held and watched.
+    pub watchlist: bool,
+    /// Tickers it watches by name.
+    pub symbols: Vec<String>,
+    /// Its conditions, one to six.
+    pub conditions: Vec<RuleConditionInput>,
+}
+
+/// A holding and the state of its check-up, for Today.
+#[frb(mirror(HeldState))]
+pub struct _HeldState {
+    /// Ticker.
+    pub symbol: String,
+    /// As on the server.
+    pub asset_class: String,
+    /// Its check-up's shown status; `unscanned` without one.
+    pub state: String,
+    /// Its check-up, when there is one.
+    pub checkup_id: Option<String>,
+}
+
+/// One thing that must go right, as the holder writes it.
+#[frb(mirror(DriverInput))]
+pub struct _DriverInput {
+    /// The driver being kept; `None` for a new one.
+    pub id: Option<String>,
+    /// In the holder's words (240 characters at most).
+    pub text: String,
+    /// One of `DRIVER_CATEGORIES`.
+    pub category: String,
+    /// A milestone's date to check it by (`YYYY-MM-DD`).
+    pub checkpoint_date: Option<String>,
+}
+
+/// A business check (a deal-breaker or an early warning) as the holder
+/// writes it: the question asked, and how its condition is measured.
+#[frb(mirror(CheckInput))]
+pub struct _CheckInput {
+    /// The check being changed; `None` for a new one.
+    pub id: Option<String>,
+    /// `break` (a deal-breaker) or `drift` (an early warning).
+    pub bucket: String,
+    /// The question (yes means the reason still holds).
+    pub question: String,
+    /// The condition in the holder's own words, when they give some.
+    pub label: Option<String>,
+    /// The driver it tests.
+    pub driver_id: Option<String>,
+    /// What it measures ("Gross margin").
+    pub metric: Option<String>,
+    /// One of `TRIGGER_OPERATORS`.
+    pub operator: Option<String>,
+    /// The level, as typed (a number, or a few words).
+    pub threshold: Option<String>,
+    /// Its unit ("%").
+    pub unit: Option<String>,
+    /// One of `TRIGGER_PERSISTENCE`.
+    pub persistence: Option<String>,
+    /// One of `TRIGGER_SOURCES`.
+    pub source: Option<String>,
+}
+
+/// How sending a message went.
+#[frb(mirror(TallySent))]
+pub struct _TallySent {
+    /// `reply` (Tally answered; the thread is read again) or `crisis`
+    /// (the message carried a crisis signal: it was not sent, or the
+    /// server answered with its fixed words).
+    pub kind: String,
+    /// The thread it landed in; none for a crisis turn kept on the
+    /// device.
+    pub thread_id: Option<String>,
+    /// A crisis turn about someone else being hurt: 911 first.
+    pub others: bool,
 }
 
 /// The whole book's value over the daily checks (Invest).
@@ -2032,14 +2377,7 @@ fn value_trend(t: dutiva_core::ValueTrend) -> ValueTrend {
         latest: t.latest,
         latest_day: t.latest_day,
         since_last: t.since_last.map(value_change),
-        points: t
-            .points
-            .into_iter()
-            .map(|p| TrendPoint {
-                day: p.day,
-                value: p.value,
-            })
-            .collect(),
+        points: t.points,
         over: t.over.map(value_change),
         index: t.index.map(value_change),
         index_symbol: t.index_symbol,
@@ -2622,15 +2960,6 @@ pub struct Tally {
     pub read_at: Option<String>,
 }
 
-/// How sending a message went (Invest): `reply` or `crisis`.
-#[derive(Debug, Clone)]
-pub struct TallySent {
-    pub kind: String,
-    pub thread_id: Option<String>,
-    /// A crisis about someone else being hurt: 911 first.
-    pub others: bool,
-}
-
 /// How one trade went through (Invest).
 #[derive(Debug, Clone)]
 pub struct TradeFill {
@@ -2737,16 +3066,6 @@ pub struct Trades {
     pub read_at: Option<String>,
 }
 
-/// One holding under a "what if" (Invest).
-#[derive(Debug, Clone)]
-pub struct StressLeg {
-    pub symbol: String,
-    pub name: String,
-    pub before: Option<String>,
-    pub after: Option<String>,
-    pub change: Option<String>,
-}
-
 /// The book under a "what if" (Invest).
 #[derive(Debug, Clone)]
 pub struct Stress {
@@ -2756,85 +3075,6 @@ pub struct Stress {
     pub change: Option<String>,
     pub change_pct: Option<String>,
     pub legs: Vec<StressLeg>,
-}
-
-/// A trade the holder drafts (Invest).
-#[derive(Debug, Clone)]
-pub struct NewTrade {
-    pub account_id: String,
-    pub symbol: String,
-    pub asset_class: String,
-    pub side: String,
-    pub quantity: String,
-    pub mode: String,
-    pub order_type: String,
-    pub limit_price: Option<String>,
-    pub requested_price: Option<String>,
-    pub note: Option<String>,
-}
-
-/// A trade already made elsewhere (Invest).
-#[derive(Debug, Clone)]
-pub struct NewPastTrade {
-    pub account_id: String,
-    pub symbol: String,
-    pub asset_class: String,
-    pub side: String,
-    pub quantity: String,
-    pub price: String,
-    /// `YYYY-MM-DD`; today when none.
-    pub filled_on: Option<String>,
-}
-
-/// What "I made this trade" sends (Invest).
-#[derive(Debug, Clone)]
-pub struct RecordTrade {
-    pub price: Option<String>,
-    pub reason: Option<String>,
-    pub expected: Option<String>,
-    pub glass_reason: Option<String>,
-    pub glass: Vec<String>,
-}
-
-/// One part of the Charter's answer (Invest).
-#[derive(Debug, Clone)]
-pub struct TradeBreak {
-    pub key: String,
-    pub symbol: Option<String>,
-    pub after_pct: Option<String>,
-    pub limit_pct: Option<String>,
-    pub drawdown_pct: Option<String>,
-    pub used: Option<u32>,
-    pub limit: Option<u32>,
-    pub days: Option<u32>,
-    pub rose_pct: Option<String>,
-    pub hours: Option<u32>,
-    pub from: Option<String>,
-    pub to: Option<String>,
-}
-
-/// How "I made this trade" went (Invest): `done`, `cooling`,
-/// `needs_reason`, `reason_short`, `waiting` or `guardrail`.
-#[derive(Debug, Clone)]
-pub struct TradeOutcome {
-    pub kind: String,
-    pub cooling_until: Option<String>,
-    pub min_words: u32,
-    pub words: Vec<String>,
-    pub breaks: Vec<TradeBreak>,
-    pub glass: Vec<TradeBreak>,
-    pub needs: Vec<String>,
-}
-
-/// A recurring contribution to add (no `id`) or change (Invest).
-#[derive(Debug, Clone)]
-pub struct RecurringInput {
-    pub id: Option<String>,
-    pub account_id: String,
-    pub amount: String,
-    pub cadence: String,
-    pub next_run_on: Option<String>,
-    pub enabled: bool,
 }
 
 #[cfg(feature = "invest")]
@@ -2951,37 +3191,6 @@ fn trades_of(v: dutiva_core::TradesView) -> Trades {
 }
 
 #[cfg(feature = "invest")]
-fn break_of(b: dutiva_core::trades::TradeBreak) -> TradeBreak {
-    TradeBreak {
-        key: b.key,
-        symbol: b.symbol,
-        after_pct: b.after_pct,
-        limit_pct: b.limit_pct,
-        drawdown_pct: b.drawdown_pct,
-        used: b.used,
-        limit: b.limit,
-        days: b.days,
-        rose_pct: b.rose_pct,
-        hours: b.hours,
-        from: b.from,
-        to: b.to,
-    }
-}
-
-#[cfg(feature = "invest")]
-fn outcome_of(o: dutiva_core::TradeOutcome) -> TradeOutcome {
-    TradeOutcome {
-        kind: o.kind,
-        cooling_until: o.cooling_until,
-        min_words: o.min_words,
-        words: o.words,
-        breaks: o.breaks.into_iter().map(break_of).collect(),
-        glass: o.glass.into_iter().map(break_of).collect(),
-        needs: o.needs,
-    }
-}
-
-#[cfg(feature = "invest")]
 fn stress_of(s: dutiva_core::StressView) -> Stress {
     Stress {
         base_currency: s.base_currency,
@@ -2989,17 +3198,7 @@ fn stress_of(s: dutiva_core::StressView) -> Stress {
         after: s.after,
         change: s.change,
         change_pct: s.change_pct,
-        legs: s
-            .legs
-            .into_iter()
-            .map(|l| StressLeg {
-                symbol: l.symbol,
-                name: l.name,
-                before: l.before,
-                after: l.after,
-                change: l.change,
-            })
-            .collect(),
+        legs: s.legs,
     }
 }
 
@@ -3054,18 +3253,6 @@ fn business_check(c: dutiva_core::CheckView) -> BusinessCheck {
         source: c.source,
         own_label: c.own_label,
     }
-}
-
-/// Why a check-up shows what it shows, as parts the app puts in words.
-#[derive(Debug, Clone)]
-pub struct CheckupReason {
-    /// `none`, `waiting`, `ok_waiting`, `reached` or `healing`.
-    pub kind: String,
-    pub waiting: u32,
-    pub bucket: Option<String>,
-    pub answer: Option<String>,
-    pub question: Option<String>,
-    pub heal_left: u32,
 }
 
 /// One check-up: a holding's standing reason and its questions (Invest).
@@ -3160,53 +3347,6 @@ pub struct CheckupHistoryDiff {
     pub changed: Vec<String>,
 }
 
-/// One thing that must go right, to write (no `id`) or keep.
-#[derive(Debug, Clone)]
-pub struct DriverInput {
-    pub id: Option<String>,
-    pub text: String,
-    pub category: String,
-    pub checkpoint_date: Option<String>,
-}
-
-/// A business check with how it is measured, to write (no `id`) or
-/// change.
-#[derive(Debug, Clone)]
-pub struct CheckInput {
-    pub id: Option<String>,
-    pub bucket: String,
-    pub question: String,
-    pub label: Option<String>,
-    pub driver_id: Option<String>,
-    pub metric: Option<String>,
-    pub operator: Option<String>,
-    pub threshold: Option<String>,
-    pub unit: Option<String>,
-    pub persistence: Option<String>,
-    pub source: Option<String>,
-}
-
-/// A goal to write (no `id`) or change (Invest).
-#[derive(Debug, Clone)]
-pub struct GoalInput {
-    pub id: Option<String>,
-    pub title: String,
-    pub metric: String,
-    pub op: String,
-    pub target: String,
-    pub deadline: Option<String>,
-}
-
-/// A topic to write (no `id`) or change (Invest).
-#[derive(Debug, Clone)]
-pub struct TopicInput {
-    pub id: Option<String>,
-    pub theme: String,
-    pub direction: String,
-    pub symbols: Vec<String>,
-    pub note: Option<String>,
-}
-
 #[cfg(feature = "invest")]
 fn checkup(c: dutiva_core::CheckupView) -> Checkup {
     Checkup {
@@ -3216,14 +3356,7 @@ fn checkup(c: dutiva_core::CheckupView) -> Checkup {
         thesis: c.thesis,
         intent: c.intent,
         shown: c.shown,
-        reason: CheckupReason {
-            kind: c.reason.kind,
-            waiting: c.reason.waiting,
-            bucket: c.reason.bucket,
-            answer: c.reason.answer,
-            question: c.reason.question,
-            heal_left: c.reason.heal_left,
-        },
+        reason: c.reason,
         decide_by: c.decide_by,
         checks: c.checks.into_iter().map(business_check).collect(),
         held: c.held,
@@ -3258,18 +3391,6 @@ fn checkup(c: dutiva_core::CheckupView) -> Checkup {
             })
             .collect(),
     }
-}
-
-#[cfg(feature = "invest")]
-fn driver_inputs(d: Vec<DriverInput>) -> Vec<dutiva_core::DriverInput> {
-    d.into_iter()
-        .map(|d| dutiva_core::DriverInput {
-            id: d.id,
-            text: d.text,
-            category: d.category,
-            checkpoint_date: d.checkpoint_date,
-        })
-        .collect()
 }
 
 /// One goal, with the server's verdict (Invest).
@@ -3326,19 +3447,6 @@ pub struct AlertRule {
     pub editable: bool,
 }
 
-/// One condition of an alert rule (Invest): a measure below, above or
-/// between its thresholds.
-#[derive(Debug, Clone)]
-pub struct RuleCondition {
-    pub id: String,
-    pub metric: String,
-    /// `lt`, `gt` or `between`.
-    pub op: String,
-    pub value: String,
-    pub value2: Option<String>,
-    pub title: String,
-}
-
 /// A check-up to write (no `id`) or change (Invest).
 #[derive(Debug, Clone)]
 pub struct CheckupInput {
@@ -3358,38 +3466,6 @@ pub struct CheckupInput {
     pub review_kind: Option<String>,
     pub review_date: Option<String>,
     pub not_betting_on: Option<String>,
-}
-
-/// One condition to write (no `id`) or change (Invest).
-#[derive(Debug, Clone)]
-pub struct RuleConditionInput {
-    pub id: Option<String>,
-    pub metric: String,
-    pub op: String,
-    pub value: String,
-    pub value2: Option<String>,
-    pub title: String,
-}
-
-/// An alert rule to write (no `id`) or change (Invest).
-#[derive(Debug, Clone)]
-pub struct RuleInput {
-    pub id: Option<String>,
-    pub name: String,
-    pub cadence: String,
-    pub enabled: bool,
-    pub watchlist: bool,
-    pub symbols: Vec<String>,
-    pub conditions: Vec<RuleConditionInput>,
-}
-
-/// A holding and its check-up's state, for Today (Invest).
-#[derive(Debug, Clone)]
-pub struct HeldState {
-    pub symbol: String,
-    pub asset_class: String,
-    pub state: String,
-    pub checkup_id: Option<String>,
 }
 
 /// Everything Check-ups shows (Invest).
@@ -3456,43 +3532,16 @@ fn checkups_of(v: dutiva_core::CheckupsView) -> Checkups {
                 cadence: r.cadence,
                 last_run_at: r.last_run_at,
                 last_run_status: r.last_run_status,
-                conditions: r
-                    .conditions
-                    .into_iter()
-                    .map(|c| RuleCondition {
-                        id: c.id,
-                        metric: c.metric,
-                        op: c.op,
-                        value: c.value,
-                        value2: c.value2,
-                        title: c.title,
-                    })
-                    .collect(),
+                conditions: r.conditions,
                 watchlist: r.watchlist,
                 symbols: r.symbols,
                 editable: r.editable,
             })
             .collect(),
-        held: v
-            .held
-            .into_iter()
-            .map(|h| HeldState {
-                symbol: h.symbol,
-                asset_class: h.asset_class,
-                state: h.state,
-                checkup_id: h.checkup_id,
-            })
-            .collect(),
+        held: v.held,
         waiting: v.waiting,
         read_at: v.read_at,
     }
-}
-
-/// One thing the daily check found overnight, in the holder's language.
-#[derive(Debug, Clone)]
-pub struct OvernightItem {
-    pub id: String,
-    pub text: String,
 }
 
 /// One memory (docs/specs/memory-record.md). Tombstones are never shown.
@@ -10808,15 +10857,7 @@ impl DutivaCore {
     /// What changed overnight, in `lang` (`en` or `fr`), at most five.
     #[cfg(feature = "invest")]
     pub fn overnight(&self, lang: String) -> Result<Vec<OvernightItem>, Failure> {
-        Ok(self
-            .0
-            .overnight(&lang)?
-            .into_iter()
-            .map(|i| OvernightItem {
-                id: i.id,
-                text: i.text,
-            })
-            .collect())
+        Ok(self.0.overnight(&lang)?)
     }
 
     #[cfg(not(feature = "invest"))]
@@ -10940,7 +10981,7 @@ impl DutivaCore {
             intent: checkup.intent,
             reason: checkup.reason,
             archetype: checkup.archetype,
-            drivers: driver_inputs(checkup.drivers),
+            drivers: checkup.drivers,
             drawdown_min: checkup.drawdown_min,
             drawdown_max: checkup.drawdown_max,
             review_kind: checkup.review_kind,
@@ -10969,23 +11010,7 @@ impl DutivaCore {
         check: CheckInput,
         reason: Option<String>,
     ) -> Result<(), Failure> {
-        Ok(self.0.save_check(
-            &thesis_id,
-            &dutiva_core::CheckInput {
-                id: check.id,
-                bucket: check.bucket,
-                question: check.question,
-                label: check.label,
-                driver_id: check.driver_id,
-                metric: check.metric,
-                operator: check.operator,
-                threshold: check.threshold,
-                unit: check.unit,
-                persistence: check.persistence,
-                source: check.source,
-            },
-            reason.as_deref(),
-        )?)
+        Ok(self.0.save_check(&thesis_id, &check, reason.as_deref())?)
     }
 
     #[cfg(not(feature = "invest"))]
@@ -11081,14 +11106,7 @@ impl DutivaCore {
     /// `invalid_date`, `goal_not_found`), the online errors.
     #[cfg(feature = "invest")]
     pub fn save_goal(&self, goal: GoalInput) -> Result<String, Failure> {
-        Ok(self.0.save_goal(&dutiva_core::GoalInput {
-            id: goal.id,
-            title: goal.title,
-            metric: goal.metric,
-            op: goal.op,
-            target: goal.target,
-            deadline: goal.deadline,
-        })?)
+        Ok(self.0.save_goal(&goal)?)
     }
 
     #[cfg(not(feature = "invest"))]
@@ -11120,13 +11138,7 @@ impl DutivaCore {
     /// errors.
     #[cfg(feature = "invest")]
     pub fn save_topic(&self, topic: TopicInput) -> Result<String, Failure> {
-        Ok(self.0.save_topic(&dutiva_core::TopicInput {
-            id: topic.id,
-            theme: topic.theme,
-            direction: topic.direction,
-            symbols: topic.symbols,
-            note: topic.note,
-        })?)
+        Ok(self.0.save_topic(&topic)?)
     }
 
     #[cfg(not(feature = "invest"))]
@@ -11189,26 +11201,7 @@ impl DutivaCore {
     /// `rule_not_editable`), the online errors.
     #[cfg(feature = "invest")]
     pub fn save_rule(&self, rule: RuleInput) -> Result<(), Failure> {
-        Ok(self.0.save_rule(&dutiva_core::RuleInput {
-            id: rule.id,
-            name: rule.name,
-            cadence: rule.cadence,
-            enabled: rule.enabled,
-            watchlist: rule.watchlist,
-            symbols: rule.symbols,
-            conditions: rule
-                .conditions
-                .into_iter()
-                .map(|c| dutiva_core::RuleConditionInput {
-                    id: c.id,
-                    metric: c.metric,
-                    op: c.op,
-                    value: c.value,
-                    value2: c.value2,
-                    title: c.title,
-                })
-                .collect(),
-        })?)
+        Ok(self.0.save_rule(&rule)?)
     }
 
     #[cfg(not(feature = "invest"))]
@@ -11329,18 +11322,7 @@ impl DutivaCore {
     /// the online errors.
     #[cfg(feature = "invest")]
     pub fn draft_trade(&self, trade: NewTrade) -> Result<String, Failure> {
-        Ok(self.0.draft_trade(&dutiva_core::NewTrade {
-            account_id: trade.account_id,
-            symbol: trade.symbol,
-            asset_class: trade.asset_class,
-            side: trade.side,
-            quantity: trade.quantity,
-            mode: trade.mode,
-            order_type: trade.order_type,
-            limit_price: trade.limit_price,
-            requested_price: trade.requested_price,
-            note: trade.note,
-        })?)
+        Ok(self.0.draft_trade(&trade)?)
     }
 
     #[cfg(not(feature = "invest"))]
@@ -11386,16 +11368,7 @@ impl DutivaCore {
     /// the online errors.
     #[cfg(feature = "invest")]
     pub fn record_trade(&self, id: String, record: RecordTrade) -> Result<TradeOutcome, Failure> {
-        Ok(outcome_of(self.0.record_trade(
-            &id,
-            &dutiva_core::trades::RecordTrade {
-                price: record.price,
-                reason: record.reason,
-                expected: record.expected,
-                glass_reason: record.glass_reason,
-                glass: record.glass,
-            },
-        )?))
+        Ok(self.0.record_trade(&id, &record)?)
     }
 
     #[cfg(not(feature = "invest"))]
@@ -11411,15 +11384,7 @@ impl DutivaCore {
     /// online errors.
     #[cfg(feature = "invest")]
     pub fn record_past_trade(&self, trade: NewPastTrade) -> Result<(), Failure> {
-        Ok(self.0.record_past_trade(&dutiva_core::NewPastTrade {
-            account_id: trade.account_id,
-            symbol: trade.symbol,
-            asset_class: trade.asset_class,
-            side: trade.side,
-            quantity: trade.quantity,
-            price: trade.price,
-            filled_on: trade.filled_on,
-        })?)
+        Ok(self.0.record_past_trade(&trade)?)
     }
 
     #[cfg(not(feature = "invest"))]
@@ -11517,14 +11482,7 @@ impl DutivaCore {
     /// `account_not_found`), the online errors.
     #[cfg(feature = "invest")]
     pub fn save_recurring(&self, recurring: RecurringInput) -> Result<(), Failure> {
-        Ok(self.0.save_recurring(&dutiva_core::RecurringInput {
-            id: recurring.id,
-            account_id: recurring.account_id,
-            amount: recurring.amount,
-            cadence: recurring.cadence,
-            next_run_on: recurring.next_run_on,
-            enabled: recurring.enabled,
-        })?)
+        Ok(self.0.save_recurring(&recurring)?)
     }
 
     #[cfg(not(feature = "invest"))]
@@ -11910,14 +11868,9 @@ impl DutivaCore {
         lang: String,
         article: String,
     ) -> Result<TallySent, Failure> {
-        let s = self
+        Ok(self
             .0
-            .tally_interview(thread_id.as_deref(), &text, &lang, &article)?;
-        Ok(TallySent {
-            kind: s.kind,
-            thread_id: s.thread_id,
-            others: s.others,
-        })
+            .tally_interview(thread_id.as_deref(), &text, &lang, &article)?)
     }
 
     #[cfg(not(feature = "invest"))]
@@ -12114,12 +12067,7 @@ impl DutivaCore {
         text: String,
         lang: String,
     ) -> Result<TallySent, Failure> {
-        let s = self.0.tally_send(thread_id.as_deref(), &text, &lang)?;
-        Ok(TallySent {
-            kind: s.kind,
-            thread_id: s.thread_id,
-            others: s.others,
-        })
+        Ok(self.0.tally_send(thread_id.as_deref(), &text, &lang)?)
     }
 
     #[cfg(not(feature = "invest"))]
@@ -24705,7 +24653,7 @@ pub struct _OpsHelmPlanStep {
 }
 
 /// A proposal Helm filed (read here, synced read only; settled through Helm:
-/// [`Core::ops_helm_confirm`], [`Core::ops_helm_dismiss`]).
+/// `Core::ops_helm_confirm`, `Core::ops_helm_dismiss`).
 #[frb(mirror(OpsHelmProposal))]
 pub struct _OpsHelmProposal {
     /// Its id.

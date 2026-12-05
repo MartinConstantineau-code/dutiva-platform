@@ -19,6 +19,8 @@ use time::OffsetDateTime;
 use crate::checkups::{ServerCheckup, instant};
 use crate::error::{CoreError, Result};
 
+pub use dutiva_types::invest::{CheckInput, DriverInput};
+
 /// The kinds of bet (`Archetype`).
 pub const ARCHETYPES: &[&str] = &[
     "compounder",
@@ -334,47 +336,6 @@ pub(crate) fn drawdown_of(x: &ServerCheckup) -> Option<(u32, u32)> {
 }
 
 // ── what the holder writes ────────────────────────────────────────────
-
-/// One thing that must go right, as the holder writes it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DriverInput {
-    /// The driver being kept; `None` for a new one.
-    pub id: Option<String>,
-    /// In the holder's words (240 characters at most).
-    pub text: String,
-    /// One of [`DRIVER_CATEGORIES`].
-    pub category: String,
-    /// A milestone's date to check it by (`YYYY-MM-DD`).
-    pub checkpoint_date: Option<String>,
-}
-
-/// A business check (a deal-breaker or an early warning) as the holder
-/// writes it: the question asked, and how its condition is measured.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CheckInput {
-    /// The check being changed; `None` for a new one.
-    pub id: Option<String>,
-    /// `break` (a deal-breaker) or `drift` (an early warning).
-    pub bucket: String,
-    /// The question (yes means the reason still holds).
-    pub question: String,
-    /// The condition in the holder's own words, when they give some.
-    pub label: Option<String>,
-    /// The driver it tests.
-    pub driver_id: Option<String>,
-    /// What it measures ("Gross margin").
-    pub metric: Option<String>,
-    /// One of [`TRIGGER_OPERATORS`].
-    pub operator: Option<String>,
-    /// The level, as typed (a number, or a few words).
-    pub threshold: Option<String>,
-    /// Its unit ("%").
-    pub unit: Option<String>,
-    /// One of [`TRIGGER_PERSISTENCE`].
-    pub persistence: Option<String>,
-    /// One of [`TRIGGER_SOURCES`].
-    pub source: Option<String>,
-}
 
 fn rejected(code: &str) -> CoreError {
     CoreError::Rejected(code.into())

@@ -49,6 +49,10 @@ use crate::store::Store;
 pub(crate) const ORDERS_KEPT: u32 = 500;
 /// Fills the device reads, newest first.
 pub(crate) const FILLS_KEPT: u32 = 2000;
+pub use dutiva_types::invest::{
+    NewPastTrade, NewTrade, RecordTrade, RecurringInput, StressLeg, TradeBreak, TradeOutcome,
+};
+
 /// A draft older than this ends soon (`DRAFT_EXPIRY_DAYS`).
 const DRAFT_EXPIRY_DAYS: i64 = 7;
 /// The fewest words a reason for an out-of-plan trade takes
@@ -357,21 +361,6 @@ pub struct TradesView {
     pub read_at: Option<String>,
 }
 
-/// One holding under a "what if".
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct StressLeg {
-    /// Ticker.
-    pub symbol: String,
-    /// The company or fund's name.
-    pub name: String,
-    /// Its value now, in the base currency.
-    pub before: Option<String>,
-    /// Its value under the shocks.
-    pub after: Option<String>,
-    /// After less before, signed.
-    pub change: Option<String>,
-}
-
 /// The book under a "what if".
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StressView {
@@ -387,140 +376,6 @@ pub struct StressView {
     pub change_pct: Option<String>,
     /// Each holding, in the portfolio's order.
     pub legs: Vec<StressLeg>,
-}
-
-/// A trade the holder drafts.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NewTrade {
-    /// An active account.
-    pub account_id: String,
-    /// Ticker.
-    pub symbol: String,
-    /// As on the server.
-    pub asset_class: String,
-    /// `buy` or `sell`.
-    pub side: String,
-    /// Units.
-    pub quantity: String,
-    /// `paper` (practice) or `live` (real).
-    pub mode: String,
-    /// `market` or `limit`.
-    pub order_type: String,
-    /// Needed for a limit order.
-    pub limit_price: Option<String>,
-    /// The price the holder expects.
-    pub requested_price: Option<String>,
-    /// The holder's own words.
-    pub note: Option<String>,
-}
-
-/// A trade already made elsewhere, recorded after the fact.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NewPastTrade {
-    /// An active account.
-    pub account_id: String,
-    /// Ticker.
-    pub symbol: String,
-    /// As on the server.
-    pub asset_class: String,
-    /// `buy` or `sell`.
-    pub side: String,
-    /// Units.
-    pub quantity: String,
-    /// The price per unit it went through at.
-    pub price: String,
-    /// The day, `YYYY-MM-DD`, never in the future; today when none.
-    pub filled_on: Option<String>,
-}
-
-/// What the holder sends with "I made this trade".
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct RecordTrade {
-    /// The price they got; the price asked when none.
-    pub price: Option<String>,
-    /// Their reason, for a trade outside the plan.
-    pub reason: Option<String>,
-    /// What they expect to happen (optional).
-    pub expected: Option<String>,
-    /// Their reason for going past a rule they set.
-    pub glass_reason: Option<String>,
-    /// The rules that reason is for (the outcome's `needs`).
-    pub glass: Vec<String>,
-}
-
-/// One part of the Charter's answer: a way the trade is outside the plan,
-/// or a rule it goes past (`PlanBreak`, the Invest repo's
-/// `src/data/charterTypes.ts`). Each field is set only for the keys that
-/// carry it.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct TradeBreak {
-    /// `tier_cap`, `unchecked`, `drawdown_sell`, `monthly_limit`,
-    /// `momentum`, `momentum_unknown`, `headline` or `quiet_hours`.
-    pub key: String,
-    /// The instrument.
-    pub symbol: Option<String>,
-    /// Its share of the portfolio after the trade (`tier_cap`).
-    pub after_pct: Option<String>,
-    /// The share the Charter allows new money to take it to (`tier_cap`).
-    pub limit_pct: Option<String>,
-    /// How far the portfolio is below its high (`drawdown_sell`).
-    pub drawdown_pct: Option<String>,
-    /// Out-of-plan trades passed this month, and the cap
-    /// (`monthly_limit`).
-    pub used: Option<u32>,
-    /// The cap.
-    pub limit: Option<u32>,
-    /// The run's length in days (`momentum`, `momentum_unknown`).
-    pub days: Option<u32>,
-    /// How much it rose (`momentum`).
-    pub rose_pct: Option<String>,
-    /// How fresh the headline is (`headline`).
-    pub hours: Option<u32>,
-    /// Quiet hours, `HH:MM` (`quiet_hours`).
-    pub from: Option<String>,
-    /// Quiet hours' end.
-    pub to: Option<String>,
-}
-
-/// How "I made this trade" went: the server's answer, in parts.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct TradeOutcome {
-    /// `done` (recorded; the book is read again), `cooling` (the wait has
-    /// started, until `cooling_until`), `needs_reason` (outside the plan:
-    /// say why), `reason_short` (fewer than `min_words`), `waiting` (the
-    /// wait isn't over), `guardrail` (it goes past a rule the holder set:
-    /// say why, for each of `needs`).
-    pub kind: String,
-    /// The end of the cooling-off.
-    pub cooling_until: Option<String>,
-    /// The fewest words a reason takes.
-    pub min_words: u32,
-    /// What the holder wrote in their Charter about these, to read again.
-    pub words: Vec<String>,
-    /// How it is outside the plan.
-    pub breaks: Vec<TradeBreak>,
-    /// The rules it goes past.
-    pub glass: Vec<TradeBreak>,
-    /// The rules still needing a reason.
-    pub needs: Vec<String>,
-}
-
-/// A recurring contribution to add (no `id`) or change.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RecurringInput {
-    /// The one to change; none to add one.
-    pub id: Option<String>,
-    /// An active account.
-    pub account_id: String,
-    /// In the account's currency.
-    pub amount: String,
-    /// `weekly` or `monthly`.
-    pub cadence: String,
-    /// The first (or next) day, `YYYY-MM-DD`; unchanged when none, today
-    /// for a new one. Its day of the month anchors the schedule.
-    pub next_run_on: Option<String>,
-    /// Paused when false.
-    pub enabled: bool,
 }
 
 // ── rules ─────────────────────────────────────────────────────────────

@@ -161,7 +161,7 @@ pub struct OpsHelmPlanStep {
     pub offset_days: i32,
 }
 /// A proposal Helm filed (read here, synced read only; settled through Helm:
-/// [`Core::ops_helm_confirm`], [`Core::ops_helm_dismiss`]).
+/// `Core::ops_helm_confirm`, `Core::ops_helm_dismiss`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct OpsHelmProposal {

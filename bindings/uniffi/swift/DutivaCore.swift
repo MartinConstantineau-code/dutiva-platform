@@ -23697,25 +23697,91 @@ public func FfiConverterTypeChatLine_lower(_ value: ChatLine) -> RustBuffer {
 
 
 /**
- * A business check with how it is measured, to write (no `id`) or
- * change.
+ * A business check (a deal-breaker or an early warning) as the holder
+ * writes it: the question asked, and how its condition is measured.
  */
 public struct CheckInput: Equatable, Hashable {
+    /**
+     * The check being changed; `None` for a new one.
+     */
     public var id: String?
+    /**
+     * `break` (a deal-breaker) or `drift` (an early warning).
+     */
     public var bucket: String
+    /**
+     * The question (yes means the reason still holds).
+     */
     public var question: String
+    /**
+     * The condition in the holder's own words, when they give some.
+     */
     public var label: String?
+    /**
+     * The driver it tests.
+     */
     public var driverId: String?
+    /**
+     * What it measures ("Gross margin").
+     */
     public var metric: String?
+    /**
+     * One of `TRIGGER_OPERATORS`.
+     */
     public var `operator`: String?
+    /**
+     * The level, as typed (a number, or a few words).
+     */
     public var threshold: String?
+    /**
+     * Its unit ("%").
+     */
     public var unit: String?
+    /**
+     * One of `TRIGGER_PERSISTENCE`.
+     */
     public var persistence: String?
+    /**
+     * One of `TRIGGER_SOURCES`.
+     */
     public var source: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String?, bucket: String, question: String, label: String?, driverId: String?, metric: String?, `operator`: String?, threshold: String?, unit: String?, persistence: String?, source: String?) {
+    public init(
+        /**
+         * The check being changed; `None` for a new one.
+         */id: String?,
+        /**
+         * `break` (a deal-breaker) or `drift` (an early warning).
+         */bucket: String,
+        /**
+         * The question (yes means the reason still holds).
+         */question: String,
+        /**
+         * The condition in the holder's own words, when they give some.
+         */label: String?,
+        /**
+         * The driver it tests.
+         */driverId: String?,
+        /**
+         * What it measures ("Gross margin").
+         */metric: String?,
+        /**
+         * One of `TRIGGER_OPERATORS`.
+         */`operator`: String?,
+        /**
+         * The level, as typed (a number, or a few words).
+         */threshold: String?,
+        /**
+         * Its unit ("%").
+         */unit: String?,
+        /**
+         * One of `TRIGGER_PERSISTENCE`.
+         */persistence: String?,
+        /**
+         * One of `TRIGGER_SOURCES`.
+         */source: String?) {
         self.id = id
         self.bucket = bucket
         self.question = question
@@ -24467,21 +24533,57 @@ public func FfiConverterTypeCheckupInput_lower(_ value: CheckupInput) -> RustBuf
  */
 public struct CheckupReason: Equatable, Hashable {
     /**
-     * `none`, `waiting`, `ok_waiting`, `reached` or `healing`.
+     * `none` (nothing to add), `waiting` (questions waiting, nothing
+     * checked yet), `ok_waiting` (nothing reached, but questions are
+     * waiting), `reached` (a check was reached) or `healing` (nothing
+     * reached now; it heals after more clean checks).
      */
     public var kind: String
+    /**
+     * Questions waiting for an answer.
+     */
     public var waiting: UInt32
+    /**
+     * For `reached`: `break` or `drift`.
+     */
     public var bucket: String?
+    /**
+     * For `reached`: `no`, or `unsure` (twice).
+     */
     public var answer: String?
+    /**
+     * For `reached`: the question.
+     */
     public var question: String?
+    /**
+     * For `healing`: clean checks still to come.
+     */
     public var healLeft: UInt32
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
     public init(
         /**
-         * `none`, `waiting`, `ok_waiting`, `reached` or `healing`.
-         */kind: String, waiting: UInt32, bucket: String?, answer: String?, question: String?, healLeft: UInt32) {
+         * `none` (nothing to add), `waiting` (questions waiting, nothing
+         * checked yet), `ok_waiting` (nothing reached, but questions are
+         * waiting), `reached` (a check was reached) or `healing` (nothing
+         * reached now; it heals after more clean checks).
+         */kind: String,
+        /**
+         * Questions waiting for an answer.
+         */waiting: UInt32,
+        /**
+         * For `reached`: `break` or `drift`.
+         */bucket: String?,
+        /**
+         * For `reached`: `no`, or `unsure` (twice).
+         */answer: String?,
+        /**
+         * For `reached`: the question.
+         */question: String?,
+        /**
+         * For `healing`: clean checks still to come.
+         */healLeft: UInt32) {
         self.kind = kind
         self.waiting = waiting
         self.bucket = bucket
@@ -25515,17 +25617,41 @@ public func FfiConverterTypeDayCard_lower(_ value: DayCard) -> RustBuffer {
 
 
 /**
- * One thing that must go right, to write (no `id`) or keep.
+ * One thing that must go right, as the holder writes it.
  */
 public struct DriverInput: Equatable, Hashable {
+    /**
+     * The driver being kept; `None` for a new one.
+     */
     public var id: String?
+    /**
+     * In the holder's words (240 characters at most).
+     */
     public var text: String
+    /**
+     * One of `DRIVER_CATEGORIES`.
+     */
     public var category: String
+    /**
+     * A milestone's date to check it by (`YYYY-MM-DD`).
+     */
     public var checkpointDate: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String?, text: String, category: String, checkpointDate: String?) {
+    public init(
+        /**
+         * The driver being kept; `None` for a new one.
+         */id: String?,
+        /**
+         * In the holder's words (240 characters at most).
+         */text: String,
+        /**
+         * One of `DRIVER_CATEGORIES`.
+         */category: String,
+        /**
+         * A milestone's date to check it by (`YYYY-MM-DD`).
+         */checkpointDate: String?) {
         self.id = id
         self.text = text
         self.category = category
@@ -26272,19 +26398,57 @@ public func FfiConverterTypeGlanceDay_lower(_ value: GlanceDay) -> RustBuffer {
 
 
 /**
- * A goal to write (no `id`) or change (Invest).
+ * A goal as the holder writes it.
  */
 public struct GoalInput: Equatable, Hashable {
+    /**
+     * The goal being changed; `None` for a new one.
+     */
     public var id: String?
+    /**
+     * The holder's name for it.
+     */
     public var title: String
+    /**
+     * What it measures: `book_value`, `cash_pct`, `max_weight_pct`,
+     * `unrealized_gain_pct`, `thesis_coverage` or `position_count`.
+     */
     public var metric: String
+    /**
+     * `gte` (at least) or `lte` (at most).
+     */
     public var op: String
+    /**
+     * The target, as typed.
+     */
     public var target: String
+    /**
+     * By when (`YYYY-MM-DD`), when there is a day.
+     */
     public var deadline: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String?, title: String, metric: String, op: String, target: String, deadline: String?) {
+    public init(
+        /**
+         * The goal being changed; `None` for a new one.
+         */id: String?,
+        /**
+         * The holder's name for it.
+         */title: String,
+        /**
+         * What it measures: `book_value`, `cash_pct`, `max_weight_pct`,
+         * `unrealized_gain_pct`, `thesis_coverage` or `position_count`.
+         */metric: String,
+        /**
+         * `gte` (at least) or `lte` (at most).
+         */op: String,
+        /**
+         * The target, as typed.
+         */target: String,
+        /**
+         * By when (`YYYY-MM-DD`), when there is a day.
+         */deadline: String?) {
         self.id = id
         self.title = title
         self.metric = metric
@@ -27087,17 +27251,41 @@ public func FfiConverterTypeHeadline_lower(_ value: Headline) -> RustBuffer {
 
 
 /**
- * A holding and its check-up's state, for Today (Invest).
+ * A holding and the state of its check-up, for Today.
  */
 public struct HeldState: Equatable, Hashable {
+    /**
+     * Ticker.
+     */
     public var symbol: String
+    /**
+     * As on the server.
+     */
     public var assetClass: String
+    /**
+     * Its check-up's shown status; `unscanned` without one.
+     */
     public var state: String
+    /**
+     * Its check-up, when there is one.
+     */
     public var checkupId: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(symbol: String, assetClass: String, state: String, checkupId: String?) {
+    public init(
+        /**
+         * Ticker.
+         */symbol: String,
+        /**
+         * As on the server.
+         */assetClass: String,
+        /**
+         * Its check-up's shown status; `unscanned` without one.
+         */state: String,
+        /**
+         * Its check-up, when there is one.
+         */checkupId: String?) {
         self.symbol = symbol
         self.assetClass = assetClass
         self.state = state
@@ -39597,25 +39785,61 @@ public func FfiConverterTypeNewMemory_lower(_ value: NewMemory) -> RustBuffer {
 
 
 /**
- * A trade already made elsewhere (Invest).
+ * A trade already made elsewhere, recorded after the fact.
  */
 public struct NewPastTrade: Equatable, Hashable {
+    /**
+     * An active account.
+     */
     public var accountId: String
+    /**
+     * Ticker.
+     */
     public var symbol: String
+    /**
+     * As on the server.
+     */
     public var assetClass: String
+    /**
+     * `buy` or `sell`.
+     */
     public var side: String
+    /**
+     * Units.
+     */
     public var quantity: String
+    /**
+     * The price per unit it went through at.
+     */
     public var price: String
     /**
-     * `YYYY-MM-DD`; today when none.
+     * The day, `YYYY-MM-DD`, never in the future; today when none.
      */
     public var filledOn: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(accountId: String, symbol: String, assetClass: String, side: String, quantity: String, price: String, 
+    public init(
         /**
-         * `YYYY-MM-DD`; today when none.
+         * An active account.
+         */accountId: String,
+        /**
+         * Ticker.
+         */symbol: String,
+        /**
+         * As on the server.
+         */assetClass: String,
+        /**
+         * `buy` or `sell`.
+         */side: String,
+        /**
+         * Units.
+         */quantity: String,
+        /**
+         * The price per unit it went through at.
+         */price: String,
+        /**
+         * The day, `YYYY-MM-DD`, never in the future; today when none.
          */filledOn: String?) {
         self.accountId = accountId
         self.symbol = symbol
@@ -39680,23 +39904,83 @@ public func FfiConverterTypeNewPastTrade_lower(_ value: NewPastTrade) -> RustBuf
 
 
 /**
- * A trade the holder drafts (Invest).
+ * A trade the holder drafts.
  */
 public struct NewTrade: Equatable, Hashable {
+    /**
+     * An active account.
+     */
     public var accountId: String
+    /**
+     * Ticker.
+     */
     public var symbol: String
+    /**
+     * As on the server.
+     */
     public var assetClass: String
+    /**
+     * `buy` or `sell`.
+     */
     public var side: String
+    /**
+     * Units.
+     */
     public var quantity: String
+    /**
+     * `paper` (practice) or `live` (real).
+     */
     public var mode: String
+    /**
+     * `market` or `limit`.
+     */
     public var orderType: String
+    /**
+     * Needed for a limit order.
+     */
     public var limitPrice: String?
+    /**
+     * The price the holder expects.
+     */
     public var requestedPrice: String?
+    /**
+     * The holder's own words.
+     */
     public var note: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(accountId: String, symbol: String, assetClass: String, side: String, quantity: String, mode: String, orderType: String, limitPrice: String?, requestedPrice: String?, note: String?) {
+    public init(
+        /**
+         * An active account.
+         */accountId: String,
+        /**
+         * Ticker.
+         */symbol: String,
+        /**
+         * As on the server.
+         */assetClass: String,
+        /**
+         * `buy` or `sell`.
+         */side: String,
+        /**
+         * Units.
+         */quantity: String,
+        /**
+         * `paper` (practice) or `live` (real).
+         */mode: String,
+        /**
+         * `market` or `limit`.
+         */orderType: String,
+        /**
+         * Needed for a limit order.
+         */limitPrice: String?,
+        /**
+         * The price the holder expects.
+         */requestedPrice: String?,
+        /**
+         * The holder's own words.
+         */note: String?) {
         self.accountId = accountId
         self.symbol = symbol
         self.assetClass = assetClass
@@ -44354,7 +44638,7 @@ public func FfiConverterTypeOpsHelmPlanStep_lower(_ value: OpsHelmPlanStep) -> R
 
 /**
  * A proposal Helm filed (read here, synced read only; settled through Helm:
- * [`Core::ops_helm_confirm`], [`Core::ops_helm_dismiss`]).
+ * `Core::ops_helm_confirm`, `Core::ops_helm_dismiss`).
  */
 public struct OpsHelmProposal: Equatable, Hashable {
     /**
@@ -48245,15 +48529,27 @@ public func FfiConverterTypeOpsWorkflowRun_lower(_ value: OpsWorkflowRun) -> Rus
 
 
 /**
- * One thing the daily check found overnight, in the holder's language.
+ * One thing that changed overnight, in the holder's language.
  */
 public struct OvernightItem: Equatable, Hashable {
+    /**
+     * Server id.
+     */
     public var id: String
+    /**
+     * The server's words.
+     */
     public var text: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, text: String) {
+    public init(
+        /**
+         * Server id.
+         */id: String,
+        /**
+         * The server's words.
+         */text: String) {
         self.id = id
         self.text = text
     }
@@ -53479,18 +53775,48 @@ public func FfiConverterTypeRecordLine_lower(_ value: RecordLine) -> RustBuffer 
 
 
 /**
- * What "I made this trade" sends (Invest).
+ * What the holder sends with "I made this trade".
  */
 public struct RecordTrade: Equatable, Hashable {
+    /**
+     * The price they got; the price asked when none.
+     */
     public var price: String?
+    /**
+     * Their reason, for a trade outside the plan.
+     */
     public var reason: String?
+    /**
+     * What they expect to happen (optional).
+     */
     public var expected: String?
+    /**
+     * Their reason for going past a rule they set.
+     */
     public var glassReason: String?
+    /**
+     * The rules that reason is for (the outcome's `needs`).
+     */
     public var glass: [String]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(price: String?, reason: String?, expected: String?, glassReason: String?, glass: [String]) {
+    public init(
+        /**
+         * The price they got; the price asked when none.
+         */price: String?,
+        /**
+         * Their reason, for a trade outside the plan.
+         */reason: String?,
+        /**
+         * What they expect to happen (optional).
+         */expected: String?,
+        /**
+         * Their reason for going past a rule they set.
+         */glassReason: String?,
+        /**
+         * The rules that reason is for (the outcome's `needs`).
+         */glass: [String]) {
         self.price = price
         self.reason = reason
         self.expected = expected
@@ -53635,19 +53961,57 @@ public func FfiConverterTypeRecurring_lower(_ value: Recurring) -> RustBuffer {
 
 
 /**
- * A recurring contribution to add (no `id`) or change (Invest).
+ * A recurring contribution to add (no `id`) or change.
  */
 public struct RecurringInput: Equatable, Hashable {
+    /**
+     * The one to change; none to add one.
+     */
     public var id: String?
+    /**
+     * An active account.
+     */
     public var accountId: String
+    /**
+     * In the account's currency.
+     */
     public var amount: String
+    /**
+     * `weekly` or `monthly`.
+     */
     public var cadence: String
+    /**
+     * The first (or next) day, `YYYY-MM-DD`; unchanged when none, today
+     * for a new one. Its day of the month anchors the schedule.
+     */
     public var nextRunOn: String?
+    /**
+     * Paused when false.
+     */
     public var enabled: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String?, accountId: String, amount: String, cadence: String, nextRunOn: String?, enabled: Bool) {
+    public init(
+        /**
+         * The one to change; none to add one.
+         */id: String?,
+        /**
+         * An active account.
+         */accountId: String,
+        /**
+         * In the account's currency.
+         */amount: String,
+        /**
+         * `weekly` or `monthly`.
+         */cadence: String,
+        /**
+         * The first (or next) day, `YYYY-MM-DD`; unchanged when none, today
+         * for a new one. Its day of the month anchors the schedule.
+         */nextRunOn: String?,
+        /**
+         * Paused when false.
+         */enabled: Bool) {
         self.id = id
         self.accountId = accountId
         self.amount = amount
@@ -54381,26 +54745,57 @@ public func FfiConverterTypeRiskRead_lower(_ value: RiskRead) -> RustBuffer {
 
 
 /**
- * One condition of an alert rule (Invest): a measure below, above or
- * between its thresholds.
+ * One condition of an alert rule.
  */
 public struct RuleCondition: Equatable, Hashable {
+    /**
+     * Its id within the rule (alerts follow it, so a renamed condition
+     * doesn't fire again).
+     */
     public var id: String
+    /**
+     * One of `RULE_METRICS`.
+     */
     public var metric: String
     /**
-     * `lt`, `gt` or `between`.
+     * `lt` (below), `gt` (above) or `between`.
      */
     public var op: String
+    /**
+     * The threshold, as a plain number (`5.5`, `-3`).
+     */
     public var value: String
+    /**
+     * The other end, for `between`.
+     */
     public var value2: String?
+    /**
+     * What the alert says when it fires.
+     */
     public var title: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, metric: String, 
+    public init(
         /**
-         * `lt`, `gt` or `between`.
-         */op: String, value: String, value2: String?, title: String) {
+         * Its id within the rule (alerts follow it, so a renamed condition
+         * doesn't fire again).
+         */id: String,
+        /**
+         * One of `RULE_METRICS`.
+         */metric: String,
+        /**
+         * `lt` (below), `gt` (above) or `between`.
+         */op: String,
+        /**
+         * The threshold, as a plain number (`5.5`, `-3`).
+         */value: String,
+        /**
+         * The other end, for `between`.
+         */value2: String?,
+        /**
+         * What the alert says when it fires.
+         */title: String) {
         self.id = id
         self.metric = metric
         self.op = op
@@ -54461,19 +54856,55 @@ public func FfiConverterTypeRuleCondition_lower(_ value: RuleCondition) -> RustB
 
 
 /**
- * One condition to write (no `id`) or change (Invest).
+ * One condition as the holder writes it.
  */
 public struct RuleConditionInput: Equatable, Hashable {
+    /**
+     * The condition being changed; `None` for a new one.
+     */
     public var id: String?
+    /**
+     * One of `RULE_METRICS`.
+     */
     public var metric: String
+    /**
+     * `lt`, `gt` or `between`.
+     */
     public var op: String
+    /**
+     * The threshold, as typed (`5,5` reads as 5.5).
+     */
     public var value: String
+    /**
+     * The other end, for `between`.
+     */
     public var value2: String?
+    /**
+     * What the alert says when it fires.
+     */
     public var title: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String?, metric: String, op: String, value: String, value2: String?, title: String) {
+    public init(
+        /**
+         * The condition being changed; `None` for a new one.
+         */id: String?,
+        /**
+         * One of `RULE_METRICS`.
+         */metric: String,
+        /**
+         * `lt`, `gt` or `between`.
+         */op: String,
+        /**
+         * The threshold, as typed (`5,5` reads as 5.5).
+         */value: String,
+        /**
+         * The other end, for `between`.
+         */value2: String?,
+        /**
+         * What the alert says when it fires.
+         */title: String) {
         self.id = id
         self.metric = metric
         self.op = op
@@ -54534,20 +54965,62 @@ public func FfiConverterTypeRuleConditionInput_lower(_ value: RuleConditionInput
 
 
 /**
- * An alert rule to write (no `id`) or change (Invest).
+ * An alert rule as the holder writes it.
  */
 public struct RuleInput: Equatable, Hashable {
+    /**
+     * The rule being changed; `None` for a new one.
+     */
     public var id: String?
+    /**
+     * The holder's name for it.
+     */
     public var name: String
+    /**
+     * `manual`, `daily`, `weekly` or `monthly`.
+     */
     public var cadence: String
+    /**
+     * Whether it runs.
+     */
     public var enabled: Bool
+    /**
+     * Everything held and watched.
+     */
     public var watchlist: Bool
+    /**
+     * Tickers it watches by name.
+     */
     public var symbols: [String]
+    /**
+     * Its conditions, one to six.
+     */
     public var conditions: [RuleConditionInput]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String?, name: String, cadence: String, enabled: Bool, watchlist: Bool, symbols: [String], conditions: [RuleConditionInput]) {
+    public init(
+        /**
+         * The rule being changed; `None` for a new one.
+         */id: String?,
+        /**
+         * The holder's name for it.
+         */name: String,
+        /**
+         * `manual`, `daily`, `weekly` or `monthly`.
+         */cadence: String,
+        /**
+         * Whether it runs.
+         */enabled: Bool,
+        /**
+         * Everything held and watched.
+         */watchlist: Bool,
+        /**
+         * Tickers it watches by name.
+         */symbols: [String],
+        /**
+         * Its conditions, one to six.
+         */conditions: [RuleConditionInput]) {
         self.id = id
         self.name = name
         self.cadence = cadence
@@ -61408,18 +61881,48 @@ public func FfiConverterTypeStress_lower(_ value: Stress) -> RustBuffer {
 
 
 /**
- * One holding under a "what if" (Invest).
+ * One holding under a "what if".
  */
 public struct StressLeg: Equatable, Hashable {
+    /**
+     * Ticker.
+     */
     public var symbol: String
+    /**
+     * The company or fund's name.
+     */
     public var name: String
+    /**
+     * Its value now, in the base currency.
+     */
     public var before: String?
+    /**
+     * Its value under the shocks.
+     */
     public var after: String?
+    /**
+     * After less before, signed.
+     */
     public var change: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(symbol: String, name: String, before: String?, after: String?, change: String?) {
+    public init(
+        /**
+         * Ticker.
+         */symbol: String,
+        /**
+         * The company or fund's name.
+         */name: String,
+        /**
+         * Its value now, in the base currency.
+         */before: String?,
+        /**
+         * Its value under the shocks.
+         */after: String?,
+        /**
+         * After less before, signed.
+         */change: String?) {
         self.symbol = symbol
         self.name = name
         self.before = before
@@ -61766,21 +62269,39 @@ public func FfiConverterTypeTallyMessage_lower(_ value: TallyMessage) -> RustBuf
 
 
 /**
- * How sending a message went (Invest): `reply` or `crisis`.
+ * How sending a message went.
  */
 public struct TallySent: Equatable, Hashable {
+    /**
+     * `reply` (Tally answered; the thread is read again) or `crisis`
+     * (the message carried a crisis signal: it was not sent, or the
+     * server answered with its fixed words).
+     */
     public var kind: String
+    /**
+     * The thread it landed in; none for a crisis turn kept on the
+     * device.
+     */
     public var threadId: String?
     /**
-     * A crisis about someone else being hurt: 911 first.
+     * A crisis turn about someone else being hurt: 911 first.
      */
     public var others: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(kind: String, threadId: String?, 
+    public init(
         /**
-         * A crisis about someone else being hurt: 911 first.
+         * `reply` (Tally answered; the thread is read again) or `crisis`
+         * (the message carried a crisis signal: it was not sent, or the
+         * server answered with its fixed words).
+         */kind: String,
+        /**
+         * The thread it landed in; none for a crisis turn kept on the
+         * device.
+         */threadId: String?,
+        /**
+         * A crisis turn about someone else being hurt: 911 first.
          */others: Bool) {
         self.kind = kind
         self.threadId = threadId
@@ -62111,18 +62632,50 @@ public func FfiConverterTypeThesisFinding_lower(_ value: ThesisFinding) -> RustB
 
 
 /**
- * A topic to write (no `id`) or change (Invest).
+ * A topic as the holder writes it.
  */
 public struct TopicInput: Equatable, Hashable {
+    /**
+     * The topic being changed; `None` for a new one.
+     */
     public var id: String?
+    /**
+     * `economy`, `policy`, `sector`, `currency`, `geopolitical` or
+     * `company`.
+     */
     public var theme: String
+    /**
+     * `tailwind`, `headwind` or `monitor`.
+     */
     public var direction: String
+    /**
+     * The holdings it touches; none for the whole portfolio.
+     */
     public var symbols: [String]
+    /**
+     * What to keep an eye on, in the holder's words.
+     */
     public var note: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String?, theme: String, direction: String, symbols: [String], note: String?) {
+    public init(
+        /**
+         * The topic being changed; `None` for a new one.
+         */id: String?,
+        /**
+         * `economy`, `policy`, `sector`, `currency`, `geopolitical` or
+         * `company`.
+         */theme: String,
+        /**
+         * `tailwind`, `headwind` or `monitor`.
+         */direction: String,
+        /**
+         * The holdings it touches; none for the whole portfolio.
+         */symbols: [String],
+        /**
+         * What to keep an eye on, in the holder's words.
+         */note: String?) {
         self.id = id
         self.theme = theme
         self.direction = direction
@@ -62455,25 +63008,104 @@ public func FfiConverterTypeTrade_lower(_ value: Trade) -> RustBuffer {
 
 
 /**
- * One part of the Charter's answer (Invest).
+ * One part of the Charter's answer: a way the trade is outside the plan,
+ * or a rule it goes past (`PlanBreak`, the Invest repo's
+ * `src/data/charterTypes.ts`). Each field is set only for the keys that
+ * carry it.
  */
 public struct TradeBreak: Equatable, Hashable {
+    /**
+     * `tier_cap`, `unchecked`, `drawdown_sell`, `monthly_limit`,
+     * `momentum`, `momentum_unknown`, `headline` or `quiet_hours`.
+     */
     public var key: String
+    /**
+     * The instrument.
+     */
     public var symbol: String?
+    /**
+     * Its share of the portfolio after the trade (`tier_cap`).
+     */
     public var afterPct: String?
+    /**
+     * The share the Charter allows new money to take it to (`tier_cap`).
+     */
     public var limitPct: String?
+    /**
+     * How far the portfolio is below its high (`drawdown_sell`).
+     */
     public var drawdownPct: String?
+    /**
+     * Out-of-plan trades passed this month, and the cap
+     * (`monthly_limit`).
+     */
     public var used: UInt32?
+    /**
+     * The cap.
+     */
     public var limit: UInt32?
+    /**
+     * The run's length in days (`momentum`, `momentum_unknown`).
+     */
     public var days: UInt32?
+    /**
+     * How much it rose (`momentum`).
+     */
     public var rosePct: String?
+    /**
+     * How fresh the headline is (`headline`).
+     */
     public var hours: UInt32?
+    /**
+     * Quiet hours, `HH:MM` (`quiet_hours`).
+     */
     public var from: String?
+    /**
+     * Quiet hours' end.
+     */
     public var to: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(key: String, symbol: String?, afterPct: String?, limitPct: String?, drawdownPct: String?, used: UInt32?, limit: UInt32?, days: UInt32?, rosePct: String?, hours: UInt32?, from: String?, to: String?) {
+    public init(
+        /**
+         * `tier_cap`, `unchecked`, `drawdown_sell`, `monthly_limit`,
+         * `momentum`, `momentum_unknown`, `headline` or `quiet_hours`.
+         */key: String,
+        /**
+         * The instrument.
+         */symbol: String?,
+        /**
+         * Its share of the portfolio after the trade (`tier_cap`).
+         */afterPct: String?,
+        /**
+         * The share the Charter allows new money to take it to (`tier_cap`).
+         */limitPct: String?,
+        /**
+         * How far the portfolio is below its high (`drawdown_sell`).
+         */drawdownPct: String?,
+        /**
+         * Out-of-plan trades passed this month, and the cap
+         * (`monthly_limit`).
+         */used: UInt32?,
+        /**
+         * The cap.
+         */limit: UInt32?,
+        /**
+         * The run's length in days (`momentum`, `momentum_unknown`).
+         */days: UInt32?,
+        /**
+         * How much it rose (`momentum`).
+         */rosePct: String?,
+        /**
+         * How fresh the headline is (`headline`).
+         */hours: UInt32?,
+        /**
+         * Quiet hours, `HH:MM` (`quiet_hours`).
+         */from: String?,
+        /**
+         * Quiet hours' end.
+         */to: String?) {
         self.key = key
         self.symbol = symbol
         self.afterPct = afterPct
@@ -62613,21 +63245,70 @@ public func FfiConverterTypeTradeFill_lower(_ value: TradeFill) -> RustBuffer {
 
 
 /**
- * How "I made this trade" went (Invest): `done`, `cooling`,
- * `needs_reason`, `reason_short`, `waiting` or `guardrail`.
+ * How "I made this trade" went: the server's answer, in parts.
  */
 public struct TradeOutcome: Equatable, Hashable {
+    /**
+     * `done` (recorded; the book is read again), `cooling` (the wait has
+     * started, until `cooling_until`), `needs_reason` (outside the plan:
+     * say why), `reason_short` (fewer than `min_words`), `waiting` (the
+     * wait isn't over), `guardrail` (it goes past a rule the holder set:
+     * say why, for each of `needs`).
+     */
     public var kind: String
+    /**
+     * The end of the cooling-off.
+     */
     public var coolingUntil: String?
+    /**
+     * The fewest words a reason takes.
+     */
     public var minWords: UInt32
+    /**
+     * What the holder wrote in their Charter about these, to read again.
+     */
     public var words: [String]
+    /**
+     * How it is outside the plan.
+     */
     public var breaks: [TradeBreak]
+    /**
+     * The rules it goes past.
+     */
     public var glass: [TradeBreak]
+    /**
+     * The rules still needing a reason.
+     */
     public var needs: [String]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(kind: String, coolingUntil: String?, minWords: UInt32, words: [String], breaks: [TradeBreak], glass: [TradeBreak], needs: [String]) {
+    public init(
+        /**
+         * `done` (recorded; the book is read again), `cooling` (the wait has
+         * started, until `cooling_until`), `needs_reason` (outside the plan:
+         * say why), `reason_short` (fewer than `min_words`), `waiting` (the
+         * wait isn't over), `guardrail` (it goes past a rule the holder set:
+         * say why, for each of `needs`).
+         */kind: String,
+        /**
+         * The end of the cooling-off.
+         */coolingUntil: String?,
+        /**
+         * The fewest words a reason takes.
+         */minWords: UInt32,
+        /**
+         * What the holder wrote in their Charter about these, to read again.
+         */words: [String],
+        /**
+         * How it is outside the plan.
+         */breaks: [TradeBreak],
+        /**
+         * The rules it goes past.
+         */glass: [TradeBreak],
+        /**
+         * The rules still needing a reason.
+         */needs: [String]) {
         self.kind = kind
         self.coolingUntil = coolingUntil
         self.minWords = minWords
@@ -62776,15 +63457,27 @@ public func FfiConverterTypeTrades_lower(_ value: Trades) -> RustBuffer {
 
 
 /**
- * One day on the trend: the server's value of the whole book.
+ * One day on the trend.
  */
 public struct TrendPoint: Equatable, Hashable {
+    /**
+     * `YYYY-MM-DD`.
+     */
     public var day: String
+    /**
+     * The book's value that day, exact.
+     */
     public var value: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(day: String, value: String) {
+    public init(
+        /**
+         * `YYYY-MM-DD`.
+         */day: String,
+        /**
+         * The book's value that day, exact.
+         */value: String) {
         self.day = day
         self.value = value
     }
