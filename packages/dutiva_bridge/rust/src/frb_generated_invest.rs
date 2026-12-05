@@ -3021,7 +3021,7 @@ fn wire__crate__api__invest__InvestCore_draft_trade_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
             >>::sse_decode(&mut deserializer);
-            let api_trade = <crate::api::core::NewTrade>::sse_decode(&mut deserializer);
+            let api_trade = <crate::api::invest::NewTrade>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4351,7 +4351,7 @@ fn wire__crate__api__invest__InvestCore_record_past_trade_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
             >>::sse_decode(&mut deserializer);
-            let api_trade = <crate::api::core::NewPastTrade>::sse_decode(&mut deserializer);
+            let api_trade = <crate::api::invest::NewPastTrade>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4462,7 +4462,7 @@ fn wire__crate__api__invest__InvestCore_record_trade_impl(
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
             >>::sse_decode(&mut deserializer);
             let api_id = <String>::sse_decode(&mut deserializer);
-            let api_record = <crate::api::core::RecordTrade>::sse_decode(&mut deserializer);
+            let api_record = <crate::api::invest::RecordTrade>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4970,7 +4970,7 @@ fn wire__crate__api__invest__InvestCore_save_check_impl(
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
             >>::sse_decode(&mut deserializer);
             let api_thesis_id = <String>::sse_decode(&mut deserializer);
-            let api_check = <crate::api::core::CheckInput>::sse_decode(&mut deserializer);
+            let api_check = <crate::api::invest::CheckInput>::sse_decode(&mut deserializer);
             let api_reason = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
@@ -5026,7 +5026,7 @@ fn wire__crate__api__invest__InvestCore_save_checkup_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
             >>::sse_decode(&mut deserializer);
-            let api_checkup = <crate::api::core::CheckupInput>::sse_decode(&mut deserializer);
+            let api_checkup = <crate::api::invest::CheckupInput>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -5079,7 +5079,7 @@ fn wire__crate__api__invest__InvestCore_save_goal_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
             >>::sse_decode(&mut deserializer);
-            let api_goal = <crate::api::core::GoalInput>::sse_decode(&mut deserializer);
+            let api_goal = <crate::api::invest::GoalInput>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -5183,7 +5183,7 @@ fn wire__crate__api__invest__InvestCore_save_recurring_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
             >>::sse_decode(&mut deserializer);
-            let api_recurring = <crate::api::core::RecurringInput>::sse_decode(&mut deserializer);
+            let api_recurring = <crate::api::invest::RecurringInput>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -5236,7 +5236,7 @@ fn wire__crate__api__invest__InvestCore_save_rule_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
             >>::sse_decode(&mut deserializer);
-            let api_rule = <crate::api::core::RuleInput>::sse_decode(&mut deserializer);
+            let api_rule = <crate::api::invest::RuleInput>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -5288,7 +5288,7 @@ fn wire__crate__api__invest__InvestCore_save_scenario_impl(
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
             >>::sse_decode(&mut deserializer);
             let api_name = <String>::sse_decode(&mut deserializer);
-            let api_shocks = <Vec<crate::api::core::StressShock>>::sse_decode(&mut deserializer);
+            let api_shocks = <Vec<crate::api::invest::StressShock>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -5342,7 +5342,7 @@ fn wire__crate__api__invest__InvestCore_save_topic_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
             >>::sse_decode(&mut deserializer);
-            let api_topic = <crate::api::core::TopicInput>::sse_decode(&mut deserializer);
+            let api_topic = <crate::api::invest::TopicInput>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -6316,7 +6316,7 @@ fn wire__crate__api__invest__InvestCore_stress_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
             >>::sse_decode(&mut deserializer);
-            let api_shocks = <Vec<crate::api::core::StressShock>>::sse_decode(&mut deserializer);
+            let api_shocks = <Vec<crate::api::invest::StressShock>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -7518,7 +7518,7 @@ const _: fn() = || {
         let _: String = ChatLine.content;
     }
     {
-        let CheckInput = None::<crate::api::core::CheckInput>.unwrap();
+        let CheckInput = None::<crate::api::invest::CheckInput>.unwrap();
         let _: Option<String> = CheckInput.id;
         let _: String = CheckInput.bucket;
         let _: String = CheckInput.question;
@@ -7532,7 +7532,7 @@ const _: fn() = || {
         let _: Option<String> = CheckInput.source;
     }
     {
-        let CheckupReason = None::<crate::api::core::CheckupReason>.unwrap();
+        let CheckupReason = None::<crate::api::invest::CheckupReason>.unwrap();
         let _: String = CheckupReason.kind;
         let _: u32 = CheckupReason.waiting;
         let _: Option<String> = CheckupReason.bucket;
@@ -7547,14 +7547,14 @@ const _: fn() = || {
         let _: Vec<String> = CompiledLine.args;
     }
     {
-        let DriverInput = None::<crate::api::core::DriverInput>.unwrap();
+        let DriverInput = None::<crate::api::invest::DriverInput>.unwrap();
         let _: Option<String> = DriverInput.id;
         let _: String = DriverInput.text;
         let _: String = DriverInput.category;
         let _: Option<String> = DriverInput.checkpoint_date;
     }
     {
-        let GoalInput = None::<crate::api::core::GoalInput>.unwrap();
+        let GoalInput = None::<crate::api::invest::GoalInput>.unwrap();
         let _: Option<String> = GoalInput.id;
         let _: String = GoalInput.title;
         let _: String = GoalInput.metric;
@@ -7563,7 +7563,7 @@ const _: fn() = || {
         let _: Option<String> = GoalInput.deadline;
     }
     {
-        let HeldState = None::<crate::api::core::HeldState>.unwrap();
+        let HeldState = None::<crate::api::invest::HeldState>.unwrap();
         let _: String = HeldState.symbol;
         let _: String = HeldState.asset_class;
         let _: String = HeldState.state;
@@ -7590,7 +7590,7 @@ const _: fn() = || {
         let _: bool = NewMemory.imported;
     }
     {
-        let NewPastTrade = None::<crate::api::core::NewPastTrade>.unwrap();
+        let NewPastTrade = None::<crate::api::invest::NewPastTrade>.unwrap();
         let _: String = NewPastTrade.account_id;
         let _: String = NewPastTrade.symbol;
         let _: String = NewPastTrade.asset_class;
@@ -7600,7 +7600,7 @@ const _: fn() = || {
         let _: Option<String> = NewPastTrade.filled_on;
     }
     {
-        let NewTrade = None::<crate::api::core::NewTrade>.unwrap();
+        let NewTrade = None::<crate::api::invest::NewTrade>.unwrap();
         let _: String = NewTrade.account_id;
         let _: String = NewTrade.symbol;
         let _: String = NewTrade.asset_class;
@@ -7613,7 +7613,7 @@ const _: fn() = || {
         let _: Option<String> = NewTrade.note;
     }
     {
-        let OvernightItem = None::<crate::api::core::OvernightItem>.unwrap();
+        let OvernightItem = None::<crate::api::invest::OvernightItem>.unwrap();
         let _: String = OvernightItem.id;
         let _: String = OvernightItem.text;
     }
@@ -7625,7 +7625,7 @@ const _: fn() = || {
         let _: bool = OwnModel.cloud;
     }
     {
-        let RecordTrade = None::<crate::api::core::RecordTrade>.unwrap();
+        let RecordTrade = None::<crate::api::invest::RecordTrade>.unwrap();
         let _: Option<String> = RecordTrade.price;
         let _: Option<String> = RecordTrade.reason;
         let _: Option<String> = RecordTrade.expected;
@@ -7633,7 +7633,7 @@ const _: fn() = || {
         let _: Vec<String> = RecordTrade.glass;
     }
     {
-        let RecurringInput = None::<crate::api::core::RecurringInput>.unwrap();
+        let RecurringInput = None::<crate::api::invest::RecurringInput>.unwrap();
         let _: Option<String> = RecurringInput.id;
         let _: String = RecurringInput.account_id;
         let _: String = RecurringInput.amount;
@@ -7642,7 +7642,7 @@ const _: fn() = || {
         let _: bool = RecurringInput.enabled;
     }
     {
-        let RuleCondition = None::<crate::api::core::RuleCondition>.unwrap();
+        let RuleCondition = None::<crate::api::invest::RuleCondition>.unwrap();
         let _: String = RuleCondition.id;
         let _: String = RuleCondition.metric;
         let _: String = RuleCondition.op;
@@ -7651,7 +7651,7 @@ const _: fn() = || {
         let _: String = RuleCondition.title;
     }
     {
-        let RuleConditionInput = None::<crate::api::core::RuleConditionInput>.unwrap();
+        let RuleConditionInput = None::<crate::api::invest::RuleConditionInput>.unwrap();
         let _: Option<String> = RuleConditionInput.id;
         let _: String = RuleConditionInput.metric;
         let _: String = RuleConditionInput.op;
@@ -7660,17 +7660,17 @@ const _: fn() = || {
         let _: String = RuleConditionInput.title;
     }
     {
-        let RuleInput = None::<crate::api::core::RuleInput>.unwrap();
+        let RuleInput = None::<crate::api::invest::RuleInput>.unwrap();
         let _: Option<String> = RuleInput.id;
         let _: String = RuleInput.name;
         let _: String = RuleInput.cadence;
         let _: bool = RuleInput.enabled;
         let _: bool = RuleInput.watchlist;
         let _: Vec<String> = RuleInput.symbols;
-        let _: Vec<crate::api::core::RuleConditionInput> = RuleInput.conditions;
+        let _: Vec<crate::api::invest::RuleConditionInput> = RuleInput.conditions;
     }
     {
-        let StressLeg = None::<crate::api::core::StressLeg>.unwrap();
+        let StressLeg = None::<crate::api::invest::StressLeg>.unwrap();
         let _: String = StressLeg.symbol;
         let _: String = StressLeg.name;
         let _: Option<String> = StressLeg.before;
@@ -7678,13 +7678,13 @@ const _: fn() = || {
         let _: Option<String> = StressLeg.change;
     }
     {
-        let TallySent = None::<crate::api::core::TallySent>.unwrap();
+        let TallySent = None::<crate::api::invest::TallySent>.unwrap();
         let _: String = TallySent.kind;
         let _: Option<String> = TallySent.thread_id;
         let _: bool = TallySent.others;
     }
     {
-        let TopicInput = None::<crate::api::core::TopicInput>.unwrap();
+        let TopicInput = None::<crate::api::invest::TopicInput>.unwrap();
         let _: Option<String> = TopicInput.id;
         let _: String = TopicInput.theme;
         let _: String = TopicInput.direction;
@@ -7692,7 +7692,7 @@ const _: fn() = || {
         let _: Option<String> = TopicInput.note;
     }
     {
-        let TradeBreak = None::<crate::api::core::TradeBreak>.unwrap();
+        let TradeBreak = None::<crate::api::invest::TradeBreak>.unwrap();
         let _: String = TradeBreak.key;
         let _: Option<String> = TradeBreak.symbol;
         let _: Option<String> = TradeBreak.after_pct;
@@ -7707,13 +7707,13 @@ const _: fn() = || {
         let _: Option<String> = TradeBreak.to;
     }
     {
-        let TradeOutcome = None::<crate::api::core::TradeOutcome>.unwrap();
+        let TradeOutcome = None::<crate::api::invest::TradeOutcome>.unwrap();
         let _: String = TradeOutcome.kind;
         let _: Option<String> = TradeOutcome.cooling_until;
         let _: u32 = TradeOutcome.min_words;
         let _: Vec<String> = TradeOutcome.words;
-        let _: Vec<crate::api::core::TradeBreak> = TradeOutcome.breaks;
-        let _: Vec<crate::api::core::TradeBreak> = TradeOutcome.glass;
+        let _: Vec<crate::api::invest::TradeBreak> = TradeOutcome.breaks;
+        let _: Vec<crate::api::invest::TradeBreak> = TradeOutcome.glass;
         let _: Vec<String> = TradeOutcome.needs;
     }
     {
@@ -7905,7 +7905,7 @@ impl SseDecode for crate::api::core::AgentStep {
     }
 }
 
-impl SseDecode for crate::api::core::AlertRule {
+impl SseDecode for crate::api::invest::AlertRule {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -7914,11 +7914,11 @@ impl SseDecode for crate::api::core::AlertRule {
         let mut var_cadence = <String>::sse_decode(deserializer);
         let mut var_lastRunAt = <Option<String>>::sse_decode(deserializer);
         let mut var_lastRunStatus = <Option<String>>::sse_decode(deserializer);
-        let mut var_conditions = <Vec<crate::api::core::RuleCondition>>::sse_decode(deserializer);
+        let mut var_conditions = <Vec<crate::api::invest::RuleCondition>>::sse_decode(deserializer);
         let mut var_watchlist = <bool>::sse_decode(deserializer);
         let mut var_symbols = <Vec<String>>::sse_decode(deserializer);
         let mut var_editable = <bool>::sse_decode(deserializer);
-        return crate::api::core::AlertRule {
+        return crate::api::invest::AlertRule {
             id: var_id,
             name: var_name,
             enabled: var_enabled,
@@ -7994,7 +7994,7 @@ impl SseDecode for bool {
     }
 }
 
-impl SseDecode for crate::api::core::BusinessCheck {
+impl SseDecode for crate::api::invest::BusinessCheck {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -8014,7 +8014,7 @@ impl SseDecode for crate::api::core::BusinessCheck {
         let mut var_persistence = <Option<String>>::sse_decode(deserializer);
         let mut var_source = <Option<String>>::sse_decode(deserializer);
         let mut var_ownLabel = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::BusinessCheck {
+        return crate::api::invest::BusinessCheck {
             id: var_id,
             bucket: var_bucket,
             question: var_question,
@@ -8460,7 +8460,7 @@ impl SseDecode for crate::api::core::ChatLine {
     }
 }
 
-impl SseDecode for crate::api::core::CheckInput {
+impl SseDecode for crate::api::invest::CheckInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <Option<String>>::sse_decode(deserializer);
@@ -8474,7 +8474,7 @@ impl SseDecode for crate::api::core::CheckInput {
         let mut var_unit = <Option<String>>::sse_decode(deserializer);
         let mut var_persistence = <Option<String>>::sse_decode(deserializer);
         let mut var_source = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::CheckInput {
+        return crate::api::invest::CheckInput {
             id: var_id,
             bucket: var_bucket,
             question: var_question,
@@ -8490,7 +8490,7 @@ impl SseDecode for crate::api::core::CheckInput {
     }
 }
 
-impl SseDecode for crate::api::core::Checkup {
+impl SseDecode for crate::api::invest::Checkup {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -8499,14 +8499,14 @@ impl SseDecode for crate::api::core::Checkup {
         let mut var_thesis = <String>::sse_decode(deserializer);
         let mut var_intent = <String>::sse_decode(deserializer);
         let mut var_shown = <String>::sse_decode(deserializer);
-        let mut var_reason = <crate::api::core::CheckupReason>::sse_decode(deserializer);
+        let mut var_reason = <crate::api::invest::CheckupReason>::sse_decode(deserializer);
         let mut var_decideBy = <Option<String>>::sse_decode(deserializer);
-        let mut var_checks = <Vec<crate::api::core::BusinessCheck>>::sse_decode(deserializer);
+        let mut var_checks = <Vec<crate::api::invest::BusinessCheck>>::sse_decode(deserializer);
         let mut var_held = <bool>::sse_decode(deserializer);
         let mut var_lastEvaluatedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_ownThesis = <String>::sse_decode(deserializer);
         let mut var_archetype = <Option<String>>::sse_decode(deserializer);
-        let mut var_drivers = <Vec<crate::api::core::CheckupDriver>>::sse_decode(deserializer);
+        let mut var_drivers = <Vec<crate::api::invest::CheckupDriver>>::sse_decode(deserializer);
         let mut var_drawdownMin = <Option<u32>>::sse_decode(deserializer);
         let mut var_drawdownMax = <Option<u32>>::sse_decode(deserializer);
         let mut var_reviewKind = <Option<String>>::sse_decode(deserializer);
@@ -8514,8 +8514,8 @@ impl SseDecode for crate::api::core::Checkup {
         let mut var_reviewFrom = <Option<String>>::sse_decode(deserializer);
         let mut var_reviewEstimate = <bool>::sse_decode(deserializer);
         let mut var_notBettingOn = <Option<String>>::sse_decode(deserializer);
-        let mut var_findings = <Vec<crate::api::core::ThesisFinding>>::sse_decode(deserializer);
-        return crate::api::core::Checkup {
+        let mut var_findings = <Vec<crate::api::invest::ThesisFinding>>::sse_decode(deserializer);
+        return crate::api::invest::Checkup {
             id: var_id,
             asset_class: var_assetClass,
             symbol: var_symbol,
@@ -8542,7 +8542,7 @@ impl SseDecode for crate::api::core::Checkup {
     }
 }
 
-impl SseDecode for crate::api::core::CheckupDriver {
+impl SseDecode for crate::api::invest::CheckupDriver {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -8550,7 +8550,7 @@ impl SseDecode for crate::api::core::CheckupDriver {
         let mut var_ownText = <String>::sse_decode(deserializer);
         let mut var_category = <String>::sse_decode(deserializer);
         let mut var_checkpointDate = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::CheckupDriver {
+        return crate::api::invest::CheckupDriver {
             id: var_id,
             text: var_text,
             own_text: var_ownText,
@@ -8560,14 +8560,14 @@ impl SseDecode for crate::api::core::CheckupDriver {
     }
 }
 
-impl SseDecode for crate::api::core::CheckupHistoryDiff {
+impl SseDecode for crate::api::invest::CheckupHistoryDiff {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_field = <String>::sse_decode(deserializer);
         let mut var_added = <Vec<String>>::sse_decode(deserializer);
         let mut var_removed = <Vec<String>>::sse_decode(deserializer);
         let mut var_changed = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::CheckupHistoryDiff {
+        return crate::api::invest::CheckupHistoryDiff {
             field: var_field,
             added: var_added,
             removed: var_removed,
@@ -8576,7 +8576,7 @@ impl SseDecode for crate::api::core::CheckupHistoryDiff {
     }
 }
 
-impl SseDecode for crate::api::core::CheckupHistoryEntry {
+impl SseDecode for crate::api::invest::CheckupHistoryEntry {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -8590,9 +8590,9 @@ impl SseDecode for crate::api::core::CheckupHistoryEntry {
         let mut var_reason = <Option<String>>::sse_decode(deserializer);
         let mut var_statusFrom = <Option<String>>::sse_decode(deserializer);
         let mut var_statusTo = <Option<String>>::sse_decode(deserializer);
-        let mut var_diffs = <Vec<crate::api::core::CheckupHistoryDiff>>::sse_decode(deserializer);
+        let mut var_diffs = <Vec<crate::api::invest::CheckupHistoryDiff>>::sse_decode(deserializer);
         let mut var_marked = <bool>::sse_decode(deserializer);
-        return crate::api::core::CheckupHistoryEntry {
+        return crate::api::invest::CheckupHistoryEntry {
             id: var_id,
             kind: var_kind,
             created_at: var_createdAt,
@@ -8610,7 +8610,7 @@ impl SseDecode for crate::api::core::CheckupHistoryEntry {
     }
 }
 
-impl SseDecode for crate::api::core::CheckupInput {
+impl SseDecode for crate::api::invest::CheckupInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <Option<String>>::sse_decode(deserializer);
@@ -8620,13 +8620,13 @@ impl SseDecode for crate::api::core::CheckupInput {
         let mut var_intent = <String>::sse_decode(deserializer);
         let mut var_reason = <Option<String>>::sse_decode(deserializer);
         let mut var_archetype = <Option<String>>::sse_decode(deserializer);
-        let mut var_drivers = <Vec<crate::api::core::DriverInput>>::sse_decode(deserializer);
+        let mut var_drivers = <Vec<crate::api::invest::DriverInput>>::sse_decode(deserializer);
         let mut var_drawdownMin = <Option<String>>::sse_decode(deserializer);
         let mut var_drawdownMax = <Option<String>>::sse_decode(deserializer);
         let mut var_reviewKind = <Option<String>>::sse_decode(deserializer);
         let mut var_reviewDate = <Option<String>>::sse_decode(deserializer);
         let mut var_notBettingOn = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::CheckupInput {
+        return crate::api::invest::CheckupInput {
             id: var_id,
             asset_class: var_assetClass,
             symbol: var_symbol,
@@ -8644,7 +8644,7 @@ impl SseDecode for crate::api::core::CheckupInput {
     }
 }
 
-impl SseDecode for crate::api::core::CheckupReason {
+impl SseDecode for crate::api::invest::CheckupReason {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
@@ -8653,7 +8653,7 @@ impl SseDecode for crate::api::core::CheckupReason {
         let mut var_answer = <Option<String>>::sse_decode(deserializer);
         let mut var_question = <Option<String>>::sse_decode(deserializer);
         let mut var_healLeft = <u32>::sse_decode(deserializer);
-        return crate::api::core::CheckupReason {
+        return crate::api::invest::CheckupReason {
             kind: var_kind,
             waiting: var_waiting,
             bucket: var_bucket,
@@ -8664,18 +8664,18 @@ impl SseDecode for crate::api::core::CheckupReason {
     }
 }
 
-impl SseDecode for crate::api::core::Checkups {
+impl SseDecode for crate::api::invest::Checkups {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_checkups = <Vec<crate::api::core::Checkup>>::sse_decode(deserializer);
-        let mut var_goals = <Vec<crate::api::core::InvestGoal>>::sse_decode(deserializer);
-        let mut var_topics = <Vec<crate::api::core::ScanTopic>>::sse_decode(deserializer);
-        let mut var_alerts = <Vec<crate::api::core::InvestAlert>>::sse_decode(deserializer);
-        let mut var_rules = <Vec<crate::api::core::AlertRule>>::sse_decode(deserializer);
-        let mut var_held = <Vec<crate::api::core::HeldState>>::sse_decode(deserializer);
+        let mut var_checkups = <Vec<crate::api::invest::Checkup>>::sse_decode(deserializer);
+        let mut var_goals = <Vec<crate::api::invest::InvestGoal>>::sse_decode(deserializer);
+        let mut var_topics = <Vec<crate::api::invest::ScanTopic>>::sse_decode(deserializer);
+        let mut var_alerts = <Vec<crate::api::invest::InvestAlert>>::sse_decode(deserializer);
+        let mut var_rules = <Vec<crate::api::invest::AlertRule>>::sse_decode(deserializer);
+        let mut var_held = <Vec<crate::api::invest::HeldState>>::sse_decode(deserializer);
         let mut var_waiting = <u32>::sse_decode(deserializer);
         let mut var_readAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::Checkups {
+        return crate::api::invest::Checkups {
             checkups: var_checkups,
             goals: var_goals,
             topics: var_topics,
@@ -8702,14 +8702,14 @@ impl SseDecode for crate::api::invest::CompiledLine {
     }
 }
 
-impl SseDecode for crate::api::core::DriverInput {
+impl SseDecode for crate::api::invest::DriverInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <Option<String>>::sse_decode(deserializer);
         let mut var_text = <String>::sse_decode(deserializer);
         let mut var_category = <String>::sse_decode(deserializer);
         let mut var_checkpointDate = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::DriverInput {
+        return crate::api::invest::DriverInput {
             id: var_id,
             text: var_text,
             category: var_category,
@@ -8807,7 +8807,7 @@ impl SseDecode for crate::api::core::FailureKind {
     }
 }
 
-impl SseDecode for crate::api::core::GoalInput {
+impl SseDecode for crate::api::invest::GoalInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <Option<String>>::sse_decode(deserializer);
@@ -8816,7 +8816,7 @@ impl SseDecode for crate::api::core::GoalInput {
         let mut var_op = <String>::sse_decode(deserializer);
         let mut var_target = <String>::sse_decode(deserializer);
         let mut var_deadline = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::GoalInput {
+        return crate::api::invest::GoalInput {
             id: var_id,
             title: var_title,
             metric: var_metric,
@@ -8875,14 +8875,14 @@ impl SseDecode for crate::api::invest::Headline {
     }
 }
 
-impl SseDecode for crate::api::core::HeldState {
+impl SseDecode for crate::api::invest::HeldState {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_symbol = <String>::sse_decode(deserializer);
         let mut var_assetClass = <String>::sse_decode(deserializer);
         let mut var_state = <String>::sse_decode(deserializer);
         let mut var_checkupId = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::HeldState {
+        return crate::api::invest::HeldState {
             symbol: var_symbol,
             asset_class: var_assetClass,
             state: var_state,
@@ -8940,7 +8940,7 @@ impl SseDecode for i64 {
     }
 }
 
-impl SseDecode for crate::api::core::InvestAlert {
+impl SseDecode for crate::api::invest::InvestAlert {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -8948,7 +8948,7 @@ impl SseDecode for crate::api::core::InvestAlert {
         let mut var_text = <String>::sse_decode(deserializer);
         let mut var_status = <String>::sse_decode(deserializer);
         let mut var_createdAt = <String>::sse_decode(deserializer);
-        return crate::api::core::InvestAlert {
+        return crate::api::invest::InvestAlert {
             id: var_id,
             symbol: var_symbol,
             text: var_text,
@@ -9052,7 +9052,7 @@ impl SseDecode for crate::api::invest::InvestCalls {
     }
 }
 
-impl SseDecode for crate::api::core::InvestGoal {
+impl SseDecode for crate::api::invest::InvestGoal {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -9063,7 +9063,7 @@ impl SseDecode for crate::api::core::InvestGoal {
         let mut var_deadline = <Option<String>>::sse_decode(deserializer);
         let mut var_shown = <String>::sse_decode(deserializer);
         let mut var_observed = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::InvestGoal {
+        return crate::api::invest::InvestGoal {
             id: var_id,
             title: var_title,
             metric: var_metric,
@@ -9136,25 +9136,27 @@ impl SseDecode for Vec<crate::api::core::AgentStep> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::AlertRule> {
+impl SseDecode for Vec<crate::api::invest::AlertRule> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::AlertRule>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::AlertRule>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::BusinessCheck> {
+impl SseDecode for Vec<crate::api::invest::BusinessCheck> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::BusinessCheck>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::BusinessCheck>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -9290,37 +9292,25 @@ impl SseDecode for Vec<crate::api::core::ChatLine> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::Checkup> {
+impl SseDecode for Vec<crate::api::invest::Checkup> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::Checkup>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::Checkup>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::CheckupDriver> {
+impl SseDecode for Vec<crate::api::invest::CheckupDriver> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::CheckupDriver>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::CheckupHistoryDiff> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::CheckupHistoryDiff>::sse_decode(
+            ans_.push(<crate::api::invest::CheckupDriver>::sse_decode(
                 deserializer,
             ));
         }
@@ -9328,13 +9318,27 @@ impl SseDecode for Vec<crate::api::core::CheckupHistoryDiff> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::CheckupHistoryEntry> {
+impl SseDecode for Vec<crate::api::invest::CheckupHistoryDiff> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::CheckupHistoryEntry>::sse_decode(
+            ans_.push(<crate::api::invest::CheckupHistoryDiff>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::invest::CheckupHistoryEntry> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::invest::CheckupHistoryEntry>::sse_decode(
                 deserializer,
             ));
         }
@@ -9354,13 +9358,13 @@ impl SseDecode for Vec<crate::api::invest::CompiledLine> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::DriverInput> {
+impl SseDecode for Vec<crate::api::invest::DriverInput> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::DriverInput>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::DriverInput>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -9414,13 +9418,13 @@ impl SseDecode for Vec<crate::api::invest::Headline> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::HeldState> {
+impl SseDecode for Vec<crate::api::invest::HeldState> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HeldState>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::HeldState>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -9438,13 +9442,13 @@ impl SseDecode for Vec<crate::api::invest::Holding> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::InvestAlert> {
+impl SseDecode for Vec<crate::api::invest::InvestAlert> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::InvestAlert>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::InvestAlert>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -9476,13 +9480,13 @@ impl SseDecode for Vec<crate::api::invest::InvestCallScore> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::InvestGoal> {
+impl SseDecode for Vec<crate::api::invest::InvestGoal> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::InvestGoal>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::InvestGoal>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -9524,13 +9528,15 @@ impl SseDecode for Vec<crate::api::invest::NewsDay> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::OvernightItem> {
+impl SseDecode for Vec<crate::api::invest::OvernightItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::OvernightItem>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::OvernightItem>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -9560,13 +9566,13 @@ impl SseDecode for Vec<u8> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::Recurring> {
+impl SseDecode for Vec<crate::api::invest::Recurring> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::Recurring>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::Recurring>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -9598,25 +9604,13 @@ impl SseDecode for Vec<crate::api::invest::ReviewAnswer> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::RuleCondition> {
+impl SseDecode for Vec<crate::api::invest::RuleCondition> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::RuleCondition>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::RuleConditionInput> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::RuleConditionInput>::sse_decode(
+            ans_.push(<crate::api::invest::RuleCondition>::sse_decode(
                 deserializer,
             ));
         }
@@ -9624,49 +9618,63 @@ impl SseDecode for Vec<crate::api::core::RuleConditionInput> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::ScanTopic> {
+impl SseDecode for Vec<crate::api::invest::RuleConditionInput> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::ScanTopic>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::RuleConditionInput>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::Scenario> {
+impl SseDecode for Vec<crate::api::invest::ScanTopic> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::Scenario>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::ScanTopic>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::StressLeg> {
+impl SseDecode for Vec<crate::api::invest::Scenario> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::StressLeg>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::Scenario>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::StressShock> {
+impl SseDecode for Vec<crate::api::invest::StressLeg> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::StressShock>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::StressLeg>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::invest::StressShock> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::invest::StressShock>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -9710,13 +9718,13 @@ impl SseDecode for Vec<crate::api::core::TallyThread> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::ThesisArchetype> {
+impl SseDecode for Vec<crate::api::invest::ThesisArchetype> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::ThesisArchetype>::sse_decode(
+            ans_.push(<crate::api::invest::ThesisArchetype>::sse_decode(
                 deserializer,
             ));
         }
@@ -9724,49 +9732,51 @@ impl SseDecode for Vec<crate::api::core::ThesisArchetype> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::ThesisFinding> {
+impl SseDecode for Vec<crate::api::invest::ThesisFinding> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::ThesisFinding>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::ThesisFinding>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::Trade> {
+impl SseDecode for Vec<crate::api::invest::Trade> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::Trade>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::Trade>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::TradeBreak> {
+impl SseDecode for Vec<crate::api::invest::TradeBreak> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::TradeBreak>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::TradeBreak>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::TradeFill> {
+impl SseDecode for Vec<crate::api::invest::TradeFill> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::TradeFill>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::TradeFill>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -9784,13 +9794,13 @@ impl SseDecode for Vec<crate::api::invest::TrendPoint> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::WatchItem> {
+impl SseDecode for Vec<crate::api::invest::WatchItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::WatchItem>::sse_decode(deserializer));
+            ans_.push(<crate::api::invest::WatchItem>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -9874,7 +9884,7 @@ impl SseDecode for crate::api::core::NewMemory {
     }
 }
 
-impl SseDecode for crate::api::core::NewPastTrade {
+impl SseDecode for crate::api::invest::NewPastTrade {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_accountId = <String>::sse_decode(deserializer);
@@ -9884,7 +9894,7 @@ impl SseDecode for crate::api::core::NewPastTrade {
         let mut var_quantity = <String>::sse_decode(deserializer);
         let mut var_price = <String>::sse_decode(deserializer);
         let mut var_filledOn = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::NewPastTrade {
+        return crate::api::invest::NewPastTrade {
             account_id: var_accountId,
             symbol: var_symbol,
             asset_class: var_assetClass,
@@ -9896,7 +9906,7 @@ impl SseDecode for crate::api::core::NewPastTrade {
     }
 }
 
-impl SseDecode for crate::api::core::NewTrade {
+impl SseDecode for crate::api::invest::NewTrade {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_accountId = <String>::sse_decode(deserializer);
@@ -9909,7 +9919,7 @@ impl SseDecode for crate::api::core::NewTrade {
         let mut var_limitPrice = <Option<String>>::sse_decode(deserializer);
         let mut var_requestedPrice = <Option<String>>::sse_decode(deserializer);
         let mut var_note = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::NewTrade {
+        return crate::api::invest::NewTrade {
             account_id: var_accountId,
             symbol: var_symbol,
             asset_class: var_assetClass,
@@ -10108,12 +10118,12 @@ impl SseDecode for Option<crate::api::invest::ValueChange> {
     }
 }
 
-impl SseDecode for crate::api::core::OvernightItem {
+impl SseDecode for crate::api::invest::OvernightItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_text = <String>::sse_decode(deserializer);
-        return crate::api::core::OvernightItem {
+        return crate::api::invest::OvernightItem {
             id: var_id,
             text: var_text,
         };
@@ -10178,7 +10188,7 @@ impl SseDecode for crate::api::invest::Portfolio {
     }
 }
 
-impl SseDecode for crate::api::core::RecordTrade {
+impl SseDecode for crate::api::invest::RecordTrade {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_price = <Option<String>>::sse_decode(deserializer);
@@ -10186,7 +10196,7 @@ impl SseDecode for crate::api::core::RecordTrade {
         let mut var_expected = <Option<String>>::sse_decode(deserializer);
         let mut var_glassReason = <Option<String>>::sse_decode(deserializer);
         let mut var_glass = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::RecordTrade {
+        return crate::api::invest::RecordTrade {
             price: var_price,
             reason: var_reason,
             expected: var_expected,
@@ -10196,7 +10206,7 @@ impl SseDecode for crate::api::core::RecordTrade {
     }
 }
 
-impl SseDecode for crate::api::core::Recurring {
+impl SseDecode for crate::api::invest::Recurring {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10207,7 +10217,7 @@ impl SseDecode for crate::api::core::Recurring {
         let mut var_cadence = <String>::sse_decode(deserializer);
         let mut var_nextRunOn = <String>::sse_decode(deserializer);
         let mut var_enabled = <bool>::sse_decode(deserializer);
-        return crate::api::core::Recurring {
+        return crate::api::invest::Recurring {
             id: var_id,
             account_id: var_accountId,
             account_name: var_accountName,
@@ -10220,7 +10230,7 @@ impl SseDecode for crate::api::core::Recurring {
     }
 }
 
-impl SseDecode for crate::api::core::RecurringInput {
+impl SseDecode for crate::api::invest::RecurringInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <Option<String>>::sse_decode(deserializer);
@@ -10229,7 +10239,7 @@ impl SseDecode for crate::api::core::RecurringInput {
         let mut var_cadence = <String>::sse_decode(deserializer);
         let mut var_nextRunOn = <Option<String>>::sse_decode(deserializer);
         let mut var_enabled = <bool>::sse_decode(deserializer);
-        return crate::api::core::RecurringInput {
+        return crate::api::invest::RecurringInput {
             id: var_id,
             account_id: var_accountId,
             amount: var_amount,
@@ -10296,7 +10306,7 @@ impl SseDecode for crate::api::invest::RiskRead {
     }
 }
 
-impl SseDecode for crate::api::core::RuleCondition {
+impl SseDecode for crate::api::invest::RuleCondition {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10305,7 +10315,7 @@ impl SseDecode for crate::api::core::RuleCondition {
         let mut var_value = <String>::sse_decode(deserializer);
         let mut var_value2 = <Option<String>>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
-        return crate::api::core::RuleCondition {
+        return crate::api::invest::RuleCondition {
             id: var_id,
             metric: var_metric,
             op: var_op,
@@ -10316,7 +10326,7 @@ impl SseDecode for crate::api::core::RuleCondition {
     }
 }
 
-impl SseDecode for crate::api::core::RuleConditionInput {
+impl SseDecode for crate::api::invest::RuleConditionInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <Option<String>>::sse_decode(deserializer);
@@ -10325,7 +10335,7 @@ impl SseDecode for crate::api::core::RuleConditionInput {
         let mut var_value = <String>::sse_decode(deserializer);
         let mut var_value2 = <Option<String>>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
-        return crate::api::core::RuleConditionInput {
+        return crate::api::invest::RuleConditionInput {
             id: var_id,
             metric: var_metric,
             op: var_op,
@@ -10336,7 +10346,7 @@ impl SseDecode for crate::api::core::RuleConditionInput {
     }
 }
 
-impl SseDecode for crate::api::core::RuleInput {
+impl SseDecode for crate::api::invest::RuleInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <Option<String>>::sse_decode(deserializer);
@@ -10346,8 +10356,8 @@ impl SseDecode for crate::api::core::RuleInput {
         let mut var_watchlist = <bool>::sse_decode(deserializer);
         let mut var_symbols = <Vec<String>>::sse_decode(deserializer);
         let mut var_conditions =
-            <Vec<crate::api::core::RuleConditionInput>>::sse_decode(deserializer);
-        return crate::api::core::RuleInput {
+            <Vec<crate::api::invest::RuleConditionInput>>::sse_decode(deserializer);
+        return crate::api::invest::RuleInput {
             id: var_id,
             name: var_name,
             cadence: var_cadence,
@@ -10385,7 +10395,7 @@ impl SseDecode for crate::api::invest::RulesPack {
     }
 }
 
-impl SseDecode for crate::api::core::ScanTopic {
+impl SseDecode for crate::api::invest::ScanTopic {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10394,7 +10404,7 @@ impl SseDecode for crate::api::core::ScanTopic {
         let mut var_symbols = <Vec<String>>::sse_decode(deserializer);
         let mut var_note = <Option<String>>::sse_decode(deserializer);
         let mut var_lastReviewedAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::ScanTopic {
+        return crate::api::invest::ScanTopic {
             id: var_id,
             theme: var_theme,
             direction: var_direction,
@@ -10405,13 +10415,13 @@ impl SseDecode for crate::api::core::ScanTopic {
     }
 }
 
-impl SseDecode for crate::api::core::Scenario {
+impl SseDecode for crate::api::invest::Scenario {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
-        let mut var_shocks = <Vec<crate::api::core::StressShock>>::sse_decode(deserializer);
-        return crate::api::core::Scenario {
+        let mut var_shocks = <Vec<crate::api::invest::StressShock>>::sse_decode(deserializer);
+        return crate::api::invest::Scenario {
             id: var_id,
             name: var_name,
             shocks: var_shocks,
@@ -10441,7 +10451,7 @@ impl SseDecode for crate::api::core::Steady {
     }
 }
 
-impl SseDecode for crate::api::core::Stress {
+impl SseDecode for crate::api::invest::Stress {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_baseCurrency = <String>::sse_decode(deserializer);
@@ -10449,8 +10459,8 @@ impl SseDecode for crate::api::core::Stress {
         let mut var_after = <Option<String>>::sse_decode(deserializer);
         let mut var_change = <Option<String>>::sse_decode(deserializer);
         let mut var_changePct = <Option<String>>::sse_decode(deserializer);
-        let mut var_legs = <Vec<crate::api::core::StressLeg>>::sse_decode(deserializer);
-        return crate::api::core::Stress {
+        let mut var_legs = <Vec<crate::api::invest::StressLeg>>::sse_decode(deserializer);
+        return crate::api::invest::Stress {
             base_currency: var_baseCurrency,
             before: var_before,
             after: var_after,
@@ -10461,7 +10471,7 @@ impl SseDecode for crate::api::core::Stress {
     }
 }
 
-impl SseDecode for crate::api::core::StressLeg {
+impl SseDecode for crate::api::invest::StressLeg {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_symbol = <String>::sse_decode(deserializer);
@@ -10469,7 +10479,7 @@ impl SseDecode for crate::api::core::StressLeg {
         let mut var_before = <Option<String>>::sse_decode(deserializer);
         let mut var_after = <Option<String>>::sse_decode(deserializer);
         let mut var_change = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::StressLeg {
+        return crate::api::invest::StressLeg {
             symbol: var_symbol,
             name: var_name,
             before: var_before,
@@ -10479,13 +10489,13 @@ impl SseDecode for crate::api::core::StressLeg {
     }
 }
 
-impl SseDecode for crate::api::core::StressShock {
+impl SseDecode for crate::api::invest::StressShock {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_symbol = <String>::sse_decode(deserializer);
         let mut var_pct = <String>::sse_decode(deserializer);
         let mut var_fx = <bool>::sse_decode(deserializer);
-        return crate::api::core::StressShock {
+        return crate::api::invest::StressShock {
             symbol: var_symbol,
             pct: var_pct,
             fx: var_fx,
@@ -10552,13 +10562,13 @@ impl SseDecode for crate::api::core::TallyMessage {
     }
 }
 
-impl SseDecode for crate::api::core::TallySent {
+impl SseDecode for crate::api::invest::TallySent {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
         let mut var_threadId = <Option<String>>::sse_decode(deserializer);
         let mut var_others = <bool>::sse_decode(deserializer);
-        return crate::api::core::TallySent {
+        return crate::api::invest::TallySent {
             kind: var_kind,
             thread_id: var_threadId,
             others: var_others,
@@ -10602,14 +10612,14 @@ impl SseDecode for crate::api::core::TallyThread {
     }
 }
 
-impl SseDecode for crate::api::core::ThesisArchetype {
+impl SseDecode for crate::api::invest::ThesisArchetype {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_archetype = <String>::sse_decode(deserializer);
         let mut var_minPct = <u32>::sse_decode(deserializer);
         let mut var_maxPct = <u32>::sse_decode(deserializer);
         let mut var_role = <String>::sse_decode(deserializer);
-        return crate::api::core::ThesisArchetype {
+        return crate::api::invest::ThesisArchetype {
             archetype: var_archetype,
             min_pct: var_minPct,
             max_pct: var_maxPct,
@@ -10618,13 +10628,13 @@ impl SseDecode for crate::api::core::ThesisArchetype {
     }
 }
 
-impl SseDecode for crate::api::core::ThesisFinding {
+impl SseDecode for crate::api::invest::ThesisFinding {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_error = <bool>::sse_decode(deserializer);
         let mut var_count = <Option<u32>>::sse_decode(deserializer);
-        return crate::api::core::ThesisFinding {
+        return crate::api::invest::ThesisFinding {
             id: var_id,
             error: var_error,
             count: var_count,
@@ -10632,7 +10642,7 @@ impl SseDecode for crate::api::core::ThesisFinding {
     }
 }
 
-impl SseDecode for crate::api::core::TopicInput {
+impl SseDecode for crate::api::invest::TopicInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <Option<String>>::sse_decode(deserializer);
@@ -10640,7 +10650,7 @@ impl SseDecode for crate::api::core::TopicInput {
         let mut var_direction = <String>::sse_decode(deserializer);
         let mut var_symbols = <Vec<String>>::sse_decode(deserializer);
         let mut var_note = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::TopicInput {
+        return crate::api::invest::TopicInput {
             id: var_id,
             theme: var_theme,
             direction: var_direction,
@@ -10650,7 +10660,7 @@ impl SseDecode for crate::api::core::TopicInput {
     }
 }
 
-impl SseDecode for crate::api::core::Trade {
+impl SseDecode for crate::api::invest::Trade {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10680,9 +10690,9 @@ impl SseDecode for crate::api::core::Trade {
         let mut var_cooling = <bool>::sse_decode(deserializer);
         let mut var_reason = <Option<String>>::sse_decode(deserializer);
         let mut var_error = <Option<String>>::sse_decode(deserializer);
-        let mut var_fills = <Vec<crate::api::core::TradeFill>>::sse_decode(deserializer);
+        let mut var_fills = <Vec<crate::api::invest::TradeFill>>::sse_decode(deserializer);
         let mut var_averagePrice = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::Trade {
+        return crate::api::invest::Trade {
             id: var_id,
             account_id: var_accountId,
             account_name: var_accountName,
@@ -10716,7 +10726,7 @@ impl SseDecode for crate::api::core::Trade {
     }
 }
 
-impl SseDecode for crate::api::core::TradeBreak {
+impl SseDecode for crate::api::invest::TradeBreak {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_key = <String>::sse_decode(deserializer);
@@ -10731,7 +10741,7 @@ impl SseDecode for crate::api::core::TradeBreak {
         let mut var_hours = <Option<u32>>::sse_decode(deserializer);
         let mut var_from = <Option<String>>::sse_decode(deserializer);
         let mut var_to = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::TradeBreak {
+        return crate::api::invest::TradeBreak {
             key: var_key,
             symbol: var_symbol,
             after_pct: var_afterPct,
@@ -10748,13 +10758,13 @@ impl SseDecode for crate::api::core::TradeBreak {
     }
 }
 
-impl SseDecode for crate::api::core::TradeFill {
+impl SseDecode for crate::api::invest::TradeFill {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_quantity = <String>::sse_decode(deserializer);
         let mut var_price = <String>::sse_decode(deserializer);
         let mut var_filledAt = <String>::sse_decode(deserializer);
-        return crate::api::core::TradeFill {
+        return crate::api::invest::TradeFill {
             quantity: var_quantity,
             price: var_price,
             filled_at: var_filledAt,
@@ -10762,17 +10772,17 @@ impl SseDecode for crate::api::core::TradeFill {
     }
 }
 
-impl SseDecode for crate::api::core::TradeOutcome {
+impl SseDecode for crate::api::invest::TradeOutcome {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
         let mut var_coolingUntil = <Option<String>>::sse_decode(deserializer);
         let mut var_minWords = <u32>::sse_decode(deserializer);
         let mut var_words = <Vec<String>>::sse_decode(deserializer);
-        let mut var_breaks = <Vec<crate::api::core::TradeBreak>>::sse_decode(deserializer);
-        let mut var_glass = <Vec<crate::api::core::TradeBreak>>::sse_decode(deserializer);
+        let mut var_breaks = <Vec<crate::api::invest::TradeBreak>>::sse_decode(deserializer);
+        let mut var_glass = <Vec<crate::api::invest::TradeBreak>>::sse_decode(deserializer);
         let mut var_needs = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::TradeOutcome {
+        return crate::api::invest::TradeOutcome {
             kind: var_kind,
             cooling_until: var_coolingUntil,
             min_words: var_minWords,
@@ -10784,19 +10794,19 @@ impl SseDecode for crate::api::core::TradeOutcome {
     }
 }
 
-impl SseDecode for crate::api::core::Trades {
+impl SseDecode for crate::api::invest::Trades {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_waiting = <Vec<crate::api::core::Trade>>::sse_decode(deserializer);
-        let mut var_approved = <Vec<crate::api::core::Trade>>::sse_decode(deserializer);
-        let mut var_done = <Vec<crate::api::core::Trade>>::sse_decode(deserializer);
-        let mut var_closed = <Vec<crate::api::core::Trade>>::sse_decode(deserializer);
+        let mut var_waiting = <Vec<crate::api::invest::Trade>>::sse_decode(deserializer);
+        let mut var_approved = <Vec<crate::api::invest::Trade>>::sse_decode(deserializer);
+        let mut var_done = <Vec<crate::api::invest::Trade>>::sse_decode(deserializer);
+        let mut var_closed = <Vec<crate::api::invest::Trade>>::sse_decode(deserializer);
         let mut var_endingSoon = <u32>::sse_decode(deserializer);
-        let mut var_watchlist = <Vec<crate::api::core::WatchItem>>::sse_decode(deserializer);
-        let mut var_recurring = <Vec<crate::api::core::Recurring>>::sse_decode(deserializer);
-        let mut var_scenarios = <Vec<crate::api::core::Scenario>>::sse_decode(deserializer);
+        let mut var_watchlist = <Vec<crate::api::invest::WatchItem>>::sse_decode(deserializer);
+        let mut var_recurring = <Vec<crate::api::invest::Recurring>>::sse_decode(deserializer);
+        let mut var_scenarios = <Vec<crate::api::invest::Scenario>>::sse_decode(deserializer);
         let mut var_readAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::Trades {
+        return crate::api::invest::Trades {
             waiting: var_waiting,
             approved: var_approved,
             done: var_done,
@@ -10891,7 +10901,7 @@ impl SseDecode for crate::api::invest::ValueTrend {
     }
 }
 
-impl SseDecode for crate::api::core::WatchItem {
+impl SseDecode for crate::api::invest::WatchItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -10901,7 +10911,7 @@ impl SseDecode for crate::api::core::WatchItem {
         let mut var_price = <Option<String>>::sse_decode(deserializer);
         let mut var_currency = <Option<String>>::sse_decode(deserializer);
         let mut var_held = <bool>::sse_decode(deserializer);
-        return crate::api::core::WatchItem {
+        return crate::api::invest::WatchItem {
             id: var_id,
             symbol: var_symbol,
             name: var_name,
@@ -11755,7 +11765,7 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::AgentStep>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::AlertRule {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::AlertRule {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -11772,11 +11782,11 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::AlertRule {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::AlertRule {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::AlertRule>
-    for crate::api::core::AlertRule
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::AlertRule {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::AlertRule>
+    for crate::api::invest::AlertRule
 {
-    fn into_into_dart(self) -> crate::api::core::AlertRule {
+    fn into_into_dart(self) -> crate::api::invest::AlertRule {
         self
     }
 }
@@ -11853,7 +11863,7 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::AssistantTur
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::BusinessCheck {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::BusinessCheck {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -11878,13 +11888,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::BusinessCheck {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::BusinessCheck
+    for crate::api::invest::BusinessCheck
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::BusinessCheck>
-    for crate::api::core::BusinessCheck
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::BusinessCheck>
+    for crate::api::invest::BusinessCheck
 {
-    fn into_into_dart(self) -> crate::api::core::BusinessCheck {
+    fn into_into_dart(self) -> crate::api::invest::BusinessCheck {
         self
     }
 }
@@ -12370,7 +12380,7 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::ChatLine>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CheckInput> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::CheckInput> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -12389,18 +12399,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CheckInput> 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::CheckInput>
+    for FrbWrapper<crate::api::invest::CheckInput>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CheckInput>>
-    for crate::api::core::CheckInput
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::CheckInput>>
+    for crate::api::invest::CheckInput
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CheckInput> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::CheckInput> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::Checkup {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::Checkup {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12429,14 +12439,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Checkup {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Checkup {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Checkup> for crate::api::core::Checkup {
-    fn into_into_dart(self) -> crate::api::core::Checkup {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::Checkup {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::Checkup>
+    for crate::api::invest::Checkup
+{
+    fn into_into_dart(self) -> crate::api::invest::Checkup {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CheckupDriver {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::CheckupDriver {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12449,18 +12461,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::CheckupDriver {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CheckupDriver
+    for crate::api::invest::CheckupDriver
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CheckupDriver>
-    for crate::api::core::CheckupDriver
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::CheckupDriver>
+    for crate::api::invest::CheckupDriver
 {
-    fn into_into_dart(self) -> crate::api::core::CheckupDriver {
+    fn into_into_dart(self) -> crate::api::invest::CheckupDriver {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CheckupHistoryDiff {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::CheckupHistoryDiff {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.field.into_into_dart().into_dart(),
@@ -12472,18 +12484,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::CheckupHistoryDiff {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CheckupHistoryDiff
+    for crate::api::invest::CheckupHistoryDiff
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CheckupHistoryDiff>
-    for crate::api::core::CheckupHistoryDiff
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::CheckupHistoryDiff>
+    for crate::api::invest::CheckupHistoryDiff
 {
-    fn into_into_dart(self) -> crate::api::core::CheckupHistoryDiff {
+    fn into_into_dart(self) -> crate::api::invest::CheckupHistoryDiff {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CheckupHistoryEntry {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::CheckupHistoryEntry {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12504,18 +12516,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::CheckupHistoryEntry {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CheckupHistoryEntry
+    for crate::api::invest::CheckupHistoryEntry
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CheckupHistoryEntry>
-    for crate::api::core::CheckupHistoryEntry
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::CheckupHistoryEntry>
+    for crate::api::invest::CheckupHistoryEntry
 {
-    fn into_into_dart(self) -> crate::api::core::CheckupHistoryEntry {
+    fn into_into_dart(self) -> crate::api::invest::CheckupHistoryEntry {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CheckupInput {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::CheckupInput {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12536,18 +12548,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::CheckupInput {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CheckupInput
+    for crate::api::invest::CheckupInput
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CheckupInput>
-    for crate::api::core::CheckupInput
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::CheckupInput>
+    for crate::api::invest::CheckupInput
 {
-    fn into_into_dart(self) -> crate::api::core::CheckupInput {
+    fn into_into_dart(self) -> crate::api::invest::CheckupInput {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CheckupReason> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::CheckupReason> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -12561,18 +12573,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CheckupReaso
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::CheckupReason>
+    for FrbWrapper<crate::api::invest::CheckupReason>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CheckupReason>>
-    for crate::api::core::CheckupReason
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::CheckupReason>>
+    for crate::api::invest::CheckupReason
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CheckupReason> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::CheckupReason> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::Checkups {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::Checkups {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.checkups.into_into_dart().into_dart(),
@@ -12587,9 +12599,11 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Checkups {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Checkups {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Checkups> for crate::api::core::Checkups {
-    fn into_into_dart(self) -> crate::api::core::Checkups {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::Checkups {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::Checkups>
+    for crate::api::invest::Checkups
+{
+    fn into_into_dart(self) -> crate::api::invest::Checkups {
         self
     }
 }
@@ -12616,7 +12630,7 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::CompiledLi
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::DriverInput> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::DriverInput> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -12628,13 +12642,13 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::DriverInput>
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::DriverInput>
+    for FrbWrapper<crate::api::invest::DriverInput>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::DriverInput>>
-    for crate::api::core::DriverInput
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::DriverInput>>
+    for crate::api::invest::DriverInput
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::DriverInput> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::DriverInput> {
         self.into()
     }
 }
@@ -12740,7 +12754,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::FailureKind>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::GoalInput> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::GoalInput> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -12754,13 +12768,13 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::GoalInput> {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::GoalInput>
+    for FrbWrapper<crate::api::invest::GoalInput>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::GoalInput>>
-    for crate::api::core::GoalInput
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::GoalInput>>
+    for crate::api::invest::GoalInput
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::GoalInput> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::GoalInput> {
         self.into()
     }
 }
@@ -12813,7 +12827,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::Headline>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HeldState> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::HeldState> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.symbol.into_into_dart().into_dart(),
@@ -12825,13 +12839,13 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HeldState> {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HeldState>
+    for FrbWrapper<crate::api::invest::HeldState>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HeldState>>
-    for crate::api::core::HeldState
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::HeldState>>
+    for crate::api::invest::HeldState
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HeldState> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::HeldState> {
         self.into()
     }
 }
@@ -12865,7 +12879,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::Holding>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::InvestAlert {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::InvestAlert {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12877,11 +12891,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::InvestAlert {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::InvestAlert {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::InvestAlert>
-    for crate::api::core::InvestAlert
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::invest::InvestAlert
 {
-    fn into_into_dart(self) -> crate::api::core::InvestAlert {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::InvestAlert>
+    for crate::api::invest::InvestAlert
+{
+    fn into_into_dart(self) -> crate::api::invest::InvestAlert {
         self
     }
 }
@@ -12980,7 +12997,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::InvestCalls>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::InvestGoal {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::InvestGoal {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12995,11 +13012,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::InvestGoal {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::InvestGoal {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::InvestGoal>
-    for crate::api::core::InvestGoal
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::invest::InvestGoal
 {
-    fn into_into_dart(self) -> crate::api::core::InvestGoal {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::InvestGoal>
+    for crate::api::invest::InvestGoal
+{
+    fn into_into_dart(self) -> crate::api::invest::InvestGoal {
         self
     }
 }
@@ -13083,7 +13103,7 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::NewMemory>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::NewPastTrade> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::NewPastTrade> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.account_id.into_into_dart().into_dart(),
@@ -13098,18 +13118,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::NewPastTrade
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::NewPastTrade>
+    for FrbWrapper<crate::api::invest::NewPastTrade>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::NewPastTrade>>
-    for crate::api::core::NewPastTrade
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::NewPastTrade>>
+    for crate::api::invest::NewPastTrade
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::NewPastTrade> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::NewPastTrade> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::NewTrade> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::NewTrade> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.account_id.into_into_dart().into_dart(),
@@ -13127,13 +13147,13 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::NewTrade> {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::NewTrade>
+    for FrbWrapper<crate::api::invest::NewTrade>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::NewTrade>>
-    for crate::api::core::NewTrade
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::NewTrade>>
+    for crate::api::invest::NewTrade
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::NewTrade> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::NewTrade> {
         self.into()
     }
 }
@@ -13184,7 +13204,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::NewsDay>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OvernightItem> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::OvernightItem> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -13194,13 +13214,13 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OvernightIte
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::OvernightItem>
+    for FrbWrapper<crate::api::invest::OvernightItem>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OvernightItem>>
-    for crate::api::core::OvernightItem
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::OvernightItem>>
+    for crate::api::invest::OvernightItem
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OvernightItem> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::OvernightItem> {
         self.into()
     }
 }
@@ -13273,7 +13293,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::Portfolio>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::RecordTrade> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::RecordTrade> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.price.into_into_dart().into_dart(),
@@ -13286,18 +13306,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::RecordTrade>
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::RecordTrade>
+    for FrbWrapper<crate::api::invest::RecordTrade>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::RecordTrade>>
-    for crate::api::core::RecordTrade
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::RecordTrade>>
+    for crate::api::invest::RecordTrade
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::RecordTrade> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::RecordTrade> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::Recurring {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::Recurring {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13312,16 +13332,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Recurring {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Recurring {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Recurring>
-    for crate::api::core::Recurring
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::Recurring {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::Recurring>
+    for crate::api::invest::Recurring
 {
-    fn into_into_dart(self) -> crate::api::core::Recurring {
+    fn into_into_dart(self) -> crate::api::invest::Recurring {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::RecurringInput> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::RecurringInput> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -13335,13 +13355,13 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::RecurringInp
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::RecurringInput>
+    for FrbWrapper<crate::api::invest::RecurringInput>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::RecurringInput>>
-    for crate::api::core::RecurringInput
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::RecurringInput>>
+    for crate::api::invest::RecurringInput
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::RecurringInput> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::RecurringInput> {
         self.into()
     }
 }
@@ -13416,7 +13436,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::RiskRead>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::RuleCondition> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::RuleCondition> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -13430,18 +13450,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::RuleConditio
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::RuleCondition>
+    for FrbWrapper<crate::api::invest::RuleCondition>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::RuleCondition>>
-    for crate::api::core::RuleCondition
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::RuleCondition>>
+    for crate::api::invest::RuleCondition
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::RuleCondition> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::RuleCondition> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::RuleConditionInput> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::RuleConditionInput> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -13455,18 +13475,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::RuleConditio
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::RuleConditionInput>
+    for FrbWrapper<crate::api::invest::RuleConditionInput>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::RuleConditionInput>>
-    for crate::api::core::RuleConditionInput
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::RuleConditionInput>>
+    for crate::api::invest::RuleConditionInput
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::RuleConditionInput> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::RuleConditionInput> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::RuleInput> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::RuleInput> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -13481,13 +13501,13 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::RuleInput> {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::RuleInput>
+    for FrbWrapper<crate::api::invest::RuleInput>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::RuleInput>>
-    for crate::api::core::RuleInput
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::RuleInput>>
+    for crate::api::invest::RuleInput
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::RuleInput> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::RuleInput> {
         self.into()
     }
 }
@@ -13517,7 +13537,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::RulesPack>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ScanTopic {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::ScanTopic {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13530,16 +13550,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::ScanTopic {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ScanTopic {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ScanTopic>
-    for crate::api::core::ScanTopic
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::ScanTopic {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::ScanTopic>
+    for crate::api::invest::ScanTopic
 {
-    fn into_into_dart(self) -> crate::api::core::ScanTopic {
+    fn into_into_dart(self) -> crate::api::invest::ScanTopic {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::Scenario {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::Scenario {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13549,9 +13569,11 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Scenario {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Scenario {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Scenario> for crate::api::core::Scenario {
-    fn into_into_dart(self) -> crate::api::core::Scenario {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::Scenario {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::Scenario>
+    for crate::api::invest::Scenario
+{
+    fn into_into_dart(self) -> crate::api::invest::Scenario {
         self
     }
 }
@@ -13577,7 +13599,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Steady> for crate::api:
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::Stress {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::Stress {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.base_currency.into_into_dart().into_dart(),
@@ -13590,14 +13612,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Stress {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Stress {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Stress> for crate::api::core::Stress {
-    fn into_into_dart(self) -> crate::api::core::Stress {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::Stress {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::Stress> for crate::api::invest::Stress {
+    fn into_into_dart(self) -> crate::api::invest::Stress {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::StressLeg> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::StressLeg> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.symbol.into_into_dart().into_dart(),
@@ -13610,18 +13632,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::StressLeg> {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::StressLeg>
+    for FrbWrapper<crate::api::invest::StressLeg>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::StressLeg>>
-    for crate::api::core::StressLeg
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::StressLeg>>
+    for crate::api::invest::StressLeg
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::StressLeg> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::StressLeg> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::StressShock {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::StressShock {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.symbol.into_into_dart().into_dart(),
@@ -13631,11 +13653,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::StressShock {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::StressShock {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::StressShock>
-    for crate::api::core::StressShock
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::invest::StressShock
 {
-    fn into_into_dart(self) -> crate::api::core::StressShock {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::StressShock>
+    for crate::api::invest::StressShock
+{
+    fn into_into_dart(self) -> crate::api::invest::StressShock {
         self
     }
 }
@@ -13706,7 +13731,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::TallyMessage>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::TallySent> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::TallySent> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -13717,13 +13742,13 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::TallySent> {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::TallySent>
+    for FrbWrapper<crate::api::invest::TallySent>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::TallySent>>
-    for crate::api::core::TallySent
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::TallySent>>
+    for crate::api::invest::TallySent
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::TallySent> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::TallySent> {
         self.into()
     }
 }
@@ -13773,7 +13798,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::TallyThread>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ThesisArchetype {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::ThesisArchetype {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.archetype.into_into_dart().into_dart(),
@@ -13785,18 +13810,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::ThesisArchetype {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::ThesisArchetype
+    for crate::api::invest::ThesisArchetype
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ThesisArchetype>
-    for crate::api::core::ThesisArchetype
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::ThesisArchetype>
+    for crate::api::invest::ThesisArchetype
 {
-    fn into_into_dart(self) -> crate::api::core::ThesisArchetype {
+    fn into_into_dart(self) -> crate::api::invest::ThesisArchetype {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ThesisFinding {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::ThesisFinding {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13807,18 +13832,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::ThesisFinding {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::ThesisFinding
+    for crate::api::invest::ThesisFinding
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ThesisFinding>
-    for crate::api::core::ThesisFinding
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::ThesisFinding>
+    for crate::api::invest::ThesisFinding
 {
-    fn into_into_dart(self) -> crate::api::core::ThesisFinding {
+    fn into_into_dart(self) -> crate::api::invest::ThesisFinding {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::TopicInput> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::TopicInput> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -13831,18 +13856,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::TopicInput> 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::TopicInput>
+    for FrbWrapper<crate::api::invest::TopicInput>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::TopicInput>>
-    for crate::api::core::TopicInput
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::TopicInput>>
+    for crate::api::invest::TopicInput
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::TopicInput> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::TopicInput> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::Trade {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::Trade {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -13878,14 +13903,14 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Trade {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Trade {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Trade> for crate::api::core::Trade {
-    fn into_into_dart(self) -> crate::api::core::Trade {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::Trade {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::Trade> for crate::api::invest::Trade {
+    fn into_into_dart(self) -> crate::api::invest::Trade {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::TradeBreak> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::TradeBreak> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.key.into_into_dart().into_dart(),
@@ -13905,18 +13930,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::TradeBreak> 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::TradeBreak>
+    for FrbWrapper<crate::api::invest::TradeBreak>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::TradeBreak>>
-    for crate::api::core::TradeBreak
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::TradeBreak>>
+    for crate::api::invest::TradeBreak
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::TradeBreak> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::TradeBreak> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::TradeFill {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::TradeFill {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.quantity.into_into_dart().into_dart(),
@@ -13926,16 +13951,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::TradeFill {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::TradeFill {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::TradeFill>
-    for crate::api::core::TradeFill
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::TradeFill {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::TradeFill>
+    for crate::api::invest::TradeFill
 {
-    fn into_into_dart(self) -> crate::api::core::TradeFill {
+    fn into_into_dart(self) -> crate::api::invest::TradeFill {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::TradeOutcome> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::invest::TradeOutcome> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -13950,18 +13975,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::TradeOutcome
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::TradeOutcome>
+    for FrbWrapper<crate::api::invest::TradeOutcome>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::TradeOutcome>>
-    for crate::api::core::TradeOutcome
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::invest::TradeOutcome>>
+    for crate::api::invest::TradeOutcome
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::TradeOutcome> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::invest::TradeOutcome> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::Trades {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::Trades {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.waiting.into_into_dart().into_dart(),
@@ -13977,9 +14002,9 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Trades {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Trades {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Trades> for crate::api::core::Trades {
-    fn into_into_dart(self) -> crate::api::core::Trades {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::Trades {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::Trades> for crate::api::invest::Trades {
+    fn into_into_dart(self) -> crate::api::invest::Trades {
         self
     }
 }
@@ -14053,7 +14078,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::ValueTrend>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::WatchItem {
+impl flutter_rust_bridge::IntoDart for crate::api::invest::WatchItem {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -14067,11 +14092,11 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::WatchItem {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::WatchItem {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::WatchItem>
-    for crate::api::core::WatchItem
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::invest::WatchItem {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::invest::WatchItem>
+    for crate::api::invest::WatchItem
 {
-    fn into_into_dart(self) -> crate::api::core::WatchItem {
+    fn into_into_dart(self) -> crate::api::invest::WatchItem {
         self
     }
 }
@@ -14193,7 +14218,7 @@ impl SseEncode for crate::api::core::AgentStep {
     }
 }
 
-impl SseEncode for crate::api::core::AlertRule {
+impl SseEncode for crate::api::invest::AlertRule {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14202,7 +14227,7 @@ impl SseEncode for crate::api::core::AlertRule {
         <String>::sse_encode(self.cadence, serializer);
         <Option<String>>::sse_encode(self.last_run_at, serializer);
         <Option<String>>::sse_encode(self.last_run_status, serializer);
-        <Vec<crate::api::core::RuleCondition>>::sse_encode(self.conditions, serializer);
+        <Vec<crate::api::invest::RuleCondition>>::sse_encode(self.conditions, serializer);
         <bool>::sse_encode(self.watchlist, serializer);
         <Vec<String>>::sse_encode(self.symbols, serializer);
         <bool>::sse_encode(self.editable, serializer);
@@ -14249,7 +14274,7 @@ impl SseEncode for bool {
     }
 }
 
-impl SseEncode for crate::api::core::BusinessCheck {
+impl SseEncode for crate::api::invest::BusinessCheck {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14529,7 +14554,7 @@ impl SseEncode for crate::api::core::ChatLine {
     }
 }
 
-impl SseEncode for crate::api::core::CheckInput {
+impl SseEncode for crate::api::invest::CheckInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.id, serializer);
@@ -14546,7 +14571,7 @@ impl SseEncode for crate::api::core::CheckInput {
     }
 }
 
-impl SseEncode for crate::api::core::Checkup {
+impl SseEncode for crate::api::invest::Checkup {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14555,14 +14580,14 @@ impl SseEncode for crate::api::core::Checkup {
         <String>::sse_encode(self.thesis, serializer);
         <String>::sse_encode(self.intent, serializer);
         <String>::sse_encode(self.shown, serializer);
-        <crate::api::core::CheckupReason>::sse_encode(self.reason, serializer);
+        <crate::api::invest::CheckupReason>::sse_encode(self.reason, serializer);
         <Option<String>>::sse_encode(self.decide_by, serializer);
-        <Vec<crate::api::core::BusinessCheck>>::sse_encode(self.checks, serializer);
+        <Vec<crate::api::invest::BusinessCheck>>::sse_encode(self.checks, serializer);
         <bool>::sse_encode(self.held, serializer);
         <Option<String>>::sse_encode(self.last_evaluated_at, serializer);
         <String>::sse_encode(self.own_thesis, serializer);
         <Option<String>>::sse_encode(self.archetype, serializer);
-        <Vec<crate::api::core::CheckupDriver>>::sse_encode(self.drivers, serializer);
+        <Vec<crate::api::invest::CheckupDriver>>::sse_encode(self.drivers, serializer);
         <Option<u32>>::sse_encode(self.drawdown_min, serializer);
         <Option<u32>>::sse_encode(self.drawdown_max, serializer);
         <Option<String>>::sse_encode(self.review_kind, serializer);
@@ -14570,11 +14595,11 @@ impl SseEncode for crate::api::core::Checkup {
         <Option<String>>::sse_encode(self.review_from, serializer);
         <bool>::sse_encode(self.review_estimate, serializer);
         <Option<String>>::sse_encode(self.not_betting_on, serializer);
-        <Vec<crate::api::core::ThesisFinding>>::sse_encode(self.findings, serializer);
+        <Vec<crate::api::invest::ThesisFinding>>::sse_encode(self.findings, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::CheckupDriver {
+impl SseEncode for crate::api::invest::CheckupDriver {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14585,7 +14610,7 @@ impl SseEncode for crate::api::core::CheckupDriver {
     }
 }
 
-impl SseEncode for crate::api::core::CheckupHistoryDiff {
+impl SseEncode for crate::api::invest::CheckupHistoryDiff {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.field, serializer);
@@ -14595,7 +14620,7 @@ impl SseEncode for crate::api::core::CheckupHistoryDiff {
     }
 }
 
-impl SseEncode for crate::api::core::CheckupHistoryEntry {
+impl SseEncode for crate::api::invest::CheckupHistoryEntry {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14609,12 +14634,12 @@ impl SseEncode for crate::api::core::CheckupHistoryEntry {
         <Option<String>>::sse_encode(self.reason, serializer);
         <Option<String>>::sse_encode(self.status_from, serializer);
         <Option<String>>::sse_encode(self.status_to, serializer);
-        <Vec<crate::api::core::CheckupHistoryDiff>>::sse_encode(self.diffs, serializer);
+        <Vec<crate::api::invest::CheckupHistoryDiff>>::sse_encode(self.diffs, serializer);
         <bool>::sse_encode(self.marked, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::CheckupInput {
+impl SseEncode for crate::api::invest::CheckupInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.id, serializer);
@@ -14624,7 +14649,7 @@ impl SseEncode for crate::api::core::CheckupInput {
         <String>::sse_encode(self.intent, serializer);
         <Option<String>>::sse_encode(self.reason, serializer);
         <Option<String>>::sse_encode(self.archetype, serializer);
-        <Vec<crate::api::core::DriverInput>>::sse_encode(self.drivers, serializer);
+        <Vec<crate::api::invest::DriverInput>>::sse_encode(self.drivers, serializer);
         <Option<String>>::sse_encode(self.drawdown_min, serializer);
         <Option<String>>::sse_encode(self.drawdown_max, serializer);
         <Option<String>>::sse_encode(self.review_kind, serializer);
@@ -14633,7 +14658,7 @@ impl SseEncode for crate::api::core::CheckupInput {
     }
 }
 
-impl SseEncode for crate::api::core::CheckupReason {
+impl SseEncode for crate::api::invest::CheckupReason {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
@@ -14645,15 +14670,15 @@ impl SseEncode for crate::api::core::CheckupReason {
     }
 }
 
-impl SseEncode for crate::api::core::Checkups {
+impl SseEncode for crate::api::invest::Checkups {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::core::Checkup>>::sse_encode(self.checkups, serializer);
-        <Vec<crate::api::core::InvestGoal>>::sse_encode(self.goals, serializer);
-        <Vec<crate::api::core::ScanTopic>>::sse_encode(self.topics, serializer);
-        <Vec<crate::api::core::InvestAlert>>::sse_encode(self.alerts, serializer);
-        <Vec<crate::api::core::AlertRule>>::sse_encode(self.rules, serializer);
-        <Vec<crate::api::core::HeldState>>::sse_encode(self.held, serializer);
+        <Vec<crate::api::invest::Checkup>>::sse_encode(self.checkups, serializer);
+        <Vec<crate::api::invest::InvestGoal>>::sse_encode(self.goals, serializer);
+        <Vec<crate::api::invest::ScanTopic>>::sse_encode(self.topics, serializer);
+        <Vec<crate::api::invest::InvestAlert>>::sse_encode(self.alerts, serializer);
+        <Vec<crate::api::invest::AlertRule>>::sse_encode(self.rules, serializer);
+        <Vec<crate::api::invest::HeldState>>::sse_encode(self.held, serializer);
         <u32>::sse_encode(self.waiting, serializer);
         <Option<String>>::sse_encode(self.read_at, serializer);
     }
@@ -14668,7 +14693,7 @@ impl SseEncode for crate::api::invest::CompiledLine {
     }
 }
 
-impl SseEncode for crate::api::core::DriverInput {
+impl SseEncode for crate::api::invest::DriverInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.id, serializer);
@@ -14751,7 +14776,7 @@ impl SseEncode for crate::api::core::FailureKind {
     }
 }
 
-impl SseEncode for crate::api::core::GoalInput {
+impl SseEncode for crate::api::invest::GoalInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.id, serializer);
@@ -14791,7 +14816,7 @@ impl SseEncode for crate::api::invest::Headline {
     }
 }
 
-impl SseEncode for crate::api::core::HeldState {
+impl SseEncode for crate::api::invest::HeldState {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.symbol, serializer);
@@ -14834,7 +14859,7 @@ impl SseEncode for i64 {
     }
 }
 
-impl SseEncode for crate::api::core::InvestAlert {
+impl SseEncode for crate::api::invest::InvestAlert {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14898,7 +14923,7 @@ impl SseEncode for crate::api::invest::InvestCalls {
     }
 }
 
-impl SseEncode for crate::api::core::InvestGoal {
+impl SseEncode for crate::api::invest::InvestGoal {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14962,22 +14987,22 @@ impl SseEncode for Vec<crate::api::core::AgentStep> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::AlertRule> {
+impl SseEncode for Vec<crate::api::invest::AlertRule> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::AlertRule>::sse_encode(item, serializer);
+            <crate::api::invest::AlertRule>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::BusinessCheck> {
+impl SseEncode for Vec<crate::api::invest::BusinessCheck> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::BusinessCheck>::sse_encode(item, serializer);
+            <crate::api::invest::BusinessCheck>::sse_encode(item, serializer);
         }
     }
 }
@@ -15082,42 +15107,42 @@ impl SseEncode for Vec<crate::api::core::ChatLine> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::Checkup> {
+impl SseEncode for Vec<crate::api::invest::Checkup> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::Checkup>::sse_encode(item, serializer);
+            <crate::api::invest::Checkup>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::CheckupDriver> {
+impl SseEncode for Vec<crate::api::invest::CheckupDriver> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::CheckupDriver>::sse_encode(item, serializer);
+            <crate::api::invest::CheckupDriver>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::CheckupHistoryDiff> {
+impl SseEncode for Vec<crate::api::invest::CheckupHistoryDiff> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::CheckupHistoryDiff>::sse_encode(item, serializer);
+            <crate::api::invest::CheckupHistoryDiff>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::CheckupHistoryEntry> {
+impl SseEncode for Vec<crate::api::invest::CheckupHistoryEntry> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::CheckupHistoryEntry>::sse_encode(item, serializer);
+            <crate::api::invest::CheckupHistoryEntry>::sse_encode(item, serializer);
         }
     }
 }
@@ -15132,12 +15157,12 @@ impl SseEncode for Vec<crate::api::invest::CompiledLine> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::DriverInput> {
+impl SseEncode for Vec<crate::api::invest::DriverInput> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::DriverInput>::sse_encode(item, serializer);
+            <crate::api::invest::DriverInput>::sse_encode(item, serializer);
         }
     }
 }
@@ -15182,12 +15207,12 @@ impl SseEncode for Vec<crate::api::invest::Headline> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::HeldState> {
+impl SseEncode for Vec<crate::api::invest::HeldState> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::HeldState>::sse_encode(item, serializer);
+            <crate::api::invest::HeldState>::sse_encode(item, serializer);
         }
     }
 }
@@ -15202,12 +15227,12 @@ impl SseEncode for Vec<crate::api::invest::Holding> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::InvestAlert> {
+impl SseEncode for Vec<crate::api::invest::InvestAlert> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::InvestAlert>::sse_encode(item, serializer);
+            <crate::api::invest::InvestAlert>::sse_encode(item, serializer);
         }
     }
 }
@@ -15232,12 +15257,12 @@ impl SseEncode for Vec<crate::api::invest::InvestCallScore> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::InvestGoal> {
+impl SseEncode for Vec<crate::api::invest::InvestGoal> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::InvestGoal>::sse_encode(item, serializer);
+            <crate::api::invest::InvestGoal>::sse_encode(item, serializer);
         }
     }
 }
@@ -15272,12 +15297,12 @@ impl SseEncode for Vec<crate::api::invest::NewsDay> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::OvernightItem> {
+impl SseEncode for Vec<crate::api::invest::OvernightItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::OvernightItem>::sse_encode(item, serializer);
+            <crate::api::invest::OvernightItem>::sse_encode(item, serializer);
         }
     }
 }
@@ -15302,12 +15327,12 @@ impl SseEncode for Vec<u8> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::Recurring> {
+impl SseEncode for Vec<crate::api::invest::Recurring> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::Recurring>::sse_encode(item, serializer);
+            <crate::api::invest::Recurring>::sse_encode(item, serializer);
         }
     }
 }
@@ -15332,62 +15357,62 @@ impl SseEncode for Vec<crate::api::invest::ReviewAnswer> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::RuleCondition> {
+impl SseEncode for Vec<crate::api::invest::RuleCondition> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::RuleCondition>::sse_encode(item, serializer);
+            <crate::api::invest::RuleCondition>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::RuleConditionInput> {
+impl SseEncode for Vec<crate::api::invest::RuleConditionInput> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::RuleConditionInput>::sse_encode(item, serializer);
+            <crate::api::invest::RuleConditionInput>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::ScanTopic> {
+impl SseEncode for Vec<crate::api::invest::ScanTopic> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::ScanTopic>::sse_encode(item, serializer);
+            <crate::api::invest::ScanTopic>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::Scenario> {
+impl SseEncode for Vec<crate::api::invest::Scenario> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::Scenario>::sse_encode(item, serializer);
+            <crate::api::invest::Scenario>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::StressLeg> {
+impl SseEncode for Vec<crate::api::invest::StressLeg> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::StressLeg>::sse_encode(item, serializer);
+            <crate::api::invest::StressLeg>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::StressShock> {
+impl SseEncode for Vec<crate::api::invest::StressShock> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::StressShock>::sse_encode(item, serializer);
+            <crate::api::invest::StressShock>::sse_encode(item, serializer);
         }
     }
 }
@@ -15422,52 +15447,52 @@ impl SseEncode for Vec<crate::api::core::TallyThread> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::ThesisArchetype> {
+impl SseEncode for Vec<crate::api::invest::ThesisArchetype> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::ThesisArchetype>::sse_encode(item, serializer);
+            <crate::api::invest::ThesisArchetype>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::ThesisFinding> {
+impl SseEncode for Vec<crate::api::invest::ThesisFinding> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::ThesisFinding>::sse_encode(item, serializer);
+            <crate::api::invest::ThesisFinding>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::Trade> {
+impl SseEncode for Vec<crate::api::invest::Trade> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::Trade>::sse_encode(item, serializer);
+            <crate::api::invest::Trade>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::TradeBreak> {
+impl SseEncode for Vec<crate::api::invest::TradeBreak> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::TradeBreak>::sse_encode(item, serializer);
+            <crate::api::invest::TradeBreak>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::TradeFill> {
+impl SseEncode for Vec<crate::api::invest::TradeFill> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::TradeFill>::sse_encode(item, serializer);
+            <crate::api::invest::TradeFill>::sse_encode(item, serializer);
         }
     }
 }
@@ -15482,12 +15507,12 @@ impl SseEncode for Vec<crate::api::invest::TrendPoint> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::WatchItem> {
+impl SseEncode for Vec<crate::api::invest::WatchItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::WatchItem>::sse_encode(item, serializer);
+            <crate::api::invest::WatchItem>::sse_encode(item, serializer);
         }
     }
 }
@@ -15537,7 +15562,7 @@ impl SseEncode for crate::api::core::NewMemory {
     }
 }
 
-impl SseEncode for crate::api::core::NewPastTrade {
+impl SseEncode for crate::api::invest::NewPastTrade {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.account_id, serializer);
@@ -15550,7 +15575,7 @@ impl SseEncode for crate::api::core::NewPastTrade {
     }
 }
 
-impl SseEncode for crate::api::core::NewTrade {
+impl SseEncode for crate::api::invest::NewTrade {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.account_id, serializer);
@@ -15714,7 +15739,7 @@ impl SseEncode for Option<crate::api::invest::ValueChange> {
     }
 }
 
-impl SseEncode for crate::api::core::OvernightItem {
+impl SseEncode for crate::api::invest::OvernightItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -15757,7 +15782,7 @@ impl SseEncode for crate::api::invest::Portfolio {
     }
 }
 
-impl SseEncode for crate::api::core::RecordTrade {
+impl SseEncode for crate::api::invest::RecordTrade {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.price, serializer);
@@ -15768,7 +15793,7 @@ impl SseEncode for crate::api::core::RecordTrade {
     }
 }
 
-impl SseEncode for crate::api::core::Recurring {
+impl SseEncode for crate::api::invest::Recurring {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -15782,7 +15807,7 @@ impl SseEncode for crate::api::core::Recurring {
     }
 }
 
-impl SseEncode for crate::api::core::RecurringInput {
+impl SseEncode for crate::api::invest::RecurringInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.id, serializer);
@@ -15828,7 +15853,7 @@ impl SseEncode for crate::api::invest::RiskRead {
     }
 }
 
-impl SseEncode for crate::api::core::RuleCondition {
+impl SseEncode for crate::api::invest::RuleCondition {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -15840,7 +15865,7 @@ impl SseEncode for crate::api::core::RuleCondition {
     }
 }
 
-impl SseEncode for crate::api::core::RuleConditionInput {
+impl SseEncode for crate::api::invest::RuleConditionInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.id, serializer);
@@ -15852,7 +15877,7 @@ impl SseEncode for crate::api::core::RuleConditionInput {
     }
 }
 
-impl SseEncode for crate::api::core::RuleInput {
+impl SseEncode for crate::api::invest::RuleInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.id, serializer);
@@ -15861,7 +15886,7 @@ impl SseEncode for crate::api::core::RuleInput {
         <bool>::sse_encode(self.enabled, serializer);
         <bool>::sse_encode(self.watchlist, serializer);
         <Vec<String>>::sse_encode(self.symbols, serializer);
-        <Vec<crate::api::core::RuleConditionInput>>::sse_encode(self.conditions, serializer);
+        <Vec<crate::api::invest::RuleConditionInput>>::sse_encode(self.conditions, serializer);
     }
 }
 
@@ -15880,7 +15905,7 @@ impl SseEncode for crate::api::invest::RulesPack {
     }
 }
 
-impl SseEncode for crate::api::core::ScanTopic {
+impl SseEncode for crate::api::invest::ScanTopic {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -15892,12 +15917,12 @@ impl SseEncode for crate::api::core::ScanTopic {
     }
 }
 
-impl SseEncode for crate::api::core::Scenario {
+impl SseEncode for crate::api::invest::Scenario {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.name, serializer);
-        <Vec<crate::api::core::StressShock>>::sse_encode(self.shocks, serializer);
+        <Vec<crate::api::invest::StressShock>>::sse_encode(self.shocks, serializer);
     }
 }
 
@@ -15914,7 +15939,7 @@ impl SseEncode for crate::api::core::Steady {
     }
 }
 
-impl SseEncode for crate::api::core::Stress {
+impl SseEncode for crate::api::invest::Stress {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.base_currency, serializer);
@@ -15922,11 +15947,11 @@ impl SseEncode for crate::api::core::Stress {
         <Option<String>>::sse_encode(self.after, serializer);
         <Option<String>>::sse_encode(self.change, serializer);
         <Option<String>>::sse_encode(self.change_pct, serializer);
-        <Vec<crate::api::core::StressLeg>>::sse_encode(self.legs, serializer);
+        <Vec<crate::api::invest::StressLeg>>::sse_encode(self.legs, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::StressLeg {
+impl SseEncode for crate::api::invest::StressLeg {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.symbol, serializer);
@@ -15937,7 +15962,7 @@ impl SseEncode for crate::api::core::StressLeg {
     }
 }
 
-impl SseEncode for crate::api::core::StressShock {
+impl SseEncode for crate::api::invest::StressShock {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.symbol, serializer);
@@ -15981,7 +16006,7 @@ impl SseEncode for crate::api::core::TallyMessage {
     }
 }
 
-impl SseEncode for crate::api::core::TallySent {
+impl SseEncode for crate::api::invest::TallySent {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
@@ -16012,7 +16037,7 @@ impl SseEncode for crate::api::core::TallyThread {
     }
 }
 
-impl SseEncode for crate::api::core::ThesisArchetype {
+impl SseEncode for crate::api::invest::ThesisArchetype {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.archetype, serializer);
@@ -16022,7 +16047,7 @@ impl SseEncode for crate::api::core::ThesisArchetype {
     }
 }
 
-impl SseEncode for crate::api::core::ThesisFinding {
+impl SseEncode for crate::api::invest::ThesisFinding {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -16031,7 +16056,7 @@ impl SseEncode for crate::api::core::ThesisFinding {
     }
 }
 
-impl SseEncode for crate::api::core::TopicInput {
+impl SseEncode for crate::api::invest::TopicInput {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.id, serializer);
@@ -16042,7 +16067,7 @@ impl SseEncode for crate::api::core::TopicInput {
     }
 }
 
-impl SseEncode for crate::api::core::Trade {
+impl SseEncode for crate::api::invest::Trade {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -16072,12 +16097,12 @@ impl SseEncode for crate::api::core::Trade {
         <bool>::sse_encode(self.cooling, serializer);
         <Option<String>>::sse_encode(self.reason, serializer);
         <Option<String>>::sse_encode(self.error, serializer);
-        <Vec<crate::api::core::TradeFill>>::sse_encode(self.fills, serializer);
+        <Vec<crate::api::invest::TradeFill>>::sse_encode(self.fills, serializer);
         <Option<String>>::sse_encode(self.average_price, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::TradeBreak {
+impl SseEncode for crate::api::invest::TradeBreak {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.key, serializer);
@@ -16095,7 +16120,7 @@ impl SseEncode for crate::api::core::TradeBreak {
     }
 }
 
-impl SseEncode for crate::api::core::TradeFill {
+impl SseEncode for crate::api::invest::TradeFill {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.quantity, serializer);
@@ -16104,30 +16129,30 @@ impl SseEncode for crate::api::core::TradeFill {
     }
 }
 
-impl SseEncode for crate::api::core::TradeOutcome {
+impl SseEncode for crate::api::invest::TradeOutcome {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
         <Option<String>>::sse_encode(self.cooling_until, serializer);
         <u32>::sse_encode(self.min_words, serializer);
         <Vec<String>>::sse_encode(self.words, serializer);
-        <Vec<crate::api::core::TradeBreak>>::sse_encode(self.breaks, serializer);
-        <Vec<crate::api::core::TradeBreak>>::sse_encode(self.glass, serializer);
+        <Vec<crate::api::invest::TradeBreak>>::sse_encode(self.breaks, serializer);
+        <Vec<crate::api::invest::TradeBreak>>::sse_encode(self.glass, serializer);
         <Vec<String>>::sse_encode(self.needs, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::Trades {
+impl SseEncode for crate::api::invest::Trades {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::core::Trade>>::sse_encode(self.waiting, serializer);
-        <Vec<crate::api::core::Trade>>::sse_encode(self.approved, serializer);
-        <Vec<crate::api::core::Trade>>::sse_encode(self.done, serializer);
-        <Vec<crate::api::core::Trade>>::sse_encode(self.closed, serializer);
+        <Vec<crate::api::invest::Trade>>::sse_encode(self.waiting, serializer);
+        <Vec<crate::api::invest::Trade>>::sse_encode(self.approved, serializer);
+        <Vec<crate::api::invest::Trade>>::sse_encode(self.done, serializer);
+        <Vec<crate::api::invest::Trade>>::sse_encode(self.closed, serializer);
         <u32>::sse_encode(self.ending_soon, serializer);
-        <Vec<crate::api::core::WatchItem>>::sse_encode(self.watchlist, serializer);
-        <Vec<crate::api::core::Recurring>>::sse_encode(self.recurring, serializer);
-        <Vec<crate::api::core::Scenario>>::sse_encode(self.scenarios, serializer);
+        <Vec<crate::api::invest::WatchItem>>::sse_encode(self.watchlist, serializer);
+        <Vec<crate::api::invest::Recurring>>::sse_encode(self.recurring, serializer);
+        <Vec<crate::api::invest::Scenario>>::sse_encode(self.scenarios, serializer);
         <Option<String>>::sse_encode(self.read_at, serializer);
     }
 }
@@ -16198,7 +16223,7 @@ impl SseEncode for crate::api::invest::ValueTrend {
     }
 }
 
-impl SseEncode for crate::api::core::WatchItem {
+impl SseEncode for crate::api::invest::WatchItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);

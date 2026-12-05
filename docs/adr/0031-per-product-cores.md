@@ -799,6 +799,13 @@ into `api/invest.rs`. Exact input records re-exported from `dutiva-types`
 are visible through the product module for generated code while the
 transitional monolith keeps its own copy only for records not yet extracted.
 
+2026-12-05 — Invest's remaining trading and check-up adapter records move
+into `api/invest.rs`: exact input mirrors, drafts, fills, watchlist,
+recurring contributions, scenarios, stress, business checks, thesis and
+alert records. Their generated Dart types are product-owned end to end; the
+transitional monolith no longer re-exports Invest's `dutiva-types` input
+records, avoiding split type identity.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

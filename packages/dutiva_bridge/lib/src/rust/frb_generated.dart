@@ -208,26 +208,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AlertRule dco_decode_alert_rule(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
-    return AlertRule(
-      id: dco_decode_String(arr[0]),
-      name: dco_decode_String(arr[1]),
-      enabled: dco_decode_bool(arr[2]),
-      cadence: dco_decode_String(arr[3]),
-      lastRunAt: dco_decode_opt_String(arr[4]),
-      lastRunStatus: dco_decode_opt_String(arr[5]),
-      conditions: dco_decode_list_rule_condition(arr[6]),
-      watchlist: dco_decode_bool(arr[7]),
-      symbols: dco_decode_list_String(arr[8]),
-      editable: dco_decode_bool(arr[9]),
-    );
-  }
-
-  @protected
   AssistantEvent dco_decode_assistant_event(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -330,12 +310,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AlertRule dco_decode_box_autoadd_alert_rule(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_alert_rule(raw);
-  }
-
-  @protected
   AssistantEvent dco_decode_box_autoadd_assistant_event(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_assistant_event(raw);
@@ -366,71 +340,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  BusinessCheck dco_decode_box_autoadd_business_check(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_business_check(raw);
-  }
-
-  @protected
   ChatLine dco_decode_box_autoadd_chat_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_chat_line(raw);
   }
 
   @protected
-  CheckInput dco_decode_box_autoadd_check_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_check_input(raw);
-  }
-
-  @protected
   Checkin dco_decode_box_autoadd_checkin(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_checkin(raw);
-  }
-
-  @protected
-  Checkup dco_decode_box_autoadd_checkup(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_checkup(raw);
-  }
-
-  @protected
-  CheckupDriver dco_decode_box_autoadd_checkup_driver(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_checkup_driver(raw);
-  }
-
-  @protected
-  CheckupHistoryDiff dco_decode_box_autoadd_checkup_history_diff(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_checkup_history_diff(raw);
-  }
-
-  @protected
-  CheckupHistoryEntry dco_decode_box_autoadd_checkup_history_entry(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_checkup_history_entry(raw);
-  }
-
-  @protected
-  CheckupInput dco_decode_box_autoadd_checkup_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_checkup_input(raw);
-  }
-
-  @protected
-  CheckupReason dco_decode_box_autoadd_checkup_reason(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_checkup_reason(raw);
-  }
-
-  @protected
-  Checkups dco_decode_box_autoadd_checkups(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_checkups(raw);
   }
 
   @protected
@@ -488,12 +406,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  DriverInput dco_decode_box_autoadd_driver_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_driver_input(raw);
-  }
-
-  @protected
   Exercise dco_decode_box_autoadd_exercise(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_exercise(raw);
@@ -548,12 +460,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  GoalInput dco_decode_box_autoadd_goal_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_goal_input(raw);
-  }
-
-  @protected
   GrowthPath dco_decode_box_autoadd_growth_path(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_growth_path(raw);
@@ -596,27 +502,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  HeldState dco_decode_box_autoadd_held_state(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_held_state(raw);
-  }
-
-  @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_i_64(raw);
-  }
-
-  @protected
-  InvestAlert dco_decode_box_autoadd_invest_alert(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_invest_alert(raw);
-  }
-
-  @protected
-  InvestGoal dco_decode_box_autoadd_invest_goal(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_invest_goal(raw);
   }
 
   @protected
@@ -752,18 +640,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  NewPastTrade dco_decode_box_autoadd_new_past_trade(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_new_past_trade(raw);
-  }
-
-  @protected
-  NewTrade dco_decode_box_autoadd_new_trade(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_new_trade(raw);
-  }
-
-  @protected
   NoteLine dco_decode_box_autoadd_note_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_note_line(raw);
@@ -803,12 +679,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   NotesInbox dco_decode_box_autoadd_notes_inbox(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_notes_inbox(raw);
-  }
-
-  @protected
-  OvernightItem dco_decode_box_autoadd_overnight_item(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_overnight_item(raw);
   }
 
   @protected
@@ -892,24 +762,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RecordTrade dco_decode_box_autoadd_record_trade(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_record_trade(raw);
-  }
-
-  @protected
-  Recurring dco_decode_box_autoadd_recurring(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_recurring(raw);
-  }
-
-  @protected
-  RecurringInput dco_decode_box_autoadd_recurring_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_recurring_input(raw);
-  }
-
-  @protected
   ReminderPrefs dco_decode_box_autoadd_reminder_prefs(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_reminder_prefs(raw);
@@ -946,36 +798,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RuleCondition dco_decode_box_autoadd_rule_condition(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_rule_condition(raw);
-  }
-
-  @protected
-  RuleConditionInput dco_decode_box_autoadd_rule_condition_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_rule_condition_input(raw);
-  }
-
-  @protected
-  RuleInput dco_decode_box_autoadd_rule_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_rule_input(raw);
-  }
-
-  @protected
-  ScanTopic dco_decode_box_autoadd_scan_topic(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_scan_topic(raw);
-  }
-
-  @protected
-  Scenario dco_decode_box_autoadd_scenario(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_scenario(raw);
-  }
-
-  @protected
   SharedCheckin dco_decode_box_autoadd_shared_checkin(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_shared_checkin(raw);
@@ -985,24 +807,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Steady dco_decode_box_autoadd_steady(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_steady(raw);
-  }
-
-  @protected
-  Stress dco_decode_box_autoadd_stress(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_stress(raw);
-  }
-
-  @protected
-  StressLeg dco_decode_box_autoadd_stress_leg(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_stress_leg(raw);
-  }
-
-  @protected
-  StressShock dco_decode_box_autoadd_stress_shock(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_stress_shock(raw);
   }
 
   @protected
@@ -1024,12 +828,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TallySent dco_decode_box_autoadd_tally_sent(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_tally_sent(raw);
-  }
-
-  @protected
   TallySuggestion dco_decode_box_autoadd_tally_suggestion(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_tally_suggestion(raw);
@@ -1042,57 +840,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ThesisArchetype dco_decode_box_autoadd_thesis_archetype(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_thesis_archetype(raw);
-  }
-
-  @protected
-  ThesisFinding dco_decode_box_autoadd_thesis_finding(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_thesis_finding(raw);
-  }
-
-  @protected
-  TopicInput dco_decode_box_autoadd_topic_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_topic_input(raw);
-  }
-
-  @protected
   TopicView dco_decode_box_autoadd_topic_view(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_topic_view(raw);
-  }
-
-  @protected
-  Trade dco_decode_box_autoadd_trade(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_trade(raw);
-  }
-
-  @protected
-  TradeBreak dco_decode_box_autoadd_trade_break(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_trade_break(raw);
-  }
-
-  @protected
-  TradeFill dco_decode_box_autoadd_trade_fill(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_trade_fill(raw);
-  }
-
-  @protected
-  TradeOutcome dco_decode_box_autoadd_trade_outcome(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_trade_outcome(raw);
-  }
-
-  @protected
-  Trades dco_decode_box_autoadd_trades(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_trades(raw);
   }
 
   @protected
@@ -1108,39 +858,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  WatchItem dco_decode_box_autoadd_watch_item(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_watch_item(raw);
-  }
-
-  @protected
-  BusinessCheck dco_decode_business_check(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 17)
-      throw Exception('unexpected arr length: expect 17 but see ${arr.length}');
-    return BusinessCheck(
-      id: dco_decode_String(arr[0]),
-      bucket: dco_decode_String(arr[1]),
-      question: dco_decode_String(arr[2]),
-      label: dco_decode_opt_String(arr[3]),
-      answer: dco_decode_opt_String(arr[4]),
-      answeredAt: dco_decode_opt_String(arr[5]),
-      firedAs: dco_decode_opt_String(arr[6]),
-      dueAt: dco_decode_String(arr[7]),
-      due: dco_decode_bool(arr[8]),
-      driverId: dco_decode_opt_String(arr[9]),
-      metric: dco_decode_opt_String(arr[10]),
-      operator_: dco_decode_opt_String(arr[11]),
-      threshold: dco_decode_opt_String(arr[12]),
-      unit: dco_decode_opt_String(arr[13]),
-      persistence: dco_decode_opt_String(arr[14]),
-      source: dco_decode_opt_String(arr[15]),
-      ownLabel: dco_decode_opt_String(arr[16]),
-    );
-  }
-
-  @protected
   ChatLine dco_decode_chat_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -1149,27 +866,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return ChatLine(
       role: dco_decode_String(arr[0]),
       content: dco_decode_String(arr[1]),
-    );
-  }
-
-  @protected
-  CheckInput dco_decode_check_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
-    return CheckInput(
-      id: dco_decode_opt_String(arr[0]),
-      bucket: dco_decode_String(arr[1]),
-      question: dco_decode_String(arr[2]),
-      label: dco_decode_opt_String(arr[3]),
-      driverId: dco_decode_opt_String(arr[4]),
-      metric: dco_decode_opt_String(arr[5]),
-      operator_: dco_decode_opt_String(arr[6]),
-      threshold: dco_decode_opt_String(arr[7]),
-      unit: dco_decode_opt_String(arr[8]),
-      persistence: dco_decode_opt_String(arr[9]),
-      source: dco_decode_opt_String(arr[10]),
     );
   }
 
@@ -1189,147 +885,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       dayMode: dco_decode_opt_String(arr[6]),
       pendingSync: dco_decode_bool(arr[7]),
       refused: dco_decode_opt_String(arr[8]),
-    );
-  }
-
-  @protected
-  Checkup dco_decode_checkup(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 22)
-      throw Exception('unexpected arr length: expect 22 but see ${arr.length}');
-    return Checkup(
-      id: dco_decode_String(arr[0]),
-      assetClass: dco_decode_String(arr[1]),
-      symbol: dco_decode_String(arr[2]),
-      thesis: dco_decode_String(arr[3]),
-      intent: dco_decode_String(arr[4]),
-      shown: dco_decode_String(arr[5]),
-      reason: dco_decode_checkup_reason(arr[6]),
-      decideBy: dco_decode_opt_String(arr[7]),
-      checks: dco_decode_list_business_check(arr[8]),
-      held: dco_decode_bool(arr[9]),
-      lastEvaluatedAt: dco_decode_opt_String(arr[10]),
-      ownThesis: dco_decode_String(arr[11]),
-      archetype: dco_decode_opt_String(arr[12]),
-      drivers: dco_decode_list_checkup_driver(arr[13]),
-      drawdownMin: dco_decode_opt_box_autoadd_u_32(arr[14]),
-      drawdownMax: dco_decode_opt_box_autoadd_u_32(arr[15]),
-      reviewKind: dco_decode_opt_String(arr[16]),
-      reviewDate: dco_decode_opt_String(arr[17]),
-      reviewFrom: dco_decode_opt_String(arr[18]),
-      reviewEstimate: dco_decode_bool(arr[19]),
-      notBettingOn: dco_decode_opt_String(arr[20]),
-      findings: dco_decode_list_thesis_finding(arr[21]),
-    );
-  }
-
-  @protected
-  CheckupDriver dco_decode_checkup_driver(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
-    return CheckupDriver(
-      id: dco_decode_String(arr[0]),
-      text: dco_decode_String(arr[1]),
-      ownText: dco_decode_String(arr[2]),
-      category: dco_decode_String(arr[3]),
-      checkpointDate: dco_decode_opt_String(arr[4]),
-    );
-  }
-
-  @protected
-  CheckupHistoryDiff dco_decode_checkup_history_diff(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return CheckupHistoryDiff(
-      field: dco_decode_String(arr[0]),
-      added: dco_decode_list_String(arr[1]),
-      removed: dco_decode_list_String(arr[2]),
-      changed: dco_decode_list_String(arr[3]),
-    );
-  }
-
-  @protected
-  CheckupHistoryEntry dco_decode_checkup_history_entry(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 13)
-      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
-    return CheckupHistoryEntry(
-      id: dco_decode_String(arr[0]),
-      kind: dco_decode_String(arr[1]),
-      createdAt: dco_decode_String(arr[2]),
-      saves: dco_decode_u_32(arr[3]),
-      fields: dco_decode_list_String(arr[4]),
-      intent: dco_decode_opt_String(arr[5]),
-      answer: dco_decode_opt_String(arr[6]),
-      question: dco_decode_opt_String(arr[7]),
-      reason: dco_decode_opt_String(arr[8]),
-      statusFrom: dco_decode_opt_String(arr[9]),
-      statusTo: dco_decode_opt_String(arr[10]),
-      diffs: dco_decode_list_checkup_history_diff(arr[11]),
-      marked: dco_decode_bool(arr[12]),
-    );
-  }
-
-  @protected
-  CheckupInput dco_decode_checkup_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 13)
-      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
-    return CheckupInput(
-      id: dco_decode_opt_String(arr[0]),
-      assetClass: dco_decode_String(arr[1]),
-      symbol: dco_decode_String(arr[2]),
-      thesis: dco_decode_String(arr[3]),
-      intent: dco_decode_String(arr[4]),
-      reason: dco_decode_opt_String(arr[5]),
-      archetype: dco_decode_opt_String(arr[6]),
-      drivers: dco_decode_list_driver_input(arr[7]),
-      drawdownMin: dco_decode_opt_String(arr[8]),
-      drawdownMax: dco_decode_opt_String(arr[9]),
-      reviewKind: dco_decode_opt_String(arr[10]),
-      reviewDate: dco_decode_opt_String(arr[11]),
-      notBettingOn: dco_decode_opt_String(arr[12]),
-    );
-  }
-
-  @protected
-  CheckupReason dco_decode_checkup_reason(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
-    return CheckupReason(
-      kind: dco_decode_String(arr[0]),
-      waiting: dco_decode_u_32(arr[1]),
-      bucket: dco_decode_opt_String(arr[2]),
-      answer: dco_decode_opt_String(arr[3]),
-      question: dco_decode_opt_String(arr[4]),
-      healLeft: dco_decode_u_32(arr[5]),
-    );
-  }
-
-  @protected
-  Checkups dco_decode_checkups(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
-    return Checkups(
-      checkups: dco_decode_list_checkup(arr[0]),
-      goals: dco_decode_list_invest_goal(arr[1]),
-      topics: dco_decode_list_scan_topic(arr[2]),
-      alerts: dco_decode_list_invest_alert(arr[3]),
-      rules: dco_decode_list_alert_rule(arr[4]),
-      held: dco_decode_list_held_state(arr[5]),
-      waiting: dco_decode_u_32(arr[6]),
-      readAt: dco_decode_opt_String(arr[7]),
     );
   }
 
@@ -1488,20 +1043,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  DriverInput dco_decode_driver_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return DriverInput(
-      id: dco_decode_opt_String(arr[0]),
-      text: dco_decode_String(arr[1]),
-      category: dco_decode_String(arr[2]),
-      checkpointDate: dco_decode_opt_String(arr[3]),
-    );
-  }
-
-  @protected
   Exercise dco_decode_exercise(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -1624,22 +1165,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  GoalInput dco_decode_goal_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
-    return GoalInput(
-      id: dco_decode_opt_String(arr[0]),
-      title: dco_decode_String(arr[1]),
-      metric: dco_decode_String(arr[2]),
-      op: dco_decode_String(arr[3]),
-      target: dco_decode_String(arr[4]),
-      deadline: dco_decode_opt_String(arr[5]),
-    );
-  }
-
-  @protected
   GrowthPath dco_decode_growth_path(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -1746,20 +1271,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  HeldState dco_decode_held_state(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return HeldState(
-      symbol: dco_decode_String(arr[0]),
-      assetClass: dco_decode_String(arr[1]),
-      state: dco_decode_String(arr[2]),
-      checkupId: dco_decode_opt_String(arr[3]),
-    );
-  }
-
-  @protected
   int dco_decode_i_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -1769,39 +1280,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PlatformInt64 dco_decode_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodeI64(raw);
-  }
-
-  @protected
-  InvestAlert dco_decode_invest_alert(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
-    return InvestAlert(
-      id: dco_decode_String(arr[0]),
-      symbol: dco_decode_opt_String(arr[1]),
-      text: dco_decode_String(arr[2]),
-      status: dco_decode_String(arr[3]),
-      createdAt: dco_decode_String(arr[4]),
-    );
-  }
-
-  @protected
-  InvestGoal dco_decode_invest_goal(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
-    return InvestGoal(
-      id: dco_decode_String(arr[0]),
-      title: dco_decode_String(arr[1]),
-      metric: dco_decode_String(arr[2]),
-      op: dco_decode_String(arr[3]),
-      target: dco_decode_String(arr[4]),
-      deadline: dco_decode_opt_String(arr[5]),
-      shown: dco_decode_String(arr[6]),
-      observed: dco_decode_opt_String(arr[7]),
-    );
   }
 
   @protected
@@ -1944,12 +1422,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<AlertRule> dco_decode_list_alert_rule(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_alert_rule).toList();
-  }
-
-  @protected
   List<BlockedMember> dco_decode_list_blocked_member(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_blocked_member).toList();
@@ -1962,33 +1434,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<BusinessCheck> dco_decode_list_business_check(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_business_check).toList();
-  }
-
-  @protected
   List<ChatLine> dco_decode_list_chat_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_chat_line).toList();
-  }
-
-  @protected
-  List<Checkup> dco_decode_list_checkup(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_checkup).toList();
-  }
-
-  @protected
-  List<CheckupDriver> dco_decode_list_checkup_driver(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_checkup_driver).toList();
-  }
-
-  @protected
-  List<CheckupHistoryDiff> dco_decode_list_checkup_history_diff(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_checkup_history_diff).toList();
   }
 
   @protected
@@ -2001,12 +1449,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<CommunityRoomPulse> dco_decode_list_community_room_pulse(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_community_room_pulse).toList();
-  }
-
-  @protected
-  List<DriverInput> dco_decode_list_driver_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_driver_input).toList();
   }
 
   @protected
@@ -2037,24 +1479,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<HabitKeep> dco_decode_list_habit_keep(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_habit_keep).toList();
-  }
-
-  @protected
-  List<HeldState> dco_decode_list_held_state(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_held_state).toList();
-  }
-
-  @protected
-  List<InvestAlert> dco_decode_list_invest_alert(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_invest_alert).toList();
-  }
-
-  @protected
-  List<InvestGoal> dco_decode_list_invest_goal(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_invest_goal).toList();
   }
 
   @protected
@@ -2154,12 +1578,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<Recurring> dco_decode_list_recurring(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_recurring).toList();
-  }
-
-  @protected
   List<ReviewAppraisal> dco_decode_list_review_appraisal(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_review_appraisal).toList();
@@ -2184,42 +1602,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<RuleCondition> dco_decode_list_rule_condition(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_rule_condition).toList();
-  }
-
-  @protected
-  List<RuleConditionInput> dco_decode_list_rule_condition_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_rule_condition_input).toList();
-  }
-
-  @protected
-  List<ScanTopic> dco_decode_list_scan_topic(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_scan_topic).toList();
-  }
-
-  @protected
-  List<Scenario> dco_decode_list_scenario(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_scenario).toList();
-  }
-
-  @protected
-  List<StressLeg> dco_decode_list_stress_leg(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_stress_leg).toList();
-  }
-
-  @protected
-  List<StressShock> dco_decode_list_stress_shock(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_stress_shock).toList();
-  }
-
-  @protected
   List<TallySuggestion> dco_decode_list_tally_suggestion(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_tally_suggestion).toList();
@@ -2229,36 +1611,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<TallyThread> dco_decode_list_tally_thread(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_tally_thread).toList();
-  }
-
-  @protected
-  List<ThesisFinding> dco_decode_list_thesis_finding(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_thesis_finding).toList();
-  }
-
-  @protected
-  List<Trade> dco_decode_list_trade(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_trade).toList();
-  }
-
-  @protected
-  List<TradeBreak> dco_decode_list_trade_break(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_trade_break).toList();
-  }
-
-  @protected
-  List<TradeFill> dco_decode_list_trade_fill(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_trade_fill).toList();
-  }
-
-  @protected
-  List<WatchItem> dco_decode_list_watch_item(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_watch_item).toList();
   }
 
   @protected
@@ -2477,43 +1829,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  NewPastTrade dco_decode_new_past_trade(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
-    return NewPastTrade(
-      accountId: dco_decode_String(arr[0]),
-      symbol: dco_decode_String(arr[1]),
-      assetClass: dco_decode_String(arr[2]),
-      side: dco_decode_String(arr[3]),
-      quantity: dco_decode_String(arr[4]),
-      price: dco_decode_String(arr[5]),
-      filledOn: dco_decode_opt_String(arr[6]),
-    );
-  }
-
-  @protected
-  NewTrade dco_decode_new_trade(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
-    return NewTrade(
-      accountId: dco_decode_String(arr[0]),
-      symbol: dco_decode_String(arr[1]),
-      assetClass: dco_decode_String(arr[2]),
-      side: dco_decode_String(arr[3]),
-      quantity: dco_decode_String(arr[4]),
-      mode: dco_decode_String(arr[5]),
-      orderType: dco_decode_String(arr[6]),
-      limitPrice: dco_decode_opt_String(arr[7]),
-      requestedPrice: dco_decode_opt_String(arr[8]),
-      note: dco_decode_opt_String(arr[9]),
-    );
-  }
-
-  @protected
   NoteLine dco_decode_note_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -2651,12 +1966,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AlertRule? dco_decode_opt_box_autoadd_alert_rule(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_alert_rule(raw);
-  }
-
-  @protected
   AssistantEvent? dco_decode_opt_box_autoadd_assistant_event(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_assistant_event(raw);
@@ -2687,77 +1996,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  BusinessCheck? dco_decode_opt_box_autoadd_business_check(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_business_check(raw);
-  }
-
-  @protected
   ChatLine? dco_decode_opt_box_autoadd_chat_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_chat_line(raw);
   }
 
   @protected
-  CheckInput? dco_decode_opt_box_autoadd_check_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_check_input(raw);
-  }
-
-  @protected
   Checkin? dco_decode_opt_box_autoadd_checkin(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_checkin(raw);
-  }
-
-  @protected
-  Checkup? dco_decode_opt_box_autoadd_checkup(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_checkup(raw);
-  }
-
-  @protected
-  CheckupDriver? dco_decode_opt_box_autoadd_checkup_driver(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_checkup_driver(raw);
-  }
-
-  @protected
-  CheckupHistoryDiff? dco_decode_opt_box_autoadd_checkup_history_diff(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null
-        ? null
-        : dco_decode_box_autoadd_checkup_history_diff(raw);
-  }
-
-  @protected
-  CheckupHistoryEntry? dco_decode_opt_box_autoadd_checkup_history_entry(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null
-        ? null
-        : dco_decode_box_autoadd_checkup_history_entry(raw);
-  }
-
-  @protected
-  CheckupInput? dco_decode_opt_box_autoadd_checkup_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_checkup_input(raw);
-  }
-
-  @protected
-  CheckupReason? dco_decode_opt_box_autoadd_checkup_reason(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_checkup_reason(raw);
-  }
-
-  @protected
-  Checkups? dco_decode_opt_box_autoadd_checkups(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_checkups(raw);
   }
 
   @protected
@@ -2819,12 +2066,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  DriverInput? dco_decode_opt_box_autoadd_driver_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_driver_input(raw);
-  }
-
-  @protected
   Exercise? dco_decode_opt_box_autoadd_exercise(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_exercise(raw);
@@ -2879,12 +2120,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  GoalInput? dco_decode_opt_box_autoadd_goal_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_goal_input(raw);
-  }
-
-  @protected
   GrowthPath? dco_decode_opt_box_autoadd_growth_path(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_growth_path(raw);
@@ -2927,27 +2162,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  HeldState? dco_decode_opt_box_autoadd_held_state(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_held_state(raw);
-  }
-
-  @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_i_64(raw);
-  }
-
-  @protected
-  InvestAlert? dco_decode_opt_box_autoadd_invest_alert(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_invest_alert(raw);
-  }
-
-  @protected
-  InvestGoal? dco_decode_opt_box_autoadd_invest_goal(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_invest_goal(raw);
   }
 
   @protected
@@ -3085,18 +2302,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  NewPastTrade? dco_decode_opt_box_autoadd_new_past_trade(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_new_past_trade(raw);
-  }
-
-  @protected
-  NewTrade? dco_decode_opt_box_autoadd_new_trade(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_new_trade(raw);
-  }
-
-  @protected
   NoteLine? dco_decode_opt_box_autoadd_note_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_note_line(raw);
@@ -3140,12 +2345,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   NotesInbox? dco_decode_opt_box_autoadd_notes_inbox(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_notes_inbox(raw);
-  }
-
-  @protected
-  OvernightItem? dco_decode_opt_box_autoadd_overnight_item(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_overnight_item(raw);
   }
 
   @protected
@@ -3233,24 +2432,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RecordTrade? dco_decode_opt_box_autoadd_record_trade(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_record_trade(raw);
-  }
-
-  @protected
-  Recurring? dco_decode_opt_box_autoadd_recurring(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_recurring(raw);
-  }
-
-  @protected
-  RecurringInput? dco_decode_opt_box_autoadd_recurring_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_recurring_input(raw);
-  }
-
-  @protected
   ReminderPrefs? dco_decode_opt_box_autoadd_reminder_prefs(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_reminder_prefs(raw);
@@ -3287,40 +2468,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RuleCondition? dco_decode_opt_box_autoadd_rule_condition(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_rule_condition(raw);
-  }
-
-  @protected
-  RuleConditionInput? dco_decode_opt_box_autoadd_rule_condition_input(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null
-        ? null
-        : dco_decode_box_autoadd_rule_condition_input(raw);
-  }
-
-  @protected
-  RuleInput? dco_decode_opt_box_autoadd_rule_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_rule_input(raw);
-  }
-
-  @protected
-  ScanTopic? dco_decode_opt_box_autoadd_scan_topic(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_scan_topic(raw);
-  }
-
-  @protected
-  Scenario? dco_decode_opt_box_autoadd_scenario(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_scenario(raw);
-  }
-
-  @protected
   SharedCheckin? dco_decode_opt_box_autoadd_shared_checkin(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_shared_checkin(raw);
@@ -3330,24 +2477,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Steady? dco_decode_opt_box_autoadd_steady(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_steady(raw);
-  }
-
-  @protected
-  Stress? dco_decode_opt_box_autoadd_stress(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_stress(raw);
-  }
-
-  @protected
-  StressLeg? dco_decode_opt_box_autoadd_stress_leg(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_stress_leg(raw);
-  }
-
-  @protected
-  StressShock? dco_decode_opt_box_autoadd_stress_shock(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_stress_shock(raw);
   }
 
   @protected
@@ -3369,12 +2498,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TallySent? dco_decode_opt_box_autoadd_tally_sent(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_tally_sent(raw);
-  }
-
-  @protected
   TallySuggestion? dco_decode_opt_box_autoadd_tally_suggestion(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_tally_suggestion(raw);
@@ -3387,57 +2510,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ThesisArchetype? dco_decode_opt_box_autoadd_thesis_archetype(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_thesis_archetype(raw);
-  }
-
-  @protected
-  ThesisFinding? dco_decode_opt_box_autoadd_thesis_finding(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_thesis_finding(raw);
-  }
-
-  @protected
-  TopicInput? dco_decode_opt_box_autoadd_topic_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_topic_input(raw);
-  }
-
-  @protected
   TopicView? dco_decode_opt_box_autoadd_topic_view(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_topic_view(raw);
-  }
-
-  @protected
-  Trade? dco_decode_opt_box_autoadd_trade(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_trade(raw);
-  }
-
-  @protected
-  TradeBreak? dco_decode_opt_box_autoadd_trade_break(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_trade_break(raw);
-  }
-
-  @protected
-  TradeFill? dco_decode_opt_box_autoadd_trade_fill(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_trade_fill(raw);
-  }
-
-  @protected
-  TradeOutcome? dco_decode_opt_box_autoadd_trade_outcome(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_trade_outcome(raw);
-  }
-
-  @protected
-  Trades? dco_decode_opt_box_autoadd_trades(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_trades(raw);
   }
 
   @protected
@@ -3450,24 +2525,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   int? dco_decode_opt_box_autoadd_u_8(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_u_8(raw);
-  }
-
-  @protected
-  WatchItem? dco_decode_opt_box_autoadd_watch_item(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_watch_item(raw);
-  }
-
-  @protected
-  OvernightItem dco_decode_overnight_item(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return OvernightItem(
-      id: dco_decode_String(arr[0]),
-      text: dco_decode_String(arr[1]),
-    );
   }
 
   @protected
@@ -3562,156 +2619,109 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PersonalTypeCodecSeam dco_decode_personal_type_codec_seam(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 131)
-      throw Exception(
-        'unexpected arr length: expect 131 but see ${arr.length}',
-      );
+    if (arr.length != 92)
+      throw Exception('unexpected arr length: expect 92 but see ${arr.length}');
     return PersonalTypeCodecSeam(
       agentCap: dco_decode_opt_box_autoadd_agent_cap(arr[0]),
       agentProposal: dco_decode_opt_box_autoadd_agent_proposal(arr[1]),
       agentRun: dco_decode_opt_box_autoadd_agent_run(arr[2]),
       agentSettings: dco_decode_opt_box_autoadd_agent_settings(arr[3]),
       agentStep: dco_decode_opt_box_autoadd_agent_step(arr[4]),
-      alertRule: dco_decode_opt_box_autoadd_alert_rule(arr[5]),
-      assistantEvent: dco_decode_opt_box_autoadd_assistant_event(arr[6]),
-      assistantReply: dco_decode_opt_box_autoadd_assistant_reply(arr[7]),
-      assistantTurn: dco_decode_opt_box_autoadd_assistant_turn(arr[8]),
-      businessCheck: dco_decode_opt_box_autoadd_business_check(arr[9]),
-      chatLine: dco_decode_opt_box_autoadd_chat_line(arr[10]),
-      checkInput: dco_decode_opt_box_autoadd_check_input(arr[11]),
-      checkup: dco_decode_opt_box_autoadd_checkup(arr[12]),
-      checkupDriver: dco_decode_opt_box_autoadd_checkup_driver(arr[13]),
-      checkupHistoryDiff: dco_decode_opt_box_autoadd_checkup_history_diff(
-        arr[14],
-      ),
-      checkupHistoryEntry: dco_decode_opt_box_autoadd_checkup_history_entry(
-        arr[15],
-      ),
-      checkupInput: dco_decode_opt_box_autoadd_checkup_input(arr[16]),
-      checkupReason: dco_decode_opt_box_autoadd_checkup_reason(arr[17]),
-      checkups: dco_decode_opt_box_autoadd_checkups(arr[18]),
-      driverInput: dco_decode_opt_box_autoadd_driver_input(arr[19]),
-      failure: dco_decode_opt_box_autoadd_failure(arr[20]),
-      failureKind: dco_decode_opt_box_autoadd_failure_kind(arr[21]),
-      goalInput: dco_decode_opt_box_autoadd_goal_input(arr[22]),
-      heldState: dco_decode_opt_box_autoadd_held_state(arr[23]),
-      investAlert: dco_decode_opt_box_autoadd_invest_alert(arr[24]),
-      investGoal: dco_decode_opt_box_autoadd_invest_goal(arr[25]),
-      localProposal: dco_decode_opt_box_autoadd_local_proposal(arr[26]),
-      memory: dco_decode_opt_box_autoadd_memory(arr[27]),
-      newMemory: dco_decode_opt_box_autoadd_new_memory(arr[28]),
-      newPastTrade: dco_decode_opt_box_autoadd_new_past_trade(arr[29]),
-      newTrade: dco_decode_opt_box_autoadd_new_trade(arr[30]),
-      overnightItem: dco_decode_opt_box_autoadd_overnight_item(arr[31]),
-      ownModel: dco_decode_opt_box_autoadd_own_model(arr[32]),
-      recordTrade: dco_decode_opt_box_autoadd_record_trade(arr[33]),
-      recurring: dco_decode_opt_box_autoadd_recurring(arr[34]),
-      recurringInput: dco_decode_opt_box_autoadd_recurring_input(arr[35]),
-      ruleCondition: dco_decode_opt_box_autoadd_rule_condition(arr[36]),
-      ruleConditionInput: dco_decode_opt_box_autoadd_rule_condition_input(
-        arr[37],
-      ),
-      ruleInput: dco_decode_opt_box_autoadd_rule_input(arr[38]),
-      scanTopic: dco_decode_opt_box_autoadd_scan_topic(arr[39]),
-      scenario: dco_decode_opt_box_autoadd_scenario(arr[40]),
-      steady: dco_decode_opt_box_autoadd_steady(arr[41]),
-      stress: dco_decode_opt_box_autoadd_stress(arr[42]),
-      stressLeg: dco_decode_opt_box_autoadd_stress_leg(arr[43]),
-      stressShock: dco_decode_opt_box_autoadd_stress_shock(arr[44]),
-      syncResult: dco_decode_opt_box_autoadd_sync_result(arr[45]),
-      tally: dco_decode_opt_box_autoadd_tally(arr[46]),
-      tallyMessage: dco_decode_opt_box_autoadd_tally_message(arr[47]),
-      tallySent: dco_decode_opt_box_autoadd_tally_sent(arr[48]),
-      tallySuggestion: dco_decode_opt_box_autoadd_tally_suggestion(arr[49]),
-      tallyThread: dco_decode_opt_box_autoadd_tally_thread(arr[50]),
-      thesisArchetype: dco_decode_opt_box_autoadd_thesis_archetype(arr[51]),
-      thesisFinding: dco_decode_opt_box_autoadd_thesis_finding(arr[52]),
-      topicInput: dco_decode_opt_box_autoadd_topic_input(arr[53]),
-      trade: dco_decode_opt_box_autoadd_trade(arr[54]),
-      tradeBreak: dco_decode_opt_box_autoadd_trade_break(arr[55]),
-      tradeFill: dco_decode_opt_box_autoadd_trade_fill(arr[56]),
-      tradeOutcome: dco_decode_opt_box_autoadd_trade_outcome(arr[57]),
-      trades: dco_decode_opt_box_autoadd_trades(arr[58]),
-      watchItem: dco_decode_opt_box_autoadd_watch_item(arr[59]),
-      biText: dco_decode_opt_box_autoadd_bi_text(arr[60]),
-      blockedMember: dco_decode_opt_box_autoadd_blocked_member(arr[61]),
-      checkin: dco_decode_opt_box_autoadd_checkin(arr[62]),
-      communityMe: dco_decode_opt_box_autoadd_community_me(arr[63]),
-      communityPost: dco_decode_opt_box_autoadd_community_post(arr[64]),
-      communityProfile: dco_decode_opt_box_autoadd_community_profile(arr[65]),
-      communityPulse: dco_decode_opt_box_autoadd_community_pulse(arr[66]),
+      assistantEvent: dco_decode_opt_box_autoadd_assistant_event(arr[5]),
+      assistantReply: dco_decode_opt_box_autoadd_assistant_reply(arr[6]),
+      assistantTurn: dco_decode_opt_box_autoadd_assistant_turn(arr[7]),
+      chatLine: dco_decode_opt_box_autoadd_chat_line(arr[8]),
+      failure: dco_decode_opt_box_autoadd_failure(arr[9]),
+      failureKind: dco_decode_opt_box_autoadd_failure_kind(arr[10]),
+      localProposal: dco_decode_opt_box_autoadd_local_proposal(arr[11]),
+      memory: dco_decode_opt_box_autoadd_memory(arr[12]),
+      newMemory: dco_decode_opt_box_autoadd_new_memory(arr[13]),
+      ownModel: dco_decode_opt_box_autoadd_own_model(arr[14]),
+      steady: dco_decode_opt_box_autoadd_steady(arr[15]),
+      syncResult: dco_decode_opt_box_autoadd_sync_result(arr[16]),
+      tally: dco_decode_opt_box_autoadd_tally(arr[17]),
+      tallyMessage: dco_decode_opt_box_autoadd_tally_message(arr[18]),
+      tallySuggestion: dco_decode_opt_box_autoadd_tally_suggestion(arr[19]),
+      tallyThread: dco_decode_opt_box_autoadd_tally_thread(arr[20]),
+      biText: dco_decode_opt_box_autoadd_bi_text(arr[21]),
+      blockedMember: dco_decode_opt_box_autoadd_blocked_member(arr[22]),
+      checkin: dco_decode_opt_box_autoadd_checkin(arr[23]),
+      communityMe: dco_decode_opt_box_autoadd_community_me(arr[24]),
+      communityPost: dco_decode_opt_box_autoadd_community_post(arr[25]),
+      communityProfile: dco_decode_opt_box_autoadd_community_profile(arr[26]),
+      communityPulse: dco_decode_opt_box_autoadd_community_pulse(arr[27]),
       communityRoomPulse: dco_decode_opt_box_autoadd_community_room_pulse(
-        arr[67],
+        arr[28],
       ),
-      communitySpace: dco_decode_opt_box_autoadd_community_space(arr[68]),
-      communityThread: dco_decode_opt_box_autoadd_community_thread(arr[69]),
-      communityTopic: dco_decode_opt_box_autoadd_community_topic(arr[70]),
-      dayCard: dco_decode_opt_box_autoadd_day_card(arr[71]),
-      exercise: dco_decode_opt_box_autoadd_exercise(arr[72]),
-      exerciseAnswer: dco_decode_opt_box_autoadd_exercise_answer(arr[73]),
-      exerciseRun: dco_decode_opt_box_autoadd_exercise_run(arr[74]),
-      feedItemView: dco_decode_opt_box_autoadd_feed_item_view(arr[75]),
-      gentleChecks: dco_decode_opt_box_autoadd_gentle_checks(arr[76]),
-      glance: dco_decode_opt_box_autoadd_glance(arr[77]),
-      glanceDay: dco_decode_opt_box_autoadd_glance_day(arr[78]),
-      growthPath: dco_decode_opt_box_autoadd_growth_path(arr[79]),
-      guide: dco_decode_opt_box_autoadd_guide(arr[80]),
-      guideLine: dco_decode_opt_box_autoadd_guide_line(arr[81]),
-      guideVersion: dco_decode_opt_box_autoadd_guide_version(arr[82]),
-      habit: dco_decode_opt_box_autoadd_habit(arr[83]),
-      habitItem: dco_decode_opt_box_autoadd_habit_item(arr[84]),
-      habitKeep: dco_decode_opt_box_autoadd_habit_keep(arr[85]),
-      journalEntry: dco_decode_opt_box_autoadd_journal_entry(arr[86]),
-      journeyPrivacy: dco_decode_opt_box_autoadd_journey_privacy(arr[87]),
-      knowledgeSource: dco_decode_opt_box_autoadd_knowledge_source(arr[88]),
-      knowledgeTopic: dco_decode_opt_box_autoadd_knowledge_topic(arr[89]),
-      letter: dco_decode_opt_box_autoadd_letter(arr[90]),
-      libraryRead: dco_decode_opt_box_autoadd_library_read(arr[91]),
-      linkCandidate: dco_decode_opt_box_autoadd_link_candidate(arr[92]),
-      liveEvent: dco_decode_opt_box_autoadd_live_event(arr[93]),
-      milestoneView: dco_decode_opt_box_autoadd_milestone_view(arr[94]),
-      miraEvent: dco_decode_opt_box_autoadd_mira_event(arr[95]),
-      miraEventKind: dco_decode_opt_box_autoadd_mira_event_kind(arr[96]),
-      miraFeedback: dco_decode_opt_box_autoadd_mira_feedback(arr[97]),
-      miraMessage: dco_decode_opt_box_autoadd_mira_message(arr[98]),
-      miraPage: dco_decode_opt_box_autoadd_mira_page(arr[99]),
-      miraProposal: dco_decode_opt_box_autoadd_mira_proposal(arr[100]),
-      miraRetry: dco_decode_opt_box_autoadd_mira_retry(arr[101]),
-      miraSource: dco_decode_opt_box_autoadd_mira_source(arr[102]),
+      communitySpace: dco_decode_opt_box_autoadd_community_space(arr[29]),
+      communityThread: dco_decode_opt_box_autoadd_community_thread(arr[30]),
+      communityTopic: dco_decode_opt_box_autoadd_community_topic(arr[31]),
+      dayCard: dco_decode_opt_box_autoadd_day_card(arr[32]),
+      exercise: dco_decode_opt_box_autoadd_exercise(arr[33]),
+      exerciseAnswer: dco_decode_opt_box_autoadd_exercise_answer(arr[34]),
+      exerciseRun: dco_decode_opt_box_autoadd_exercise_run(arr[35]),
+      feedItemView: dco_decode_opt_box_autoadd_feed_item_view(arr[36]),
+      gentleChecks: dco_decode_opt_box_autoadd_gentle_checks(arr[37]),
+      glance: dco_decode_opt_box_autoadd_glance(arr[38]),
+      glanceDay: dco_decode_opt_box_autoadd_glance_day(arr[39]),
+      growthPath: dco_decode_opt_box_autoadd_growth_path(arr[40]),
+      guide: dco_decode_opt_box_autoadd_guide(arr[41]),
+      guideLine: dco_decode_opt_box_autoadd_guide_line(arr[42]),
+      guideVersion: dco_decode_opt_box_autoadd_guide_version(arr[43]),
+      habit: dco_decode_opt_box_autoadd_habit(arr[44]),
+      habitItem: dco_decode_opt_box_autoadd_habit_item(arr[45]),
+      habitKeep: dco_decode_opt_box_autoadd_habit_keep(arr[46]),
+      journalEntry: dco_decode_opt_box_autoadd_journal_entry(arr[47]),
+      journeyPrivacy: dco_decode_opt_box_autoadd_journey_privacy(arr[48]),
+      knowledgeSource: dco_decode_opt_box_autoadd_knowledge_source(arr[49]),
+      knowledgeTopic: dco_decode_opt_box_autoadd_knowledge_topic(arr[50]),
+      letter: dco_decode_opt_box_autoadd_letter(arr[51]),
+      libraryRead: dco_decode_opt_box_autoadd_library_read(arr[52]),
+      linkCandidate: dco_decode_opt_box_autoadd_link_candidate(arr[53]),
+      liveEvent: dco_decode_opt_box_autoadd_live_event(arr[54]),
+      milestoneView: dco_decode_opt_box_autoadd_milestone_view(arr[55]),
+      miraEvent: dco_decode_opt_box_autoadd_mira_event(arr[56]),
+      miraEventKind: dco_decode_opt_box_autoadd_mira_event_kind(arr[57]),
+      miraFeedback: dco_decode_opt_box_autoadd_mira_feedback(arr[58]),
+      miraMessage: dco_decode_opt_box_autoadd_mira_message(arr[59]),
+      miraPage: dco_decode_opt_box_autoadd_mira_page(arr[60]),
+      miraProposal: dco_decode_opt_box_autoadd_mira_proposal(arr[61]),
+      miraRetry: dco_decode_opt_box_autoadd_mira_retry(arr[62]),
+      miraSource: dco_decode_opt_box_autoadd_mira_source(arr[63]),
       miraThreadSummary: dco_decode_opt_box_autoadd_mira_thread_summary(
-        arr[103],
+        arr[64],
       ),
-      miraUnsent: dco_decode_opt_box_autoadd_mira_unsent(arr[104]),
-      noteLine: dco_decode_opt_box_autoadd_note_line(arr[105]),
-      noteMessage: dco_decode_opt_box_autoadd_note_message(arr[106]),
-      noteRequest: dco_decode_opt_box_autoadd_note_request(arr[107]),
+      miraUnsent: dco_decode_opt_box_autoadd_mira_unsent(arr[65]),
+      noteLine: dco_decode_opt_box_autoadd_note_line(arr[66]),
+      noteMessage: dco_decode_opt_box_autoadd_note_message(arr[67]),
+      noteRequest: dco_decode_opt_box_autoadd_note_request(arr[68]),
       noteRequestOutcome: dco_decode_opt_box_autoadd_note_request_outcome(
-        arr[108],
+        arr[69],
       ),
-      noteThread: dco_decode_opt_box_autoadd_note_thread(arr[109]),
-      noteThreadView: dco_decode_opt_box_autoadd_note_thread_view(arr[110]),
-      notesInbox: dco_decode_opt_box_autoadd_notes_inbox(arr[111]),
-      ownSpeechPart: dco_decode_opt_box_autoadd_own_speech_part(arr[112]),
-      ownVoice: dco_decode_opt_box_autoadd_own_voice(arr[113]),
-      pathEnrollment: dco_decode_opt_box_autoadd_path_enrollment(arr[114]),
-      pathStep: dco_decode_opt_box_autoadd_path_step(arr[115]),
-      paths: dco_decode_opt_box_autoadd_paths(arr[116]),
-      postOutcome: dco_decode_opt_box_autoadd_post_outcome(arr[117]),
+      noteThread: dco_decode_opt_box_autoadd_note_thread(arr[70]),
+      noteThreadView: dco_decode_opt_box_autoadd_note_thread_view(arr[71]),
+      notesInbox: dco_decode_opt_box_autoadd_notes_inbox(arr[72]),
+      ownSpeechPart: dco_decode_opt_box_autoadd_own_speech_part(arr[73]),
+      ownVoice: dco_decode_opt_box_autoadd_own_voice(arr[74]),
+      pathEnrollment: dco_decode_opt_box_autoadd_path_enrollment(arr[75]),
+      pathStep: dco_decode_opt_box_autoadd_path_step(arr[76]),
+      paths: dco_decode_opt_box_autoadd_paths(arr[77]),
+      postOutcome: dco_decode_opt_box_autoadd_post_outcome(arr[78]),
       privateMomentView: dco_decode_opt_box_autoadd_private_moment_view(
-        arr[118],
+        arr[79],
       ),
-      providerNote: dco_decode_opt_box_autoadd_provider_note(arr[119]),
-      rankedPost: dco_decode_opt_box_autoadd_ranked_post(arr[120]),
-      recordItem: dco_decode_opt_box_autoadd_record_item(arr[121]),
-      recordLine: dco_decode_opt_box_autoadd_record_line(arr[122]),
-      reminderPrefs: dco_decode_opt_box_autoadd_reminder_prefs(arr[123]),
-      reviewAppraisal: dco_decode_opt_box_autoadd_review_appraisal(arr[124]),
-      reviewDesk: dco_decode_opt_box_autoadd_review_desk(arr[125]),
-      reviewEvidence: dco_decode_opt_box_autoadd_review_evidence(arr[126]),
-      reviewSource: dco_decode_opt_box_autoadd_review_source(arr[127]),
-      reviewTopic: dco_decode_opt_box_autoadd_review_topic(arr[128]),
-      sharedCheckin: dco_decode_opt_box_autoadd_shared_checkin(arr[129]),
-      topicView: dco_decode_opt_box_autoadd_topic_view(arr[130]),
+      providerNote: dco_decode_opt_box_autoadd_provider_note(arr[80]),
+      rankedPost: dco_decode_opt_box_autoadd_ranked_post(arr[81]),
+      recordItem: dco_decode_opt_box_autoadd_record_item(arr[82]),
+      recordLine: dco_decode_opt_box_autoadd_record_line(arr[83]),
+      reminderPrefs: dco_decode_opt_box_autoadd_reminder_prefs(arr[84]),
+      reviewAppraisal: dco_decode_opt_box_autoadd_review_appraisal(arr[85]),
+      reviewDesk: dco_decode_opt_box_autoadd_review_desk(arr[86]),
+      reviewEvidence: dco_decode_opt_box_autoadd_review_evidence(arr[87]),
+      reviewSource: dco_decode_opt_box_autoadd_review_source(arr[88]),
+      reviewTopic: dco_decode_opt_box_autoadd_review_topic(arr[89]),
+      sharedCheckin: dco_decode_opt_box_autoadd_shared_checkin(arr[90]),
+      topicView: dco_decode_opt_box_autoadd_topic_view(arr[91]),
     );
   }
 
@@ -3805,55 +2815,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       title: dco_decode_String(arr[1]),
       occurredOn: dco_decode_opt_String(arr[2]),
       note: dco_decode_opt_String(arr[3]),
-    );
-  }
-
-  @protected
-  RecordTrade dco_decode_record_trade(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
-    return RecordTrade(
-      price: dco_decode_opt_String(arr[0]),
-      reason: dco_decode_opt_String(arr[1]),
-      expected: dco_decode_opt_String(arr[2]),
-      glassReason: dco_decode_opt_String(arr[3]),
-      glass: dco_decode_list_String(arr[4]),
-    );
-  }
-
-  @protected
-  Recurring dco_decode_recurring(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
-    return Recurring(
-      id: dco_decode_String(arr[0]),
-      accountId: dco_decode_String(arr[1]),
-      accountName: dco_decode_String(arr[2]),
-      amount: dco_decode_String(arr[3]),
-      currency: dco_decode_String(arr[4]),
-      cadence: dco_decode_String(arr[5]),
-      nextRunOn: dco_decode_String(arr[6]),
-      enabled: dco_decode_bool(arr[7]),
-    );
-  }
-
-  @protected
-  RecurringInput dco_decode_recurring_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
-    return RecurringInput(
-      id: dco_decode_opt_String(arr[0]),
-      accountId: dco_decode_String(arr[1]),
-      amount: dco_decode_String(arr[2]),
-      cadence: dco_decode_String(arr[3]),
-      nextRunOn: dco_decode_opt_String(arr[4]),
-      enabled: dco_decode_bool(arr[5]),
     );
   }
 
@@ -3958,84 +2919,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RuleCondition dco_decode_rule_condition(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
-    return RuleCondition(
-      id: dco_decode_String(arr[0]),
-      metric: dco_decode_String(arr[1]),
-      op: dco_decode_String(arr[2]),
-      value: dco_decode_String(arr[3]),
-      value2: dco_decode_opt_String(arr[4]),
-      title: dco_decode_String(arr[5]),
-    );
-  }
-
-  @protected
-  RuleConditionInput dco_decode_rule_condition_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
-    return RuleConditionInput(
-      id: dco_decode_opt_String(arr[0]),
-      metric: dco_decode_String(arr[1]),
-      op: dco_decode_String(arr[2]),
-      value: dco_decode_String(arr[3]),
-      value2: dco_decode_opt_String(arr[4]),
-      title: dco_decode_String(arr[5]),
-    );
-  }
-
-  @protected
-  RuleInput dco_decode_rule_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
-    return RuleInput(
-      id: dco_decode_opt_String(arr[0]),
-      name: dco_decode_String(arr[1]),
-      cadence: dco_decode_String(arr[2]),
-      enabled: dco_decode_bool(arr[3]),
-      watchlist: dco_decode_bool(arr[4]),
-      symbols: dco_decode_list_String(arr[5]),
-      conditions: dco_decode_list_rule_condition_input(arr[6]),
-    );
-  }
-
-  @protected
-  ScanTopic dco_decode_scan_topic(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
-    return ScanTopic(
-      id: dco_decode_String(arr[0]),
-      theme: dco_decode_String(arr[1]),
-      direction: dco_decode_String(arr[2]),
-      symbols: dco_decode_list_String(arr[3]),
-      note: dco_decode_opt_String(arr[4]),
-      lastReviewedAt: dco_decode_opt_String(arr[5]),
-    );
-  }
-
-  @protected
-  Scenario dco_decode_scenario(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return Scenario(
-      id: dco_decode_String(arr[0]),
-      name: dco_decode_String(arr[1]),
-      shocks: dco_decode_list_stress_shock(arr[2]),
-    );
-  }
-
-  @protected
   SharedCheckin dco_decode_shared_checkin(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -4069,50 +2952,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       amountsShownToday: dco_decode_bool(arr[4]),
       checkinOn: dco_decode_bool(arr[5]),
       hideAmounts: dco_decode_bool(arr[6]),
-    );
-  }
-
-  @protected
-  Stress dco_decode_stress(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
-    return Stress(
-      baseCurrency: dco_decode_String(arr[0]),
-      before: dco_decode_opt_String(arr[1]),
-      after: dco_decode_opt_String(arr[2]),
-      change: dco_decode_opt_String(arr[3]),
-      changePct: dco_decode_opt_String(arr[4]),
-      legs: dco_decode_list_stress_leg(arr[5]),
-    );
-  }
-
-  @protected
-  StressLeg dco_decode_stress_leg(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
-    return StressLeg(
-      symbol: dco_decode_String(arr[0]),
-      name: dco_decode_String(arr[1]),
-      before: dco_decode_opt_String(arr[2]),
-      after: dco_decode_opt_String(arr[3]),
-      change: dco_decode_opt_String(arr[4]),
-    );
-  }
-
-  @protected
-  StressShock dco_decode_stress_shock(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return StressShock(
-      symbol: dco_decode_String(arr[0]),
-      pct: dco_decode_String(arr[1]),
-      fx: dco_decode_bool(arr[2]),
     );
   }
 
@@ -4164,19 +3003,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TallySent dco_decode_tally_sent(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return TallySent(
-      kind: dco_decode_String(arr[0]),
-      threadId: dco_decode_opt_String(arr[1]),
-      others: dco_decode_bool(arr[2]),
-    );
-  }
-
-  @protected
   TallySuggestion dco_decode_tally_suggestion(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -4207,48 +3033,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ThesisArchetype dco_decode_thesis_archetype(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return ThesisArchetype(
-      archetype: dco_decode_String(arr[0]),
-      minPct: dco_decode_u_32(arr[1]),
-      maxPct: dco_decode_u_32(arr[2]),
-      role: dco_decode_String(arr[3]),
-    );
-  }
-
-  @protected
-  ThesisFinding dco_decode_thesis_finding(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return ThesisFinding(
-      id: dco_decode_String(arr[0]),
-      error: dco_decode_bool(arr[1]),
-      count: dco_decode_opt_box_autoadd_u_32(arr[2]),
-    );
-  }
-
-  @protected
-  TopicInput dco_decode_topic_input(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
-    return TopicInput(
-      id: dco_decode_opt_String(arr[0]),
-      theme: dco_decode_String(arr[1]),
-      direction: dco_decode_String(arr[2]),
-      symbols: dco_decode_list_String(arr[3]),
-      note: dco_decode_opt_String(arr[4]),
-    );
-  }
-
-  @protected
   TopicView dco_decode_topic_view(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -4258,116 +3042,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       key: dco_decode_String(arr[0]),
       source: dco_decode_String(arr[1]),
       createdAt: dco_decode_String(arr[2]),
-    );
-  }
-
-  @protected
-  Trade dco_decode_trade(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 29)
-      throw Exception('unexpected arr length: expect 29 but see ${arr.length}');
-    return Trade(
-      id: dco_decode_String(arr[0]),
-      accountId: dco_decode_String(arr[1]),
-      accountName: dco_decode_String(arr[2]),
-      symbol: dco_decode_String(arr[3]),
-      name: dco_decode_String(arr[4]),
-      assetClass: dco_decode_String(arr[5]),
-      side: dco_decode_String(arr[6]),
-      quantity: dco_decode_String(arr[7]),
-      mode: dco_decode_String(arr[8]),
-      orderType: dco_decode_String(arr[9]),
-      limitPrice: dco_decode_opt_String(arr[10]),
-      requestedPrice: dco_decode_opt_String(arr[11]),
-      executedPrice: dco_decode_opt_String(arr[12]),
-      executedAt: dco_decode_opt_String(arr[13]),
-      status: dco_decode_String(arr[14]),
-      stage: dco_decode_String(arr[15]),
-      createdAt: dco_decode_String(arr[16]),
-      endsSoon: dco_decode_bool(arr[17]),
-      currency: dco_decode_opt_String(arr[18]),
-      origin: dco_decode_String(arr[19]),
-      strategyName: dco_decode_opt_String(arr[20]),
-      rebalancePct: dco_decode_opt_String(arr[21]),
-      note: dco_decode_opt_String(arr[22]),
-      coolingUntil: dco_decode_opt_String(arr[23]),
-      cooling: dco_decode_bool(arr[24]),
-      reason: dco_decode_opt_String(arr[25]),
-      error: dco_decode_opt_String(arr[26]),
-      fills: dco_decode_list_trade_fill(arr[27]),
-      averagePrice: dco_decode_opt_String(arr[28]),
-    );
-  }
-
-  @protected
-  TradeBreak dco_decode_trade_break(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 12)
-      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
-    return TradeBreak(
-      key: dco_decode_String(arr[0]),
-      symbol: dco_decode_opt_String(arr[1]),
-      afterPct: dco_decode_opt_String(arr[2]),
-      limitPct: dco_decode_opt_String(arr[3]),
-      drawdownPct: dco_decode_opt_String(arr[4]),
-      used: dco_decode_opt_box_autoadd_u_32(arr[5]),
-      limit: dco_decode_opt_box_autoadd_u_32(arr[6]),
-      days: dco_decode_opt_box_autoadd_u_32(arr[7]),
-      rosePct: dco_decode_opt_String(arr[8]),
-      hours: dco_decode_opt_box_autoadd_u_32(arr[9]),
-      from: dco_decode_opt_String(arr[10]),
-      to: dco_decode_opt_String(arr[11]),
-    );
-  }
-
-  @protected
-  TradeFill dco_decode_trade_fill(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return TradeFill(
-      quantity: dco_decode_String(arr[0]),
-      price: dco_decode_String(arr[1]),
-      filledAt: dco_decode_String(arr[2]),
-    );
-  }
-
-  @protected
-  TradeOutcome dco_decode_trade_outcome(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
-    return TradeOutcome(
-      kind: dco_decode_String(arr[0]),
-      coolingUntil: dco_decode_opt_String(arr[1]),
-      minWords: dco_decode_u_32(arr[2]),
-      words: dco_decode_list_String(arr[3]),
-      breaks: dco_decode_list_trade_break(arr[4]),
-      glass: dco_decode_list_trade_break(arr[5]),
-      needs: dco_decode_list_String(arr[6]),
-    );
-  }
-
-  @protected
-  Trades dco_decode_trades(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
-    return Trades(
-      waiting: dco_decode_list_trade(arr[0]),
-      approved: dco_decode_list_trade(arr[1]),
-      done: dco_decode_list_trade(arr[2]),
-      closed: dco_decode_list_trade(arr[3]),
-      endingSoon: dco_decode_u_32(arr[4]),
-      watchlist: dco_decode_list_watch_item(arr[5]),
-      recurring: dco_decode_list_recurring(arr[6]),
-      scenarios: dco_decode_list_scenario(arr[7]),
-      readAt: dco_decode_opt_String(arr[8]),
     );
   }
 
@@ -4387,23 +3061,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void dco_decode_unit(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return;
-  }
-
-  @protected
-  WatchItem dco_decode_watch_item(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
-    return WatchItem(
-      id: dco_decode_String(arr[0]),
-      symbol: dco_decode_String(arr[1]),
-      name: dco_decode_String(arr[2]),
-      assetClass: dco_decode_String(arr[3]),
-      price: dco_decode_opt_String(arr[4]),
-      currency: dco_decode_opt_String(arr[5]),
-      held: dco_decode_bool(arr[6]),
-    );
   }
 
   @protected
@@ -4506,33 +3163,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_action = sse_decode_String(deserializer);
     var var_args = sse_decode_list_String(deserializer);
     return AgentStep(action: var_action, args: var_args);
-  }
-
-  @protected
-  AlertRule sse_decode_alert_rule(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_enabled = sse_decode_bool(deserializer);
-    var var_cadence = sse_decode_String(deserializer);
-    var var_lastRunAt = sse_decode_opt_String(deserializer);
-    var var_lastRunStatus = sse_decode_opt_String(deserializer);
-    var var_conditions = sse_decode_list_rule_condition(deserializer);
-    var var_watchlist = sse_decode_bool(deserializer);
-    var var_symbols = sse_decode_list_String(deserializer);
-    var var_editable = sse_decode_bool(deserializer);
-    return AlertRule(
-      id: var_id,
-      name: var_name,
-      enabled: var_enabled,
-      cadence: var_cadence,
-      lastRunAt: var_lastRunAt,
-      lastRunStatus: var_lastRunStatus,
-      conditions: var_conditions,
-      watchlist: var_watchlist,
-      symbols: var_symbols,
-      editable: var_editable,
-    );
   }
 
   @protected
@@ -4643,12 +3273,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AlertRule sse_decode_box_autoadd_alert_rule(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_alert_rule(deserializer));
-  }
-
-  @protected
   AssistantEvent sse_decode_box_autoadd_assistant_event(
     SseDeserializer deserializer,
   ) {
@@ -4687,81 +3311,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  BusinessCheck sse_decode_box_autoadd_business_check(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_business_check(deserializer));
-  }
-
-  @protected
   ChatLine sse_decode_box_autoadd_chat_line(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_chat_line(deserializer));
   }
 
   @protected
-  CheckInput sse_decode_box_autoadd_check_input(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_check_input(deserializer));
-  }
-
-  @protected
   Checkin sse_decode_box_autoadd_checkin(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_checkin(deserializer));
-  }
-
-  @protected
-  Checkup sse_decode_box_autoadd_checkup(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_checkup(deserializer));
-  }
-
-  @protected
-  CheckupDriver sse_decode_box_autoadd_checkup_driver(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_checkup_driver(deserializer));
-  }
-
-  @protected
-  CheckupHistoryDiff sse_decode_box_autoadd_checkup_history_diff(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_checkup_history_diff(deserializer));
-  }
-
-  @protected
-  CheckupHistoryEntry sse_decode_box_autoadd_checkup_history_entry(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_checkup_history_entry(deserializer));
-  }
-
-  @protected
-  CheckupInput sse_decode_box_autoadd_checkup_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_checkup_input(deserializer));
-  }
-
-  @protected
-  CheckupReason sse_decode_box_autoadd_checkup_reason(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_checkup_reason(deserializer));
-  }
-
-  @protected
-  Checkups sse_decode_box_autoadd_checkups(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_checkups(deserializer));
   }
 
   @protected
@@ -4835,14 +3393,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  DriverInput sse_decode_box_autoadd_driver_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_driver_input(deserializer));
-  }
-
-  @protected
   Exercise sse_decode_box_autoadd_exercise(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_exercise(deserializer));
@@ -4907,12 +3457,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  GoalInput sse_decode_box_autoadd_goal_input(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_goal_input(deserializer));
-  }
-
-  @protected
   GrowthPath sse_decode_box_autoadd_growth_path(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_growth_path(deserializer));
@@ -4957,29 +3501,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  HeldState sse_decode_box_autoadd_held_state(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_held_state(deserializer));
-  }
-
-  @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_i_64(deserializer));
-  }
-
-  @protected
-  InvestAlert sse_decode_box_autoadd_invest_alert(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_invest_alert(deserializer));
-  }
-
-  @protected
-  InvestGoal sse_decode_box_autoadd_invest_goal(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_invest_goal(deserializer));
   }
 
   @protected
@@ -5141,20 +3665,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  NewPastTrade sse_decode_box_autoadd_new_past_trade(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_new_past_trade(deserializer));
-  }
-
-  @protected
-  NewTrade sse_decode_box_autoadd_new_trade(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_new_trade(deserializer));
-  }
-
-  @protected
   NoteLine sse_decode_box_autoadd_note_line(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_note_line(deserializer));
@@ -5202,14 +3712,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   NotesInbox sse_decode_box_autoadd_notes_inbox(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_notes_inbox(deserializer));
-  }
-
-  @protected
-  OvernightItem sse_decode_box_autoadd_overnight_item(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_overnight_item(deserializer));
   }
 
   @protected
@@ -5303,28 +3805,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RecordTrade sse_decode_box_autoadd_record_trade(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_record_trade(deserializer));
-  }
-
-  @protected
-  Recurring sse_decode_box_autoadd_recurring(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_recurring(deserializer));
-  }
-
-  @protected
-  RecurringInput sse_decode_box_autoadd_recurring_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_recurring_input(deserializer));
-  }
-
-  @protected
   ReminderPrefs sse_decode_box_autoadd_reminder_prefs(
     SseDeserializer deserializer,
   ) {
@@ -5371,40 +3851,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RuleCondition sse_decode_box_autoadd_rule_condition(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_rule_condition(deserializer));
-  }
-
-  @protected
-  RuleConditionInput sse_decode_box_autoadd_rule_condition_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_rule_condition_input(deserializer));
-  }
-
-  @protected
-  RuleInput sse_decode_box_autoadd_rule_input(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_rule_input(deserializer));
-  }
-
-  @protected
-  ScanTopic sse_decode_box_autoadd_scan_topic(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_scan_topic(deserializer));
-  }
-
-  @protected
-  Scenario sse_decode_box_autoadd_scenario(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_scenario(deserializer));
-  }
-
-  @protected
   SharedCheckin sse_decode_box_autoadd_shared_checkin(
     SseDeserializer deserializer,
   ) {
@@ -5416,26 +3862,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Steady sse_decode_box_autoadd_steady(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_steady(deserializer));
-  }
-
-  @protected
-  Stress sse_decode_box_autoadd_stress(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_stress(deserializer));
-  }
-
-  @protected
-  StressLeg sse_decode_box_autoadd_stress_leg(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_stress_leg(deserializer));
-  }
-
-  @protected
-  StressShock sse_decode_box_autoadd_stress_shock(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_stress_shock(deserializer));
   }
 
   @protected
@@ -5459,12 +3885,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TallySent sse_decode_box_autoadd_tally_sent(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_tally_sent(deserializer));
-  }
-
-  @protected
   TallySuggestion sse_decode_box_autoadd_tally_suggestion(
     SseDeserializer deserializer,
   ) {
@@ -5481,63 +3901,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ThesisArchetype sse_decode_box_autoadd_thesis_archetype(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_thesis_archetype(deserializer));
-  }
-
-  @protected
-  ThesisFinding sse_decode_box_autoadd_thesis_finding(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_thesis_finding(deserializer));
-  }
-
-  @protected
-  TopicInput sse_decode_box_autoadd_topic_input(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_topic_input(deserializer));
-  }
-
-  @protected
   TopicView sse_decode_box_autoadd_topic_view(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_topic_view(deserializer));
-  }
-
-  @protected
-  Trade sse_decode_box_autoadd_trade(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_trade(deserializer));
-  }
-
-  @protected
-  TradeBreak sse_decode_box_autoadd_trade_break(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_trade_break(deserializer));
-  }
-
-  @protected
-  TradeFill sse_decode_box_autoadd_trade_fill(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_trade_fill(deserializer));
-  }
-
-  @protected
-  TradeOutcome sse_decode_box_autoadd_trade_outcome(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_trade_outcome(deserializer));
-  }
-
-  @protected
-  Trades sse_decode_box_autoadd_trades(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_trades(deserializer));
   }
 
   @protected
@@ -5553,87 +3919,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  WatchItem sse_decode_box_autoadd_watch_item(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_watch_item(deserializer));
-  }
-
-  @protected
-  BusinessCheck sse_decode_business_check(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_bucket = sse_decode_String(deserializer);
-    var var_question = sse_decode_String(deserializer);
-    var var_label = sse_decode_opt_String(deserializer);
-    var var_answer = sse_decode_opt_String(deserializer);
-    var var_answeredAt = sse_decode_opt_String(deserializer);
-    var var_firedAs = sse_decode_opt_String(deserializer);
-    var var_dueAt = sse_decode_String(deserializer);
-    var var_due = sse_decode_bool(deserializer);
-    var var_driverId = sse_decode_opt_String(deserializer);
-    var var_metric = sse_decode_opt_String(deserializer);
-    var var_operator_ = sse_decode_opt_String(deserializer);
-    var var_threshold = sse_decode_opt_String(deserializer);
-    var var_unit = sse_decode_opt_String(deserializer);
-    var var_persistence = sse_decode_opt_String(deserializer);
-    var var_source = sse_decode_opt_String(deserializer);
-    var var_ownLabel = sse_decode_opt_String(deserializer);
-    return BusinessCheck(
-      id: var_id,
-      bucket: var_bucket,
-      question: var_question,
-      label: var_label,
-      answer: var_answer,
-      answeredAt: var_answeredAt,
-      firedAs: var_firedAs,
-      dueAt: var_dueAt,
-      due: var_due,
-      driverId: var_driverId,
-      metric: var_metric,
-      operator_: var_operator_,
-      threshold: var_threshold,
-      unit: var_unit,
-      persistence: var_persistence,
-      source: var_source,
-      ownLabel: var_ownLabel,
-    );
-  }
-
-  @protected
   ChatLine sse_decode_chat_line(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_role = sse_decode_String(deserializer);
     var var_content = sse_decode_String(deserializer);
     return ChatLine(role: var_role, content: var_content);
-  }
-
-  @protected
-  CheckInput sse_decode_check_input(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_opt_String(deserializer);
-    var var_bucket = sse_decode_String(deserializer);
-    var var_question = sse_decode_String(deserializer);
-    var var_label = sse_decode_opt_String(deserializer);
-    var var_driverId = sse_decode_opt_String(deserializer);
-    var var_metric = sse_decode_opt_String(deserializer);
-    var var_operator_ = sse_decode_opt_String(deserializer);
-    var var_threshold = sse_decode_opt_String(deserializer);
-    var var_unit = sse_decode_opt_String(deserializer);
-    var var_persistence = sse_decode_opt_String(deserializer);
-    var var_source = sse_decode_opt_String(deserializer);
-    return CheckInput(
-      id: var_id,
-      bucket: var_bucket,
-      question: var_question,
-      label: var_label,
-      driverId: var_driverId,
-      metric: var_metric,
-      operator_: var_operator_,
-      threshold: var_threshold,
-      unit: var_unit,
-      persistence: var_persistence,
-      source: var_source,
-    );
   }
 
   @protected
@@ -5658,201 +3948,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       dayMode: var_dayMode,
       pendingSync: var_pendingSync,
       refused: var_refused,
-    );
-  }
-
-  @protected
-  Checkup sse_decode_checkup(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_assetClass = sse_decode_String(deserializer);
-    var var_symbol = sse_decode_String(deserializer);
-    var var_thesis = sse_decode_String(deserializer);
-    var var_intent = sse_decode_String(deserializer);
-    var var_shown = sse_decode_String(deserializer);
-    var var_reason = sse_decode_checkup_reason(deserializer);
-    var var_decideBy = sse_decode_opt_String(deserializer);
-    var var_checks = sse_decode_list_business_check(deserializer);
-    var var_held = sse_decode_bool(deserializer);
-    var var_lastEvaluatedAt = sse_decode_opt_String(deserializer);
-    var var_ownThesis = sse_decode_String(deserializer);
-    var var_archetype = sse_decode_opt_String(deserializer);
-    var var_drivers = sse_decode_list_checkup_driver(deserializer);
-    var var_drawdownMin = sse_decode_opt_box_autoadd_u_32(deserializer);
-    var var_drawdownMax = sse_decode_opt_box_autoadd_u_32(deserializer);
-    var var_reviewKind = sse_decode_opt_String(deserializer);
-    var var_reviewDate = sse_decode_opt_String(deserializer);
-    var var_reviewFrom = sse_decode_opt_String(deserializer);
-    var var_reviewEstimate = sse_decode_bool(deserializer);
-    var var_notBettingOn = sse_decode_opt_String(deserializer);
-    var var_findings = sse_decode_list_thesis_finding(deserializer);
-    return Checkup(
-      id: var_id,
-      assetClass: var_assetClass,
-      symbol: var_symbol,
-      thesis: var_thesis,
-      intent: var_intent,
-      shown: var_shown,
-      reason: var_reason,
-      decideBy: var_decideBy,
-      checks: var_checks,
-      held: var_held,
-      lastEvaluatedAt: var_lastEvaluatedAt,
-      ownThesis: var_ownThesis,
-      archetype: var_archetype,
-      drivers: var_drivers,
-      drawdownMin: var_drawdownMin,
-      drawdownMax: var_drawdownMax,
-      reviewKind: var_reviewKind,
-      reviewDate: var_reviewDate,
-      reviewFrom: var_reviewFrom,
-      reviewEstimate: var_reviewEstimate,
-      notBettingOn: var_notBettingOn,
-      findings: var_findings,
-    );
-  }
-
-  @protected
-  CheckupDriver sse_decode_checkup_driver(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_text = sse_decode_String(deserializer);
-    var var_ownText = sse_decode_String(deserializer);
-    var var_category = sse_decode_String(deserializer);
-    var var_checkpointDate = sse_decode_opt_String(deserializer);
-    return CheckupDriver(
-      id: var_id,
-      text: var_text,
-      ownText: var_ownText,
-      category: var_category,
-      checkpointDate: var_checkpointDate,
-    );
-  }
-
-  @protected
-  CheckupHistoryDiff sse_decode_checkup_history_diff(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_field = sse_decode_String(deserializer);
-    var var_added = sse_decode_list_String(deserializer);
-    var var_removed = sse_decode_list_String(deserializer);
-    var var_changed = sse_decode_list_String(deserializer);
-    return CheckupHistoryDiff(
-      field: var_field,
-      added: var_added,
-      removed: var_removed,
-      changed: var_changed,
-    );
-  }
-
-  @protected
-  CheckupHistoryEntry sse_decode_checkup_history_entry(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_String(deserializer);
-    var var_saves = sse_decode_u_32(deserializer);
-    var var_fields = sse_decode_list_String(deserializer);
-    var var_intent = sse_decode_opt_String(deserializer);
-    var var_answer = sse_decode_opt_String(deserializer);
-    var var_question = sse_decode_opt_String(deserializer);
-    var var_reason = sse_decode_opt_String(deserializer);
-    var var_statusFrom = sse_decode_opt_String(deserializer);
-    var var_statusTo = sse_decode_opt_String(deserializer);
-    var var_diffs = sse_decode_list_checkup_history_diff(deserializer);
-    var var_marked = sse_decode_bool(deserializer);
-    return CheckupHistoryEntry(
-      id: var_id,
-      kind: var_kind,
-      createdAt: var_createdAt,
-      saves: var_saves,
-      fields: var_fields,
-      intent: var_intent,
-      answer: var_answer,
-      question: var_question,
-      reason: var_reason,
-      statusFrom: var_statusFrom,
-      statusTo: var_statusTo,
-      diffs: var_diffs,
-      marked: var_marked,
-    );
-  }
-
-  @protected
-  CheckupInput sse_decode_checkup_input(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_opt_String(deserializer);
-    var var_assetClass = sse_decode_String(deserializer);
-    var var_symbol = sse_decode_String(deserializer);
-    var var_thesis = sse_decode_String(deserializer);
-    var var_intent = sse_decode_String(deserializer);
-    var var_reason = sse_decode_opt_String(deserializer);
-    var var_archetype = sse_decode_opt_String(deserializer);
-    var var_drivers = sse_decode_list_driver_input(deserializer);
-    var var_drawdownMin = sse_decode_opt_String(deserializer);
-    var var_drawdownMax = sse_decode_opt_String(deserializer);
-    var var_reviewKind = sse_decode_opt_String(deserializer);
-    var var_reviewDate = sse_decode_opt_String(deserializer);
-    var var_notBettingOn = sse_decode_opt_String(deserializer);
-    return CheckupInput(
-      id: var_id,
-      assetClass: var_assetClass,
-      symbol: var_symbol,
-      thesis: var_thesis,
-      intent: var_intent,
-      reason: var_reason,
-      archetype: var_archetype,
-      drivers: var_drivers,
-      drawdownMin: var_drawdownMin,
-      drawdownMax: var_drawdownMax,
-      reviewKind: var_reviewKind,
-      reviewDate: var_reviewDate,
-      notBettingOn: var_notBettingOn,
-    );
-  }
-
-  @protected
-  CheckupReason sse_decode_checkup_reason(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_kind = sse_decode_String(deserializer);
-    var var_waiting = sse_decode_u_32(deserializer);
-    var var_bucket = sse_decode_opt_String(deserializer);
-    var var_answer = sse_decode_opt_String(deserializer);
-    var var_question = sse_decode_opt_String(deserializer);
-    var var_healLeft = sse_decode_u_32(deserializer);
-    return CheckupReason(
-      kind: var_kind,
-      waiting: var_waiting,
-      bucket: var_bucket,
-      answer: var_answer,
-      question: var_question,
-      healLeft: var_healLeft,
-    );
-  }
-
-  @protected
-  Checkups sse_decode_checkups(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_checkups = sse_decode_list_checkup(deserializer);
-    var var_goals = sse_decode_list_invest_goal(deserializer);
-    var var_topics = sse_decode_list_scan_topic(deserializer);
-    var var_alerts = sse_decode_list_invest_alert(deserializer);
-    var var_rules = sse_decode_list_alert_rule(deserializer);
-    var var_held = sse_decode_list_held_state(deserializer);
-    var var_waiting = sse_decode_u_32(deserializer);
-    var var_readAt = sse_decode_opt_String(deserializer);
-    return Checkups(
-      checkups: var_checkups,
-      goals: var_goals,
-      topics: var_topics,
-      alerts: var_alerts,
-      rules: var_rules,
-      held: var_held,
-      waiting: var_waiting,
-      readAt: var_readAt,
     );
   }
 
@@ -6044,21 +4139,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  DriverInput sse_decode_driver_input(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_opt_String(deserializer);
-    var var_text = sse_decode_String(deserializer);
-    var var_category = sse_decode_String(deserializer);
-    var var_checkpointDate = sse_decode_opt_String(deserializer);
-    return DriverInput(
-      id: var_id,
-      text: var_text,
-      category: var_category,
-      checkpointDate: var_checkpointDate,
-    );
-  }
-
-  @protected
   Exercise sse_decode_exercise(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
@@ -6184,25 +4264,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  GoalInput sse_decode_goal_input(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_opt_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_metric = sse_decode_String(deserializer);
-    var var_op = sse_decode_String(deserializer);
-    var var_target = sse_decode_String(deserializer);
-    var var_deadline = sse_decode_opt_String(deserializer);
-    return GoalInput(
-      id: var_id,
-      title: var_title,
-      metric: var_metric,
-      op: var_op,
-      target: var_target,
-      deadline: var_deadline,
-    );
-  }
-
-  @protected
   GrowthPath sse_decode_growth_path(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
@@ -6318,21 +4379,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  HeldState sse_decode_held_state(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_symbol = sse_decode_String(deserializer);
-    var var_assetClass = sse_decode_String(deserializer);
-    var var_state = sse_decode_String(deserializer);
-    var var_checkupId = sse_decode_opt_String(deserializer);
-    return HeldState(
-      symbol: var_symbol,
-      assetClass: var_assetClass,
-      state: var_state,
-      checkupId: var_checkupId,
-    );
-  }
-
-  @protected
   int sse_decode_i_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getInt32();
@@ -6342,46 +4388,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getPlatformInt64();
-  }
-
-  @protected
-  InvestAlert sse_decode_invest_alert(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_symbol = sse_decode_opt_String(deserializer);
-    var var_text = sse_decode_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_String(deserializer);
-    return InvestAlert(
-      id: var_id,
-      symbol: var_symbol,
-      text: var_text,
-      status: var_status,
-      createdAt: var_createdAt,
-    );
-  }
-
-  @protected
-  InvestGoal sse_decode_invest_goal(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_metric = sse_decode_String(deserializer);
-    var var_op = sse_decode_String(deserializer);
-    var var_target = sse_decode_String(deserializer);
-    var var_deadline = sse_decode_opt_String(deserializer);
-    var var_shown = sse_decode_String(deserializer);
-    var var_observed = sse_decode_opt_String(deserializer);
-    return InvestGoal(
-      id: var_id,
-      title: var_title,
-      metric: var_metric,
-      op: var_op,
-      target: var_target,
-      deadline: var_deadline,
-      shown: var_shown,
-      observed: var_observed,
-    );
   }
 
   @protected
@@ -6568,18 +4574,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<AlertRule> sse_decode_list_alert_rule(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <AlertRule>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_alert_rule(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
   List<BlockedMember> sse_decode_list_blocked_member(
     SseDeserializer deserializer,
   ) {
@@ -6606,20 +4600,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<BusinessCheck> sse_decode_list_business_check(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <BusinessCheck>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_business_check(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
   List<ChatLine> sse_decode_list_chat_line(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -6627,46 +4607,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <ChatLine>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_chat_line(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<Checkup> sse_decode_list_checkup(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <Checkup>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_checkup(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<CheckupDriver> sse_decode_list_checkup_driver(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <CheckupDriver>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_checkup_driver(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<CheckupHistoryDiff> sse_decode_list_checkup_history_diff(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <CheckupHistoryDiff>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_checkup_history_diff(deserializer));
     }
     return ans_;
   }
@@ -6695,18 +4635,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <CommunityRoomPulse>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_community_room_pulse(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<DriverInput> sse_decode_list_driver_input(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <DriverInput>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_driver_input(deserializer));
     }
     return ans_;
   }
@@ -6767,42 +4695,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <HabitKeep>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_habit_keep(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<HeldState> sse_decode_list_held_state(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <HeldState>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_held_state(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<InvestAlert> sse_decode_list_invest_alert(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <InvestAlert>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_invest_alert(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<InvestGoal> sse_decode_list_invest_goal(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <InvestGoal>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_invest_goal(deserializer));
     }
     return ans_;
   }
@@ -7002,18 +4894,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<Recurring> sse_decode_list_recurring(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <Recurring>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_recurring(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
   List<ReviewAppraisal> sse_decode_list_review_appraisal(
     SseDeserializer deserializer,
   ) {
@@ -7068,82 +4948,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<RuleCondition> sse_decode_list_rule_condition(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <RuleCondition>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_rule_condition(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<RuleConditionInput> sse_decode_list_rule_condition_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <RuleConditionInput>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_rule_condition_input(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<ScanTopic> sse_decode_list_scan_topic(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <ScanTopic>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_scan_topic(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<Scenario> sse_decode_list_scenario(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <Scenario>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_scenario(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<StressLeg> sse_decode_list_stress_leg(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <StressLeg>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_stress_leg(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<StressShock> sse_decode_list_stress_shock(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <StressShock>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_stress_shock(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
   List<TallySuggestion> sse_decode_list_tally_suggestion(
     SseDeserializer deserializer,
   ) {
@@ -7165,68 +4969,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <TallyThread>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_tally_thread(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<ThesisFinding> sse_decode_list_thesis_finding(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <ThesisFinding>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_thesis_finding(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<Trade> sse_decode_list_trade(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <Trade>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_trade(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<TradeBreak> sse_decode_list_trade_break(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <TradeBreak>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_trade_break(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<TradeFill> sse_decode_list_trade_fill(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <TradeFill>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_trade_fill(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<WatchItem> sse_decode_list_watch_item(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <WatchItem>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_watch_item(deserializer));
     }
     return ans_;
   }
@@ -7487,54 +5229,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  NewPastTrade sse_decode_new_past_trade(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_accountId = sse_decode_String(deserializer);
-    var var_symbol = sse_decode_String(deserializer);
-    var var_assetClass = sse_decode_String(deserializer);
-    var var_side = sse_decode_String(deserializer);
-    var var_quantity = sse_decode_String(deserializer);
-    var var_price = sse_decode_String(deserializer);
-    var var_filledOn = sse_decode_opt_String(deserializer);
-    return NewPastTrade(
-      accountId: var_accountId,
-      symbol: var_symbol,
-      assetClass: var_assetClass,
-      side: var_side,
-      quantity: var_quantity,
-      price: var_price,
-      filledOn: var_filledOn,
-    );
-  }
-
-  @protected
-  NewTrade sse_decode_new_trade(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_accountId = sse_decode_String(deserializer);
-    var var_symbol = sse_decode_String(deserializer);
-    var var_assetClass = sse_decode_String(deserializer);
-    var var_side = sse_decode_String(deserializer);
-    var var_quantity = sse_decode_String(deserializer);
-    var var_mode = sse_decode_String(deserializer);
-    var var_orderType = sse_decode_String(deserializer);
-    var var_limitPrice = sse_decode_opt_String(deserializer);
-    var var_requestedPrice = sse_decode_opt_String(deserializer);
-    var var_note = sse_decode_opt_String(deserializer);
-    return NewTrade(
-      accountId: var_accountId,
-      symbol: var_symbol,
-      assetClass: var_assetClass,
-      side: var_side,
-      quantity: var_quantity,
-      mode: var_mode,
-      orderType: var_orderType,
-      limitPrice: var_limitPrice,
-      requestedPrice: var_requestedPrice,
-      note: var_note,
-    );
-  }
-
-  @protected
   NoteLine sse_decode_note_line(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_day = sse_decode_String(deserializer);
@@ -7717,19 +5411,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AlertRule? sse_decode_opt_box_autoadd_alert_rule(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_alert_rule(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   AssistantEvent? sse_decode_opt_box_autoadd_assistant_event(
     SseDeserializer deserializer,
   ) {
@@ -7793,19 +5474,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  BusinessCheck? sse_decode_opt_box_autoadd_business_check(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_business_check(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   ChatLine? sse_decode_opt_box_autoadd_chat_line(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -7817,111 +5485,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  CheckInput? sse_decode_opt_box_autoadd_check_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_check_input(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   Checkin? sse_decode_opt_box_autoadd_checkin(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_checkin(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  Checkup? sse_decode_opt_box_autoadd_checkup(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_checkup(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  CheckupDriver? sse_decode_opt_box_autoadd_checkup_driver(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_checkup_driver(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  CheckupHistoryDiff? sse_decode_opt_box_autoadd_checkup_history_diff(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_checkup_history_diff(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  CheckupHistoryEntry? sse_decode_opt_box_autoadd_checkup_history_entry(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_checkup_history_entry(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  CheckupInput? sse_decode_opt_box_autoadd_checkup_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_checkup_input(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  CheckupReason? sse_decode_opt_box_autoadd_checkup_reason(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_checkup_reason(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  Checkups? sse_decode_opt_box_autoadd_checkups(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_checkups(deserializer));
     } else {
       return null;
     }
@@ -8043,19 +5611,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  DriverInput? sse_decode_opt_box_autoadd_driver_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_driver_input(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   Exercise? sse_decode_opt_box_autoadd_exercise(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -8167,19 +5722,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  GoalInput? sse_decode_opt_box_autoadd_goal_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_goal_input(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   GrowthPath? sse_decode_opt_box_autoadd_growth_path(
     SseDeserializer deserializer,
   ) {
@@ -8267,50 +5809,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  HeldState? sse_decode_opt_box_autoadd_held_state(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_held_state(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_i_64(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  InvestAlert? sse_decode_opt_box_autoadd_invest_alert(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_invest_alert(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  InvestGoal? sse_decode_opt_box_autoadd_invest_goal(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_invest_goal(deserializer));
     } else {
       return null;
     }
@@ -8597,30 +6100,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  NewPastTrade? sse_decode_opt_box_autoadd_new_past_trade(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_new_past_trade(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  NewTrade? sse_decode_opt_box_autoadd_new_trade(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_new_trade(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   NoteLine? sse_decode_opt_box_autoadd_note_line(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -8704,19 +6183,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_notes_inbox(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  OvernightItem? sse_decode_opt_box_autoadd_overnight_item(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_overnight_item(deserializer));
     } else {
       return null;
     }
@@ -8884,45 +6350,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RecordTrade? sse_decode_opt_box_autoadd_record_trade(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_record_trade(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  Recurring? sse_decode_opt_box_autoadd_recurring(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_recurring(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  RecurringInput? sse_decode_opt_box_autoadd_recurring_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_recurring_input(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   ReminderPrefs? sse_decode_opt_box_autoadd_reminder_prefs(
     SseDeserializer deserializer,
   ) {
@@ -9001,69 +6428,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RuleCondition? sse_decode_opt_box_autoadd_rule_condition(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_rule_condition(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  RuleConditionInput? sse_decode_opt_box_autoadd_rule_condition_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_rule_condition_input(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  RuleInput? sse_decode_opt_box_autoadd_rule_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_rule_input(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  ScanTopic? sse_decode_opt_box_autoadd_scan_topic(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_scan_topic(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  Scenario? sse_decode_opt_box_autoadd_scenario(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_scenario(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   SharedCheckin? sse_decode_opt_box_autoadd_shared_checkin(
     SseDeserializer deserializer,
   ) {
@@ -9082,43 +6446,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_steady(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  Stress? sse_decode_opt_box_autoadd_stress(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_stress(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  StressLeg? sse_decode_opt_box_autoadd_stress_leg(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_stress_leg(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  StressShock? sse_decode_opt_box_autoadd_stress_shock(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_stress_shock(deserializer));
     } else {
       return null;
     }
@@ -9162,19 +6489,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TallySent? sse_decode_opt_box_autoadd_tally_sent(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_tally_sent(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   TallySuggestion? sse_decode_opt_box_autoadd_tally_suggestion(
     SseDeserializer deserializer,
   ) {
@@ -9201,45 +6515,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ThesisArchetype? sse_decode_opt_box_autoadd_thesis_archetype(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_thesis_archetype(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  ThesisFinding? sse_decode_opt_box_autoadd_thesis_finding(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_thesis_finding(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  TopicInput? sse_decode_opt_box_autoadd_topic_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_topic_input(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   TopicView? sse_decode_opt_box_autoadd_topic_view(
     SseDeserializer deserializer,
   ) {
@@ -9247,67 +6522,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_topic_view(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  Trade? sse_decode_opt_box_autoadd_trade(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_trade(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  TradeBreak? sse_decode_opt_box_autoadd_trade_break(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_trade_break(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  TradeFill? sse_decode_opt_box_autoadd_trade_fill(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_trade_fill(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  TradeOutcome? sse_decode_opt_box_autoadd_trade_outcome(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_trade_outcome(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  Trades? sse_decode_opt_box_autoadd_trades(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_trades(deserializer));
     } else {
       return null;
     }
@@ -9333,27 +6547,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     } else {
       return null;
     }
-  }
-
-  @protected
-  WatchItem? sse_decode_opt_box_autoadd_watch_item(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_watch_item(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  OvernightItem sse_decode_overnight_item(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_text = sse_decode_String(deserializer);
-    return OvernightItem(id: var_id, text: var_text);
   }
 
   @protected
@@ -9462,7 +6655,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       deserializer,
     );
     var var_agentStep = sse_decode_opt_box_autoadd_agent_step(deserializer);
-    var var_alertRule = sse_decode_opt_box_autoadd_alert_rule(deserializer);
     var var_assistantEvent = sse_decode_opt_box_autoadd_assistant_event(
       deserializer,
     );
@@ -9472,88 +6664,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_assistantTurn = sse_decode_opt_box_autoadd_assistant_turn(
       deserializer,
     );
-    var var_businessCheck = sse_decode_opt_box_autoadd_business_check(
-      deserializer,
-    );
     var var_chatLine = sse_decode_opt_box_autoadd_chat_line(deserializer);
-    var var_checkInput = sse_decode_opt_box_autoadd_check_input(deserializer);
-    var var_checkup = sse_decode_opt_box_autoadd_checkup(deserializer);
-    var var_checkupDriver = sse_decode_opt_box_autoadd_checkup_driver(
-      deserializer,
-    );
-    var var_checkupHistoryDiff =
-        sse_decode_opt_box_autoadd_checkup_history_diff(deserializer);
-    var var_checkupHistoryEntry =
-        sse_decode_opt_box_autoadd_checkup_history_entry(deserializer);
-    var var_checkupInput = sse_decode_opt_box_autoadd_checkup_input(
-      deserializer,
-    );
-    var var_checkupReason = sse_decode_opt_box_autoadd_checkup_reason(
-      deserializer,
-    );
-    var var_checkups = sse_decode_opt_box_autoadd_checkups(deserializer);
-    var var_driverInput = sse_decode_opt_box_autoadd_driver_input(deserializer);
     var var_failure = sse_decode_opt_box_autoadd_failure(deserializer);
     var var_failureKind = sse_decode_opt_box_autoadd_failure_kind(deserializer);
-    var var_goalInput = sse_decode_opt_box_autoadd_goal_input(deserializer);
-    var var_heldState = sse_decode_opt_box_autoadd_held_state(deserializer);
-    var var_investAlert = sse_decode_opt_box_autoadd_invest_alert(deserializer);
-    var var_investGoal = sse_decode_opt_box_autoadd_invest_goal(deserializer);
     var var_localProposal = sse_decode_opt_box_autoadd_local_proposal(
       deserializer,
     );
     var var_memory = sse_decode_opt_box_autoadd_memory(deserializer);
     var var_newMemory = sse_decode_opt_box_autoadd_new_memory(deserializer);
-    var var_newPastTrade = sse_decode_opt_box_autoadd_new_past_trade(
-      deserializer,
-    );
-    var var_newTrade = sse_decode_opt_box_autoadd_new_trade(deserializer);
-    var var_overnightItem = sse_decode_opt_box_autoadd_overnight_item(
-      deserializer,
-    );
     var var_ownModel = sse_decode_opt_box_autoadd_own_model(deserializer);
-    var var_recordTrade = sse_decode_opt_box_autoadd_record_trade(deserializer);
-    var var_recurring = sse_decode_opt_box_autoadd_recurring(deserializer);
-    var var_recurringInput = sse_decode_opt_box_autoadd_recurring_input(
-      deserializer,
-    );
-    var var_ruleCondition = sse_decode_opt_box_autoadd_rule_condition(
-      deserializer,
-    );
-    var var_ruleConditionInput =
-        sse_decode_opt_box_autoadd_rule_condition_input(deserializer);
-    var var_ruleInput = sse_decode_opt_box_autoadd_rule_input(deserializer);
-    var var_scanTopic = sse_decode_opt_box_autoadd_scan_topic(deserializer);
-    var var_scenario = sse_decode_opt_box_autoadd_scenario(deserializer);
     var var_steady = sse_decode_opt_box_autoadd_steady(deserializer);
-    var var_stress = sse_decode_opt_box_autoadd_stress(deserializer);
-    var var_stressLeg = sse_decode_opt_box_autoadd_stress_leg(deserializer);
-    var var_stressShock = sse_decode_opt_box_autoadd_stress_shock(deserializer);
     var var_syncResult = sse_decode_opt_box_autoadd_sync_result(deserializer);
     var var_tally = sse_decode_opt_box_autoadd_tally(deserializer);
     var var_tallyMessage = sse_decode_opt_box_autoadd_tally_message(
       deserializer,
     );
-    var var_tallySent = sse_decode_opt_box_autoadd_tally_sent(deserializer);
     var var_tallySuggestion = sse_decode_opt_box_autoadd_tally_suggestion(
       deserializer,
     );
     var var_tallyThread = sse_decode_opt_box_autoadd_tally_thread(deserializer);
-    var var_thesisArchetype = sse_decode_opt_box_autoadd_thesis_archetype(
-      deserializer,
-    );
-    var var_thesisFinding = sse_decode_opt_box_autoadd_thesis_finding(
-      deserializer,
-    );
-    var var_topicInput = sse_decode_opt_box_autoadd_topic_input(deserializer);
-    var var_trade = sse_decode_opt_box_autoadd_trade(deserializer);
-    var var_tradeBreak = sse_decode_opt_box_autoadd_trade_break(deserializer);
-    var var_tradeFill = sse_decode_opt_box_autoadd_trade_fill(deserializer);
-    var var_tradeOutcome = sse_decode_opt_box_autoadd_trade_outcome(
-      deserializer,
-    );
-    var var_trades = sse_decode_opt_box_autoadd_trades(deserializer);
-    var var_watchItem = sse_decode_opt_box_autoadd_watch_item(deserializer);
     var var_biText = sse_decode_opt_box_autoadd_bi_text(deserializer);
     var var_blockedMember = sse_decode_opt_box_autoadd_blocked_member(
       deserializer,
@@ -9695,61 +6824,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       agentRun: var_agentRun,
       agentSettings: var_agentSettings,
       agentStep: var_agentStep,
-      alertRule: var_alertRule,
       assistantEvent: var_assistantEvent,
       assistantReply: var_assistantReply,
       assistantTurn: var_assistantTurn,
-      businessCheck: var_businessCheck,
       chatLine: var_chatLine,
-      checkInput: var_checkInput,
-      checkup: var_checkup,
-      checkupDriver: var_checkupDriver,
-      checkupHistoryDiff: var_checkupHistoryDiff,
-      checkupHistoryEntry: var_checkupHistoryEntry,
-      checkupInput: var_checkupInput,
-      checkupReason: var_checkupReason,
-      checkups: var_checkups,
-      driverInput: var_driverInput,
       failure: var_failure,
       failureKind: var_failureKind,
-      goalInput: var_goalInput,
-      heldState: var_heldState,
-      investAlert: var_investAlert,
-      investGoal: var_investGoal,
       localProposal: var_localProposal,
       memory: var_memory,
       newMemory: var_newMemory,
-      newPastTrade: var_newPastTrade,
-      newTrade: var_newTrade,
-      overnightItem: var_overnightItem,
       ownModel: var_ownModel,
-      recordTrade: var_recordTrade,
-      recurring: var_recurring,
-      recurringInput: var_recurringInput,
-      ruleCondition: var_ruleCondition,
-      ruleConditionInput: var_ruleConditionInput,
-      ruleInput: var_ruleInput,
-      scanTopic: var_scanTopic,
-      scenario: var_scenario,
       steady: var_steady,
-      stress: var_stress,
-      stressLeg: var_stressLeg,
-      stressShock: var_stressShock,
       syncResult: var_syncResult,
       tally: var_tally,
       tallyMessage: var_tallyMessage,
-      tallySent: var_tallySent,
       tallySuggestion: var_tallySuggestion,
       tallyThread: var_tallyThread,
-      thesisArchetype: var_thesisArchetype,
-      thesisFinding: var_thesisFinding,
-      topicInput: var_topicInput,
-      trade: var_trade,
-      tradeBreak: var_tradeBreak,
-      tradeFill: var_tradeFill,
-      tradeOutcome: var_tradeOutcome,
-      trades: var_trades,
-      watchItem: var_watchItem,
       biText: var_biText,
       blockedMember: var_blockedMember,
       checkin: var_checkin,
@@ -9932,65 +7022,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RecordTrade sse_decode_record_trade(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_price = sse_decode_opt_String(deserializer);
-    var var_reason = sse_decode_opt_String(deserializer);
-    var var_expected = sse_decode_opt_String(deserializer);
-    var var_glassReason = sse_decode_opt_String(deserializer);
-    var var_glass = sse_decode_list_String(deserializer);
-    return RecordTrade(
-      price: var_price,
-      reason: var_reason,
-      expected: var_expected,
-      glassReason: var_glassReason,
-      glass: var_glass,
-    );
-  }
-
-  @protected
-  Recurring sse_decode_recurring(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_accountId = sse_decode_String(deserializer);
-    var var_accountName = sse_decode_String(deserializer);
-    var var_amount = sse_decode_String(deserializer);
-    var var_currency = sse_decode_String(deserializer);
-    var var_cadence = sse_decode_String(deserializer);
-    var var_nextRunOn = sse_decode_String(deserializer);
-    var var_enabled = sse_decode_bool(deserializer);
-    return Recurring(
-      id: var_id,
-      accountId: var_accountId,
-      accountName: var_accountName,
-      amount: var_amount,
-      currency: var_currency,
-      cadence: var_cadence,
-      nextRunOn: var_nextRunOn,
-      enabled: var_enabled,
-    );
-  }
-
-  @protected
-  RecurringInput sse_decode_recurring_input(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_opt_String(deserializer);
-    var var_accountId = sse_decode_String(deserializer);
-    var var_amount = sse_decode_String(deserializer);
-    var var_cadence = sse_decode_String(deserializer);
-    var var_nextRunOn = sse_decode_opt_String(deserializer);
-    var var_enabled = sse_decode_bool(deserializer);
-    return RecurringInput(
-      id: var_id,
-      accountId: var_accountId,
-      amount: var_amount,
-      cadence: var_cadence,
-      nextRunOn: var_nextRunOn,
-      enabled: var_enabled,
-    );
-  }
-
-  @protected
   ReminderPrefs sse_decode_reminder_prefs(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_checkin = sse_decode_bool(deserializer);
@@ -10110,95 +7141,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RuleCondition sse_decode_rule_condition(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_metric = sse_decode_String(deserializer);
-    var var_op = sse_decode_String(deserializer);
-    var var_value = sse_decode_String(deserializer);
-    var var_value2 = sse_decode_opt_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    return RuleCondition(
-      id: var_id,
-      metric: var_metric,
-      op: var_op,
-      value: var_value,
-      value2: var_value2,
-      title: var_title,
-    );
-  }
-
-  @protected
-  RuleConditionInput sse_decode_rule_condition_input(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_opt_String(deserializer);
-    var var_metric = sse_decode_String(deserializer);
-    var var_op = sse_decode_String(deserializer);
-    var var_value = sse_decode_String(deserializer);
-    var var_value2 = sse_decode_opt_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    return RuleConditionInput(
-      id: var_id,
-      metric: var_metric,
-      op: var_op,
-      value: var_value,
-      value2: var_value2,
-      title: var_title,
-    );
-  }
-
-  @protected
-  RuleInput sse_decode_rule_input(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_opt_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_cadence = sse_decode_String(deserializer);
-    var var_enabled = sse_decode_bool(deserializer);
-    var var_watchlist = sse_decode_bool(deserializer);
-    var var_symbols = sse_decode_list_String(deserializer);
-    var var_conditions = sse_decode_list_rule_condition_input(deserializer);
-    return RuleInput(
-      id: var_id,
-      name: var_name,
-      cadence: var_cadence,
-      enabled: var_enabled,
-      watchlist: var_watchlist,
-      symbols: var_symbols,
-      conditions: var_conditions,
-    );
-  }
-
-  @protected
-  ScanTopic sse_decode_scan_topic(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_theme = sse_decode_String(deserializer);
-    var var_direction = sse_decode_String(deserializer);
-    var var_symbols = sse_decode_list_String(deserializer);
-    var var_note = sse_decode_opt_String(deserializer);
-    var var_lastReviewedAt = sse_decode_opt_String(deserializer);
-    return ScanTopic(
-      id: var_id,
-      theme: var_theme,
-      direction: var_direction,
-      symbols: var_symbols,
-      note: var_note,
-      lastReviewedAt: var_lastReviewedAt,
-    );
-  }
-
-  @protected
-  Scenario sse_decode_scenario(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_shocks = sse_decode_list_stress_shock(deserializer);
-    return Scenario(id: var_id, name: var_name, shocks: var_shocks);
-  }
-
-  @protected
   SharedCheckin sse_decode_shared_checkin(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
@@ -10244,51 +7186,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       checkinOn: var_checkinOn,
       hideAmounts: var_hideAmounts,
     );
-  }
-
-  @protected
-  Stress sse_decode_stress(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_baseCurrency = sse_decode_String(deserializer);
-    var var_before = sse_decode_opt_String(deserializer);
-    var var_after = sse_decode_opt_String(deserializer);
-    var var_change = sse_decode_opt_String(deserializer);
-    var var_changePct = sse_decode_opt_String(deserializer);
-    var var_legs = sse_decode_list_stress_leg(deserializer);
-    return Stress(
-      baseCurrency: var_baseCurrency,
-      before: var_before,
-      after: var_after,
-      change: var_change,
-      changePct: var_changePct,
-      legs: var_legs,
-    );
-  }
-
-  @protected
-  StressLeg sse_decode_stress_leg(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_symbol = sse_decode_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_before = sse_decode_opt_String(deserializer);
-    var var_after = sse_decode_opt_String(deserializer);
-    var var_change = sse_decode_opt_String(deserializer);
-    return StressLeg(
-      symbol: var_symbol,
-      name: var_name,
-      before: var_before,
-      after: var_after,
-      change: var_change,
-    );
-  }
-
-  @protected
-  StressShock sse_decode_stress_shock(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_symbol = sse_decode_String(deserializer);
-    var var_pct = sse_decode_String(deserializer);
-    var var_fx = sse_decode_bool(deserializer);
-    return StressShock(symbol: var_symbol, pct: var_pct, fx: var_fx);
   }
 
   @protected
@@ -10347,19 +7244,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TallySent sse_decode_tally_sent(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_kind = sse_decode_String(deserializer);
-    var var_threadId = sse_decode_opt_String(deserializer);
-    var var_others = sse_decode_bool(deserializer);
-    return TallySent(
-      kind: var_kind,
-      threadId: var_threadId,
-      others: var_others,
-    );
-  }
-
-  @protected
   TallySuggestion sse_decode_tally_suggestion(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
@@ -10394,47 +7278,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ThesisArchetype sse_decode_thesis_archetype(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_archetype = sse_decode_String(deserializer);
-    var var_minPct = sse_decode_u_32(deserializer);
-    var var_maxPct = sse_decode_u_32(deserializer);
-    var var_role = sse_decode_String(deserializer);
-    return ThesisArchetype(
-      archetype: var_archetype,
-      minPct: var_minPct,
-      maxPct: var_maxPct,
-      role: var_role,
-    );
-  }
-
-  @protected
-  ThesisFinding sse_decode_thesis_finding(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_error = sse_decode_bool(deserializer);
-    var var_count = sse_decode_opt_box_autoadd_u_32(deserializer);
-    return ThesisFinding(id: var_id, error: var_error, count: var_count);
-  }
-
-  @protected
-  TopicInput sse_decode_topic_input(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_opt_String(deserializer);
-    var var_theme = sse_decode_String(deserializer);
-    var var_direction = sse_decode_String(deserializer);
-    var var_symbols = sse_decode_list_String(deserializer);
-    var var_note = sse_decode_opt_String(deserializer);
-    return TopicInput(
-      id: var_id,
-      theme: var_theme,
-      direction: var_direction,
-      symbols: var_symbols,
-      note: var_note,
-    );
-  }
-
-  @protected
   TopicView sse_decode_topic_view(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_key = sse_decode_String(deserializer);
@@ -10444,161 +7287,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       key: var_key,
       source: var_source,
       createdAt: var_createdAt,
-    );
-  }
-
-  @protected
-  Trade sse_decode_trade(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_accountId = sse_decode_String(deserializer);
-    var var_accountName = sse_decode_String(deserializer);
-    var var_symbol = sse_decode_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_assetClass = sse_decode_String(deserializer);
-    var var_side = sse_decode_String(deserializer);
-    var var_quantity = sse_decode_String(deserializer);
-    var var_mode = sse_decode_String(deserializer);
-    var var_orderType = sse_decode_String(deserializer);
-    var var_limitPrice = sse_decode_opt_String(deserializer);
-    var var_requestedPrice = sse_decode_opt_String(deserializer);
-    var var_executedPrice = sse_decode_opt_String(deserializer);
-    var var_executedAt = sse_decode_opt_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_stage = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_String(deserializer);
-    var var_endsSoon = sse_decode_bool(deserializer);
-    var var_currency = sse_decode_opt_String(deserializer);
-    var var_origin = sse_decode_String(deserializer);
-    var var_strategyName = sse_decode_opt_String(deserializer);
-    var var_rebalancePct = sse_decode_opt_String(deserializer);
-    var var_note = sse_decode_opt_String(deserializer);
-    var var_coolingUntil = sse_decode_opt_String(deserializer);
-    var var_cooling = sse_decode_bool(deserializer);
-    var var_reason = sse_decode_opt_String(deserializer);
-    var var_error = sse_decode_opt_String(deserializer);
-    var var_fills = sse_decode_list_trade_fill(deserializer);
-    var var_averagePrice = sse_decode_opt_String(deserializer);
-    return Trade(
-      id: var_id,
-      accountId: var_accountId,
-      accountName: var_accountName,
-      symbol: var_symbol,
-      name: var_name,
-      assetClass: var_assetClass,
-      side: var_side,
-      quantity: var_quantity,
-      mode: var_mode,
-      orderType: var_orderType,
-      limitPrice: var_limitPrice,
-      requestedPrice: var_requestedPrice,
-      executedPrice: var_executedPrice,
-      executedAt: var_executedAt,
-      status: var_status,
-      stage: var_stage,
-      createdAt: var_createdAt,
-      endsSoon: var_endsSoon,
-      currency: var_currency,
-      origin: var_origin,
-      strategyName: var_strategyName,
-      rebalancePct: var_rebalancePct,
-      note: var_note,
-      coolingUntil: var_coolingUntil,
-      cooling: var_cooling,
-      reason: var_reason,
-      error: var_error,
-      fills: var_fills,
-      averagePrice: var_averagePrice,
-    );
-  }
-
-  @protected
-  TradeBreak sse_decode_trade_break(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_key = sse_decode_String(deserializer);
-    var var_symbol = sse_decode_opt_String(deserializer);
-    var var_afterPct = sse_decode_opt_String(deserializer);
-    var var_limitPct = sse_decode_opt_String(deserializer);
-    var var_drawdownPct = sse_decode_opt_String(deserializer);
-    var var_used = sse_decode_opt_box_autoadd_u_32(deserializer);
-    var var_limit = sse_decode_opt_box_autoadd_u_32(deserializer);
-    var var_days = sse_decode_opt_box_autoadd_u_32(deserializer);
-    var var_rosePct = sse_decode_opt_String(deserializer);
-    var var_hours = sse_decode_opt_box_autoadd_u_32(deserializer);
-    var var_from = sse_decode_opt_String(deserializer);
-    var var_to = sse_decode_opt_String(deserializer);
-    return TradeBreak(
-      key: var_key,
-      symbol: var_symbol,
-      afterPct: var_afterPct,
-      limitPct: var_limitPct,
-      drawdownPct: var_drawdownPct,
-      used: var_used,
-      limit: var_limit,
-      days: var_days,
-      rosePct: var_rosePct,
-      hours: var_hours,
-      from: var_from,
-      to: var_to,
-    );
-  }
-
-  @protected
-  TradeFill sse_decode_trade_fill(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_quantity = sse_decode_String(deserializer);
-    var var_price = sse_decode_String(deserializer);
-    var var_filledAt = sse_decode_String(deserializer);
-    return TradeFill(
-      quantity: var_quantity,
-      price: var_price,
-      filledAt: var_filledAt,
-    );
-  }
-
-  @protected
-  TradeOutcome sse_decode_trade_outcome(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_kind = sse_decode_String(deserializer);
-    var var_coolingUntil = sse_decode_opt_String(deserializer);
-    var var_minWords = sse_decode_u_32(deserializer);
-    var var_words = sse_decode_list_String(deserializer);
-    var var_breaks = sse_decode_list_trade_break(deserializer);
-    var var_glass = sse_decode_list_trade_break(deserializer);
-    var var_needs = sse_decode_list_String(deserializer);
-    return TradeOutcome(
-      kind: var_kind,
-      coolingUntil: var_coolingUntil,
-      minWords: var_minWords,
-      words: var_words,
-      breaks: var_breaks,
-      glass: var_glass,
-      needs: var_needs,
-    );
-  }
-
-  @protected
-  Trades sse_decode_trades(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_waiting = sse_decode_list_trade(deserializer);
-    var var_approved = sse_decode_list_trade(deserializer);
-    var var_done = sse_decode_list_trade(deserializer);
-    var var_closed = sse_decode_list_trade(deserializer);
-    var var_endingSoon = sse_decode_u_32(deserializer);
-    var var_watchlist = sse_decode_list_watch_item(deserializer);
-    var var_recurring = sse_decode_list_recurring(deserializer);
-    var var_scenarios = sse_decode_list_scenario(deserializer);
-    var var_readAt = sse_decode_opt_String(deserializer);
-    return Trades(
-      waiting: var_waiting,
-      approved: var_approved,
-      done: var_done,
-      closed: var_closed,
-      endingSoon: var_endingSoon,
-      watchlist: var_watchlist,
-      recurring: var_recurring,
-      scenarios: var_scenarios,
-      readAt: var_readAt,
     );
   }
 
@@ -10617,27 +7305,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   void sse_decode_unit(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-  }
-
-  @protected
-  WatchItem sse_decode_watch_item(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_symbol = sse_decode_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_assetClass = sse_decode_String(deserializer);
-    var var_price = sse_decode_opt_String(deserializer);
-    var var_currency = sse_decode_opt_String(deserializer);
-    var var_held = sse_decode_bool(deserializer);
-    return WatchItem(
-      id: var_id,
-      symbol: var_symbol,
-      name: var_name,
-      assetClass: var_assetClass,
-      price: var_price,
-      currency: var_currency,
-      held: var_held,
-    );
   }
 
   @protected
@@ -10702,21 +7369,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.action, serializer);
     sse_encode_list_String(self.args, serializer);
-  }
-
-  @protected
-  void sse_encode_alert_rule(AlertRule self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_bool(self.enabled, serializer);
-    sse_encode_String(self.cadence, serializer);
-    sse_encode_opt_String(self.lastRunAt, serializer);
-    sse_encode_opt_String(self.lastRunStatus, serializer);
-    sse_encode_list_rule_condition(self.conditions, serializer);
-    sse_encode_bool(self.watchlist, serializer);
-    sse_encode_list_String(self.symbols, serializer);
-    sse_encode_bool(self.editable, serializer);
   }
 
   @protected
@@ -10821,15 +7473,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_alert_rule(
-    AlertRule self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_alert_rule(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_assistant_event(
     AssistantEvent self,
     SseSerializer serializer,
@@ -10872,15 +7515,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_business_check(
-    BusinessCheck self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_business_check(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_chat_line(
     ChatLine self,
     SseSerializer serializer,
@@ -10890,78 +7524,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_check_input(
-    CheckInput self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_check_input(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_checkin(Checkin self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_checkin(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_checkup(Checkup self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_checkup(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_checkup_driver(
-    CheckupDriver self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_checkup_driver(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_checkup_history_diff(
-    CheckupHistoryDiff self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_checkup_history_diff(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_checkup_history_entry(
-    CheckupHistoryEntry self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_checkup_history_entry(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_checkup_input(
-    CheckupInput self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_checkup_input(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_checkup_reason(
-    CheckupReason self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_checkup_reason(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_checkups(
-    Checkups self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_checkups(self, serializer);
   }
 
   @protected
@@ -11043,15 +7608,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_driver_input(
-    DriverInput self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_driver_input(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_exercise(
     Exercise self,
     SseSerializer serializer,
@@ -11127,15 +7683,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_goal_input(
-    GoalInput self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_goal_input(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_growth_path(
     GrowthPath self,
     SseSerializer serializer,
@@ -11193,39 +7740,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_held_state(
-    HeldState self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_held_state(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_i_64(
     PlatformInt64 self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_64(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_invest_alert(
-    InvestAlert self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_invest_alert(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_invest_goal(
-    InvestGoal self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_invest_goal(self, serializer);
   }
 
   @protected
@@ -11421,24 +7941,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_new_past_trade(
-    NewPastTrade self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_new_past_trade(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_new_trade(
-    NewTrade self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_new_trade(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_note_line(
     NoteLine self,
     SseSerializer serializer,
@@ -11499,15 +8001,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_notes_inbox(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_overnight_item(
-    OvernightItem self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_overnight_item(self, serializer);
   }
 
   @protected
@@ -11625,33 +8118,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_record_trade(
-    RecordTrade self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_record_trade(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_recurring(
-    Recurring self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_recurring(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_recurring_input(
-    RecurringInput self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_recurring_input(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_reminder_prefs(
     ReminderPrefs self,
     SseSerializer serializer,
@@ -11706,51 +8172,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_rule_condition(
-    RuleCondition self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_rule_condition(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_rule_condition_input(
-    RuleConditionInput self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_rule_condition_input(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_rule_input(
-    RuleInput self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_rule_input(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_scan_topic(
-    ScanTopic self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_scan_topic(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_scenario(
-    Scenario self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_scenario(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_shared_checkin(
     SharedCheckin self,
     SseSerializer serializer,
@@ -11763,30 +8184,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_box_autoadd_steady(Steady self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_steady(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_stress(Stress self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_stress(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_stress_leg(
-    StressLeg self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_stress_leg(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_stress_shock(
-    StressShock self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_stress_shock(self, serializer);
   }
 
   @protected
@@ -11814,15 +8211,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_tally_sent(
-    TallySent self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_tally_sent(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_tally_suggestion(
     TallySuggestion self,
     SseSerializer serializer,
@@ -11841,78 +8229,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_thesis_archetype(
-    ThesisArchetype self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_thesis_archetype(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_thesis_finding(
-    ThesisFinding self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_thesis_finding(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_topic_input(
-    TopicInput self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_topic_input(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_topic_view(
     TopicView self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_topic_view(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_trade(Trade self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_trade(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_trade_break(
-    TradeBreak self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_trade_break(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_trade_fill(
-    TradeFill self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_trade_fill(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_trade_outcome(
-    TradeOutcome self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_trade_outcome(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_trades(Trades self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_trades(self, serializer);
   }
 
   @protected
@@ -11928,57 +8250,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_watch_item(
-    WatchItem self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_watch_item(self, serializer);
-  }
-
-  @protected
-  void sse_encode_business_check(BusinessCheck self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.bucket, serializer);
-    sse_encode_String(self.question, serializer);
-    sse_encode_opt_String(self.label, serializer);
-    sse_encode_opt_String(self.answer, serializer);
-    sse_encode_opt_String(self.answeredAt, serializer);
-    sse_encode_opt_String(self.firedAs, serializer);
-    sse_encode_String(self.dueAt, serializer);
-    sse_encode_bool(self.due, serializer);
-    sse_encode_opt_String(self.driverId, serializer);
-    sse_encode_opt_String(self.metric, serializer);
-    sse_encode_opt_String(self.operator_, serializer);
-    sse_encode_opt_String(self.threshold, serializer);
-    sse_encode_opt_String(self.unit, serializer);
-    sse_encode_opt_String(self.persistence, serializer);
-    sse_encode_opt_String(self.source, serializer);
-    sse_encode_opt_String(self.ownLabel, serializer);
-  }
-
-  @protected
   void sse_encode_chat_line(ChatLine self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.role, serializer);
     sse_encode_String(self.content, serializer);
-  }
-
-  @protected
-  void sse_encode_check_input(CheckInput self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_String(self.id, serializer);
-    sse_encode_String(self.bucket, serializer);
-    sse_encode_String(self.question, serializer);
-    sse_encode_opt_String(self.label, serializer);
-    sse_encode_opt_String(self.driverId, serializer);
-    sse_encode_opt_String(self.metric, serializer);
-    sse_encode_opt_String(self.operator_, serializer);
-    sse_encode_opt_String(self.threshold, serializer);
-    sse_encode_opt_String(self.unit, serializer);
-    sse_encode_opt_String(self.persistence, serializer);
-    sse_encode_opt_String(self.source, serializer);
   }
 
   @protected
@@ -11993,118 +8268,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.dayMode, serializer);
     sse_encode_bool(self.pendingSync, serializer);
     sse_encode_opt_String(self.refused, serializer);
-  }
-
-  @protected
-  void sse_encode_checkup(Checkup self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.assetClass, serializer);
-    sse_encode_String(self.symbol, serializer);
-    sse_encode_String(self.thesis, serializer);
-    sse_encode_String(self.intent, serializer);
-    sse_encode_String(self.shown, serializer);
-    sse_encode_checkup_reason(self.reason, serializer);
-    sse_encode_opt_String(self.decideBy, serializer);
-    sse_encode_list_business_check(self.checks, serializer);
-    sse_encode_bool(self.held, serializer);
-    sse_encode_opt_String(self.lastEvaluatedAt, serializer);
-    sse_encode_String(self.ownThesis, serializer);
-    sse_encode_opt_String(self.archetype, serializer);
-    sse_encode_list_checkup_driver(self.drivers, serializer);
-    sse_encode_opt_box_autoadd_u_32(self.drawdownMin, serializer);
-    sse_encode_opt_box_autoadd_u_32(self.drawdownMax, serializer);
-    sse_encode_opt_String(self.reviewKind, serializer);
-    sse_encode_opt_String(self.reviewDate, serializer);
-    sse_encode_opt_String(self.reviewFrom, serializer);
-    sse_encode_bool(self.reviewEstimate, serializer);
-    sse_encode_opt_String(self.notBettingOn, serializer);
-    sse_encode_list_thesis_finding(self.findings, serializer);
-  }
-
-  @protected
-  void sse_encode_checkup_driver(CheckupDriver self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.text, serializer);
-    sse_encode_String(self.ownText, serializer);
-    sse_encode_String(self.category, serializer);
-    sse_encode_opt_String(self.checkpointDate, serializer);
-  }
-
-  @protected
-  void sse_encode_checkup_history_diff(
-    CheckupHistoryDiff self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.field, serializer);
-    sse_encode_list_String(self.added, serializer);
-    sse_encode_list_String(self.removed, serializer);
-    sse_encode_list_String(self.changed, serializer);
-  }
-
-  @protected
-  void sse_encode_checkup_history_entry(
-    CheckupHistoryEntry self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.createdAt, serializer);
-    sse_encode_u_32(self.saves, serializer);
-    sse_encode_list_String(self.fields, serializer);
-    sse_encode_opt_String(self.intent, serializer);
-    sse_encode_opt_String(self.answer, serializer);
-    sse_encode_opt_String(self.question, serializer);
-    sse_encode_opt_String(self.reason, serializer);
-    sse_encode_opt_String(self.statusFrom, serializer);
-    sse_encode_opt_String(self.statusTo, serializer);
-    sse_encode_list_checkup_history_diff(self.diffs, serializer);
-    sse_encode_bool(self.marked, serializer);
-  }
-
-  @protected
-  void sse_encode_checkup_input(CheckupInput self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_String(self.id, serializer);
-    sse_encode_String(self.assetClass, serializer);
-    sse_encode_String(self.symbol, serializer);
-    sse_encode_String(self.thesis, serializer);
-    sse_encode_String(self.intent, serializer);
-    sse_encode_opt_String(self.reason, serializer);
-    sse_encode_opt_String(self.archetype, serializer);
-    sse_encode_list_driver_input(self.drivers, serializer);
-    sse_encode_opt_String(self.drawdownMin, serializer);
-    sse_encode_opt_String(self.drawdownMax, serializer);
-    sse_encode_opt_String(self.reviewKind, serializer);
-    sse_encode_opt_String(self.reviewDate, serializer);
-    sse_encode_opt_String(self.notBettingOn, serializer);
-  }
-
-  @protected
-  void sse_encode_checkup_reason(CheckupReason self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.kind, serializer);
-    sse_encode_u_32(self.waiting, serializer);
-    sse_encode_opt_String(self.bucket, serializer);
-    sse_encode_opt_String(self.answer, serializer);
-    sse_encode_opt_String(self.question, serializer);
-    sse_encode_u_32(self.healLeft, serializer);
-  }
-
-  @protected
-  void sse_encode_checkups(Checkups self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_list_checkup(self.checkups, serializer);
-    sse_encode_list_invest_goal(self.goals, serializer);
-    sse_encode_list_scan_topic(self.topics, serializer);
-    sse_encode_list_invest_alert(self.alerts, serializer);
-    sse_encode_list_alert_rule(self.rules, serializer);
-    sse_encode_list_held_state(self.held, serializer);
-    sse_encode_u_32(self.waiting, serializer);
-    sse_encode_opt_String(self.readAt, serializer);
   }
 
   @protected
@@ -12235,15 +8398,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_driver_input(DriverInput self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_String(self.id, serializer);
-    sse_encode_String(self.text, serializer);
-    sse_encode_String(self.category, serializer);
-    sse_encode_opt_String(self.checkpointDate, serializer);
-  }
-
-  @protected
   void sse_encode_exercise(Exercise self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
@@ -12329,17 +8483,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_goal_input(GoalInput self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_String(self.metric, serializer);
-    sse_encode_String(self.op, serializer);
-    sse_encode_String(self.target, serializer);
-    sse_encode_opt_String(self.deadline, serializer);
-  }
-
-  @protected
   void sse_encode_growth_path(GrowthPath self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
@@ -12411,15 +8554,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_held_state(HeldState self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.symbol, serializer);
-    sse_encode_String(self.assetClass, serializer);
-    sse_encode_String(self.state, serializer);
-    sse_encode_opt_String(self.checkupId, serializer);
-  }
-
-  @protected
   void sse_encode_i_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putInt32(self);
@@ -12429,29 +8563,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putPlatformInt64(self);
-  }
-
-  @protected
-  void sse_encode_invest_alert(InvestAlert self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_opt_String(self.symbol, serializer);
-    sse_encode_String(self.text, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_String(self.createdAt, serializer);
-  }
-
-  @protected
-  void sse_encode_invest_goal(InvestGoal self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_String(self.metric, serializer);
-    sse_encode_String(self.op, serializer);
-    sse_encode_String(self.target, serializer);
-    sse_encode_opt_String(self.deadline, serializer);
-    sse_encode_String(self.shown, serializer);
-    sse_encode_opt_String(self.observed, serializer);
   }
 
   @protected
@@ -12583,18 +8694,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_alert_rule(
-    List<AlertRule> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_alert_rule(item, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_list_blocked_member(
     List<BlockedMember> self,
     SseSerializer serializer,
@@ -12616,18 +8715,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_business_check(
-    List<BusinessCheck> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_business_check(item, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_list_chat_line(
     List<ChatLine> self,
     SseSerializer serializer,
@@ -12636,39 +8723,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_chat_line(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_checkup(List<Checkup> self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_checkup(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_checkup_driver(
-    List<CheckupDriver> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_checkup_driver(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_checkup_history_diff(
-    List<CheckupHistoryDiff> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_checkup_history_diff(item, serializer);
     }
   }
 
@@ -12693,18 +8747,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_community_room_pulse(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_driver_input(
-    List<DriverInput> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_driver_input(item, serializer);
     }
   }
 
@@ -12765,42 +8807,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_habit_keep(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_held_state(
-    List<HeldState> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_held_state(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_invest_alert(
-    List<InvestAlert> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_invest_alert(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_invest_goal(
-    List<InvestGoal> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_invest_goal(item, serializer);
     }
   }
 
@@ -12993,18 +8999,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_recurring(
-    List<Recurring> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_recurring(item, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_list_review_appraisal(
     List<ReviewAppraisal> self,
     SseSerializer serializer,
@@ -13053,75 +9047,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_rule_condition(
-    List<RuleCondition> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_rule_condition(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_rule_condition_input(
-    List<RuleConditionInput> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_rule_condition_input(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_scan_topic(
-    List<ScanTopic> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_scan_topic(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_scenario(List<Scenario> self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_scenario(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_stress_leg(
-    List<StressLeg> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_stress_leg(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_stress_shock(
-    List<StressShock> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_stress_shock(item, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_list_tally_suggestion(
     List<TallySuggestion> self,
     SseSerializer serializer,
@@ -13142,63 +9067,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_tally_thread(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_thesis_finding(
-    List<ThesisFinding> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_thesis_finding(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_trade(List<Trade> self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_trade(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_trade_break(
-    List<TradeBreak> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_trade_break(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_trade_fill(
-    List<TradeFill> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_trade_fill(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_watch_item(
-    List<WatchItem> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_watch_item(item, serializer);
     }
   }
 
@@ -13364,33 +9232,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_new_past_trade(NewPastTrade self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.accountId, serializer);
-    sse_encode_String(self.symbol, serializer);
-    sse_encode_String(self.assetClass, serializer);
-    sse_encode_String(self.side, serializer);
-    sse_encode_String(self.quantity, serializer);
-    sse_encode_String(self.price, serializer);
-    sse_encode_opt_String(self.filledOn, serializer);
-  }
-
-  @protected
-  void sse_encode_new_trade(NewTrade self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.accountId, serializer);
-    sse_encode_String(self.symbol, serializer);
-    sse_encode_String(self.assetClass, serializer);
-    sse_encode_String(self.side, serializer);
-    sse_encode_String(self.quantity, serializer);
-    sse_encode_String(self.mode, serializer);
-    sse_encode_String(self.orderType, serializer);
-    sse_encode_opt_String(self.limitPrice, serializer);
-    sse_encode_opt_String(self.requestedPrice, serializer);
-    sse_encode_opt_String(self.note, serializer);
-  }
-
-  @protected
   void sse_encode_note_line(NoteLine self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.day, serializer);
@@ -13538,19 +9379,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_alert_rule(
-    AlertRule? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_alert_rule(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_assistant_event(
     AssistantEvent? self,
     SseSerializer serializer,
@@ -13616,19 +9444,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_business_check(
-    BusinessCheck? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_business_check(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_chat_line(
     ChatLine? self,
     SseSerializer serializer,
@@ -13642,19 +9457,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_check_input(
-    CheckInput? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_check_input(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_checkin(
     Checkin? self,
     SseSerializer serializer,
@@ -13664,97 +9466,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_checkin(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkup(
-    Checkup? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_checkup(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkup_driver(
-    CheckupDriver? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_checkup_driver(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkup_history_diff(
-    CheckupHistoryDiff? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_checkup_history_diff(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkup_history_entry(
-    CheckupHistoryEntry? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_checkup_history_entry(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkup_input(
-    CheckupInput? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_checkup_input(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkup_reason(
-    CheckupReason? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_checkup_reason(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkups(
-    Checkups? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_checkups(self, serializer);
     }
   }
 
@@ -13876,19 +9587,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_driver_input(
-    DriverInput? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_driver_input(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_exercise(
     Exercise? self,
     SseSerializer serializer,
@@ -14006,19 +9704,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_goal_input(
-    GoalInput? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_goal_input(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_growth_path(
     GrowthPath? self,
     SseSerializer serializer,
@@ -14104,19 +9789,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_held_state(
-    HeldState? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_held_state(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_i_64(
     PlatformInt64? self,
     SseSerializer serializer,
@@ -14126,32 +9798,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_i_64(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_invest_alert(
-    InvestAlert? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_invest_alert(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_invest_goal(
-    InvestGoal? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_invest_goal(self, serializer);
     }
   }
 
@@ -14442,32 +10088,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_new_past_trade(
-    NewPastTrade? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_new_past_trade(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_new_trade(
-    NewTrade? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_new_trade(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_note_line(
     NoteLine? self,
     SseSerializer serializer,
@@ -14555,19 +10175,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_notes_inbox(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_overnight_item(
-    OvernightItem? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_overnight_item(self, serializer);
     }
   }
 
@@ -14738,45 +10345,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_record_trade(
-    RecordTrade? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_record_trade(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_recurring(
-    Recurring? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_recurring(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_recurring_input(
-    RecurringInput? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_recurring_input(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_reminder_prefs(
     ReminderPrefs? self,
     SseSerializer serializer,
@@ -14855,71 +10423,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_rule_condition(
-    RuleCondition? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_rule_condition(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_rule_condition_input(
-    RuleConditionInput? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_rule_condition_input(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_rule_input(
-    RuleInput? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_rule_input(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_scan_topic(
-    ScanTopic? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_scan_topic(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_scenario(
-    Scenario? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_scenario(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_shared_checkin(
     SharedCheckin? self,
     SseSerializer serializer,
@@ -14942,45 +10445,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_steady(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_stress(
-    Stress? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_stress(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_stress_leg(
-    StressLeg? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_stress_leg(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_stress_shock(
-    StressShock? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_stress_shock(self, serializer);
     }
   }
 
@@ -15021,19 +10485,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_tally_sent(
-    TallySent? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_tally_sent(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_tally_suggestion(
     TallySuggestion? self,
     SseSerializer serializer,
@@ -15060,45 +10511,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_thesis_archetype(
-    ThesisArchetype? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_thesis_archetype(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_thesis_finding(
-    ThesisFinding? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_thesis_finding(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_topic_input(
-    TopicInput? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_topic_input(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_topic_view(
     TopicView? self,
     SseSerializer serializer,
@@ -15108,68 +10520,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_topic_view(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_trade(Trade? self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_trade(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_trade_break(
-    TradeBreak? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_trade_break(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_trade_fill(
-    TradeFill? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_trade_fill(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_trade_outcome(
-    TradeOutcome? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_trade_outcome(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_trades(
-    Trades? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_trades(self, serializer);
     }
   }
 
@@ -15191,26 +10541,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     if (self != null) {
       sse_encode_box_autoadd_u_8(self, serializer);
     }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_watch_item(
-    WatchItem? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_watch_item(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_overnight_item(OvernightItem self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.text, serializer);
   }
 
   @protected
@@ -15288,76 +10618,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_agent_run(self.agentRun, serializer);
     sse_encode_opt_box_autoadd_agent_settings(self.agentSettings, serializer);
     sse_encode_opt_box_autoadd_agent_step(self.agentStep, serializer);
-    sse_encode_opt_box_autoadd_alert_rule(self.alertRule, serializer);
     sse_encode_opt_box_autoadd_assistant_event(self.assistantEvent, serializer);
     sse_encode_opt_box_autoadd_assistant_reply(self.assistantReply, serializer);
     sse_encode_opt_box_autoadd_assistant_turn(self.assistantTurn, serializer);
-    sse_encode_opt_box_autoadd_business_check(self.businessCheck, serializer);
     sse_encode_opt_box_autoadd_chat_line(self.chatLine, serializer);
-    sse_encode_opt_box_autoadd_check_input(self.checkInput, serializer);
-    sse_encode_opt_box_autoadd_checkup(self.checkup, serializer);
-    sse_encode_opt_box_autoadd_checkup_driver(self.checkupDriver, serializer);
-    sse_encode_opt_box_autoadd_checkup_history_diff(
-      self.checkupHistoryDiff,
-      serializer,
-    );
-    sse_encode_opt_box_autoadd_checkup_history_entry(
-      self.checkupHistoryEntry,
-      serializer,
-    );
-    sse_encode_opt_box_autoadd_checkup_input(self.checkupInput, serializer);
-    sse_encode_opt_box_autoadd_checkup_reason(self.checkupReason, serializer);
-    sse_encode_opt_box_autoadd_checkups(self.checkups, serializer);
-    sse_encode_opt_box_autoadd_driver_input(self.driverInput, serializer);
     sse_encode_opt_box_autoadd_failure(self.failure, serializer);
     sse_encode_opt_box_autoadd_failure_kind(self.failureKind, serializer);
-    sse_encode_opt_box_autoadd_goal_input(self.goalInput, serializer);
-    sse_encode_opt_box_autoadd_held_state(self.heldState, serializer);
-    sse_encode_opt_box_autoadd_invest_alert(self.investAlert, serializer);
-    sse_encode_opt_box_autoadd_invest_goal(self.investGoal, serializer);
     sse_encode_opt_box_autoadd_local_proposal(self.localProposal, serializer);
     sse_encode_opt_box_autoadd_memory(self.memory, serializer);
     sse_encode_opt_box_autoadd_new_memory(self.newMemory, serializer);
-    sse_encode_opt_box_autoadd_new_past_trade(self.newPastTrade, serializer);
-    sse_encode_opt_box_autoadd_new_trade(self.newTrade, serializer);
-    sse_encode_opt_box_autoadd_overnight_item(self.overnightItem, serializer);
     sse_encode_opt_box_autoadd_own_model(self.ownModel, serializer);
-    sse_encode_opt_box_autoadd_record_trade(self.recordTrade, serializer);
-    sse_encode_opt_box_autoadd_recurring(self.recurring, serializer);
-    sse_encode_opt_box_autoadd_recurring_input(self.recurringInput, serializer);
-    sse_encode_opt_box_autoadd_rule_condition(self.ruleCondition, serializer);
-    sse_encode_opt_box_autoadd_rule_condition_input(
-      self.ruleConditionInput,
-      serializer,
-    );
-    sse_encode_opt_box_autoadd_rule_input(self.ruleInput, serializer);
-    sse_encode_opt_box_autoadd_scan_topic(self.scanTopic, serializer);
-    sse_encode_opt_box_autoadd_scenario(self.scenario, serializer);
     sse_encode_opt_box_autoadd_steady(self.steady, serializer);
-    sse_encode_opt_box_autoadd_stress(self.stress, serializer);
-    sse_encode_opt_box_autoadd_stress_leg(self.stressLeg, serializer);
-    sse_encode_opt_box_autoadd_stress_shock(self.stressShock, serializer);
     sse_encode_opt_box_autoadd_sync_result(self.syncResult, serializer);
     sse_encode_opt_box_autoadd_tally(self.tally, serializer);
     sse_encode_opt_box_autoadd_tally_message(self.tallyMessage, serializer);
-    sse_encode_opt_box_autoadd_tally_sent(self.tallySent, serializer);
     sse_encode_opt_box_autoadd_tally_suggestion(
       self.tallySuggestion,
       serializer,
     );
     sse_encode_opt_box_autoadd_tally_thread(self.tallyThread, serializer);
-    sse_encode_opt_box_autoadd_thesis_archetype(
-      self.thesisArchetype,
-      serializer,
-    );
-    sse_encode_opt_box_autoadd_thesis_finding(self.thesisFinding, serializer);
-    sse_encode_opt_box_autoadd_topic_input(self.topicInput, serializer);
-    sse_encode_opt_box_autoadd_trade(self.trade, serializer);
-    sse_encode_opt_box_autoadd_trade_break(self.tradeBreak, serializer);
-    sse_encode_opt_box_autoadd_trade_fill(self.tradeFill, serializer);
-    sse_encode_opt_box_autoadd_trade_outcome(self.tradeOutcome, serializer);
-    sse_encode_opt_box_autoadd_trades(self.trades, serializer);
-    sse_encode_opt_box_autoadd_watch_item(self.watchItem, serializer);
     sse_encode_opt_box_autoadd_bi_text(self.biText, serializer);
     sse_encode_opt_box_autoadd_blocked_member(self.blockedMember, serializer);
     sse_encode_opt_box_autoadd_checkin(self.checkin, serializer);
@@ -15525,43 +10804,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_record_trade(RecordTrade self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_String(self.price, serializer);
-    sse_encode_opt_String(self.reason, serializer);
-    sse_encode_opt_String(self.expected, serializer);
-    sse_encode_opt_String(self.glassReason, serializer);
-    sse_encode_list_String(self.glass, serializer);
-  }
-
-  @protected
-  void sse_encode_recurring(Recurring self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.accountId, serializer);
-    sse_encode_String(self.accountName, serializer);
-    sse_encode_String(self.amount, serializer);
-    sse_encode_String(self.currency, serializer);
-    sse_encode_String(self.cadence, serializer);
-    sse_encode_String(self.nextRunOn, serializer);
-    sse_encode_bool(self.enabled, serializer);
-  }
-
-  @protected
-  void sse_encode_recurring_input(
-    RecurringInput self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_String(self.id, serializer);
-    sse_encode_String(self.accountId, serializer);
-    sse_encode_String(self.amount, serializer);
-    sse_encode_String(self.cadence, serializer);
-    sse_encode_opt_String(self.nextRunOn, serializer);
-    sse_encode_bool(self.enabled, serializer);
-  }
-
-  @protected
   void sse_encode_reminder_prefs(ReminderPrefs self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_bool(self.checkin, serializer);
@@ -15638,62 +10880,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_rule_condition(RuleCondition self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.metric, serializer);
-    sse_encode_String(self.op, serializer);
-    sse_encode_String(self.value, serializer);
-    sse_encode_opt_String(self.value2, serializer);
-    sse_encode_String(self.title, serializer);
-  }
-
-  @protected
-  void sse_encode_rule_condition_input(
-    RuleConditionInput self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_String(self.id, serializer);
-    sse_encode_String(self.metric, serializer);
-    sse_encode_String(self.op, serializer);
-    sse_encode_String(self.value, serializer);
-    sse_encode_opt_String(self.value2, serializer);
-    sse_encode_String(self.title, serializer);
-  }
-
-  @protected
-  void sse_encode_rule_input(RuleInput self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_String(self.id, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_String(self.cadence, serializer);
-    sse_encode_bool(self.enabled, serializer);
-    sse_encode_bool(self.watchlist, serializer);
-    sse_encode_list_String(self.symbols, serializer);
-    sse_encode_list_rule_condition_input(self.conditions, serializer);
-  }
-
-  @protected
-  void sse_encode_scan_topic(ScanTopic self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.theme, serializer);
-    sse_encode_String(self.direction, serializer);
-    sse_encode_list_String(self.symbols, serializer);
-    sse_encode_opt_String(self.note, serializer);
-    sse_encode_opt_String(self.lastReviewedAt, serializer);
-  }
-
-  @protected
-  void sse_encode_scenario(Scenario self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_list_stress_shock(self.shocks, serializer);
-  }
-
-  @protected
   void sse_encode_shared_checkin(SharedCheckin self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
@@ -15718,35 +10904,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self.amountsShownToday, serializer);
     sse_encode_bool(self.checkinOn, serializer);
     sse_encode_bool(self.hideAmounts, serializer);
-  }
-
-  @protected
-  void sse_encode_stress(Stress self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.baseCurrency, serializer);
-    sse_encode_opt_String(self.before, serializer);
-    sse_encode_opt_String(self.after, serializer);
-    sse_encode_opt_String(self.change, serializer);
-    sse_encode_opt_String(self.changePct, serializer);
-    sse_encode_list_stress_leg(self.legs, serializer);
-  }
-
-  @protected
-  void sse_encode_stress_leg(StressLeg self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.symbol, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_opt_String(self.before, serializer);
-    sse_encode_opt_String(self.after, serializer);
-    sse_encode_opt_String(self.change, serializer);
-  }
-
-  @protected
-  void sse_encode_stress_shock(StressShock self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.symbol, serializer);
-    sse_encode_String(self.pct, serializer);
-    sse_encode_bool(self.fx, serializer);
   }
 
   @protected
@@ -15782,14 +10939,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_tally_sent(TallySent self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.kind, serializer);
-    sse_encode_opt_String(self.threadId, serializer);
-    sse_encode_bool(self.others, serializer);
-  }
-
-  @protected
   void sse_encode_tally_suggestion(
     TallySuggestion self,
     SseSerializer serializer,
@@ -15813,126 +10962,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_thesis_archetype(
-    ThesisArchetype self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.archetype, serializer);
-    sse_encode_u_32(self.minPct, serializer);
-    sse_encode_u_32(self.maxPct, serializer);
-    sse_encode_String(self.role, serializer);
-  }
-
-  @protected
-  void sse_encode_thesis_finding(ThesisFinding self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_bool(self.error, serializer);
-    sse_encode_opt_box_autoadd_u_32(self.count, serializer);
-  }
-
-  @protected
-  void sse_encode_topic_input(TopicInput self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_String(self.id, serializer);
-    sse_encode_String(self.theme, serializer);
-    sse_encode_String(self.direction, serializer);
-    sse_encode_list_String(self.symbols, serializer);
-    sse_encode_opt_String(self.note, serializer);
-  }
-
-  @protected
   void sse_encode_topic_view(TopicView self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.key, serializer);
     sse_encode_String(self.source, serializer);
     sse_encode_String(self.createdAt, serializer);
-  }
-
-  @protected
-  void sse_encode_trade(Trade self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.accountId, serializer);
-    sse_encode_String(self.accountName, serializer);
-    sse_encode_String(self.symbol, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_String(self.assetClass, serializer);
-    sse_encode_String(self.side, serializer);
-    sse_encode_String(self.quantity, serializer);
-    sse_encode_String(self.mode, serializer);
-    sse_encode_String(self.orderType, serializer);
-    sse_encode_opt_String(self.limitPrice, serializer);
-    sse_encode_opt_String(self.requestedPrice, serializer);
-    sse_encode_opt_String(self.executedPrice, serializer);
-    sse_encode_opt_String(self.executedAt, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_String(self.stage, serializer);
-    sse_encode_String(self.createdAt, serializer);
-    sse_encode_bool(self.endsSoon, serializer);
-    sse_encode_opt_String(self.currency, serializer);
-    sse_encode_String(self.origin, serializer);
-    sse_encode_opt_String(self.strategyName, serializer);
-    sse_encode_opt_String(self.rebalancePct, serializer);
-    sse_encode_opt_String(self.note, serializer);
-    sse_encode_opt_String(self.coolingUntil, serializer);
-    sse_encode_bool(self.cooling, serializer);
-    sse_encode_opt_String(self.reason, serializer);
-    sse_encode_opt_String(self.error, serializer);
-    sse_encode_list_trade_fill(self.fills, serializer);
-    sse_encode_opt_String(self.averagePrice, serializer);
-  }
-
-  @protected
-  void sse_encode_trade_break(TradeBreak self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.key, serializer);
-    sse_encode_opt_String(self.symbol, serializer);
-    sse_encode_opt_String(self.afterPct, serializer);
-    sse_encode_opt_String(self.limitPct, serializer);
-    sse_encode_opt_String(self.drawdownPct, serializer);
-    sse_encode_opt_box_autoadd_u_32(self.used, serializer);
-    sse_encode_opt_box_autoadd_u_32(self.limit, serializer);
-    sse_encode_opt_box_autoadd_u_32(self.days, serializer);
-    sse_encode_opt_String(self.rosePct, serializer);
-    sse_encode_opt_box_autoadd_u_32(self.hours, serializer);
-    sse_encode_opt_String(self.from, serializer);
-    sse_encode_opt_String(self.to, serializer);
-  }
-
-  @protected
-  void sse_encode_trade_fill(TradeFill self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.quantity, serializer);
-    sse_encode_String(self.price, serializer);
-    sse_encode_String(self.filledAt, serializer);
-  }
-
-  @protected
-  void sse_encode_trade_outcome(TradeOutcome self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.kind, serializer);
-    sse_encode_opt_String(self.coolingUntil, serializer);
-    sse_encode_u_32(self.minWords, serializer);
-    sse_encode_list_String(self.words, serializer);
-    sse_encode_list_trade_break(self.breaks, serializer);
-    sse_encode_list_trade_break(self.glass, serializer);
-    sse_encode_list_String(self.needs, serializer);
-  }
-
-  @protected
-  void sse_encode_trades(Trades self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_list_trade(self.waiting, serializer);
-    sse_encode_list_trade(self.approved, serializer);
-    sse_encode_list_trade(self.done, serializer);
-    sse_encode_list_trade(self.closed, serializer);
-    sse_encode_u_32(self.endingSoon, serializer);
-    sse_encode_list_watch_item(self.watchlist, serializer);
-    sse_encode_list_recurring(self.recurring, serializer);
-    sse_encode_list_scenario(self.scenarios, serializer);
-    sse_encode_opt_String(self.readAt, serializer);
   }
 
   @protected
@@ -15950,17 +10984,5 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   void sse_encode_unit(void self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-  }
-
-  @protected
-  void sse_encode_watch_item(WatchItem self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.symbol, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_String(self.assetClass, serializer);
-    sse_encode_opt_String(self.price, serializer);
-    sse_encode_opt_String(self.currency, serializer);
-    sse_encode_bool(self.held, serializer);
   }
 }

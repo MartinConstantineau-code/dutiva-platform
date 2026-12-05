@@ -42,9 +42,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AgentStep dco_decode_agent_step(dynamic raw);
 
   @protected
-  AlertRule dco_decode_alert_rule(dynamic raw);
-
-  @protected
   AssistantEvent dco_decode_assistant_event(dynamic raw);
 
   @protected
@@ -78,9 +75,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AgentStep dco_decode_box_autoadd_agent_step(dynamic raw);
 
   @protected
-  AlertRule dco_decode_box_autoadd_alert_rule(dynamic raw);
-
-  @protected
   AssistantEvent dco_decode_box_autoadd_assistant_event(dynamic raw);
 
   @protected
@@ -96,37 +90,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BlockedMember dco_decode_box_autoadd_blocked_member(dynamic raw);
 
   @protected
-  BusinessCheck dco_decode_box_autoadd_business_check(dynamic raw);
-
-  @protected
   ChatLine dco_decode_box_autoadd_chat_line(dynamic raw);
 
   @protected
-  CheckInput dco_decode_box_autoadd_check_input(dynamic raw);
-
-  @protected
   Checkin dco_decode_box_autoadd_checkin(dynamic raw);
-
-  @protected
-  Checkup dco_decode_box_autoadd_checkup(dynamic raw);
-
-  @protected
-  CheckupDriver dco_decode_box_autoadd_checkup_driver(dynamic raw);
-
-  @protected
-  CheckupHistoryDiff dco_decode_box_autoadd_checkup_history_diff(dynamic raw);
-
-  @protected
-  CheckupHistoryEntry dco_decode_box_autoadd_checkup_history_entry(dynamic raw);
-
-  @protected
-  CheckupInput dco_decode_box_autoadd_checkup_input(dynamic raw);
-
-  @protected
-  CheckupReason dco_decode_box_autoadd_checkup_reason(dynamic raw);
-
-  @protected
-  Checkups dco_decode_box_autoadd_checkups(dynamic raw);
 
   @protected
   CommunityMe dco_decode_box_autoadd_community_me(dynamic raw);
@@ -156,9 +123,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DayCard dco_decode_box_autoadd_day_card(dynamic raw);
 
   @protected
-  DriverInput dco_decode_box_autoadd_driver_input(dynamic raw);
-
-  @protected
   Exercise dco_decode_box_autoadd_exercise(dynamic raw);
 
   @protected
@@ -186,9 +150,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   GlanceDay dco_decode_box_autoadd_glance_day(dynamic raw);
 
   @protected
-  GoalInput dco_decode_box_autoadd_goal_input(dynamic raw);
-
-  @protected
   GrowthPath dco_decode_box_autoadd_growth_path(dynamic raw);
 
   @protected
@@ -210,16 +171,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HabitKeep dco_decode_box_autoadd_habit_keep(dynamic raw);
 
   @protected
-  HeldState dco_decode_box_autoadd_held_state(dynamic raw);
-
-  @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
-
-  @protected
-  InvestAlert dco_decode_box_autoadd_invest_alert(dynamic raw);
-
-  @protected
-  InvestGoal dco_decode_box_autoadd_invest_goal(dynamic raw);
 
   @protected
   JournalEntry dco_decode_box_autoadd_journal_entry(dynamic raw);
@@ -288,12 +240,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
 
   @protected
-  NewPastTrade dco_decode_box_autoadd_new_past_trade(dynamic raw);
-
-  @protected
-  NewTrade dco_decode_box_autoadd_new_trade(dynamic raw);
-
-  @protected
   NoteLine dco_decode_box_autoadd_note_line(dynamic raw);
 
   @protected
@@ -313,9 +259,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NotesInbox dco_decode_box_autoadd_notes_inbox(dynamic raw);
-
-  @protected
-  OvernightItem dco_decode_box_autoadd_overnight_item(dynamic raw);
 
   @protected
   OwnModel dco_decode_box_autoadd_own_model(dynamic raw);
@@ -359,15 +302,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordLine dco_decode_box_autoadd_record_line(dynamic raw);
 
   @protected
-  RecordTrade dco_decode_box_autoadd_record_trade(dynamic raw);
-
-  @protected
-  Recurring dco_decode_box_autoadd_recurring(dynamic raw);
-
-  @protected
-  RecurringInput dco_decode_box_autoadd_recurring_input(dynamic raw);
-
-  @protected
   ReminderPrefs dco_decode_box_autoadd_reminder_prefs(dynamic raw);
 
   @protected
@@ -386,34 +320,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic dco_decode_box_autoadd_review_topic(dynamic raw);
 
   @protected
-  RuleCondition dco_decode_box_autoadd_rule_condition(dynamic raw);
-
-  @protected
-  RuleConditionInput dco_decode_box_autoadd_rule_condition_input(dynamic raw);
-
-  @protected
-  RuleInput dco_decode_box_autoadd_rule_input(dynamic raw);
-
-  @protected
-  ScanTopic dco_decode_box_autoadd_scan_topic(dynamic raw);
-
-  @protected
-  Scenario dco_decode_box_autoadd_scenario(dynamic raw);
-
-  @protected
   SharedCheckin dco_decode_box_autoadd_shared_checkin(dynamic raw);
 
   @protected
   Steady dco_decode_box_autoadd_steady(dynamic raw);
-
-  @protected
-  Stress dco_decode_box_autoadd_stress(dynamic raw);
-
-  @protected
-  StressLeg dco_decode_box_autoadd_stress_leg(dynamic raw);
-
-  @protected
-  StressShock dco_decode_box_autoadd_stress_shock(dynamic raw);
 
   @protected
   SyncResult dco_decode_box_autoadd_sync_result(dynamic raw);
@@ -425,40 +335,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TallyMessage dco_decode_box_autoadd_tally_message(dynamic raw);
 
   @protected
-  TallySent dco_decode_box_autoadd_tally_sent(dynamic raw);
-
-  @protected
   TallySuggestion dco_decode_box_autoadd_tally_suggestion(dynamic raw);
 
   @protected
   TallyThread dco_decode_box_autoadd_tally_thread(dynamic raw);
 
   @protected
-  ThesisArchetype dco_decode_box_autoadd_thesis_archetype(dynamic raw);
-
-  @protected
-  ThesisFinding dco_decode_box_autoadd_thesis_finding(dynamic raw);
-
-  @protected
-  TopicInput dco_decode_box_autoadd_topic_input(dynamic raw);
-
-  @protected
   TopicView dco_decode_box_autoadd_topic_view(dynamic raw);
-
-  @protected
-  Trade dco_decode_box_autoadd_trade(dynamic raw);
-
-  @protected
-  TradeBreak dco_decode_box_autoadd_trade_break(dynamic raw);
-
-  @protected
-  TradeFill dco_decode_box_autoadd_trade_fill(dynamic raw);
-
-  @protected
-  TradeOutcome dco_decode_box_autoadd_trade_outcome(dynamic raw);
-
-  @protected
-  Trades dco_decode_box_autoadd_trades(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
@@ -467,40 +350,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_box_autoadd_u_8(dynamic raw);
 
   @protected
-  WatchItem dco_decode_box_autoadd_watch_item(dynamic raw);
-
-  @protected
-  BusinessCheck dco_decode_business_check(dynamic raw);
-
-  @protected
   ChatLine dco_decode_chat_line(dynamic raw);
 
   @protected
-  CheckInput dco_decode_check_input(dynamic raw);
-
-  @protected
   Checkin dco_decode_checkin(dynamic raw);
-
-  @protected
-  Checkup dco_decode_checkup(dynamic raw);
-
-  @protected
-  CheckupDriver dco_decode_checkup_driver(dynamic raw);
-
-  @protected
-  CheckupHistoryDiff dco_decode_checkup_history_diff(dynamic raw);
-
-  @protected
-  CheckupHistoryEntry dco_decode_checkup_history_entry(dynamic raw);
-
-  @protected
-  CheckupInput dco_decode_checkup_input(dynamic raw);
-
-  @protected
-  CheckupReason dco_decode_checkup_reason(dynamic raw);
-
-  @protected
-  Checkups dco_decode_checkups(dynamic raw);
 
   @protected
   CommunityMe dco_decode_community_me(dynamic raw);
@@ -530,9 +383,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DayCard dco_decode_day_card(dynamic raw);
 
   @protected
-  DriverInput dco_decode_driver_input(dynamic raw);
-
-  @protected
   Exercise dco_decode_exercise(dynamic raw);
 
   @protected
@@ -560,9 +410,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   GlanceDay dco_decode_glance_day(dynamic raw);
 
   @protected
-  GoalInput dco_decode_goal_input(dynamic raw);
-
-  @protected
   GrowthPath dco_decode_growth_path(dynamic raw);
 
   @protected
@@ -584,19 +431,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HabitKeep dco_decode_habit_keep(dynamic raw);
 
   @protected
-  HeldState dco_decode_held_state(dynamic raw);
-
-  @protected
   int dco_decode_i_32(dynamic raw);
 
   @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
-
-  @protected
-  InvestAlert dco_decode_invest_alert(dynamic raw);
-
-  @protected
-  InvestGoal dco_decode_invest_goal(dynamic raw);
 
   @protected
   JournalEntry dco_decode_journal_entry(dynamic raw);
@@ -629,37 +467,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<AgentStep> dco_decode_list_agent_step(dynamic raw);
 
   @protected
-  List<AlertRule> dco_decode_list_alert_rule(dynamic raw);
-
-  @protected
   List<BlockedMember> dco_decode_list_blocked_member(dynamic raw);
 
   @protected
   List<bool> dco_decode_list_bool(dynamic raw);
 
   @protected
-  List<BusinessCheck> dco_decode_list_business_check(dynamic raw);
-
-  @protected
   List<ChatLine> dco_decode_list_chat_line(dynamic raw);
-
-  @protected
-  List<Checkup> dco_decode_list_checkup(dynamic raw);
-
-  @protected
-  List<CheckupDriver> dco_decode_list_checkup_driver(dynamic raw);
-
-  @protected
-  List<CheckupHistoryDiff> dco_decode_list_checkup_history_diff(dynamic raw);
 
   @protected
   List<CommunityPost> dco_decode_list_community_post(dynamic raw);
 
   @protected
   List<CommunityRoomPulse> dco_decode_list_community_room_pulse(dynamic raw);
-
-  @protected
-  List<DriverInput> dco_decode_list_driver_input(dynamic raw);
 
   @protected
   List<GlanceDay> dco_decode_list_glance_day(dynamic raw);
@@ -675,15 +495,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HabitKeep> dco_decode_list_habit_keep(dynamic raw);
-
-  @protected
-  List<HeldState> dco_decode_list_held_state(dynamic raw);
-
-  @protected
-  List<InvestAlert> dco_decode_list_invest_alert(dynamic raw);
-
-  @protected
-  List<InvestGoal> dco_decode_list_invest_goal(dynamic raw);
 
   @protected
   List<JournalEntry> dco_decode_list_journal_entry(dynamic raw);
@@ -734,9 +545,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RecordLine> dco_decode_list_record_line(dynamic raw);
 
   @protected
-  List<Recurring> dco_decode_list_recurring(dynamic raw);
-
-  @protected
   List<ReviewAppraisal> dco_decode_list_review_appraisal(dynamic raw);
 
   @protected
@@ -749,43 +557,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ReviewTopic> dco_decode_list_review_topic(dynamic raw);
 
   @protected
-  List<RuleCondition> dco_decode_list_rule_condition(dynamic raw);
-
-  @protected
-  List<RuleConditionInput> dco_decode_list_rule_condition_input(dynamic raw);
-
-  @protected
-  List<ScanTopic> dco_decode_list_scan_topic(dynamic raw);
-
-  @protected
-  List<Scenario> dco_decode_list_scenario(dynamic raw);
-
-  @protected
-  List<StressLeg> dco_decode_list_stress_leg(dynamic raw);
-
-  @protected
-  List<StressShock> dco_decode_list_stress_shock(dynamic raw);
-
-  @protected
   List<TallySuggestion> dco_decode_list_tally_suggestion(dynamic raw);
 
   @protected
   List<TallyThread> dco_decode_list_tally_thread(dynamic raw);
-
-  @protected
-  List<ThesisFinding> dco_decode_list_thesis_finding(dynamic raw);
-
-  @protected
-  List<Trade> dco_decode_list_trade(dynamic raw);
-
-  @protected
-  List<TradeBreak> dco_decode_list_trade_break(dynamic raw);
-
-  @protected
-  List<TradeFill> dco_decode_list_trade_fill(dynamic raw);
-
-  @protected
-  List<WatchItem> dco_decode_list_watch_item(dynamic raw);
 
   @protected
   LiveEvent dco_decode_live_event(dynamic raw);
@@ -833,12 +608,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NewMemory dco_decode_new_memory(dynamic raw);
 
   @protected
-  NewPastTrade dco_decode_new_past_trade(dynamic raw);
-
-  @protected
-  NewTrade dco_decode_new_trade(dynamic raw);
-
-  @protected
   NoteLine dco_decode_note_line(dynamic raw);
 
   @protected
@@ -878,9 +647,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AgentStep? dco_decode_opt_box_autoadd_agent_step(dynamic raw);
 
   @protected
-  AlertRule? dco_decode_opt_box_autoadd_alert_rule(dynamic raw);
-
-  @protected
   AssistantEvent? dco_decode_opt_box_autoadd_assistant_event(dynamic raw);
 
   @protected
@@ -896,41 +662,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BlockedMember? dco_decode_opt_box_autoadd_blocked_member(dynamic raw);
 
   @protected
-  BusinessCheck? dco_decode_opt_box_autoadd_business_check(dynamic raw);
-
-  @protected
   ChatLine? dco_decode_opt_box_autoadd_chat_line(dynamic raw);
 
   @protected
-  CheckInput? dco_decode_opt_box_autoadd_check_input(dynamic raw);
-
-  @protected
   Checkin? dco_decode_opt_box_autoadd_checkin(dynamic raw);
-
-  @protected
-  Checkup? dco_decode_opt_box_autoadd_checkup(dynamic raw);
-
-  @protected
-  CheckupDriver? dco_decode_opt_box_autoadd_checkup_driver(dynamic raw);
-
-  @protected
-  CheckupHistoryDiff? dco_decode_opt_box_autoadd_checkup_history_diff(
-    dynamic raw,
-  );
-
-  @protected
-  CheckupHistoryEntry? dco_decode_opt_box_autoadd_checkup_history_entry(
-    dynamic raw,
-  );
-
-  @protected
-  CheckupInput? dco_decode_opt_box_autoadd_checkup_input(dynamic raw);
-
-  @protected
-  CheckupReason? dco_decode_opt_box_autoadd_checkup_reason(dynamic raw);
-
-  @protected
-  Checkups? dco_decode_opt_box_autoadd_checkups(dynamic raw);
 
   @protected
   CommunityMe? dco_decode_opt_box_autoadd_community_me(dynamic raw);
@@ -962,9 +697,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DayCard? dco_decode_opt_box_autoadd_day_card(dynamic raw);
 
   @protected
-  DriverInput? dco_decode_opt_box_autoadd_driver_input(dynamic raw);
-
-  @protected
   Exercise? dco_decode_opt_box_autoadd_exercise(dynamic raw);
 
   @protected
@@ -992,9 +724,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   GlanceDay? dco_decode_opt_box_autoadd_glance_day(dynamic raw);
 
   @protected
-  GoalInput? dco_decode_opt_box_autoadd_goal_input(dynamic raw);
-
-  @protected
   GrowthPath? dco_decode_opt_box_autoadd_growth_path(dynamic raw);
 
   @protected
@@ -1016,16 +745,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HabitKeep? dco_decode_opt_box_autoadd_habit_keep(dynamic raw);
 
   @protected
-  HeldState? dco_decode_opt_box_autoadd_held_state(dynamic raw);
-
-  @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
-
-  @protected
-  InvestAlert? dco_decode_opt_box_autoadd_invest_alert(dynamic raw);
-
-  @protected
-  InvestGoal? dco_decode_opt_box_autoadd_invest_goal(dynamic raw);
 
   @protected
   JournalEntry? dco_decode_opt_box_autoadd_journal_entry(dynamic raw);
@@ -1096,12 +816,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NewMemory? dco_decode_opt_box_autoadd_new_memory(dynamic raw);
 
   @protected
-  NewPastTrade? dco_decode_opt_box_autoadd_new_past_trade(dynamic raw);
-
-  @protected
-  NewTrade? dco_decode_opt_box_autoadd_new_trade(dynamic raw);
-
-  @protected
   NoteLine? dco_decode_opt_box_autoadd_note_line(dynamic raw);
 
   @protected
@@ -1123,9 +837,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NotesInbox? dco_decode_opt_box_autoadd_notes_inbox(dynamic raw);
-
-  @protected
-  OvernightItem? dco_decode_opt_box_autoadd_overnight_item(dynamic raw);
 
   @protected
   OwnModel? dco_decode_opt_box_autoadd_own_model(dynamic raw);
@@ -1171,15 +882,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordLine? dco_decode_opt_box_autoadd_record_line(dynamic raw);
 
   @protected
-  RecordTrade? dco_decode_opt_box_autoadd_record_trade(dynamic raw);
-
-  @protected
-  Recurring? dco_decode_opt_box_autoadd_recurring(dynamic raw);
-
-  @protected
-  RecurringInput? dco_decode_opt_box_autoadd_recurring_input(dynamic raw);
-
-  @protected
   ReminderPrefs? dco_decode_opt_box_autoadd_reminder_prefs(dynamic raw);
 
   @protected
@@ -1198,36 +900,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic? dco_decode_opt_box_autoadd_review_topic(dynamic raw);
 
   @protected
-  RuleCondition? dco_decode_opt_box_autoadd_rule_condition(dynamic raw);
-
-  @protected
-  RuleConditionInput? dco_decode_opt_box_autoadd_rule_condition_input(
-    dynamic raw,
-  );
-
-  @protected
-  RuleInput? dco_decode_opt_box_autoadd_rule_input(dynamic raw);
-
-  @protected
-  ScanTopic? dco_decode_opt_box_autoadd_scan_topic(dynamic raw);
-
-  @protected
-  Scenario? dco_decode_opt_box_autoadd_scenario(dynamic raw);
-
-  @protected
   SharedCheckin? dco_decode_opt_box_autoadd_shared_checkin(dynamic raw);
 
   @protected
   Steady? dco_decode_opt_box_autoadd_steady(dynamic raw);
-
-  @protected
-  Stress? dco_decode_opt_box_autoadd_stress(dynamic raw);
-
-  @protected
-  StressLeg? dco_decode_opt_box_autoadd_stress_leg(dynamic raw);
-
-  @protected
-  StressShock? dco_decode_opt_box_autoadd_stress_shock(dynamic raw);
 
   @protected
   SyncResult? dco_decode_opt_box_autoadd_sync_result(dynamic raw);
@@ -1239,52 +915,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TallyMessage? dco_decode_opt_box_autoadd_tally_message(dynamic raw);
 
   @protected
-  TallySent? dco_decode_opt_box_autoadd_tally_sent(dynamic raw);
-
-  @protected
   TallySuggestion? dco_decode_opt_box_autoadd_tally_suggestion(dynamic raw);
 
   @protected
   TallyThread? dco_decode_opt_box_autoadd_tally_thread(dynamic raw);
 
   @protected
-  ThesisArchetype? dco_decode_opt_box_autoadd_thesis_archetype(dynamic raw);
-
-  @protected
-  ThesisFinding? dco_decode_opt_box_autoadd_thesis_finding(dynamic raw);
-
-  @protected
-  TopicInput? dco_decode_opt_box_autoadd_topic_input(dynamic raw);
-
-  @protected
   TopicView? dco_decode_opt_box_autoadd_topic_view(dynamic raw);
-
-  @protected
-  Trade? dco_decode_opt_box_autoadd_trade(dynamic raw);
-
-  @protected
-  TradeBreak? dco_decode_opt_box_autoadd_trade_break(dynamic raw);
-
-  @protected
-  TradeFill? dco_decode_opt_box_autoadd_trade_fill(dynamic raw);
-
-  @protected
-  TradeOutcome? dco_decode_opt_box_autoadd_trade_outcome(dynamic raw);
-
-  @protected
-  Trades? dco_decode_opt_box_autoadd_trades(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
-
-  @protected
-  WatchItem? dco_decode_opt_box_autoadd_watch_item(dynamic raw);
-
-  @protected
-  OvernightItem dco_decode_overnight_item(dynamic raw);
 
   @protected
   OwnModel dco_decode_own_model(dynamic raw);
@@ -1326,15 +969,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordLine dco_decode_record_line(dynamic raw);
 
   @protected
-  RecordTrade dco_decode_record_trade(dynamic raw);
-
-  @protected
-  Recurring dco_decode_recurring(dynamic raw);
-
-  @protected
-  RecurringInput dco_decode_recurring_input(dynamic raw);
-
-  @protected
   ReminderPrefs dco_decode_reminder_prefs(dynamic raw);
 
   @protected
@@ -1353,34 +987,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic dco_decode_review_topic(dynamic raw);
 
   @protected
-  RuleCondition dco_decode_rule_condition(dynamic raw);
-
-  @protected
-  RuleConditionInput dco_decode_rule_condition_input(dynamic raw);
-
-  @protected
-  RuleInput dco_decode_rule_input(dynamic raw);
-
-  @protected
-  ScanTopic dco_decode_scan_topic(dynamic raw);
-
-  @protected
-  Scenario dco_decode_scenario(dynamic raw);
-
-  @protected
   SharedCheckin dco_decode_shared_checkin(dynamic raw);
 
   @protected
   Steady dco_decode_steady(dynamic raw);
-
-  @protected
-  Stress dco_decode_stress(dynamic raw);
-
-  @protected
-  StressLeg dco_decode_stress_leg(dynamic raw);
-
-  @protected
-  StressShock dco_decode_stress_shock(dynamic raw);
 
   @protected
   SyncResult dco_decode_sync_result(dynamic raw);
@@ -1392,40 +1002,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TallyMessage dco_decode_tally_message(dynamic raw);
 
   @protected
-  TallySent dco_decode_tally_sent(dynamic raw);
-
-  @protected
   TallySuggestion dco_decode_tally_suggestion(dynamic raw);
 
   @protected
   TallyThread dco_decode_tally_thread(dynamic raw);
 
   @protected
-  ThesisArchetype dco_decode_thesis_archetype(dynamic raw);
-
-  @protected
-  ThesisFinding dco_decode_thesis_finding(dynamic raw);
-
-  @protected
-  TopicInput dco_decode_topic_input(dynamic raw);
-
-  @protected
   TopicView dco_decode_topic_view(dynamic raw);
-
-  @protected
-  Trade dco_decode_trade(dynamic raw);
-
-  @protected
-  TradeBreak dco_decode_trade_break(dynamic raw);
-
-  @protected
-  TradeFill dco_decode_trade_fill(dynamic raw);
-
-  @protected
-  TradeOutcome dco_decode_trade_outcome(dynamic raw);
-
-  @protected
-  Trades dco_decode_trades(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -1435,9 +1018,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void dco_decode_unit(dynamic raw);
-
-  @protected
-  WatchItem dco_decode_watch_item(dynamic raw);
 
   @protected
   String sse_decode_String(SseDeserializer deserializer);
@@ -1456,9 +1036,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AgentStep sse_decode_agent_step(SseDeserializer deserializer);
-
-  @protected
-  AlertRule sse_decode_alert_rule(SseDeserializer deserializer);
 
   @protected
   AssistantEvent sse_decode_assistant_event(SseDeserializer deserializer);
@@ -1498,9 +1075,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AgentStep sse_decode_box_autoadd_agent_step(SseDeserializer deserializer);
 
   @protected
-  AlertRule sse_decode_box_autoadd_alert_rule(SseDeserializer deserializer);
-
-  @protected
   AssistantEvent sse_decode_box_autoadd_assistant_event(
     SseDeserializer deserializer,
   );
@@ -1524,49 +1098,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  BusinessCheck sse_decode_box_autoadd_business_check(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ChatLine sse_decode_box_autoadd_chat_line(SseDeserializer deserializer);
 
   @protected
-  CheckInput sse_decode_box_autoadd_check_input(SseDeserializer deserializer);
-
-  @protected
   Checkin sse_decode_box_autoadd_checkin(SseDeserializer deserializer);
-
-  @protected
-  Checkup sse_decode_box_autoadd_checkup(SseDeserializer deserializer);
-
-  @protected
-  CheckupDriver sse_decode_box_autoadd_checkup_driver(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CheckupHistoryDiff sse_decode_box_autoadd_checkup_history_diff(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CheckupHistoryEntry sse_decode_box_autoadd_checkup_history_entry(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CheckupInput sse_decode_box_autoadd_checkup_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CheckupReason sse_decode_box_autoadd_checkup_reason(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Checkups sse_decode_box_autoadd_checkups(SseDeserializer deserializer);
 
   @protected
   CommunityMe sse_decode_box_autoadd_community_me(SseDeserializer deserializer);
@@ -1610,9 +1145,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DayCard sse_decode_box_autoadd_day_card(SseDeserializer deserializer);
 
   @protected
-  DriverInput sse_decode_box_autoadd_driver_input(SseDeserializer deserializer);
-
-  @protected
   Exercise sse_decode_box_autoadd_exercise(SseDeserializer deserializer);
 
   @protected
@@ -1646,9 +1178,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   GlanceDay sse_decode_box_autoadd_glance_day(SseDeserializer deserializer);
 
   @protected
-  GoalInput sse_decode_box_autoadd_goal_input(SseDeserializer deserializer);
-
-  @protected
   GrowthPath sse_decode_box_autoadd_growth_path(SseDeserializer deserializer);
 
   @protected
@@ -1672,16 +1201,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HabitKeep sse_decode_box_autoadd_habit_keep(SseDeserializer deserializer);
 
   @protected
-  HeldState sse_decode_box_autoadd_held_state(SseDeserializer deserializer);
-
-  @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
-
-  @protected
-  InvestAlert sse_decode_box_autoadd_invest_alert(SseDeserializer deserializer);
-
-  @protected
-  InvestGoal sse_decode_box_autoadd_invest_goal(SseDeserializer deserializer);
 
   @protected
   JournalEntry sse_decode_box_autoadd_journal_entry(
@@ -1772,14 +1292,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
 
   @protected
-  NewPastTrade sse_decode_box_autoadd_new_past_trade(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  NewTrade sse_decode_box_autoadd_new_trade(SseDeserializer deserializer);
-
-  @protected
   NoteLine sse_decode_box_autoadd_note_line(SseDeserializer deserializer);
 
   @protected
@@ -1803,11 +1315,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NotesInbox sse_decode_box_autoadd_notes_inbox(SseDeserializer deserializer);
-
-  @protected
-  OvernightItem sse_decode_box_autoadd_overnight_item(
-    SseDeserializer deserializer,
-  );
 
   @protected
   OwnModel sse_decode_box_autoadd_own_model(SseDeserializer deserializer);
@@ -1859,17 +1366,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordLine sse_decode_box_autoadd_record_line(SseDeserializer deserializer);
 
   @protected
-  RecordTrade sse_decode_box_autoadd_record_trade(SseDeserializer deserializer);
-
-  @protected
-  Recurring sse_decode_box_autoadd_recurring(SseDeserializer deserializer);
-
-  @protected
-  RecurringInput sse_decode_box_autoadd_recurring_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ReminderPrefs sse_decode_box_autoadd_reminder_prefs(
     SseDeserializer deserializer,
   );
@@ -1896,40 +1392,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic sse_decode_box_autoadd_review_topic(SseDeserializer deserializer);
 
   @protected
-  RuleCondition sse_decode_box_autoadd_rule_condition(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  RuleConditionInput sse_decode_box_autoadd_rule_condition_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  RuleInput sse_decode_box_autoadd_rule_input(SseDeserializer deserializer);
-
-  @protected
-  ScanTopic sse_decode_box_autoadd_scan_topic(SseDeserializer deserializer);
-
-  @protected
-  Scenario sse_decode_box_autoadd_scenario(SseDeserializer deserializer);
-
-  @protected
   SharedCheckin sse_decode_box_autoadd_shared_checkin(
     SseDeserializer deserializer,
   );
 
   @protected
   Steady sse_decode_box_autoadd_steady(SseDeserializer deserializer);
-
-  @protected
-  Stress sse_decode_box_autoadd_stress(SseDeserializer deserializer);
-
-  @protected
-  StressLeg sse_decode_box_autoadd_stress_leg(SseDeserializer deserializer);
-
-  @protected
-  StressShock sse_decode_box_autoadd_stress_shock(SseDeserializer deserializer);
 
   @protected
   SyncResult sse_decode_box_autoadd_sync_result(SseDeserializer deserializer);
@@ -1943,9 +1411,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  TallySent sse_decode_box_autoadd_tally_sent(SseDeserializer deserializer);
-
-  @protected
   TallySuggestion sse_decode_box_autoadd_tally_suggestion(
     SseDeserializer deserializer,
   );
@@ -1954,37 +1419,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TallyThread sse_decode_box_autoadd_tally_thread(SseDeserializer deserializer);
 
   @protected
-  ThesisArchetype sse_decode_box_autoadd_thesis_archetype(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ThesisFinding sse_decode_box_autoadd_thesis_finding(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  TopicInput sse_decode_box_autoadd_topic_input(SseDeserializer deserializer);
-
-  @protected
   TopicView sse_decode_box_autoadd_topic_view(SseDeserializer deserializer);
-
-  @protected
-  Trade sse_decode_box_autoadd_trade(SseDeserializer deserializer);
-
-  @protected
-  TradeBreak sse_decode_box_autoadd_trade_break(SseDeserializer deserializer);
-
-  @protected
-  TradeFill sse_decode_box_autoadd_trade_fill(SseDeserializer deserializer);
-
-  @protected
-  TradeOutcome sse_decode_box_autoadd_trade_outcome(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Trades sse_decode_box_autoadd_trades(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
@@ -1993,44 +1428,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_box_autoadd_u_8(SseDeserializer deserializer);
 
   @protected
-  WatchItem sse_decode_box_autoadd_watch_item(SseDeserializer deserializer);
-
-  @protected
-  BusinessCheck sse_decode_business_check(SseDeserializer deserializer);
-
-  @protected
   ChatLine sse_decode_chat_line(SseDeserializer deserializer);
 
   @protected
-  CheckInput sse_decode_check_input(SseDeserializer deserializer);
-
-  @protected
   Checkin sse_decode_checkin(SseDeserializer deserializer);
-
-  @protected
-  Checkup sse_decode_checkup(SseDeserializer deserializer);
-
-  @protected
-  CheckupDriver sse_decode_checkup_driver(SseDeserializer deserializer);
-
-  @protected
-  CheckupHistoryDiff sse_decode_checkup_history_diff(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CheckupHistoryEntry sse_decode_checkup_history_entry(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CheckupInput sse_decode_checkup_input(SseDeserializer deserializer);
-
-  @protected
-  CheckupReason sse_decode_checkup_reason(SseDeserializer deserializer);
-
-  @protected
-  Checkups sse_decode_checkups(SseDeserializer deserializer);
 
   @protected
   CommunityMe sse_decode_community_me(SseDeserializer deserializer);
@@ -2062,9 +1463,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DayCard sse_decode_day_card(SseDeserializer deserializer);
 
   @protected
-  DriverInput sse_decode_driver_input(SseDeserializer deserializer);
-
-  @protected
   Exercise sse_decode_exercise(SseDeserializer deserializer);
 
   @protected
@@ -2092,9 +1490,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   GlanceDay sse_decode_glance_day(SseDeserializer deserializer);
 
   @protected
-  GoalInput sse_decode_goal_input(SseDeserializer deserializer);
-
-  @protected
   GrowthPath sse_decode_growth_path(SseDeserializer deserializer);
 
   @protected
@@ -2116,19 +1511,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HabitKeep sse_decode_habit_keep(SseDeserializer deserializer);
 
   @protected
-  HeldState sse_decode_held_state(SseDeserializer deserializer);
-
-  @protected
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
-
-  @protected
-  InvestAlert sse_decode_invest_alert(SseDeserializer deserializer);
-
-  @protected
-  InvestGoal sse_decode_invest_goal(SseDeserializer deserializer);
 
   @protected
   JournalEntry sse_decode_journal_entry(SseDeserializer deserializer);
@@ -2161,9 +1547,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<AgentStep> sse_decode_list_agent_step(SseDeserializer deserializer);
 
   @protected
-  List<AlertRule> sse_decode_list_alert_rule(SseDeserializer deserializer);
-
-  @protected
   List<BlockedMember> sse_decode_list_blocked_member(
     SseDeserializer deserializer,
   );
@@ -2172,25 +1555,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<bool> sse_decode_list_bool(SseDeserializer deserializer);
 
   @protected
-  List<BusinessCheck> sse_decode_list_business_check(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   List<ChatLine> sse_decode_list_chat_line(SseDeserializer deserializer);
-
-  @protected
-  List<Checkup> sse_decode_list_checkup(SseDeserializer deserializer);
-
-  @protected
-  List<CheckupDriver> sse_decode_list_checkup_driver(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<CheckupHistoryDiff> sse_decode_list_checkup_history_diff(
-    SseDeserializer deserializer,
-  );
 
   @protected
   List<CommunityPost> sse_decode_list_community_post(
@@ -2201,9 +1566,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CommunityRoomPulse> sse_decode_list_community_room_pulse(
     SseDeserializer deserializer,
   );
-
-  @protected
-  List<DriverInput> sse_decode_list_driver_input(SseDeserializer deserializer);
 
   @protected
   List<GlanceDay> sse_decode_list_glance_day(SseDeserializer deserializer);
@@ -2219,15 +1581,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HabitKeep> sse_decode_list_habit_keep(SseDeserializer deserializer);
-
-  @protected
-  List<HeldState> sse_decode_list_held_state(SseDeserializer deserializer);
-
-  @protected
-  List<InvestAlert> sse_decode_list_invest_alert(SseDeserializer deserializer);
-
-  @protected
-  List<InvestGoal> sse_decode_list_invest_goal(SseDeserializer deserializer);
 
   @protected
   List<JournalEntry> sse_decode_list_journal_entry(
@@ -2290,9 +1643,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RecordLine> sse_decode_list_record_line(SseDeserializer deserializer);
 
   @protected
-  List<Recurring> sse_decode_list_recurring(SseDeserializer deserializer);
-
-  @protected
   List<ReviewAppraisal> sse_decode_list_review_appraisal(
     SseDeserializer deserializer,
   );
@@ -2311,51 +1661,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ReviewTopic> sse_decode_list_review_topic(SseDeserializer deserializer);
 
   @protected
-  List<RuleCondition> sse_decode_list_rule_condition(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<RuleConditionInput> sse_decode_list_rule_condition_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<ScanTopic> sse_decode_list_scan_topic(SseDeserializer deserializer);
-
-  @protected
-  List<Scenario> sse_decode_list_scenario(SseDeserializer deserializer);
-
-  @protected
-  List<StressLeg> sse_decode_list_stress_leg(SseDeserializer deserializer);
-
-  @protected
-  List<StressShock> sse_decode_list_stress_shock(SseDeserializer deserializer);
-
-  @protected
   List<TallySuggestion> sse_decode_list_tally_suggestion(
     SseDeserializer deserializer,
   );
 
   @protected
   List<TallyThread> sse_decode_list_tally_thread(SseDeserializer deserializer);
-
-  @protected
-  List<ThesisFinding> sse_decode_list_thesis_finding(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<Trade> sse_decode_list_trade(SseDeserializer deserializer);
-
-  @protected
-  List<TradeBreak> sse_decode_list_trade_break(SseDeserializer deserializer);
-
-  @protected
-  List<TradeFill> sse_decode_list_trade_fill(SseDeserializer deserializer);
-
-  @protected
-  List<WatchItem> sse_decode_list_watch_item(SseDeserializer deserializer);
 
   @protected
   LiveEvent sse_decode_live_event(SseDeserializer deserializer);
@@ -2405,12 +1716,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NewMemory sse_decode_new_memory(SseDeserializer deserializer);
 
   @protected
-  NewPastTrade sse_decode_new_past_trade(SseDeserializer deserializer);
-
-  @protected
-  NewTrade sse_decode_new_trade(SseDeserializer deserializer);
-
-  @protected
   NoteLine sse_decode_note_line(SseDeserializer deserializer);
 
   @protected
@@ -2458,11 +1763,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  AlertRule? sse_decode_opt_box_autoadd_alert_rule(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   AssistantEvent? sse_decode_opt_box_autoadd_assistant_event(
     SseDeserializer deserializer,
   );
@@ -2486,51 +1786,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  BusinessCheck? sse_decode_opt_box_autoadd_business_check(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ChatLine? sse_decode_opt_box_autoadd_chat_line(SseDeserializer deserializer);
 
   @protected
-  CheckInput? sse_decode_opt_box_autoadd_check_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   Checkin? sse_decode_opt_box_autoadd_checkin(SseDeserializer deserializer);
-
-  @protected
-  Checkup? sse_decode_opt_box_autoadd_checkup(SseDeserializer deserializer);
-
-  @protected
-  CheckupDriver? sse_decode_opt_box_autoadd_checkup_driver(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CheckupHistoryDiff? sse_decode_opt_box_autoadd_checkup_history_diff(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CheckupHistoryEntry? sse_decode_opt_box_autoadd_checkup_history_entry(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CheckupInput? sse_decode_opt_box_autoadd_checkup_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CheckupReason? sse_decode_opt_box_autoadd_checkup_reason(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Checkups? sse_decode_opt_box_autoadd_checkups(SseDeserializer deserializer);
 
   @protected
   CommunityMe? sse_decode_opt_box_autoadd_community_me(
@@ -2576,11 +1835,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DayCard? sse_decode_opt_box_autoadd_day_card(SseDeserializer deserializer);
 
   @protected
-  DriverInput? sse_decode_opt_box_autoadd_driver_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   Exercise? sse_decode_opt_box_autoadd_exercise(SseDeserializer deserializer);
 
   @protected
@@ -2620,11 +1874,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  GoalInput? sse_decode_opt_box_autoadd_goal_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   GrowthPath? sse_decode_opt_box_autoadd_growth_path(
     SseDeserializer deserializer,
   );
@@ -2656,22 +1905,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  HeldState? sse_decode_opt_box_autoadd_held_state(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
-
-  @protected
-  InvestAlert? sse_decode_opt_box_autoadd_invest_alert(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  InvestGoal? sse_decode_opt_box_autoadd_invest_goal(
-    SseDeserializer deserializer,
-  );
 
   @protected
   JournalEntry? sse_decode_opt_box_autoadd_journal_entry(
@@ -2778,14 +2012,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  NewPastTrade? sse_decode_opt_box_autoadd_new_past_trade(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  NewTrade? sse_decode_opt_box_autoadd_new_trade(SseDeserializer deserializer);
-
-  @protected
   NoteLine? sse_decode_opt_box_autoadd_note_line(SseDeserializer deserializer);
 
   @protected
@@ -2815,11 +2041,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NotesInbox? sse_decode_opt_box_autoadd_notes_inbox(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  OvernightItem? sse_decode_opt_box_autoadd_overnight_item(
     SseDeserializer deserializer,
   );
 
@@ -2881,19 +2102,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  RecordTrade? sse_decode_opt_box_autoadd_record_trade(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Recurring? sse_decode_opt_box_autoadd_recurring(SseDeserializer deserializer);
-
-  @protected
-  RecurringInput? sse_decode_opt_box_autoadd_recurring_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ReminderPrefs? sse_decode_opt_box_autoadd_reminder_prefs(
     SseDeserializer deserializer,
   );
@@ -2924,48 +2132,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  RuleCondition? sse_decode_opt_box_autoadd_rule_condition(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  RuleConditionInput? sse_decode_opt_box_autoadd_rule_condition_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  RuleInput? sse_decode_opt_box_autoadd_rule_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ScanTopic? sse_decode_opt_box_autoadd_scan_topic(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Scenario? sse_decode_opt_box_autoadd_scenario(SseDeserializer deserializer);
-
-  @protected
   SharedCheckin? sse_decode_opt_box_autoadd_shared_checkin(
     SseDeserializer deserializer,
   );
 
   @protected
   Steady? sse_decode_opt_box_autoadd_steady(SseDeserializer deserializer);
-
-  @protected
-  Stress? sse_decode_opt_box_autoadd_stress(SseDeserializer deserializer);
-
-  @protected
-  StressLeg? sse_decode_opt_box_autoadd_stress_leg(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  StressShock? sse_decode_opt_box_autoadd_stress_shock(
-    SseDeserializer deserializer,
-  );
 
   @protected
   SyncResult? sse_decode_opt_box_autoadd_sync_result(
@@ -2981,11 +2153,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  TallySent? sse_decode_opt_box_autoadd_tally_sent(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   TallySuggestion? sse_decode_opt_box_autoadd_tally_suggestion(
     SseDeserializer deserializer,
   );
@@ -2996,59 +2163,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  ThesisArchetype? sse_decode_opt_box_autoadd_thesis_archetype(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ThesisFinding? sse_decode_opt_box_autoadd_thesis_finding(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  TopicInput? sse_decode_opt_box_autoadd_topic_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   TopicView? sse_decode_opt_box_autoadd_topic_view(
     SseDeserializer deserializer,
   );
-
-  @protected
-  Trade? sse_decode_opt_box_autoadd_trade(SseDeserializer deserializer);
-
-  @protected
-  TradeBreak? sse_decode_opt_box_autoadd_trade_break(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  TradeFill? sse_decode_opt_box_autoadd_trade_fill(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  TradeOutcome? sse_decode_opt_box_autoadd_trade_outcome(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Trades? sse_decode_opt_box_autoadd_trades(SseDeserializer deserializer);
 
   @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
   int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
-
-  @protected
-  WatchItem? sse_decode_opt_box_autoadd_watch_item(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  OvernightItem sse_decode_overnight_item(SseDeserializer deserializer);
 
   @protected
   OwnModel sse_decode_own_model(SseDeserializer deserializer);
@@ -3094,15 +2217,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordLine sse_decode_record_line(SseDeserializer deserializer);
 
   @protected
-  RecordTrade sse_decode_record_trade(SseDeserializer deserializer);
-
-  @protected
-  Recurring sse_decode_recurring(SseDeserializer deserializer);
-
-  @protected
-  RecurringInput sse_decode_recurring_input(SseDeserializer deserializer);
-
-  @protected
   ReminderPrefs sse_decode_reminder_prefs(SseDeserializer deserializer);
 
   @protected
@@ -3121,36 +2235,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic sse_decode_review_topic(SseDeserializer deserializer);
 
   @protected
-  RuleCondition sse_decode_rule_condition(SseDeserializer deserializer);
-
-  @protected
-  RuleConditionInput sse_decode_rule_condition_input(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  RuleInput sse_decode_rule_input(SseDeserializer deserializer);
-
-  @protected
-  ScanTopic sse_decode_scan_topic(SseDeserializer deserializer);
-
-  @protected
-  Scenario sse_decode_scenario(SseDeserializer deserializer);
-
-  @protected
   SharedCheckin sse_decode_shared_checkin(SseDeserializer deserializer);
 
   @protected
   Steady sse_decode_steady(SseDeserializer deserializer);
-
-  @protected
-  Stress sse_decode_stress(SseDeserializer deserializer);
-
-  @protected
-  StressLeg sse_decode_stress_leg(SseDeserializer deserializer);
-
-  @protected
-  StressShock sse_decode_stress_shock(SseDeserializer deserializer);
 
   @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer);
@@ -3162,40 +2250,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TallyMessage sse_decode_tally_message(SseDeserializer deserializer);
 
   @protected
-  TallySent sse_decode_tally_sent(SseDeserializer deserializer);
-
-  @protected
   TallySuggestion sse_decode_tally_suggestion(SseDeserializer deserializer);
 
   @protected
   TallyThread sse_decode_tally_thread(SseDeserializer deserializer);
 
   @protected
-  ThesisArchetype sse_decode_thesis_archetype(SseDeserializer deserializer);
-
-  @protected
-  ThesisFinding sse_decode_thesis_finding(SseDeserializer deserializer);
-
-  @protected
-  TopicInput sse_decode_topic_input(SseDeserializer deserializer);
-
-  @protected
   TopicView sse_decode_topic_view(SseDeserializer deserializer);
-
-  @protected
-  Trade sse_decode_trade(SseDeserializer deserializer);
-
-  @protected
-  TradeBreak sse_decode_trade_break(SseDeserializer deserializer);
-
-  @protected
-  TradeFill sse_decode_trade_fill(SseDeserializer deserializer);
-
-  @protected
-  TradeOutcome sse_decode_trade_outcome(SseDeserializer deserializer);
-
-  @protected
-  Trades sse_decode_trades(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -3205,9 +2266,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
-
-  @protected
-  WatchItem sse_decode_watch_item(SseDeserializer deserializer);
 
   @protected
   void sse_encode_String(String self, SseSerializer serializer);
@@ -3226,9 +2284,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_agent_step(AgentStep self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_alert_rule(AlertRule self, SseSerializer serializer);
 
   @protected
   void sse_encode_assistant_event(
@@ -3285,12 +2340,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_alert_rule(
-    AlertRule self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_assistant_event(
     AssistantEvent self,
     SseSerializer serializer,
@@ -3318,61 +2367,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_business_check(
-    BusinessCheck self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_chat_line(
     ChatLine self,
     SseSerializer serializer,
   );
 
   @protected
-  void sse_encode_box_autoadd_check_input(
-    CheckInput self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_checkin(Checkin self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_checkup(Checkup self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_checkup_driver(
-    CheckupDriver self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_checkup_history_diff(
-    CheckupHistoryDiff self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_checkup_history_entry(
-    CheckupHistoryEntry self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_checkup_input(
-    CheckupInput self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_checkup_reason(
-    CheckupReason self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_checkups(Checkups self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_community_me(
@@ -3426,12 +2427,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_day_card(DayCard self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_driver_input(
-    DriverInput self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_exercise(Exercise self, SseSerializer serializer);
 
   @protected
@@ -3477,12 +2472,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_goal_input(
-    GoalInput self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_growth_path(
     GrowthPath self,
     SseSerializer serializer,
@@ -3519,26 +2508,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_held_state(
-    HeldState self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_i_64(
     PlatformInt64 self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_invest_alert(
-    InvestAlert self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_invest_goal(
-    InvestGoal self,
     SseSerializer serializer,
   );
 
@@ -3669,18 +2640,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_new_past_trade(
-    NewPastTrade self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_new_trade(
-    NewTrade self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_note_line(
     NoteLine self,
     SseSerializer serializer,
@@ -3719,12 +2678,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_notes_inbox(
     NotesInbox self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_overnight_item(
-    OvernightItem self,
     SseSerializer serializer,
   );
 
@@ -3804,24 +2757,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_record_trade(
-    RecordTrade self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_recurring(
-    Recurring self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_recurring_input(
-    RecurringInput self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_reminder_prefs(
     ReminderPrefs self,
     SseSerializer serializer,
@@ -3858,33 +2793,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_rule_condition(
-    RuleCondition self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_rule_condition_input(
-    RuleConditionInput self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_rule_input(
-    RuleInput self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_scan_topic(
-    ScanTopic self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_scenario(Scenario self, SseSerializer serializer);
-
-  @protected
   void sse_encode_box_autoadd_shared_checkin(
     SharedCheckin self,
     SseSerializer serializer,
@@ -3892,21 +2800,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_steady(Steady self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_stress(Stress self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_stress_leg(
-    StressLeg self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_stress_shock(
-    StressShock self,
-    SseSerializer serializer,
-  );
 
   @protected
   void sse_encode_box_autoadd_sync_result(
@@ -3924,12 +2817,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_tally_sent(
-    TallySent self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_tally_suggestion(
     TallySuggestion self,
     SseSerializer serializer,
@@ -3942,52 +2829,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_thesis_archetype(
-    ThesisArchetype self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_thesis_finding(
-    ThesisFinding self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_topic_input(
-    TopicInput self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_topic_view(
     TopicView self,
     SseSerializer serializer,
   );
-
-  @protected
-  void sse_encode_box_autoadd_trade(Trade self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_trade_break(
-    TradeBreak self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_trade_fill(
-    TradeFill self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_trade_outcome(
-    TradeOutcome self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_trades(Trades self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
@@ -3996,49 +2841,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_watch_item(
-    WatchItem self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_business_check(BusinessCheck self, SseSerializer serializer);
-
-  @protected
   void sse_encode_chat_line(ChatLine self, SseSerializer serializer);
 
   @protected
-  void sse_encode_check_input(CheckInput self, SseSerializer serializer);
-
-  @protected
   void sse_encode_checkin(Checkin self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_checkup(Checkup self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_checkup_driver(CheckupDriver self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_checkup_history_diff(
-    CheckupHistoryDiff self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_checkup_history_entry(
-    CheckupHistoryEntry self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_checkup_input(CheckupInput self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_checkup_reason(CheckupReason self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_checkups(Checkups self, SseSerializer serializer);
 
   @protected
   void sse_encode_community_me(CommunityMe self, SseSerializer serializer);
@@ -4086,9 +2892,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_day_card(DayCard self, SseSerializer serializer);
 
   @protected
-  void sse_encode_driver_input(DriverInput self, SseSerializer serializer);
-
-  @protected
   void sse_encode_exercise(Exercise self, SseSerializer serializer);
 
   @protected
@@ -4119,9 +2922,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_glance_day(GlanceDay self, SseSerializer serializer);
 
   @protected
-  void sse_encode_goal_input(GoalInput self, SseSerializer serializer);
-
-  @protected
   void sse_encode_growth_path(GrowthPath self, SseSerializer serializer);
 
   @protected
@@ -4143,19 +2943,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_habit_keep(HabitKeep self, SseSerializer serializer);
 
   @protected
-  void sse_encode_held_state(HeldState self, SseSerializer serializer);
-
-  @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_invest_alert(InvestAlert self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_invest_goal(InvestGoal self, SseSerializer serializer);
 
   @protected
   void sse_encode_journal_entry(JournalEntry self, SseSerializer serializer);
@@ -4200,12 +2991,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_alert_rule(
-    List<AlertRule> self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_list_blocked_member(
     List<BlockedMember> self,
     SseSerializer serializer,
@@ -4215,28 +3000,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_bool(List<bool> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_business_check(
-    List<BusinessCheck> self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_list_chat_line(List<ChatLine> self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_list_checkup(List<Checkup> self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_list_checkup_driver(
-    List<CheckupDriver> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_checkup_history_diff(
-    List<CheckupHistoryDiff> self,
-    SseSerializer serializer,
-  );
 
   @protected
   void sse_encode_list_community_post(
@@ -4247,12 +3011,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_community_room_pulse(
     List<CommunityRoomPulse> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_driver_input(
-    List<DriverInput> self,
     SseSerializer serializer,
   );
 
@@ -4283,24 +3041,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_habit_keep(
     List<HabitKeep> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_held_state(
-    List<HeldState> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_invest_alert(
-    List<InvestAlert> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_invest_goal(
-    List<InvestGoal> self,
     SseSerializer serializer,
   );
 
@@ -4395,12 +3135,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_recurring(
-    List<Recurring> self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_list_review_appraisal(
     List<ReviewAppraisal> self,
     SseSerializer serializer,
@@ -4425,39 +3159,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_rule_condition(
-    List<RuleCondition> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_rule_condition_input(
-    List<RuleConditionInput> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_scan_topic(
-    List<ScanTopic> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_scenario(List<Scenario> self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_list_stress_leg(
-    List<StressLeg> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_stress_shock(
-    List<StressShock> self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_list_tally_suggestion(
     List<TallySuggestion> self,
     SseSerializer serializer,
@@ -4466,33 +3167,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_tally_thread(
     List<TallyThread> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_thesis_finding(
-    List<ThesisFinding> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_trade(List<Trade> self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_list_trade_break(
-    List<TradeBreak> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_trade_fill(
-    List<TradeFill> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_watch_item(
-    List<WatchItem> self,
     SseSerializer serializer,
   );
 
@@ -4543,12 +3217,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_new_memory(NewMemory self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_new_past_trade(NewPastTrade self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_new_trade(NewTrade self, SseSerializer serializer);
 
   @protected
   void sse_encode_note_line(NoteLine self, SseSerializer serializer);
@@ -4611,12 +3279,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_alert_rule(
-    AlertRule? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_assistant_event(
     AssistantEvent? self,
     SseSerializer serializer,
@@ -4647,68 +3309,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_business_check(
-    BusinessCheck? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_chat_line(
     ChatLine? self,
     SseSerializer serializer,
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_check_input(
-    CheckInput? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_checkin(
     Checkin? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkup(
-    Checkup? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkup_driver(
-    CheckupDriver? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkup_history_diff(
-    CheckupHistoryDiff? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkup_history_entry(
-    CheckupHistoryEntry? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkup_input(
-    CheckupInput? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkup_reason(
-    CheckupReason? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkups(
-    Checkups? self,
     SseSerializer serializer,
   );
 
@@ -4767,12 +3375,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_driver_input(
-    DriverInput? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_exercise(
     Exercise? self,
     SseSerializer serializer,
@@ -4827,12 +3429,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_goal_input(
-    GoalInput? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_growth_path(
     GrowthPath? self,
     SseSerializer serializer,
@@ -4869,26 +3465,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_held_state(
-    HeldState? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_i_64(
     PlatformInt64? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_invest_alert(
-    InvestAlert? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_invest_goal(
-    InvestGoal? self,
     SseSerializer serializer,
   );
 
@@ -5025,18 +3603,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_new_past_trade(
-    NewPastTrade? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_new_trade(
-    NewTrade? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_note_line(
     NoteLine? self,
     SseSerializer serializer,
@@ -5075,12 +3641,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_notes_inbox(
     NotesInbox? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_overnight_item(
-    OvernightItem? self,
     SseSerializer serializer,
   );
 
@@ -5160,24 +3720,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_record_trade(
-    RecordTrade? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_recurring(
-    Recurring? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_recurring_input(
-    RecurringInput? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_reminder_prefs(
     ReminderPrefs? self,
     SseSerializer serializer,
@@ -5214,36 +3756,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_rule_condition(
-    RuleCondition? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_rule_condition_input(
-    RuleConditionInput? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_rule_input(
-    RuleInput? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_scan_topic(
-    ScanTopic? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_scenario(
-    Scenario? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_shared_checkin(
     SharedCheckin? self,
     SseSerializer serializer,
@@ -5252,24 +3764,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_steady(
     Steady? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_stress(
-    Stress? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_stress_leg(
-    StressLeg? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_stress_shock(
-    StressShock? self,
     SseSerializer serializer,
   );
 
@@ -5289,12 +3783,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_tally_sent(
-    TallySent? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_tally_suggestion(
     TallySuggestion? self,
     SseSerializer serializer,
@@ -5307,53 +3795,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_thesis_archetype(
-    ThesisArchetype? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_thesis_finding(
-    ThesisFinding? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_topic_input(
-    TopicInput? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_topic_view(
     TopicView? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_trade(Trade? self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_opt_box_autoadd_trade_break(
-    TradeBreak? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_trade_fill(
-    TradeFill? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_trade_outcome(
-    TradeOutcome? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_trades(
-    Trades? self,
     SseSerializer serializer,
   );
 
@@ -5362,15 +3805,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_opt_box_autoadd_watch_item(
-    WatchItem? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_overnight_item(OvernightItem self, SseSerializer serializer);
 
   @protected
   void sse_encode_own_model(OwnModel self, SseSerializer serializer);
@@ -5421,18 +3855,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_record_line(RecordLine self, SseSerializer serializer);
 
   @protected
-  void sse_encode_record_trade(RecordTrade self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_recurring(Recurring self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_recurring_input(
-    RecurringInput self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_reminder_prefs(ReminderPrefs self, SseSerializer serializer);
 
   @protected
@@ -5457,37 +3879,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_review_topic(ReviewTopic self, SseSerializer serializer);
 
   @protected
-  void sse_encode_rule_condition(RuleCondition self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_rule_condition_input(
-    RuleConditionInput self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_rule_input(RuleInput self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_scan_topic(ScanTopic self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_scenario(Scenario self, SseSerializer serializer);
-
-  @protected
   void sse_encode_shared_checkin(SharedCheckin self, SseSerializer serializer);
 
   @protected
   void sse_encode_steady(Steady self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_stress(Stress self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_stress_leg(StressLeg self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_stress_shock(StressShock self, SseSerializer serializer);
 
   @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer);
@@ -5499,9 +3894,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_tally_message(TallyMessage self, SseSerializer serializer);
 
   @protected
-  void sse_encode_tally_sent(TallySent self, SseSerializer serializer);
-
-  @protected
   void sse_encode_tally_suggestion(
     TallySuggestion self,
     SseSerializer serializer,
@@ -5511,34 +3903,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_tally_thread(TallyThread self, SseSerializer serializer);
 
   @protected
-  void sse_encode_thesis_archetype(
-    ThesisArchetype self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_thesis_finding(ThesisFinding self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_topic_input(TopicInput self, SseSerializer serializer);
-
-  @protected
   void sse_encode_topic_view(TopicView self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_trade(Trade self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_trade_break(TradeBreak self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_trade_fill(TradeFill self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_trade_outcome(TradeOutcome self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_trades(Trades self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_32(int self, SseSerializer serializer);
@@ -5548,9 +3913,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_watch_item(WatchItem self, SseSerializer serializer);
 }
 
 // Section: wire_class
