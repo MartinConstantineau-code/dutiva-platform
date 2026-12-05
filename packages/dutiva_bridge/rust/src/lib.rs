@@ -5,7 +5,7 @@ pub mod api;
 
 #[cfg(any(
     feature = "all-products",
-    not(any(feature = "library", feature = "careers"))
+    not(any(feature = "library", feature = "careers", feature = "press"))
 ))]
 mod frb_generated;
 
@@ -25,4 +25,12 @@ mod frb_generated_careers;
 #[cfg(all(feature = "careers", not(feature = "all-products")))]
 mod frb_generated {
     pub use crate::frb_generated_careers::*;
+}
+
+// Press's product-only build carries only its generated surface (ADR-0031).
+#[cfg(all(feature = "press", not(feature = "all-products")))]
+mod frb_generated_press;
+#[cfg(all(feature = "press", not(feature = "all-products")))]
+mod frb_generated {
+    pub use crate::frb_generated_press::*;
 }

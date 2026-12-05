@@ -3,10 +3,12 @@
 Back to [Home](Home.md). Two adapters expose the same core: one for the
 Flutter apps, one for native Swift and Kotlin clients. Neither holds a
 rule; each converts types and errors. Most of the surface still calls the
-monolithic `dutiva_core::Core`; Library and Careers are no longer on that
-surface for their product methods. Their product objects call the owned
-`dutiva_core::LibraryCore` and `dutiva_core::CareersCore` facades
-(ADR-0031). Careers' stateless résumé helpers remain free functions.
+monolithic `dutiva_core::Core`. In Flutter, Library, Careers and Press use
+product objects over the owned `dutiva_core::LibraryCore`,
+`dutiva_core::CareersCore` and `dutiva_core::PressCore` facades (ADR-0031).
+In UniFFI, Library and Careers have product objects; Press's native product
+object is still ahead. Careers' stateless résumé helpers remain free
+functions.
 
 ## The parity rule
 
@@ -102,15 +104,18 @@ code generator.
 
 - **`rust/`** is the adapter crate `dutiva_bridge` (`cdylib` and
   `staticlib`). `src/api/core.rs` is the monolithic Dart-facing surface;
-  `DutivaCore` is an opaque handle (`#[frb(opaque)]`). Library and Careers also have
-  product adapter modules (`src/api/library.rs`, `src/api/careers.rs`), whose
-  opaque product objects adapt the owned core facades. Its shelf/own records are flutter_rust_bridge mirrors of the
-  facade's own Rust records, so no field-by-field conversion glue lives in
-  each product adapter; the product scripts generate only those surfaces into
-  `lib/src/rust_library/` and `lib/src/rust_careers/`. Shared assistant-autonomy,
-  local-assistant and bridge types keep the monolithic Dart type identity
-  through `tool/frb_library_types.py` and `tool/frb_careers_types.py`; shelf
-  and Careers types are product types in `api/library.dart` and
+  `DutivaCore` is an opaque handle (`#[frb(opaque)]`). Library, Careers and
+  Press also have product adapter modules (`src/api/library.rs`,
+  `src/api/careers.rs`, `src/api/press.rs`), whose opaque product objects
+  adapt the owned core facades. The product scripts generate only those
+  surfaces into `lib/src/rust_library/`, `lib/src/rust_careers/` and
+  `lib/src/rust_press/`. Library's shelf/own records are flutter_rust_bridge
+  mirrors of the facade's own Rust records, so no field-by-field conversion
+  glue lives in that adapter. Shared assistant-autonomy, local-assistant,
+  bridge and still-overlapping product types keep the monolithic Dart type
+  identity through `tool/frb_library_types.py`,
+  `tool/frb_careers_types.py` and `tool/frb_press_types.py`; shelf and
+  Careers types are already product types in `api/library.dart` and
   `api/careers.dart`. Library's product surface uses `--type-64bit-int`:
   file sizes and offsets are bounded far below the web integer range, so
   Dart sees plain `int` rather than `PlatformInt64`/`BigInt`.
@@ -125,8 +130,9 @@ code generator.
   the Android build instead of packaging the last library it had.
 - **Use:** the app calls `RustLib.init()` once at start, then
   `DutivaCore.open(...)` or `DutivaCore.preview()`; Library uses
-  `RustLibLibrary`/`LibraryCore.openLibrary(...)`, and Careers uses
-  `RustLibCareers`/`CareersCore.openCareers(...)`. Every call runs off
+  `RustLibLibrary`/`LibraryCore.openLibrary(...)`, Careers uses
+  `RustLibCareers`/`CareersCore.openCareers(...)`, and Press uses
+  `RustLibPress`/`PressCore.openPress(...)`. Every call runs off
   the UI thread and returns a `Future`.
 
 Regenerate after changing `rust/src/api`:

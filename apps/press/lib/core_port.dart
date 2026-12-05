@@ -6,9 +6,9 @@
 // when a release reaches the newsroom, when a pitch is sent. The app only
 // asks, and shows the core's refusal codes in words.
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/press.dart';
 
-export 'package:dutiva_bridge/dutiva_bridge.dart'
+export 'package:dutiva_bridge/press.dart'
     show
         AgentCap,
         AgentProposal,
@@ -208,7 +208,7 @@ abstract interface class CorePort {
 class BridgeCore implements CorePort {
   BridgeCore(this._core);
 
-  final DutivaCore _core;
+  final PressCore _core;
 
   @override
   Future<String?> signedInEmail() => _core.signedInEmail();
