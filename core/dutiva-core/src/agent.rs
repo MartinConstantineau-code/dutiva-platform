@@ -1085,7 +1085,7 @@ impl Core {
         }
         #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
         if self.remote.domain() == "invest" {
-            return self.invest_agent_candidates(now);
+            return self.invest().invest_agent_candidates(now);
         }
         let _ = now;
         Ok(Vec::new())
@@ -1124,7 +1124,7 @@ impl Core {
             #[cfg(feature = "press_workspace")]
             a if a.starts_with("press.") => self.press().press_agent_do(a, payload),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
-            a if a.starts_with("invest.") => self.invest_agent_do(a, payload),
+            a if a.starts_with("invest.") => self.invest().invest_agent_do(a, payload),
             _ => {
                 let _ = payload;
                 Err(rejected("unknown_action"))
@@ -1156,7 +1156,7 @@ impl Core {
             #[cfg(feature = "press_workspace")]
             a if a.starts_with("press.") => self.press().press_agent_can_undo(a, undo),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
-            a if a.starts_with("invest.") => self.invest_agent_can_undo(a, undo),
+            a if a.starts_with("invest.") => self.invest().invest_agent_can_undo(a, undo),
             _ => {
                 let _ = undo;
                 Ok(false)
@@ -1216,7 +1216,7 @@ impl Core {
             #[cfg(feature = "press_workspace")]
             a if a.starts_with("press.") => self.press().press_agent_undo(a, undo),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
-            a if a.starts_with("invest.") => self.invest_agent_undo(a, undo),
+            a if a.starts_with("invest.") => self.invest().invest_agent_undo(a, undo),
             _ => {
                 let _ = undo;
                 Err(rejected("cannot_undo"))

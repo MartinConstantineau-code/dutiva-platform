@@ -7,8 +7,8 @@ use serde_json::Value;
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::ledger::InvestCoreRef;
 use crate::store::Store;
 
 const READ_AT: &str = "calls.read_at";
@@ -550,7 +550,7 @@ impl Store {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl InvestCoreRef<'_> {
     /// Reads Invest's calls through `invest-ai`; a failed read keeps the
     /// device's last copy. The server refuses external holders itself.
     pub(crate) fn read_invest_calls(&self, session: &crate::remote::Session) -> Result<()> {
@@ -607,7 +607,7 @@ impl Core {
     }
 
     /// This week's live calls and the measured track record.
-    pub(crate) fn invest_calls_view(&self) -> Result<InvestCallsView> {
+    pub(crate) fn invest_calls(&self) -> Result<InvestCallsView> {
         let db = self.db();
         Ok(InvestCallsView {
             current: db.stored_calls()?,
@@ -623,7 +623,7 @@ impl Core {
 
     /// Asks Tally to research ideas now; the answer lands in the review
     /// inbox after the next sync.
-    pub(crate) fn invest_request_ideas(&self) -> Result<()> {
+    pub(crate) fn request_invest_ideas(&self) -> Result<()> {
         self.ai_ok(&serde_json::json!({ "action": "ideas" }))?;
         let _ = self.sync();
         Ok(())
@@ -631,7 +631,7 @@ impl Core {
 
     /// Replaces the themes Tally researches. The list is the holder's;
     /// the server validates and stores it.
-    pub(crate) fn invest_save_idea_themes(&self, themes: &[String]) -> Result<()> {
+    pub(crate) fn save_invest_idea_themes(&self, themes: &[String]) -> Result<()> {
         let answer =
             self.ai_ok(&serde_json::json!({ "action": "idea-themes", "themes": themes }))?;
         let saved = answer

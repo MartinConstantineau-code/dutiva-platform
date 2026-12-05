@@ -559,8 +559,55 @@ impl Store {
     }
 }
 
-#[cfg(feature = "portfolio")]
+/// Invest's product implementation context (ADR-0031). It borrows the
+/// shared core but exposes only shared store/session/sync services and
+/// Invest's remote; it never dereferences to the whole crate-private core.
+#[cfg(any(feature = "steady", feature = "portfolio"))]
+pub(crate) struct InvestCoreRef<'a> {
+    core: &'a crate::api::Core,
+    pub(crate) remote: &'a dyn crate::remote::Remote,
+}
+
+#[cfg(any(feature = "steady", feature = "portfolio"))]
+impl<'a> InvestCoreRef<'a> {
+    pub(crate) fn new(core: &'a crate::api::Core) -> Self {
+        Self {
+            core,
+            remote: &*core.remote,
+        }
+    }
+
+    pub(crate) fn db(&self) -> std::sync::MutexGuard<'_, Store> {
+        self.core.db()
+    }
+
+    pub(crate) fn fresh_session(&self) -> Result<crate::remote::Session> {
+        self.core.fresh_session()
+    }
+
+    pub(crate) fn renew(&self, session: &crate::remote::Session) -> Result<crate::remote::Session> {
+        self.core.renew(session)
+    }
+
+    pub(crate) fn sync(&self) -> Result<crate::api::SyncReport> {
+        self.core.sync()
+    }
+
+    #[cfg(feature = "tally")]
+    pub(crate) fn ai_ok(&self, body: &serde_json::Value) -> Result<serde_json::Value> {
+        self.core.ai_ok(body)
+    }
+}
+
+#[cfg(any(feature = "steady", feature = "portfolio"))]
 impl crate::api::Core {
+    pub(crate) fn invest(&self) -> InvestCoreRef<'_> {
+        InvestCoreRef::new(self)
+    }
+}
+
+#[cfg(feature = "portfolio")]
+impl InvestCoreRef<'_> {
     fn accounts_online<T>(&self, call: impl Fn(&str, &str) -> Result<T>) -> Result<T> {
         if self.remote.domain() != "invest" {
             return Err(CoreError::InvalidMessage);

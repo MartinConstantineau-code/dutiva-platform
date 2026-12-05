@@ -38,9 +38,9 @@ use time::format_description::well_known::Rfc3339;
 use time::macros::format_description;
 use time::{Date, Duration, OffsetDateTime};
 
-use crate::api::Core;
 use crate::checkups::{checked_class, checked_symbol};
 use crate::error::{CoreError, Result};
+use crate::ledger::InvestCoreRef;
 use crate::money::{parse_cash_amount, to_wire};
 use crate::portfolio::Shocks;
 use crate::store::Store;
@@ -1218,7 +1218,7 @@ fn words(s: Option<&String>) -> Option<String> {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl InvestCoreRef<'_> {
     fn trades_only(&self) -> Result<()> {
         if self.remote.domain() == "invest" {
             Ok(())
@@ -1754,7 +1754,7 @@ pub const INVEST_REBALANCE_DRAFT: &str = "invest.rebalance_draft";
 
 #[cfg(all(feature = "agent", feature = "checkups", feature = "charter"))]
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl InvestCoreRef<'_> {
     /// Tally's proposals (ADR-0034), from the book on the device at `now`.
     /// Nothing here places a trade: a sale is only ever a draft order, which
     /// the holder approves and makes at their broker.
@@ -2180,6 +2180,7 @@ mod tests {
 ))]
 mod assistant {
     use super::*;
+    use crate::api::Core;
     use crate::charter::{ServerCharter, ServerCharters, ServerDecision};
     use crate::checkups::{ServerCheckup, ServerCheckups};
     use crate::ledger::ServerAccount;

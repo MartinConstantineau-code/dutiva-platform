@@ -419,34 +419,6 @@ impl Core {
         self.db().meta_get(LAST_SYNC_KEY)
     }
 
-    /// Invest's live calls and their measured track record (ADR-0036).
-    /// The server computes every call; the core only reads its copy.
-    ///
-    /// # Errors
-    /// Any store failure.
-    #[cfg(all(feature = "portfolio", feature = "tally"))]
-    pub(crate) fn invest_calls(&self) -> Result<crate::calls::InvestCallsView> {
-        self.invest_calls_view()
-    }
-
-    /// Asks Tally to research ideas now (internal tier only).
-    ///
-    /// # Errors
-    /// The server's refusal (`forbidden`, `cloud_off`…), an online error or a store failure.
-    #[cfg(all(feature = "portfolio", feature = "tally"))]
-    pub(crate) fn request_invest_ideas(&self) -> Result<()> {
-        self.invest_request_ideas()
-    }
-
-    /// Replaces the themes Tally researches (internal tier only).
-    ///
-    /// # Errors
-    /// The server's refusal (`invalid_theme`, `forbidden`…), an online error or a store failure.
-    #[cfg(all(feature = "portfolio", feature = "tally"))]
-    pub(crate) fn save_invest_idea_themes(&self, themes: &[String]) -> Result<()> {
-        self.invest_save_idea_themes(themes)
-    }
-
     // ── sync ──────────────────────────────────────────────────────────
 
     /// Sends queued entries in order, then refreshes the device's copy of
@@ -601,20 +573,20 @@ impl Core {
             report.accounts = u32::try_from(accounts.len()).unwrap_or(u32::MAX);
             report.events = u32::try_from(events.len()).unwrap_or(u32::MAX);
             #[cfg(feature = "portfolio")]
-            self.read_portfolio(&session)?;
+            self.invest().read_portfolio(&session)?;
             #[cfg(feature = "checkups")]
-            self.read_checkups(&session)?;
+            self.invest().read_checkups(&session)?;
             #[cfg(feature = "trades")]
-            self.read_trades(&session)?;
+            self.invest().read_trades(&session)?;
             #[cfg(feature = "tally")]
             self.read_tally(&session)?;
             #[cfg(feature = "charter")]
-            self.read_charters(&session)?;
+            self.invest().read_charters(&session)?;
             #[cfg(all(feature = "portfolio", feature = "tally"))]
-            self.read_invest_calls(&session)?;
+            self.invest().read_invest_calls(&session)?;
             // After the trades: the watchlist says which headlines to read.
             #[cfg(feature = "news")]
-            self.read_news(&session)?;
+            self.invest().read_news(&session)?;
         }
 
         #[cfg(feature = "memory")]
@@ -829,7 +801,7 @@ mod tests {
     use std::sync::{Arc, Mutex, mpsc};
 
     use super::*;
-    use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
+    use crate::ledger::{CashKind, PendingCash, ServerAccount, ServerCashEvent};
     use crate::money::{parse_server_decimal, to_wire};
 
     /// What one `mira_checkin_reflection` call was asked (mood, energy,
@@ -4281,30 +4253,33 @@ mod tests {
         };
         let core = Core::in_memory(Box::new(Shared(fake.clone())));
         // Nothing read yet: no holdings, no read time.
-        assert!(core.portfolio().unwrap().read_at.is_none());
+        assert!(core.invest().portfolio().unwrap().read_at.is_none());
         core.verify_code("m@example.ca", "123456").unwrap();
         core.sync().unwrap();
-        let p = core.portfolio().unwrap();
+        let p = core.invest().portfolio().unwrap();
         assert_eq!(p.holdings[0].value.as_deref(), Some("325.00"));
         assert_eq!(p.holdings[0].account_name, "TFSA");
         assert_eq!(p.holdings[0].target_pct.as_deref(), Some("60"));
         assert!(p.read_at.is_some());
-        assert_eq!(core.value_trend(30).unwrap().latest.as_deref(), Some("325"));
+        assert_eq!(
+            core.invest().value_trend(30).unwrap().latest.as_deref(),
+            Some("325")
+        );
 
         // The server is down for the portfolio: the sync says so, and the
         // device keeps what it read.
         *fake.portfolio_fails.lock().unwrap() = Some(CoreError::Server("http_503".into()));
         assert!(matches!(core.sync(), Err(CoreError::Server(_))));
-        assert_eq!(core.portfolio().unwrap().holdings.len(), 1);
+        assert_eq!(core.invest().portfolio().unwrap().holdings.len(), 1);
 
         // Sold: the next read replaces the copy whole.
         fake.portfolio.lock().unwrap().positions.clear();
         core.sync().unwrap();
-        assert_eq!(core.portfolio().unwrap().holdings.len(), 0);
+        assert_eq!(core.invest().portfolio().unwrap().holdings.len(), 0);
 
         // Signing out leaves nothing behind.
         core.sign_out().unwrap();
-        assert_eq!(core.value_trend(30).unwrap().points.len(), 0);
+        assert_eq!(core.invest().value_trend(30).unwrap().points.len(), 0);
 
         // Wellness has no portfolio: its sync never asks.
         let wellness_fake = Fake::new();
@@ -4336,34 +4311,34 @@ mod tests {
         };
         // The device checks what it can before anything is sent.
         assert!(matches!(
-            core.draft_trade(&new("hold", "1")),
+            core.invest().draft_trade(&new("hold", "1")),
             Err(CoreError::Rejected(c)) if c == "invalid_side"
         ));
         assert!(matches!(
-            core.draft_trade(&new("buy", "0")),
+            core.invest().draft_trade(&new("buy", "0")),
             Err(CoreError::Rejected(c)) if c == "invalid_quantity"
         ));
         let mut limit = new("buy", "1");
         limit.order_type = "limit".into();
         assert!(matches!(
-            core.draft_trade(&limit),
+            core.invest().draft_trade(&limit),
             Err(CoreError::Rejected(c)) if c == "limit_price_required"
         ));
         assert!(fake.trade_writes.lock().unwrap().is_empty());
 
-        let id = core.draft_trade(&new("buy", "10")).unwrap();
+        let id = core.invest().draft_trade(&new("buy", "10")).unwrap();
         let (table, row) = fake.trade_writes.lock().unwrap()[0].clone();
         assert_eq!(table, "invest_orders");
         assert_eq!(row["symbol"], "XEQT.TO");
         assert_eq!(row["requested_price"], "30.5");
         assert_eq!(row["user_id"], "u1");
-        let view = core.trades("").unwrap();
+        let view = core.invest().trades("").unwrap();
         assert_eq!(view.waiting[0].id, id);
         // PostgREST's number came back as exact text.
         assert_eq!(view.waiting[0].quantity, "10");
 
-        core.approve_trade(&id).unwrap();
-        assert_eq!(core.trades("").unwrap().approved[0].id, id);
+        core.invest().approve_trade(&id).unwrap();
+        assert_eq!(core.invest().trades("").unwrap().approved[0].id, id);
 
         // Outside the plan: the Charter asks why, then for the wait.
         fake.bot_answers.lock().unwrap().extend([
@@ -4382,12 +4357,16 @@ mod tests {
                 }),
             ),
         ]);
-        let asked = core.record_trade(&id, &RecordTrade::default()).unwrap();
+        let asked = core
+            .invest()
+            .record_trade(&id, &RecordTrade::default())
+            .unwrap();
         assert_eq!(asked.kind, "needs_reason");
         assert_eq!(asked.breaks[0].key, "unchecked");
         let reason = "I have read the annual report and the fund still fits the plan I wrote \
                       down for the long run, so adding now is a choice I can explain";
         let wait = core
+            .invest()
             .record_trade(
                 &id,
                 &RecordTrade {
@@ -4398,7 +4377,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(wait.kind, "cooling");
-        let open = core.trades("").unwrap().approved[0].clone();
+        let open = core.invest().trades("").unwrap().approved[0].clone();
         assert!(open.cooling);
         assert_eq!(open.reason.as_deref(), Some(reason));
         let sent = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
@@ -4407,27 +4386,30 @@ mod tests {
 
         // After the wait: recorded, and the book is read again.
         let reads = *fake.ledger_reads.lock().unwrap();
-        let done = core.record_trade(&id, &RecordTrade::default()).unwrap();
+        let done = core
+            .invest()
+            .record_trade(&id, &RecordTrade::default())
+            .unwrap();
         assert_eq!(done.kind, "done");
         assert!(*fake.ledger_reads.lock().unwrap() > reads);
-        assert_eq!(core.trades("").unwrap().done[0].id, id);
+        assert_eq!(core.invest().trades("").unwrap().done[0].id, id);
         assert!(matches!(
-            core.cancel_trade(&id),
+            core.invest().cancel_trade(&id),
             Err(CoreError::Rejected(c)) if c == "order_not_open"
         ));
 
         // Any other refusal is the server's code.
-        let other = core.draft_trade(&new("sell", "500")).unwrap();
+        let other = core.invest().draft_trade(&new("sell", "500")).unwrap();
         fake.bot_answers
             .lock()
             .unwrap()
             .push((400, serde_json::json!({ "error": "insufficient_position" })));
         assert!(matches!(
-            core.record_trade(&other, &RecordTrade::default()),
+            core.invest().record_trade(&other, &RecordTrade::default()),
             Err(CoreError::Rejected(c)) if c == "insufficient_position"
         ));
-        core.cancel_trade(&other).unwrap();
-        assert_eq!(core.trades("").unwrap().closed[0].id, other);
+        core.invest().cancel_trade(&other).unwrap();
+        assert_eq!(core.invest().trades("").unwrap().closed[0].id, other);
 
         // A past trade: filed as a draft, then filled on its day.
         let past = |day: &str| NewPastTrade {
@@ -4440,42 +4422,45 @@ mod tests {
             filled_on: Some(day.into()),
         };
         assert!(matches!(
-            core.record_past_trade(&past("2099-01-01")),
+            core.invest().record_past_trade(&past("2099-01-01")),
             Err(CoreError::Rejected(c)) if c == "invalid_date"
         ));
-        core.record_past_trade(&past("2026-11-02")).unwrap();
+        core.invest()
+            .record_past_trade(&past("2026-11-02"))
+            .unwrap();
         let fill = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
         assert_eq!(fill["action"], "import-fill");
         assert_eq!(fill["filledAt"], "2026-11-02");
-        assert_eq!(core.trades("").unwrap().done[0].origin, "import");
+        assert_eq!(core.invest().trades("").unwrap().done[0].origin, "import");
 
         // A dividend needs a holding there.
         assert!(matches!(
-            core.record_dividend("a1", "XEQT.TO", "12.40"),
+            core.invest().record_dividend("a1", "XEQT.TO", "12.40"),
             Err(CoreError::Rejected(c)) if c == "position_not_found"
         ));
 
         // The watchlist, a recurring contribution, a saved scenario.
-        core.watch("vfv.to", "etf").unwrap();
+        core.invest().watch("vfv.to", "etf").unwrap();
         assert!(matches!(
-            core.watch("VFV.TO", "etf"),
+            core.invest().watch("VFV.TO", "etf"),
             Err(CoreError::Rejected(c)) if c == "already_watched"
         ));
-        let watched = core.trades("").unwrap().watchlist[0].clone();
+        let watched = core.invest().trades("").unwrap().watchlist[0].clone();
         assert_eq!((watched.symbol.as_str(), watched.held), ("VFV.TO", false));
-        core.unwatch(&watched.id).unwrap();
-        assert_eq!(core.trades("").unwrap().watchlist.len(), 0);
+        core.invest().unwatch(&watched.id).unwrap();
+        assert_eq!(core.invest().trades("").unwrap().watchlist.len(), 0);
 
-        core.save_recurring(&RecurringInput {
-            id: None,
-            account_id: "a1".into(),
-            amount: "250".into(),
-            cadence: "monthly".into(),
-            next_run_on: Some("2026-12-15".into()),
-            enabled: true,
-        })
-        .unwrap();
-        let saved = core.trades("").unwrap().recurring[0].clone();
+        core.invest()
+            .save_recurring(&RecurringInput {
+                id: None,
+                account_id: "a1".into(),
+                amount: "250".into(),
+                cadence: "monthly".into(),
+                next_run_on: Some("2026-12-15".into()),
+                enabled: true,
+            })
+            .unwrap();
+        let saved = core.invest().trades("").unwrap().recurring[0].clone();
         assert_eq!(
             (saved.amount.as_str(), saved.currency.as_str()),
             ("250.00", "CAD")
@@ -4483,18 +4468,19 @@ mod tests {
         let row = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
         assert_eq!(row["anchor_day"], 15);
         // Pausing it leaves its day alone.
-        core.save_recurring(&RecurringInput {
-            id: Some(saved.id.clone()),
-            account_id: "a1".into(),
-            amount: "250".into(),
-            cadence: "monthly".into(),
-            next_run_on: None,
-            enabled: false,
-        })
-        .unwrap();
+        core.invest()
+            .save_recurring(&RecurringInput {
+                id: Some(saved.id.clone()),
+                account_id: "a1".into(),
+                amount: "250".into(),
+                cadence: "monthly".into(),
+                next_run_on: None,
+                enabled: false,
+            })
+            .unwrap();
         let row = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
         assert!(row.get("next_run_on").is_none());
-        let saved = core.trades("").unwrap().recurring[0].clone();
+        let saved = core.invest().trades("").unwrap().recurring[0].clone();
         assert!(!saved.enabled);
         assert_eq!(saved.next_run_on, "2026-12-15");
 
@@ -4503,11 +4489,11 @@ mod tests {
             pct: "-20".into(),
             fx: false,
         }];
-        core.save_scenario("A bad year", &shocks).unwrap();
-        let kept = core.trades("").unwrap().scenarios[0].clone();
+        core.invest().save_scenario("A bad year", &shocks).unwrap();
+        let kept = core.invest().trades("").unwrap().scenarios[0].clone();
         assert_eq!(kept.shocks, shocks);
         assert!(matches!(
-            core.stress(&[]),
+            core.invest().stress(&[]),
             Err(CoreError::Rejected(c)) if c == "invalid_shock"
         ));
     }
@@ -4919,16 +4905,17 @@ mod tests {
         let core = Core::in_memory(Box::new(Shared(fake.clone())));
         core.verify_code("m@example.ca", "123456").unwrap();
         core.sync().unwrap();
-        let v = core.charter("").unwrap();
+        let v = core.invest().charter("").unwrap();
         assert_eq!(v.state, "stress");
         assert_eq!(v.fired.unwrap().words, "I keep buying.");
         assert_eq!(v.due, 1);
 
         assert!(matches!(
-            core.answer_decision("dec", "great", None),
+            core.invest().answer_decision("dec", "great", None),
             Err(CoreError::Rejected(c)) if c == "bad_outcome"
         ));
-        core.answer_decision("dec", "partly", Some("  Slower than I hoped. "))
+        core.invest()
+            .answer_decision("dec", "partly", Some("  Slower than I hoped. "))
             .unwrap();
         let sent = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
         assert_eq!(sent["action"], "answer-decision");
@@ -4936,11 +4923,11 @@ mod tests {
 
         // A Charter is in force: signing the draft needs the reason.
         assert!(matches!(
-            core.sign_charter("d", "Sam", Some("tighter")),
+            core.invest().sign_charter("d", "Sam", Some("tighter")),
             Err(CoreError::Rejected(c)) if c == "reason_required"
         ));
         assert!(matches!(
-            core.confirm_charter("c1"),
+            core.invest().confirm_charter("c1"),
             Err(CoreError::Rejected(c)) if c == "nothing_waiting"
         ));
     }
@@ -4987,11 +4974,11 @@ mod tests {
         let core = Core::in_memory(Box::new(Shared(fake.clone())));
         core.verify_code("m@example.ca", "123456").unwrap();
         // Before the first sync: nothing yet, and no failure.
-        assert!(core.news("", "", false).unwrap().empty);
+        assert!(core.invest().news("", "", false).unwrap().empty);
         core.sync().unwrap();
         assert_eq!(*fake.news_asked.lock().unwrap(), ["SHOP.TO"]);
         let now = "2026-11-22T15:00:00-05:00";
-        let v = core.news("", now, false).unwrap();
+        let v = core.invest().news("", now, false).unwrap();
         assert_eq!(v.scope, "owned");
         assert_eq!(v.days[0].when, "today");
         assert_eq!(v.days[0].rows.len(), 2);
@@ -5002,50 +4989,63 @@ mod tests {
         );
 
         // Muting lands once the server has it, and hides the source.
-        core.mute_news_source(" Globe ").unwrap();
-        let v = core.news("", now, false).unwrap();
+        core.invest().mute_news_source(" Globe ").unwrap();
+        let v = core.invest().news("", now, false).unwrap();
         assert_eq!(v.muted, ["Globe"]);
         assert_eq!(v.days[0].rows.len(), 1);
         assert_eq!(fake.news.lock().unwrap().mutes.len(), 1);
         // A failed write leaves the device as it was.
         *fake.mute_fails.lock().unwrap() = Some(CoreError::Offline);
         assert!(matches!(
-            core.mute_news_source("CBC"),
+            core.invest().mute_news_source("CBC"),
             Err(CoreError::Offline)
         ));
-        assert_eq!(core.news("", now, false).unwrap().muted, ["Globe"]);
+        assert_eq!(core.invest().news("", now, false).unwrap().muted, ["Globe"]);
         assert!(matches!(
-            core.mute_news_source("  "),
+            core.invest().mute_news_source("  "),
             Err(CoreError::Rejected(c)) if c == "source_required"
         ));
-        core.unmute_news_source("Globe").unwrap();
+        core.invest().unmute_news_source("Globe").unwrap();
         assert_eq!(
-            core.news("", now, false).unwrap().muted,
+            core.invest().news("", now, false).unwrap().muted,
             Vec::<String>::new()
         );
         // A sync keeps the server's mutes.
         core.sync().unwrap();
         assert_eq!(
-            core.news("", now, false).unwrap().muted,
+            core.invest().news("", now, false).unwrap().muted,
             Vec::<String>::new()
         );
 
         // A holding's own list, its chip left off.
-        let mine = core.news("shop.to", now, false).unwrap();
+        let mine = core.invest().news("shop.to", now, false).unwrap();
         assert_eq!(mine.scope, "holding");
         assert!(mine.days[0].rows.iter().all(|r| r.symbol.is_none()));
 
         // An anxious day hides Today's headlines, not a holding's.
-        core.set_money_feeling("2026-11-22", "anxious").unwrap();
-        core.show_amounts_today("2026-11-22").unwrap();
-        let v = core.news("", now, false).unwrap();
+        core.invest()
+            .set_money_feeling("2026-11-22", "anxious")
+            .unwrap();
+        core.invest().show_amounts_today("2026-11-22").unwrap();
+        let v = core.invest().news("", now, false).unwrap();
         assert_eq!(v.hidden.as_deref(), Some("anxious"));
         assert_eq!(v.days, Vec::new());
-        assert!(core.news("SHOP.TO", now, false).unwrap().hidden.is_none());
+        assert!(
+            core.invest()
+                .news("SHOP.TO", now, false)
+                .unwrap()
+                .hidden
+                .is_none()
+        );
 
         // Paywalled sources are a setting on this device.
-        core.set_show_paywalled(true).unwrap();
-        assert!(core.news("SHOP.TO", now, false).unwrap().show_paywalled);
+        core.invest().set_show_paywalled(true).unwrap();
+        assert!(
+            core.invest()
+                .news("SHOP.TO", now, false)
+                .unwrap()
+                .show_paywalled
+        );
     }
 
     #[cfg(feature = "charter")]
@@ -5097,25 +5097,35 @@ mod tests {
         core.verify_code("m@example.ca", "123456").unwrap();
         core.sync().unwrap();
         // Due from thirty days before its day; the goal reads come along.
-        let v = core.charter("2026-11-22T12:00:00Z").unwrap();
+        let v = core.invest().charter("2026-11-22T12:00:00Z").unwrap();
         assert!(v.review_due);
         assert_eq!(v.goals[0].name, "House");
         assert_eq!(v.goals[0].funded_pct.as_deref(), Some("82"));
-        assert!(!core.charter("2026-10-01T12:00:00Z").unwrap().review_due);
+        assert!(
+            !core
+                .invest()
+                .charter("2026-10-01T12:00:00Z")
+                .unwrap()
+                .review_due
+        );
 
-        let d = core.start_charter_draft("2026-11-22T12:00:00Z").unwrap();
+        let d = core
+            .invest()
+            .start_charter_draft("2026-11-22T12:00:00Z")
+            .unwrap();
         assert_eq!(d.changed, Vec::<String>::new());
         let reason = "My goals moved and my tests held, so I keep the plan and sign it again for another year of the same rules.";
         // Every written test needs its answer; a blank one isn't a test.
         assert!(matches!(
-            core.sign_charter_review(&d.id, "Sam", Some(reason), &[]),
+            core.invest().sign_charter_review(&d.id, "Sam", Some(reason), &[]),
             Err(CoreError::Rejected(c)) if c == "review_incomplete"
         ));
         assert!(matches!(
-            core.sign_charter_review(&d.id, "Sam", Some(reason), &[("f1".into(), "maybe".into())]),
+            core.invest().sign_charter_review(&d.id, "Sam", Some(reason), &[("f1".into(), "maybe".into())]),
             Err(CoreError::Rejected(c)) if c == "review_incomplete"
         ));
-        core.sign_charter_review(&d.id, "Sam", Some(reason), &[("f1".into(), "held".into())])
+        core.invest()
+            .sign_charter_review(&d.id, "Sam", Some(reason), &[("f1".into(), "held".into())])
             .unwrap();
         let sent = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
         assert_eq!(sent["action"], "sign-charter");
@@ -5133,21 +5143,22 @@ mod tests {
         core.verify_code("m@example.ca", "123456").unwrap();
         core.sync().unwrap();
         let now = "2026-11-22T12:00:00-05:00";
-        assert!(core.charter_draft(now).unwrap().is_none());
+        assert!(core.invest().charter_draft(now).unwrap().is_none());
         assert!(matches!(
-            core.edit_charter_draft("set", "position.netWorth", "1", now),
+            core.invest().edit_charter_draft("set", "position.netWorth", "1", now),
             Err(CoreError::Rejected(c)) if c == "no_draft"
         ));
         // No Charter yet: the draft starts blank, on the server.
-        let d = core.start_charter_draft(now).unwrap();
+        let d = core.invest().start_charter_draft(now).unwrap();
         assert!(!d.ready);
         assert!(!d.unsent);
         assert_eq!(fake.charters.lock().unwrap().charters.len(), 1);
         // Starting again returns the same draft.
-        assert_eq!(core.start_charter_draft(now).unwrap().id, d.id);
+        assert_eq!(core.invest().start_charter_draft(now).unwrap().id, d.id);
 
         // An edit lands on the device at once, unsent.
         let v = core
+            .invest()
             .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
             .unwrap();
         assert!(v.unsent);
@@ -5156,20 +5167,24 @@ mod tests {
         core.sync().unwrap();
         let server = fake.charters.lock().unwrap().charters[0].body.clone();
         assert_eq!(server["position"]["takeHomeMonthly"], 5000.0);
-        assert!(!core.charter_draft(now).unwrap().unwrap().unsent);
+        assert!(!core.invest().charter_draft(now).unwrap().unwrap().unsent);
 
         // Offline, an edit stays on the device through a sync that reads
         // the server's copy, and goes out with the next save.
-        core.edit_charter_draft("set", "position.dependants", "2", now)
+        core.invest()
+            .edit_charter_draft("set", "position.dependants", "2", now)
             .unwrap();
         *fake.charter_writes_fail.lock().unwrap() = true;
         core.sync().unwrap();
-        assert!(matches!(core.save_charter_draft(), Err(CoreError::Offline)));
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Offline)
+        ));
         *fake.charter_writes_fail.lock().unwrap() = false;
-        let mid = core.charter_draft(now).unwrap().unwrap();
+        let mid = core.invest().charter_draft(now).unwrap().unwrap();
         assert!(mid.unsent);
         assert!(mid.body.contains("\"dependants\":2"));
-        core.save_charter_draft().unwrap();
+        core.invest().save_charter_draft().unwrap();
         assert_eq!(
             fake.charters.lock().unwrap().charters[0].body["position"]["dependants"],
             2.0
@@ -5189,8 +5204,8 @@ mod tests {
             Err(CoreError::Rejected(c)) if c == "unknown_article"
         ));
 
-        core.discard_charter_draft().unwrap();
-        assert!(core.charter_draft(now).unwrap().is_none());
+        core.invest().discard_charter_draft().unwrap();
+        assert!(core.invest().charter_draft(now).unwrap().is_none());
         assert_eq!(fake.charters.lock().unwrap().charters.len(), 0);
     }
 
@@ -5239,6 +5254,7 @@ mod tests {
         core.sync().unwrap();
         // 100 cash + 100 SHOP + 150 AAPL; every holding down 20 %.
         let s = core
+            .invest()
             .stress(&[Shock {
                 symbol: "ALL".into(),
                 pct: "-20%".into(),
@@ -5251,6 +5267,7 @@ mod tests {
         assert_eq!(s.change_pct.as_deref(), Some("-14.3"));
         // The Canadian dollar up 25 %: only the US holding moves.
         let s = core
+            .invest()
             .stress(&[Shock {
                 symbol: "ALL".into(),
                 pct: "25".into(),
@@ -5377,14 +5394,14 @@ mod tests {
         core.verify_code("m@example.ca", "123456").unwrap();
         core.sync().unwrap();
         let now = "2026-11-20T12:00:00Z";
-        let v = core.checkups("en", now).unwrap();
+        let v = core.invest().checkups("en", now).unwrap();
         // Nothing of the thesis principles' structure yet: not ready.
         assert_eq!(v.checkups[0].shown, "not_ready");
         assert_eq!(v.waiting, 0);
         assert_eq!(v.goals[0].shown, "on_track");
         assert_eq!(v.alerts[0].text, "SHOP.TO fell 6% today");
         assert_eq!(
-            core.checkups("fr", now).unwrap().alerts[0].text,
+            core.invest().checkups("fr", now).unwrap().alerts[0].text,
             "SHOP.TO a reculé de 6 % aujourd'hui"
         );
         assert_eq!(v.rules[0].last_run_status.as_deref(), Some("ok"));
@@ -5398,47 +5415,57 @@ mod tests {
 
         // An answer goes to the server; the status it gives is kept.
         assert!(matches!(
-            core.answer_check("t1", "c1", "maybe"),
+            core.invest().answer_check("t1", "c1", "maybe"),
             Err(CoreError::Rejected(c)) if c == "invalid_answer"
         ));
         assert!(matches!(
-            core.answer_check("t1", "nope", "yes"),
+            core.invest().answer_check("t1", "nope", "yes"),
             Err(CoreError::Rejected(c)) if c == "check_not_found"
         ));
-        assert_eq!(core.answer_check("t1", "c1", "no").unwrap(), "broken");
-        let c = &core.checkups("en", "").unwrap().checkups[0];
+        assert_eq!(
+            core.invest().answer_check("t1", "c1", "no").unwrap(),
+            "broken"
+        );
+        let c = &core.invest().checkups("en", "").unwrap().checkups[0];
         assert_eq!(c.checks[0].answer.as_deref(), Some("no"));
 
         // A question added; removing the reached one asks for a reason.
-        core.add_check("t1", "Still profitable?", "drift").unwrap();
+        core.invest()
+            .add_check("t1", "Still profitable?", "drift")
+            .unwrap();
         assert_eq!(
-            core.checkups("en", now).unwrap().checkups[0].checks.len(),
+            core.invest().checkups("en", now).unwrap().checkups[0]
+                .checks
+                .len(),
             2
         );
         assert!(matches!(
-            core.remove_check("t1", "c1", None),
+            core.invest().remove_check("t1", "c1", None),
             Err(CoreError::Rejected(c)) if c == "rewrite_reason_required"
         ));
-        core.remove_check("t1", "c1", Some("The business changed."))
+        core.invest()
+            .remove_check("t1", "c1", Some("The business changed."))
             .unwrap();
         assert_eq!(
-            core.checkups("en", now).unwrap().checkups[0].checks.len(),
+            core.invest().checkups("en", now).unwrap().checkups[0]
+                .checks
+                .len(),
             1
         );
 
         // Triage: dismissed leaves the list.
-        core.set_alert_status("s1", "dismissed").unwrap();
-        assert_eq!(core.checkups("en", now).unwrap().alerts.len(), 0);
+        core.invest().set_alert_status("s1", "dismissed").unwrap();
+        assert_eq!(core.invest().checkups("en", now).unwrap().alerts.len(), 0);
         assert_eq!(fake.checkup_writes.lock().unwrap().len(), 5);
 
         // Signing out leaves nothing behind; Wellness has no check-ups.
         core.sign_out().unwrap();
-        assert_eq!(core.checkups("en", now).unwrap().checkups.len(), 0);
+        assert_eq!(core.invest().checkups("en", now).unwrap().checkups.len(), 0);
         let wellness_fake = Fake::new();
         *wellness_fake.wellness.lock().unwrap() = true;
         let wellness = Core::in_memory(Box::new(Shared(wellness_fake)));
         assert!(matches!(
-            wellness.checkups("en", now),
+            wellness.invest().checkups("en", now),
             Err(CoreError::InvalidMessage)
         ));
     }
@@ -5485,7 +5512,7 @@ mod tests {
         core.verify_code("m@example.ca", "123456").unwrap();
         core.sync().unwrap();
         let now = "2026-11-20T12:00:00Z";
-        assert_eq!(core.thesis_archetypes()[0].archetype, "compounder");
+        assert_eq!(core.invest().thesis_archetypes()[0].archetype, "compounder");
 
         // Written with its structure: the kind of bet, what must go right,
         // the normal drop, the next review.
@@ -5512,35 +5539,35 @@ mod tests {
             ..CheckupInput::default()
         };
         refused(
-            core.save_checkup(&CheckupInput {
+            core.invest().save_checkup(&CheckupInput {
                 archetype: Some("moonshot".into()),
                 ..input.clone()
             }),
             "invalid_archetype",
         );
         refused(
-            core.save_checkup(&CheckupInput {
+            core.invest().save_checkup(&CheckupInput {
                 drawdown_min: Some("40".into()),
                 ..input.clone()
             }),
             "drawdown_range",
         );
         refused(
-            core.save_checkup(&CheckupInput {
+            core.invest().save_checkup(&CheckupInput {
                 drivers: vec![driver("x", "growth"); 5],
                 ..input.clone()
             }),
             "drivers_max",
         );
         refused(
-            core.save_checkup(&CheckupInput {
+            core.invest().save_checkup(&CheckupInput {
                 review_kind: Some("someday".into()),
                 ..input.clone()
             }),
             "review_kind",
         );
-        let id = core.save_checkup(&input).unwrap();
-        let c = core.checkups("en", now).unwrap();
+        let id = core.invest().save_checkup(&input).unwrap();
+        let c = core.invest().checkups("en", now).unwrap();
         let c = c.checkups.iter().find(|c| c.id == id).unwrap();
         assert_eq!(c.archetype.as_deref(), Some("compounder"));
         assert_eq!(c.drivers.len(), 2);
@@ -5575,7 +5602,11 @@ mod tests {
             persistence: Some("2_consecutive_quarters".into()),
             source: Some("earnings_release".into()),
         };
-        let save = |k: &CheckInput| core.save_check(&id, k, None).map(|()| String::new());
+        let save = |k: &CheckInput| {
+            core.invest()
+                .save_check(&id, k, None)
+                .map(|()| String::new())
+        };
         refused(
             save(&trigger("break", "Margin holds?", "nope")),
             "check_driver",
@@ -5587,17 +5618,20 @@ mod tests {
             }),
             "check_source",
         );
-        core.save_check(&id, &trigger("break", "Does the margin hold?", &d1), None)
+        core.invest()
+            .save_check(&id, &trigger("break", "Does the margin hold?", &d1), None)
             .unwrap();
-        core.save_check(&id, &trigger("drift", "Do orders still grow?", &d2), None)
+        core.invest()
+            .save_check(&id, &trigger("drift", "Do orders still grow?", &d2), None)
             .unwrap();
-        core.save_check(
-            &id,
-            &trigger("drift", "Still the only supplier?", &d1),
-            None,
-        )
-        .unwrap();
-        let c = core.checkups("en", now).unwrap();
+        core.invest()
+            .save_check(
+                &id,
+                &trigger("drift", "Still the only supplier?", &d1),
+                None,
+            )
+            .unwrap();
+        let c = core.invest().checkups("en", now).unwrap();
         let c = c.checkups.iter().find(|c| c.id == id).unwrap();
         assert!(c.findings.iter().all(|f| !f.error), "{:?}", c.findings);
         assert_eq!(c.shown, "awaiting");
@@ -5615,18 +5649,19 @@ mod tests {
             )
         );
         // A question changed keeps its id; a cleared part goes.
-        core.save_check(
-            &id,
-            &CheckInput {
-                id: Some(first.id.clone()),
-                unit: None,
-                threshold: Some("45".into()),
-                ..trigger("break", "Does the margin hold?", &d1)
-            },
-            None,
-        )
-        .unwrap();
-        let c = core.checkups("en", now).unwrap();
+        core.invest()
+            .save_check(
+                &id,
+                &CheckInput {
+                    id: Some(first.id.clone()),
+                    unit: None,
+                    threshold: Some("45".into()),
+                    ..trigger("break", "Does the margin hold?", &d1)
+                },
+                None,
+            )
+            .unwrap();
+        let c = core.invest().checkups("en", now).unwrap();
         let c = c.checkups.iter().find(|c| c.id == id).unwrap();
         assert_eq!(c.checks.len(), 3);
         assert_eq!(
@@ -5658,11 +5693,11 @@ mod tests {
                 checkpoint_date: None,
             })
             .collect();
-        core.save_checkup(&edit).unwrap();
+        core.invest().save_checkup(&edit).unwrap();
         assert_eq!(fake.own_writes.lock().unwrap().len(), writes);
         edit.not_betting_on = Some("China sales".into());
         edit.drawdown_max = Some("40".into());
-        core.save_checkup(&edit).unwrap();
+        core.invest().save_checkup(&edit).unwrap();
         let (_, sent) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
         let mut keys: Vec<&String> = sent.as_object().unwrap().keys().collect();
         keys.sort();
@@ -5677,7 +5712,7 @@ mod tests {
             target: "50 000".into(),
             deadline: Some("2027-12-31".into()),
         };
-        let save_goal = |g: &GoalInput| core.save_goal(g);
+        let save_goal = |g: &GoalInput| core.invest().save_goal(g);
         refused(
             save_goal(&GoalInput {
                 title: " ".into(),
@@ -5713,8 +5748,8 @@ mod tests {
             }),
             "invalid_date",
         );
-        let g = core.save_goal(&goal).unwrap();
-        let v = core.checkups("en", now).unwrap();
+        let g = core.invest().save_goal(&goal).unwrap();
+        let v = core.invest().checkups("en", now).unwrap();
         let made = v.goals.iter().find(|x| x.id == g).unwrap();
         assert_eq!(
             (made.target.as_str(), made.shown.as_str()),
@@ -5729,23 +5764,28 @@ mod tests {
             target: "10".into(),
             deadline: None,
         };
-        core.save_goal(&renamed).unwrap();
+        core.invest().save_goal(&renamed).unwrap();
         let (_, sent) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
         assert!(sent.get("status").is_none());
-        assert_eq!(core.checkups("en", now).unwrap().goals[0].shown, "on_track");
-        core.save_goal(&GoalInput {
-            target: "12,5".into(),
-            ..renamed.clone()
-        })
-        .unwrap();
-        let v = core.checkups("en", now).unwrap();
+        assert_eq!(
+            core.invest().checkups("en", now).unwrap().goals[0].shown,
+            "on_track"
+        );
+        core.invest()
+            .save_goal(&GoalInput {
+                target: "12,5".into(),
+                ..renamed.clone()
+            })
+            .unwrap();
+        let v = core.invest().checkups("en", now).unwrap();
         assert_eq!(
             (v.goals[0].target.as_str(), v.goals[0].shown.as_str()),
             ("12.5", "unscanned")
         );
-        core.delete_goal(&g).unwrap();
+        core.invest().delete_goal(&g).unwrap();
         assert!(
             !core
+                .invest()
                 .checkups("en", now)
                 .unwrap()
                 .goals
@@ -5753,7 +5793,7 @@ mod tests {
                 .any(|x| x.id == g)
         );
         assert!(matches!(
-            core.delete_goal(&g),
+            core.invest().delete_goal(&g),
             Err(CoreError::Rejected(c)) if c == "goal_not_found"
         ));
 
@@ -5766,36 +5806,36 @@ mod tests {
             note: Some(" Interest rates ".into()),
         };
         refused(
-            core.save_topic(&TopicInput {
+            core.invest().save_topic(&TopicInput {
                 theme: "weather".into(),
                 ..topic.clone()
             }),
             "topic_theme",
         );
         refused(
-            core.save_topic(&TopicInput {
+            core.invest().save_topic(&TopicInput {
                 direction: "sideways".into(),
                 ..topic.clone()
             }),
             "topic_direction",
         );
         refused(
-            core.save_topic(&TopicInput {
+            core.invest().save_topic(&TopicInput {
                 note: Some("n".repeat(201)),
                 ..topic.clone()
             }),
             "topic_note",
         );
-        let t = core.save_topic(&topic).unwrap();
-        let v = core.checkups("en", now).unwrap();
+        let t = core.invest().save_topic(&topic).unwrap();
+        let v = core.invest().checkups("en", now).unwrap();
         let made = v.topics.iter().find(|x| x.id == t).unwrap();
         assert_eq!(made.symbols, ["XEQT.TO"]);
         assert_eq!(made.note.as_deref(), Some("Interest rates"));
-        core.review_topic("s1").unwrap();
-        let v = core.checkups("en", now).unwrap();
+        core.invest().review_topic("s1").unwrap();
+        let v = core.invest().checkups("en", now).unwrap();
         assert!(v.topics[0].last_reviewed_at.as_deref() > Some("2026-09-01T00:00:00Z"));
-        core.delete_topic(&t).unwrap();
-        assert_eq!(core.checkups("en", now).unwrap().topics.len(), 1);
+        core.invest().delete_topic(&t).unwrap();
+        assert_eq!(core.invest().checkups("en", now).unwrap().topics.len(), 1);
 
         // Its history, read on every sync.
         fake.checkups.lock().unwrap().events = vec![
@@ -5816,17 +5856,18 @@ mod tests {
         ];
         core.sync().unwrap();
         let h = core
+            .invest()
             .checkup_history(&id, "fr", "2026-11-20T08:00:00-05:00")
             .unwrap();
         assert_eq!(h.len(), 2);
         assert_eq!(h[0].fields, ["notBettingOn", "expectedDrawdown"]);
         assert_eq!(h[1].intent.as_deref(), Some("core"));
         assert!(matches!(
-            core.checkup_history("nope", "en", ""),
+            core.invest().checkup_history("nope", "en", ""),
             Err(CoreError::Rejected(c)) if c == "thesis_not_found"
         ));
         assert!(matches!(
-            core.checkup_history(&id, "en", "yesterday"),
+            core.invest().checkup_history(&id, "en", "yesterday"),
             Err(CoreError::InvalidMessage)
         ));
     }
@@ -5896,32 +5937,37 @@ mod tests {
             ..CheckupInput::default()
         };
         refused(
-            core.save_checkup(&new("XEQT.TO", "  ", "core")),
+            core.invest().save_checkup(&new("XEQT.TO", "  ", "core")),
             "checkup_text",
         );
         refused(
-            core.save_checkup(&new("XEQT.TO", &"x".repeat(4001), "core")),
+            core.invest()
+                .save_checkup(&new("XEQT.TO", &"x".repeat(4001), "core")),
             "checkup_text",
         );
         refused(
-            core.save_checkup(&new("XEQT.TO", "Whole world.", "moonshot")),
+            core.invest()
+                .save_checkup(&new("XEQT.TO", "Whole world.", "moonshot")),
             "invalid_intent",
         );
         refused(
-            core.save_checkup(&new("XE QT", "Whole world.", "core")),
+            core.invest()
+                .save_checkup(&new("XE QT", "Whole world.", "core")),
             "invalid_symbol",
         );
         let id = core
+            .invest()
             .save_checkup(&new(" xeqt.to ", " Whole world, one fund. ", "core"))
             .unwrap();
-        let v = core.checkups("en", now).unwrap();
+        let v = core.invest().checkups("en", now).unwrap();
         let c = v.checkups.iter().find(|c| c.id == id).unwrap();
         assert_eq!(
             (c.symbol.as_str(), c.thesis.as_str(), c.shown.as_str()),
             ("XEQT.TO", "Whole world, one fund.", "not_ready")
         );
         refused(
-            core.save_checkup(&new("XEQT.TO", "Again.", "core")),
+            core.invest()
+                .save_checkup(&new("XEQT.TO", "Again.", "core")),
             "checkup_exists",
         );
         // The device didn't know: the server's one-per-holding still says so.
@@ -5933,7 +5979,8 @@ mod tests {
             ..first
         });
         refused(
-            core.save_checkup(&new("VFV.TO", "S&P 500.", "core")),
+            core.invest()
+                .save_checkup(&new("VFV.TO", "S&P 500.", "core")),
             "checkup_exists",
         );
 
@@ -5947,28 +5994,33 @@ mod tests {
             reason: reason.map(str::to_owned),
             ..CheckupInput::default()
         };
-        refused(core.save_checkup(&rewrite(None)), "rewrite_reason_required");
         refused(
-            core.save_checkup(&rewrite(Some("  "))),
+            core.invest().save_checkup(&rewrite(None)),
             "rewrite_reason_required",
         );
-        core.save_checkup(&rewrite(Some("Margins matter more now.")))
+        refused(
+            core.invest().save_checkup(&rewrite(Some("  "))),
+            "rewrite_reason_required",
+        );
+        core.invest()
+            .save_checkup(&rewrite(Some("Margins matter more now.")))
             .unwrap();
         let (table, sent) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
         assert_eq!(table, "invest_theses");
         assert_eq!(sent["last_rewrite"]["reason"], "Margins matter more now.");
-        let c = core.checkups("fr", now).unwrap();
+        let c = core.invest().checkups("fr", now).unwrap();
         let c = c.checkups.iter().find(|c| c.id == "t1").unwrap();
         // The French followed the English away.
         assert_eq!(c.thesis, "Merchants keep moving online, and margins grow.");
         // Nothing changed: nothing sent.
         let writes = fake.own_writes.lock().unwrap().len();
-        core.save_checkup(&rewrite(None)).unwrap();
+        core.invest().save_checkup(&rewrite(None)).unwrap();
         assert_eq!(fake.own_writes.lock().unwrap().len(), writes);
         // Deleted, with its questions.
-        core.delete_checkup(&id).unwrap();
+        core.invest().delete_checkup(&id).unwrap();
         assert!(
             !core
+                .invest()
                 .checkups("en", now)
                 .unwrap()
                 .checkups
@@ -5976,22 +6028,32 @@ mod tests {
                 .any(|c| c.id == id)
         );
         assert!(matches!(
-            core.delete_checkup(&id),
+            core.invest().delete_checkup(&id),
             Err(CoreError::Rejected(c)) if c == "thesis_not_found"
         ));
 
         // Accounts: kept elsewhere or practice, in CAD or USD, no cash yet.
-        refused(core.add_account("  ", "external", "CAD"), "account_name");
         refused(
-            core.add_account(&"n".repeat(81), "external", "CAD"),
+            core.invest().add_account("  ", "external", "CAD"),
             "account_name",
         );
-        refused(core.add_account("Margin", "live", "CAD"), "invalid_kind");
         refused(
-            core.add_account("Euro", "external", "EUR"),
+            core.invest()
+                .add_account(&"n".repeat(81), "external", "CAD"),
+            "account_name",
+        );
+        refused(
+            core.invest().add_account("Margin", "live", "CAD"),
+            "invalid_kind",
+        );
+        refused(
+            core.invest().add_account("Euro", "external", "EUR"),
             "invalid_currency",
         );
-        let a = core.add_account(" US cash ", "paper", "usd").unwrap();
+        let a = core
+            .invest()
+            .add_account(" US cash ", "paper", "usd")
+            .unwrap();
         let added = core.accounts().unwrap();
         let added = added.iter().find(|x| x.id == a).unwrap();
         assert_eq!(
@@ -6002,7 +6064,7 @@ mod tests {
             ),
             ("US cash", "paper", "USD")
         );
-        core.rename_account(&a, "US practice").unwrap();
+        core.invest().rename_account(&a, "US practice").unwrap();
         core.sync().unwrap();
         assert!(
             core.accounts()
@@ -6011,7 +6073,7 @@ mod tests {
                 .any(|x| x.id == a && x.name == "US practice")
         );
         assert!(matches!(
-            core.rename_account("nope", "X"),
+            core.invest().rename_account("nope", "X"),
             Err(CoreError::AccountNotFound)
         ));
 
@@ -6036,7 +6098,7 @@ mod tests {
                 cond("price", "between", "150", Some("200,5")),
             ],
         };
-        let save = |r: &RuleInput| core.save_rule(r).map(|()| String::new());
+        let save = |r: &RuleInput| core.invest().save_rule(r).map(|()| String::new());
         let with = |f: &dyn Fn(&mut RuleInput)| {
             let mut r = rule.clone();
             f(&mut r);
@@ -6080,13 +6142,14 @@ mod tests {
         );
         refused(save(&with(&|r| r.symbols.clear())), "rule_scope");
         // Cash is the whole book's: it needs no holding to watch.
-        core.save_rule(&with(&|r| {
-            r.name = "Idle cash".into();
-            r.symbols.clear();
-            r.conditions = vec![cond("cash_above", "gt", "5000", None)];
-        }))
-        .unwrap();
-        core.save_rule(&rule).unwrap();
+        core.invest()
+            .save_rule(&with(&|r| {
+                r.name = "Idle cash".into();
+                r.symbols.clear();
+                r.conditions = vec![cond("cash_above", "gt", "5000", None)];
+            }))
+            .unwrap();
+        core.invest().save_rule(&rule).unwrap();
         let (_, sent) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
         assert_eq!(sent["rules"][0]["type"], "signal");
         assert_eq!(sent["rules"][0]["severity"], "alert");
@@ -6097,7 +6160,7 @@ mod tests {
             sent["scope"],
             serde_json::json!({ "watchlist": false, "symbols": ["SHOP.TO"] })
         );
-        let v = core.checkups("en", now).unwrap();
+        let v = core.invest().checkups("en", now).unwrap();
         let r = v.rules.iter().find(|r| r.name == "SHOP swings").unwrap();
         assert!(r.editable && r.enabled && !r.watchlist);
         assert_eq!(r.symbols, ["SHOP.TO"]);
@@ -6111,27 +6174,29 @@ mod tests {
 
         // A change keeps a condition's id, so its alerts don't fire again.
         let kept = r.conditions[0].id.clone();
-        core.save_rule(&RuleInput {
-            id: Some(r.id.clone()),
-            conditions: vec![RuleConditionInput {
-                id: Some(kept.clone()),
-                value: "-7".into(),
-                title: "Fell more than 7% today".into(),
-                ..cond("day_change_pct", "lt", "", None)
-            }],
-            ..rule.clone()
-        })
-        .unwrap();
-        let v = core.checkups("en", now).unwrap();
+        core.invest()
+            .save_rule(&RuleInput {
+                id: Some(r.id.clone()),
+                conditions: vec![RuleConditionInput {
+                    id: Some(kept.clone()),
+                    value: "-7".into(),
+                    title: "Fell more than 7% today".into(),
+                    ..cond("day_change_pct", "lt", "", None)
+                }],
+                ..rule.clone()
+            })
+            .unwrap();
+        let v = core.invest().checkups("en", now).unwrap();
         let r = v.rules.iter().find(|r| r.name == "SHOP swings").unwrap();
         assert_eq!(r.conditions.len(), 1);
         assert_eq!(
             (r.conditions[0].id.as_str(), r.conditions[0].value.as_str()),
             (kept.as_str(), "-7")
         );
-        core.set_rule_enabled(&r.id, false).unwrap();
+        core.invest().set_rule_enabled(&r.id, false).unwrap();
         assert!(
             !core
+                .invest()
                 .checkups("en", now)
                 .unwrap()
                 .rules
@@ -6150,10 +6215,11 @@ mod tests {
             }),
             "rule_not_editable",
         );
-        core.set_rule_enabled("r1", false).unwrap();
-        core.delete_rule("r1").unwrap();
+        core.invest().set_rule_enabled("r1", false).unwrap();
+        core.invest().delete_rule("r1").unwrap();
         assert!(
             !core
+                .invest()
                 .checkups("en", now)
                 .unwrap()
                 .rules
@@ -6161,7 +6227,7 @@ mod tests {
                 .any(|r| r.id == "r1")
         );
         assert!(matches!(
-            core.delete_rule("r1"),
+            core.invest().delete_rule("r1"),
             Err(CoreError::Rejected(c)) if c == "rule_not_found"
         ));
 
@@ -6170,11 +6236,13 @@ mod tests {
         *wellness_fake.wellness.lock().unwrap() = true;
         let wellness = Core::in_memory(Box::new(Shared(wellness_fake)));
         assert!(matches!(
-            wellness.save_checkup(&new("XEQT.TO", "Whole world.", "core")),
+            wellness
+                .invest()
+                .save_checkup(&new("XEQT.TO", "Whole world.", "core")),
             Err(CoreError::InvalidMessage)
         ));
         assert!(matches!(
-            wellness.add_account("TFSA", "external", "CAD"),
+            wellness.invest().add_account("TFSA", "external", "CAD"),
             Err(CoreError::InvalidMessage)
         ));
     }
@@ -6184,25 +6252,28 @@ mod tests {
     fn steadying_is_invest_s_alone_and_never_syncs() {
         let fake = Fake::new();
         let invest = Core::in_memory(Box::new(Shared(fake.clone())));
-        let v = invest.set_money_feeling("2026-11-20", "anxious").unwrap();
+        let v = invest
+            .invest()
+            .set_money_feeling("2026-11-20", "anxious")
+            .unwrap();
         assert!(v.amounts_hidden && !v.ask);
         assert!(matches!(
-            invest.set_money_feeling("2026-11-20", "fine"),
+            invest.invest().set_money_feeling("2026-11-20", "fine"),
             Err(CoreError::InvalidCheckin)
         ));
         assert!(matches!(
-            invest.steady("20-11-2026"),
+            invest.invest().steady("20-11-2026"),
             Err(CoreError::InvalidCheckin)
         ));
         let wellness_fake = Fake::new();
         *wellness_fake.wellness.lock().unwrap() = true;
         let wellness = Core::in_memory(Box::new(Shared(wellness_fake)));
         assert!(matches!(
-            wellness.steady("2026-11-20"),
+            wellness.invest().steady("2026-11-20"),
             Err(CoreError::InvalidCheckin)
         ));
         assert!(matches!(
-            wellness.set_steady_settings(false, false),
+            wellness.invest().set_steady_settings(false, false),
             Err(CoreError::InvalidCheckin)
         ));
     }

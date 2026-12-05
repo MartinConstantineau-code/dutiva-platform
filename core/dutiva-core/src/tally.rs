@@ -615,11 +615,11 @@ impl Core {
         if self.assistant_brain()? != "dutiva" || thread_id.is_some_and(is_local_thread) {
             return Err(CoreError::Rejected("interview_on_server".into()));
         }
-        if self.charter_draft("")?.is_none() {
+        if self.invest().charter_draft("")?.is_none() {
             return Err(CoreError::Rejected("no_draft".into()));
         }
         // Tally reads the draft as the server has it.
-        self.save_charter_draft()?;
+        self.invest().save_charter_draft()?;
         self.server_turn(thread_id, text, Some(article))
     }
 
@@ -869,7 +869,7 @@ fn tally_system(core: &Core, lang: &str) -> String {
     } else {
         TALLY_LOCAL_PROMPT_EN
     });
-    if let Ok(p) = core.portfolio() {
+    if let Ok(p) = core.invest().portfolio() {
         let _ = write!(
             s,
             "{} {}, {}) :",
@@ -905,7 +905,7 @@ fn tally_system(core: &Core, lang: &str) -> String {
         }
     }
     #[cfg(feature = "charter")]
-    if let Ok(c) = core.charter(&now_rfc3339())
+    if let Ok(c) = core.invest().charter(&now_rfc3339())
         && c.state != "none"
     {
         let _ = write!(

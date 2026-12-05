@@ -35,8 +35,8 @@ use time::format_description::well_known::Rfc3339;
 use time::macros::format_description;
 use time::{Date, OffsetDateTime};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::ledger::InvestCoreRef;
 use crate::store::Store;
 
 const DIRTY: &str = "charter.draft_dirty";
@@ -2823,7 +2823,7 @@ impl Store {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl InvestCoreRef<'_> {
     fn draft_only(&self) -> Result<()> {
         if self.remote.domain() == "invest" {
             Ok(())

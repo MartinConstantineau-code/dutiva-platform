@@ -634,14 +634,14 @@ mod tests {
         // The sample portfolio adds up to the last daily value.
         #[cfg(feature = "portfolio")]
         {
-            let p = core.portfolio().unwrap();
+            let p = core.invest().portfolio().unwrap();
             assert_eq!(p.total.as_deref(), Some("11628.00"));
             assert_eq!(p.holdings.len(), 3);
-            let t = core.value_trend(30).unwrap();
+            let t = core.invest().value_trend(30).unwrap();
             assert_eq!(t.latest.as_deref(), Some("11628.00"));
             assert_eq!(t.points.len(), 30);
             assert!(t.index.is_some());
-            assert_eq!(core.overnight("fr").unwrap().len(), 2);
+            assert_eq!(core.invest().overnight("fr").unwrap().len(), 2);
         }
         assert!(core.signed_in_email().unwrap().is_none());
         assert!(matches!(core.sync(), Err(CoreError::SignedOut)));

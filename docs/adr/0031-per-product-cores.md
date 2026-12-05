@@ -860,6 +860,16 @@ remote visible. `OpsCore` delegates product methods to that context;
 shared account/sync/vault/assistant methods still use the shared core, and
 assistant/sync orchestration enters Ops through the narrow seam.
 
+
+2026-12-05 — Invest starts the personal-product implementation-ownership
+migration. Portfolio, checkup, trade, Charter, news, Steady and Tally-call
+rules now implement `InvestCoreRef`, a crate-private borrowing context with
+shared store/session/sync services and Invest's remote. `InvestCore`
+delegates those product methods to the context; account/sync/vault/memory,
+shared assistant and the cash ledger still use the shared core. The ledger is
+transitional because Wellness exposes the same shared records, and Tally
+still implements `Core` while composing the narrow Invest context.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
