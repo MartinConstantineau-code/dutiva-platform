@@ -6,9 +6,9 @@
 
 import 'dart:typed_data';
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/careers.dart';
 
-export 'package:dutiva_bridge/dutiva_bridge.dart'
+export 'package:dutiva_bridge/careers.dart'
     show
         AgentProposal,
         AgentRun,
@@ -32,7 +32,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         CareersToolResult,
         Failure,
         FailureKind,
-        RustLib,
+        RustLibCareers,
         SyncResult;
 
 abstract interface class CorePort {
@@ -120,7 +120,7 @@ abstract interface class CorePort {
 /// The real core.
 class BridgeCore implements CorePort {
   BridgeCore(this._core);
-  final DutivaCore _core;
+  final CareersCore _core;
 
   @override
   Future<String?> signedInEmail() => _core.signedInEmail();

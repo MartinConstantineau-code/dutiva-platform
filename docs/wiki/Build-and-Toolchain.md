@@ -319,6 +319,7 @@ as the change that needs it:
 |---|---|---|
 | `packages/dutiva_bridge/lib/src/rust/`, `rust/src/frb_generated.rs` | `packages/dutiva_bridge/rust/src/api/core.rs` | `flutter_rust_bridge_codegen generate`, then `cargo fmt --all` and `dart format lib` in `packages/dutiva_bridge` (the generator writes Dart at width 80; the repo's is 100) |
 | `packages/dutiva_bridge/lib/src/rust_library/`, `rust/src/frb_generated_library.rs` | `packages/dutiva_bridge/rust/src/api/library.rs` | `tool/gen_library_bridge.sh` |
+| `packages/dutiva_bridge/lib/src/rust_careers/`, `rust/src/frb_generated_careers.rs` | `packages/dutiva_bridge/rust/src/api/careers.rs` | `tool/gen_careers_bridge.sh` |
 | `bindings/uniffi/kotlin/`, `bindings/uniffi/swift/` | `bindings/uniffi/src` | the `dutiva-uniffi-bindgen` commands in [Bindings](Bindings.md) |
 | `packages/dutiva_design/lib/src/tokens.g.dart`, `lib/src/wellness_tokens.g.dart`, `lib/src/mira_tokens.g.dart`, `packages/dutiva_design/native/kotlin/`, `native/wellness/kotlin/`, `native/swift/`, `native/wellness/swift/` | `packages/dutiva_design/tokens/invest.json`, `wellness.json`, `mira.json` | `dart run tool/gen_tokens.dart` ([Design system](Design-System.md)) |
 | `packages/dutiva_mira/lib/src/art.g.dart`, `packages/dutiva_mira/art/room.svg`, `art/figure.svg` | `tool/mira/*.dart` (the port of the prototype's generators) and `packages/dutiva_design/tokens/mira.json` | `dart run tool/gen_mira.dart` (`--check` verifies) |

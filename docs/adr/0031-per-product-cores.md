@@ -524,6 +524,19 @@ monolithic `Core`; this first facade slice narrows the ownership boundary
 without moving Careers' rules or changing either adapter. No WebAssembly size
 change is expected because no adapter calls the facade yet.
 
+
+2026-12-05 — Careers is the second product with a generated Flutter product
+surface. `api/careers.rs` adapts the owned `CareersCore`;
+`tool/gen_careers_bridge.sh` writes `lib/src/rust_careers/` and
+`frb_generated_careers.rs`, and the app now initializes `RustLibCareers` and
+opens `CareersCore` on devices, in the browser vault and in the background
+look. Shared assistant, account, sync and still-overlapping Careers data types
+keep the monolithic Dart type identity through `tool/frb_careers_types.py`
+while the compatibility surface remains. Careers' release WebAssembly is
+4,799,396 bytes (1,885,176 after gzip), 1,951,920 below the typed-stub
+measurement and 1,843,527 below the shared-types build. The monolithic
+compatibility methods and UniFFI's Careers surface remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
