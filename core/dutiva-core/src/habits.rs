@@ -25,27 +25,14 @@ use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::store::Store;
 
+pub use dutiva_types::wellness::Habit;
+
 /// The longest habit name.
 pub const MAX_NAME: usize = 200;
 /// The longest low-battery version (the server's check).
 pub const MAX_SMALL: usize = 200;
 /// Days of ticks brought back by a sync.
 pub const DAYS_PULLED: u32 = 14;
-
-/// One habit, as the day shows it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Habit {
-    /// The device's id, kept by the server.
-    pub id: String,
-    /// Its name.
-    pub name: String,
-    /// Its low-battery version, if the member gave one.
-    pub small_version: Option<String>,
-    /// Ticked on the day asked for.
-    pub done: bool,
-    /// Saved here; the server does not have this version yet.
-    pub pending_sync: bool,
-}
 
 /// What the server receives for one habit.
 #[derive(Debug, Clone, PartialEq, Eq)]

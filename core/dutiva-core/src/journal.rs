@@ -30,6 +30,8 @@ use crate::days::JournalEntry;
 use crate::error::{CoreError, Result};
 use crate::store::Store;
 
+pub use dutiva_types::wellness::Letter;
+
 /// The longest entry written on this device.
 pub const MAX_BODY: usize = 20_000;
 
@@ -71,17 +73,6 @@ pub struct ServerJournalEntry {
     pub created_at: String,
     /// RFC 3339.
     pub updated_at: String,
-}
-
-/// This week's Sunday letter.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Letter {
-    /// `2026-W45`.
-    pub week_key: String,
-    /// Mira's words.
-    pub body: String,
-    /// The language it was written in.
-    pub lang: String,
 }
 
 /// One row of the server's `portal_mira_letters`, as read.

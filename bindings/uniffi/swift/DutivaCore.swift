@@ -19758,15 +19758,27 @@ public func FfiConverterTypeBiText_lower(_ value: BiText) -> RustBuffer {
 
 
 /**
- * Someone the member blocked; `key` is what unblocking takes.
+ * Someone the member blocked.
  */
 public struct BlockedMember: Equatable, Hashable {
+    /**
+     * Opaque: what `unblock` takes. Not shown.
+     */
     public var key: String
+    /**
+     * Their handle, if known.
+     */
     public var handle: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(key: String, handle: String?) {
+    public init(
+        /**
+         * Opaque: what `unblock` takes. Not shown.
+         */key: String,
+        /**
+         * Their handle, if known.
+         */handle: String?) {
         self.key = key
         self.handle = handle
     }
@@ -24725,19 +24737,55 @@ public func FfiConverterTypeCheckups_lower(_ value: Checkups) -> RustBuffer {
 
 
 /**
- * The member's handle, standing and rooms.
+ * The member's place in the community.
  */
 public struct CommunityMe: Equatable, Hashable {
+    /**
+     * Their handle, if they chose one.
+     */
     public var handle: String?
+    /**
+     * `active`, `held` or `rejected`.
+     */
     public var handleStatus: String?
+    /**
+     * `new`, `established` or `restricted`.
+     */
     public var tier: String
+    /**
+     * Posting is paused until this time (RFC 3339).
+     */
     public var mutedUntil: String?
+    /**
+     * The account cannot post.
+     */
     public var suspended: Bool
+    /**
+     * The rooms they joined.
+     */
     public var joined: [String]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(handle: String?, handleStatus: String?, tier: String, mutedUntil: String?, suspended: Bool, joined: [String]) {
+    public init(
+        /**
+         * Their handle, if they chose one.
+         */handle: String?,
+        /**
+         * `active`, `held` or `rejected`.
+         */handleStatus: String?,
+        /**
+         * `new`, `established` or `restricted`.
+         */tier: String,
+        /**
+         * Posting is paused until this time (RFC 3339).
+         */mutedUntil: String?,
+        /**
+         * The account cannot post.
+         */suspended: Bool,
+        /**
+         * The rooms they joined.
+         */joined: [String]) {
         self.handle = handle
         self.handleStatus = handleStatus
         self.tier = tier
@@ -25338,17 +25386,43 @@ public func FfiConverterTypeCommunityThread_lower(_ value: CommunityThread) -> R
 
 
 /**
- * One topic in the server's fixed, moderated list (ADR-0009).
+ * One topic in the server's fixed, moderated list (ADR-0009). The
+ * member picks theirs in Story; the pick itself never leaves the
+ * device.
  */
 public struct CommunityTopic: Equatable, Hashable {
+    /**
+     * Stable key (`sleep`, `grief`…).
+     */
     public var key: String
+    /**
+     * Its name, English.
+     */
     public var nameEn: String
+    /**
+     * Its name, French.
+     */
     public var nameFr: String
+    /**
+     * Its place in the list.
+     */
     public var position: Int64
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(key: String, nameEn: String, nameFr: String, position: Int64) {
+    public init(
+        /**
+         * Stable key (`sleep`, `grief`…).
+         */key: String,
+        /**
+         * Its name, English.
+         */nameEn: String,
+        /**
+         * Its name, French.
+         */nameFr: String,
+        /**
+         * Its place in the list.
+         */position: Int64) {
         self.key = key
         self.nameEn = nameEn
         self.nameFr = nameFr
@@ -27001,30 +27075,48 @@ public func FfiConverterTypeGuideVersion_lower(_ value: GuideVersion) -> RustBuf
 
 
 /**
- * One habit on a day (Wellness).
+ * One habit, as the day shows it.
  */
 public struct Habit: Equatable, Hashable {
+    /**
+     * The device's id, kept by the server.
+     */
     public var id: String
+    /**
+     * Its name.
+     */
     public var name: String
     /**
-     * Its low-battery version, if any.
+     * Its low-battery version, if the member gave one.
      */
     public var smallVersion: String?
     /**
      * Ticked on the day asked for.
      */
     public var done: Bool
+    /**
+     * Saved here; the server does not have this version yet.
+     */
     public var pendingSync: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, name: String, 
+    public init(
         /**
-         * Its low-battery version, if any.
+         * The device's id, kept by the server.
+         */id: String,
+        /**
+         * Its name.
+         */name: String,
+        /**
+         * Its low-battery version, if the member gave one.
          */smallVersion: String?, 
         /**
          * Ticked on the day asked for.
-         */done: Bool, pendingSync: Bool) {
+         */done: Bool,
+        /**
+         * Saved here; the server does not have this version yet.
+         */pendingSync: Bool) {
         self.id = id
         self.name = name
         self.smallVersion = smallVersion
@@ -38080,7 +38172,13 @@ public struct Letter: Equatable, Hashable {
      * `2026-W45`.
      */
     public var weekKey: String
+    /**
+     * Mira's words.
+     */
     public var body: String
+    /**
+     * The language it was written in.
+     */
     public var lang: String
 
     // Default memberwise initializers are never public by default, so we
@@ -38088,7 +38186,13 @@ public struct Letter: Equatable, Hashable {
     public init(
         /**
          * `2026-W45`.
-         */weekKey: String, body: String, lang: String) {
+         */weekKey: String,
+        /**
+         * Mira's words.
+         */body: String,
+        /**
+         * The language it was written in.
+         */lang: String) {
         self.weekKey = weekKey
         self.body = body
         self.lang = lang
@@ -40425,18 +40529,66 @@ public func FfiConverterTypeNoteLine_lower(_ value: NoteLine) -> RustBuffer {
  * One note in a thread.
  */
 public struct NoteMessage: Equatable, Hashable {
+    /**
+     * The note's id.
+     */
     public var id: String
+    /**
+     * Its author's handle.
+     */
     public var handleText: String
+    /**
+     * The words.
+     */
     public var body: String
+    /**
+     * `published`, or the member's own `held`, `removed`, `rejected`…
+     */
     public var status: String
+    /**
+     * Why, for the member's own unpublished note.
+     */
     public var statusReason: String?
+    /**
+     * The member wrote it.
+     */
     public var mine: Bool
+    /**
+     * RFC 3339.
+     */
     public var createdAt: String
+    /**
+     * A photo with it, if any.
+     */
     public var mediaPath: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, handleText: String, body: String, status: String, statusReason: String?, mine: Bool, createdAt: String, mediaPath: String?) {
+    public init(
+        /**
+         * The note's id.
+         */id: String,
+        /**
+         * Its author's handle.
+         */handleText: String,
+        /**
+         * The words.
+         */body: String,
+        /**
+         * `published`, or the member's own `held`, `removed`, `rejected`…
+         */status: String,
+        /**
+         * Why, for the member's own unpublished note.
+         */statusReason: String?,
+        /**
+         * The member wrote it.
+         */mine: Bool,
+        /**
+         * RFC 3339.
+         */createdAt: String,
+        /**
+         * A photo with it, if any.
+         */mediaPath: String?) {
         self.id = id
         self.handleText = handleText
         self.body = body
@@ -40503,20 +40655,55 @@ public func FfiConverterTypeNoteMessage_lower(_ value: NoteMessage) -> RustBuffe
 
 
 /**
- * A request to write (incoming pending, or the member's own refused or
- * expired one).
+ * A request to write, as the member may see it.
  */
 public struct NoteRequest: Equatable, Hashable {
+    /**
+     * The request's id.
+     */
     public var id: String
+    /**
+     * Who asked.
+     */
     public var senderHandle: String
+    /**
+     * Why they are reaching out.
+     */
     public var body: String
+    /**
+     * `pending` (incoming), or `rejected` / `expired` (the member's own).
+     */
     public var status: String
+    /**
+     * When it was sent (RFC 3339).
+     */
     public var createdAt: String
+    /**
+     * A photo with it, if any.
+     */
     public var mediaPath: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, senderHandle: String, body: String, status: String, createdAt: String, mediaPath: String?) {
+    public init(
+        /**
+         * The request's id.
+         */id: String,
+        /**
+         * Who asked.
+         */senderHandle: String,
+        /**
+         * Why they are reaching out.
+         */body: String,
+        /**
+         * `pending` (incoming), or `rejected` / `expired` (the member's own).
+         */status: String,
+        /**
+         * When it was sent (RFC 3339).
+         */createdAt: String,
+        /**
+         * A photo with it, if any.
+         */mediaPath: String?) {
         self.id = id
         self.senderHandle = senderHandle
         self.body = body
@@ -40638,17 +40825,43 @@ public func FfiConverterTypeNoteRequestOutcome_lower(_ value: NoteRequestOutcome
 
 
 /**
- * A conversation in the inbox.
+ * A thread in the inbox.
  */
 public struct NoteThread: Equatable, Hashable {
+    /**
+     * The thread's id.
+     */
     public var id: String
+    /**
+     * The other member's handle.
+     */
     public var otherHandle: String
+    /**
+     * The newest message's time, if any.
+     */
     public var lastAt: String?
+    /**
+     * The newest message is from the other member (the app compares it
+     * with when the member last looked).
+     */
     public var lastFromThem: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, otherHandle: String, lastAt: String?, lastFromThem: Bool) {
+    public init(
+        /**
+         * The thread's id.
+         */id: String,
+        /**
+         * The other member's handle.
+         */otherHandle: String,
+        /**
+         * The newest message's time, if any.
+         */lastAt: String?,
+        /**
+         * The newest message is from the other member (the app compares it
+         * with when the member last looked).
+         */lastFromThem: Bool) {
         self.id = id
         self.otherHandle = otherHandle
         self.lastAt = lastAt
@@ -40703,17 +40916,41 @@ public func FfiConverterTypeNoteThread_lower(_ value: NoteThread) -> RustBuffer 
 
 
 /**
- * A thread opened.
+ * A thread opened: the other member and the notes, oldest first.
  */
 public struct NoteThreadView: Equatable, Hashable {
+    /**
+     * The other member's handle.
+     */
     public var otherHandle: String
+    /**
+     * The member blocked them.
+     */
     public var blocked: Bool
+    /**
+     * The notes, oldest first.
+     */
     public var messages: [NoteMessage]
+    /**
+     * Older notes exist (ask with `before` = the first one's time).
+     */
     public var hasMore: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(otherHandle: String, blocked: Bool, messages: [NoteMessage], hasMore: Bool) {
+    public init(
+        /**
+         * The other member's handle.
+         */otherHandle: String,
+        /**
+         * The member blocked them.
+         */blocked: Bool,
+        /**
+         * The notes, oldest first.
+         */messages: [NoteMessage],
+        /**
+         * Older notes exist (ask with `before` = the first one's time).
+         */hasMore: Bool) {
         self.otherHandle = otherHandle
         self.blocked = blocked
         self.messages = messages
@@ -40771,14 +41008,38 @@ public func FfiConverterTypeNoteThreadView_lower(_ value: NoteThreadView) -> Rus
  * The notes inbox.
  */
 public struct NotesInbox: Equatable, Hashable {
+    /**
+     * Requests waiting for the member's answer.
+     */
     public var incoming: [NoteRequest]
+    /**
+     * The member's own requests that were refused or expired.
+     */
     public var sent: [NoteRequest]
+    /**
+     * Conversations, newest first.
+     */
     public var threads: [NoteThread]
+    /**
+     * People the member blocked.
+     */
     public var blocked: [BlockedMember]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(incoming: [NoteRequest], sent: [NoteRequest], threads: [NoteThread], blocked: [BlockedMember]) {
+    public init(
+        /**
+         * Requests waiting for the member's answer.
+         */incoming: [NoteRequest],
+        /**
+         * The member's own requests that were refused or expired.
+         */sent: [NoteRequest],
+        /**
+         * Conversations, newest first.
+         */threads: [NoteThread],
+        /**
+         * People the member blocked.
+         */blocked: [BlockedMember]) {
         self.incoming = incoming
         self.sent = sent
         self.threads = threads

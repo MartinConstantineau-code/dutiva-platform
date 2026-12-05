@@ -5,7 +5,7 @@ clients (watchOS, Wear OS, visionOS, Android XR).
 
 - `src/`: the adapter crate `dutiva-uniffi` (UniFFI 0.32 proc-macros).
   It is still the monolithic native surface while ADR-0031 moves product
-  by product; Library's shelf/own records, Wellness's assistant/guidance
+  by product; Library's shelf/own records, Wellness's extracted exact-shape
   records, Careers', Press', Sentinel's, Ops' and Invest's exact-shape
   facade records, the shared assistant-autonomy records and the
   local/own-assistant records come from `dutiva-types` through UniFFI

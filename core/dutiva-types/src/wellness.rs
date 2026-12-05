@@ -1,5 +1,4 @@
-//! Wellness assistant and guidance facade records shared by `dutiva-core`
-//! and its binding adapters.
+//! Wellness facade records shared by `dutiva-core` and its binding adapters.
 //!
 //! These types carry data only. Wellness's rules stay in `dutiva-core`; the
 //! adapters mirror these records with compile-checked remote-type support.
@@ -230,4 +229,150 @@ pub struct PathEnrollment {
     /// path with no finish date names no moment.
     #[serde(default)]
     pub finished_at: Option<String>,
+}
+
+/// The member's place in the community.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct CommunityMe {
+    /// Their handle, if they chose one.
+    pub handle: Option<String>,
+    /// `active`, `held` or `rejected`.
+    pub handle_status: Option<String>,
+    /// `new`, `established` or `restricted`.
+    pub tier: String,
+    /// Posting is paused until this time (RFC 3339).
+    pub muted_until: Option<String>,
+    /// The account cannot post.
+    pub suspended: bool,
+    /// The rooms they joined.
+    pub joined: Vec<String>,
+}
+
+/// One topic in the server's fixed, moderated list (ADR-0009). The
+/// member picks theirs in Story; the pick itself never leaves the
+/// device.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct CommunityTopic {
+    /// Stable key (`sleep`, `grief`…).
+    pub key: String,
+    /// Its name, English.
+    pub name_en: String,
+    /// Its name, French.
+    pub name_fr: String,
+    /// Its place in the list.
+    #[serde(default)]
+    pub position: i64,
+}
+
+/// A request to write, as the member may see it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NoteRequest {
+    /// The request's id.
+    pub id: String,
+    /// Who asked.
+    pub sender_handle: String,
+    /// Why they are reaching out.
+    pub body: String,
+    /// `pending` (incoming), or `rejected` / `expired` (the member's own).
+    pub status: String,
+    /// When it was sent (RFC 3339).
+    pub created_at: String,
+    /// A photo with it, if any.
+    pub media_path: Option<String>,
+}
+
+/// A thread in the inbox.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NoteThread {
+    /// The thread's id.
+    pub id: String,
+    /// The other member's handle.
+    pub other_handle: String,
+    /// The newest message's time, if any.
+    pub last_at: Option<String>,
+    /// The newest message is from the other member (the app compares it
+    /// with when the member last looked).
+    pub last_from_them: bool,
+}
+
+/// Someone the member blocked.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BlockedMember {
+    /// Opaque: what `unblock` takes. Not shown.
+    pub key: String,
+    /// Their handle, if known.
+    pub handle: Option<String>,
+}
+
+/// The notes inbox.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct NotesInbox {
+    /// Requests waiting for the member's answer.
+    pub incoming: Vec<NoteRequest>,
+    /// The member's own requests that were refused or expired.
+    pub sent: Vec<NoteRequest>,
+    /// Conversations, newest first.
+    pub threads: Vec<NoteThread>,
+    /// People the member blocked.
+    pub blocked: Vec<BlockedMember>,
+}
+
+/// One note in a thread.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NoteMessage {
+    /// The note's id.
+    pub id: String,
+    /// Its author's handle.
+    pub handle_text: String,
+    /// The words.
+    pub body: String,
+    /// `published`, or the member's own `held`, `removed`, `rejected`…
+    pub status: String,
+    /// Why, for the member's own unpublished note.
+    pub status_reason: Option<String>,
+    /// The member wrote it.
+    pub mine: bool,
+    /// RFC 3339.
+    pub created_at: String,
+    /// A photo with it, if any.
+    pub media_path: Option<String>,
+}
+
+/// A thread opened: the other member and the notes, oldest first.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NoteThreadView {
+    /// The other member's handle.
+    pub other_handle: String,
+    /// The member blocked them.
+    pub blocked: bool,
+    /// The notes, oldest first.
+    pub messages: Vec<NoteMessage>,
+    /// Older notes exist (ask with `before` = the first one's time).
+    pub has_more: bool,
+}
+
+/// This week's Sunday letter.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Letter {
+    /// `2026-W45`.
+    pub week_key: String,
+    /// Mira's words.
+    pub body: String,
+    /// The language it was written in.
+    pub lang: String,
+}
+
+/// One habit, as the day shows it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Habit {
+    /// The device's id, kept by the server.
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// Its low-battery version, if the member gave one.
+    pub small_version: Option<String>,
+    /// Ticked on the day asked for.
+    pub done: bool,
+    /// Saved here; the server does not have this version yet.
+    pub pending_sync: bool,
 }

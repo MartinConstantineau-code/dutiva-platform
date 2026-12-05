@@ -316,8 +316,9 @@ fn mira_event(e: dutiva_core::MiraEvent) -> MiraEvent {
 }
 
 pub use dutiva_types::wellness::{
-    ExerciseAnswer, GuideLine, GuideVersion, MiraMessage, MiraPage, MiraProposal, MiraSource,
-    MiraThreadSummary, MiraUnsent, OwnVoice, PathEnrollment,
+    BlockedMember, CommunityMe, CommunityTopic, ExerciseAnswer, GuideLine, GuideVersion, Habit,
+    Letter, MiraMessage, MiraPage, MiraProposal, MiraSource, MiraThreadSummary, MiraUnsent,
+    NoteMessage, NoteRequest, NoteThread, NoteThreadView, NotesInbox, OwnVoice, PathEnrollment,
 };
 
 // UniFFI's remote records mirror the shared Wellness types. Their shapes
@@ -533,6 +534,151 @@ pub struct MiraThreadSummary {
     pub last_at: String,
 }
 
+/// The member's place in the community.
+#[uniffi::remote(Record)]
+pub struct CommunityMe {
+    /// Their handle, if they chose one.
+    pub handle: Option<String>,
+    /// `active`, `held` or `rejected`.
+    pub handle_status: Option<String>,
+    /// `new`, `established` or `restricted`.
+    pub tier: String,
+    /// Posting is paused until this time (RFC 3339).
+    pub muted_until: Option<String>,
+    /// The account cannot post.
+    pub suspended: bool,
+    /// The rooms they joined.
+    pub joined: Vec<String>,
+}
+
+/// One topic in the server's fixed, moderated list (ADR-0009). The
+/// member picks theirs in Story; the pick itself never leaves the
+/// device.
+#[uniffi::remote(Record)]
+pub struct CommunityTopic {
+    /// Stable key (`sleep`, `grief`…).
+    pub key: String,
+    /// Its name, English.
+    pub name_en: String,
+    /// Its name, French.
+    pub name_fr: String,
+    /// Its place in the list.
+    pub position: i64,
+}
+
+/// A request to write, as the member may see it.
+#[uniffi::remote(Record)]
+pub struct NoteRequest {
+    /// The request's id.
+    pub id: String,
+    /// Who asked.
+    pub sender_handle: String,
+    /// Why they are reaching out.
+    pub body: String,
+    /// `pending` (incoming), or `rejected` / `expired` (the member's own).
+    pub status: String,
+    /// When it was sent (RFC 3339).
+    pub created_at: String,
+    /// A photo with it, if any.
+    pub media_path: Option<String>,
+}
+
+/// A thread in the inbox.
+#[uniffi::remote(Record)]
+pub struct NoteThread {
+    /// The thread's id.
+    pub id: String,
+    /// The other member's handle.
+    pub other_handle: String,
+    /// The newest message's time, if any.
+    pub last_at: Option<String>,
+    /// The newest message is from the other member (the app compares it
+    /// with when the member last looked).
+    pub last_from_them: bool,
+}
+
+/// Someone the member blocked.
+#[uniffi::remote(Record)]
+pub struct BlockedMember {
+    /// Opaque: what `unblock` takes. Not shown.
+    pub key: String,
+    /// Their handle, if known.
+    pub handle: Option<String>,
+}
+
+/// The notes inbox.
+#[uniffi::remote(Record)]
+pub struct NotesInbox {
+    /// Requests waiting for the member's answer.
+    pub incoming: Vec<NoteRequest>,
+    /// The member's own requests that were refused or expired.
+    pub sent: Vec<NoteRequest>,
+    /// Conversations, newest first.
+    pub threads: Vec<NoteThread>,
+    /// People the member blocked.
+    pub blocked: Vec<BlockedMember>,
+}
+
+/// One note in a thread.
+#[uniffi::remote(Record)]
+pub struct NoteMessage {
+    /// The note's id.
+    pub id: String,
+    /// Its author's handle.
+    pub handle_text: String,
+    /// The words.
+    pub body: String,
+    /// `published`, or the member's own `held`, `removed`, `rejected`…
+    pub status: String,
+    /// Why, for the member's own unpublished note.
+    pub status_reason: Option<String>,
+    /// The member wrote it.
+    pub mine: bool,
+    /// RFC 3339.
+    pub created_at: String,
+    /// A photo with it, if any.
+    pub media_path: Option<String>,
+}
+
+/// A thread opened: the other member and the notes, oldest first.
+#[uniffi::remote(Record)]
+pub struct NoteThreadView {
+    /// The other member's handle.
+    pub other_handle: String,
+    /// The member blocked them.
+    pub blocked: bool,
+    /// The notes, oldest first.
+    pub messages: Vec<NoteMessage>,
+    /// Older notes exist (ask with `before` = the first one's time).
+    pub has_more: bool,
+}
+
+/// This week's Sunday letter.
+#[uniffi::remote(Record)]
+pub struct Letter {
+    /// `2026-W45`.
+    pub week_key: String,
+    /// Mira's words.
+    pub body: String,
+    /// The language it was written in.
+    pub lang: String,
+}
+
+/// One habit, as the day shows it.
+#[uniffi::remote(Record)]
+pub struct Habit {
+    /// The device's id, kept by the server.
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// Its low-battery version, if the member gave one.
+    pub small_version: Option<String>,
+    /// Ticked on the day asked for.
+    pub done: bool,
+    /// Saved here; the server does not have this version yet.
+    pub pending_sync: bool,
+}
+
 /// Receives Mira's answer as it streams. Return false to stop reading.
 #[uniffi::export(with_foreign)]
 pub trait MiraListener: Send + Sync {
@@ -673,17 +819,6 @@ fn paths_view(v: dutiva_core::practice::PathsView) -> Paths {
             .collect(),
         enrollments: v.enrollments,
     }
-}
-
-/// The member's handle, standing and rooms.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct CommunityMe {
-    pub handle: Option<String>,
-    pub handle_status: Option<String>,
-    pub tier: String,
-    pub muted_until: Option<String>,
-    pub suspended: bool,
-    pub joined: Vec<String>,
 }
 
 /// A room.
@@ -840,15 +975,6 @@ fn community_profile(p: dutiva_core::community::Profile) -> CommunityProfile {
     }
 }
 
-/// One topic in the server's fixed, moderated list (ADR-0009).
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct CommunityTopic {
-    pub key: String,
-    pub name_en: String,
-    pub name_fr: String,
-    pub position: i64,
-}
-
 /// One topic the member is working on — in the vault on this device,
 /// never sent.
 #[derive(Debug, Clone, uniffi::Record)]
@@ -1002,65 +1128,6 @@ pub struct PostOutcome {
     pub crisis: bool,
 }
 
-/// A request to write (incoming pending, or the member's own refused or
-/// expired one).
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct NoteRequest {
-    pub id: String,
-    pub sender_handle: String,
-    pub body: String,
-    pub status: String,
-    pub created_at: String,
-    pub media_path: Option<String>,
-}
-
-/// A conversation in the inbox.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct NoteThread {
-    pub id: String,
-    pub other_handle: String,
-    pub last_at: Option<String>,
-    pub last_from_them: bool,
-}
-
-/// Someone the member blocked; `key` is what unblocking takes.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct BlockedMember {
-    pub key: String,
-    pub handle: Option<String>,
-}
-
-/// The notes inbox.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct NotesInbox {
-    pub incoming: Vec<NoteRequest>,
-    pub sent: Vec<NoteRequest>,
-    pub threads: Vec<NoteThread>,
-    pub blocked: Vec<BlockedMember>,
-}
-
-/// One note in a thread.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct NoteMessage {
-    pub id: String,
-    pub handle_text: String,
-    pub body: String,
-    pub status: String,
-    pub status_reason: Option<String>,
-    pub mine: bool,
-    pub created_at: String,
-    pub media_path: Option<String>,
-}
-
-/// A thread opened.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct NoteThreadView {
-    pub other_handle: String,
-    pub blocked: bool,
-    pub messages: Vec<NoteMessage>,
-    pub has_more: bool,
-}
-
 /// What the server said about a request to write.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct NoteRequestOutcome {
@@ -1081,17 +1148,6 @@ pub struct LibraryRead {
     pub exercise_slug: Option<String>,
     /// Reading time (200 words a minute, at least one).
     pub minutes: u32,
-}
-
-fn note_request(r: dutiva_core::notes::NoteRequest) -> NoteRequest {
-    NoteRequest {
-        id: r.id,
-        sender_handle: r.sender_handle,
-        body: r.body,
-        status: r.status,
-        created_at: r.created_at,
-        media_path: r.media_path,
-    }
 }
 
 /// A source a Knowledge Centre topic is written from.
@@ -1272,15 +1328,6 @@ fn journal_entry(e: dutiva_core::days::JournalEntry) -> JournalEntry {
         created_at: e.created_at,
         pending_sync: e.pending_sync,
     }
-}
-
-/// This week's Sunday letter.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct Letter {
-    /// `2026-W45`.
-    pub week_key: String,
-    pub body: String,
-    pub lang: String,
 }
 
 /// Which parts of the journey Mira may read (S7): one switch per part.
@@ -1483,18 +1530,6 @@ pub struct ReminderPrefs {
     pub time_local: String,
     pub days: u8,
     pub quiet_until: Option<String>,
-}
-
-/// One habit on a day (Wellness).
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct Habit {
-    pub id: String,
-    pub name: String,
-    /// Its low-battery version, if any.
-    pub small_version: Option<String>,
-    /// Ticked on the day asked for.
-    pub done: bool,
-    pub pending_sync: bool,
 }
 
 /// One day's check-in (Wellness): how the member is arriving, in their
@@ -8104,15 +8139,7 @@ impl DutivaCore {
     /// # Errors
     /// The online errors.
     pub fn community_me(&self) -> Result<CommunityMe> {
-        let m = self.0.community_me()?;
-        Ok(CommunityMe {
-            handle: m.handle,
-            handle_status: m.handle_status,
-            tier: m.tier,
-            muted_until: m.muted_until,
-            suspended: m.suspended,
-            joined: m.joined,
-        })
+        Ok(self.0.community_me()?)
     }
 
     /// The rooms, in order.
@@ -8137,17 +8164,7 @@ impl DutivaCore {
     /// The online errors.
     /// The server's fixed topic list, in order.
     pub fn topic_list(&self) -> Result<Vec<CommunityTopic>> {
-        Ok(self
-            .0
-            .topic_list()?
-            .into_iter()
-            .map(|t| CommunityTopic {
-                key: t.key,
-                name_en: t.name_en,
-                name_fr: t.name_fr,
-                position: t.position,
-            })
-            .collect())
+        Ok(self.0.topic_list()?)
     }
 
     /// The member's topics, oldest first — never sent anywhere.
@@ -8567,29 +8584,7 @@ impl DutivaCore {
     /// # Errors
     /// The online errors.
     pub fn notes(&self) -> Result<NotesInbox> {
-        let n = self.0.notes()?;
-        Ok(NotesInbox {
-            incoming: n.incoming.into_iter().map(note_request).collect(),
-            sent: n.sent.into_iter().map(note_request).collect(),
-            threads: n
-                .threads
-                .into_iter()
-                .map(|t| NoteThread {
-                    id: t.id,
-                    other_handle: t.other_handle,
-                    last_at: t.last_at,
-                    last_from_them: t.last_from_them,
-                })
-                .collect(),
-            blocked: n
-                .blocked
-                .into_iter()
-                .map(|b| BlockedMember {
-                    key: b.key,
-                    handle: b.handle,
-                })
-                .collect(),
-        })
+        Ok(self.0.notes()?)
     }
 
     /// A thread's notes, oldest first; older with `before`.
@@ -8597,26 +8592,7 @@ impl DutivaCore {
     /// # Errors
     /// `InvalidPost`, the online errors.
     pub fn note_thread(&self, thread_id: String, before: Option<String>) -> Result<NoteThreadView> {
-        let v = self.0.note_thread(&thread_id, before.as_deref())?;
-        Ok(NoteThreadView {
-            other_handle: v.other_handle,
-            blocked: v.blocked,
-            has_more: v.has_more,
-            messages: v
-                .messages
-                .into_iter()
-                .map(|m| NoteMessage {
-                    id: m.id,
-                    handle_text: m.handle_text,
-                    body: m.body,
-                    status: m.status,
-                    status_reason: m.status_reason,
-                    mine: m.mine,
-                    created_at: m.created_at,
-                    media_path: m.media_path,
-                })
-                .collect(),
-        })
+        Ok(self.0.note_thread(&thread_id, before.as_deref())?)
     }
 
     /// Asks to write to a post's author.
@@ -8977,11 +8953,7 @@ impl DutivaCore {
         lang: String,
         write: bool,
     ) -> Result<Option<Letter>> {
-        Ok(self.0.sunday_letter(&today, &lang, write)?.map(|l| Letter {
-            week_key: l.week_key,
-            body: l.body,
-            lang: l.lang,
-        }))
+        Ok(self.0.sunday_letter(&today, &lang, write)?)
     }
 
     /// Your record, newest first.
@@ -9231,18 +9203,7 @@ impl DutivaCore {
     /// # Errors
     /// `InvalidCheckin` for a malformed day.
     pub fn habits(&self, day: String) -> Result<Vec<Habit>> {
-        Ok(self
-            .0
-            .habits(&day)?
-            .into_iter()
-            .map(|h| Habit {
-                id: h.id,
-                name: h.name,
-                small_version: h.small_version,
-                done: h.done,
-                pending_sync: h.pending_sync,
-            })
-            .collect())
+        Ok(self.0.habits(&day)?)
     }
 
     /// Adds a habit; its id.

@@ -20,95 +20,12 @@ use crate::api::Core;
 use crate::community::{MAX_NOTE, MAX_POST, PostOutcome, REPORT_REASONS};
 use crate::error::{CoreError, Result};
 
+pub use dutiva_types::wellness::{
+    BlockedMember, NoteMessage, NoteRequest, NoteThread, NoteThreadView, NotesInbox,
+};
+
 /// Messages read at once in a thread.
 pub(crate) const NOTE_PAGE: u32 = 150;
-
-/// A request to write, as the member may see it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NoteRequest {
-    /// The request's id.
-    pub id: String,
-    /// Who asked.
-    pub sender_handle: String,
-    /// Why they are reaching out.
-    pub body: String,
-    /// `pending` (incoming), or `rejected` / `expired` (the member's own).
-    pub status: String,
-    /// When it was sent (RFC 3339).
-    pub created_at: String,
-    /// A photo with it, if any.
-    pub media_path: Option<String>,
-}
-
-/// A thread in the inbox.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NoteThread {
-    /// The thread's id.
-    pub id: String,
-    /// The other member's handle.
-    pub other_handle: String,
-    /// The newest message's time, if any.
-    pub last_at: Option<String>,
-    /// The newest message is from the other member (the app compares it
-    /// with when the member last looked).
-    pub last_from_them: bool,
-}
-
-/// Someone the member blocked.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BlockedMember {
-    /// Opaque: what `unblock` takes. Not shown.
-    pub key: String,
-    /// Their handle, if known.
-    pub handle: Option<String>,
-}
-
-/// The notes inbox.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct NotesInbox {
-    /// Requests waiting for the member's answer.
-    pub incoming: Vec<NoteRequest>,
-    /// The member's own requests that were refused or expired.
-    pub sent: Vec<NoteRequest>,
-    /// Conversations, newest first.
-    pub threads: Vec<NoteThread>,
-    /// People the member blocked.
-    pub blocked: Vec<BlockedMember>,
-}
-
-/// One note in a thread.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NoteMessage {
-    /// The note's id.
-    pub id: String,
-    /// Its author's handle.
-    pub handle_text: String,
-    /// The words.
-    pub body: String,
-    /// `published`, or the member's own `held`, `removed`, `rejected`…
-    pub status: String,
-    /// Why, for the member's own unpublished note.
-    pub status_reason: Option<String>,
-    /// The member wrote it.
-    pub mine: bool,
-    /// RFC 3339.
-    pub created_at: String,
-    /// A photo with it, if any.
-    pub media_path: Option<String>,
-}
-
-/// A thread opened: the other member and the notes, oldest first.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NoteThreadView {
-    /// The other member's handle.
-    pub other_handle: String,
-    /// The member blocked them.
-    pub blocked: bool,
-    /// The notes, oldest first.
-    pub messages: Vec<NoteMessage>,
-    /// Older notes exist (ask with `before` = the first one's time).
-    pub has_more: bool,
-}
 
 /// What the server said about a request to write.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
