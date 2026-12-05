@@ -806,8 +806,88 @@ impl Store {
 
 // -------------------------------------------------------------------- core
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+/// Press's product implementation context (ADR-0031). It borrows the shared
+/// core but exposes only shared store/session/model services and Press's
+/// remote; it never dereferences to the whole crate-private core.
+pub(crate) struct PressCoreRef<'a> {
+    core: &'a Core,
+    pub(crate) remote: &'a dyn crate::remote::Remote,
+}
+
+impl<'a> PressCoreRef<'a> {
+    pub(crate) fn new(core: &'a Core) -> Self {
+        Self {
+            core,
+            remote: &*core.remote,
+        }
+    }
+
+    pub(crate) fn db(&self) -> std::sync::MutexGuard<'_, Store> {
+        self.core.db()
+    }
+
+    pub(crate) fn fresh_session(&self) -> Result<Session> {
+        self.core.fresh_session()
+    }
+
+    pub(crate) fn renew(&self, session: &Session) -> Result<Session> {
+        self.core.renew(session)
+    }
+
+    pub(crate) fn brain_of(&self, slot: &crate::brain::BrainSlot) -> Result<String> {
+        self.core.brain_of(slot)
+    }
+
+    pub(crate) fn set_brain_of(&self, slot: &crate::brain::BrainSlot, brain: &str) -> Result<()> {
+        self.core.set_brain_of(slot, brain)
+    }
+
+    pub(crate) fn own_model_of(
+        &self,
+        slot: &crate::brain::BrainSlot,
+    ) -> Result<Option<crate::brain::KeptModel>> {
+        self.core.own_model_of(slot)
+    }
+
+    pub(crate) fn set_own_model_of(
+        &self,
+        slot: &crate::brain::BrainSlot,
+        url: &str,
+        model: &str,
+        key: Option<String>,
+        blank: impl FnOnce() -> CoreError,
+    ) -> Result<()> {
+        self.core.set_own_model_of(slot, url, model, key, blank)
+    }
+
+    pub(crate) fn clear_own_model_of(&self, slot: &crate::brain::BrainSlot) -> Result<()> {
+        self.core.clear_own_model_of(slot)
+    }
+
+    pub(crate) fn agent_store_org_ceiling(&self, org: &str, value: &Value) -> Result<()> {
+        self.core.agent_store_org_ceiling(org, value)
+    }
+
+    pub(crate) fn agent_stored_org_ceiling(
+        &self,
+        org: &str,
+    ) -> Result<Vec<crate::agent::AgentCap>> {
+        self.core.agent_stored_org_ceiling(org)
+    }
+
+    pub(crate) fn agent_withdraw_capped(&self, caps: &[crate::agent::AgentCap]) -> Result<()> {
+        self.core.agent_withdraw_capped(caps)
+    }
+}
+
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core seam
 impl Core {
+    pub(crate) fn press(&self) -> PressCoreRef<'_> {
+        PressCoreRef::new(self)
+    }
+}
+
+impl PressCoreRef<'_> {
     pub(crate) fn press_product(&self) -> Result<()> {
         if self.remote.domain() == "press" {
             Ok(())
@@ -2108,9 +2188,18 @@ mod tests {
     fn the_door_makes_a_desk_and_its_creator_owns_it() {
         let fake = Fake::default();
         let core = core(&fake);
-        assert_eq!(core.press_door().unwrap(), PressDoor::NeedsOrganization);
-        assert_eq!(refused(core.press_create_organization("  ")), "blank_name");
-        let door = core.press_create_organization(" Érable & Cie ").unwrap();
+        assert_eq!(
+            core.press().press_door().unwrap(),
+            PressDoor::NeedsOrganization
+        );
+        assert_eq!(
+            refused(core.press().press_create_organization("  ")),
+            "blank_name"
+        );
+        let door = core
+            .press()
+            .press_create_organization(" Érable & Cie ")
+            .unwrap();
         let PressDoor::Member(all) = door else {
             panic!()
         };
@@ -2119,14 +2208,17 @@ mod tests {
         assert!(all[0].manages());
         assert_eq!(fake.0.lock().unwrap().claimed, 2);
         // The last owner stays.
-        assert_eq!(refused(core.press_leave_organization()), "last_owner");
+        assert_eq!(
+            refused(core.press().press_leave_organization()),
+            "last_owner"
+        );
     }
 
     #[test]
     fn a_campaign_moves_only_as_the_desk_allows_and_its_budget_is_exact() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.press_create_organization("Maple").unwrap();
+        core.press().press_create_organization("Maple").unwrap();
         let c = |status: &str| PressCampaign {
             name: "Spring launch".into(),
             status: status.into(),
@@ -2136,15 +2228,15 @@ mod tests {
             ..PressCampaign::default()
         };
         assert_eq!(
-            refused(core.press_save_campaign(&c("paused"))),
+            refused(core.press().press_save_campaign(&c("paused"))),
             "bad_status"
         );
-        let id = core.press_save_campaign(&c("draft")).unwrap();
-        let saved = &core.press_campaigns().unwrap()[0];
+        let id = core.press().press_save_campaign(&c("draft")).unwrap();
+        let saved = &core.press().press_campaigns().unwrap()[0];
         assert_eq!(saved.budget_cad.as_deref(), Some("1500.50"));
         assert!(saved.sync.pending);
         let mv = |status: &str| {
-            core.press_save_campaign(&PressCampaign {
+            core.press().press_save_campaign(&PressCampaign {
                 id: id.clone(),
                 ..c(status)
             })
@@ -2156,14 +2248,14 @@ mod tests {
         mv("done").unwrap();
         assert_eq!(refused(mv("active")), "bad_status");
         assert_eq!(
-            refused(core.press_save_campaign(&PressCampaign {
+            refused(core.press().press_save_campaign(&PressCampaign {
                 ends_on: Some("2026-11-01".into()),
                 ..c("draft")
             })),
             "ends_before_start"
         );
         assert_eq!(
-            refused(core.press_save_campaign(&PressCampaign {
+            refused(core.press().press_save_campaign(&PressCampaign {
                 budget_cad: Some("-5".into()),
                 ..c("draft")
             })),
@@ -2175,18 +2267,19 @@ mod tests {
     fn a_release_reaches_the_newsroom_only_by_its_act_in_both_languages() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.press_create_organization("Maple").unwrap();
+        core.press().press_create_organization("Maple").unwrap();
         let id = core
+            .press()
             .press_save_release(&PressRelease {
                 title_en: "Maple opens in Québec".into(),
                 ..PressRelease::default()
             })
             .unwrap();
-        let r = &core.press_releases().unwrap()[0];
+        let r = &core.press().press_releases().unwrap()[0];
         assert_eq!(r.slug, "maple-opens-in-quebec");
         assert_eq!(r.newsroom_state, "internal");
         assert_eq!(
-            refused(core.press_save_release(&PressRelease {
+            refused(core.press().press_save_release(&PressRelease {
                 title_en: "Maple opens in Québec".into(),
                 ..PressRelease::default()
             })),
@@ -2194,7 +2287,7 @@ mod tests {
         );
         // Not through a save, and not with one language.
         assert_eq!(
-            refused(core.press_save_release(&PressRelease {
+            refused(core.press().press_save_release(&PressRelease {
                 id: id.clone(),
                 title_en: "x".into(),
                 state: "newsroom".into(),
@@ -2202,40 +2295,44 @@ mod tests {
             })),
             "bad_status"
         );
-        assert_eq!(refused(core.press_publish_release(&id)), "not_bilingual");
-        core.press_save_release(&PressRelease {
-            id: id.clone(),
-            slug: r.slug.clone(),
-            title_en: "Maple opens in Québec".into(),
-            title_fr: "Maple ouvre au Québec".into(),
-            body_en: "Body.".into(),
-            body_fr: "Texte.".into(),
-            ..PressRelease::default()
-        })
-        .unwrap();
-        core.press_publish_release(&id).unwrap();
-        let r = &core.press_releases().unwrap()[0];
+        assert_eq!(
+            refused(core.press().press_publish_release(&id)),
+            "not_bilingual"
+        );
+        core.press()
+            .press_save_release(&PressRelease {
+                id: id.clone(),
+                slug: r.slug.clone(),
+                title_en: "Maple opens in Québec".into(),
+                title_fr: "Maple ouvre au Québec".into(),
+                body_en: "Body.".into(),
+                body_fr: "Texte.".into(),
+                ..PressRelease::default()
+            })
+            .unwrap();
+        core.press().press_publish_release(&id).unwrap();
+        let r = &core.press().press_releases().unwrap()[0];
         assert_eq!(
             (r.state.as_str(), r.newsroom_state.as_str()),
             ("newsroom", "published")
         );
         assert!(r.published_at.is_some());
         assert_eq!(
-            refused(core.press_save_release(&r.clone())),
+            refused(core.press().press_save_release(&r.clone())),
             "published",
             "a published release is taken back before it changes"
         );
-        core.press_unpublish_release(&id).unwrap();
-        assert_eq!(core.press_releases().unwrap()[0].state, "draft");
+        core.press().press_unpublish_release(&id).unwrap();
+        assert_eq!(core.press().press_releases().unwrap()[0].state, "draft");
     }
 
     #[test]
     fn a_pitch_is_handed_to_mail_and_marked_by_a_human() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.press_create_organization("Maple").unwrap();
+        core.press().press_create_organization("Maple").unwrap();
         assert_eq!(
-            refused(core.press_save_contact(&PressContact {
+            refused(core.press().press_save_contact(&PressContact {
                 name: "Jo".into(),
                 email: "not an email".into(),
                 ..PressContact::default()
@@ -2243,6 +2340,7 @@ mod tests {
             "bad_email"
         );
         let jo = core
+            .press()
             .press_save_contact(&PressContact {
                 name: "Jo Reporter".into(),
                 email: " Jo@Gazette.CA ".into(),
@@ -2250,6 +2348,7 @@ mod tests {
             })
             .unwrap();
         let id = core
+            .press()
             .press_save_pitch(&PressPitch {
                 contact_id: Some(jo),
                 subject_en: "A story & more".into(),
@@ -2259,27 +2358,29 @@ mod tests {
             })
             .unwrap();
         assert_eq!(
-            core.press_pitch_mailto(&id, "en").unwrap(),
+            core.press().press_pitch_mailto(&id, "en").unwrap(),
             "mailto:jo@gazette.ca?subject=A%20story%20%26%20more&body=Hello%2C%0Athere"
         );
         // French subject; the body falls back to English.
         assert!(
-            core.press_pitch_mailto(&id, "fr")
+            core.press()
+                .press_pitch_mailto(&id, "fr")
                 .unwrap()
                 .contains("subject=Une%20histoire&body=Hello")
         );
         assert_eq!(
-            refused(core.press_pitch_outcome(&id, "coverage", "")),
+            refused(core.press().press_pitch_outcome(&id, "coverage", "")),
             "not_sent"
         );
-        core.press_mark_pitch_sent(&id, None).unwrap();
+        core.press().press_mark_pitch_sent(&id, None).unwrap();
         assert_eq!(
-            refused(core.press_mark_pitch_sent(&id, None)),
+            refused(core.press().press_mark_pitch_sent(&id, None)),
             "already_sent"
         );
-        core.press_pitch_outcome(&id, "coverage", "Ran Tuesday")
+        core.press()
+            .press_pitch_outcome(&id, "coverage", "Ran Tuesday")
             .unwrap();
-        let p = &core.press_pitches().unwrap()[0];
+        let p = &core.press().press_pitches().unwrap()[0];
         assert_eq!(p.status, "coverage");
         assert!(p.sent_at.is_some());
     }
@@ -2300,15 +2401,16 @@ mod tests {
         assert_eq!(refused(press_unwrap_url("gazette")), "bad_url");
         let fake = Fake::default();
         let core = core(&fake);
-        core.press_create_organization("Maple").unwrap();
-        core.press_save_mention(&PressMention {
-            title: "Maple in the news".into(),
-            url: "https://gazette.ca/maple?utm_campaign=x".into(),
-            ..PressMention::default()
-        })
-        .unwrap();
+        core.press().press_create_organization("Maple").unwrap();
+        core.press()
+            .press_save_mention(&PressMention {
+                title: "Maple in the news".into(),
+                url: "https://gazette.ca/maple?utm_campaign=x".into(),
+                ..PressMention::default()
+            })
+            .unwrap();
         assert_eq!(
-            refused(core.press_save_mention(&PressMention {
+            refused(core.press().press_save_mention(&PressMention {
                 title: "Again".into(),
                 url: "https://GAZETTE.ca/maple/".into(),
                 ..PressMention::default()
@@ -2316,7 +2418,7 @@ mod tests {
             "duplicate"
         );
         assert_eq!(
-            core.press_mentions().unwrap()[0].url,
+            core.press().press_mentions().unwrap()[0].url,
             "https://gazette.ca/maple"
         );
     }
@@ -2325,25 +2427,27 @@ mod tests {
     fn the_calendar_and_the_desk_count_stored_dates_only() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.press_create_organization("Maple").unwrap();
-        core.press_save_campaign(&PressCampaign {
-            name: "Winter".into(),
-            status: "active".into(),
-            starts_on: Some("2026-11-20".into()),
-            ends_on: Some("2026-12-10".into()),
-            ..PressCampaign::default()
-        })
-        .unwrap();
-        core.press_save_content(&PressContent {
-            title_en: "Post".into(),
-            title_fr: "Publication".into(),
-            status: "scheduled".into(),
-            scheduled_for: Some("2026-11-25T14:00:00Z".into()),
-            ..PressContent::default()
-        })
-        .unwrap();
+        core.press().press_create_organization("Maple").unwrap();
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Winter".into(),
+                status: "active".into(),
+                starts_on: Some("2026-11-20".into()),
+                ends_on: Some("2026-12-10".into()),
+                ..PressCampaign::default()
+            })
+            .unwrap();
+        core.press()
+            .press_save_content(&PressContent {
+                title_en: "Post".into(),
+                title_fr: "Publication".into(),
+                status: "scheduled".into(),
+                scheduled_for: Some("2026-11-25T14:00:00Z".into()),
+                ..PressContent::default()
+            })
+            .unwrap();
         assert_eq!(
-            refused(core.press_save_content(&PressContent {
+            refused(core.press().press_save_content(&PressContent {
                 title_en: "x".into(),
                 status: "scheduled".into(),
                 ..PressContent::default()
@@ -2351,26 +2455,29 @@ mod tests {
             "no_time"
         );
         assert_eq!(
-            refused(core.press_save_content(&PressContent {
+            refused(core.press().press_save_content(&PressContent {
                 title_en: "x".into(),
                 status: "published".into(),
                 ..PressContent::default()
             })),
             "no_address"
         );
-        core.press_save_mention(&PressMention {
-            title: "Recent".into(),
-            published_at: Some("2026-11-10T10:00:00Z".into()),
-            ..PressMention::default()
-        })
-        .unwrap();
-        core.press_save_mention(&PressMention {
-            title: "Old".into(),
-            published_at: Some("2026-09-01T10:00:00Z".into()),
-            ..PressMention::default()
-        })
-        .unwrap();
+        core.press()
+            .press_save_mention(&PressMention {
+                title: "Recent".into(),
+                published_at: Some("2026-11-10T10:00:00Z".into()),
+                ..PressMention::default()
+            })
+            .unwrap();
+        core.press()
+            .press_save_mention(&PressMention {
+                title: "Old".into(),
+                published_at: Some("2026-09-01T10:00:00Z".into()),
+                ..PressMention::default()
+            })
+            .unwrap();
         let cal = core
+            .press()
             .press_calendar("2026-11-01", "2026-11-30", "fr")
             .unwrap();
         let got: Vec<(&str, &str, &str)> = cal
@@ -2384,7 +2491,7 @@ mod tests {
                 ("content", "Publication", "2026-11-25"),
             ]
         );
-        let counts = core.press_desk_counts("2026-11-23").unwrap();
+        let counts = core.press().press_desk_counts("2026-11-23").unwrap();
         assert_eq!(
             counts,
             PressDeskCounts {
@@ -2401,23 +2508,26 @@ mod tests {
     fn the_desk_syncs_and_a_refusal_stays_on_its_row() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.press_create_organization("Maple").unwrap();
+        core.press().press_create_organization("Maple").unwrap();
         let org = core
+            .press()
             .press_active_membership()
             .unwrap()
             .unwrap()
             .organization_id;
-        core.press_save_campaign(&PressCampaign {
-            name: "Launch".into(),
-            ..PressCampaign::default()
-        })
-        .unwrap();
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Launch".into(),
+                ..PressCampaign::default()
+            })
+            .unwrap();
         fake.0.lock().unwrap().refuse = Some(("press_media_contacts".into(), "42501".into()));
-        core.press_save_contact(&PressContact {
-            name: "Jo".into(),
-            ..PressContact::default()
-        })
-        .unwrap();
+        core.press()
+            .press_save_contact(&PressContact {
+                name: "Jo".into(),
+                ..PressContact::default()
+            })
+            .unwrap();
         core.sync().unwrap();
         {
             let s = fake.0.lock().unwrap();
@@ -2426,8 +2536,8 @@ mod tests {
             assert_eq!(row["created_by"], json!(USER));
             assert!(!s.tables.contains_key("press_media_contacts"));
         }
-        assert!(!core.press_campaigns().unwrap()[0].sync.pending);
-        let jo = &core.press_contacts().unwrap()[0];
+        assert!(!core.press().press_campaigns().unwrap()[0].sync.pending);
+        let jo = &core.press().press_contacts().unwrap()[0];
         assert_eq!(jo.sync.error.as_deref(), Some("42501"));
         // Another member's work arrives on the next sync.
         let other = Uuid::new_v4().to_string();
@@ -2442,13 +2552,14 @@ mod tests {
                 json!({"id": other, "org_id": org, "name": "Grace's", "status": "draft", "channel": "mixed"}),
             );
         core.sync().unwrap();
-        assert_eq!(core.press_campaigns().unwrap().len(), 2);
+        assert_eq!(core.press().press_campaigns().unwrap().len(), 2);
     }
 
     fn desk(fake: &Fake) -> (Core, String) {
         let core = core(fake);
-        core.press_create_organization("Maple").unwrap();
+        core.press().press_create_organization("Maple").unwrap();
         let org = core
+            .press()
             .press_active_membership()
             .unwrap()
             .unwrap()
@@ -2462,25 +2573,33 @@ mod tests {
         let fake = Fake::default();
         let (core, _) = desk(&fake);
         let jo = core
+            .press()
             .press_save_contact(&PressContact {
                 name: "Jo".into(),
                 ..PressContact::default()
             })
             .unwrap();
         assert_eq!(
-            refused(core.press_save_list(&PressList::default())),
+            refused(core.press().press_save_list(&PressList::default())),
             "blank_name"
         );
         let list = core
+            .press()
             .press_save_list(&PressList {
                 name: "Business desks".into(),
                 ..PressList::default()
             })
             .unwrap();
-        core.press_add_to_list(&list, &jo).unwrap();
-        assert_eq!(refused(core.press_add_to_list(&list, &jo)), "duplicate");
+        core.press().press_add_to_list(&list, &jo).unwrap();
         assert_eq!(
-            refused(core.press_add_to_list(&list, &Uuid::new_v4().to_string())),
+            refused(core.press().press_add_to_list(&list, &jo)),
+            "duplicate"
+        );
+        assert_eq!(
+            refused(
+                core.press()
+                    .press_add_to_list(&list, &Uuid::new_v4().to_string())
+            ),
             "not_found"
         );
         core.sync().unwrap();
@@ -2491,10 +2610,10 @@ mod tests {
             // The join row has no author column.
             assert!(member.get("created_by").is_none());
         }
-        assert_eq!(core.press_list_members(&list).unwrap().len(), 1);
-        core.press_delete_record("list", &list).unwrap();
-        assert_eq!(core.press_lists().unwrap(), vec![]);
-        assert_eq!(core.press_list_members(&list).unwrap(), vec![]);
+        assert_eq!(core.press().press_list_members(&list).unwrap().len(), 1);
+        core.press().press_delete_record("list", &list).unwrap();
+        assert_eq!(core.press().press_lists().unwrap(), vec![]);
+        assert_eq!(core.press().press_list_members(&list).unwrap(), vec![]);
         core.sync().unwrap();
         let s = fake.0.lock().unwrap();
         assert!(s.tables["press_lists"].is_empty());
@@ -2510,35 +2629,43 @@ mod tests {
             keyword: k.into(),
             ..PressKeyword::default()
         };
-        let id = core.press_save_keyword(&kw("Maple bakery")).unwrap();
+        let id = core
+            .press()
+            .press_save_keyword(&kw("Maple bakery"))
+            .unwrap();
         assert_eq!(
-            refused(core.press_save_keyword(&kw(" maple BAKERY "))),
+            refused(core.press().press_save_keyword(&kw(" maple BAKERY "))),
             "duplicate"
         );
         assert_eq!(
-            refused(core.press_check_keyword(&id, Some(0))),
+            refused(core.press().press_check_keyword(&id, Some(0))),
             "bad_position"
         );
-        core.press_check_keyword(&id, Some(12)).unwrap();
-        core.press_check_keyword(&id, Some(7)).unwrap();
-        let k = &core.press_keywords().unwrap()[0];
+        core.press().press_check_keyword(&id, Some(12)).unwrap();
+        core.press().press_check_keyword(&id, Some(7)).unwrap();
+        let k = &core.press().press_keywords().unwrap()[0];
         assert_eq!((k.position, k.previous_position), (Some(7), Some(12)));
         assert!(k.checked_at.is_some());
 
         let pid = core
+            .press()
             .press_save_geo_prompt(&PressGeoPrompt {
                 prompt: "Best bakery in Toronto?".into(),
                 ..PressGeoPrompt::default()
             })
             .unwrap();
-        assert_eq!(core.press_geo_prompts().unwrap()[0].engine, "chatgpt");
         assert_eq!(
-            refused(core.press_check_geo_prompt(&pid, "great", "")),
+            core.press().press_geo_prompts().unwrap()[0].engine,
+            "chatgpt"
+        );
+        assert_eq!(
+            refused(core.press().press_check_geo_prompt(&pid, "great", "")),
             "bad_result"
         );
-        core.press_check_geo_prompt(&pid, "cited", "Named with a link")
+        core.press()
+            .press_check_geo_prompt(&pid, "cited", "Named with a link")
             .unwrap();
-        let p = &core.press_geo_prompts().unwrap()[0];
+        let p = &core.press().press_geo_prompts().unwrap()[0];
         assert_eq!(
             (
                 p.result.as_str(),
@@ -2548,7 +2675,10 @@ mod tests {
             ("cited", "manual", "manual")
         );
         assert_eq!(
-            core.press_desk_counts("2026-11-23").unwrap().prompts_cited,
+            core.press()
+                .press_desk_counts("2026-11-23")
+                .unwrap()
+                .prompts_cited,
             1
         );
     }
@@ -2574,8 +2704,8 @@ mod tests {
             label: "Example".into(),
             ..PressFeed::default()
         };
-        core.press_save_feed(&f).unwrap();
-        assert_eq!(refused(core.press_save_feed(&f)), "duplicate");
+        core.press().press_save_feed(&f).unwrap();
+        assert_eq!(refused(core.press().press_save_feed(&f)), "duplicate");
     }
 
     #[test]
@@ -2584,6 +2714,7 @@ mod tests {
         let fake = Fake::default();
         let (core, _) = desk(&fake);
         let id = core
+            .press()
             .press_save_asset(&PressAsset {
                 kind: "boilerplate".into(),
                 title: "About Maple".into(),
@@ -2592,7 +2723,7 @@ mod tests {
             })
             .unwrap();
         assert_eq!(
-            refused(core.press_set_asset_visible(&id, true)),
+            refused(core.press().press_set_asset_visible(&id, true)),
             "not_bilingual"
         );
         let both = PressAsset {
@@ -2603,15 +2734,19 @@ mod tests {
             body_fr: "Maple fait du pain.".into(),
             ..PressAsset::default()
         };
-        core.press_save_asset(&both).unwrap();
-        core.press_set_asset_visible(&id, true).unwrap();
-        assert!(core.press_assets().unwrap()[0].newsroom_visible);
-        assert_eq!(refused(core.press_save_asset(&both)), "published");
-        assert_eq!(refused(core.press_delete_record("asset", &id)), "published");
-        core.press_set_asset_visible(&id, false).unwrap();
-        core.press_delete_record("asset", &id).unwrap();
+        core.press().press_save_asset(&both).unwrap();
+        core.press().press_set_asset_visible(&id, true).unwrap();
+        assert!(core.press().press_assets().unwrap()[0].newsroom_visible);
+        assert_eq!(refused(core.press().press_save_asset(&both)), "published");
+        assert_eq!(
+            refused(core.press().press_delete_record("asset", &id)),
+            "published"
+        );
+        core.press().press_set_asset_visible(&id, false).unwrap();
+        core.press().press_delete_record("asset", &id).unwrap();
 
         let logo = core
+            .press()
             .press_save_asset(&PressAsset {
                 kind: "logo".into(),
                 title: "Logo".into(),
@@ -2619,7 +2754,7 @@ mod tests {
             })
             .unwrap();
         assert_eq!(
-            refused(core.press_set_asset_visible(&logo, true)),
+            refused(core.press().press_set_asset_visible(&logo, true)),
             "no_file"
         );
     }
@@ -2629,6 +2764,7 @@ mod tests {
         let fake = Fake::default();
         let (core, _) = desk(&fake);
         let jo = core
+            .press()
             .press_save_contact(&PressContact {
                 name: "Jo".into(),
                 email: "jo@star.ca".into(),
@@ -2636,18 +2772,20 @@ mod tests {
             })
             .unwrap();
         let pitch = core
+            .press()
             .press_save_pitch(&PressPitch {
                 contact_id: Some(jo),
                 subject_en: "News".into(),
                 ..PressPitch::default()
             })
             .unwrap();
-        core.press_mark_pitch_sent(&pitch, None).unwrap();
+        core.press().press_mark_pitch_sent(&pitch, None).unwrap();
         assert_eq!(
-            refused(core.press_delete_record("pitch", &pitch)),
+            refused(core.press().press_delete_record("pitch", &pitch)),
             "sent_kept"
         );
         let release = core
+            .press()
             .press_save_release(&PressRelease {
                 title_en: "News".into(),
                 title_fr: "Nouvelles".into(),
@@ -2656,13 +2794,13 @@ mod tests {
                 ..PressRelease::default()
             })
             .unwrap();
-        core.press_publish_release(&release).unwrap();
+        core.press().press_publish_release(&release).unwrap();
         assert_eq!(
-            refused(core.press_delete_record("release", &release)),
+            refused(core.press().press_delete_record("release", &release)),
             "published"
         );
         assert_eq!(
-            refused(core.press_delete_record("suggestion", &release)),
+            refused(core.press().press_delete_record("suggestion", &release)),
             "not_found"
         );
     }
@@ -2688,10 +2826,10 @@ mod tests {
             );
         }
         core.sync().unwrap();
-        let q = core.press_suggestions().unwrap();
+        let q = core.press().press_suggestions().unwrap();
         assert_eq!(q[0].title_fr, "Préparer Jo");
         assert_eq!(q[0].payload, r#"{"kind":"interview_prep"}"#);
-        let runs = core.press_desk_runs().unwrap();
+        let runs = core.press().press_desk_runs().unwrap();
         assert_eq!((runs[0].feeds_polled, runs[0].items_added), (2, 3));
         // Nothing of either goes back up.
         core.sync().unwrap();
@@ -2704,6 +2842,7 @@ mod tests {
         let fake = Fake::default();
         let (core, _) = desk(&fake);
         let star = core
+            .press()
             .press_save_outlet(&PressOutlet {
                 name: "Toronto Star".into(),
                 ..PressOutlet::default()
@@ -2715,25 +2854,27 @@ mod tests {
             ("C", "neutral", "2026-11-21T12:00:00Z", None),
             ("D", "positive", "2026-10-30T12:00:00Z", None),
         ] {
-            core.press_save_mention(&PressMention {
-                title: title.into(),
-                source: "Blog".into(),
-                sentiment: tone.into(),
-                published_at: Some(at.into()),
-                outlet_id: outlet,
-                ..PressMention::default()
-            })
-            .unwrap();
+            core.press()
+                .press_save_mention(&PressMention {
+                    title: title.into(),
+                    source: "Blog".into(),
+                    sentiment: tone.into(),
+                    published_at: Some(at.into()),
+                    outlet_id: outlet,
+                    ..PressMention::default()
+                })
+                .unwrap();
         }
         let kid = core
+            .press()
             .press_save_keyword(&PressKeyword {
                 keyword: "bakery".into(),
                 ..PressKeyword::default()
             })
             .unwrap();
-        core.press_check_keyword(&kid, Some(20)).unwrap();
-        core.press_check_keyword(&kid, Some(9)).unwrap();
-        let r = core.press_report("2026-11", "2026-11-23").unwrap();
+        core.press().press_check_keyword(&kid, Some(20)).unwrap();
+        core.press().press_check_keyword(&kid, Some(9)).unwrap();
+        let r = core.press().press_report("2026-11", "2026-11-23").unwrap();
         assert_eq!(
             (r.coverage, r.positive, r.neutral, r.negative),
             (3, 1, 1, 1)
@@ -2746,17 +2887,17 @@ mod tests {
         assert!(r.months.windows(2).all(|w| w[0] > w[1]));
         let nov = r.months.iter().position(|m| m == "2026-11").unwrap();
         assert_eq!(r.months[nov + 1], "2026-10");
-        let oct = core.press_report("2026-10", "2026-11-23").unwrap();
+        let oct = core.press().press_report("2026-10", "2026-11-23").unwrap();
         assert_eq!(oct.coverage, 1);
         // The keyword was checked today, in whatever month the test runs.
-        let now = core.press_keywords().unwrap()[0]
+        let now = core.press().press_keywords().unwrap()[0]
             .checked_at
             .clone()
             .unwrap();
-        let r = core.press_report(&now[..7], &now[..10]).unwrap();
+        let r = core.press().press_report(&now[..7], &now[..10]).unwrap();
         assert_eq!((r.keywords_checked, r.keywords_up), (1, 1));
         assert_eq!(
-            refused(core.press_report("November", "2026-11-23")),
+            refused(core.press().press_report("November", "2026-11-23")),
             "bad_date"
         );
     }
@@ -2765,8 +2906,9 @@ mod tests {
     fn paige_answers_on_dutiva_and_her_action_can_be_undone() {
         let fake = Fake::default();
         let (core, org) = desk(&fake);
-        assert_eq!(core.press_paige_brain().unwrap(), "dutiva");
+        assert_eq!(core.press().press_paige_brain().unwrap(), "dutiva");
         let r = core
+            .press()
             .press_paige_send(None, "Who should I pitch about the opening?", "en", &[])
             .unwrap();
         assert_eq!(r.kind, "reply");
@@ -2781,13 +2923,13 @@ mod tests {
             assert_eq!(body["stream"], json!(false));
         }
         // The conversation reads offline, its action with it.
-        let threads = core.press_paige_threads().unwrap();
+        let threads = core.press().press_paige_threads().unwrap();
         assert_eq!(threads[0].title, "Who should I pitch about the opening?");
         assert!(!threads[0].local);
-        let msgs = core.press_paige_messages(&thread).unwrap();
+        let msgs = core.press().press_paige_messages(&thread).unwrap();
         assert_eq!(msgs[1].action.as_ref().unwrap().kind, "add_contact");
-        core.press_paige_undo(&thread, "m-1").unwrap();
-        let msgs = core.press_paige_messages(&thread).unwrap();
+        core.press().press_paige_undo(&thread, "m-1").unwrap();
+        let msgs = core.press().press_paige_messages(&thread).unwrap();
         assert!(msgs[1].action.as_ref().unwrap().undone);
         // Kept here only: nothing of it is queued for a table.
         core.sync().unwrap();
@@ -2799,37 +2941,41 @@ mod tests {
         let fake = Fake::default();
         let (core, _) = desk(&fake);
         for brain in ["dutiva", "device"] {
-            core.set_press_paige_brain(brain).unwrap();
+            core.press().set_press_paige_brain(brain).unwrap();
             let r = core
+                .press()
                 .press_paige_send(None, "I want to kill myself", "fr", &[])
                 .unwrap();
             assert_eq!(r.kind, "crisis");
             assert!(r.reply.contains("9‑8‑8"));
             let t = core
+                .press()
                 .press_paige_local_turn(None, "I want to kill myself", "en", &[])
                 .unwrap();
             assert_eq!(t.kind, "crisis");
             assert_eq!(t.lines, vec![]);
         }
         assert_eq!(fake.0.lock().unwrap().calls, vec![]);
-        assert_eq!(core.press_paige_threads().unwrap(), vec![]);
+        assert_eq!(core.press().press_paige_threads().unwrap(), vec![]);
     }
 
     #[test]
     fn a_device_turn_sees_only_the_conversation_and_stays_here() {
         let fake = Fake::default();
         let (core, _) = desk(&fake);
-        core.press_save_contact(&PressContact {
-            name: "Secret Source".into(),
-            ..PressContact::default()
-        })
-        .unwrap();
-        core.set_press_paige_brain("device").unwrap();
+        core.press()
+            .press_save_contact(&PressContact {
+                name: "Secret Source".into(),
+                ..PressContact::default()
+            })
+            .unwrap();
+        core.press().set_press_paige_brain("device").unwrap();
         assert!(matches!(
-            core.press_paige_send(None, "Angle for the opening?", "en", &[]),
+            core.press().press_paige_send(None, "Angle for the opening?", "en", &[]),
             Err(CoreError::Rejected(c)) if c == "use_device"
         ));
         let turn = core
+            .press()
             .press_paige_local_turn(None, "Angle for the opening?", "en", &[])
             .unwrap();
         assert_eq!(turn.lines[0].role, "system");
@@ -2839,6 +2985,7 @@ mod tests {
                 .all(|l| !l.content.contains("Secret Source"))
         );
         let r = core
+            .press()
             .press_paige_local_answer(
                 None,
                 "Angle for the opening?",
@@ -2849,18 +2996,19 @@ mod tests {
         assert_eq!(r.reply, "Lead with jobs.");
         let id = r.thread_id.unwrap();
         assert!(id.starts_with(crate::press_paige::PRESS_LOCAL_PREFIX));
-        assert!(core.press_paige_threads().unwrap()[0].local);
+        assert!(core.press().press_paige_threads().unwrap()[0].local);
         // A local conversation never goes to the server's turn.
-        core.set_press_paige_brain("dutiva").unwrap();
+        core.press().set_press_paige_brain("dutiva").unwrap();
         assert!(
-            core.press_paige_send(Some(&id), "And then?", "en", &[])
+            core.press()
+                .press_paige_send(Some(&id), "And then?", "en", &[])
                 .is_err()
         );
-        core.forget_press_paige_thread(&id).unwrap();
-        assert_eq!(core.press_paige_threads().unwrap(), vec![]);
+        core.press().forget_press_paige_thread(&id).unwrap();
+        assert_eq!(core.press().press_paige_threads().unwrap(), vec![]);
         assert_eq!(fake.0.lock().unwrap().calls, vec![]);
         assert!(matches!(
-            core.set_press_paige_brain("own"),
+            core.press().set_press_paige_brain("own"),
             Err(CoreError::Rejected(c)) if c == "no_own_model"
         ));
     }
@@ -2882,11 +3030,14 @@ mod tests {
                        "title_fr": "Préparer", "payload": {}, "source": "model", "status": "pending"}),
             );
         core.sync().unwrap();
-        assert_eq!(core.press_suggestions().unwrap().len(), 1);
-        core.press_resolve_suggestion(&sid, true).unwrap();
-        assert_eq!(core.press_suggestions().unwrap(), vec![]);
-        assert_eq!(refused(core.press_run_sweep("everything")), "bad_kind");
-        core.press_run_sweep("sync-feeds").unwrap();
+        assert_eq!(core.press().press_suggestions().unwrap().len(), 1);
+        core.press().press_resolve_suggestion(&sid, true).unwrap();
+        assert_eq!(core.press().press_suggestions().unwrap(), vec![]);
+        assert_eq!(
+            refused(core.press().press_run_sweep("everything")),
+            "bad_kind"
+        );
+        core.press().press_run_sweep("sync-feeds").unwrap();
         let s = fake.0.lock().unwrap();
         assert_eq!(s.calls[0].1["kind"], json!("accept-suggestion"));
         assert_eq!(s.calls[0].1["suggestion_id"], json!(sid));
@@ -2900,10 +3051,14 @@ mod tests {
         let fake = Fake::default();
         let (core, org) = desk(&fake);
         assert_eq!(
-            core.press_newsroom_url("en", None).unwrap().as_deref(),
+            core.press()
+                .press_newsroom_url("en", None)
+                .unwrap()
+                .as_deref(),
             Some("https://press.dutiva.ca/newsroom/maple")
         );
         let release = core
+            .press()
             .press_save_release(&PressRelease {
                 title_en: "Maple opens".into(),
                 title_fr: "Maple ouvre".into(),
@@ -2913,31 +3068,48 @@ mod tests {
             })
             .unwrap();
         // Not in the newsroom: no public address.
-        assert_eq!(core.press_newsroom_url("fr", Some(&release)).unwrap(), None);
-        core.press_publish_release(&release).unwrap();
         assert_eq!(
-            core.press_newsroom_url("fr", Some(&release))
+            core.press()
+                .press_newsroom_url("fr", Some(&release))
+                .unwrap(),
+            None
+        );
+        core.press().press_publish_release(&release).unwrap();
+        assert_eq!(
+            core.press()
+                .press_newsroom_url("fr", Some(&release))
                 .unwrap()
                 .as_deref(),
             Some("https://press.dutiva.ca/fr/salle-de-presse/maple/maple-opens")
         );
-        assert_eq!(refused(core.press_newsroom_url("de", None)), "bad_language");
-
-        assert_eq!(core.press_newsroom_email().unwrap(), "");
         assert_eq!(
-            refused(core.press_set_newsroom_email("not an email")),
+            refused(core.press().press_newsroom_url("de", None)),
+            "bad_language"
+        );
+
+        assert_eq!(core.press().press_newsroom_email().unwrap(), "");
+        assert_eq!(
+            refused(core.press().press_set_newsroom_email("not an email")),
             "bad_email"
         );
-        core.press_set_newsroom_email(" press@maple.ca ").unwrap();
-        assert_eq!(core.press_newsroom_email().unwrap(), "press@maple.ca");
+        core.press()
+            .press_set_newsroom_email(" press@maple.ca ")
+            .unwrap();
+        assert_eq!(
+            core.press().press_newsroom_email().unwrap(),
+            "press@maple.ca"
+        );
         // Another member's change arrives with the door.
         fake.0
             .lock()
             .unwrap()
             .newsroom_email
             .insert(org, "media@maple.ca".into());
-        core.press_door().unwrap();
-        assert_eq!(core.press_newsroom_email().unwrap(), "media@maple.ca");
+        core.press().press_door().unwrap();
+        assert_eq!(
+            core.press().press_newsroom_email().unwrap(),
+            "media@maple.ca"
+        );
     }
 
     #[test]
@@ -2945,6 +3117,7 @@ mod tests {
         let fake = Fake::default();
         let (core, _) = desk(&fake);
         let meta = core
+            .press()
             .press_fetch_meta("https://www.google.com/url?q=https://thestar.com/a&sa=D")
             .unwrap();
         assert_eq!(
@@ -2956,14 +3129,16 @@ mod tests {
             json!("https://thestar.com/a")
         );
         assert_eq!(
-            refused(core.press_draft_content("tweet", "", "x", "")),
+            refused(core.press().press_draft_content("tweet", "", "x", "")),
             "bad_kind"
         );
         let d = core
+            .press()
             .press_draft_content("post", "social", "", "Rye launch")
             .unwrap();
         assert_eq!(d.title_fr, "Nouveau pain");
         let r = core
+            .press()
             .press_write_release("Second bakery", "Opens Dec 1")
             .unwrap();
         assert_eq!(
@@ -2972,35 +3147,44 @@ mod tests {
         );
         assert_eq!(r.body_fr, "TORONTO, 23 nov.\n\nMaple ouvre.");
         assert_eq!(
-            core.press_suggest_tone("Maple wins", "Star", None).unwrap(),
+            core.press()
+                .press_suggest_tone("Maple wins", "Star", None)
+                .unwrap(),
             "positive"
         );
         assert_eq!(
-            core.press_month_summary("2026-11", "2026-11-23", "en")
+            core.press()
+                .press_month_summary("2026-11", "2026-11-23", "en")
                 .unwrap(),
             "A quiet month."
         );
         let jo = core
+            .press()
             .press_save_contact(&PressContact {
                 name: "Jo".into(),
                 ..PressContact::default()
             })
             .unwrap();
-        core.press_propose_pitch(&jo, "The opening", "en").unwrap();
-        core.press_propose_media_list("The opening", None, "Food desks", "fr")
+        core.press()
+            .press_propose_pitch(&jo, "The opening", "en")
             .unwrap();
-        core.press_propose_brief("interview_prep", "The opening", Some(&jo))
+        core.press()
+            .press_propose_media_list("The opening", None, "Food desks", "fr")
             .unwrap();
-        core.press_propose_brief("crisis", "Oven fire", None)
+        core.press()
+            .press_propose_brief("interview_prep", "The opening", Some(&jo))
+            .unwrap();
+        core.press()
+            .press_propose_brief("crisis", "Oven fire", None)
             .unwrap();
         assert_eq!(
-            refused(core.press_propose_brief("memo", "x", None)),
+            refused(core.press().press_propose_brief("memo", "x", None)),
             "bad_kind"
         );
-        core.press_propose_prompts("en").unwrap();
+        core.press().press_propose_prompts("en").unwrap();
         // Nothing of it was written to the desk.
-        assert_eq!(core.press_content().unwrap(), vec![]);
-        assert_eq!(core.press_releases().unwrap(), vec![]);
+        assert_eq!(core.press().press_content().unwrap(), vec![]);
+        assert_eq!(core.press().press_releases().unwrap(), vec![]);
         let s = fake.0.lock().unwrap();
         let kinds: Vec<&str> = s
             .calls
@@ -3040,9 +3224,13 @@ mod tests {
             bytes: b"Opens Dec 1".to_vec(),
         };
         let r = core
+            .press()
             .press_paige_send(None, "", "en", &[png.clone(), notes.clone()])
             .unwrap();
-        let msgs = core.press_paige_messages(&r.thread_id.unwrap()).unwrap();
+        let msgs = core
+            .press()
+            .press_paige_messages(&r.thread_id.unwrap())
+            .unwrap();
         assert_eq!(msgs[0].content, "[logo.png]\n[facts.txt]");
         {
             let s = fake.0.lock().unwrap();
@@ -3050,12 +3238,13 @@ mod tests {
             assert_eq!(sent[0]["kind"], json!("image"));
             assert_eq!(sent[1]["text"], json!("Opens Dec 1"));
         }
-        core.set_press_paige_brain("device").unwrap();
+        core.press().set_press_paige_brain("device").unwrap();
         assert!(matches!(
-            core.press_paige_local_turn(None, "Look", "en", &[png]),
+            core.press().press_paige_local_turn(None, "Look", "en", &[png]),
             Err(CoreError::Rejected(c)) if c == "image_dutiva_only"
         ));
         let turn = core
+            .press()
             .press_paige_local_turn(None, "Angle?", "en", &[notes])
             .unwrap();
         assert_eq!(
@@ -3063,9 +3252,10 @@ mod tests {
             "Angle?\n\n[facts.txt]\nOpens Dec 1"
         );
         // A crisis message sends no file anywhere.
-        core.set_press_paige_brain("dutiva").unwrap();
+        core.press().set_press_paige_brain("dutiva").unwrap();
         let before = fake.0.lock().unwrap().calls.len();
         let r = core
+            .press()
             .press_paige_send(
                 None,
                 "I want to kill myself",
@@ -3084,16 +3274,17 @@ mod tests {
     fn signing_out_wipes_the_desk() {
         let fake = Fake::default();
         let core = core(&fake);
-        core.press_create_organization("Maple").unwrap();
-        core.press_save_campaign(&PressCampaign {
-            name: "Launch".into(),
-            ..PressCampaign::default()
-        })
-        .unwrap();
+        core.press().press_create_organization("Maple").unwrap();
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Launch".into(),
+                ..PressCampaign::default()
+            })
+            .unwrap();
         core.sign_out().unwrap();
         core.verify_code("ada@maple.ca", "1").unwrap();
-        assert_eq!(core.press_memberships().unwrap().len(), 0);
-        assert_eq!(core.press_campaigns().unwrap().len(), 0);
+        assert_eq!(core.press().press_memberships().unwrap().len(), 0);
+        assert_eq!(core.press().press_campaigns().unwrap().len(), 0);
     }
 
     #[test]
@@ -3102,15 +3293,17 @@ mod tests {
         use crate::press_desk::{PRESS_CLOSE_CAMPAIGN, PRESS_FOLLOW_UP};
         let fake = Fake::default();
         let (core, _) = desk(&fake);
-        core.press_save_campaign(&PressCampaign {
-            name: "Spring launch".into(),
-            status: "active".into(),
-            starts_on: Some("2026-01-01".into()),
-            ends_on: Some("2026-02-01".into()),
-            ..PressCampaign::default()
-        })
-        .unwrap();
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Spring launch".into(),
+                status: "active".into(),
+                starts_on: Some("2026-01-01".into()),
+                ends_on: Some("2026-02-01".into()),
+                ..PressCampaign::default()
+            })
+            .unwrap();
         let pitch = core
+            .press()
             .press_save_pitch(&PressPitch {
                 subject_en: "Our bakery reopens".into(),
                 subject_fr: "Notre boulangerie rouvre".into(),
@@ -3118,7 +3311,7 @@ mod tests {
                 ..PressPitch::default()
             })
             .unwrap();
-        core.press_mark_pitch_sent(&pitch, None).unwrap();
+        core.press().press_mark_pitch_sent(&pitch, None).unwrap();
         core.agent_set_level("prepare").unwrap();
         assert_eq!(core.agent_run().unwrap().proposed, 2);
         let ps = core.agent_proposals().unwrap();
@@ -3133,10 +3326,10 @@ mod tests {
             ["Our bakery reopens", "Notre boulangerie rouvre"]
         );
         assert_eq!(core.agent_approve(&close.id).unwrap().state, "done");
-        assert_eq!(core.press_campaigns().unwrap()[0].status, "done");
+        assert_eq!(core.press().press_campaigns().unwrap()[0].status, "done");
         // A follow-up approved only opens the pitch: nothing is sent.
         assert_eq!(core.agent_approve(&follow.id).unwrap().state, "done");
-        assert_eq!(core.press_pitches().unwrap()[0].status, "sent");
+        assert_eq!(core.press().press_pitches().unwrap()[0].status, "sent");
     }
 
     #[test]
@@ -3175,6 +3368,7 @@ mod tests {
         let fake = Fake::default();
         let (core, _) = desk(&fake);
         let campaign = core
+            .press()
             .press_save_campaign(&PressCampaign {
                 name: "Spring launch".into(),
                 status: "active".into(),
@@ -3187,6 +3381,7 @@ mod tests {
             ("Hiring bakers", None),
         ] {
             let pitch = core
+                .press()
                 .press_save_pitch(&PressPitch {
                     subject_en: en.into(),
                     campaign_id: c,
@@ -3194,7 +3389,7 @@ mod tests {
                     ..PressPitch::default()
                 })
                 .unwrap();
-            core.press_mark_pitch_sent(&pitch, None).unwrap();
+            core.press().press_mark_pitch_sent(&pitch, None).unwrap();
         }
         core.agent_set_level("prepare").unwrap();
         assert_eq!(core.agent_run().unwrap().proposed, 2);
@@ -3219,27 +3414,31 @@ mod tests {
         };
         let fake = Fake::default();
         let (core, _) = desk(&fake);
-        core.press_save_campaign(&PressCampaign {
-            name: "Spring launch".into(),
-            status: "active".into(),
-            starts_on: Some("2026-01-01".into()),
-            ends_on: Some("2026-02-01".into()),
-            ..PressCampaign::default()
-        })
-        .unwrap();
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Spring launch".into(),
+                status: "active".into(),
+                starts_on: Some("2026-01-01".into()),
+                ends_on: Some("2026-02-01".into()),
+                ..PressCampaign::default()
+            })
+            .unwrap();
         core.agent_set_level("prepare").unwrap();
         assert_eq!(core.agent_run().unwrap().proposed, 1);
         let waiting = core.agent_proposals().unwrap().remove(0);
 
         assert!(
-            core.press_set_agent_ceiling(&[cap("spend", "off")])
+            core.press()
+                .press_set_agent_ceiling(&[cap("spend", "off")])
                 .is_err()
         );
         assert!(
-            core.press_set_agent_ceiling(&[cap("send", "always")])
+            core.press()
+                .press_set_agent_ceiling(&[cap("send", "always")])
                 .is_err()
         );
         let set = core
+            .press()
             .press_set_agent_ceiling(&[cap("record", "off"), cap("organize", "prepare")])
             .unwrap();
         assert_eq!(set, vec![cap("organize", "prepare"), cap("record", "off")]);
@@ -3258,7 +3457,7 @@ mod tests {
             fake.0.lock().unwrap().patches.last().unwrap().1,
             json!({"agent_ceiling": {"organize": "prepare", "record": "off"}})
         );
-        core.press_set_agent_ceiling(&[]).unwrap();
+        core.press().press_set_agent_ceiling(&[]).unwrap();
         assert_eq!(
             core.agent_effective("record").unwrap(),
             crate::agent::Level::Prepare

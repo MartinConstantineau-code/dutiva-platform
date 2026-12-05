@@ -16,9 +16,8 @@
 
 use serde_json::{Value, json};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
-use crate::press::invalid;
+use crate::press::{PressCoreRef, invalid};
 
 pub use dutiva_types::press::{PressAttachment, PressDraft, PressLinkMeta};
 
@@ -141,7 +140,7 @@ fn lang_of(lang: &str) -> Result<&str> {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl PressCoreRef<'_> {
     // ----------------------------------------------------------- prefills
 
     /// What a pasted link says about itself (online, `fetch-meta`; no model):

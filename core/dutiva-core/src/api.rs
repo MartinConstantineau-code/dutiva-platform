@@ -579,7 +579,7 @@ impl Core {
 
         #[cfg(feature = "press_workspace")]
         if self.remote.domain() == "press" {
-            report.pushed += self.sync_press(&mut session)?;
+            report.pushed += self.press().sync_press(&mut session)?;
         }
 
         #[cfg(feature = "ops_workspace")]
