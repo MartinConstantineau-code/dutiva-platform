@@ -5,5 +5,6 @@
 //! so this crate never depends on a binding generator.
 
 pub mod agent;
+pub mod assistant;
 pub mod shelf;
 pub mod shelf_own;

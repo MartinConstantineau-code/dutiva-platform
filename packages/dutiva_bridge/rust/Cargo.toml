@@ -48,6 +48,8 @@ shelf_jxl = ["dutiva-core/shelf_jxl"]
 [dependencies]
 # Feature-selected above; existing builds default to every product plus preview.
 dutiva-core = { path = "../../../core/dutiva-core", default-features = false }
+# Shared local-assistant records mirrored for every product surface.
+dutiva-types = { path = "../../../core/dutiva-types" }
 # The on-device voice engines; only `local-voice` builds pulls it in.
 dutiva-speech = { path = "../../../core/dutiva-speech", optional = true }
 # Pinned exactly: the Dart package must match the Rust crate's version.

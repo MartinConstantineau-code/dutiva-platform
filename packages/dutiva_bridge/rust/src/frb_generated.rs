@@ -43777,6 +43777,43 @@ const _: fn() = || {
         let _: String = AgentStep.action;
         let _: Vec<String> = AgentStep.args;
     }
+    {
+        let AssistantReply = None::<crate::api::core::AssistantReply>.unwrap();
+        let _: String = AssistantReply.thread_id;
+        let _: String = AssistantReply.message_id;
+        let _: String = AssistantReply.text;
+        let _: Vec<crate::api::core::LocalProposal> = AssistantReply.proposals;
+    }
+    {
+        let AssistantTurn = None::<crate::api::core::AssistantTurn>.unwrap();
+        let _: String = AssistantTurn.kind;
+        let _: bool = AssistantTurn.others;
+        let _: Option<String> = AssistantTurn.thread_id;
+        let _: Option<String> = AssistantTurn.message_id;
+        let _: Option<String> = AssistantTurn.reply_id;
+        let _: Vec<crate::api::core::ChatLine> = AssistantTurn.lines;
+        let _: Option<String> = AssistantTurn.safety_reply;
+    }
+    {
+        let ChatLine = None::<crate::api::core::ChatLine>.unwrap();
+        let _: String = ChatLine.role;
+        let _: String = ChatLine.content;
+    }
+    {
+        let LocalProposal = None::<crate::api::core::LocalProposal>.unwrap();
+        let _: String = LocalProposal.message_id;
+        let _: u32 = LocalProposal.index;
+        let _: String = LocalProposal.kind;
+        let _: String = LocalProposal.value;
+        let _: String = LocalProposal.state;
+    }
+    {
+        let OwnModel = None::<crate::api::core::OwnModel>.unwrap();
+        let _: String = OwnModel.url;
+        let _: String = OwnModel.model;
+        let _: bool = OwnModel.has_key;
+        let _: bool = OwnModel.cloud;
+    }
 };
 
 // Section: related_funcs
@@ -61025,52 +61062,52 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::AssistantEvent>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::AssistantReply {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::AssistantReply> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.thread_id.into_into_dart().into_dart(),
-            self.message_id.into_into_dart().into_dart(),
-            self.text.into_into_dart().into_dart(),
-            self.proposals.into_into_dart().into_dart(),
+            self.0.thread_id.into_into_dart().into_dart(),
+            self.0.message_id.into_into_dart().into_dart(),
+            self.0.text.into_into_dart().into_dart(),
+            self.0.proposals.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::AssistantReply
+    for FrbWrapper<crate::api::core::AssistantReply>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::AssistantReply>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::AssistantReply>>
     for crate::api::core::AssistantReply
 {
-    fn into_into_dart(self) -> crate::api::core::AssistantReply {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::AssistantReply> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::AssistantTurn {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::AssistantTurn> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.others.into_into_dart().into_dart(),
-            self.thread_id.into_into_dart().into_dart(),
-            self.message_id.into_into_dart().into_dart(),
-            self.reply_id.into_into_dart().into_dart(),
-            self.lines.into_into_dart().into_dart(),
-            self.safety_reply.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.others.into_into_dart().into_dart(),
+            self.0.thread_id.into_into_dart().into_dart(),
+            self.0.message_id.into_into_dart().into_dart(),
+            self.0.reply_id.into_into_dart().into_dart(),
+            self.0.lines.into_into_dart().into_dart(),
+            self.0.safety_reply.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::AssistantTurn
+    for FrbWrapper<crate::api::core::AssistantTurn>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::AssistantTurn>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::AssistantTurn>>
     for crate::api::core::AssistantTurn
 {
-    fn into_into_dart(self) -> crate::api::core::AssistantTurn {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::AssistantTurn> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -62065,19 +62102,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterWaiting>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ChatLine {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::ChatLine> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.role.into_into_dart().into_dart(),
-            self.content.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.content.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::ChatLine {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ChatLine> for crate::api::core::ChatLine {
-    fn into_into_dart(self) -> crate::api::core::ChatLine {
-        self
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::ChatLine>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::ChatLine>>
+    for crate::api::core::ChatLine
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::ChatLine> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -65555,27 +65597,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::LocalFacts>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::LocalProposal {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::LocalProposal> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.message_id.into_into_dart().into_dart(),
-            self.index.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.value.into_into_dart().into_dart(),
-            self.state.into_into_dart().into_dart(),
+            self.0.message_id.into_into_dart().into_dart(),
+            self.0.index.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.value.into_into_dart().into_dart(),
+            self.0.state.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::LocalProposal
+    for FrbWrapper<crate::api::core::LocalProposal>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::LocalProposal>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::LocalProposal>>
     for crate::api::core::LocalProposal
 {
-    fn into_into_dart(self) -> crate::api::core::LocalProposal {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::LocalProposal> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -67693,21 +67735,26 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OvernightItem>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OwnModel {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OwnModel> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.url.into_into_dart().into_dart(),
-            self.model.into_into_dart().into_dart(),
-            self.has_key.into_into_dart().into_dart(),
-            self.cloud.into_into_dart().into_dart(),
+            self.0.url.into_into_dart().into_dart(),
+            self.0.model.into_into_dart().into_dart(),
+            self.0.has_key.into_into_dart().into_dart(),
+            self.0.cloud.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OwnModel {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OwnModel> for crate::api::core::OwnModel {
-    fn into_into_dart(self) -> crate::api::core::OwnModel {
-        self
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::OwnModel>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OwnModel>>
+    for crate::api::core::OwnModel
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OwnModel> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs

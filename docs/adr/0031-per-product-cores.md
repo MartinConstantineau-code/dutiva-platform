@@ -265,6 +265,22 @@ itself remains while shared agent orchestration runs through `Core`; the
 UniFFI `all-products` dependency and product facades beyond Library remain
 ahead.
 
+2026-12-04 — the local/own-assistant records (`OwnModel`, `ChatLine`,
+`AssistantTurn`, `AssistantReply` and `LocalProposal`) move into
+`dutiva-types` as well. Their shapes were already identical across the core
+and both adapters, so `dutiva-core` re-exports them through
+`dutiva_core::assistant`, Flutter uses compile-checked mirrors, UniFFI uses
+remote records, and the adapters pass them straight through rather than
+copying every field. `AssistantEvent` intentionally stays in the core
+because both adapters flatten that enum into their streaming FFI record.
+The generated Dart/Kotlin/Swift shapes are unchanged. Invest's rebuilt
+release WebAssembly is 7,199,822 bytes (2,265,054 after gzip), 104,193
+bytes below the typed-stub measurement; Wellness's is 7,174,472 bytes
+(2,270,588 after gzip), 104,298 below. One Wellness-specific memory test is
+now gated on `journal`, so Invest-only core tests compile and pass. The
+UniFFI `all-products` dependency, the remaining borrowing seam and product
+facades beyond Library remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

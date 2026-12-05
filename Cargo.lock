@@ -991,6 +991,7 @@ version = "0.1.0"
 dependencies = [
  "dutiva-core",
  "dutiva-speech",
+ "dutiva-types",
  "thiserror 2.0.21",
  "uniffi",
 ]
@@ -1008,6 +1009,7 @@ version = "0.1.0"
 dependencies = [
  "dutiva-core",
  "dutiva-speech",
+ "dutiva-types",
  "flutter_rust_bridge",
 ]
 
