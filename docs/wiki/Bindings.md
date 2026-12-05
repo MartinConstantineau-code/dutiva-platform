@@ -3,10 +3,10 @@
 Back to [Home](Home.md). Two adapters expose the same core: one for the
 Flutter apps, one for native Swift and Kotlin clients. Neither holds a
 rule; each converts types and errors. Most of the surface still calls the
-monolithic `dutiva_core::Core`. In Flutter, Library, Careers, Press and Sentinel use
+monolithic `dutiva_core::Core`. In Flutter, Library, Careers, Press, Sentinel and Ops use
 product objects over the owned `dutiva_core::LibraryCore`,
 `dutiva_core::CareersCore`, `dutiva_core::PressCore` and
-`dutiva_core::SentinelCore` facades (ADR-0031).
+`dutiva_core::SentinelCore` and `dutiva_core::OpsCore` facades (ADR-0031).
 In UniFFI, Library, Careers, Press and Sentinel have product objects. Careers'
 stateless résumé helpers remain free functions.
 
@@ -106,15 +106,15 @@ code generator.
   `staticlib`). `src/api/core.rs` is the monolithic Dart-facing surface;
   `DutivaCore` is an opaque handle (`#[frb(opaque)]`). Library, Careers and
   Press also have product adapter modules (`src/api/library.rs`,
-  `src/api/careers.rs`, `src/api/press.rs`, `src/api/sentinel.rs`), whose opaque product objects
+  `src/api/careers.rs`, `src/api/press.rs`, `src/api/sentinel.rs`, `src/api/ops.rs`), whose opaque product objects
   adapt the owned core facades. The product scripts generate only those
   surfaces into `lib/src/rust_library/`, `lib/src/rust_careers/` and
-  `lib/src/rust_press/` and `lib/src/rust_sentinel/`. Library's shelf/own records are flutter_rust_bridge
+  `lib/src/rust_press/` and `lib/src/rust_sentinel/` and `lib/src/rust_ops/`. Library's shelf/own records are flutter_rust_bridge
   mirrors of the facade's own Rust records, so no field-by-field conversion
   glue lives in that adapter. Shared assistant-autonomy, local-assistant,
   bridge and still-overlapping product types keep the monolithic Dart type
   identity through `tool/frb_library_types.py`,
-  `tool/frb_careers_types.py` and `tool/frb_press_types.py` and `tool/frb_sentinel_types.py`; shelf and
+  `tool/frb_careers_types.py` and `tool/frb_press_types.py` and `tool/frb_sentinel_types.py` and `tool/frb_ops_types.py`; shelf and
   Careers types are already product types in `api/library.dart` and
   `api/careers.dart`. Library's product surface uses `--type-64bit-int`:
   file sizes and offsets are bounded far below the web integer range, so
@@ -132,8 +132,9 @@ code generator.
   `DutivaCore.open(...)` or `DutivaCore.preview()`; Library uses
   `RustLibLibrary`/`LibraryCore.openLibrary(...)`, Careers uses
   `RustLibCareers`/`CareersCore.openCareers(...)`, Press uses
-  `RustLibPress`/`PressCore.openPress(...)`, and Sentinel uses
-  `RustLibSentinel`/`SentinelCore.openSentinel(...)`. Every call runs off
+  `RustLibPress`/`PressCore.openPress(...)`, Sentinel uses
+  `RustLibSentinel`/`SentinelCore.openSentinel(...)`, and Ops uses
+  `RustLibOps`/`OpsCore.openOps(...)`. Every call runs off
   the UI thread and returns a `Future`.
 
 Regenerate after changing `rust/src/api`:

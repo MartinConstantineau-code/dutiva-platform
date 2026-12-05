@@ -14,3 +14,6 @@ pub mod press;
 
 #[cfg(feature = "sentinel")]
 pub mod sentinel;
+
+#[cfg(feature = "ops")]
+pub mod ops;

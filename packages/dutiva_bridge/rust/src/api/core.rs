@@ -15900,7 +15900,7 @@ pub struct OpsDoor {
 }
 
 #[cfg(feature = "ops")]
-fn ops_door_out(d: dutiva_core::ops::OpsDoor) -> OpsDoor {
+pub(crate) fn ops_door_out(d: dutiva_core::ops::OpsDoor) -> OpsDoor {
     match d {
         dutiva_core::ops::OpsDoor::Member(m) => OpsDoor {
             needs_organization: false,
@@ -15937,7 +15937,7 @@ pub struct OpsAccount {
 }
 
 #[cfg(feature = "ops")]
-fn ops_account_out(x: dutiva_core::ops_finance::OpsAccount) -> OpsAccount {
+pub(crate) fn ops_account_out(x: dutiva_core::ops_finance::OpsAccount) -> OpsAccount {
     OpsAccount {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -15952,7 +15952,7 @@ fn ops_account_out(x: dutiva_core::ops_finance::OpsAccount) -> OpsAccount {
 }
 
 #[cfg(feature = "ops")]
-fn ops_account_in(x: OpsAccount) -> dutiva_core::ops_finance::OpsAccount {
+pub(crate) fn ops_account_in(x: OpsAccount) -> dutiva_core::ops_finance::OpsAccount {
     dutiva_core::ops_finance::OpsAccount {
         id: x.id,
         entity_id: x.entity_id,
@@ -15995,7 +15995,7 @@ pub struct OpsActivity {
 }
 
 #[cfg(feature = "ops")]
-fn ops_activity_out(x: dutiva_core::ops_relationships::OpsActivity) -> OpsActivity {
+pub(crate) fn ops_activity_out(x: dutiva_core::ops_relationships::OpsActivity) -> OpsActivity {
     OpsActivity {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16013,7 +16013,7 @@ fn ops_activity_out(x: dutiva_core::ops_relationships::OpsActivity) -> OpsActivi
 }
 
 #[cfg(feature = "ops")]
-fn ops_activity_in(x: OpsActivity) -> dutiva_core::ops_relationships::OpsActivity {
+pub(crate) fn ops_activity_in(x: OpsActivity) -> dutiva_core::ops_relationships::OpsActivity {
     dutiva_core::ops_relationships::OpsActivity {
         id: x.id,
         contact_id: x.contact_id,
@@ -16057,7 +16057,7 @@ pub struct OpsApproval {
 }
 
 #[cfg(feature = "ops")]
-fn ops_approval_out(x: dutiva_core::ops_work::OpsApproval) -> OpsApproval {
+pub(crate) fn ops_approval_out(x: dutiva_core::ops_work::OpsApproval) -> OpsApproval {
     OpsApproval {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16101,7 +16101,7 @@ pub struct OpsCapitalCall {
 }
 
 #[cfg(feature = "ops")]
-fn ops_capital_call_out(x: dutiva_core::ops_finance::OpsCapitalCall) -> OpsCapitalCall {
+pub(crate) fn ops_capital_call_out(x: dutiva_core::ops_finance::OpsCapitalCall) -> OpsCapitalCall {
     OpsCapitalCall {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16118,7 +16118,7 @@ fn ops_capital_call_out(x: dutiva_core::ops_finance::OpsCapitalCall) -> OpsCapit
 }
 
 #[cfg(feature = "ops")]
-fn ops_capital_call_in(x: OpsCapitalCall) -> dutiva_core::ops_finance::OpsCapitalCall {
+pub(crate) fn ops_capital_call_in(x: OpsCapitalCall) -> dutiva_core::ops_finance::OpsCapitalCall {
     dutiva_core::ops_finance::OpsCapitalCall {
         id: x.id,
         commitment_id: x.commitment_id,
@@ -16159,7 +16159,7 @@ pub struct OpsCommitment {
 }
 
 #[cfg(feature = "ops")]
-fn ops_commitment_out(x: dutiva_core::ops_finance::OpsCommitment) -> OpsCommitment {
+pub(crate) fn ops_commitment_out(x: dutiva_core::ops_finance::OpsCommitment) -> OpsCommitment {
     OpsCommitment {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16175,7 +16175,7 @@ fn ops_commitment_out(x: dutiva_core::ops_finance::OpsCommitment) -> OpsCommitme
 }
 
 #[cfg(feature = "ops")]
-fn ops_commitment_in(x: OpsCommitment) -> dutiva_core::ops_finance::OpsCommitment {
+pub(crate) fn ops_commitment_in(x: OpsCommitment) -> dutiva_core::ops_finance::OpsCommitment {
     dutiva_core::ops_finance::OpsCommitment {
         id: x.id,
         party_id: x.party_id,
@@ -16221,7 +16221,9 @@ pub struct OpsCommsDraft {
 }
 
 #[cfg(feature = "ops")]
-fn ops_comms_draft_out(x: dutiva_core::ops_relationships::OpsCommsDraft) -> OpsCommsDraft {
+pub(crate) fn ops_comms_draft_out(
+    x: dutiva_core::ops_relationships::OpsCommsDraft,
+) -> OpsCommsDraft {
     OpsCommsDraft {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16240,7 +16242,9 @@ fn ops_comms_draft_out(x: dutiva_core::ops_relationships::OpsCommsDraft) -> OpsC
 }
 
 #[cfg(feature = "ops")]
-fn ops_comms_draft_in(x: OpsCommsDraft) -> dutiva_core::ops_relationships::OpsCommsDraft {
+pub(crate) fn ops_comms_draft_in(
+    x: OpsCommsDraft,
+) -> dutiva_core::ops_relationships::OpsCommsDraft {
     dutiva_core::ops_relationships::OpsCommsDraft {
         id: x.id,
         channel: x.channel,
@@ -16285,7 +16289,7 @@ pub struct OpsCommsLog {
 }
 
 #[cfg(feature = "ops")]
-fn ops_comms_log_out(x: dutiva_core::ops_relationships::OpsCommsLog) -> OpsCommsLog {
+pub(crate) fn ops_comms_log_out(x: dutiva_core::ops_relationships::OpsCommsLog) -> OpsCommsLog {
     OpsCommsLog {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16302,7 +16306,7 @@ fn ops_comms_log_out(x: dutiva_core::ops_relationships::OpsCommsLog) -> OpsComms
 }
 
 #[cfg(feature = "ops")]
-fn ops_comms_log_in(x: OpsCommsLog) -> dutiva_core::ops_relationships::OpsCommsLog {
+pub(crate) fn ops_comms_log_in(x: OpsCommsLog) -> dutiva_core::ops_relationships::OpsCommsLog {
     dutiva_core::ops_relationships::OpsCommsLog {
         id: x.id,
         channel: x.channel,
@@ -16341,7 +16345,7 @@ pub struct OpsCompany {
 }
 
 #[cfg(feature = "ops")]
-fn ops_company_out(x: dutiva_core::ops_relationships::OpsCompany) -> OpsCompany {
+pub(crate) fn ops_company_out(x: dutiva_core::ops_relationships::OpsCompany) -> OpsCompany {
     OpsCompany {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16356,7 +16360,7 @@ fn ops_company_out(x: dutiva_core::ops_relationships::OpsCompany) -> OpsCompany 
 }
 
 #[cfg(feature = "ops")]
-fn ops_company_in(x: OpsCompany) -> dutiva_core::ops_relationships::OpsCompany {
+pub(crate) fn ops_company_in(x: OpsCompany) -> dutiva_core::ops_relationships::OpsCompany {
     dutiva_core::ops_relationships::OpsCompany {
         id: x.id,
         name: x.name,
@@ -16397,7 +16401,7 @@ pub struct OpsContact {
 }
 
 #[cfg(feature = "ops")]
-fn ops_contact_out(x: dutiva_core::ops_relationships::OpsContact) -> OpsContact {
+pub(crate) fn ops_contact_out(x: dutiva_core::ops_relationships::OpsContact) -> OpsContact {
     OpsContact {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16414,7 +16418,7 @@ fn ops_contact_out(x: dutiva_core::ops_relationships::OpsContact) -> OpsContact 
 }
 
 #[cfg(feature = "ops")]
-fn ops_contact_in(x: OpsContact) -> dutiva_core::ops_relationships::OpsContact {
+pub(crate) fn ops_contact_in(x: OpsContact) -> dutiva_core::ops_relationships::OpsContact {
     dutiva_core::ops_relationships::OpsContact {
         id: x.id,
         company_id: x.company_id,
@@ -16467,7 +16471,7 @@ pub struct OpsDeal {
 }
 
 #[cfg(feature = "ops")]
-fn ops_deal_out(x: dutiva_core::ops_finance::OpsDeal) -> OpsDeal {
+pub(crate) fn ops_deal_out(x: dutiva_core::ops_finance::OpsDeal) -> OpsDeal {
     OpsDeal {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16489,7 +16493,7 @@ fn ops_deal_out(x: dutiva_core::ops_finance::OpsDeal) -> OpsDeal {
 }
 
 #[cfg(feature = "ops")]
-fn ops_deal_in(x: OpsDeal) -> dutiva_core::ops_finance::OpsDeal {
+pub(crate) fn ops_deal_in(x: OpsDeal) -> dutiva_core::ops_finance::OpsDeal {
     dutiva_core::ops_finance::OpsDeal {
         id: x.id,
         entity_id: x.entity_id,
@@ -16539,7 +16543,7 @@ pub struct OpsDocument {
 }
 
 #[cfg(feature = "ops")]
-fn ops_document_out(x: dutiva_core::ops_records::OpsDocument) -> OpsDocument {
+pub(crate) fn ops_document_out(x: dutiva_core::ops_records::OpsDocument) -> OpsDocument {
     OpsDocument {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16557,7 +16561,7 @@ fn ops_document_out(x: dutiva_core::ops_records::OpsDocument) -> OpsDocument {
 }
 
 #[cfg(feature = "ops")]
-fn ops_document_in(x: OpsDocument) -> dutiva_core::ops_records::OpsDocument {
+pub(crate) fn ops_document_in(x: OpsDocument) -> dutiva_core::ops_records::OpsDocument {
     dutiva_core::ops_records::OpsDocument {
         id: x.id,
         title: x.title,
@@ -16593,7 +16597,9 @@ pub struct OpsDocumentLink {
 }
 
 #[cfg(feature = "ops")]
-fn ops_document_link_out(x: dutiva_core::ops_records::OpsDocumentLink) -> OpsDocumentLink {
+pub(crate) fn ops_document_link_out(
+    x: dutiva_core::ops_records::OpsDocumentLink,
+) -> OpsDocumentLink {
     OpsDocumentLink {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16606,7 +16612,9 @@ fn ops_document_link_out(x: dutiva_core::ops_records::OpsDocumentLink) -> OpsDoc
 }
 
 #[cfg(feature = "ops")]
-fn ops_document_link_in(x: OpsDocumentLink) -> dutiva_core::ops_records::OpsDocumentLink {
+pub(crate) fn ops_document_link_in(
+    x: OpsDocumentLink,
+) -> dutiva_core::ops_records::OpsDocumentLink {
     dutiva_core::ops_records::OpsDocumentLink {
         id: x.id,
         document_id: x.document_id,
@@ -16643,7 +16651,9 @@ pub struct OpsDocumentVersion {
 }
 
 #[cfg(feature = "ops")]
-fn ops_document_version_out(x: dutiva_core::ops_records::OpsDocumentVersion) -> OpsDocumentVersion {
+pub(crate) fn ops_document_version_out(
+    x: dutiva_core::ops_records::OpsDocumentVersion,
+) -> OpsDocumentVersion {
     OpsDocumentVersion {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16682,7 +16692,7 @@ pub struct OpsEntity {
 }
 
 #[cfg(feature = "ops")]
-fn ops_entity_out(x: dutiva_core::ops_finance::OpsEntity) -> OpsEntity {
+pub(crate) fn ops_entity_out(x: dutiva_core::ops_finance::OpsEntity) -> OpsEntity {
     OpsEntity {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16697,7 +16707,7 @@ fn ops_entity_out(x: dutiva_core::ops_finance::OpsEntity) -> OpsEntity {
 }
 
 #[cfg(feature = "ops")]
-fn ops_entity_in(x: OpsEntity) -> dutiva_core::ops_finance::OpsEntity {
+pub(crate) fn ops_entity_in(x: OpsEntity) -> dutiva_core::ops_finance::OpsEntity {
     dutiva_core::ops_finance::OpsEntity {
         id: x.id,
         legal_name: x.legal_name,
@@ -16738,7 +16748,7 @@ pub struct OpsFiling {
 }
 
 #[cfg(feature = "ops")]
-fn ops_filing_out(x: dutiva_core::ops_governance::OpsFiling) -> OpsFiling {
+pub(crate) fn ops_filing_out(x: dutiva_core::ops_governance::OpsFiling) -> OpsFiling {
     OpsFiling {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16755,7 +16765,7 @@ fn ops_filing_out(x: dutiva_core::ops_governance::OpsFiling) -> OpsFiling {
 }
 
 #[cfg(feature = "ops")]
-fn ops_filing_in(x: OpsFiling) -> dutiva_core::ops_governance::OpsFiling {
+pub(crate) fn ops_filing_in(x: OpsFiling) -> dutiva_core::ops_governance::OpsFiling {
     dutiva_core::ops_governance::OpsFiling {
         id: x.id,
         entity_id: x.entity_id,
@@ -16798,7 +16808,9 @@ pub struct OpsFinanceDecision {
 }
 
 #[cfg(feature = "ops")]
-fn ops_finance_decision_out(x: dutiva_core::ops_finance::OpsFinanceDecision) -> OpsFinanceDecision {
+pub(crate) fn ops_finance_decision_out(
+    x: dutiva_core::ops_finance::OpsFinanceDecision,
+) -> OpsFinanceDecision {
     OpsFinanceDecision {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16815,7 +16827,9 @@ fn ops_finance_decision_out(x: dutiva_core::ops_finance::OpsFinanceDecision) -> 
 }
 
 #[cfg(feature = "ops")]
-fn ops_finance_decision_in(x: OpsFinanceDecision) -> dutiva_core::ops_finance::OpsFinanceDecision {
+pub(crate) fn ops_finance_decision_in(
+    x: OpsFinanceDecision,
+) -> dutiva_core::ops_finance::OpsFinanceDecision {
     dutiva_core::ops_finance::OpsFinanceDecision {
         id: x.id,
         entity_id: x.entity_id,
@@ -16856,7 +16870,9 @@ pub struct OpsGovDecision {
 }
 
 #[cfg(feature = "ops")]
-fn ops_gov_decision_out(x: dutiva_core::ops_governance::OpsGovDecision) -> OpsGovDecision {
+pub(crate) fn ops_gov_decision_out(
+    x: dutiva_core::ops_governance::OpsGovDecision,
+) -> OpsGovDecision {
     OpsGovDecision {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16872,7 +16888,9 @@ fn ops_gov_decision_out(x: dutiva_core::ops_governance::OpsGovDecision) -> OpsGo
 }
 
 #[cfg(feature = "ops")]
-fn ops_gov_decision_in(x: OpsGovDecision) -> dutiva_core::ops_governance::OpsGovDecision {
+pub(crate) fn ops_gov_decision_in(
+    x: OpsGovDecision,
+) -> dutiva_core::ops_governance::OpsGovDecision {
     dutiva_core::ops_governance::OpsGovDecision {
         id: x.id,
         entity_id: x.entity_id,
@@ -16912,7 +16930,7 @@ pub struct OpsGovRecord {
 }
 
 #[cfg(feature = "ops")]
-fn ops_gov_record_out(x: dutiva_core::ops_governance::OpsGovRecord) -> OpsGovRecord {
+pub(crate) fn ops_gov_record_out(x: dutiva_core::ops_governance::OpsGovRecord) -> OpsGovRecord {
     OpsGovRecord {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16928,7 +16946,7 @@ fn ops_gov_record_out(x: dutiva_core::ops_governance::OpsGovRecord) -> OpsGovRec
 }
 
 #[cfg(feature = "ops")]
-fn ops_gov_record_in(x: OpsGovRecord) -> dutiva_core::ops_governance::OpsGovRecord {
+pub(crate) fn ops_gov_record_in(x: OpsGovRecord) -> dutiva_core::ops_governance::OpsGovRecord {
     dutiva_core::ops_governance::OpsGovRecord {
         id: x.id,
         entity_id: x.entity_id,
@@ -16974,7 +16992,7 @@ pub struct OpsHolding {
 }
 
 #[cfg(feature = "ops")]
-fn ops_holding_out(x: dutiva_core::ops_finance::OpsHolding) -> OpsHolding {
+pub(crate) fn ops_holding_out(x: dutiva_core::ops_finance::OpsHolding) -> OpsHolding {
     OpsHolding {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -16993,7 +17011,7 @@ fn ops_holding_out(x: dutiva_core::ops_finance::OpsHolding) -> OpsHolding {
 }
 
 #[cfg(feature = "ops")]
-fn ops_holding_in(x: OpsHolding) -> dutiva_core::ops_finance::OpsHolding {
+pub(crate) fn ops_holding_in(x: OpsHolding) -> dutiva_core::ops_finance::OpsHolding {
     dutiva_core::ops_finance::OpsHolding {
         id: x.id,
         entity_id: x.entity_id,
@@ -17030,7 +17048,7 @@ pub struct OpsHome {
 }
 
 #[cfg(feature = "ops")]
-fn ops_home_out(x: dutiva_core::ops::OpsHome) -> OpsHome {
+pub(crate) fn ops_home_out(x: dutiva_core::ops::OpsHome) -> OpsHome {
     OpsHome {
         tasks_due_today: x.tasks_due_today.into_iter().map(ops_task_out).collect(),
         tasks_overdue: x.tasks_overdue.into_iter().map(ops_task_out).collect(),
@@ -17080,7 +17098,9 @@ pub struct OpsKnowledgeEntry {
 }
 
 #[cfg(feature = "ops")]
-fn ops_knowledge_entry_out(x: dutiva_core::ops_records::OpsKnowledgeEntry) -> OpsKnowledgeEntry {
+pub(crate) fn ops_knowledge_entry_out(
+    x: dutiva_core::ops_records::OpsKnowledgeEntry,
+) -> OpsKnowledgeEntry {
     OpsKnowledgeEntry {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17098,7 +17118,9 @@ fn ops_knowledge_entry_out(x: dutiva_core::ops_records::OpsKnowledgeEntry) -> Op
 }
 
 #[cfg(feature = "ops")]
-fn ops_knowledge_entry_in(x: OpsKnowledgeEntry) -> dutiva_core::ops_records::OpsKnowledgeEntry {
+pub(crate) fn ops_knowledge_entry_in(
+    x: OpsKnowledgeEntry,
+) -> dutiva_core::ops_records::OpsKnowledgeEntry {
     dutiva_core::ops_records::OpsKnowledgeEntry {
         id: x.id,
         title: x.title,
@@ -17152,7 +17174,7 @@ pub struct OpsMembership {
 }
 
 #[cfg(feature = "ops")]
-fn ops_membership_out(x: dutiva_core::ops::OpsMembership) -> OpsMembership {
+pub(crate) fn ops_membership_out(x: dutiva_core::ops::OpsMembership) -> OpsMembership {
     OpsMembership {
         manages: x.manages(),
         modules_read: x.modules_read(),
@@ -17199,7 +17221,7 @@ pub struct OpsMovement {
 }
 
 #[cfg(feature = "ops")]
-fn ops_movement_out(x: dutiva_core::ops_finance::OpsMovement) -> OpsMovement {
+pub(crate) fn ops_movement_out(x: dutiva_core::ops_finance::OpsMovement) -> OpsMovement {
     OpsMovement {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17215,7 +17237,7 @@ fn ops_movement_out(x: dutiva_core::ops_finance::OpsMovement) -> OpsMovement {
 }
 
 #[cfg(feature = "ops")]
-fn ops_movement_in(x: OpsMovement) -> dutiva_core::ops_finance::OpsMovement {
+pub(crate) fn ops_movement_in(x: OpsMovement) -> dutiva_core::ops_finance::OpsMovement {
     dutiva_core::ops_finance::OpsMovement {
         id: x.id,
         account_id: x.account_id,
@@ -17257,7 +17279,7 @@ pub struct OpsNotification {
 }
 
 #[cfg(feature = "ops")]
-fn ops_notification_out(x: dutiva_core::ops::OpsNotification) -> OpsNotification {
+pub(crate) fn ops_notification_out(x: dutiva_core::ops::OpsNotification) -> OpsNotification {
     OpsNotification {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17299,7 +17321,7 @@ pub struct OpsOfficer {
 }
 
 #[cfg(feature = "ops")]
-fn ops_officer_out(x: dutiva_core::ops_governance::OpsOfficer) -> OpsOfficer {
+pub(crate) fn ops_officer_out(x: dutiva_core::ops_governance::OpsOfficer) -> OpsOfficer {
     OpsOfficer {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17315,7 +17337,7 @@ fn ops_officer_out(x: dutiva_core::ops_governance::OpsOfficer) -> OpsOfficer {
 }
 
 #[cfg(feature = "ops")]
-fn ops_officer_in(x: OpsOfficer) -> dutiva_core::ops_governance::OpsOfficer {
+pub(crate) fn ops_officer_in(x: OpsOfficer) -> dutiva_core::ops_governance::OpsOfficer {
     dutiva_core::ops_governance::OpsOfficer {
         id: x.id,
         entity_id: x.entity_id,
@@ -17361,7 +17383,9 @@ pub struct OpsOpportunity {
 }
 
 #[cfg(feature = "ops")]
-fn ops_opportunity_out(x: dutiva_core::ops_relationships::OpsOpportunity) -> OpsOpportunity {
+pub(crate) fn ops_opportunity_out(
+    x: dutiva_core::ops_relationships::OpsOpportunity,
+) -> OpsOpportunity {
     OpsOpportunity {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17380,7 +17404,9 @@ fn ops_opportunity_out(x: dutiva_core::ops_relationships::OpsOpportunity) -> Ops
 }
 
 #[cfg(feature = "ops")]
-fn ops_opportunity_in(x: OpsOpportunity) -> dutiva_core::ops_relationships::OpsOpportunity {
+pub(crate) fn ops_opportunity_in(
+    x: OpsOpportunity,
+) -> dutiva_core::ops_relationships::OpsOpportunity {
     dutiva_core::ops_relationships::OpsOpportunity {
         id: x.id,
         company_id: x.company_id,
@@ -17423,7 +17449,7 @@ pub struct OpsParty {
 }
 
 #[cfg(feature = "ops")]
-fn ops_party_out(x: dutiva_core::ops_finance::OpsParty) -> OpsParty {
+pub(crate) fn ops_party_out(x: dutiva_core::ops_finance::OpsParty) -> OpsParty {
     OpsParty {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17439,7 +17465,7 @@ fn ops_party_out(x: dutiva_core::ops_finance::OpsParty) -> OpsParty {
 }
 
 #[cfg(feature = "ops")]
-fn ops_party_in(x: OpsParty) -> dutiva_core::ops_finance::OpsParty {
+pub(crate) fn ops_party_in(x: OpsParty) -> dutiva_core::ops_finance::OpsParty {
     dutiva_core::ops_finance::OpsParty {
         id: x.id,
         name: x.name,
@@ -17475,7 +17501,7 @@ pub struct OpsPlan {
 }
 
 #[cfg(feature = "ops")]
-fn ops_plan_out(x: dutiva_core::ops_work::OpsPlan) -> OpsPlan {
+pub(crate) fn ops_plan_out(x: dutiva_core::ops_work::OpsPlan) -> OpsPlan {
     OpsPlan {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17489,7 +17515,7 @@ fn ops_plan_out(x: dutiva_core::ops_work::OpsPlan) -> OpsPlan {
 }
 
 #[cfg(feature = "ops")]
-fn ops_plan_in(x: OpsPlan) -> dutiva_core::ops_work::OpsPlan {
+pub(crate) fn ops_plan_in(x: OpsPlan) -> dutiva_core::ops_work::OpsPlan {
     dutiva_core::ops_work::OpsPlan {
         id: x.id,
         title: x.title,
@@ -17525,7 +17551,7 @@ pub struct OpsPlanStep {
 }
 
 #[cfg(feature = "ops")]
-fn ops_plan_step_out(x: dutiva_core::ops_work::OpsPlanStep) -> OpsPlanStep {
+pub(crate) fn ops_plan_step_out(x: dutiva_core::ops_work::OpsPlanStep) -> OpsPlanStep {
     OpsPlanStep {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17540,7 +17566,7 @@ fn ops_plan_step_out(x: dutiva_core::ops_work::OpsPlanStep) -> OpsPlanStep {
 }
 
 #[cfg(feature = "ops")]
-fn ops_plan_step_in(x: OpsPlanStep) -> dutiva_core::ops_work::OpsPlanStep {
+pub(crate) fn ops_plan_step_in(x: OpsPlanStep) -> dutiva_core::ops_work::OpsPlanStep {
     dutiva_core::ops_work::OpsPlanStep {
         id: x.id,
         plan_id: x.plan_id,
@@ -17579,7 +17605,9 @@ pub struct OpsShareholder {
 }
 
 #[cfg(feature = "ops")]
-fn ops_shareholder_out(x: dutiva_core::ops_governance::OpsShareholder) -> OpsShareholder {
+pub(crate) fn ops_shareholder_out(
+    x: dutiva_core::ops_governance::OpsShareholder,
+) -> OpsShareholder {
     OpsShareholder {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17595,7 +17623,7 @@ fn ops_shareholder_out(x: dutiva_core::ops_governance::OpsShareholder) -> OpsSha
 }
 
 #[cfg(feature = "ops")]
-fn ops_shareholder_in(x: OpsShareholder) -> dutiva_core::ops_governance::OpsShareholder {
+pub(crate) fn ops_shareholder_in(x: OpsShareholder) -> dutiva_core::ops_governance::OpsShareholder {
     dutiva_core::ops_governance::OpsShareholder {
         id: x.id,
         entity_id: x.entity_id,
@@ -17645,7 +17673,7 @@ pub struct OpsTask {
 }
 
 #[cfg(feature = "ops")]
-fn ops_task_out(x: dutiva_core::ops_work::OpsTask) -> OpsTask {
+pub(crate) fn ops_task_out(x: dutiva_core::ops_work::OpsTask) -> OpsTask {
     OpsTask {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17666,7 +17694,7 @@ fn ops_task_out(x: dutiva_core::ops_work::OpsTask) -> OpsTask {
 }
 
 #[cfg(feature = "ops")]
-fn ops_task_in(x: OpsTask) -> dutiva_core::ops_work::OpsTask {
+pub(crate) fn ops_task_in(x: OpsTask) -> dutiva_core::ops_work::OpsTask {
     dutiva_core::ops_work::OpsTask {
         id: x.id,
         title: x.title,
@@ -17711,7 +17739,7 @@ pub struct OpsWorkflow {
 }
 
 #[cfg(feature = "ops")]
-fn ops_workflow_out(x: dutiva_core::ops_work::OpsWorkflow) -> OpsWorkflow {
+pub(crate) fn ops_workflow_out(x: dutiva_core::ops_work::OpsWorkflow) -> OpsWorkflow {
     OpsWorkflow {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17727,7 +17755,7 @@ fn ops_workflow_out(x: dutiva_core::ops_work::OpsWorkflow) -> OpsWorkflow {
 }
 
 #[cfg(feature = "ops")]
-fn ops_workflow_in(x: OpsWorkflow) -> dutiva_core::ops_work::OpsWorkflow {
+pub(crate) fn ops_workflow_in(x: OpsWorkflow) -> dutiva_core::ops_work::OpsWorkflow {
     dutiva_core::ops_work::OpsWorkflow {
         id: x.id,
         title: x.title,
