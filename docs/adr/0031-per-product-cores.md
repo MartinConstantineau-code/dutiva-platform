@@ -937,8 +937,10 @@ surface.
 - A core API change is written once; the adapters are regenerated, not
   edited. The parity rule in `check_docs.dart` checks generated output
   instead of hand-written pairs.
-- Moving 987 functions is weeks of work. Doing it product by product
-  keeps the tree releasable after each step.
+- Product implementation rules run through narrow borrowing contexts. The
+  crate-private `Core` methods that remain are shared store, sync, account,
+  memory and assistant services or product-context constructors, not a
+  behavior surface adapters may call.
 
 ## Build order
 
