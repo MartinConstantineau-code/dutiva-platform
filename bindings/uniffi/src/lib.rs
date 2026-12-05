@@ -243,28 +243,6 @@ pub enum MiraEventKind {
     Done,
 }
 
-/// Something Mira proposed in a reply.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct MiraProposal {
-    /// Its place in the reply, for keeping or declining it.
-    pub index: u32,
-    /// `memory`, `guide_line`, `exercise`, `screening` or `path`.
-    pub kind: String,
-    pub content: Option<String>,
-    /// For a guide line: `s1`..`s9`, never `s6`.
-    pub guide_section: Option<String>,
-    /// For a guide line: `sign`, `move`, `reason` or `note`.
-    pub guide_kind: Option<String>,
-    /// For an exercise: its slug.
-    pub exercise_slug: Option<String>,
-    /// For a path: its slug.
-    pub path_slug: Option<String>,
-    /// `pending`, `accepted` or `declined`.
-    pub status: String,
-    /// For a kept memory: `account` or `device`.
-    pub scope: Option<String>,
-}
-
 /// One event while Mira answers. Fields beyond `kind` are filled as the
 /// kind says.
 #[derive(Debug, Clone, uniffi::Record)]
@@ -277,69 +255,6 @@ pub struct MiraEvent {
     /// A `delta` or `replace` the server marked part of a safety reply
     /// (ADR-0004, decision 4): pass it to the call's `reply_delta`.
     pub safety: bool,
-}
-
-/// One message in the conversation.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct MiraMessage {
-    pub id: String,
-    /// `member` or `mira`.
-    pub role: String,
-    pub content: String,
-    pub created_at: String,
-    pub proposals: Vec<MiraProposal>,
-    /// Photos the member's message carried (never the photos).
-    pub image_count: u32,
-    /// The knowledge a knowledge-backed reply named — only a `mira`
-    /// message's.
-    pub sources: Vec<MiraSource>,
-}
-
-/// One knowledge entry a reply cited: a member read (the library), a
-/// topic (the Knowledge Centre) or a corpus source (its original).
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct MiraSource {
-    /// The read's, chunk's or topic page's slug.
-    pub slug: String,
-    /// Its title, shown to the member.
-    pub title: String,
-    /// `member`, `corpus` or `topic`.
-    pub kind: String,
-    /// Who published it (corpus sources).
-    pub source_label: Option<String>,
-    /// Where the original lives (corpus sources).
-    pub source_url: Option<String>,
-}
-
-/// A page of the conversation, oldest first.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct MiraPage {
-    pub messages: Vec<MiraMessage>,
-    /// Earlier messages exist: ask with `before` = the first one's time.
-    pub has_more: bool,
-}
-
-/// A crisis turn the device still holds unsent (ADR-0005, decision 3),
-/// in the encrypted vault: it survives a restart and goes when the
-/// network returns, until it is stale.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct MiraUnsent {
-    /// The thread the turn belongs to.
-    pub thread_id: String,
-    /// The member's words, trimmed (may be empty when photos carry it).
-    pub text: String,
-    /// `en` or `fr`.
-    pub lang: String,
-    /// The photos as picked, at most three.
-    pub photos: Vec<Vec<u8>>,
-    /// The crisis flags the device's rule found in the words.
-    pub self_harm: bool,
-    /// Harm-to-others flag.
-    pub others: bool,
-    /// When it was held (RFC 3339).
-    pub held_at: String,
-    /// Past the core's age limit: it no longer sends by itself.
-    pub stale: bool,
 }
 
 /// What `mira_retry_unsent` did.
@@ -356,20 +271,6 @@ pub enum MiraRetry {
     Stale,
     /// Nothing is held for the thread.
     NotHeld,
-}
-
-fn proposal(p: dutiva_core::MiraProposal) -> MiraProposal {
-    MiraProposal {
-        index: p.index,
-        kind: p.kind,
-        content: p.content,
-        guide_section: p.guide_section,
-        guide_kind: p.guide_kind,
-        exercise_slug: p.exercise_slug,
-        path_slug: p.path_slug,
-        status: p.status,
-        scope: p.scope,
-    }
 }
 
 fn mira_event(e: dutiva_core::MiraEvent) -> MiraEvent {
@@ -408,39 +309,228 @@ fn mira_event(e: dutiva_core::MiraEvent) -> MiraEvent {
         } => {
             out.kind = MiraEventKind::Done;
             out.message_id = Some(message_id);
-            out.proposals = proposals.into_iter().map(proposal).collect();
+            out.proposals = proposals;
         }
     }
     out
 }
 
-fn mira_page(p: dutiva_core::MiraPage) -> MiraPage {
-    MiraPage {
-        messages: p
-            .messages
-            .into_iter()
-            .map(|m| MiraMessage {
-                id: m.id,
-                role: m.role,
-                content: m.content,
-                created_at: m.created_at,
-                image_count: m.image_count,
-                proposals: m.proposals.into_iter().map(proposal).collect(),
-                sources: m
-                    .sources
-                    .into_iter()
-                    .map(|s| MiraSource {
-                        slug: s.slug,
-                        title: s.title,
-                        kind: s.kind,
-                        source_label: s.source_label,
-                        source_url: s.source_url,
-                    })
-                    .collect(),
-            })
-            .collect(),
-        has_more: p.has_more,
-    }
+pub use dutiva_types::wellness::{
+    ExerciseAnswer, GuideLine, GuideVersion, MiraMessage, MiraPage, MiraProposal, MiraSource,
+    MiraThreadSummary, MiraUnsent, OwnVoice, PathEnrollment,
+};
+
+// UniFFI's remote records mirror the shared Wellness types. Their shapes
+// are compile-checked and no field-by-field conversion is needed.
+
+/// Something Mira proposed. Only `memory` proposals can be kept natively
+/// for now; the others wait for their screens.
+#[uniffi::remote(Record)]
+pub struct MiraProposal {
+    /// Its place in the reply's list, for keeping or declining it.
+    pub index: u32,
+    /// `memory`, `guide_line`, `exercise`, `screening` or `path`.
+    pub kind: String,
+    /// The proposed words (a memory or a guide line).
+    pub content: Option<String>,
+    /// For a guide line: the section (`s1`..`s9`, never `s6`).
+    pub guide_section: Option<String>,
+    /// For a guide line: its kind (`sign`, `move`, `reason`, `note`).
+    pub guide_kind: Option<String>,
+    /// For an exercise: its slug in the catalogue.
+    pub exercise_slug: Option<String>,
+    /// For a path: its slug in the catalogue.
+    pub path_slug: Option<String>,
+    /// `pending`, `accepted` or `declined`.
+    pub status: String,
+    /// For a kept memory: `account` or `device`.
+    pub scope: Option<String>,
+}
+
+/// One message in the conversation.
+#[uniffi::remote(Record)]
+pub struct MiraMessage {
+    /// The server's id.
+    pub id: String,
+    /// `member` or `mira`.
+    pub role: String,
+    /// The words, as stored (Mira's are the guarded, final text).
+    pub content: String,
+    /// RFC 3339.
+    pub created_at: String,
+    /// What Mira proposed in this reply, with the member's answer.
+    pub proposals: Vec<MiraProposal>,
+    /// Photos the member's message carried (the server keeps the count,
+    /// never the photos).
+    pub image_count: u32,
+    /// The knowledge a knowledge-backed reply named at its end — only a
+    /// `mira` message carries them, whatever a member's `meta` holds.
+    pub sources: Vec<MiraSource>,
+}
+
+/// One knowledge entry a reply cited (`meta.sources`): what the reply
+/// drew on, so the member can read it too. A member read opens the
+/// library, a topic its Knowledge Centre page, and a corpus source the
+/// original it names.
+#[uniffi::remote(Record)]
+pub struct MiraSource {
+    /// The read's, chunk's or topic page's slug.
+    pub slug: String,
+    /// Its title, shown to the member.
+    pub title: String,
+    /// `member`, `corpus` or `topic` — anything else is dropped.
+    pub kind: String,
+    /// Who published it (corpus sources); the wire's `sourceLabel`.
+    pub source_label: Option<String>,
+    /// Where the original lives (corpus sources); `sourceUrl`.
+    pub source_url: Option<String>,
+}
+
+/// A page of the conversation, oldest first.
+#[uniffi::remote(Record)]
+pub struct MiraPage {
+    /// The messages, oldest first.
+    pub messages: Vec<MiraMessage>,
+    /// Earlier messages exist: ask again with `before` = the first one's time.
+    pub has_more: bool,
+}
+
+/// A crisis turn the device still holds unsent (ADR-0005, decision 3):
+/// written before the send is tried, cleared when the turn lands or the
+/// member removes it. One per thread, in the encrypted vault, so a
+/// restart loses neither the member's words nor the route it took.
+#[uniffi::remote(Record)]
+pub struct MiraUnsent {
+    /// The thread the turn belongs to — empty when the member wrote it
+    /// before any thread could be had (Mira opened offline); the next
+    /// [`Core::mira_thread`] moves it onto the real one.
+    pub thread_id: String,
+    /// The member's words, trimmed (may be empty when photos carry it).
+    pub text: String,
+    /// `en` or `fr`.
+    pub lang: String,
+    /// The photos as picked, at most [`MAX_PHOTOS`].
+    pub photos: Vec<Vec<u8>>,
+    /// The crisis flags the device's rule found in the words.
+    pub self_harm: bool,
+    /// Harm-to-others flag.
+    pub others: bool,
+    /// When it was held (RFC 3339).
+    pub held_at: String,
+    /// Held longer than [`UNSENT_MAX_AGE_SECS`]: it no longer sends by
+    /// itself — the bubble offers "Send now" and "Remove" instead.
+    pub stale: bool,
+}
+
+/// One line as the guide shows it.
+#[uniffi::remote(Record)]
+pub struct GuideLine {
+    /// The device's id, kept by the server.
+    pub id: String,
+    /// `s1`..`s9`.
+    pub section: String,
+    /// `sign`, `move`, `reason`, `note` or `letter`.
+    pub kind: String,
+    /// The member's words.
+    pub body: String,
+    /// For a day-modes line: `full`, `steady` or `low`.
+    pub mode: Option<String>,
+    /// `member`, or `mira_proposed` for a line the member took from Mira.
+    pub source: String,
+    /// Not affirmed for [`STILL_TRUE_DAYS`]: ask "Still true?".
+    pub still_true_due: bool,
+    /// Saved here; the server does not have this version yet.
+    pub pending_sync: bool,
+    /// What it points at: `practice`, `exercise`, `path`, `read`, `habit`
+    /// or `record`, with [`GuideLine::link_ref`].
+    pub link_type: Option<String>,
+    /// The linked thing's id or slug.
+    pub link_ref: Option<String>,
+    /// For a move in s5: the sign it answers (a live sign only).
+    pub pair_id: Option<String>,
+    /// "In my provider notes" (s9, s5 and s8 lines only).
+    pub provider_include: bool,
+}
+
+/// One earlier version of the guide.
+#[uniffi::remote(Record)]
+pub struct GuideVersion {
+    /// Its id.
+    pub id: String,
+    /// When it was kept (RFC 3339).
+    pub created_at: String,
+    /// `restore` for a version made by bringing one back; else none.
+    pub reason: Option<String>,
+    /// How many lines it holds.
+    pub line_count: u32,
+}
+
+/// One step's answer, for the reflection a finished run keeps.
+#[uniffi::remote(Record)]
+pub struct ExerciseAnswer {
+    /// The step as shown.
+    pub step: String,
+    /// What the member wrote (blank is no answer).
+    pub note: String,
+}
+
+/// The member on a path.
+#[uniffi::remote(Record)]
+pub struct PathEnrollment {
+    /// The enrolment's id.
+    pub id: String,
+    /// The path.
+    pub path_id: String,
+    /// `active` or `finished` (`dropped` ones are not shown).
+    pub status: String,
+    /// The steps checked so far.
+    pub done_positions: Vec<u32>,
+    /// RFC 3339.
+    pub started_at: String,
+    /// RFC 3339, when the last step was checked; `None` while the path
+    /// is active. The server writes it when a path finishes (and clears
+    /// it when one reopens), and the read brings it back, so a finished
+    /// path can be dated by its finish, never its start. A finished
+    /// path with no finish date names no moment.
+    pub finished_at: Option<String>,
+}
+
+/// The member's own provider, as the settings screen shows it.
+#[uniffi::remote(Record)]
+pub struct OwnVoice {
+    /// The API's base, as kept (`https://openrouter.ai/api/v1`).
+    pub url: String,
+    /// Its host, for the screen's plain words ("goes to openrouter.ai").
+    pub host: String,
+    /// A key is kept (never shown again).
+    pub has_key: bool,
+    /// The speaking model (`openai/gpt-4o-mini-tts`).
+    pub tts_model: String,
+    /// The voice's name at that provider (`alloy`).
+    pub voice: String,
+    /// The listening model (`openai/whisper-1`).
+    pub stt_model: String,
+    /// Her voice is the member's provider.
+    pub speak: bool,
+    /// Her ears are the member's provider.
+    pub listen: bool,
+}
+
+/// One conversation, for the list of them.
+#[uniffi::remote(Record)]
+pub struct MiraThreadSummary {
+    /// The server's id.
+    pub id: String,
+    /// Its title, when it has one of its own (not the default).
+    pub title: Option<String>,
+    /// Its newest message as plain text, at most about 60 characters.
+    pub preview: Option<String>,
+    /// Who wrote that message (`member` or `mira`).
+    pub preview_role: Option<String>,
+    /// That message carried a photo.
+    pub has_photo: bool,
+    /// When it was last active (RFC 3339).
+    pub last_at: String,
 }
 
 /// Receives Mira's answer as it streams. Return false to stop reading.
@@ -466,32 +556,6 @@ pub trait LiveListener: Send + Sync {
     fn on_event(&self, event: LiveEvent) -> bool;
 }
 
-/// One field-guide line.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct GuideLine {
-    pub id: String,
-    /// `s1`..`s9`.
-    pub section: String,
-    /// `sign`, `move`, `reason`, `note` or `letter`.
-    pub kind: String,
-    pub body: String,
-    /// For a day-modes line (s4): `full`, `steady` or `low`.
-    pub mode: Option<String>,
-    /// `member`, or `mira_proposed` for a line taken from Mira.
-    pub source: String,
-    /// Not affirmed for 120 days: ask "Still true?".
-    pub still_true_due: bool,
-    pub pending_sync: bool,
-    /// What it points at (`practice`, `exercise`, `path`, `read`, `habit`,
-    /// `record`), with `link_ref`.
-    pub link_type: Option<String>,
-    pub link_ref: Option<String>,
-    /// For a move in s5: the sign it answers.
-    pub pair_id: Option<String>,
-    /// In the provider notes (s9, s5, s8 lines).
-    pub provider_include: bool,
-}
-
 /// The field guide: every live line in order, and the sections Mira may
 /// read (never `s6`).
 #[derive(Debug, Clone, uniffi::Record)]
@@ -502,24 +566,7 @@ pub struct Guide {
 
 fn guide_view(g: dutiva_core::GuideView) -> Guide {
     Guide {
-        lines: g
-            .lines
-            .into_iter()
-            .map(|l| GuideLine {
-                id: l.id,
-                section: l.section,
-                kind: l.kind,
-                body: l.body,
-                mode: l.mode,
-                source: l.source,
-                still_true_due: l.still_true_due,
-                pending_sync: l.pending_sync,
-                link_type: l.link_type,
-                link_ref: l.link_ref,
-                pair_id: l.pair_id,
-                provider_include: l.provider_include,
-            })
-            .collect(),
+        lines: g.lines,
         shared: g.shared,
     }
 }
@@ -559,13 +606,6 @@ fn exercise(e: dutiva_core::practice::Exercise) -> Exercise {
     }
 }
 
-/// One step's answer, for the reflection a finished run keeps.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct ExerciseAnswer {
-    pub step: String,
-    pub note: String,
-}
-
 /// A run Mira suggested and the member started.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct ExerciseRun {
@@ -595,17 +635,6 @@ pub struct GrowthPath {
     pub summary_fr: String,
     pub theme: String,
     pub steps: Vec<PathStep>,
-}
-
-/// The member on a path (`active` or `finished`).
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct PathEnrollment {
-    pub id: String,
-    pub path_id: String,
-    pub status: String,
-    pub done_positions: Vec<u32>,
-    pub started_at: String,
-    pub finished_at: Option<String>,
 }
 
 /// The paths and the member's place on them.
@@ -642,18 +671,7 @@ fn paths_view(v: dutiva_core::practice::PathsView) -> Paths {
                     .collect(),
             })
             .collect(),
-        enrollments: v
-            .enrollments
-            .into_iter()
-            .map(|e| PathEnrollment {
-                id: e.id,
-                path_id: e.path_id,
-                status: e.status,
-                done_positions: e.done_positions,
-                started_at: e.started_at,
-                finished_at: e.finished_at,
-            })
-            .collect(),
+        enrollments: v.enrollments,
     }
 }
 
@@ -1178,59 +1196,12 @@ pub struct CommunityPulse {
     pub rooms: Vec<CommunityRoomPulse>,
 }
 
-/// The member's own speech provider (ADR-0014): where it is, whether a
-/// key is kept (never the key), the models, and the two switches.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct OwnVoice {
-    pub url: String,
-    /// The provider's host, for the screen's plain words.
-    pub host: String,
-    pub has_key: bool,
-    pub tts_model: String,
-    /// The voice's name at that provider.
-    pub voice: String,
-    pub stt_model: String,
-    /// Her voice is the member's provider.
-    pub speak: bool,
-    /// Her ears are the member's provider.
-    pub listen: bool,
-}
-
-impl From<dutiva_core::OwnVoice> for OwnVoice {
-    fn from(o: dutiva_core::OwnVoice) -> Self {
-        Self {
-            url: o.url,
-            host: o.host,
-            has_key: o.has_key,
-            tts_model: o.tts_model,
-            voice: o.voice,
-            stt_model: o.stt_model,
-            speak: o.speak,
-            listen: o.listen,
-        }
-    }
-}
-
 /// One sentence in the member's own voice: its lip track (JSON, version 1)
 /// and its WAV.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct OwnSpeechPart {
     pub track: String,
     pub wav: Vec<u8>,
-}
-
-/// One of the member's conversations with Mira, for the list.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct MiraThreadSummary {
-    pub id: String,
-    /// Its own title, when it has one.
-    pub title: Option<String>,
-    /// Its newest message as one plain line.
-    pub preview: Option<String>,
-    /// `member` or `mira`.
-    pub preview_role: Option<String>,
-    pub has_photo: bool,
-    pub last_at: String,
 }
 
 /// The member's answer on one of Mira's replies.
@@ -1346,16 +1317,6 @@ pub struct RecordLine {
     pub title: String,
     pub occurred_on: Option<String>,
     pub note: Option<String>,
-}
-
-/// One earlier version of the field guide.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct GuideVersion {
-    pub id: String,
-    pub created_at: String,
-    /// `restore` for one made by bringing another back.
-    pub reason: Option<String>,
-    pub line_count: u32,
 }
 
 /// A check-in note in the provider notes.
@@ -8079,13 +8040,6 @@ impl DutivaCore {
         answers: Vec<ExerciseAnswer>,
         closing: Option<String>,
     ) -> Result<()> {
-        let answers: Vec<_> = answers
-            .into_iter()
-            .map(|a| dutiva_core::practice::ExerciseAnswer {
-                step: a.step,
-                note: a.note,
-            })
-            .collect();
         Ok(self
             .0
             .finish_exercise(&run_id, &answers, closing.as_deref())?)
@@ -9344,17 +9298,7 @@ impl DutivaCore {
     /// # Errors
     /// The online errors.
     pub fn guide_versions(&self) -> Result<Vec<GuideVersion>> {
-        Ok(self
-            .0
-            .guide_versions()?
-            .into_iter()
-            .map(|v| GuideVersion {
-                id: v.id,
-                created_at: v.created_at,
-                reason: v.reason,
-                line_count: v.line_count,
-            })
-            .collect())
+        Ok(self.0.guide_versions()?)
     }
 
     /// Brings an earlier version back; the result is kept as a new one.
@@ -9477,9 +9421,7 @@ impl DutivaCore {
     /// # Errors
     /// As `mira_thread`.
     pub fn mira_messages(&self, thread_id: String, before: Option<String>) -> Result<MiraPage> {
-        Ok(mira_page(
-            self.0.mira_messages(&thread_id, before.as_deref())?,
-        ))
+        Ok(self.0.mira_messages(&thread_id, before.as_deref())?)
     }
 
     /// Watches `topic` (`space`/`note_thread` with an id, `member`
@@ -9511,19 +9453,7 @@ impl DutivaCore {
     /// # Errors
     /// `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
     pub fn mira_threads(&self) -> Result<Vec<MiraThreadSummary>> {
-        Ok(self
-            .0
-            .mira_threads()?
-            .into_iter()
-            .map(|t| MiraThreadSummary {
-                id: t.id,
-                title: t.title,
-                preview: t.preview,
-                preview_role: t.preview_role,
-                has_photo: t.has_photo,
-                last_at: t.last_at,
-            })
-            .collect())
+        Ok(self.0.mira_threads()?)
     }
 
     /// A new conversation (the newest is reused while empty); its id.
@@ -9623,7 +9553,7 @@ impl DutivaCore {
     /// # Errors
     /// `InvalidMessage` for another product.
     pub fn own_voice(&self) -> Result<Option<OwnVoice>> {
-        Ok(self.0.own_voice()?.map(OwnVoice::from))
+        Ok(self.0.own_voice()?)
     }
 
     /// Keeps the member's own provider: `https` anywhere or `http` at a private
@@ -9744,19 +9674,7 @@ impl DutivaCore {
     /// # Errors
     /// `InvalidMessage` for a malformed id or a product without Mira.
     pub fn mira_unsent(&self, thread_id: Option<String>) -> Result<Option<MiraUnsent>> {
-        Ok(self
-            .0
-            .mira_unsent(thread_id.as_deref())?
-            .map(|u| MiraUnsent {
-                thread_id: u.thread_id,
-                text: u.text,
-                lang: u.lang,
-                photos: u.photos,
-                self_harm: u.self_harm,
-                others: u.others,
-                held_at: u.held_at,
-                stale: u.stale,
-            }))
+        Ok(self.0.mira_unsent(thread_id.as_deref())?)
     }
 
     /// Forgets the held turn: the send landed, or the member removed it.

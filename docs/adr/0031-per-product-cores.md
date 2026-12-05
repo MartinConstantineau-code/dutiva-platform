@@ -383,6 +383,23 @@ from the shared records. Invest's rebuilt release WebAssembly is
 measurement. UniFFI's `all-products` dependency, the remaining borrowing
 seam and product facades beyond Library remain ahead.
 
+2026-12-05 — Wellness's assistant and guidance exact-shape facade records
+move into `dutiva-types`: Mira's proposal, message, source, page, unsent
+and thread-summary records; the member's own speech-provider settings; the
+field-guide line and version records; and practice's exercise-answer and
+path-enrollment records. `dutiva-core` re-exports them at the same module
+paths, Flutter uses compile-checked mirrors and UniFFI remote records,
+deleting the matching field-by-field conversion glue from both adapters.
+Mira's streaming event intentionally remains an adapter conversion because
+both FFI surfaces flatten its enum, and voice/speech/lipsync runtime types
+remain in the core because they carry behavior. Generated Kotlin/Swift
+shapes are unchanged apart from documentation and ordering; generated Dart
+fields and constructors are unchanged, with richer documentation carried
+from the shared records. Wellness's rebuilt release WebAssembly is
+7,163,039 bytes (2,276,932 after gzip), 115,731 below the typed-stub
+measurement. UniFFI's `all-products` dependency, the remaining borrowing
+seam and product facades beyond Library remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

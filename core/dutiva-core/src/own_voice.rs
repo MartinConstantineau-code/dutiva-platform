@@ -32,6 +32,8 @@ use crate::http::{Client, Method, Request};
 use crate::lipsync::{estimate_track, next_sentence, spoken_text, track_json};
 use crate::model_api::private_endpoint;
 
+pub use dutiva_types::wellness::OwnVoice;
+
 /// The member's own voice: a voice of its own for the call (ADR-0004).
 pub const OWN_VOICE: &str = "own@1";
 
@@ -53,27 +55,6 @@ const CALL_TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_AUDIO_BYTES: u64 = 3_000_000;
 /// The longest line sent to a provider, as the service's own limit.
 const MAX_SAY_CHARS: usize = 4_000;
-
-/// The member's own provider, as the settings screen shows it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct OwnVoice {
-    /// The API's base, as kept (`https://openrouter.ai/api/v1`).
-    pub url: String,
-    /// Its host, for the screen's plain words ("goes to openrouter.ai").
-    pub host: String,
-    /// A key is kept (never shown again).
-    pub has_key: bool,
-    /// The speaking model (`openai/gpt-4o-mini-tts`).
-    pub tts_model: String,
-    /// The voice's name at that provider (`alloy`).
-    pub voice: String,
-    /// The listening model (`openai/whisper-1`).
-    pub stt_model: String,
-    /// Her voice is the member's provider.
-    pub speak: bool,
-    /// Her ears are the member's provider.
-    pub listen: bool,
-}
 
 /// The address a member's provider may have: `https` anywhere, or `http`
 /// at a private address only. The base is kept without a trailing `/`.

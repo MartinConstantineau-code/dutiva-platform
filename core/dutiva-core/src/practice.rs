@@ -23,6 +23,8 @@ use serde_json::{Value, json};
 use crate::api::Core;
 use crate::error::{CoreError, Result};
 
+pub use dutiva_types::wellness::{ExerciseAnswer, PathEnrollment};
+
 /// A text in both languages, as the catalogues store it (`{en, fr}`).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Deserialize)]
 pub struct Bilingual {
@@ -73,15 +75,6 @@ impl Exercise {
     }
 }
 
-/// One step's answer, for the reflection a finished run keeps.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ExerciseAnswer {
-    /// The step as shown.
-    pub step: String,
-    /// What the member wrote (blank is no answer).
-    pub note: String,
-}
-
 /// The reflection a run keeps: each answered step with its note, then the
 /// closing line, blank lines between (the web's `composeReflection`).
 /// `None` when the member wrote nothing.
@@ -128,29 +121,6 @@ pub struct GrowthPath {
     /// In order.
     #[serde(default)]
     pub steps: Vec<PathStep>,
-}
-
-/// The member on a path.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-pub struct PathEnrollment {
-    /// The enrolment's id.
-    pub id: String,
-    /// The path.
-    pub path_id: String,
-    /// `active` or `finished` (`dropped` ones are not shown).
-    pub status: String,
-    /// The steps checked so far.
-    #[serde(default)]
-    pub done_positions: Vec<u32>,
-    /// RFC 3339.
-    pub started_at: String,
-    /// RFC 3339, when the last step was checked; `None` while the path
-    /// is active. The server writes it when a path finishes (and clears
-    /// it when one reopens), and the read brings it back, so a finished
-    /// path can be dated by its finish, never its start. A finished
-    /// path with no finish date names no moment.
-    #[serde(default)]
-    pub finished_at: Option<String>,
 }
 
 /// The paths and where the member is on them.
