@@ -297,7 +297,9 @@ contracts or cost.
 
 ## Remaining rehearsal checklist
 
-Before any production migration or member-facing copy:
+The detailed synthetic account-link lifecycle is in
+[adr0035-linking-rehearsal.md](adr0035-linking-rehearsal.md). Before any
+production migration or member-facing copy:
 
 - use synthetic people only; no real member data;
 - for any candidate other than the rehearsed local Keycloak
