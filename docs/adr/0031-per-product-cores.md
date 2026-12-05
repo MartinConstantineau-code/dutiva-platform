@@ -469,6 +469,18 @@ straight through in both directions. HR's rebuilt release WebAssembly is
 8,939,294 bytes (2,901,027 after gzip), 115,369 below the typed-stub
 measurement.
 
+2026-12-05 — HR's Advisor exact-shape records move into `dutiva-types`:
+the member's own model settings, conversation threads and messages, chat lines
+and device-model turns. `dutiva-core` re-exports them at the same paths,
+Flutter uses compile-checked mirrors and UniFFI remote records, deleting the
+matching field-by-field conversion glue from both adapters. Generated
+Kotlin/Swift shapes are unchanged apart from documentation and ordering;
+generated Dart fields and constructors are unchanged. HR's rebuilt release
+WebAssembly is 8,938,326 bytes (2,900,498 after gzip), 116,337 below the
+typed-stub measurement. HR's larger document, flow and hiring blocks, UniFFI's
+`all-products` dependency, the remaining borrowing seam and product facades
+beyond Library remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

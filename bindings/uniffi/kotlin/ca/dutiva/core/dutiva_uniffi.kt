@@ -37892,7 +37892,8 @@ data class HrAdvisorMessage (
     var `at`: kotlin.String?
     , 
     /**
-     * The jurisdiction the server read for this reply.
+     * The jurisdiction the server read for this reply, as shown when it
+     * came (Dutiva's server only).
      */
     var `jurisdiction`: kotlin.String?
     , 
@@ -37907,12 +37908,13 @@ data class HrAdvisorMessage (
     var `notes`: List<kotlin.String>
     , 
     /**
-     * A professional should review this reply.
+     * The server said a professional should review this reply.
      */
     var `professionalReview`: kotlin.Boolean
     , 
     /**
-     * The reply stopped before it was finished.
+     * The reply stopped before it was finished (the model's length
+     * limit, or it ends mid-sentence): the app offers to continue.
      */
     var `cutShort`: kotlin.Boolean
     
@@ -38106,7 +38108,7 @@ data class HrAdvisorThread (
     var `updatedAt`: kotlin.String?
     , 
     /**
-     * Kept on this device only.
+     * Kept on this device only (a `device` or `own` conversation).
      */
     var `local`: kotlin.Boolean
     
@@ -38154,7 +38156,8 @@ public object FfiConverterTypeHrAdvisorThread: FfiConverterRustBuffer<HrAdvisorT
  */
 data class HrAdvisorTurn (
     /**
-     * `turn` (run the model on `lines`) or `crisis` (no model runs).
+     * `turn` (run the model on `lines`) or `crisis` (show the fixed
+     * reply and the 988 card; no model runs, nothing is kept).
      */
     var `kind`: kotlin.String
     , 
@@ -42820,7 +42823,8 @@ public object FfiConverterTypeHrOvertimePay: FfiConverterRustBuffer<HrOvertimePa
 
 
 /**
- * The member's own model, as kept (the key never shows).
+ * The member's own model, as kept (the key never leaves the vault
+ * through this view).
  */
 data class HrOwnModel (
     /**
@@ -42839,7 +42843,7 @@ data class HrOwnModel (
     var `hasKey`: kotlin.Boolean
     , 
     /**
-     * A cloud provider: what the member types goes to it.
+     * A cloud provider: what the member types goes to it, under its terms.
      */
     var `cloud`: kotlin.Boolean
     

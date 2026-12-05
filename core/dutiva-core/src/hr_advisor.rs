@@ -14,6 +14,10 @@
 
 use std::time::Duration;
 
+pub use dutiva_types::hr::{
+    HrAdvisorMessage, HrAdvisorThread, HrAdvisorTurn, HrChatLine, HrOwnModel,
+};
+
 use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -83,56 +87,6 @@ pub const HR_CRISIS_OTHERS_EN: &str = "If someone is in danger right now, call 9
 /// The same, in French.
 pub const HR_CRISIS_OTHERS_FR: &str = "Si quelqu’un est en danger en ce moment, appelez le 911. Pour du soutien, au Canada, vous pouvez appeler ou texter le 9‑8‑8 en tout temps.";
 
-/// The member's own model, as kept (the key never leaves the vault
-/// through this view).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrOwnModel {
-    /// The `OpenAI`-style base address.
-    pub url: String,
-    /// The model's name there.
-    pub model: String,
-    /// Whether a key is kept for it.
-    pub has_key: bool,
-    /// A cloud provider: what the member types goes to it, under its terms.
-    pub cloud: bool,
-}
-
-/// One conversation with the Advisor.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrAdvisorThread {
-    /// Its id (`local-…` for one kept on this device).
-    pub id: String,
-    /// Its first words, as a title.
-    pub title: String,
-    /// When it last changed (RFC 3339).
-    pub updated_at: Option<String>,
-    /// Kept on this device only (a `device` or `own` conversation).
-    pub local: bool,
-}
-
-/// One message in a conversation.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct HrAdvisorMessage {
-    /// `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-    /// When (RFC 3339), if known.
-    pub at: Option<String>,
-    /// The jurisdiction the server read for this reply, as shown when it
-    /// came (Dutiva's server only).
-    pub jurisdiction: Option<String>,
-    /// The legal basis the server named for this reply.
-    pub legal_basis: Vec<String>,
-    /// The server's warnings and notices for this reply.
-    pub notes: Vec<String>,
-    /// The server said a professional should review this reply.
-    pub professional_review: bool,
-    /// The reply stopped before it was finished (the model's length
-    /// limit, or it ends mid-sentence): the app offers to continue.
-    pub cut_short: bool,
-}
-
 /// What a send gave back.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct HrAdvisorReply {
@@ -163,29 +117,6 @@ pub struct HrAdvisorReply {
     /// The reply stopped before it was finished: the app offers to
     /// continue.
     pub cut_short: bool,
-}
-
-/// One line of a turn for a device model.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrChatLine {
-    /// `system`, `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-}
-
-/// A turn built for a model on this device.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrAdvisorTurn {
-    /// `turn` (run the model on `lines`) or `crisis` (show the fixed
-    /// reply and the 988 card; no model runs, nothing is kept).
-    pub kind: String,
-    /// A crisis turn about someone else: 911 first.
-    pub others: bool,
-    /// The fixed reply for a crisis turn, in the member's language.
-    pub crisis_reply: Option<String>,
-    /// The Advisor's rules, then the conversation, then the words.
-    pub lines: Vec<HrChatLine>,
 }
 
 #[derive(Deserialize)]
