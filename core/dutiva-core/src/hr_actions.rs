@@ -20,11 +20,11 @@ use serde_json::{Map, Value};
 
 pub use dutiva_types::hr::{HrActionItem, HrActionOutcome, HrProposedAction};
 
-use crate::api::Core;
 use crate::error::Result;
 use crate::hr_compliance::HrTask;
 use crate::hr_documents::{HrSigner, hr_document_categories, hr_document_templates};
 use crate::hr_more::{HrFieldValue, spec};
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::{Kind, invalid};
 
 /// At most this many proposals a turn, as the server's own cap.
@@ -323,7 +323,7 @@ fn bare(needle: &str) -> Option<&str> {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     fn area_kind(area: Area) -> Result<Kind> {
         Ok(match area {
             Area::Tasks => Kind::Task,
@@ -735,7 +735,7 @@ fn advisor_plan_key(actions: &[&HrProposedAction]) -> String {
 
 #[cfg(feature = "agent")]
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     /// Files each action the Advisor proposed that writes and that this
     /// member may run as a suggestion (`record`), once, unless their level
     /// is `off`; the card in the conversation stays as it is.

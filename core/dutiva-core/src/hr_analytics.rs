@@ -32,11 +32,11 @@ use std::collections::{HashMap, HashSet};
 
 pub use dutiva_types::hr::{HrCount, HrExpiries, HrExpiry, HrLeaveNow, HrMonthPoint};
 
-use crate::api::Core;
 use crate::error::Result;
 use crate::hr_access::{HrModule, module_visible};
 use crate::hr_compliance::{HrObligation, HrScoreSnapshot, HrTask};
 use crate::hr_more::HrGenericRecord;
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::{HrCase, HrPerson, Kind, invalid};
 
 const WINDOW_MONTHS: usize = 6;
@@ -593,7 +593,7 @@ fn value<'a>(r: &'a HrGenericRecord, key: &str) -> Option<&'a str> {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     /// Every analytics figure for the active organization as of `today`
     /// (the member's local day, `YYYY-MM-DD`), from the device's copy
     /// (offline). A figure whose module the member may not open is empty.

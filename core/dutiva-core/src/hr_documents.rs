@@ -21,8 +21,9 @@ use sha2::{Digest, Sha256};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::error::{CoreError, Result};
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::{Kind, invalid, required};
 
 /// One string in English and French.
@@ -726,7 +727,7 @@ fn content_hash(content: &Value) -> String {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     fn actor(&self) -> String {
         self.signed_in_email()
             .ok()

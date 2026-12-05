@@ -17,9 +17,9 @@ use std::sync::Mutex;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::api::Core;
 use crate::doc_text::{docx, pdf, plain, xlsx};
 use crate::error::Result;
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::invalid;
 
 /// At most this many files a message.
@@ -75,7 +75,7 @@ impl Staged {
 pub(crate) struct Tray(Mutex<Vec<Staged>>);
 
 impl Tray {
-    fn with<T>(&self, f: impl FnOnce(&mut Vec<Staged>) -> T) -> T {
+    pub(crate) fn with<T>(&self, f: impl FnOnce(&mut Vec<Staged>) -> T) -> T {
         f(&mut self
             .0
             .lock()
@@ -168,7 +168,7 @@ fn read(name: &str, bytes: &[u8], room: usize) -> Result<Staged> {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     /// Attaches a file to the next Advisor message: an image (PNG, JPEG,
     /// WebP, GIF) or a document (PDF, DOCX, XLSX, TXT, MD, CSV, TSV,
     /// JSON), read on this device. Kept until the message is sent.
@@ -180,7 +180,7 @@ impl Core {
     /// `not_allowed`.
     pub(crate) fn hr_advisor_attach(&self, name: &str, bytes: &[u8]) -> Result<HrAttachment> {
         self.advisor_here()?;
-        let (count, used) = self.hr_tray.with(|t| {
+        let (count, used) = self.hr_tray_with(|t| {
             (
                 t.len(),
                 t.iter()
@@ -198,30 +198,29 @@ impl Core {
             return Err(invalid("too_much_text"));
         }
         let file = staged.file.clone();
-        self.hr_tray.with(|t| t.push(staged));
+        self.hr_tray_with(|t| t.push(staged));
         Ok(file)
     }
 
     /// What is attached to the next message, in order.
     #[must_use]
     pub(crate) fn hr_advisor_attachments(&self) -> Vec<HrAttachment> {
-        self.hr_tray
-            .with(|t| t.iter().map(|s| s.file.clone()).collect())
+        self.hr_tray_with(|t| t.iter().map(|s| s.file.clone()).collect())
     }
 
     /// Removes one attachment.
     pub(crate) fn hr_advisor_detach(&self, id: &str) {
-        self.hr_tray.with(|t| t.retain(|s| s.file.id != id));
+        self.hr_tray_with(|t| t.retain(|s| s.file.id != id));
     }
 
     /// Removes every attachment (leaving the conversation).
     pub(crate) fn hr_advisor_clear_attachments(&self) {
-        self.hr_tray.with(Vec::clear);
+        self.hr_tray_with(Vec::clear);
     }
 
     /// The attachments the next message carries.
     pub(crate) fn hr_staged(&self) -> Vec<Staged> {
-        self.hr_tray.with(|t| t.clone())
+        self.hr_tray_with(|t| t.clone())
     }
 }
 

@@ -31,9 +31,10 @@ use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 use uuid::Uuid;
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::error::{CoreError, Result};
 use crate::hr_documents::HrDocBlock;
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::{Kind, invalid};
 
 const BUCKET: &str = "hr-document-exports";
@@ -773,7 +774,7 @@ fn st(v: &Value, key: &str) -> Option<String> {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     /// The device's velocity guard over its own trail: `export_limit`
     /// when 12 exports in five minutes or 100 in a day have left it.
     fn export_guard(&self, org: &str) -> Result<()> {

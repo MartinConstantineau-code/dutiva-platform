@@ -479,7 +479,7 @@ impl Core {
 
         #[cfg(feature = "hr_workspace")]
         if self.remote.domain() == "hr" {
-            report.pushed += self.sync_hr(&mut session)?;
+            report.pushed += self.hr().sync_hr(&mut session)?;
         }
 
         #[cfg(feature = "careers_core")]

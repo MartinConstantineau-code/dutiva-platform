@@ -18,8 +18,8 @@ use uuid::Uuid;
 
 pub use dutiva_types::hr::{HrModelProvider, HrModelRoute};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::invalid;
 
 /// What a model may be given besides text.
@@ -109,7 +109,7 @@ fn uuid(id: &str) -> Result<Uuid> {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     fn staff_call<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
         let mut session = self.fresh_session()?;
         let out = std::cell::RefCell::new(None);

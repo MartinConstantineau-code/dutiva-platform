@@ -18,8 +18,9 @@
 use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::error::{CoreError, Result};
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::{Kind, invalid, required};
 
 pub use dutiva_types::hr::HrMemoryFact;
@@ -44,7 +45,7 @@ const TICKET_CATEGORIES: [&str; 10] = [
 ];
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     /// Everything the member may read in the active organization, as one
     /// JSON document (offline: the device's copy).
     ///

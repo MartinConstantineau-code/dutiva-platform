@@ -7,8 +7,8 @@
 use serde_json::{Value, json};
 
 use crate::agent::Candidate;
-use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::hr_work::HrCoreRef;
 
 fn rejected(code: &str) -> CoreError {
     CoreError::Rejected(code.into())
@@ -335,7 +335,7 @@ impl HrSweep {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     /// HR's proposals, all `record` (a task or a due date the team sees),
     /// so none ever runs alone. From the organization's records on the
     /// device, as of `today`:

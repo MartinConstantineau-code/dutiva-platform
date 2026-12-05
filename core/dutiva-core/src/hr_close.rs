@@ -21,9 +21,9 @@
 
 use serde_json::{Value, json};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::hr_access::HrRole;
+use crate::hr_work::HrCoreRef;
 use crate::hr_work::{HrDoor, invalid};
 
 /// The codes the server answers with, passed on as `InvalidHr`.
@@ -49,7 +49,7 @@ fn names(typed: &str, name: &str) -> bool {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     fn close_call(&self, name: &str, args: &Value) -> Result<Value> {
         let mut session = self.fresh_session()?;
         let out = std::cell::RefCell::new(Value::Null);
@@ -142,7 +142,7 @@ impl Core {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl HrCoreRef<'_> {
     /// Leaves the active organization (online): the member's own
     /// membership goes, and its copy leaves this device; the door as it now
     /// stands.
