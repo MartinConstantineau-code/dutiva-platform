@@ -71,7 +71,7 @@ android {
     sourceSets {
         getByName("main") {
             // The same generated bindings :core-check runs on the JVM.
-            kotlin.directories += "../../../bindings/uniffi/kotlin"
+            kotlin.directories += "../../../bindings/uniffi/kotlin-invest"
             // The design tokens, generated from packages/dutiva_design/tokens.
             kotlin.directories += "../../../packages/dutiva_design/native/kotlin"
             // The strings, generated from packages/dutiva_l10n by tool/gen_strings.dart.
@@ -123,6 +123,7 @@ val cargoNdk = tasks.register<Exec>("cargoNdk") {
         "-P", "33",
         "-o", rustJniLibs.get().asFile.path,
         "build", "-p", "dutiva-uniffi", "--release",
+        "--no-default-features", "--features", "invest,preview",
     )
 }
 tasks.named("preBuild") { dependsOn(cargoNdk) }

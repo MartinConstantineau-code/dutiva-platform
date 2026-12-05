@@ -6,7 +6,7 @@ import Testing
 /// calls an Apple Watch or Vision Pro client makes. No server is involved.
 @Suite struct CoreFromSwift {
     @Test func thePreviewBookRunsEveryLocalRule() throws {
-        let core = try DutivaCore.preview()
+        let core = try InvestCore.preview()
         let before = try #require(try core.cashTotals().first)
         #expect(before.currency == "CAD" && before.synced == "1250.00" && before.accounts == 2)
 
@@ -26,8 +26,7 @@ import Testing
     }
 
     @Test func theWellnessPreviewVaultHasMemoriesAndNoLedger() throws {
-        let core = try DutivaCore.wellnessPreview()
-        #expect(try core.accounts().isEmpty)
+        let core = try WellnessCore.preview()
         let all = try core.memories()
         #expect(all.count == 6)
         #expect(all.filter { !$0.confirmed }.count == 1)
@@ -36,7 +35,7 @@ import Testing
     }
 
     @Test func aCheckinLandsOnTheDeviceWithItsRules() throws {
-        let core = try DutivaCore.wellnessPreview()
+        let core = try WellnessCore.preview()
         let saved = try core.saveCheckin(day: "2026-11-11", mood: 2, energy: nil, note: "  A slow start.  ", sensoryLoad: 4, miraReads: false)
         #expect(saved.mood == 2)
         #expect(saved.energy == nil)
@@ -55,10 +54,6 @@ import Testing
         #expect(throws: DutivaError.InvalidCheckin) {
             try core.saveCheckin(day: "2026-11-11", mood: nil, energy: nil, note: nil, sensoryLoad: 6, miraReads: true)
         }
-        // Invest has no check-ins.
-        #expect(throws: DutivaError.InvalidCheckin) {
-            try DutivaCore.preview().saveCheckin(day: "2026-11-11", mood: 3, energy: nil, note: nil, sensoryLoad: nil, miraReads: true)
-        }
     }
 
     @Test func miraNeedsASignedInWellnessMemberAndAWordsMessage() throws {
@@ -66,12 +61,11 @@ import Testing
             var events: [MiraEvent] = []
             func onEvent(event: MiraEvent) -> Bool { events.append(event); return true }
         }
-        let wellness = try DutivaCore.wellnessPreview()
+        let wellness = try WellnessCore.preview()
         #expect(throws: DutivaError.SignedOut) { try wellness.miraThread() }
         #expect(throws: DutivaError.InvalidMessage) {
             try wellness.miraSend(threadId: "t1", message: "   ", lang: "en", listener: Collect())
         }
-        #expect(throws: DutivaError.InvalidMessage) { try DutivaCore.preview().miraThread() }
     }
 
     @Test func aPersonsOwnModelIsPrivateOverHttpOrACloudTheyChose() throws {
@@ -82,7 +76,7 @@ import Testing
         #expect(throws: (any Error).self) { try ownModelAddress(url: "http://api.openai.com") }
         #expect(ownModelIsCloud(url: "https://openrouter.ai/api/v1"))
         #expect(!ownModelIsCloud(url: "http://localhost:11434"))
-        #expect(try DutivaCore.preview().assistantBrain() == "dutiva")
+        #expect(try InvestCore.preview().assistantBrain() == "dutiva")
     }
 
     @Test func theCrisisRuleAnswersOnTheDeviceBeforeTheNetwork() {
@@ -133,7 +127,7 @@ import Testing
     @Test func theVaultHoldsOneUnsentCrisisTurnPerThread() throws {
         // ADR-0005, decision 3: the words survive a restart; only a
         // crisis turn is held.
-        let wellness = try DutivaCore.wellnessPreview()
+        let wellness = try WellnessCore.preview()
         let signal = crisisSignal(text: "I want to kill myself")
         #expect(try wellness.miraUnsent(threadId: "t1") == nil)
         #expect(throws: DutivaError.InvalidMessage) {
@@ -167,7 +161,7 @@ import Testing
         final class Ignore: LiveListener, @unchecked Sendable {
             func onEvent(event: LiveEvent) -> Bool { false }
         }
-        let wellness = try DutivaCore.wellnessPreview()
+        let wellness = try WellnessCore.preview()
         #expect(throws: DutivaError.SignedOut) {
             try wellness.liveWatch(topic: "space", id: "s1", listener: Ignore())
         }
@@ -177,11 +171,6 @@ import Testing
         #expect(throws: DutivaError.InvalidPost) { try wellness.editPost(postId: "c1", body: "   ") }
         #expect(throws: DutivaError.InvalidPost) { try wellness.appeal(kind: "thing", id: "c1", note: nil) }
         #expect(throws: DutivaError.SignedOut) { try wellness.knowledgeTopics() }
-        let invest = try DutivaCore.preview()
-        #expect(throws: DutivaError.InvalidPost) {
-            try invest.liveWatch(topic: "member", id: nil, listener: Ignore())
-        }
-        #expect(throws: DutivaError.InvalidPractice) { try invest.knowledgeTopics() }
     }
 
     @Test func gentleChecksThePulseAndMirasConversationsComeFromTheCore() throws {
@@ -190,7 +179,7 @@ import Testing
         #expect(g.namesLabel)
         let link = guideSuggestLink(body: "Some box breathing", habitIds: [], habitNames: [], exerciseSlugs: ["box"], exerciseTitles: ["Box breathing"])
         #expect(link?.linkType == "exercise")
-        let wellness = try DutivaCore.wellnessPreview()
+        let wellness = try WellnessCore.preview()
         #expect(throws: DutivaError.SignedOut) { try wellness.communityPulse() }
         #expect(throws: DutivaError.SignedOut) { try wellness.miraThreads() }
         #expect(throws: DutivaError.InvalidMessage) { try wellness.miraFeedback(messageId: "m1", signal: "love") }
@@ -242,7 +231,6 @@ import Testing
         #expect(throws: DutivaError.InvalidGuide) { try wellness.pairGuideLine(id: note, signId: sign) }
         try wellness.setGuideLineLink(id: note, linkType: "read", linkRef: "sleep-hygiene")
         #expect(try wellness.guide().lines.first { $0.id == note }?.linkRef == "sleep-hygiene")
-        #expect(throws: DutivaError.InvalidPost) { try DutivaCore.preview().communityPulse() }
     }
 
     @Test func miraLipsFollowTheDeviceVoiceOrTheCaptionsAlone() {
@@ -448,7 +436,7 @@ import Testing
     }
 
     @Test func theFieldGuideKeepsItsRules() throws {
-        let core = try DutivaCore.wellnessPreview()
+        let core = try WellnessCore.preview()
         let id = try core.addGuideLine(section: "s4", kind: nil, body: " One errand. ", mode: nil)
         let guide = try core.guide()
         #expect(guide.lines.count == 1)
@@ -462,15 +450,14 @@ import Testing
     }
 
     @Test func practicesAndTheCommunityNeedASignedInMember() throws {
-        let core = try DutivaCore.wellnessPreview()
+        let core = try WellnessCore.preview()
         #expect(throws: DutivaError.SignedOut) { try core.exercises() }
         #expect(throws: DutivaError.SignedOut) { try core.spaces() }
         #expect(throws: DutivaError.InvalidPost) { try core.post(spaceId: "s1", parentId: nil, body: "   ", mediaPath: nil) }
-        #expect(throws: DutivaError.InvalidPractice) { try DutivaCore.preview().paths() }
     }
 
     @Test func refusalsArriveAsTypedSwiftErrors() throws {
-        let core = try DutivaCore.preview()
+        let core = try InvestCore.preview()
         #expect(throws: DutivaError.Overdraft) {
             try core.recordCash(accountId: "preview-rrsp", kind: .withdrawal, amount: "250.01", note: nil)
         }
@@ -486,7 +473,7 @@ import Testing
     }
 
     @Test func frenchAmountsParseAndMoneyStaysExact() throws {
-        let core = try DutivaCore.preview()
+        let core = try InvestCore.preview()
         _ = try core.recordCash(accountId: "preview-rrsp", kind: .deposit, amount: "1 234,56", note: nil)
         _ = try core.recordCash(accountId: "preview-rrsp", kind: .deposit, amount: "0.1", note: nil)
         _ = try core.recordCash(accountId: "preview-rrsp", kind: .deposit, amount: "0.2", note: nil)
@@ -503,22 +490,21 @@ import Testing
         let key = Data((0..<32).map { UInt8($0) })
 
         do {
-            let core = try DutivaCore.open(dbPath: path, key: key, supabaseUrl: "https://example.invalid", anonKey: "anon")
-            #expect(try core.accounts().isEmpty)
-        }
+            let core = try InvestCore.open(dbPath: path, key: key, supabaseUrl: "https://example.invalid", anonKey: "anon")
+            }
         let header = try #require(FileHandle(forReadingAtPath: path)).readData(ofLength: 16)
         #expect(header != Data("SQLite format 3\0".utf8), "no plaintext header")
 
         var wrong = key
         wrong[0] = 99
         #expect(throws: DutivaError.StoreLocked) {
-            try DutivaCore.open(dbPath: path, key: wrong, supabaseUrl: "https://example.invalid", anonKey: "anon")
+            try InvestCore.open(dbPath: path, key: wrong, supabaseUrl: "https://example.invalid", anonKey: "anon")
         }
-        _ = try DutivaCore.open(dbPath: path, key: key, supabaseUrl: "https://example.invalid", anonKey: "anon")
+        _ = try InvestCore.open(dbPath: path, key: key, supabaseUrl: "https://example.invalid", anonKey: "anon")
     }
 
     @Test func oneCoreServesManyTasks() async throws {
-        let core = try DutivaCore.preview()
+        let core = try InvestCore.preview()
         let ids = try await withThrowingTaskGroup(of: String.self) { group in
             for i in 1...64 {
                 group.addTask {
@@ -534,7 +520,7 @@ import Testing
     }
 
     @Test func thePreviewsTradesReadAndAWhatIfReplaysOnTheDevice() throws {
-        let core = try DutivaCore.preview()
+        let core = try InvestCore.preview()
         let t = try core.trades(now: "")
         #expect(t.waiting.map(\.id) == ["preview-o1"])
         #expect(t.waiting.first?.origin == "alert")
@@ -547,7 +533,7 @@ import Testing
     }
 
     @Test func thePreviewsTallyReadsAndACrisisTurnNeverLeavesTheDevice() throws {
-        let core = try DutivaCore.preview()
+        let core = try InvestCore.preview()
         let t = try core.tally(lang: "fr")
         #expect(t.threads.map(\.id) == ["preview-chat"])
         #expect(t.suggestions.first?.title == "Garder XEQT près de 40 % du portefeuille")
@@ -558,7 +544,7 @@ import Testing
     }
 
     @Test func thePreviewsCharterReadsAsTheServerLeftIt() throws {
-        let core = try DutivaCore.preview()
+        let core = try InvestCore.preview()
         let c = try core.charter(now: "2026-11-21T12:00:00Z")
         #expect(c.state == "in_policy")
         #expect(c.dropLines.map { $0.drawdownPct } == ["15", "30"])
@@ -566,7 +552,7 @@ import Testing
     }
 
     @Test func thePreviewsHeadlinesReadEmptyThePaywallChoiceStaysAMuteNeedsASignIn() throws {
-        let core = try DutivaCore.preview()
+        let core = try InvestCore.preview()
         let today = try core.news(symbol: "", now: "2026-11-22T12:00:00-05:00", expanded: false)
         #expect(today.empty)
         #expect(today.hidden == nil)
@@ -579,7 +565,7 @@ import Testing
     }
 
     @Test func thePreviewHasNoCharterDraftAndStartingOneNeedsASignIn() throws {
-        let core = try DutivaCore.preview()
+        let core = try InvestCore.preview()
         #expect(try core.charterDraft(now: "2026-11-22T12:00:00-05:00") == nil)
         #expect(throws: DutivaError.SignedOut) { try core.startCharterDraft(now: "") }
         #expect(throws: DutivaError.self) {
@@ -707,7 +693,7 @@ import Testing
     }
 
     @Test func theWeeklyLooksDayIsOneThroughSevenOrNone() throws {
-        let core = try DutivaCore.preview()
+        let core = try InvestCore.preview()
         #expect(throws: DutivaError.Rejected(code: "out_of_range")) {
             try core.agentSetWeekly(day: 8)
         }
@@ -719,7 +705,7 @@ import Testing
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("dutiva-hr-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
-        let core = try DutivaCore.openHr(
+        let core = try HrCore.open(
             dbPath: dir.appendingPathComponent("hr.db").path,
             key: Data(repeating: 2, count: 32), supabaseUrl: "http://localhost", anonKey: "anon")
         #expect(try core.hrAgentCeiling().isEmpty)

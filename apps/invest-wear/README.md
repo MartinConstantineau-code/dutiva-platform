@@ -1,7 +1,9 @@
 # Dutiva Invest for Wear OS
 
-A native Kotlin client with Compose for Wear OS over the Rust core,
-through UniFFI. For now it opens the core's preview book.
+A native Kotlin client with Compose for Wear OS over Invest's Rust product
+core, through UniFFI. For now it opens the core's preview book; the app
+compiles `bindings/uniffi/kotlin-invest`, not the all-products check
+binding.
 
 ```bash
 cargo build -p dutiva-uniffi                                   # from the repo root

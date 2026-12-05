@@ -14,10 +14,10 @@ check_target() {
 
 check_target native
 
-# Every app is a typed-stub product build (ADR-0031): these checks prove
-# the product feature graph and the stubbed surface keep compiling without
-# another product's conversion helpers. `preview` stays in debug builds only;
-# Invest and Wellness's debug entry points are checked separately below.
+# Every app is a product build (ADR-0031): these checks prove the product
+# feature graph and the generated surface compile without another product's
+# conversion helpers. `preview` stays in debug builds only; Invest and
+# Wellness's debug entry points are checked separately below.
 bridge_features() {
   echo "$1"
 }
@@ -36,7 +36,7 @@ done
 
 for product in invest wellness hr careers press ops sentinel library; do
   features="$(bridge_features "$product")"
-  echo "== dutiva_bridge/native: $product typed stubs"
+  echo "== dutiva_bridge/native: $product"
   cargo check -q -p dutiva_bridge --no-default-features --features "$features"
 done
 cargo test -q -p dutiva_bridge --no-default-features --features library \
@@ -46,11 +46,28 @@ echo "== dutiva_bridge/native: invest and wellness debug previews"
 cargo check -q -p dutiva_bridge --no-default-features --features invest,preview
 cargo check -q -p dutiva_bridge --no-default-features --features wellness,preview
 
+for product in invest wellness hr careers press ops sentinel library; do
+  echo "== dutiva-uniffi/native: $product"
+  cargo check -q -p dutiva-uniffi --no-default-features --features "$product,preview"
+done
+echo "== dutiva-uniffi/native: committed all-products bindings"
+cargo check -q -p dutiva-uniffi
+
+invest_binding="bindings/uniffi/kotlin-invest/ca/dutiva/core/dutiva_uniffi.kt"
+grep -q 'class InvestCore' "$invest_binding" \
+  || { echo "Invest's generated UniFFI binding is missing InvestCore" >&2; exit 1; }
+for object in WellnessCore HrCore CareersCore PressCore OpsCore SentinelCore LibraryCore; do
+  ! grep -q "class $object" "$invest_binding" \
+    || { echo "Invest's generated UniFFI binding contains $object" >&2; exit 1; }
+done
+grep -q 'bindings/uniffi/kotlin-invest' apps/invest-wear/app/build.gradle.kts \
+  || { echo "Invest Wear no longer compiles its product binding" >&2; exit 1; }
+
 if rustup target list --installed 2>/dev/null | grep -q wasm32-unknown-unknown; then
   check_target wasm --target wasm32-unknown-unknown
   for product in invest wellness hr careers press ops sentinel library; do
     features="$(bridge_features "$product")"
-    echo "== dutiva_bridge/wasm: $product typed stubs"
+    echo "== dutiva_bridge/wasm: $product"
     cargo check -q -p dutiva_bridge --target wasm32-unknown-unknown \
       --no-default-features --features "$features"
   done

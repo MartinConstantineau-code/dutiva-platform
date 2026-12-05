@@ -13,6 +13,20 @@ name = "dutiva_uniffi"
 crate-type = ["cdylib", "staticlib", "lib"]
 
 [features]
+# The committed bindings and the cross-product checks build every product;
+# a native client names only its own product plus `preview` when it uses a
+# seeded offline book (ADR-0031).
+default = ["all-products", "preview"]
+all-products = ["invest", "wellness", "hr", "careers", "press", "ops", "sentinel", "library"]
+invest = ["dutiva-core/invest"]
+wellness = ["dutiva-core/wellness"]
+hr = ["dutiva-core/hr"]
+careers = ["dutiva-core/careers"]
+press = ["dutiva-core/press"]
+ops = ["dutiva-core/ops"]
+sentinel = ["dutiva-core/sentinel"]
+library = ["dutiva-core/library"]
+preview = ["dutiva-core/preview"]
 # June on the device: the Pocket TTS engine's surface. Off by default —
 # a watch build never compiles the model runtime (ADR-0004).
 local-voice = ["dep:dutiva-speech", "dutiva-speech/local-voice"]
@@ -25,9 +39,7 @@ voice-tuning = ["local-voice", "dutiva-speech/voice-tuning"]
 shelf_jxl = ["dutiva-core/shelf_jxl"]
 
 [dependencies]
-# Every product plus the seeded offline book while this adapter's surface
-# is monolithic (ADR-0031); product slices arrive with the facade split.
-dutiva-core = { path = "../../core/dutiva-core", default-features = false, features = ["all-products", "preview"] }
+dutiva-core = { path = "../../core/dutiva-core", default-features = false }
 # Shared local-assistant records mirrored on this adapter's surface.
 dutiva-types = { path = "../../core/dutiva-types" }
 # The on-device voice engines; only `local-voice` builds pulls it in.

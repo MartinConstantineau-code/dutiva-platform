@@ -90,8 +90,9 @@ shelf_jxl = ["shelf", "dep:dutiva-jxl"]
 # with its own rules (Library's under `shelf`).
 agent = ["sync", "dep:dutiva-types"]
 # A seeded, always-offline book for UI previews and binding checks. It
-# exercises Invest and Wellness, so it carries their rules with it.
-preview = ["invest", "wellness"]
+# composes with the product feature whose preview a client opens (ADR-0031).
+# The seeded vault itself still needs the encrypted store and offline sync shell.
+preview = ["sync"]
 # The memory record: what the member keeps and lets the assistant read
 # (docs/specs/memory-record.md). Syncs through `sync`.
 memory = ["store", "dep:dutiva-types"]

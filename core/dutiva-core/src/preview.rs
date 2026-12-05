@@ -592,6 +592,7 @@ fn preview_checkups() -> crate::checkups::ServerCheckups {
 }
 
 /// The sample alert rule: a weight limit the holder can change.
+#[cfg(feature = "checkups")]
 fn preview_rule() -> crate::checkups::ServerRule {
     crate::checkups::ServerRule {
         id: "preview-r1".into(),

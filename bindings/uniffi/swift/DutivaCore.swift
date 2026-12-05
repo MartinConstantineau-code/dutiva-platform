@@ -868,8 +868,7 @@ public func FfiConverterTypeAssistantListener_lower(_ value: AssistantListener) 
 
 /**
  * Careers' product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Careers' owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 public protocol CareersCoreProtocol: AnyObject, Sendable {
     
@@ -1185,8 +1184,7 @@ public protocol CareersCoreProtocol: AnyObject, Sendable {
 }
 /**
  * Careers' product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Careers' owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 open class CareersCore: CareersCoreProtocol, @unchecked Sendable {
     fileprivate let handle: UInt64
@@ -2045,8 +2043,7 @@ public func FfiConverterTypeCareersCore_lower(_ value: CareersCore) -> UInt64 {
 
 /**
  * HR's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is HR's owned facade; the monolithic [`DutivaCore`]
- * remains while its compatibility surface moves.
+ * lifetime.
  */
 public protocol HrCoreProtocol: AnyObject, Sendable {
     
@@ -2739,8 +2736,7 @@ public protocol HrCoreProtocol: AnyObject, Sendable {
 }
 /**
  * HR's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is HR's owned facade; the monolithic [`DutivaCore`]
- * remains while its compatibility surface moves.
+ * lifetime.
  */
 open class HrCore: HrCoreProtocol, @unchecked Sendable {
     fileprivate let handle: UInt64
@@ -4548,8 +4544,7 @@ public func FfiConverterTypeHrCore_lower(_ value: HrCore) -> UInt64 {
 
 /**
  * Invest's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Invest's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 public protocol InvestCoreProtocol: AnyObject, Sendable {
     
@@ -5641,8 +5636,7 @@ public protocol InvestCoreProtocol: AnyObject, Sendable {
 }
 /**
  * Invest's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Invest's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 open class InvestCore: InvestCoreProtocol, @unchecked Sendable {
     fileprivate let handle: UInt64
@@ -7921,8 +7915,7 @@ public func FfiConverterTypeInvestCore_lower(_ value: InvestCore) -> UInt64 {
 
 /**
  * Library's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Library's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 public protocol LibraryCoreProtocol: AnyObject, Sendable {
     
@@ -8270,8 +8263,7 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
 }
 /**
  * Library's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Library's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 open class LibraryCore: LibraryCoreProtocol, @unchecked Sendable {
     fileprivate let handle: UInt64
@@ -10277,8 +10269,7 @@ public func FfiConverterTypeMiraListener_lower(_ value: MiraListener) -> UInt64 
 
 /**
  * Ops's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Ops's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 public protocol OpsCoreProtocol: AnyObject, Sendable {
     
@@ -11109,8 +11100,7 @@ public protocol OpsCoreProtocol: AnyObject, Sendable {
 }
 /**
  * Ops's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Ops's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 open class OpsCore: OpsCoreProtocol, @unchecked Sendable {
     fileprivate let handle: UInt64
@@ -13297,8 +13287,7 @@ public func FfiConverterTypeOpsCore_lower(_ value: OpsCore) -> UInt64 {
 
 /**
  * Press's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Press's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 public protocol PressCoreProtocol: AnyObject, Sendable {
     
@@ -13596,8 +13585,7 @@ public protocol PressCoreProtocol: AnyObject, Sendable {
 }
 /**
  * Press's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Press's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 open class PressCore: PressCoreProtocol, @unchecked Sendable {
     fileprivate let handle: UInt64
@@ -14787,8 +14775,7 @@ public func FfiConverterTypePressCore_lower(_ value: PressCore) -> UInt64 {
 
 /**
  * Sentinel's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Sentinel's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 public protocol SentinelCoreProtocol: AnyObject, Sendable {
     
@@ -15309,8 +15296,7 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
 }
 /**
  * Sentinel's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Sentinel's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 open class SentinelCore: SentinelCoreProtocol, @unchecked Sendable {
     fileprivate let handle: UInt64
@@ -17386,8 +17372,7 @@ public func FfiConverterTypeVoiceCall_lower(_ value: VoiceCall) -> UInt64 {
 
 /**
  * Wellness's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Wellness's owned facade; the monolithic [`DutivaCore`]
- * remains while the compatibility surface moves.
+ * lifetime.
  */
 public protocol WellnessCoreProtocol: AnyObject, Sendable {
     
@@ -18962,8 +18947,7 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
 }
 /**
  * Wellness's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Wellness's owned facade; the monolithic [`DutivaCore`]
- * remains while the compatibility surface moves.
+ * lifetime.
  */
 open class WellnessCore: WellnessCoreProtocol, @unchecked Sendable {
     fileprivate let handle: UInt64

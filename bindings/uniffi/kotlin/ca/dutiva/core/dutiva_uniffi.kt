@@ -9038,8 +9038,7 @@ public object FfiConverterTypeAssistantListener: FfiConverter<AssistantListener,
 
 /**
  * Careers' product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Careers' owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 public interface CareersCoreInterface {
     
@@ -9357,8 +9356,7 @@ public interface CareersCoreInterface {
 
 /**
  * Careers' product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Careers' owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 open class CareersCore: Disposable, AutoCloseable, CareersCoreInterface
 {
@@ -10626,8 +10624,7 @@ public object FfiConverterTypeCareersCore: FfiConverter<CareersCore, Long> {
 
 /**
  * HR's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is HR's owned facade; the monolithic [`DutivaCore`]
- * remains while its compatibility surface moves.
+ * lifetime.
  */
 public interface HrCoreInterface {
     
@@ -11322,8 +11319,7 @@ public interface HrCoreInterface {
 
 /**
  * HR's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is HR's owned facade; the monolithic [`DutivaCore`]
- * remains while its compatibility surface moves.
+ * lifetime.
  */
 open class HrCore: Disposable, AutoCloseable, HrCoreInterface
 {
@@ -13892,8 +13888,7 @@ public object FfiConverterTypeHrCore: FfiConverter<HrCore, Long> {
 
 /**
  * Invest's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Invest's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 public interface InvestCoreInterface {
     
@@ -14987,8 +14982,7 @@ public interface InvestCoreInterface {
 
 /**
  * Invest's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Invest's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
 {
@@ -18068,8 +18062,7 @@ public object FfiConverterTypeInvestCore: FfiConverter<InvestCore, Long> {
 
 /**
  * Library's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Library's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 public interface LibraryCoreInterface {
     
@@ -18419,8 +18412,7 @@ public interface LibraryCoreInterface {
 
 /**
  * Library's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Library's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
 {
@@ -21430,8 +21422,7 @@ public object FfiConverterTypeMiraListener: FfiConverter<MiraListener, Long> {
 
 /**
  * Ops's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Ops's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 public interface OpsCoreInterface {
     
@@ -22264,8 +22255,7 @@ public interface OpsCoreInterface {
 
 /**
  * Ops's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Ops's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 open class OpsCore: Disposable, AutoCloseable, OpsCoreInterface
 {
@@ -25376,8 +25366,7 @@ public object FfiConverterTypeOpsCore: FfiConverter<OpsCore, Long> {
 
 /**
  * Press's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Press's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 public interface PressCoreInterface {
     
@@ -25677,8 +25666,7 @@ public interface PressCoreInterface {
 
 /**
  * Press's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Press's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 open class PressCore: Disposable, AutoCloseable, PressCoreInterface
 {
@@ -27492,8 +27480,7 @@ public object FfiConverterTypePressCore: FfiConverter<PressCore, Long> {
 
 /**
  * Sentinel's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Sentinel's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 public interface SentinelCoreInterface {
     
@@ -28016,8 +28003,7 @@ public interface SentinelCoreInterface {
 
 /**
  * Sentinel's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Sentinel's owned facade; the monolithic [`DutivaCore`]
- * remains while the other products and compatibility surface move.
+ * lifetime.
  */
 open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
 {
@@ -31072,8 +31058,7 @@ public object FfiConverterTypeVoiceCall: FfiConverter<VoiceCall, Long> {
 
 /**
  * Wellness's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Wellness's owned facade; the monolithic [`DutivaCore`]
- * remains while the compatibility surface moves.
+ * lifetime.
  */
 public interface WellnessCoreInterface {
     
@@ -32650,8 +32635,7 @@ public interface WellnessCoreInterface {
 
 /**
  * Wellness's product core (ADR-0031). Thread-safe; hold one for the app's
- * lifetime. This is Wellness's owned facade; the monolithic [`DutivaCore`]
- * remains while the compatibility surface moves.
+ * lifetime.
  */
 open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
 {
