@@ -162,8 +162,8 @@ width 80, and the repo's format check is at 100.
 - **It is still the monolithic native slice** for Wellness and HR while
   ADR-0031 moves product by product. Library's, Careers', Press',
   Sentinel's and Ops' surfaces are only on their owned product objects;
-  Invest also has an owned object while its monolithic compatibility methods
-  remain. The crate itself still depends on `all-products` and `preview`.
+  Invest and Wellness also have owned objects while their monolithic compatibility
+  methods remain. The crate itself still depends on `all-products` and `preview`.
 - **Library's facade records, Wellness's extracted exact-shape records, HR's
   extracted exact-shape records, Careers', Press', Sentinel's, Ops' and
   Invest's exact-shape facade records, the shared assistant-autonomy records and the

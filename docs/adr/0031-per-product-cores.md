@@ -703,6 +703,12 @@ preview constructor remains debug-only. Wellness WebAssembly is 5,806,489
 bytes (2,102,433 gzip), 1,472,281 bytes below the typed-stub 7,278,770-byte
 build.
 
+2026-12-05 — Wellness has a UniFFI product object. Kotlin and Swift expose
+`WellnessCore` with Wellness's account, memory, check-in, community,
+journey, guide, Mira, voice-settings, reminder, habit and shared-assistant
+methods; browser-only vault snapshot/change calls stay Flutter-only, and the
+monolithic object remains during migration.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
