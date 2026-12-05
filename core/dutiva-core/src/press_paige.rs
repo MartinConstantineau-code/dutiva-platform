@@ -27,12 +27,12 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::brain::BrainSlot;
 use crate::error::{CoreError, Result};
 use crate::http::{Client, Method, Request};
 use crate::model_api::{chat_base, model_names, strip_thinking, turn_signal};
-use crate::press::{Kind, invalid};
+use crate::press::{Kind, PressCoreRef, invalid};
 use crate::press_ops::{PressAttachment, Ready, ready};
 
 pub use dutiva_types::press::{
@@ -222,7 +222,7 @@ fn strings(v: &Value, field: &[&str]) -> Vec<String> {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl PressCoreRef<'_> {
     // ------------------------------------------------- where Paige thinks
 
     /// Where Paige thinks on this device: `dutiva` (the default), `device`

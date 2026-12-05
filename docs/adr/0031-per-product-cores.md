@@ -835,6 +835,14 @@ delegates product methods to that context rather than `Core`; shared
 account/sync/vault/assistant methods still use the shared core, and the
 agent/sync orchestrators enter Careers only through the narrow context.
 
+2026-12-05 — Press follows Careers' implementation-ownership pattern. Its
+desk, newsroom, review/sweep and Paige rules now implement `PressCoreRef`,
+with only shared store/session/model services, organization assistant
+ceilings and Press's remote visible. `PressCore` delegates product methods
+to that context; shared account/sync/vault/assistant methods still use the
+shared core, and assistant/sync orchestration enters Press through the
+narrow seam.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

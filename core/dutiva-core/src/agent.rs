@@ -410,8 +410,8 @@ impl Core {
             return self.ops_agent_ceiling();
         }
         #[cfg(feature = "press_workspace")]
-        if self.press_product().is_ok() {
-            return self.press_agent_ceiling();
+        if self.press().press_product().is_ok() {
+            return self.press().press_agent_ceiling();
         }
         #[cfg(feature = "sentinel_workspace")]
         if self.sentinel_product().is_ok() {
@@ -1081,7 +1081,7 @@ impl Core {
         }
         #[cfg(feature = "press_workspace")]
         if self.remote.domain() == "press" {
-            return self.press_agent_candidates(now);
+            return self.press().press_agent_candidates(now);
         }
         #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
         if self.remote.domain() == "invest" {
@@ -1122,7 +1122,7 @@ impl Core {
             #[cfg(any(feature = "mira", feature = "tally"))]
             a if a.starts_with("chat.") => self.chat_agent_do(a, payload),
             #[cfg(feature = "press_workspace")]
-            a if a.starts_with("press.") => self.press_agent_do(a, payload),
+            a if a.starts_with("press.") => self.press().press_agent_do(a, payload),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
             a if a.starts_with("invest.") => self.invest_agent_do(a, payload),
             _ => {
@@ -1154,7 +1154,7 @@ impl Core {
             #[cfg(feature = "ops_workspace")]
             a if a.starts_with("ops.") => self.ops_agent_can_undo(a, undo),
             #[cfg(feature = "press_workspace")]
-            a if a.starts_with("press.") => self.press_agent_can_undo(a, undo),
+            a if a.starts_with("press.") => self.press().press_agent_can_undo(a, undo),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
             a if a.starts_with("invest.") => self.invest_agent_can_undo(a, undo),
             _ => {
@@ -1182,7 +1182,7 @@ impl Core {
             #[cfg(feature = "careers_core")]
             a if a.starts_with("careers.") => self.careers().careers_agent_declined(a, payload),
             #[cfg(feature = "press_workspace")]
-            a if a.starts_with("press.") => self.press_agent_declined(a, payload),
+            a if a.starts_with("press.") => self.press().press_agent_declined(a, payload),
             #[cfg(any(feature = "mira", feature = "tally"))]
             a if a.starts_with("chat.") => self.chat_agent_declined(a, payload),
             _ => {
@@ -1214,7 +1214,7 @@ impl Core {
             #[cfg(feature = "ops_workspace")]
             a if a.starts_with("ops.") => self.ops_agent_undo(a, undo),
             #[cfg(feature = "press_workspace")]
-            a if a.starts_with("press.") => self.press_agent_undo(a, undo),
+            a if a.starts_with("press.") => self.press().press_agent_undo(a, undo),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
             a if a.starts_with("invest.") => self.invest_agent_undo(a, undo),
             _ => {

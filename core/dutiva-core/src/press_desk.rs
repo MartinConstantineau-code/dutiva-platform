@@ -23,10 +23,11 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::error::Result;
 use crate::press::{
-    Kind, PressMention, PressOutlet, PressSyncState, day, invalid, one_of, required, text,
+    Kind, PressCoreRef, PressMention, PressOutlet, PressSyncState, day, invalid, one_of, required,
+    text,
 };
 
 pub use dutiva_types::press::{PressDeskRun, PressReport, PressReportOutlet, PressSuggestion};
@@ -300,7 +301,7 @@ fn top_outlets(covered: &[&PressMention], outlets: &[PressOutlet]) -> Vec<PressR
 // -------------------------------------------------------------------- core
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl PressCoreRef<'_> {
     // ------------------------------------------------------------ lists
 
     /// The desk's media lists, by name (offline).
@@ -935,7 +936,7 @@ pub const PRESS_SERVER_SUGGESTION: &str = "press.server_suggestion";
 
 #[cfg(feature = "agent")]
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl PressCoreRef<'_> {
     /// Paige's proposals, from the desk on the device at `now`: each pitch
     /// sent with no outcome yet whose follow-up day has come (`remind`;
     /// nothing is written or sent for the person); each campaign active or
