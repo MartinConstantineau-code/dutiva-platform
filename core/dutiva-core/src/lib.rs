@@ -193,6 +193,8 @@ pub mod press;
 #[cfg(feature = "press_workspace")]
 pub mod press_desk;
 #[cfg(feature = "press_workspace")]
+pub mod press_facade;
+#[cfg(feature = "press_workspace")]
 pub mod press_ops;
 #[cfg(feature = "press_workspace")]
 pub mod press_paige;
@@ -299,6 +301,8 @@ pub use news::{HeadlineView, NewsDayView, NewsView};
 pub use own_voice::{OWN_VOICE, OwnVoice};
 #[cfg(feature = "portfolio")]
 pub use portfolio::{Change, HoldingView, OvernightItem, PortfolioView, TrendPoint, ValueTrend};
+#[cfg(feature = "press_workspace")]
+pub use press_facade::PressCore;
 #[cfg(feature = "safety")]
 pub use safety::{
     CrisisSignal, ThinkSource, crisis_signal, crisis_window, think_source, thread_crisis,
