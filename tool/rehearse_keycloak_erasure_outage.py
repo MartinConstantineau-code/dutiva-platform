@@ -5,11 +5,11 @@ Requires the disposable local container `keycloak-erasure-rehearsal` on port
 8080. The script stops and starts only that container to rehearse provider
 unavailability. Synthetic users only.
 """
-import json, subprocess, time, uuid
+import json, os, subprocess, time, uuid
 from rehearse_keycloak_pairwise import BASE, admin_token, create_user, payload, request
 from rehearse_keycloak_pkce_consent import auth_code_flow
 
-CONTAINER='keycloak-erasure-rehearsal'
+CONTAINER=os.environ.get('KEYCLOAK_REHEARSAL_CONTAINER','keycloak-erasure-rehearsal')
 
 def docker(*args):
     subprocess.run(['docker',*args],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)

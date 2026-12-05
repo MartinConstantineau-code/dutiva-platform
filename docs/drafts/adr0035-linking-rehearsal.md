@@ -204,41 +204,29 @@ synthetic data:
   sign-in;
 - a written list of anything the provider cannot prove.
 
-## First mock lifecycle rehearsal result (2026-12-05)
+## Local rehearsal result (2026-12-05)
 
-`tool/rehearse_keycloak_lifecycle.py` ran the mock product verifier against a
-fresh disposable local Keycloak realm with synthetic users only. Twelve of
-thirteen checks passed: initial linking, idempotent retry, collision refusal,
-federated sign-in resolution, distinct second-product subjects, cross-product
-replay rejection, scope-creep rejection, explicit unlink/relink, product-scoped
-erasure, central-erasure containment and stopped federated sign-in after
-central-user deletion.
+`python3 tool/rehearse_keycloak_suite.py` now runs the complete disposable
+suite: pairwise issuance, mock-product lifecycle, browser-like PKCE consent
+revocation, and outage/erasure ordering. The suite passed **38 of 38 checks**
+with synthetic users only. It covers initial linking, idempotent retry,
+collision refusal, distinct second-product subjects, cross-product replay
+rejection, scope-creep rejection, explicit unlink/relink, product-scoped
+erasure, central-erasure containment, consent creation/revocation/recreation,
+bounded token lifetime, provider outage fail-closed behaviour and ordered
+product-then-provider link deletion.
 
-The remaining direct-grant check did **not** pass: Keycloak exposed zero
-manageable consent records for that automation. A follow-up browser-like
-authorization-code/PKCE rehearsal in
-`tool/rehearse_keycloak_pkce_consent.py` then passed all four checks: sign-in
-issued tokens, consent created a manageable provider link record, revocation
-deleted that record, and a later sign-in recreated it only through a fresh
-flow. This closes the local proof-of-mechanism gap, but it is still not a
-product implementation or a Supabase validation.
-
-`tool/rehearse_keycloak_erasure_outage.py` completed the remaining local
-outage/erasure-ordering control with six of six checks passing. A bounded
-token lifetime was present; a mock product-local erasure completed while the
-provider was stopped; new federated sign-in failed closed during the outage;
-the provider link survived until explicit deletion rather than disappearing
-or merging silently; and the provider link was deleted after product erasure
-was confirmed. Together with the pairwise, lifecycle and PKCE rehearsals,
-this completes the free local Keycloak evidence. Supabase acceptance,
-residency/contracts, production operations and cost remain external gates.
+This completes the free local Keycloak evidence. It remains a proof of
+mechanism, not a product implementation or Supabase validation. Supabase
+acceptance, residency/contracts, production operations and cost remain
+external gates.
 
 ## Remaining provider-specific gates
 
 Local Keycloak has already passed pairwise subject issuance, claim
 minimization, OIDC/JWKS validation and signing-key/salt separation. It has
-not yet passed the product-link lifecycle, Supabase validation, residency,
-operations or cost gates. Microsoft, Ory, Supabase or another candidate must
+passed the local mock product-link lifecycle, but not Supabase validation,
+residency, production operations or cost gates. Microsoft, Ory, Supabase or another candidate must
 run the same flows rather than inheriting Keycloak's evidence.
 
 No production configuration or member data may be used until ADR-0035 or a
