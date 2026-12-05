@@ -18,6 +18,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+pub use dutiva_types::hr::{HrNotification, HrScore, HrScoreComponent, HrScoreSnapshot};
+
 use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::hr_work::{HrSyncState, Kind, day, invalid, one_of, required, text};
@@ -166,69 +168,6 @@ pub struct HrObligation {
     /// Whether it waits for the server, or was refused.
     #[serde(skip)]
     pub sync: HrSyncState,
-}
-
-/// One month of the score, as the server recorded it.
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
-pub struct HrScoreSnapshot {
-    /// The month (`YYYY-MM-01`).
-    pub month: String,
-    /// The score, 0 to 100.
-    pub score: u32,
-    /// The organization's headcount that month, if known.
-    #[serde(default)]
-    pub headcount: Option<u32>,
-}
-
-/// One part of the score.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct HrScoreComponent {
-    /// `policies`, `tasks`, `findings` or `obligations`.
-    pub key: String,
-    /// How many are done.
-    pub done: u32,
-    /// How many count.
-    pub total: u32,
-    /// The share done, 0 to 100; `None` when nothing counts.
-    pub pct: Option<u32>,
-}
-
-/// HR's compliance score, computed on the device.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct HrScore {
-    /// 0 to 100; `None` when no component has anything yet.
-    pub score: Option<u32>,
-    /// Held at the critical ceiling by an open critical finding.
-    pub capped: bool,
-    /// Open critical findings.
-    pub open_critical: u32,
-    /// Its parts, in order.
-    pub components: Vec<HrScoreComponent>,
-}
-
-/// One of the member's notifications (`hr_workspace_notifications`).
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
-pub struct HrNotification {
-    /// Its id.
-    pub id: String,
-    /// What happened (`signing_completed`, `signing_declined`…).
-    pub kind: String,
-    /// The title in English.
-    pub title_en: String,
-    /// The title in French.
-    pub title_fr: String,
-    /// More, in English.
-    #[serde(default)]
-    pub body_en: Option<String>,
-    /// More, in French.
-    #[serde(default)]
-    pub body_fr: Option<String>,
-    /// When it was read (RFC 3339), if it was.
-    #[serde(default)]
-    pub read_at: Option<String>,
-    /// When it came (RFC 3339).
-    #[serde(default)]
-    pub created_at: Option<String>,
 }
 
 fn up_to_date() -> String {

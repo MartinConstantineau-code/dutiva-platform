@@ -9078,7 +9078,7 @@ impl DutivaCore {
     /// HR's compliance score now, from the device's copy.
     #[cfg(feature = "hr")]
     pub fn hr_compliance_score(&self) -> Result<HrScore, Failure> {
-        Ok(hr_score_out(self.0.hr_compliance_score()?))
+        Ok(self.0.hr_compliance_score()?)
     }
 
     #[cfg(not(feature = "hr"))]
@@ -9090,12 +9090,7 @@ impl DutivaCore {
     /// The score by month as the server recorded it, newest first.
     #[cfg(feature = "hr")]
     pub fn hr_score_history(&self) -> Result<Vec<HrScoreSnapshot>, Failure> {
-        Ok(self
-            .0
-            .hr_score_history()?
-            .into_iter()
-            .map(hr_score_snapshot_out)
-            .collect())
+        Ok(self.0.hr_score_history()?)
     }
 
     #[cfg(not(feature = "hr"))]
@@ -9107,12 +9102,7 @@ impl DutivaCore {
     /// The member's notifications, newest first.
     #[cfg(feature = "hr")]
     pub fn hr_notifications(&self) -> Result<Vec<HrNotification>, Failure> {
-        Ok(self
-            .0
-            .hr_notifications()?
-            .into_iter()
-            .map(hr_notification_out)
-            .collect())
+        Ok(self.0.hr_notifications()?)
     }
 
     #[cfg(not(feature = "hr"))]
@@ -17152,64 +17142,6 @@ pub struct HrObligation {
     pub sync_error: Option<String>,
 }
 
-/// One month of the score, as the server recorded it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrScoreSnapshot {
-    /// The month (`YYYY-MM-01`).
-    pub month: String,
-    /// The score, 0 to 100.
-    pub score: u32,
-    /// The headcount that month, if known.
-    pub headcount: Option<u32>,
-}
-
-/// One part of the score.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrScoreComponent {
-    /// `policies`, `tasks`, `findings` or `obligations`.
-    pub key: String,
-    /// How many are done.
-    pub done: u32,
-    /// How many count.
-    pub total: u32,
-    /// The share done, 0 to 100; none when nothing counts.
-    pub pct: Option<u32>,
-}
-
-/// One of the member's notifications.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrNotification {
-    /// Its id.
-    pub id: String,
-    /// What happened (`signing_completed`, `signing_declined`…).
-    pub kind: String,
-    /// The title in English.
-    pub title_en: String,
-    /// The title in French.
-    pub title_fr: String,
-    /// More, in English.
-    pub body_en: Option<String>,
-    /// More, in French.
-    pub body_fr: Option<String>,
-    /// When it was read (RFC 3339), if it was.
-    pub read_at: Option<String>,
-    /// When it came (RFC 3339).
-    pub created_at: Option<String>,
-}
-
-/// HR's compliance score, computed on the device.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrScore {
-    /// 0 to 100; none when no component has anything yet.
-    pub score: Option<u32>,
-    /// Held at the critical ceiling (69) by an open critical finding.
-    pub capped: bool,
-    /// Open critical findings.
-    pub open_critical: u32,
-    /// Its parts, in order.
-    pub components: Vec<HrScoreComponent>,
-}
-
 #[cfg(feature = "hr")]
 fn hr_task_out(x: dutiva_core::hr_compliance::HrTask) -> HrTask {
     HrTask {
@@ -17333,53 +17265,6 @@ fn hr_obligation_in(x: HrObligation) -> dutiva_core::hr_compliance::HrObligation
         evidence: x.evidence,
         created_at: x.created_at,
         sync: dutiva_core::hr_work::HrSyncState::default(),
-    }
-}
-
-#[cfg(feature = "hr")]
-fn hr_score_snapshot_out(x: dutiva_core::hr_compliance::HrScoreSnapshot) -> HrScoreSnapshot {
-    HrScoreSnapshot {
-        month: x.month,
-        score: x.score,
-        headcount: x.headcount,
-    }
-}
-
-#[cfg(feature = "hr")]
-fn hr_score_component_out(x: dutiva_core::hr_compliance::HrScoreComponent) -> HrScoreComponent {
-    HrScoreComponent {
-        key: x.key,
-        done: x.done,
-        total: x.total,
-        pct: x.pct,
-    }
-}
-
-#[cfg(feature = "hr")]
-fn hr_notification_out(x: dutiva_core::hr_compliance::HrNotification) -> HrNotification {
-    HrNotification {
-        id: x.id,
-        kind: x.kind,
-        title_en: x.title_en,
-        title_fr: x.title_fr,
-        body_en: x.body_en,
-        body_fr: x.body_fr,
-        read_at: x.read_at,
-        created_at: x.created_at,
-    }
-}
-
-#[cfg(feature = "hr")]
-fn hr_score_out(x: dutiva_core::hr_compliance::HrScore) -> HrScore {
-    HrScore {
-        score: x.score,
-        capped: x.capped,
-        open_critical: x.open_critical,
-        components: x
-            .components
-            .into_iter()
-            .map(hr_score_component_out)
-            .collect(),
     }
 }
 
@@ -18973,7 +18858,10 @@ fn hr_analytics_out(x: dutiva_core::hr_analytics::HrAnalytics) -> HrAnalytics {
     }
 }
 
-pub use dutiva_types::hr::{HrCount, HrExpiries, HrExpiry, HrLeaveNow, HrMonthPoint};
+pub use dutiva_types::hr::{
+    HrCount, HrExpiries, HrExpiry, HrLeaveNow, HrMonthPoint, HrNotification, HrScore,
+    HrScoreComponent, HrScoreSnapshot,
+};
 
 /// One month's value.
 #[frb(mirror(HrMonthPoint))]
@@ -19046,6 +18934,64 @@ pub struct _HrLeaveNow {
     pub returns: Option<String>,
     /// Back within 14 days.
     pub imminent: bool,
+}
+
+/// One month of the score, as the server recorded it.
+#[frb(mirror(HrScoreSnapshot))]
+pub struct _HrScoreSnapshot {
+    /// The month (`YYYY-MM-01`).
+    pub month: String,
+    /// The score, 0 to 100.
+    pub score: u32,
+    /// The organization's headcount that month, if known.
+    pub headcount: Option<u32>,
+}
+
+/// One part of the score.
+#[frb(mirror(HrScoreComponent))]
+pub struct _HrScoreComponent {
+    /// `policies`, `tasks`, `findings` or `obligations`.
+    pub key: String,
+    /// How many are done.
+    pub done: u32,
+    /// How many count.
+    pub total: u32,
+    /// The share done, 0 to 100; `None` when nothing counts.
+    pub pct: Option<u32>,
+}
+
+/// HR's compliance score, computed on the device.
+#[frb(mirror(HrScore))]
+pub struct _HrScore {
+    /// 0 to 100; `None` when no component has anything yet.
+    pub score: Option<u32>,
+    /// Held at the critical ceiling by an open critical finding.
+    pub capped: bool,
+    /// Open critical findings.
+    pub open_critical: u32,
+    /// Its parts, in order.
+    pub components: Vec<HrScoreComponent>,
+}
+
+/// One of the member's notifications (`hr_workspace_notifications`).
+#[frb(mirror(HrNotification))]
+pub struct _HrNotification {
+    /// Its id.
+    pub id: String,
+    /// What happened (`signing_completed`, `signing_declined`…).
+    pub kind: String,
+    /// The title in English.
+    pub title_en: String,
+    /// The title in French.
+    pub title_fr: String,
+    /// More, in English.
+    pub body_en: Option<String>,
+    /// More, in French.
+    pub body_fr: Option<String>,
+    /// When it was read (RFC 3339), if it was.
+    pub read_at: Option<String>,
+    /// When it came (RFC 3339).
+    pub created_at: Option<String>,
 }
 
 // ------------------------------------------------- HR candidate assessments (ADR-0020)
