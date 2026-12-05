@@ -36,6 +36,7 @@ the crate carries no domain rules and no binding-generator dependency.
 | `store.rs` | `store` | The encrypted database, its schema and migrations, `meta` rows, `wipe`. See [Store and encryption](Store-and-Encryption.md). |
 | `ledger.rs` | `store` | Accounts, entries, recording, totals, cancelling, and the outbox queries the sync uses; with `portfolio`, adding an account (at a broker or for practice, CAD or USD, no cash until a deposit) and renaming one, straight to the server. |
 | `api.rs` | `sync` | `Core`, the object apps without a product facade hold; sign-in, ledger calls, `sync`. |
+| `wellness_facade.rs` | `wellness` | Wellness’s owned product facade (ADR-0031): `WellnessCore` opens the product vault and exposes only account, sync, vault, memory, check-in, community, journey, guide, Mira, voice, reminder, habit and shared assistant methods. It currently delegates to `Core`; no adapter calls it yet. |
 | `invest_facade.rs` | `invest` | Invest’s owned product facade (ADR-0031): `InvestCore` opens the product vault and exposes only account, sync, vault, memory, ledger, portfolio, checkups, trades, Charter, news, shared assistant and Tally methods. It currently delegates to `Core`; the Flutter product adapter calls it. |
 | `remote.rs` | `sync` | The `Remote` trait (what the core needs from a backend) and `Session`. |
 | `supabase.rs` | `sync` | `Remote` over Supabase, for Invest's project (`Supabase::new`) or Wellness's (`Supabase::wellness`). Every request goes through `http.rs`. |
