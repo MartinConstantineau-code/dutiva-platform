@@ -288,6 +288,14 @@ implementation context. The action constants stay re-exported through
 borrowing seam, UniFFI's `all-products` dependency and product facades
 beyond Library remain ahead.
 
+2026-12-04 — HR's assistant sweep moves into `hr_agent.rs`. Its
+candidate, apply, can-undo and undo rules no longer live in shared
+`agent.rs`; the action constants stay re-exported there for compatibility.
+The task lookup the Advisor's undo path needs moves beside HR's tasks in
+`hr_compliance.rs`, which also lets `hr_workspace` compile without the
+optional shared-agent feature. The remaining borrowing seam, UniFFI's
+`all-products` dependency and product facades beyond Library remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
