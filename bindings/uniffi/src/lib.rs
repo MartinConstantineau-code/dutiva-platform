@@ -18142,6 +18142,542 @@ impl CareersCore {
     }
 }
 
+/// Press's product core (ADR-0031). Thread-safe; hold one for the app's
+/// lifetime. This is Press's owned facade; the monolithic [`DutivaCore`]
+/// remains while the other products and compatibility surface move.
+#[derive(uniffi::Object)]
+pub struct PressCore(dutiva_core::PressCore);
+
+#[uniffi::export]
+impl PressCore {
+    /// Opens Dutiva Press: the member's organizations and their desks.
+    ///
+    /// # Errors
+    /// `StoreLocked` for a wrong or malformed key.
+    #[uniffi::constructor]
+    pub fn open(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<Arc<Self>> {
+        let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
+        let core =
+            dutiva_core::PressCore::open(Path::new(&db_path), &key, &supabase_url, &anon_key)?;
+        Ok(Arc::new(Self(core)))
+    }
+
+    /// Emails a sign-in code.
+    ///
+    /// # Errors
+    /// `Offline`, `Rejected`.
+    pub fn request_code(&self, email: String) -> Result<()> {
+        Ok(self.0.request_code(&email)?)
+    }
+    /// Signs in with the emailed code.
+    ///
+    /// # Errors
+    /// `Rejected` for a wrong or expired code.
+    pub fn verify_code(&self, email: String, code: String) -> Result<()> {
+        Ok(self.0.verify_code(&email, &code)?)
+    }
+    /// Signs in from the emailed link's landing URL — its fragment carries
+    /// the session tokens.
+    ///
+    /// # Errors
+    /// `Rejected` when the URL has no usable tokens, `SignedOut` when the
+    /// server refuses them.
+    pub fn accept_link(&self, url: String) -> Result<()> {
+        Ok(self.0.accept_link(&url)?)
+    }
+    /// The signed-in email, if any. Works offline.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn signed_in_email(&self) -> Result<Option<String>> {
+        Ok(self.0.signed_in_email()?)
+    }
+    /// Signs out and erases this device's copy, unsynced entries included.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn sign_out(&self) -> Result<()> {
+        Ok(self.0.sign_out()?)
+    }
+    /// Sends queued entries in order, then refreshes the device's copy.
+    ///
+    /// # Errors
+    /// `SignedOut`, `Offline`, `Server`.
+    pub fn sync(&self) -> Result<SyncResult> {
+        let r = self.0.sync()?;
+        Ok(SyncResult {
+            pushed: r.pushed,
+            rejected: r.rejected,
+            accounts: r.accounts,
+            events: r.events,
+        })
+    }
+    /// The person's choices for this app's assistant.
+    pub fn agent_settings(&self) -> Result<AgentSettings> {
+        Ok(self.0.agent_settings()?)
+    }
+    /// Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+    /// withdraws what is pending. `rejected` (`unknown_level`).
+    pub fn agent_set_level(&self, level: String) -> Result<AgentSettings> {
+        Ok(self.0.agent_set_level(&level)?)
+    }
+    /// Pauses the assistant, or picks up again.
+    pub fn agent_set_paused(&self, paused: bool) -> Result<AgentSettings> {
+        Ok(self.0.agent_set_paused(paused)?)
+    }
+    /// Lets a kind of action run on its own, or stops it.
+    /// `rejected` (`unknown_kind`, `above_ceiling`).
+    pub fn agent_set_act(&self, kind: String, on: bool) -> Result<AgentSettings> {
+        Ok(self.0.agent_set_act(&kind, on)?)
+    }
+    /// Works through what the assistant can prepare: expires what waited
+    /// too long, makes proposals, applies those whose kind may act.
+    pub fn agent_run(&self) -> Result<AgentRun> {
+        Ok(self.0.agent_run()?)
+    }
+    /// Looks now, because the person asked: proposals only, at `suggest`
+    /// or above; nothing acts on its own.
+    pub fn agent_ask(&self) -> Result<AgentRun> {
+        Ok(self.0.agent_ask()?)
+    }
+    /// What waits for the person, oldest first.
+    pub fn agent_proposals(&self) -> Result<Vec<AgentProposal>> {
+        Ok(self.0.agent_proposals()?)
+    }
+    /// What became of every decided proposal, newest first.
+    pub fn agent_log(&self, limit: u32) -> Result<Vec<AgentProposal>> {
+        Ok(self.0.agent_log(limit)?)
+    }
+    /// Applies a pending proposal, as the person. `rejected` (`not_found`,
+    /// `not_pending`); a refusal from the product's rules comes back on
+    /// the proposal (`failed`, with its code).
+    pub fn agent_approve(&self, id: String) -> Result<AgentProposal> {
+        Ok(self.0.agent_approve(&id)?)
+    }
+    /// Declines a pending proposal: nothing changes, and it isn't made
+    /// again. `rejected` (`not_found`, `not_pending`).
+    pub fn agent_decline(&self, id: String) -> Result<AgentProposal> {
+        Ok(self.0.agent_decline(&id)?)
+    }
+    /// Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+    /// `cannot_undo`).
+    pub fn agent_undo(&self, id: String) -> Result<AgentProposal> {
+        Ok(self.0.agent_undo(&id)?)
+    }
+    /// Puts a pending proposal off ("Later"): out of sight for `days` (3
+    /// when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+    /// `out_of_range`).
+    pub fn agent_later(&self, id: String, days: u32) -> Result<AgentProposal> {
+        Ok(self.0.agent_later(&id, days)?)
+    }
+    /// "Fewer like this": declines it and stops that kind of suggestion on
+    /// this device. `rejected` (`not_found`, `not_pending`).
+    pub fn agent_mute(&self, id: String) -> Result<AgentSettings> {
+        Ok(self.0.agent_mute(&id)?)
+    }
+    /// Suggests that kind (an action) again.
+    pub fn agent_unmute(&self, action: String) -> Result<AgentSettings> {
+        Ok(self.0.agent_unmute(&action)?)
+    }
+    /// The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+    /// (`out_of_range`).
+    pub fn agent_set_weekly(&self, day: Option<u32>) -> Result<AgentSettings> {
+        Ok(self.0.agent_set_weekly(day)?)
+    }
+
+    pub fn press_door(&self) -> Result<PressDoor> {
+        Ok(press_door_out(self.0.press_door()?))
+    }
+    pub fn press_create_organization(&self, name: String) -> Result<PressDoor> {
+        Ok(press_door_out(self.0.press_create_organization(&name)?))
+    }
+    pub fn press_leave_organization(&self) -> Result<PressDoor> {
+        Ok(press_door_out(self.0.press_leave_organization()?))
+    }
+    pub fn press_memberships(&self) -> Result<Vec<PressMembership>> {
+        Ok(self
+            .0
+            .press_memberships()?
+            .into_iter()
+            .map(press_membership_out)
+            .collect())
+    }
+    pub fn press_active_membership(&self) -> Result<Option<PressMembership>> {
+        Ok(self.0.press_active_membership()?.map(press_membership_out))
+    }
+    pub fn set_press_active_organization(&self, organization_id: String) -> Result<()> {
+        Ok(self.0.set_press_active_organization(&organization_id)?)
+    }
+    pub fn press_campaigns(&self) -> Result<Vec<PressCampaign>> {
+        Ok(self
+            .0
+            .press_campaigns()?
+            .into_iter()
+            .map(press_campaign_out)
+            .collect())
+    }
+    pub fn press_save_campaign(&self, campaign: PressCampaign) -> Result<String> {
+        Ok(self.0.press_save_campaign(&press_campaign_in(campaign))?)
+    }
+    pub fn press_content(&self) -> Result<Vec<PressContent>> {
+        Ok(self
+            .0
+            .press_content()?
+            .into_iter()
+            .map(press_content_out)
+            .collect())
+    }
+    pub fn press_save_content(&self, content: PressContent) -> Result<String> {
+        Ok(self.0.press_save_content(&press_content_in(content))?)
+    }
+    pub fn press_releases(&self) -> Result<Vec<PressRelease>> {
+        Ok(self
+            .0
+            .press_releases()?
+            .into_iter()
+            .map(press_release_out)
+            .collect())
+    }
+    pub fn press_save_release(&self, release: PressRelease) -> Result<String> {
+        Ok(self.0.press_save_release(&press_release_in(release))?)
+    }
+    pub fn press_outlets(&self) -> Result<Vec<PressOutlet>> {
+        Ok(self
+            .0
+            .press_outlets()?
+            .into_iter()
+            .map(press_outlet_out)
+            .collect())
+    }
+    pub fn press_save_outlet(&self, outlet: PressOutlet) -> Result<String> {
+        Ok(self.0.press_save_outlet(&press_outlet_in(outlet))?)
+    }
+    pub fn press_contacts(&self) -> Result<Vec<PressContact>> {
+        Ok(self
+            .0
+            .press_contacts()?
+            .into_iter()
+            .map(press_contact_out)
+            .collect())
+    }
+    pub fn press_save_contact(&self, contact: PressContact) -> Result<String> {
+        Ok(self.0.press_save_contact(&press_contact_in(contact))?)
+    }
+    pub fn press_pitches(&self) -> Result<Vec<PressPitch>> {
+        Ok(self
+            .0
+            .press_pitches()?
+            .into_iter()
+            .map(press_pitch_out)
+            .collect())
+    }
+    pub fn press_save_pitch(&self, pitch: PressPitch) -> Result<String> {
+        Ok(self.0.press_save_pitch(&press_pitch_in(pitch))?)
+    }
+    pub fn press_mentions(&self) -> Result<Vec<PressMention>> {
+        Ok(self
+            .0
+            .press_mentions()?
+            .into_iter()
+            .map(press_mention_out)
+            .collect())
+    }
+    pub fn press_save_mention(&self, mention: PressMention) -> Result<String> {
+        Ok(self.0.press_save_mention(&press_mention_in(mention))?)
+    }
+    pub fn press_publish_release(&self, id: String) -> Result<()> {
+        Ok(self.0.press_publish_release(&id)?)
+    }
+    pub fn press_unpublish_release(&self, id: String) -> Result<()> {
+        Ok(self.0.press_unpublish_release(&id)?)
+    }
+    pub fn press_pitch_mailto(&self, id: String, lang: String) -> Result<String> {
+        Ok(self.0.press_pitch_mailto(&id, &lang)?)
+    }
+    pub fn press_mark_pitch_sent(&self, id: String, at: Option<String>) -> Result<()> {
+        Ok(self.0.press_mark_pitch_sent(&id, at)?)
+    }
+    pub fn press_pitch_outcome(&self, id: String, outcome: String, note: String) -> Result<()> {
+        Ok(self.0.press_pitch_outcome(&id, &outcome, &note)?)
+    }
+    pub fn press_calendar(
+        &self,
+        from: String,
+        to: String,
+        lang: String,
+    ) -> Result<Vec<PressCalendarItem>> {
+        Ok(self.0.press_calendar(&from, &to, &lang)?)
+    }
+    pub fn press_desk_counts(&self, today: String) -> Result<PressDeskCounts> {
+        Ok(self.0.press_desk_counts(&today)?)
+    }
+    pub fn press_lists(&self) -> Result<Vec<PressList>> {
+        Ok(self
+            .0
+            .press_lists()?
+            .into_iter()
+            .map(press_list_out)
+            .collect())
+    }
+    pub fn press_save_list(&self, list: PressList) -> Result<String> {
+        Ok(self.0.press_save_list(&press_list_in(list))?)
+    }
+    pub fn press_keywords(&self) -> Result<Vec<PressKeyword>> {
+        Ok(self
+            .0
+            .press_keywords()?
+            .into_iter()
+            .map(press_keyword_out)
+            .collect())
+    }
+    pub fn press_save_keyword(&self, keyword: PressKeyword) -> Result<String> {
+        Ok(self.0.press_save_keyword(&press_keyword_in(keyword))?)
+    }
+    pub fn press_geo_prompts(&self) -> Result<Vec<PressGeoPrompt>> {
+        Ok(self
+            .0
+            .press_geo_prompts()?
+            .into_iter()
+            .map(press_geo_prompt_out)
+            .collect())
+    }
+    pub fn press_save_geo_prompt(&self, geo_prompt: PressGeoPrompt) -> Result<String> {
+        Ok(self
+            .0
+            .press_save_geo_prompt(&press_geo_prompt_in(geo_prompt))?)
+    }
+    pub fn press_feeds(&self) -> Result<Vec<PressFeed>> {
+        Ok(self
+            .0
+            .press_feeds()?
+            .into_iter()
+            .map(press_feed_out)
+            .collect())
+    }
+    pub fn press_save_feed(&self, feed: PressFeed) -> Result<String> {
+        Ok(self.0.press_save_feed(&press_feed_in(feed))?)
+    }
+    pub fn press_briefs(&self) -> Result<Vec<PressBrief>> {
+        Ok(self
+            .0
+            .press_briefs()?
+            .into_iter()
+            .map(press_brief_out)
+            .collect())
+    }
+    pub fn press_save_brief(&self, brief: PressBrief) -> Result<String> {
+        Ok(self.0.press_save_brief(&press_brief_in(brief))?)
+    }
+    pub fn press_assets(&self) -> Result<Vec<PressAsset>> {
+        Ok(self
+            .0
+            .press_assets()?
+            .into_iter()
+            .map(press_asset_out)
+            .collect())
+    }
+    pub fn press_save_asset(&self, asset: PressAsset) -> Result<String> {
+        Ok(self.0.press_save_asset(&press_asset_in(asset))?)
+    }
+    pub fn press_list_members(&self, list_id: String) -> Result<Vec<PressListMember>> {
+        Ok(self
+            .0
+            .press_list_members(&list_id)?
+            .into_iter()
+            .map(press_list_member_out)
+            .collect())
+    }
+    pub fn press_add_to_list(&self, list_id: String, contact_id: String) -> Result<String> {
+        Ok(self.0.press_add_to_list(&list_id, &contact_id)?)
+    }
+    pub fn press_check_keyword(&self, id: String, position: Option<u8>) -> Result<()> {
+        Ok(self.0.press_check_keyword(&id, position)?)
+    }
+    pub fn press_check_geo_prompt(&self, id: String, result: String, note: String) -> Result<()> {
+        Ok(self.0.press_check_geo_prompt(&id, &result, &note)?)
+    }
+    pub fn press_set_asset_visible(&self, id: String, visible: bool) -> Result<()> {
+        Ok(self.0.press_set_asset_visible(&id, visible)?)
+    }
+    pub fn press_delete_record(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.press_delete_record(&kind, &id)?)
+    }
+    pub fn press_suggestions(&self) -> Result<Vec<PressSuggestion>> {
+        Ok(self.0.press_suggestions()?)
+    }
+    pub fn press_desk_runs(&self) -> Result<Vec<PressDeskRun>> {
+        Ok(self.0.press_desk_runs()?)
+    }
+    pub fn press_report(&self, month: String, today: String) -> Result<PressReport> {
+        Ok(self.0.press_report(&month, &today)?)
+    }
+    pub fn press_newsroom_url(
+        &self,
+        lang: String,
+        release_id: Option<String>,
+    ) -> Result<Option<String>> {
+        Ok(self.0.press_newsroom_url(&lang, release_id.as_deref())?)
+    }
+    pub fn press_newsroom_email(&self) -> Result<String> {
+        Ok(self.0.press_newsroom_email()?)
+    }
+    pub fn press_set_newsroom_email(&self, email: String) -> Result<()> {
+        Ok(self.0.press_set_newsroom_email(&email)?)
+    }
+    pub fn press_paige_brain(&self) -> Result<String> {
+        Ok(self.0.press_paige_brain()?)
+    }
+    pub fn set_press_paige_brain(&self, brain: String) -> Result<()> {
+        Ok(self.0.set_press_paige_brain(&brain)?)
+    }
+    pub fn press_paige_own_model(&self) -> Result<Option<PressOwnModel>> {
+        Ok(self.0.press_paige_own_model()?)
+    }
+    pub fn set_press_paige_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<()> {
+        Ok(self.0.set_press_paige_own_model(&url, &model, key)?)
+    }
+    pub fn clear_press_paige_own_model(&self) -> Result<()> {
+        Ok(self.0.clear_press_paige_own_model()?)
+    }
+    pub fn press_paige_own_probe(&self, url: String, key: Option<String>) -> Result<Vec<String>> {
+        Ok(self.0.press_paige_own_probe(&url, key)?)
+    }
+    pub fn press_paige_threads(&self) -> Result<Vec<PressPaigeThread>> {
+        Ok(self.0.press_paige_threads()?)
+    }
+    pub fn press_paige_messages(&self, thread_id: String) -> Result<Vec<PressPaigeMessage>> {
+        Ok(self.0.press_paige_messages(&thread_id)?)
+    }
+    pub fn press_paige_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        files: Vec<PressAttachment>,
+    ) -> Result<PressPaigeReply> {
+        Ok(self
+            .0
+            .press_paige_send(thread_id.as_deref(), &text, &lang, &files)?)
+    }
+    pub fn press_paige_local_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        files: Vec<PressAttachment>,
+    ) -> Result<PressPaigeTurn> {
+        Ok(self
+            .0
+            .press_paige_local_turn(thread_id.as_deref(), &text, &lang, &files)?)
+    }
+    pub fn press_paige_local_answer(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        reply: String,
+        file_names: Vec<String>,
+    ) -> Result<PressPaigeReply> {
+        Ok(self
+            .0
+            .press_paige_local_answer(thread_id.as_deref(), &text, &reply, &file_names)?)
+    }
+    pub fn forget_press_paige_thread(&self, thread_id: String) -> Result<()> {
+        Ok(self.0.forget_press_paige_thread(&thread_id)?)
+    }
+    pub fn press_paige_undo(&self, thread_id: String, message_id: String) -> Result<()> {
+        Ok(self.0.press_paige_undo(&thread_id, &message_id)?)
+    }
+    pub fn press_resolve_suggestion(&self, id: String, accept: bool) -> Result<Option<String>> {
+        Ok(self.0.press_resolve_suggestion(&id, accept)?)
+    }
+    pub fn press_run_sweep(&self, what: String) -> Result<()> {
+        Ok(self.0.press_run_sweep(&what)?)
+    }
+    pub fn press_fetch_meta(&self, url: String) -> Result<PressLinkMeta> {
+        Ok(self.0.press_fetch_meta(&url)?)
+    }
+    pub fn press_draft_content(
+        &self,
+        kind: String,
+        channel: String,
+        title: String,
+        notes: String,
+    ) -> Result<PressDraft> {
+        Ok(self
+            .0
+            .press_draft_content(&kind, &channel, &title, &notes)?)
+    }
+    pub fn press_write_release(&self, angle: String, facts: String) -> Result<PressDraft> {
+        Ok(self.0.press_write_release(&angle, &facts)?)
+    }
+    pub fn press_suggest_tone(
+        &self,
+        title: String,
+        source: String,
+        mention_id: Option<String>,
+    ) -> Result<String> {
+        Ok(self
+            .0
+            .press_suggest_tone(&title, &source, mention_id.as_deref())?)
+    }
+    pub fn press_month_summary(
+        &self,
+        month: String,
+        today: String,
+        lang: String,
+    ) -> Result<String> {
+        Ok(self.0.press_month_summary(&month, &today, &lang)?)
+    }
+    pub fn press_propose_pitch(
+        &self,
+        contact_id: String,
+        angle: String,
+        lang: String,
+    ) -> Result<()> {
+        Ok(self.0.press_propose_pitch(&contact_id, &angle, &lang)?)
+    }
+    pub fn press_propose_media_list(
+        &self,
+        story: String,
+        list_id: Option<String>,
+        list_name: String,
+        lang: String,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .press_propose_media_list(&story, list_id.as_deref(), &list_name, &lang)?)
+    }
+    pub fn press_propose_brief(
+        &self,
+        kind: String,
+        subject: String,
+        contact_id: Option<String>,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .press_propose_brief(&kind, &subject, contact_id.as_deref())?)
+    }
+    pub fn press_propose_prompts(&self, lang: String) -> Result<()> {
+        Ok(self.0.press_propose_prompts(&lang)?)
+    }
+    pub fn press_agent_ceiling(&self) -> Result<Vec<AgentCap>> {
+        Ok(self.0.press_agent_ceiling()?)
+    }
+    pub fn press_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>> {
+        Ok(self.0.press_set_agent_ceiling(&caps)?)
+    }
+}
+
 /// Library's product core (ADR-0031). Thread-safe; hold one for the app's
 /// lifetime. This is Library's owned facade; the monolithic [`DutivaCore`]
 /// remains while the other products and compatibility surface move.

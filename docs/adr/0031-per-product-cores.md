@@ -582,6 +582,13 @@ runtime is 4,150,678 bytes (gzip 1,530,643), down 1,815,734 bytes from the
 typed-stub measurement of 5,966,412. Press's monolithic compatibility
 methods, UniFFI product object and other products remain ahead.
 
+2026-12-05 — Kotlin and Swift now expose Press's owned product object.
+UniFFI `PressCore` opens the Press vault and carries account, sync,
+shared-assistant, desk, newsroom, review/sweep and Paige methods. The
+monolithic `DutivaCore` compatibility methods remain while the migration
+continues, so this adds a product-native surface without a breaking change
+or expected WebAssembly change.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

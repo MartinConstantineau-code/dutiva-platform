@@ -2451,6 +2451,202 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_miralistener_on_event(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_accept_link(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_approve(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_ask(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_decline(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_later(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_log(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_mute(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_proposals(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_run(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_set_act(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_set_level(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_set_paused(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_set_weekly(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_settings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_undo(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_agent_unmute(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_clear_press_paige_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_forget_press_paige_thread(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_active_membership(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_add_to_list(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_agent_ceiling(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_assets(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_briefs(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_calendar(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_campaigns(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_check_geo_prompt(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_check_keyword(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_contacts(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_content(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_create_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_delete_record(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_desk_counts(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_desk_runs(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_door(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_draft_content(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_feeds(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_fetch_meta(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_geo_prompts(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_keywords(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_leave_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_list_members(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_lists(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_mark_pitch_sent(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_memberships(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_mentions(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_month_summary(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_newsroom_email(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_newsroom_url(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_outlets(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_local_answer(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_local_turn(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_messages(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_own_probe(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_send(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_threads(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_undo(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_pitch_mailto(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_pitch_outcome(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_pitches(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_propose_brief(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_propose_media_list(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_propose_pitch(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_propose_prompts(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_publish_release(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_releases(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_report(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_resolve_suggestion(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_run_sweep(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_save_asset(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_save_brief(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_save_campaign(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_save_contact(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_save_content(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_save_feed(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_save_geo_prompt(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_save_keyword(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_save_list(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_save_mention(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_save_outlet(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_save_pitch(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_save_release(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_set_agent_ceiling(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_set_asset_visible(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_set_newsroom_email(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_suggest_tone(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_suggestions(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_unpublish_release(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_write_release(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_request_code(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_set_press_active_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_set_press_paige_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_set_press_paige_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_sign_out(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_signed_in_email(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_sync(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_verify_code(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_speechstream_finish(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_speechstream_is_over(
@@ -2526,6 +2722,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_silent(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_localvoice_load(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_presscore_open(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_speechstream_new(
     ): Int
@@ -4248,6 +4446,208 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_miralistener_on_event(`ptr`: Long,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
+    external fun uniffi_dutiva_uniffi_fn_clone_presscore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_free_presscore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_constructor_presscore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_accept_link(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_approve(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_ask(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_decline(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_later(`ptr`: Long,`id`: RustBuffer.ByValue,`days`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_log(`ptr`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_mute(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_proposals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_run(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_set_act(`ptr`: Long,`kind`: RustBuffer.ByValue,`on`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_set_level(`ptr`: Long,`level`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_set_paused(`ptr`: Long,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_set_weekly(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_settings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_undo(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_agent_unmute(`ptr`: Long,`action`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_clear_press_paige_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_forget_press_paige_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_active_membership(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_add_to_list(`ptr`: Long,`listId`: RustBuffer.ByValue,`contactId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_agent_ceiling(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_assets(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_briefs(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_calendar(`ptr`: Long,`from`: RustBuffer.ByValue,`to`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_campaigns(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_check_geo_prompt(`ptr`: Long,`id`: RustBuffer.ByValue,`result`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_check_keyword(`ptr`: Long,`id`: RustBuffer.ByValue,`position`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_contacts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_content(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_create_organization(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_delete_record(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_desk_counts(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_desk_runs(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_door(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_draft_content(`ptr`: Long,`kind`: RustBuffer.ByValue,`channel`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,`notes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_feeds(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_fetch_meta(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_geo_prompts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_keywords(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_list_members(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_lists(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_mark_pitch_sent(`ptr`: Long,`id`: RustBuffer.ByValue,`at`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_memberships(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_mentions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_month_summary(`ptr`: Long,`month`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_newsroom_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_newsroom_url(`ptr`: Long,`lang`: RustBuffer.ByValue,`releaseId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_outlets(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_paige_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_paige_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,`fileNames`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_paige_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`files`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_paige_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_paige_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_paige_own_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_paige_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`files`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_paige_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_paige_undo(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_pitch_mailto(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_pitch_outcome(`ptr`: Long,`id`: RustBuffer.ByValue,`outcome`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_pitches(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_propose_brief(`ptr`: Long,`kind`: RustBuffer.ByValue,`subject`: RustBuffer.ByValue,`contactId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_propose_media_list(`ptr`: Long,`story`: RustBuffer.ByValue,`listId`: RustBuffer.ByValue,`listName`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_propose_pitch(`ptr`: Long,`contactId`: RustBuffer.ByValue,`angle`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_propose_prompts(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_publish_release(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_releases(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_report(`ptr`: Long,`month`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_resolve_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,`accept`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_run_sweep(`ptr`: Long,`what`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_save_asset(`ptr`: Long,`asset`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_save_brief(`ptr`: Long,`brief`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_save_campaign(`ptr`: Long,`campaign`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_save_contact(`ptr`: Long,`contact`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_save_content(`ptr`: Long,`content`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_save_feed(`ptr`: Long,`feed`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_save_geo_prompt(`ptr`: Long,`geoPrompt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_save_keyword(`ptr`: Long,`keyword`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_save_list(`ptr`: Long,`list`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_save_mention(`ptr`: Long,`mention`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_save_outlet(`ptr`: Long,`outlet`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_save_pitch(`ptr`: Long,`pitch`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_save_release(`ptr`: Long,`release`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_set_agent_ceiling(`ptr`: Long,`caps`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_set_asset_visible(`ptr`: Long,`id`: RustBuffer.ByValue,`visible`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_set_newsroom_email(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_suggest_tone(`ptr`: Long,`title`: RustBuffer.ByValue,`source`: RustBuffer.ByValue,`mentionId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_suggestions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_unpublish_release(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_write_release(`ptr`: Long,`angle`: RustBuffer.ByValue,`facts`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_request_code(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_set_press_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_set_press_paige_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_set_press_paige_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_signed_in_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_sync(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_verify_code(`ptr`: Long,`email`: RustBuffer.ByValue,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_clone_speechstream(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_free_speechstream(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -7074,6 +7474,300 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_miralistener_on_event() and 0xFFFF) != 11342) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_accept_link() and 0xFFFF) != 10399) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_approve() and 0xFFFF) != 62823) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_ask() and 0xFFFF) != 4153) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_decline() and 0xFFFF) != 57602) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_later() and 0xFFFF) != 57323) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_log() and 0xFFFF) != 15276) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_mute() and 0xFFFF) != 16055) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_proposals() and 0xFFFF) != 49824) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_run() and 0xFFFF) != 7697) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_set_act() and 0xFFFF) != 48336) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_set_level() and 0xFFFF) != 47570) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_set_paused() and 0xFFFF) != 190) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_set_weekly() and 0xFFFF) != 60607) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_settings() and 0xFFFF) != 40516) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_undo() and 0xFFFF) != 51665) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_agent_unmute() and 0xFFFF) != 24323) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_clear_press_paige_own_model() and 0xFFFF) != 43725) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_forget_press_paige_thread() and 0xFFFF) != 2151) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_active_membership() and 0xFFFF) != 40845) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_add_to_list() and 0xFFFF) != 52949) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_agent_ceiling() and 0xFFFF) != 50241) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_assets() and 0xFFFF) != 8494) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_briefs() and 0xFFFF) != 33822) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_calendar() and 0xFFFF) != 36454) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_campaigns() and 0xFFFF) != 8546) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_check_geo_prompt() and 0xFFFF) != 41697) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_check_keyword() and 0xFFFF) != 22761) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_contacts() and 0xFFFF) != 54293) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_content() and 0xFFFF) != 30021) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_create_organization() and 0xFFFF) != 52017) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_delete_record() and 0xFFFF) != 976) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_desk_counts() and 0xFFFF) != 55438) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_desk_runs() and 0xFFFF) != 43438) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_door() and 0xFFFF) != 47948) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_draft_content() and 0xFFFF) != 14938) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_feeds() and 0xFFFF) != 53710) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_fetch_meta() and 0xFFFF) != 23868) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_geo_prompts() and 0xFFFF) != 43728) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_keywords() and 0xFFFF) != 38751) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_leave_organization() and 0xFFFF) != 37766) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_list_members() and 0xFFFF) != 64280) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_lists() and 0xFFFF) != 10665) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_mark_pitch_sent() and 0xFFFF) != 14824) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_memberships() and 0xFFFF) != 61090) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_mentions() and 0xFFFF) != 54582) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_month_summary() and 0xFFFF) != 33320) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_newsroom_email() and 0xFFFF) != 29983) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_newsroom_url() and 0xFFFF) != 7941) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_outlets() and 0xFFFF) != 20225) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_brain() and 0xFFFF) != 50205) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_local_answer() and 0xFFFF) != 50346) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_local_turn() and 0xFFFF) != 63423) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_messages() and 0xFFFF) != 49746) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_own_model() and 0xFFFF) != 7716) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_own_probe() and 0xFFFF) != 43753) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_send() and 0xFFFF) != 43156) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_threads() and 0xFFFF) != 52855) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_paige_undo() and 0xFFFF) != 5169) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_pitch_mailto() and 0xFFFF) != 781) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_pitch_outcome() and 0xFFFF) != 19209) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_pitches() and 0xFFFF) != 61511) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_propose_brief() and 0xFFFF) != 30420) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_propose_media_list() and 0xFFFF) != 15212) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_propose_pitch() and 0xFFFF) != 56567) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_propose_prompts() and 0xFFFF) != 32410) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_publish_release() and 0xFFFF) != 25668) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_releases() and 0xFFFF) != 56223) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_report() and 0xFFFF) != 28201) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_resolve_suggestion() and 0xFFFF) != 30126) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_run_sweep() and 0xFFFF) != 64306) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_save_asset() and 0xFFFF) != 61612) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_save_brief() and 0xFFFF) != 6861) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_save_campaign() and 0xFFFF) != 36215) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_save_contact() and 0xFFFF) != 21503) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_save_content() and 0xFFFF) != 52689) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_save_feed() and 0xFFFF) != 51677) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_save_geo_prompt() and 0xFFFF) != 3062) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_save_keyword() and 0xFFFF) != 62641) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_save_list() and 0xFFFF) != 46710) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_save_mention() and 0xFFFF) != 57216) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_save_outlet() and 0xFFFF) != 50255) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_save_pitch() and 0xFFFF) != 49917) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_save_release() and 0xFFFF) != 7194) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_set_agent_ceiling() and 0xFFFF) != 60560) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_set_asset_visible() and 0xFFFF) != 9572) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_set_newsroom_email() and 0xFFFF) != 51844) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_suggest_tone() and 0xFFFF) != 2449) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_suggestions() and 0xFFFF) != 51454) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_unpublish_release() and 0xFFFF) != 20534) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_write_release() and 0xFFFF) != 62404) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_request_code() and 0xFFFF) != 54851) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_set_press_active_organization() and 0xFFFF) != 47128) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_set_press_paige_brain() and 0xFFFF) != 1988) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_set_press_paige_own_model() and 0xFFFF) != 63803) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_sign_out() and 0xFFFF) != 64079) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_signed_in_email() and 0xFFFF) != 65176) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_sync() and 0xFFFF) != 36395) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_verify_code() and 0xFFFF) != 51666) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_speechstream_finish() and 0xFFFF) != 4145) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -7186,6 +7880,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_localvoice_load() and 0xFFFF) != 54303) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_presscore_open() and 0xFFFF) != 60001) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_speechstream_new() and 0xFFFF) != 23186) {
@@ -30568,6 +31265,2122 @@ public object FfiConverterTypeMiraListener: FfiConverter<MiraListener, Long> {
     override fun allocationSize(value: MiraListener) = 8UL
 
     override fun write(value: MiraListener, buf: ByteBuffer) {
+        buf.putLong(lower(value))
+    }
+}
+
+
+// This template implements a class for working with a Rust struct via a handle
+// to the live Rust struct on the other side of the FFI.
+//
+// There's some subtlety here, because we have to be careful not to operate on a Rust
+// struct after it has been dropped, and because we must expose a public API for freeing
+// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
+//
+//   * Each instance holds an opaque handle to the underlying Rust struct.
+//     Method calls need to read this handle from the object's state and pass it in to
+//     the Rust FFI.
+//
+//   * When an instance is no longer needed, its handle should be passed to a
+//     special destructor function provided by the Rust FFI, which will drop the
+//     underlying Rust struct.
+//
+//   * Given an instance, calling code is expected to call the special
+//     `destroy` method in order to free it after use, either by calling it explicitly
+//     or by using a higher-level helper like the `use` method. Failing to do so risks
+//     leaking the underlying Rust struct.
+//
+//   * We can't assume that calling code will do the right thing, and must be prepared
+//     to handle Kotlin method calls executing concurrently with or even after a call to
+//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
+//
+//   * We must never allow Rust code to operate on the underlying Rust struct after
+//     the destructor has been called, and must never call the destructor more than once.
+//     Doing so may trigger memory unsafety.
+//
+//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
+//     is implemented to call the destructor when the Kotlin object becomes unreachable.
+//     This is done in a background thread. This is not a panacea, and client code should be aware that
+//      1. the thread may starve if some there are objects that have poorly performing
+//     `drop` methods or do significant work in their `drop` methods.
+//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
+//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
+//
+// If we try to implement this with mutual exclusion on access to the handle, there is the
+// possibility of a race between a method call and a concurrent call to `destroy`:
+//
+//    * Thread A starts a method call, reads the value of the handle, but is interrupted
+//      before it can pass the handle over the FFI to Rust.
+//    * Thread B calls `destroy` and frees the underlying Rust struct.
+//    * Thread A resumes, passing the already-read handle value to Rust and triggering
+//      a use-after-free.
+//
+// One possible solution would be to use a `ReadWriteLock`, with each method call taking
+// a read lock (and thus allowed to run concurrently) and the special `destroy` method
+// taking a write lock (and thus blocking on live method calls). However, we aim not to
+// generate methods with any hidden blocking semantics, and a `destroy` method that might
+// block if called incorrectly seems to meet that bar.
+//
+// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
+// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
+// has been called. These are updated according to the following rules:
+//
+//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
+//      The initial value for the flag is false.
+//
+//    * At the start of each method call, we atomically check the counter.
+//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
+//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
+//
+//    * At the end of each method call, we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+//    * When `destroy` is called, we atomically flip the flag from false to true.
+//      If the flag was already true we silently fail.
+//      Otherwise we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
+// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
+//
+// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
+// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
+// of the underlying Rust code.
+//
+// This makes a cleaner a better alternative to _not_ calling `destroy()` as
+// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
+// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
+// thread may be starved, and the app will leak memory.
+//
+// In this case, `destroy`ing manually may be a better solution.
+//
+// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
+// with Rust peers are reclaimed:
+//
+// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
+// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
+// 3. The memory is reclaimed when the process terminates.
+//
+// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
+//
+
+
+/**
+ * Press's product core (ADR-0031). Thread-safe; hold one for the app's
+ * lifetime. This is Press's owned facade; the monolithic [`DutivaCore`]
+ * remains while the other products and compatibility surface move.
+ */
+public interface PressCoreInterface {
+
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+    fun `acceptLink`(`url`: kotlin.String)
+
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+    fun `agentApprove`(`id`: kotlin.String): AgentProposal
+
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+    fun `agentAsk`(): AgentRun
+
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+    fun `agentDecline`(`id`: kotlin.String): AgentProposal
+
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+    fun `agentLater`(`id`: kotlin.String, `days`: kotlin.UInt): AgentProposal
+
+    /**
+     * What became of every decided proposal, newest first.
+     */
+    fun `agentLog`(`limit`: kotlin.UInt): List<AgentProposal>
+
+    /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+    fun `agentMute`(`id`: kotlin.String): AgentSettings
+
+    /**
+     * What waits for the person, oldest first.
+     */
+    fun `agentProposals`(): List<AgentProposal>
+
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+    fun `agentRun`(): AgentRun
+
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+    fun `agentSetAct`(`kind`: kotlin.String, `on`: kotlin.Boolean): AgentSettings
+
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+    fun `agentSetLevel`(`level`: kotlin.String): AgentSettings
+
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+    fun `agentSetPaused`(`paused`: kotlin.Boolean): AgentSettings
+
+    /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+    fun `agentSetWeekly`(`day`: kotlin.UInt?): AgentSettings
+
+    /**
+     * The person's choices for this app's assistant.
+     */
+    fun `agentSettings`(): AgentSettings
+
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+    fun `agentUndo`(`id`: kotlin.String): AgentProposal
+
+    /**
+     * Suggests that kind (an action) again.
+     */
+    fun `agentUnmute`(`action`: kotlin.String): AgentSettings
+
+    fun `clearPressPaigeOwnModel`()
+
+    fun `forgetPressPaigeThread`(`threadId`: kotlin.String)
+
+    fun `pressActiveMembership`(): PressMembership?
+
+    fun `pressAddToList`(`listId`: kotlin.String, `contactId`: kotlin.String): kotlin.String
+
+    fun `pressAgentCeiling`(): List<AgentCap>
+
+    fun `pressAssets`(): List<PressAsset>
+
+    fun `pressBriefs`(): List<PressBrief>
+
+    fun `pressCalendar`(`from`: kotlin.String, `to`: kotlin.String, `lang`: kotlin.String): List<PressCalendarItem>
+
+    fun `pressCampaigns`(): List<PressCampaign>
+
+    fun `pressCheckGeoPrompt`(`id`: kotlin.String, `result`: kotlin.String, `note`: kotlin.String)
+
+    fun `pressCheckKeyword`(`id`: kotlin.String, `position`: kotlin.UByte?)
+
+    fun `pressContacts`(): List<PressContact>
+
+    fun `pressContent`(): List<PressContent>
+
+    fun `pressCreateOrganization`(`name`: kotlin.String): PressDoor
+
+    fun `pressDeleteRecord`(`kind`: kotlin.String, `id`: kotlin.String)
+
+    fun `pressDeskCounts`(`today`: kotlin.String): PressDeskCounts
+
+    fun `pressDeskRuns`(): List<PressDeskRun>
+
+    fun `pressDoor`(): PressDoor
+
+    fun `pressDraftContent`(`kind`: kotlin.String, `channel`: kotlin.String, `title`: kotlin.String, `notes`: kotlin.String): PressDraft
+
+    fun `pressFeeds`(): List<PressFeed>
+
+    fun `pressFetchMeta`(`url`: kotlin.String): PressLinkMeta
+
+    fun `pressGeoPrompts`(): List<PressGeoPrompt>
+
+    fun `pressKeywords`(): List<PressKeyword>
+
+    fun `pressLeaveOrganization`(): PressDoor
+
+    fun `pressListMembers`(`listId`: kotlin.String): List<PressListMember>
+
+    fun `pressLists`(): List<PressList>
+
+    fun `pressMarkPitchSent`(`id`: kotlin.String, `at`: kotlin.String?)
+
+    fun `pressMemberships`(): List<PressMembership>
+
+    fun `pressMentions`(): List<PressMention>
+
+    fun `pressMonthSummary`(`month`: kotlin.String, `today`: kotlin.String, `lang`: kotlin.String): kotlin.String
+
+    fun `pressNewsroomEmail`(): kotlin.String
+
+    fun `pressNewsroomUrl`(`lang`: kotlin.String, `releaseId`: kotlin.String?): kotlin.String?
+
+    fun `pressOutlets`(): List<PressOutlet>
+
+    fun `pressPaigeBrain`(): kotlin.String
+
+    fun `pressPaigeLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String, `fileNames`: List<kotlin.String>): PressPaigeReply
+
+    fun `pressPaigeLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<PressAttachment>): PressPaigeTurn
+
+    fun `pressPaigeMessages`(`threadId`: kotlin.String): List<PressPaigeMessage>
+
+    fun `pressPaigeOwnModel`(): PressOwnModel?
+
+    fun `pressPaigeOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String>
+
+    fun `pressPaigeSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<PressAttachment>): PressPaigeReply
+
+    fun `pressPaigeThreads`(): List<PressPaigeThread>
+
+    fun `pressPaigeUndo`(`threadId`: kotlin.String, `messageId`: kotlin.String)
+
+    fun `pressPitchMailto`(`id`: kotlin.String, `lang`: kotlin.String): kotlin.String
+
+    fun `pressPitchOutcome`(`id`: kotlin.String, `outcome`: kotlin.String, `note`: kotlin.String)
+
+    fun `pressPitches`(): List<PressPitch>
+
+    fun `pressProposeBrief`(`kind`: kotlin.String, `subject`: kotlin.String, `contactId`: kotlin.String?)
+
+    fun `pressProposeMediaList`(`story`: kotlin.String, `listId`: kotlin.String?, `listName`: kotlin.String, `lang`: kotlin.String)
+
+    fun `pressProposePitch`(`contactId`: kotlin.String, `angle`: kotlin.String, `lang`: kotlin.String)
+
+    fun `pressProposePrompts`(`lang`: kotlin.String)
+
+    fun `pressPublishRelease`(`id`: kotlin.String)
+
+    fun `pressReleases`(): List<PressRelease>
+
+    fun `pressReport`(`month`: kotlin.String, `today`: kotlin.String): PressReport
+
+    fun `pressResolveSuggestion`(`id`: kotlin.String, `accept`: kotlin.Boolean): kotlin.String?
+
+    fun `pressRunSweep`(`what`: kotlin.String)
+
+    fun `pressSaveAsset`(`asset`: PressAsset): kotlin.String
+
+    fun `pressSaveBrief`(`brief`: PressBrief): kotlin.String
+
+    fun `pressSaveCampaign`(`campaign`: PressCampaign): kotlin.String
+
+    fun `pressSaveContact`(`contact`: PressContact): kotlin.String
+
+    fun `pressSaveContent`(`content`: PressContent): kotlin.String
+
+    fun `pressSaveFeed`(`feed`: PressFeed): kotlin.String
+
+    fun `pressSaveGeoPrompt`(`geoPrompt`: PressGeoPrompt): kotlin.String
+
+    fun `pressSaveKeyword`(`keyword`: PressKeyword): kotlin.String
+
+    fun `pressSaveList`(`list`: PressList): kotlin.String
+
+    fun `pressSaveMention`(`mention`: PressMention): kotlin.String
+
+    fun `pressSaveOutlet`(`outlet`: PressOutlet): kotlin.String
+
+    fun `pressSavePitch`(`pitch`: PressPitch): kotlin.String
+
+    fun `pressSaveRelease`(`release`: PressRelease): kotlin.String
+
+    fun `pressSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap>
+
+    fun `pressSetAssetVisible`(`id`: kotlin.String, `visible`: kotlin.Boolean)
+
+    fun `pressSetNewsroomEmail`(`email`: kotlin.String)
+
+    fun `pressSuggestTone`(`title`: kotlin.String, `source`: kotlin.String, `mentionId`: kotlin.String?): kotlin.String
+
+    fun `pressSuggestions`(): List<PressSuggestion>
+
+    fun `pressUnpublishRelease`(`id`: kotlin.String)
+
+    fun `pressWriteRelease`(`angle`: kotlin.String, `facts`: kotlin.String): PressDraft
+
+    /**
+     * Emails a sign-in code.
+     *
+     * # Errors
+     * `Offline`, `Rejected`.
+     */
+    fun `requestCode`(`email`: kotlin.String)
+
+    fun `setPressActiveOrganization`(`organizationId`: kotlin.String)
+
+    fun `setPressPaigeBrain`(`brain`: kotlin.String)
+
+    fun `setPressPaigeOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+
+    /**
+     * Signs out and erases this device's copy, unsynced entries included.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `signOut`()
+
+    /**
+     * The signed-in email, if any. Works offline.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `signedInEmail`(): kotlin.String?
+
+    /**
+     * Sends queued entries in order, then refreshes the device's copy.
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`.
+     */
+    fun `sync`(): SyncResult
+
+    /**
+     * Signs in with the emailed code.
+     *
+     * # Errors
+     * `Rejected` for a wrong or expired code.
+     */
+    fun `verifyCode`(`email`: kotlin.String, `code`: kotlin.String)
+
+    companion object
+}
+
+/**
+ * Press's product core (ADR-0031). Thread-safe; hold one for the app's
+ * lifetime. This is Press's owned facade; the monolithic [`DutivaCore`]
+ * remains while the other products and compatibility surface move.
+ */
+open class PressCore: Disposable, AutoCloseable, PressCoreInterface
+{
+
+    @Suppress("UNUSED_PARAMETER")
+    /**
+     * @suppress
+     */
+    constructor(withHandle: UniffiWithHandle, handle: Long) {
+        this.handle = handle
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
+    }
+
+    /**
+     * @suppress
+     *
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(noHandle: NoHandle) {
+        this.handle = 0
+        this.cleanable = null
+    }
+
+    protected val handle: Long
+    protected val cleanable: UniffiCleaner.Cleanable?
+
+    private val wasDestroyed = AtomicBoolean(false)
+    private val callCounter = AtomicLong(1)
+
+    /**
+     * Whether the current object has been destroyed and its reference is gone in the Rust side.
+     */
+    val uniffiIsDestroyed: Boolean get() = wasDestroyed.get()
+
+    override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        this.destroy()
+    }
+
+    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.get()
+            if (c == 0L) {
+                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the handle being freed concurrently.
+        try {
+            return block(this.uniffiCloneHandle())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiCleanAction(private val handle: Long) : Runnable {
+        override fun run() {
+            if (handle == 0.toLong()) {
+                // Fake object created with `NoHandle`, don't try to free.
+                return;
+            }
+            uniffiRustCall { status ->
+                UniffiLib.uniffi_dutiva_uniffi_fn_free_presscore(handle, status)
+            }
+        }
+    }
+
+    /**
+     * @suppress
+     */
+    fun uniffiCloneHandle(): Long {
+        if (handle == 0.toLong()) {
+            throw InternalException("uniffiCloneHandle() called on NoHandle object");
+        }
+        return uniffiRustCall() { status ->
+            UniffiLib.uniffi_dutiva_uniffi_fn_clone_presscore(handle, status)
+        }
+    }
+
+
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+    @Throws(DutivaException::class)override fun `acceptLink`(`url`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_accept_link(
+        it,
+
+        FfiConverterString.lower(`url`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+    @Throws(DutivaException::class)override fun `agentApprove`(`id`: kotlin.String): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_approve(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+    @Throws(DutivaException::class)override fun `agentAsk`(): AgentRun {
+            return FfiConverterTypeAgentRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_ask(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+    @Throws(DutivaException::class)override fun `agentDecline`(`id`: kotlin.String): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_decline(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+    @Throws(DutivaException::class)override fun `agentLater`(`id`: kotlin.String, `days`: kotlin.UInt): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_later(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterUInt.lower(`days`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * What became of every decided proposal, newest first.
+     */
+    @Throws(DutivaException::class)override fun `agentLog`(`limit`: kotlin.UInt): List<AgentProposal> {
+            return FfiConverterSequenceTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_log(
+        it,
+
+        FfiConverterUInt.lower(`limit`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+    @Throws(DutivaException::class)override fun `agentMute`(`id`: kotlin.String): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_mute(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * What waits for the person, oldest first.
+     */
+    @Throws(DutivaException::class)override fun `agentProposals`(): List<AgentProposal> {
+            return FfiConverterSequenceTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_proposals(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+    @Throws(DutivaException::class)override fun `agentRun`(): AgentRun {
+            return FfiConverterTypeAgentRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_run(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+    @Throws(DutivaException::class)override fun `agentSetAct`(`kind`: kotlin.String, `on`: kotlin.Boolean): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_set_act(
+        it,
+
+        FfiConverterString.lower(`kind`),
+        FfiConverterBoolean.lower(`on`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+    @Throws(DutivaException::class)override fun `agentSetLevel`(`level`: kotlin.String): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_set_level(
+        it,
+
+        FfiConverterString.lower(`level`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+    @Throws(DutivaException::class)override fun `agentSetPaused`(`paused`: kotlin.Boolean): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_set_paused(
+        it,
+
+        FfiConverterBoolean.lower(`paused`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+    @Throws(DutivaException::class)override fun `agentSetWeekly`(`day`: kotlin.UInt?): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_set_weekly(
+        it,
+
+        FfiConverterOptionalUInt.lower(`day`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * The person's choices for this app's assistant.
+     */
+    @Throws(DutivaException::class)override fun `agentSettings`(): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_settings(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+    @Throws(DutivaException::class)override fun `agentUndo`(`id`: kotlin.String): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_undo(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Suggests that kind (an action) again.
+     */
+    @Throws(DutivaException::class)override fun `agentUnmute`(`action`: kotlin.String): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_agent_unmute(
+        it,
+
+        FfiConverterString.lower(`action`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `clearPressPaigeOwnModel`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_clear_press_paige_own_model(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `forgetPressPaigeThread`(`threadId`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_forget_press_paige_thread(
+        it,
+
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressActiveMembership`(): PressMembership? {
+            return FfiConverterOptionalTypePressMembership.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_active_membership(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressAddToList`(`listId`: kotlin.String, `contactId`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_add_to_list(
+        it,
+
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`contactId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressAgentCeiling`(): List<AgentCap> {
+            return FfiConverterSequenceTypeAgentCap.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_agent_ceiling(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressAssets`(): List<PressAsset> {
+            return FfiConverterSequenceTypePressAsset.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_assets(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressBriefs`(): List<PressBrief> {
+            return FfiConverterSequenceTypePressBrief.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_briefs(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressCalendar`(`from`: kotlin.String, `to`: kotlin.String, `lang`: kotlin.String): List<PressCalendarItem> {
+            return FfiConverterSequenceTypePressCalendarItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_calendar(
+        it,
+
+        FfiConverterString.lower(`from`),
+        FfiConverterString.lower(`to`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressCampaigns`(): List<PressCampaign> {
+            return FfiConverterSequenceTypePressCampaign.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_campaigns(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressCheckGeoPrompt`(`id`: kotlin.String, `result`: kotlin.String, `note`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_check_geo_prompt(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`result`),
+        FfiConverterString.lower(`note`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressCheckKeyword`(`id`: kotlin.String, `position`: kotlin.UByte?)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_check_keyword(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterOptionalUByte.lower(`position`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressContacts`(): List<PressContact> {
+            return FfiConverterSequenceTypePressContact.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_contacts(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressContent`(): List<PressContent> {
+            return FfiConverterSequenceTypePressContent.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_content(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressCreateOrganization`(`name`: kotlin.String): PressDoor {
+            return FfiConverterTypePressDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_create_organization(
+        it,
+
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressDeleteRecord`(`kind`: kotlin.String, `id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_delete_record(
+        it,
+
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressDeskCounts`(`today`: kotlin.String): PressDeskCounts {
+            return FfiConverterTypePressDeskCounts.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_desk_counts(
+        it,
+
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressDeskRuns`(): List<PressDeskRun> {
+            return FfiConverterSequenceTypePressDeskRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_desk_runs(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressDoor`(): PressDoor {
+            return FfiConverterTypePressDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_door(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressDraftContent`(`kind`: kotlin.String, `channel`: kotlin.String, `title`: kotlin.String, `notes`: kotlin.String): PressDraft {
+            return FfiConverterTypePressDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_draft_content(
+        it,
+
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`channel`),
+        FfiConverterString.lower(`title`),
+        FfiConverterString.lower(`notes`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressFeeds`(): List<PressFeed> {
+            return FfiConverterSequenceTypePressFeed.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_feeds(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressFetchMeta`(`url`: kotlin.String): PressLinkMeta {
+            return FfiConverterTypePressLinkMeta.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_fetch_meta(
+        it,
+
+        FfiConverterString.lower(`url`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressGeoPrompts`(): List<PressGeoPrompt> {
+            return FfiConverterSequenceTypePressGeoPrompt.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_geo_prompts(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressKeywords`(): List<PressKeyword> {
+            return FfiConverterSequenceTypePressKeyword.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_keywords(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressLeaveOrganization`(): PressDoor {
+            return FfiConverterTypePressDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_leave_organization(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressListMembers`(`listId`: kotlin.String): List<PressListMember> {
+            return FfiConverterSequenceTypePressListMember.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_list_members(
+        it,
+
+        FfiConverterString.lower(`listId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressLists`(): List<PressList> {
+            return FfiConverterSequenceTypePressList.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_lists(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressMarkPitchSent`(`id`: kotlin.String, `at`: kotlin.String?)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_mark_pitch_sent(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterOptionalString.lower(`at`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressMemberships`(): List<PressMembership> {
+            return FfiConverterSequenceTypePressMembership.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_memberships(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressMentions`(): List<PressMention> {
+            return FfiConverterSequenceTypePressMention.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_mentions(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressMonthSummary`(`month`: kotlin.String, `today`: kotlin.String, `lang`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_month_summary(
+        it,
+
+        FfiConverterString.lower(`month`),
+        FfiConverterString.lower(`today`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressNewsroomEmail`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_newsroom_email(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressNewsroomUrl`(`lang`: kotlin.String, `releaseId`: kotlin.String?): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_newsroom_url(
+        it,
+
+        FfiConverterString.lower(`lang`),
+        FfiConverterOptionalString.lower(`releaseId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressOutlets`(): List<PressOutlet> {
+            return FfiConverterSequenceTypePressOutlet.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_outlets(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressPaigeBrain`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_paige_brain(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressPaigeLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String, `fileNames`: List<kotlin.String>): PressPaigeReply {
+            return FfiConverterTypePressPaigeReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_paige_local_answer(
+        it,
+
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`reply`),
+        FfiConverterSequenceString.lower(`fileNames`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressPaigeLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<PressAttachment>): PressPaigeTurn {
+            return FfiConverterTypePressPaigeTurn.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_paige_local_turn(
+        it,
+
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterSequenceTypePressAttachment.lower(`files`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressPaigeMessages`(`threadId`: kotlin.String): List<PressPaigeMessage> {
+            return FfiConverterSequenceTypePressPaigeMessage.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_paige_messages(
+        it,
+
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressPaigeOwnModel`(): PressOwnModel? {
+            return FfiConverterOptionalTypePressOwnModel.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_paige_own_model(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressPaigeOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_paige_own_probe(
+        it,
+
+        FfiConverterString.lower(`url`),
+        FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressPaigeSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<PressAttachment>): PressPaigeReply {
+            return FfiConverterTypePressPaigeReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_paige_send(
+        it,
+
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterSequenceTypePressAttachment.lower(`files`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressPaigeThreads`(): List<PressPaigeThread> {
+            return FfiConverterSequenceTypePressPaigeThread.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_paige_threads(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressPaigeUndo`(`threadId`: kotlin.String, `messageId`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_paige_undo(
+        it,
+
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`messageId`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressPitchMailto`(`id`: kotlin.String, `lang`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_pitch_mailto(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressPitchOutcome`(`id`: kotlin.String, `outcome`: kotlin.String, `note`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_pitch_outcome(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`outcome`),
+        FfiConverterString.lower(`note`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressPitches`(): List<PressPitch> {
+            return FfiConverterSequenceTypePressPitch.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_pitches(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressProposeBrief`(`kind`: kotlin.String, `subject`: kotlin.String, `contactId`: kotlin.String?)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_propose_brief(
+        it,
+
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`subject`),
+        FfiConverterOptionalString.lower(`contactId`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressProposeMediaList`(`story`: kotlin.String, `listId`: kotlin.String?, `listName`: kotlin.String, `lang`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_propose_media_list(
+        it,
+
+        FfiConverterString.lower(`story`),
+        FfiConverterOptionalString.lower(`listId`),
+        FfiConverterString.lower(`listName`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressProposePitch`(`contactId`: kotlin.String, `angle`: kotlin.String, `lang`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_propose_pitch(
+        it,
+
+        FfiConverterString.lower(`contactId`),
+        FfiConverterString.lower(`angle`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressProposePrompts`(`lang`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_propose_prompts(
+        it,
+
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressPublishRelease`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_publish_release(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressReleases`(): List<PressRelease> {
+            return FfiConverterSequenceTypePressRelease.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_releases(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressReport`(`month`: kotlin.String, `today`: kotlin.String): PressReport {
+            return FfiConverterTypePressReport.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_report(
+        it,
+
+        FfiConverterString.lower(`month`),
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressResolveSuggestion`(`id`: kotlin.String, `accept`: kotlin.Boolean): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_resolve_suggestion(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterBoolean.lower(`accept`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressRunSweep`(`what`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_run_sweep(
+        it,
+
+        FfiConverterString.lower(`what`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressSaveAsset`(`asset`: PressAsset): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_save_asset(
+        it,
+
+        FfiConverterTypePressAsset.lower(`asset`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSaveBrief`(`brief`: PressBrief): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_save_brief(
+        it,
+
+        FfiConverterTypePressBrief.lower(`brief`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSaveCampaign`(`campaign`: PressCampaign): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_save_campaign(
+        it,
+
+        FfiConverterTypePressCampaign.lower(`campaign`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSaveContact`(`contact`: PressContact): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_save_contact(
+        it,
+
+        FfiConverterTypePressContact.lower(`contact`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSaveContent`(`content`: PressContent): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_save_content(
+        it,
+
+        FfiConverterTypePressContent.lower(`content`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSaveFeed`(`feed`: PressFeed): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_save_feed(
+        it,
+
+        FfiConverterTypePressFeed.lower(`feed`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSaveGeoPrompt`(`geoPrompt`: PressGeoPrompt): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_save_geo_prompt(
+        it,
+
+        FfiConverterTypePressGeoPrompt.lower(`geoPrompt`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSaveKeyword`(`keyword`: PressKeyword): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_save_keyword(
+        it,
+
+        FfiConverterTypePressKeyword.lower(`keyword`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSaveList`(`list`: PressList): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_save_list(
+        it,
+
+        FfiConverterTypePressList.lower(`list`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSaveMention`(`mention`: PressMention): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_save_mention(
+        it,
+
+        FfiConverterTypePressMention.lower(`mention`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSaveOutlet`(`outlet`: PressOutlet): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_save_outlet(
+        it,
+
+        FfiConverterTypePressOutlet.lower(`outlet`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSavePitch`(`pitch`: PressPitch): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_save_pitch(
+        it,
+
+        FfiConverterTypePressPitch.lower(`pitch`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSaveRelease`(`release`: PressRelease): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_save_release(
+        it,
+
+        FfiConverterTypePressRelease.lower(`release`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap> {
+            return FfiConverterSequenceTypeAgentCap.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_set_agent_ceiling(
+        it,
+
+        FfiConverterSequenceTypeAgentCap.lower(`caps`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSetAssetVisible`(`id`: kotlin.String, `visible`: kotlin.Boolean)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_set_asset_visible(
+        it,
+
+        FfiConverterString.lower(`id`),
+        FfiConverterBoolean.lower(`visible`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressSetNewsroomEmail`(`email`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_set_newsroom_email(
+        it,
+
+        FfiConverterString.lower(`email`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressSuggestTone`(`title`: kotlin.String, `source`: kotlin.String, `mentionId`: kotlin.String?): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_suggest_tone(
+        it,
+
+        FfiConverterString.lower(`title`),
+        FfiConverterString.lower(`source`),
+        FfiConverterOptionalString.lower(`mentionId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressSuggestions`(): List<PressSuggestion> {
+            return FfiConverterSequenceTypePressSuggestion.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_suggestions(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    @Throws(DutivaException::class)override fun `pressUnpublishRelease`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_unpublish_release(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `pressWriteRelease`(`angle`: kotlin.String, `facts`: kotlin.String): PressDraft {
+            return FfiConverterTypePressDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_write_release(
+        it,
+
+        FfiConverterString.lower(`angle`),
+        FfiConverterString.lower(`facts`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Emails a sign-in code.
+     *
+     * # Errors
+     * `Offline`, `Rejected`.
+     */
+    @Throws(DutivaException::class)override fun `requestCode`(`email`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_request_code(
+        it,
+
+        FfiConverterString.lower(`email`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `setPressActiveOrganization`(`organizationId`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_set_press_active_organization(
+        it,
+
+        FfiConverterString.lower(`organizationId`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `setPressPaigeBrain`(`brain`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_set_press_paige_brain(
+        it,
+
+        FfiConverterString.lower(`brain`),_status)
+}
+    }
+
+
+
+
+    @Throws(DutivaException::class)override fun `setPressPaigeOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_set_press_paige_own_model(
+        it,
+
+        FfiConverterString.lower(`url`),
+        FfiConverterString.lower(`model`),
+        FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Signs out and erases this device's copy, unsynced entries included.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `signOut`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_sign_out(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    /**
+     * The signed-in email, if any. Works offline.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `signedInEmail`(): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_signed_in_email(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Sends queued entries in order, then refreshes the device's copy.
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`.
+     */
+    @Throws(DutivaException::class)override fun `sync`(): SyncResult {
+            return FfiConverterTypeSyncResult.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_sync(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Signs in with the emailed code.
+     *
+     * # Errors
+     * `Rejected` for a wrong or expired code.
+     */
+    @Throws(DutivaException::class)override fun `verifyCode`(`email`: kotlin.String, `code`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_verify_code(
+        it,
+
+        FfiConverterString.lower(`email`),
+        FfiConverterString.lower(`code`),_status)
+}
+    }
+
+
+
+
+
+
+
+
+
+    companion object {
+
+    /**
+     * Opens Dutiva Press: the member's organizations and their desks.
+     *
+     * # Errors
+     * `StoreLocked` for a wrong or malformed key.
+     */
+    @Throws(DutivaException::class) fun `open`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `supabaseUrl`: kotlin.String, `anonKey`: kotlin.String): PressCore {
+            return FfiConverterTypePressCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_presscore_open(
+
+
+        FfiConverterString.lower(`dbPath`),
+        FfiConverterByteArray.lower(`key`),
+        FfiConverterString.lower(`supabaseUrl`),
+        FfiConverterString.lower(`anonKey`),_status)
+}
+    )
+    }
+
+
+
+    }
+
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressCore: FfiConverter<PressCore, Long> {
+    override fun lower(value: PressCore): Long {
+        return value.uniffiCloneHandle()
+    }
+
+    override fun lift(value: Long): PressCore {
+        return PressCore(UniffiWithHandle, value)
+    }
+
+    override fun read(buf: ByteBuffer): PressCore {
+        return lift(buf.getLong())
+    }
+
+    override fun allocationSize(value: PressCore) = 8UL
+
+    override fun write(value: PressCore, buf: ByteBuffer) {
         buf.putLong(lower(value))
     }
 }
