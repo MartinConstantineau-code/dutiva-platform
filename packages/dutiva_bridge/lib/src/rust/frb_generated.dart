@@ -9,8 +9,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'frb_generated.dart';
-import 'frb_generated.io.dart'
-    if (dart.library.js_interop) 'frb_generated.web.dart';
+import 'frb_generated.io.dart' if (dart.library.js_interop) 'frb_generated.web.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -49,12 +48,10 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   static void dispose() => instance.disposeImpl();
 
   @override
-  ApiImplConstructor<RustLibApiImpl, RustLibWire> get apiImplConstructor =>
-      RustLibApiImpl.new;
+  ApiImplConstructor<RustLibApiImpl, RustLibWire> get apiImplConstructor => RustLibApiImpl.new;
 
   @override
-  WireConstructor<RustLibWire> get wireConstructor =>
-      RustLibWire.fromExternalLibrary;
+  WireConstructor<RustLibWire> get wireConstructor => RustLibWire.fromExternalLibrary;
 
   @override
   Future<void> executeRustInitializers() async {}
@@ -69,13 +66,12 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   @override
   int get rustContentHash => 1992361252;
 
-  static const kDefaultExternalLibraryLoaderConfig =
-      ExternalLibraryLoaderConfig(
-        stem: 'dutiva_bridge',
-        ioDirectory: 'rust/target/release/',
-        webPrefix: 'pkg/',
-        wasmBindgenName: 'wasm_bindgen',
-      );
+  static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
+    stem: 'dutiva_bridge',
+    ioDirectory: 'rust/target/release/',
+    webPrefix: 'pkg/',
+    wasmBindgenName: 'wasm_bindgen',
+  );
 }
 
 abstract class RustLibApi extends BaseApi {
@@ -96,16 +92,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 1,
-            port: port_,
-          );
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1, port: port_);
         },
         codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_opt_box_autoadd_personal_type_codec_seam,
+          decodeSuccessData: sse_decode_opt_box_autoadd_personal_type_codec_seam,
           decodeErrorData: null,
         ),
         constMeta: kCrateApiCorePersonalTypeCodecSeamConstMeta,
@@ -128,20 +118,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   AgentCap dco_decode_agent_cap(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return AgentCap(
-      kind: dco_decode_String(arr[0]),
-      level: dco_decode_String(arr[1]),
-    );
+    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return AgentCap(kind: dco_decode_String(arr[0]), level: dco_decode_String(arr[1]));
   }
 
   @protected
   AgentProposal dco_decode_agent_proposal(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 16)
-      throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
+    if (arr.length != 16) throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
     return AgentProposal(
       id: dco_decode_String(arr[0]),
       kind: dco_decode_String(arr[1]),
@@ -166,8 +151,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   AgentRun dco_decode_agent_run(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
     return AgentRun(
       proposed: dco_decode_u_32(arr[0]),
       done: dco_decode_u_32(arr[1]),
@@ -179,8 +163,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   AgentSettings dco_decode_agent_settings(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    if (arr.length != 10) throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return AgentSettings(
       level: dco_decode_String(arr[0]),
       chosen: dco_decode_bool(arr[1]),
@@ -199,20 +182,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   AgentStep dco_decode_agent_step(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return AgentStep(
-      action: dco_decode_String(arr[0]),
-      args: dco_decode_list_String(arr[1]),
-    );
+    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return AgentStep(action: dco_decode_String(arr[0]), args: dco_decode_list_String(arr[1]));
   }
 
   @protected
   AssistantEvent dco_decode_assistant_event(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return AssistantEvent(
       kind: dco_decode_String(arr[0]),
       text: dco_decode_String(arr[1]),
@@ -225,8 +203,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   AssistantReply dco_decode_assistant_reply(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return AssistantReply(
       threadId: dco_decode_String(arr[0]),
       messageId: dco_decode_String(arr[1]),
@@ -239,8 +216,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   AssistantTurn dco_decode_assistant_turn(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 7) throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return AssistantTurn(
       kind: dco_decode_String(arr[0]),
       others: dco_decode_bool(arr[1]),
@@ -349,9 +325,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  PersonalTypeCodecSeam dco_decode_box_autoadd_personal_type_codec_seam(
-    dynamic raw,
-  ) {
+  PersonalTypeCodecSeam dco_decode_box_autoadd_personal_type_codec_seam(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_personal_type_codec_seam(raw);
   }
@@ -372,24 +346,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ChatLine dco_decode_chat_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return ChatLine(
-      role: dco_decode_String(arr[0]),
-      content: dco_decode_String(arr[1]),
-    );
+    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ChatLine(role: dco_decode_String(arr[0]), content: dco_decode_String(arr[1]));
   }
 
   @protected
   Failure dco_decode_failure(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return Failure(
-      kind: dco_decode_failure_kind(arr[0]),
-      code: dco_decode_String(arr[1]),
-    );
+    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return Failure(kind: dco_decode_failure_kind(arr[0]), code: dco_decode_String(arr[1]));
   }
 
   @protected
@@ -444,8 +410,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   LocalProposal dco_decode_local_proposal(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return LocalProposal(
       messageId: dco_decode_String(arr[0]),
       index: dco_decode_u_32(arr[1]),
@@ -459,8 +424,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Memory dco_decode_memory(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 13)
-      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
+    if (arr.length != 13) throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
     return Memory(
       id: dco_decode_String(arr[0]),
       kind: dco_decode_String(arr[1]),
@@ -482,8 +446,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   NewMemory dco_decode_new_memory(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    if (arr.length != 9) throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return NewMemory(
       text: dco_decode_String(arr[0]),
       kind: dco_decode_String(arr[1]),
@@ -594,13 +557,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  PersonalTypeCodecSeam? dco_decode_opt_box_autoadd_personal_type_codec_seam(
-    dynamic raw,
-  ) {
+  PersonalTypeCodecSeam? dco_decode_opt_box_autoadd_personal_type_codec_seam(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null
-        ? null
-        : dco_decode_box_autoadd_personal_type_codec_seam(raw);
+    return raw == null ? null : dco_decode_box_autoadd_personal_type_codec_seam(raw);
   }
 
   @protected
@@ -619,8 +578,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   OwnModel dco_decode_own_model(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return OwnModel(
       url: dco_decode_String(arr[0]),
       model: dco_decode_String(arr[1]),
@@ -633,8 +591,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PersonalTypeCodecSeam dco_decode_personal_type_codec_seam(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 16)
-      throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
+    if (arr.length != 16) throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
     return PersonalTypeCodecSeam(
       agentCap: dco_decode_opt_box_autoadd_agent_cap(arr[0]),
       agentProposal: dco_decode_opt_box_autoadd_agent_proposal(arr[1]),
@@ -659,8 +616,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SyncResult dco_decode_sync_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return SyncResult(
       pushed: dco_decode_u_32(arr[0]),
       rejected: dco_decode_u_32(arr[1]),
@@ -747,11 +703,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_proposed = sse_decode_u_32(deserializer);
     var var_done = sse_decode_u_32(deserializer);
     var var_expired = sse_decode_u_32(deserializer);
-    return AgentRun(
-      proposed: var_proposed,
-      done: var_done,
-      expired: var_expired,
-    );
+    return AgentRun(proposed: var_proposed, done: var_done, expired: var_expired);
   }
 
   @protected
@@ -796,12 +748,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_text = sse_decode_String(deserializer);
     var var_turn = sse_decode_opt_box_autoadd_assistant_turn(deserializer);
     var var_reply = sse_decode_opt_box_autoadd_assistant_reply(deserializer);
-    return AssistantEvent(
-      kind: var_kind,
-      text: var_text,
-      turn: var_turn,
-      reply: var_reply,
-    );
+    return AssistantEvent(kind: var_kind, text: var_text, turn: var_turn, reply: var_reply);
   }
 
   @protected
@@ -853,9 +800,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AgentProposal sse_decode_box_autoadd_agent_proposal(
-    SseDeserializer deserializer,
-  ) {
+  AgentProposal sse_decode_box_autoadd_agent_proposal(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_agent_proposal(deserializer));
   }
@@ -867,9 +812,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AgentSettings sse_decode_box_autoadd_agent_settings(
-    SseDeserializer deserializer,
-  ) {
+  AgentSettings sse_decode_box_autoadd_agent_settings(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_agent_settings(deserializer));
   }
@@ -881,25 +824,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AssistantEvent sse_decode_box_autoadd_assistant_event(
-    SseDeserializer deserializer,
-  ) {
+  AssistantEvent sse_decode_box_autoadd_assistant_event(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_assistant_event(deserializer));
   }
 
   @protected
-  AssistantReply sse_decode_box_autoadd_assistant_reply(
-    SseDeserializer deserializer,
-  ) {
+  AssistantReply sse_decode_box_autoadd_assistant_reply(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_assistant_reply(deserializer));
   }
 
   @protected
-  AssistantTurn sse_decode_box_autoadd_assistant_turn(
-    SseDeserializer deserializer,
-  ) {
+  AssistantTurn sse_decode_box_autoadd_assistant_turn(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_assistant_turn(deserializer));
   }
@@ -917,17 +854,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  FailureKind sse_decode_box_autoadd_failure_kind(
-    SseDeserializer deserializer,
-  ) {
+  FailureKind sse_decode_box_autoadd_failure_kind(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_failure_kind(deserializer));
   }
 
   @protected
-  LocalProposal sse_decode_box_autoadd_local_proposal(
-    SseDeserializer deserializer,
-  ) {
+  LocalProposal sse_decode_box_autoadd_local_proposal(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_local_proposal(deserializer));
   }
@@ -1048,9 +981,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<LocalProposal> sse_decode_list_local_proposal(
-    SseDeserializer deserializer,
-  ) {
+  List<LocalProposal> sse_decode_list_local_proposal(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -1166,9 +1097,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AgentProposal? sse_decode_opt_box_autoadd_agent_proposal(
-    SseDeserializer deserializer,
-  ) {
+  AgentProposal? sse_decode_opt_box_autoadd_agent_proposal(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -1190,9 +1119,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AgentSettings? sse_decode_opt_box_autoadd_agent_settings(
-    SseDeserializer deserializer,
-  ) {
+  AgentSettings? sse_decode_opt_box_autoadd_agent_settings(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -1203,9 +1130,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AgentStep? sse_decode_opt_box_autoadd_agent_step(
-    SseDeserializer deserializer,
-  ) {
+  AgentStep? sse_decode_opt_box_autoadd_agent_step(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -1216,9 +1141,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AssistantEvent? sse_decode_opt_box_autoadd_assistant_event(
-    SseDeserializer deserializer,
-  ) {
+  AssistantEvent? sse_decode_opt_box_autoadd_assistant_event(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -1229,9 +1152,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AssistantReply? sse_decode_opt_box_autoadd_assistant_reply(
-    SseDeserializer deserializer,
-  ) {
+  AssistantReply? sse_decode_opt_box_autoadd_assistant_reply(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -1242,9 +1163,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AssistantTurn? sse_decode_opt_box_autoadd_assistant_turn(
-    SseDeserializer deserializer,
-  ) {
+  AssistantTurn? sse_decode_opt_box_autoadd_assistant_turn(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -1277,9 +1196,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  FailureKind? sse_decode_opt_box_autoadd_failure_kind(
-    SseDeserializer deserializer,
-  ) {
+  FailureKind? sse_decode_opt_box_autoadd_failure_kind(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -1290,9 +1207,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  LocalProposal? sse_decode_opt_box_autoadd_local_proposal(
-    SseDeserializer deserializer,
-  ) {
+  LocalProposal? sse_decode_opt_box_autoadd_local_proposal(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -1314,9 +1229,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  NewMemory? sse_decode_opt_box_autoadd_new_memory(
-    SseDeserializer deserializer,
-  ) {
+  NewMemory? sse_decode_opt_box_autoadd_new_memory(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -1351,9 +1264,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  SyncResult? sse_decode_opt_box_autoadd_sync_result(
-    SseDeserializer deserializer,
-  ) {
+  SyncResult? sse_decode_opt_box_autoadd_sync_result(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -1381,43 +1292,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_model = sse_decode_String(deserializer);
     var var_hasKey = sse_decode_bool(deserializer);
     var var_cloud = sse_decode_bool(deserializer);
-    return OwnModel(
-      url: var_url,
-      model: var_model,
-      hasKey: var_hasKey,
-      cloud: var_cloud,
-    );
+    return OwnModel(url: var_url, model: var_model, hasKey: var_hasKey, cloud: var_cloud);
   }
 
   @protected
-  PersonalTypeCodecSeam sse_decode_personal_type_codec_seam(
-    SseDeserializer deserializer,
-  ) {
+  PersonalTypeCodecSeam sse_decode_personal_type_codec_seam(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_agentCap = sse_decode_opt_box_autoadd_agent_cap(deserializer);
-    var var_agentProposal = sse_decode_opt_box_autoadd_agent_proposal(
-      deserializer,
-    );
+    var var_agentProposal = sse_decode_opt_box_autoadd_agent_proposal(deserializer);
     var var_agentRun = sse_decode_opt_box_autoadd_agent_run(deserializer);
-    var var_agentSettings = sse_decode_opt_box_autoadd_agent_settings(
-      deserializer,
-    );
+    var var_agentSettings = sse_decode_opt_box_autoadd_agent_settings(deserializer);
     var var_agentStep = sse_decode_opt_box_autoadd_agent_step(deserializer);
-    var var_assistantEvent = sse_decode_opt_box_autoadd_assistant_event(
-      deserializer,
-    );
-    var var_assistantReply = sse_decode_opt_box_autoadd_assistant_reply(
-      deserializer,
-    );
-    var var_assistantTurn = sse_decode_opt_box_autoadd_assistant_turn(
-      deserializer,
-    );
+    var var_assistantEvent = sse_decode_opt_box_autoadd_assistant_event(deserializer);
+    var var_assistantReply = sse_decode_opt_box_autoadd_assistant_reply(deserializer);
+    var var_assistantTurn = sse_decode_opt_box_autoadd_assistant_turn(deserializer);
     var var_chatLine = sse_decode_opt_box_autoadd_chat_line(deserializer);
     var var_failure = sse_decode_opt_box_autoadd_failure(deserializer);
     var var_failureKind = sse_decode_opt_box_autoadd_failure_kind(deserializer);
-    var var_localProposal = sse_decode_opt_box_autoadd_local_proposal(
-      deserializer,
-    );
+    var var_localProposal = sse_decode_opt_box_autoadd_local_proposal(deserializer);
     var var_memory = sse_decode_opt_box_autoadd_memory(deserializer);
     var var_newMemory = sse_decode_opt_box_autoadd_new_memory(deserializer);
     var var_ownModel = sse_decode_opt_box_autoadd_own_model(deserializer);
@@ -1539,10 +1431,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_assistant_event(
-    AssistantEvent self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_assistant_event(AssistantEvent self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.kind, serializer);
     sse_encode_String(self.text, serializer);
@@ -1551,10 +1440,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_assistant_reply(
-    AssistantReply self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_assistant_reply(AssistantReply self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.threadId, serializer);
     sse_encode_String(self.messageId, serializer);
@@ -1581,82 +1467,55 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_agent_cap(
-    AgentCap self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_agent_cap(AgentCap self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_agent_cap(self, serializer);
   }
 
   @protected
-  void sse_encode_box_autoadd_agent_proposal(
-    AgentProposal self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_agent_proposal(AgentProposal self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_agent_proposal(self, serializer);
   }
 
   @protected
-  void sse_encode_box_autoadd_agent_run(
-    AgentRun self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_agent_run(AgentRun self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_agent_run(self, serializer);
   }
 
   @protected
-  void sse_encode_box_autoadd_agent_settings(
-    AgentSettings self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_agent_settings(AgentSettings self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_agent_settings(self, serializer);
   }
 
   @protected
-  void sse_encode_box_autoadd_agent_step(
-    AgentStep self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_agent_step(AgentStep self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_agent_step(self, serializer);
   }
 
   @protected
-  void sse_encode_box_autoadd_assistant_event(
-    AssistantEvent self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_assistant_event(AssistantEvent self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_assistant_event(self, serializer);
   }
 
   @protected
-  void sse_encode_box_autoadd_assistant_reply(
-    AssistantReply self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_assistant_reply(AssistantReply self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_assistant_reply(self, serializer);
   }
 
   @protected
-  void sse_encode_box_autoadd_assistant_turn(
-    AssistantTurn self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_assistant_turn(AssistantTurn self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_assistant_turn(self, serializer);
   }
 
   @protected
-  void sse_encode_box_autoadd_chat_line(
-    ChatLine self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_chat_line(ChatLine self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_chat_line(self, serializer);
   }
@@ -1668,19 +1527,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_failure_kind(
-    FailureKind self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_failure_kind(FailureKind self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_failure_kind(self, serializer);
   }
 
   @protected
-  void sse_encode_box_autoadd_local_proposal(
-    LocalProposal self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_local_proposal(LocalProposal self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_local_proposal(self, serializer);
   }
@@ -1692,19 +1545,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_new_memory(
-    NewMemory self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_new_memory(NewMemory self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_new_memory(self, serializer);
   }
 
   @protected
-  void sse_encode_box_autoadd_own_model(
-    OwnModel self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_own_model(OwnModel self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_own_model(self, serializer);
   }
@@ -1719,10 +1566,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_sync_result(
-    SyncResult self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_box_autoadd_sync_result(SyncResult self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_sync_result(self, serializer);
   }
@@ -1769,10 +1613,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_agent_cap(
-    List<AgentCap> self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_list_agent_cap(List<AgentCap> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -1781,10 +1622,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_agent_step(
-    List<AgentStep> self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_list_agent_step(List<AgentStep> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -1793,10 +1631,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_chat_line(
-    List<ChatLine> self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_list_chat_line(List<ChatLine> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -1805,10 +1640,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_local_proposal(
-    List<LocalProposal> self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_list_local_proposal(List<LocalProposal> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -1817,10 +1649,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_prim_u_8_strict(
-    Uint8List self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
@@ -1879,10 +1708,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_agent_cap(
-    AgentCap? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_agent_cap(AgentCap? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -1892,10 +1718,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_agent_proposal(
-    AgentProposal? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_agent_proposal(AgentProposal? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -1905,10 +1728,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_agent_run(
-    AgentRun? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_agent_run(AgentRun? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -1918,10 +1738,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_agent_settings(
-    AgentSettings? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_agent_settings(AgentSettings? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -1931,10 +1748,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_agent_step(
-    AgentStep? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_agent_step(AgentStep? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -1944,10 +1758,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_assistant_event(
-    AssistantEvent? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_assistant_event(AssistantEvent? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -1957,10 +1768,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_assistant_reply(
-    AssistantReply? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_assistant_reply(AssistantReply? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -1970,10 +1778,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_assistant_turn(
-    AssistantTurn? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_assistant_turn(AssistantTurn? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -1983,10 +1788,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_chat_line(
-    ChatLine? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_chat_line(ChatLine? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -1996,10 +1798,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_failure(
-    Failure? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_failure(Failure? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -2009,10 +1808,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_failure_kind(
-    FailureKind? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_failure_kind(FailureKind? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -2022,10 +1818,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_local_proposal(
-    LocalProposal? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_local_proposal(LocalProposal? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -2035,10 +1828,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_memory(
-    Memory? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_memory(Memory? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -2048,10 +1838,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_new_memory(
-    NewMemory? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_new_memory(NewMemory? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -2061,10 +1848,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_own_model(
-    OwnModel? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_own_model(OwnModel? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -2087,10 +1871,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_sync_result(
-    SyncResult? self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_opt_box_autoadd_sync_result(SyncResult? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -2119,10 +1900,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_personal_type_codec_seam(
-    PersonalTypeCodecSeam self,
-    SseSerializer serializer,
-  ) {
+  void sse_encode_personal_type_codec_seam(PersonalTypeCodecSeam self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_opt_box_autoadd_agent_cap(self.agentCap, serializer);
     sse_encode_opt_box_autoadd_agent_proposal(self.agentProposal, serializer);
