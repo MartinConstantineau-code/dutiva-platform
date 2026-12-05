@@ -1,6 +1,7 @@
-"""Browser regression checks with Chrome's virtual WebAuthn authenticator.
+"""Browser regression checks with a virtual WebAuthn authenticator.
 
-Run with Python Playwright and Chrome installed:
+Run with Python Playwright installed. Chrome is used when installed;
+otherwise Playwright's bundled Chromium (as in CI) runs the same checks:
   python3 apps/invest/test/browser_vault.py
 """
 
@@ -67,6 +68,15 @@ CANCEL_ASSERTION = """() => {
   };
 }"""
 
+CANCEL_CREATION = """() => {
+  // Simulate dismissal of the enrolment dialog on the next request.
+  const request = navigator.credentials.create;
+  navigator.credentials.create = function () {
+    navigator.credentials.create = request;
+    throw new DOMException('Cancelled by the test user', 'NotAllowedError');
+  };
+}"""
+
 CHANGE_PRF_RESULT = """() => {
   // Exercise a changed PRF result without changing the enrolled credential.
   const request = navigator.credentials.get;
@@ -78,6 +88,64 @@ CHANGE_PRF_RESULT = """() => {
     });
     return assertion;
   };
+}"""
+
+PERSISTENT_CHANGED_PRF_RESULT = """() => {
+  // Exercise a permanent PRF change, as when a passkey is recreated.
+  const request = navigator.credentials.get;
+  navigator.credentials.get = async function (options) {
+    const assertion = await request.call(navigator.credentials, options);
+    assertion.getClientExtensionResults = () => ({
+      prf: { results: { first: new Uint8Array(32).fill(7).buffer } }
+    });
+    return assertion;
+  };
+}"""
+
+
+def gate_subtle(method):
+    # Hold two matching WebCrypto calls until both concurrent unlocks reach
+    # them, so the storage race does not depend on event-loop timing.
+    return f"""() => {{
+      const original = crypto.subtle.{method}.bind(crypto.subtle);
+      let calls = 0;
+      let release;
+      const both = new Promise(resolve => {{ release = resolve; }});
+      const timer = setTimeout(release, 250);
+      crypto.subtle.{method} = (...args) => {{
+        calls += 1;
+        if (calls === 2) {{
+          clearTimeout(timer);
+          crypto.subtle.{method} = original;
+          release();
+        }}
+        return both.then(() => original(...args));
+      }};
+    }}"""
+
+
+CORRUPT_PENDING = """async () => {
+  const open = indexedDB.open('dutiva-invest', 1);
+  const db = await new Promise((resolve, reject) => {
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => resolve(open.result);
+  });
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('keys', 'readwrite');
+      const store = tx.objectStore('keys');
+      const read = store.get('db');
+      read.onsuccess = () => {
+        const record = read.result;
+        new Uint8Array(record.pending.data)[0] ^= 1;
+        store.put(record, 'db');
+      };
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
 }"""
 
 
@@ -157,6 +225,12 @@ class BrowserVaultTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate(READ_MODE), "pending")
         self.assert_fixture_opens()
 
+        # A transiently different PRF result restages the pending wrapping
+        # without touching the still-authoritative device wrapping. The next
+        # correct result replaces that restaged copy, then one more unlock
+        # promotes it.
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "pending")
         self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
         self.assertEqual(self.page.evaluate(READ_MODE), "passkey")
         self.assert_fixture_opens()
@@ -183,6 +257,194 @@ class BrowserVaultTests(unittest.TestCase):
             self.page.evaluate("async () => [...await dutivaVault('invest').load()]"),
             original,
         )
+
+    def test_a_sealed_vault_still_unlocks_when_the_preview_flag_is_removed(self):
+        self.page.evaluate(SAVE_FIXTURE)
+        self.enroll(has_prf=True)
+        for _ in range(2):
+            self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "passkey")
+
+        self.page.reload()
+        # No configure(true): a rolled-back build must still open what the
+        # preview sealed, and must let the member restore device wrapping.
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.sealed()"))
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assert_fixture_opens()
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.disable()"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "device")
+        self.assert_fixture_opens()
+
+    def test_reenrolling_after_promotion_cannot_replace_the_sealing_passkey(self):
+        self.page.evaluate(SAVE_FIXTURE)
+        self.enroll(has_prf=True)
+        for _ in range(2):
+            self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "passkey")
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.enroll()"))
+
+        self.page.reload()
+        self.assertFalse(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "passkey")
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.sealed()"))
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assert_fixture_opens()
+
+    def test_a_pending_migration_waits_while_the_flag_is_off_then_resumes(self):
+        self.page.evaluate(SAVE_FIXTURE)
+        self.enroll(has_prf=True)
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "pending")
+
+        self.page.reload()
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "pending")
+        self.assert_fixture_opens()
+
+        self.page.reload()
+        self.page.evaluate("dutivaInvestVault.configure(true)")
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "passkey")
+        self.assert_fixture_opens()
+
+    def test_a_permanently_changed_prf_result_rekeys_the_pending_wrapping(self):
+        self.page.evaluate(SAVE_FIXTURE)
+        self.enroll(has_prf=True)
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "pending")
+
+        self.page.evaluate(PERSISTENT_CHANGED_PRF_RESULT)
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "pending")
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "passkey")
+        self.assert_fixture_opens()
+
+    def test_an_unreadable_pending_wrapping_is_restaged_from_the_device_copy(self):
+        self.page.evaluate(SAVE_FIXTURE)
+        self.enroll(has_prf=True)
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "pending")
+
+        self.page.evaluate(CORRUPT_PENDING)
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "pending")
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "passkey")
+        self.assert_fixture_opens()
+
+    def test_a_display_unlock_cannot_read_the_vault_key_and_opening_is_single_use(self):
+        self.page.evaluate(SAVE_FIXTURE)
+        self.enroll(has_prf=True)
+        for _ in range(2):
+            self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "passkey")
+
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(false)"))
+        self.assertFalse(
+            self.page.evaluate("dutivaVault('invest').key().then(() => true, () => false)")
+        )
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assert_fixture_opens()
+        self.assertFalse(
+            self.page.evaluate("dutivaVault('invest').key().then(() => true, () => false)")
+        )
+
+    def test_reenrolling_before_promotion_moves_the_pending_wrapping(self):
+        self.page.evaluate(SAVE_FIXTURE)
+        self.enroll(has_prf=True)
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "pending")
+
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.enroll()"))
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "pending")
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "passkey")
+        self.assert_fixture_opens()
+
+    def test_concurrent_migration_unlocks_eventually_promote_without_losing_the_vault(self):
+        self.page.evaluate(SAVE_FIXTURE)
+        self.enroll(has_prf=True)
+        self.page.evaluate("""() => {
+          const assertion = dutivaLock.assertion;
+          dutivaLock.assertion = async (...args) => {
+            const made = await assertion(...args);
+            self.savedAssertion = made;
+            return made;
+          };
+        }""")
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertTrue(self.page.evaluate("dutivaVault('invest').forgetIfClosed()"))
+        self.page.evaluate(SAVE_FIXTURE)
+        self.page.evaluate(
+            "dutivaLock.assertion = async () => self.savedAssertion"
+        )
+        self.page.evaluate(gate_subtle("encrypt"))
+
+        results = self.page.evaluate(
+            "async () => await Promise.all([dutivaInvestVault.unlock(true), dutivaInvestVault.unlock(true)])"
+        )
+        self.assertEqual(results, [True, True])
+        self.assertEqual(self.page.evaluate(READ_MODE), "pending")
+        self.assert_fixture_opens()
+        self.page.evaluate(gate_subtle("decrypt"))
+
+        results = self.page.evaluate(
+            "async () => await Promise.all([dutivaInvestVault.unlock(true), dutivaInvestVault.unlock(true)])"
+        )
+        self.assertEqual(results, [True, True])
+        self.assertEqual(self.page.evaluate(READ_MODE), "passkey")
+        self.assert_fixture_opens()
+
+    def test_an_opening_grant_expires_and_pagehide_discards_it(self):
+        self.page.evaluate(SAVE_FIXTURE)
+        self.enroll(has_prf=True)
+        for _ in range(2):
+            self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "passkey")
+
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+        self.assertFalse(
+            self.page.evaluate("dutivaVault('invest').key().then(() => true, () => false)")
+        )
+
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.page.evaluate("""() => {
+          const original = Date.now;
+          const now = original.bind(Date);
+          Date.now = () => now() + 10001;
+          self.restoreNow = () => { Date.now = original; };
+        }""")
+        self.assertFalse(
+            self.page.evaluate("dutivaVault('invest').key().then(() => true, () => false)")
+        )
+        self.page.evaluate("self.restoreNow()")
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assert_fixture_opens()
+
+    def test_turning_off_before_promotion_drops_only_the_pending_wrapping(self):
+        original = self.page.evaluate(SAVE_FIXTURE)
+        self.enroll(has_prf=True)
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.unlock(true)"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "pending")
+
+        self.assertTrue(self.page.evaluate("dutivaInvestVault.disable()"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "device")
+        self.assert_fixture_opens()
+        self.assertEqual(
+            self.page.evaluate("async () => [...await dutivaVault('invest').load()]"),
+            original,
+        )
+
+    def test_a_cancelled_enrolment_leaves_device_wrapping_untouched(self):
+        self.page.evaluate(SAVE_FIXTURE)
+        self.page.evaluate(CANCEL_CREATION)
+        self.page.evaluate("dutivaInvestVault.configure(true)")
+        self.assertFalse(self.page.evaluate("dutivaInvestVault.enroll()"))
+        self.assertEqual(self.page.evaluate(READ_MODE), "device")
+        self.assert_fixture_opens()
 
     def test_unsupported_authenticator_keeps_device_wrapping(self):
         self.page.evaluate(SAVE_FIXTURE)

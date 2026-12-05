@@ -61,11 +61,26 @@
     return { iv, data };
   }
 
+  function sameBytes(left, right) {
+    const a = new Uint8Array(left);
+    const b = new Uint8Array(right);
+    return a.length === b.length && a.every((byte, index) => byte === b[index]);
+  }
+
+  function sameWrapping(left, right) {
+    return Boolean(left && right && sameBytes(left.iv, right.iv) && sameBytes(left.data, right.data));
+  }
+
   async function stage(record, passkey, wrap) {
     const raw = await unwrap(record, record.wrap);
     try {
       const pending = { ...await encrypt(raw, wrap), passkey };
-      return records.replace(record, { ...record, pending });
+      if (await records.replace(record, { ...record, pending })) return true;
+      // A concurrent unlock may have staged the same still-authoritative
+      // device wrapping first. That is success for this member gesture; a
+      // reset or rewrapping changes the device ciphertext and stays false.
+      const current = await records.read();
+      return Boolean(current?.wrap && current.pending && sameWrapping(current, record));
     } finally {
       raw.fill(0);
     }
@@ -91,13 +106,22 @@
         return await stage(record, assertion.id, wrap);
       }
       // The result must open the independently staged wrapping. If it
-      // cannot, the original record remains intact.
+      // cannot, restage from the still-authoritative device wrapping: a
+      // damaged or stale pending wrapping must not trap the migration.
       try {
         (await unwrap(record.pending, wrap)).fill(0);
       } catch (e) {
-        return true;
+        return await stage(record, assertion.id, wrap);
       }
-      if (!await records.replace(record, record.pending)) return false;
+      if (!await records.replace(record, record.pending)) {
+        // A concurrent unlock may have promoted the identical staged
+        // wrapping first. The reset protection still fails closed because
+        // an erased or re-created vault cannot have the same ciphertext.
+        const current = await records.read();
+        if (!(current?.passkey === record.pending.passkey && sameWrapping(current, record.pending))) {
+          return false;
+        }
+      }
       sealedCredential = record.pending.passkey;
       if (opening) allowOpen(record.pending, wrap);
       return true;

@@ -14,6 +14,7 @@ table, not this page, when a version moves.
 | Android and Googlebook OS builds | Windows or Linux | SQLCipher compiles from C with the NDK alone. |
 | Linux desktop build | WSL Ubuntu | Needs GTK and libsecret. |
 | The core for the web (`wasm32-unknown-unknown`) | WSL Ubuntu | The check runs on stable; SQLCipher compiles from C with the system clang (ADR-0008). |
+| Invest browser-vault regression | GitLab CI's pinned Playwright image, or Linux locally | Uses a virtual WebAuthn authenticator; the manual rollout matrix still needs real browsers and authenticators. |
 | Kotlin binding check | Any JDK machine | `:core-check` needs no Android SDK. |
 | Swift binding check | Linux or macOS | Swift 6.4.2 on Linux. |
 | iOS | macOS | Xcode 26.6 and CocoaPods 1.17.0; debug builds run here. A simulator runtime check needs the normal signed debug build: `--no-codesign` compiles, but its keychain use fails with `errSecMissingEntitlement`. The wasm gate needs Homebrew LLVM because Apple clang has no wasm target. |
@@ -30,6 +31,11 @@ table, not this page, when a version moves.
   collection (`gnome-keyring-daemon --login`, as a desktop session
   provides); without one the app waits at "Waiting for this device's key
   store".
+- **Invest browser-vault regression (ADR-0032):** `python3 -m pip install
+  --user playwright==1.65.3`, plus Chrome for the manual rollout check;
+  without Chrome the suite uses Playwright's Chromium. Run `python3
+  apps/invest/test/browser_vault.py`. CI uses the pinned image in the
+  toolchain table.
 - **JPEG XL for Library (ADR-0029, step 3):** the core's `shelf_jxl`
   feature (and the bindings' `shelf_jxl`, which turn it on) builds
   libjxl's encoder in `core/dutiva-jxl`. Run `tool/fetch_libjxl.sh` once
