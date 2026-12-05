@@ -9,9 +9,9 @@
 
 import 'dart:typed_data';
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/hr.dart';
 
-export 'package:dutiva_bridge/dutiva_bridge.dart'
+export 'package:dutiva_bridge/hr.dart'
     show
         AgentCap,
         AgentProposal,
@@ -373,7 +373,7 @@ abstract interface class CorePort {
 class BridgeCore implements CorePort {
   BridgeCore(this._core);
 
-  final DutivaCore _core;
+  final HrCore _core;
 
   @override
   HrTerminationPay? terminationPay(Jurisdiction j, int completedMonths, String annualSalary) =>

@@ -418,7 +418,7 @@ pub struct HrOvertimePay {
 }
 
 #[cfg(feature = "hr")]
-fn hr_termination(p: dutiva_core::hr::TerminationPay) -> HrTerminationPay {
+pub(crate) fn hr_termination(p: dutiva_core::hr::TerminationPay) -> HrTerminationPay {
     HrTerminationPay {
         weeks: p.weeks,
         weekly_wage: p.weekly_wage,
@@ -427,7 +427,7 @@ fn hr_termination(p: dutiva_core::hr::TerminationPay) -> HrTerminationPay {
 }
 
 #[cfg(feature = "hr")]
-fn hr_overtime(p: dutiva_core::hr::OvertimePay) -> HrOvertimePay {
+pub(crate) fn hr_overtime(p: dutiva_core::hr::OvertimePay) -> HrOvertimePay {
     HrOvertimePay {
         hours: p.hours,
         threshold: p.threshold,
@@ -5749,7 +5749,7 @@ pub struct HrCaseNote {
 }
 
 #[cfg(feature = "hr")]
-fn hr_membership(m: dutiva_core::hr_work::HrMembership) -> HrMembership {
+pub(crate) fn hr_membership(m: dutiva_core::hr_work::HrMembership) -> HrMembership {
     HrMembership {
         writes: m.writes(),
         modules: m
@@ -5766,7 +5766,7 @@ fn hr_membership(m: dutiva_core::hr_work::HrMembership) -> HrMembership {
 }
 
 #[cfg(feature = "hr")]
-fn hr_door(d: dutiva_core::hr_work::HrDoor) -> HrDoor {
+pub(crate) fn hr_door(d: dutiva_core::hr_work::HrDoor) -> HrDoor {
     match d {
         dutiva_core::hr_work::HrDoor::Member(m) => HrDoor {
             needs_organization: false,
@@ -5780,7 +5780,7 @@ fn hr_door(d: dutiva_core::hr_work::HrDoor) -> HrDoor {
 }
 
 #[cfg(feature = "hr")]
-fn hr_person_out(p: dutiva_core::hr_work::HrPerson) -> HrPerson {
+pub(crate) fn hr_person_out(p: dutiva_core::hr_work::HrPerson) -> HrPerson {
     HrPerson {
         id: p.id,
         name: p.name,
@@ -5802,7 +5802,7 @@ fn hr_person_out(p: dutiva_core::hr_work::HrPerson) -> HrPerson {
 }
 
 #[cfg(feature = "hr")]
-fn hr_person_in(p: HrPerson) -> dutiva_core::hr_work::HrPerson {
+pub(crate) fn hr_person_in(p: HrPerson) -> dutiva_core::hr_work::HrPerson {
     dutiva_core::hr_work::HrPerson {
         id: p.id,
         name: p.name,
@@ -5823,7 +5823,7 @@ fn hr_person_in(p: HrPerson) -> dutiva_core::hr_work::HrPerson {
 }
 
 #[cfg(feature = "hr")]
-fn hr_case_out(c: dutiva_core::hr_work::HrCase) -> HrCase {
+pub(crate) fn hr_case_out(c: dutiva_core::hr_work::HrCase) -> HrCase {
     HrCase {
         id: c.id,
         title: c.title,
@@ -5839,7 +5839,7 @@ fn hr_case_out(c: dutiva_core::hr_work::HrCase) -> HrCase {
 }
 
 #[cfg(feature = "hr")]
-fn hr_case_in(c: HrCase) -> dutiva_core::hr_work::HrCase {
+pub(crate) fn hr_case_in(c: HrCase) -> dutiva_core::hr_work::HrCase {
     dutiva_core::hr_work::HrCase {
         id: c.id,
         title: c.title,
@@ -5854,7 +5854,7 @@ fn hr_case_in(c: HrCase) -> dutiva_core::hr_work::HrCase {
 }
 
 #[cfg(feature = "hr")]
-fn hr_note_out(n: dutiva_core::hr_work::HrCaseNote) -> HrCaseNote {
+pub(crate) fn hr_note_out(n: dutiva_core::hr_work::HrCaseNote) -> HrCaseNote {
     HrCaseNote {
         id: n.id,
         case_id: n.case_id,
@@ -5975,7 +5975,7 @@ pub struct HrObligation {
 }
 
 #[cfg(feature = "hr")]
-fn hr_task_out(x: dutiva_core::hr_compliance::HrTask) -> HrTask {
+pub(crate) fn hr_task_out(x: dutiva_core::hr_compliance::HrTask) -> HrTask {
     HrTask {
         id: x.id,
         title: x.title,
@@ -5993,7 +5993,7 @@ fn hr_task_out(x: dutiva_core::hr_compliance::HrTask) -> HrTask {
     }
 }
 #[cfg(feature = "hr")]
-fn hr_task_in(x: HrTask) -> dutiva_core::hr_compliance::HrTask {
+pub(crate) fn hr_task_in(x: HrTask) -> dutiva_core::hr_compliance::HrTask {
     dutiva_core::hr_compliance::HrTask {
         id: x.id,
         title: x.title,
@@ -6011,7 +6011,7 @@ fn hr_task_in(x: HrTask) -> dutiva_core::hr_compliance::HrTask {
 }
 
 #[cfg(feature = "hr")]
-fn hr_policy_out(x: dutiva_core::hr_compliance::HrPolicy) -> HrPolicy {
+pub(crate) fn hr_policy_out(x: dutiva_core::hr_compliance::HrPolicy) -> HrPolicy {
     HrPolicy {
         id: x.id,
         name: x.name,
@@ -6023,7 +6023,7 @@ fn hr_policy_out(x: dutiva_core::hr_compliance::HrPolicy) -> HrPolicy {
     }
 }
 #[cfg(feature = "hr")]
-fn hr_policy_in(x: HrPolicy) -> dutiva_core::hr_compliance::HrPolicy {
+pub(crate) fn hr_policy_in(x: HrPolicy) -> dutiva_core::hr_compliance::HrPolicy {
     dutiva_core::hr_compliance::HrPolicy {
         id: x.id,
         name: x.name,
@@ -6035,7 +6035,7 @@ fn hr_policy_in(x: HrPolicy) -> dutiva_core::hr_compliance::HrPolicy {
 }
 
 #[cfg(feature = "hr")]
-fn hr_finding_out(x: dutiva_core::hr_compliance::HrFinding) -> HrFinding {
+pub(crate) fn hr_finding_out(x: dutiva_core::hr_compliance::HrFinding) -> HrFinding {
     HrFinding {
         id: x.id,
         title: x.title,
@@ -6051,7 +6051,7 @@ fn hr_finding_out(x: dutiva_core::hr_compliance::HrFinding) -> HrFinding {
     }
 }
 #[cfg(feature = "hr")]
-fn hr_finding_in(x: HrFinding) -> dutiva_core::hr_compliance::HrFinding {
+pub(crate) fn hr_finding_in(x: HrFinding) -> dutiva_core::hr_compliance::HrFinding {
     dutiva_core::hr_compliance::HrFinding {
         id: x.id,
         title: x.title,
@@ -6067,7 +6067,7 @@ fn hr_finding_in(x: HrFinding) -> dutiva_core::hr_compliance::HrFinding {
 }
 
 #[cfg(feature = "hr")]
-fn hr_obligation_out(x: dutiva_core::hr_compliance::HrObligation) -> HrObligation {
+pub(crate) fn hr_obligation_out(x: dutiva_core::hr_compliance::HrObligation) -> HrObligation {
     HrObligation {
         id: x.id,
         title: x.title,
@@ -6084,7 +6084,7 @@ fn hr_obligation_out(x: dutiva_core::hr_compliance::HrObligation) -> HrObligatio
     }
 }
 #[cfg(feature = "hr")]
-fn hr_obligation_in(x: HrObligation) -> dutiva_core::hr_compliance::HrObligation {
+pub(crate) fn hr_obligation_in(x: HrObligation) -> dutiva_core::hr_compliance::HrObligation {
     dutiva_core::hr_compliance::HrObligation {
         id: x.id,
         title: x.title,
@@ -6387,7 +6387,7 @@ fn hr_milestone_out(x: dutiva_core::hr_analytics::HrMilestone) -> HrMilestone {
 }
 
 #[cfg(feature = "hr")]
-fn hr_analytics_out(x: dutiva_core::hr_analytics::HrAnalytics) -> HrAnalytics {
+pub(crate) fn hr_analytics_out(x: dutiva_core::hr_analytics::HrAnalytics) -> HrAnalytics {
     HrAnalytics {
         score: x.score,
         capped: x.capped,
@@ -7644,7 +7644,7 @@ pub struct HrApplication {
 }
 
 #[cfg(feature = "hr")]
-fn hr_application_out(a: dutiva_core::hr_applications::HrApplication) -> HrApplication {
+pub(crate) fn hr_application_out(a: dutiva_core::hr_applications::HrApplication) -> HrApplication {
     HrApplication {
         id: a.id,
         status: a.status,
@@ -7695,7 +7695,7 @@ pub struct HrStoredExport {
 }
 
 #[cfg(feature = "hr")]
-fn hr_stored_export_out(x: dutiva_core::hr_export::HrStoredExport) -> HrStoredExport {
+pub(crate) fn hr_stored_export_out(x: dutiva_core::hr_export::HrStoredExport) -> HrStoredExport {
     HrStoredExport {
         id: x.id,
         version: x.version,

@@ -709,11 +709,6 @@ journey, guide, Mira, voice-settings, reminder, habit and shared-assistant
 methods; browser-only vault snapshot/change calls stay Flutter-only, and the
 monolithic object remains during migration.
 
-2026-12-05 — HR has an owned core facade. `HrCore` opens HR's vault and
-exposes account, sync, vault, shared assistant-autonomy, organization,
-records, documents, hiring, analytics, compliance, export/delete, support
-and Hart methods. It delegates to `Core` internally while adapters migrate.
-
 2026-12-05 — Invest and Wellness leave the monolithic compatibility surface.
 Their product behavior is only on `InvestCore` and `WellnessCore` in Flutter
 and UniFFI; the matching `Core` methods are crate-private implementation
@@ -724,6 +719,21 @@ through a hidden data-only codec seam rather than product methods. Invest no
 longer uses `--type-64bit-int`, so its web serializers match those shared
 `PlatformInt64` types. `wellness_voice` is a Wellness-only product codegen
 input.
+
+2026-12-05 — HR has an owned core facade. `HrCore` opens HR's vault and
+exposes account, sync, vault, shared assistant-autonomy, organization,
+records, documents, hiring, analytics, compliance, export/delete, support
+and Hart methods. It delegates to `Core` internally while adapters migrate.
+
+2026-12-05 — HR has a generated Flutter product surface. `RustLibHr` and
+`HrCore` carry its account, sync, vault, shared assistant-autonomy,
+organization, records, documents, hiring, analytics, compliance,
+export/delete, support and Hart methods, plus its pure statutory/document
+functions. The records still keep the monolithic Dart type identity through
+canonical re-exports while shared packages are generalized; the product
+build carries only HR's generated glue. `dutiva_web` and `dutiva_notice`
+use their already generalized product forms. HR WebAssembly is 7,287,704 bytes
+(2,676,678 gzip), 1,766,959 bytes below the typed-stub 9,054,663-byte build.
 
 ## Consequences
 

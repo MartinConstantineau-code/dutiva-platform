@@ -33,11 +33,10 @@ fi
 flags=(--target wasm32-unknown-unknown -p dutiva_bridge -Z build-std=std,panic_abort)
 [[ "$profile" == release ]] && flags+=(--release)
 
-# Every app is an ADR-0031 typed-stub product build: its product methods
-# are real, the other products are typed stubs and their conversion helpers
-# compile out. `preview` stays in debug builds only (ADR-0031): Invest and
-# Wellness's `--dart-define` preview entry points use it; release builds leave
-# it out.
+# Every app is an ADR-0031 product build: its product surface is real and
+# the other products' core features compile out. `preview` stays in debug
+# builds only (ADR-0031): Invest and Wellness's `--dart-define` preview
+# entry points use it; release builds leave it out.
 case "$app" in
   invest|wellness|hr|careers|press|ops|sentinel|library)
     product_features="$app"

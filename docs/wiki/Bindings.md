@@ -2,13 +2,12 @@
 
 Back to [Home](Home.md). Two adapters expose the same core: one for the
 Flutter apps, one for native Swift and Kotlin clients. Neither holds a
-rule; each converts types and errors. Most of the surface still calls the
-monolithic `dutiva_core::Core`. In Flutter, Library, Careers, Press, Sentinel and Ops use
-product objects over the owned `dutiva_core::LibraryCore`,
-`dutiva_core::CareersCore`, `dutiva_core::PressCore` and
-`dutiva_core::SentinelCore` and `dutiva_core::OpsCore` facades (ADR-0031).
-In UniFFI, Library, Careers, Press, Sentinel and Ops have product objects. Careers'
-stateless résumé helpers remain free functions.
+rule; each converts types and errors. Product facades still delegate
+internally to the monolithic `dutiva_core::Core` during ADR-0031. In Flutter,
+every product uses a product object over its owned core facade. In UniFFI,
+Library, Careers, Press, Sentinel, Ops, Invest and Wellness have product
+objects; HR remains on the monolithic object until its native product object
+lands. Careers' stateless résumé helpers remain free functions.
 
 ## The parity rule
 
@@ -105,7 +104,7 @@ code generator.
 - **`rust/`** is the adapter crate `dutiva_bridge` (`cdylib` and
   `staticlib`). `src/api/core.rs` is the monolithic compatibility surface;
   `DutivaCore` is an opaque handle (`#[frb(opaque)]`). Library, Careers,
-  Press, Sentinel, Ops, Invest and Wellness also have product adapter
+  Press, Sentinel, Ops, Invest, Wellness and HR also have product adapter
   modules (`src/api/<product>.rs`), whose opaque product objects adapt the
   owned core facades. Wellness's voice, lipsync, guide-link and crisis
   helpers live in the sibling `src/api/wellness_voice.rs`; only Wellness's
@@ -139,8 +138,9 @@ code generator.
   `RustLibPress`/`PressCore.openPress(...)`,
   `RustLibSentinel`/`SentinelCore.openSentinel(...)`,
   `RustLibOps`/`OpsCore.openOps(...)`,
-  `RustLibInvest`/`InvestCore.openInvest(...)`, and
-  `RustLibWellness`/`WellnessCore.openWellness(...)`. Every call runs off
+  `RustLibInvest`/`InvestCore.openInvest(...)`,
+  `RustLibWellness`/`WellnessCore.openWellness(...)`, and
+  `RustLibHr`/`HrCore.openHr(...)`. Every call runs off
   the UI thread and returns a `Future`.
 
 Regenerate after changing `rust/src/api`:
