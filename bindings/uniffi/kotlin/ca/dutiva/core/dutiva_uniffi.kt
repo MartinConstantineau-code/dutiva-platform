@@ -32754,11 +32754,11 @@ public object FfiConverterTypeCareersApplication: FfiConverterRustBuffer<Careers
 
 
 /**
- * What the board shows; every field empty or zero shows everything.
+ * What the board shows: every field empty or zero shows everything.
  */
 data class CareersBoardFilter (
     /**
-     * Words to look for.
+     * Words to look for in the title, team, place, employer and type.
      */
     var `query`: kotlin.String
     , 
@@ -32783,12 +32783,12 @@ data class CareersBoardFilter (
     var `department`: kotlin.String
     , 
     /**
-     * A yearly salary the posting must reach.
+     * A yearly salary the posting must reach (one of `SALARY_BANDS`).
      */
     var `salaryMin`: kotlin.UInt
     , 
     /**
-     * `newest` or `relevance`.
+     * `newest` (the default) or `relevance` (with words to rank by).
      */
     var `sort`: kotlin.String
     
@@ -32947,12 +32947,12 @@ public object FfiConverterTypeCareersClaireMessage: FfiConverterRustBuffer<Caree
  */
 data class CareersClaireReply (
     /**
-     * `reply` or `crisis`.
+     * `reply`, or `crisis` (show the fixed reply and the 988 card).
      */
     var `kind`: kotlin.String
     , 
     /**
-     * The conversation it went into.
+     * The conversation it went into (none for a crisis turn on a device).
      */
     var `threadId`: kotlin.String?
     , 
@@ -32962,7 +32962,7 @@ data class CareersClaireReply (
     var `reply`: kotlin.String
     , 
     /**
-     * Someone else is in danger: 911 first.
+     * A crisis turn about someone else being in danger: 911 first.
      */
     var `others`: kotlin.Boolean
     , 
@@ -32972,7 +32972,7 @@ data class CareersClaireReply (
     var `suggests`: List<kotlin.String>
     , 
     /**
-     * Where her answer came from.
+     * Where her answer came from, as the server named it.
      */
     var `sources`: List<kotlin.String>
     
@@ -33026,7 +33026,7 @@ public object FfiConverterTypeCareersClaireReply: FfiConverterRustBuffer<Careers
  */
 data class CareersClaireThread (
     /**
-     * Its id.
+     * Its id (`local-…` on this device; `default` the server's first).
      */
     var `id`: kotlin.String
     , 
@@ -33089,12 +33089,13 @@ public object FfiConverterTypeCareersClaireThread: FfiConverterRustBuffer<Career
  */
 data class CareersClaireTurn (
     /**
-     * `turn` or `crisis`.
+     * `turn` (run the model on `lines`) or `crisis` (show the fixed reply
+     * and the 988 card; no model runs, nothing is kept).
      */
     var `kind`: kotlin.String
     , 
     /**
-     * Someone else is in danger: 911 first.
+     * A crisis turn about someone else: 911 first.
      */
     var `others`: kotlin.Boolean
     , 
@@ -33148,7 +33149,7 @@ public object FfiConverterTypeCareersClaireTurn: FfiConverterRustBuffer<CareersC
 
 
 /**
- * The board's filter choices.
+ * The choices the board's filters offer, from what is on it.
  */
 data class CareersFacets (
     /**
@@ -33167,7 +33168,7 @@ data class CareersFacets (
     var `departments`: List<kotlin.String>
     , 
     /**
-     * `remote`, `hybrid`, `onsite`, those present.
+     * `remote`, `hybrid`, `onsite`, those present, in that order.
      */
     var `workplaces`: List<kotlin.String>
     , 
@@ -33219,7 +33220,8 @@ public object FfiConverterTypeCareersFacets: FfiConverterRustBuffer<CareersFacet
 
 
 /**
- * The candidate's own model, as kept.
+ * The candidate's own model, as kept (the key never leaves the vault
+ * through this view).
  */
 data class CareersOwnModel (
     /**
@@ -33238,7 +33240,7 @@ data class CareersOwnModel (
     var `hasKey`: kotlin.Boolean
     , 
     /**
-     * A cloud provider.
+     * A cloud provider: what they type goes to it, under its terms.
      */
     var `cloud`: kotlin.Boolean
     
@@ -33282,7 +33284,8 @@ public object FfiConverterTypeCareersOwnModel: FfiConverterRustBuffer<CareersOwn
 
 
 /**
- * One posting on the public board.
+ * One posting on the public board (`public_job_postings`: active ones,
+ * with their organization's name).
  */
 data class CareersPosting (
     /**
@@ -33316,7 +33319,7 @@ data class CareersPosting (
     var `location`: kotlin.String
     , 
     /**
-     * As the employer wrote it ("Full-time").
+     * As the employer wrote it ("Full-time", "Temps partiel").
      */
     var `employment`: kotlin.String
     , 
@@ -33341,12 +33344,12 @@ data class CareersPosting (
     var `benefits`: List<kotlin.String>
     , 
     /**
-     * The salary's floor, decimal text, if published.
+     * The salary's floor, as decimal text, if published.
      */
     var `salaryMin`: kotlin.String?
     , 
     /**
-     * The salary's ceiling, decimal text, if published.
+     * The salary's ceiling, as decimal text, if published.
      */
     var `salaryMax`: kotlin.String?
     , 
@@ -33371,7 +33374,7 @@ data class CareersPosting (
     var `closing`: kotlin.String?
     , 
     /**
-     * `remote`, `hybrid` or `onsite`.
+     * `remote`, `hybrid` or `onsite`, read from its location and type.
      */
     var `workplace`: kotlin.String
     
@@ -33616,11 +33619,12 @@ public object FfiConverterTypeCareersProfile: FfiConverterRustBuffer<CareersProf
 
 
 /**
- * What a résumé says, as far as the rules can tell.
+ * What a résumé says, as far as the rules can tell; `None` where they
+ * cannot.
  */
 data class CareersResumeFields (
     /**
-     * The résumé's words.
+     * The résumé's words, cut to the profile's limit.
      */
     var `text`: kotlin.String
     , 
@@ -33650,7 +33654,7 @@ data class CareersResumeFields (
     var `website`: kotlin.String?
     , 
     /**
-     * "City, ON" near the top.
+     * "City, ON" or "City, Canada" near the top.
      */
     var `location`: kotlin.String?
     , 
@@ -33670,7 +33674,7 @@ data class CareersResumeFields (
     var `currentRole`: kotlin.String?
     , 
     /**
-     * Years of experience.
+     * "10+ years of experience".
      */
     var `yearsExperience`: kotlin.UInt?
     
@@ -33735,11 +33739,11 @@ public object FfiConverterTypeCareersResumeFields: FfiConverterRustBuffer<Career
 
 
 /**
- * What one of the four tools gave back.
+ * What one of the four tools gave back; the fields its tool fills.
  */
 data class CareersToolResult (
     /**
-     * The tool.
+     * `tailor-resume`, `cover-letter`, `match-score` or `interview-prep`.
      */
     var `tool`: kotlin.String
     , 
@@ -33749,7 +33753,7 @@ data class CareersToolResult (
     var `text`: kotlin.String?
     , 
     /**
-     * The match score.
+     * The match score (0 to 100).
      */
     var `score`: kotlin.UInt?
     , 

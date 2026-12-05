@@ -17,6 +17,8 @@ use crate::api::Core;
 use crate::careers::{CareersSync, Kind, MAX_RESUME, bounded, invalid, opt, s, strings};
 use crate::error::{CoreError, Result};
 
+pub use dutiva_types::careers::{CareersAgentScan, CareersToolResult};
+
 /// A package the agent may hold (`candidate_external_applications`).
 pub const AGENT_STATUSES: [&str; 6] = [
     "needs_review",
@@ -131,38 +133,6 @@ pub struct CareersAgentApplication {
     pub awaiting: bool,
     /// Whether its change waits for the server, or was refused.
     pub sync: CareersSync,
-}
-
-/// What a search found and did.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct CareersAgentScan {
-    /// Postings found.
-    pub discovered: u32,
-    /// Postings scored.
-    pub scored: u32,
-    /// Packages prepared.
-    pub prepared: u32,
-    /// Packages sent.
-    pub submitted: u32,
-    /// Boards or postings that failed.
-    pub errors: u32,
-}
-
-/// What one of the four tools gave back; the fields its tool fills.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct CareersToolResult {
-    /// `tailor-resume`, `cover-letter`, `match-score` or `interview-prep`.
-    pub tool: String,
-    /// The tailored résumé or the cover letter.
-    pub text: Option<String>,
-    /// The match score (0 to 100).
-    pub score: Option<u32>,
-    /// What to change to match better.
-    pub suggestions: Vec<String>,
-    /// Questions to prepare for.
-    pub questions: Vec<String>,
-    /// Points to make.
-    pub talking_points: Vec<String>,
 }
 
 /// A whole score from 0 to 100, from a JSON number (a fractional one

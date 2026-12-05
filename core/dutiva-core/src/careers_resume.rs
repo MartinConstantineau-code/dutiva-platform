@@ -15,33 +15,7 @@ use crate::error::Result;
 /// A résumé file, at most.
 pub const MAX_RESUME_FILE: usize = 10 * 1024 * 1024;
 
-/// What a résumé says, as far as the rules can tell; `None` where they
-/// cannot.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct CareersResumeFields {
-    /// The résumé's words, cut to the profile's limit.
-    pub text: String,
-    /// The name at the top.
-    pub name: Option<String>,
-    /// An email address.
-    pub email: Option<String>,
-    /// A phone number.
-    pub phone: Option<String>,
-    /// A `LinkedIn` address.
-    pub linkedin: Option<String>,
-    /// Another web address.
-    pub website: Option<String>,
-    /// "City, ON" or "City, Canada" near the top.
-    pub location: Option<String>,
-    /// The line under the name.
-    pub headline: Option<String>,
-    /// The summary section.
-    pub summary: Option<String>,
-    /// The current role.
-    pub current_role: Option<String>,
-    /// "10+ years of experience".
-    pub years_experience: Option<u32>,
-}
+pub use dutiva_types::careers::CareersResumeFields;
 
 fn re(src: &str) -> Regex {
     Regex::new(src).expect("a fixed pattern")

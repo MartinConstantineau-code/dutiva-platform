@@ -21305,11 +21305,11 @@ public func FfiConverterTypeCareersApplication_lower(_ value: CareersApplication
 
 
 /**
- * What the board shows; every field empty or zero shows everything.
+ * What the board shows: every field empty or zero shows everything.
  */
 public struct CareersBoardFilter: Equatable, Hashable {
     /**
-     * Words to look for.
+     * Words to look for in the title, team, place, employer and type.
      */
     public var query: String
     /**
@@ -21329,11 +21329,11 @@ public struct CareersBoardFilter: Equatable, Hashable {
      */
     public var department: String
     /**
-     * A yearly salary the posting must reach.
+     * A yearly salary the posting must reach (one of `SALARY_BANDS`).
      */
     public var salaryMin: UInt32
     /**
-     * `newest` or `relevance`.
+     * `newest` (the default) or `relevance` (with words to rank by).
      */
     public var sort: String
 
@@ -21341,7 +21341,7 @@ public struct CareersBoardFilter: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Words to look for.
+         * Words to look for in the title, team, place, employer and type.
          */query: String, 
         /**
          * One location, exactly.
@@ -21356,10 +21356,10 @@ public struct CareersBoardFilter: Equatable, Hashable {
          * One team, exactly.
          */department: String, 
         /**
-         * A yearly salary the posting must reach.
+         * A yearly salary the posting must reach (one of `SALARY_BANDS`).
          */salaryMin: UInt32, 
         /**
-         * `newest` or `relevance`.
+         * `newest` (the default) or `relevance` (with words to rank by).
          */sort: String) {
         self.query = query
         self.location = location
@@ -21576,11 +21576,11 @@ public func FfiConverterTypeCareersClaireMessage_lower(_ value: CareersClaireMes
  */
 public struct CareersClaireReply: Equatable, Hashable {
     /**
-     * `reply` or `crisis`.
+     * `reply`, or `crisis` (show the fixed reply and the 988 card).
      */
     public var kind: String
     /**
-     * The conversation it went into.
+     * The conversation it went into (none for a crisis turn on a device).
      */
     public var threadId: String?
     /**
@@ -21588,7 +21588,7 @@ public struct CareersClaireReply: Equatable, Hashable {
      */
     public var reply: String
     /**
-     * Someone else is in danger: 911 first.
+     * A crisis turn about someone else being in danger: 911 first.
      */
     public var others: Bool
     /**
@@ -21596,7 +21596,7 @@ public struct CareersClaireReply: Equatable, Hashable {
      */
     public var suggests: [String]
     /**
-     * Where her answer came from.
+     * Where her answer came from, as the server named it.
      */
     public var sources: [String]
 
@@ -21604,22 +21604,22 @@ public struct CareersClaireReply: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `reply` or `crisis`.
+         * `reply`, or `crisis` (show the fixed reply and the 988 card).
          */kind: String, 
         /**
-         * The conversation it went into.
+         * The conversation it went into (none for a crisis turn on a device).
          */threadId: String?, 
         /**
          * Claire's words (the fixed reply for a crisis turn).
          */reply: String, 
         /**
-         * Someone else is in danger: 911 first.
+         * A crisis turn about someone else being in danger: 911 first.
          */others: Bool, 
         /**
          * Up to three short things to ask next.
          */suggests: [String], 
         /**
-         * Where her answer came from.
+         * Where her answer came from, as the server named it.
          */sources: [String]) {
         self.kind = kind
         self.threadId = threadId
@@ -21685,7 +21685,7 @@ public func FfiConverterTypeCareersClaireReply_lower(_ value: CareersClaireReply
  */
 public struct CareersClaireThread: Equatable, Hashable {
     /**
-     * Its id.
+     * Its id (`local-…` on this device; `default` the server's first).
      */
     public var id: String
     /**
@@ -21705,7 +21705,7 @@ public struct CareersClaireThread: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its id.
+         * Its id (`local-…` on this device; `default` the server's first).
          */id: String, 
         /**
          * Its title, or its first words.
@@ -21774,11 +21774,12 @@ public func FfiConverterTypeCareersClaireThread_lower(_ value: CareersClaireThre
  */
 public struct CareersClaireTurn: Equatable, Hashable {
     /**
-     * `turn` or `crisis`.
+     * `turn` (run the model on `lines`) or `crisis` (show the fixed reply
+     * and the 988 card; no model runs, nothing is kept).
      */
     public var kind: String
     /**
-     * Someone else is in danger: 911 first.
+     * A crisis turn about someone else: 911 first.
      */
     public var others: Bool
     /**
@@ -21794,10 +21795,11 @@ public struct CareersClaireTurn: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `turn` or `crisis`.
+         * `turn` (run the model on `lines`) or `crisis` (show the fixed reply
+         * and the 988 card; no model runs, nothing is kept).
          */kind: String, 
         /**
-         * Someone else is in danger: 911 first.
+         * A crisis turn about someone else: 911 first.
          */others: Bool, 
         /**
          * The fixed reply for a crisis turn.
@@ -21859,7 +21861,7 @@ public func FfiConverterTypeCareersClaireTurn_lower(_ value: CareersClaireTurn) 
 
 
 /**
- * The board's filter choices.
+ * The choices the board's filters offer, from what is on it.
  */
 public struct CareersFacets: Equatable, Hashable {
     /**
@@ -21875,7 +21877,7 @@ public struct CareersFacets: Equatable, Hashable {
      */
     public var departments: [String]
     /**
-     * `remote`, `hybrid`, `onsite`, those present.
+     * `remote`, `hybrid`, `onsite`, those present, in that order.
      */
     public var workplaces: [String]
     /**
@@ -21896,7 +21898,7 @@ public struct CareersFacets: Equatable, Hashable {
          * The teams, sorted.
          */departments: [String], 
         /**
-         * `remote`, `hybrid`, `onsite`, those present.
+         * `remote`, `hybrid`, `onsite`, those present, in that order.
          */workplaces: [String], 
         /**
          * The salary floors at least one posting reaches.
@@ -21958,7 +21960,8 @@ public func FfiConverterTypeCareersFacets_lower(_ value: CareersFacets) -> RustB
 
 
 /**
- * The candidate's own model, as kept.
+ * The candidate's own model, as kept (the key never leaves the vault
+ * through this view).
  */
 public struct CareersOwnModel: Equatable, Hashable {
     /**
@@ -21974,7 +21977,7 @@ public struct CareersOwnModel: Equatable, Hashable {
      */
     public var hasKey: Bool
     /**
-     * A cloud provider.
+     * A cloud provider: what they type goes to it, under its terms.
      */
     public var cloud: Bool
 
@@ -21991,7 +21994,7 @@ public struct CareersOwnModel: Equatable, Hashable {
          * A key is kept for it.
          */hasKey: Bool, 
         /**
-         * A cloud provider.
+         * A cloud provider: what they type goes to it, under its terms.
          */cloud: Bool) {
         self.url = url
         self.model = model
@@ -22047,7 +22050,8 @@ public func FfiConverterTypeCareersOwnModel_lower(_ value: CareersOwnModel) -> R
 
 
 /**
- * One posting on the public board.
+ * One posting on the public board (`public_job_postings`: active ones,
+ * with their organization's name).
  */
 public struct CareersPosting: Equatable, Hashable {
     /**
@@ -22075,7 +22079,7 @@ public struct CareersPosting: Equatable, Hashable {
      */
     public var location: String
     /**
-     * As the employer wrote it ("Full-time").
+     * As the employer wrote it ("Full-time", "Temps partiel").
      */
     public var employment: String
     /**
@@ -22095,11 +22099,11 @@ public struct CareersPosting: Equatable, Hashable {
      */
     public var benefits: [String]
     /**
-     * The salary's floor, decimal text, if published.
+     * The salary's floor, as decimal text, if published.
      */
     public var salaryMin: String?
     /**
-     * The salary's ceiling, decimal text, if published.
+     * The salary's ceiling, as decimal text, if published.
      */
     public var salaryMax: String?
     /**
@@ -22119,7 +22123,7 @@ public struct CareersPosting: Equatable, Hashable {
      */
     public var closing: String?
     /**
-     * `remote`, `hybrid` or `onsite`.
+     * `remote`, `hybrid` or `onsite`, read from its location and type.
      */
     public var workplace: String
 
@@ -22145,7 +22149,7 @@ public struct CareersPosting: Equatable, Hashable {
          * Where.
          */location: String, 
         /**
-         * As the employer wrote it ("Full-time").
+         * As the employer wrote it ("Full-time", "Temps partiel").
          */employment: String, 
         /**
          * The role, in the employer's words.
@@ -22160,10 +22164,10 @@ public struct CareersPosting: Equatable, Hashable {
          * What it offers.
          */benefits: [String], 
         /**
-         * The salary's floor, decimal text, if published.
+         * The salary's floor, as decimal text, if published.
          */salaryMin: String?, 
         /**
-         * The salary's ceiling, decimal text, if published.
+         * The salary's ceiling, as decimal text, if published.
          */salaryMax: String?, 
         /**
          * `year` or `hour`.
@@ -22178,7 +22182,7 @@ public struct CareersPosting: Equatable, Hashable {
          * When applications close (RFC 3339), if they do.
          */closing: String?, 
         /**
-         * `remote`, `hybrid` or `onsite`.
+         * `remote`, `hybrid` or `onsite`, read from its location and type.
          */workplace: String) {
         self.id = id
         self.slug = slug
@@ -22485,11 +22489,12 @@ public func FfiConverterTypeCareersProfile_lower(_ value: CareersProfile) -> Rus
 
 
 /**
- * What a résumé says, as far as the rules can tell.
+ * What a résumé says, as far as the rules can tell; `None` where they
+ * cannot.
  */
 public struct CareersResumeFields: Equatable, Hashable {
     /**
-     * The résumé's words.
+     * The résumé's words, cut to the profile's limit.
      */
     public var text: String
     /**
@@ -22513,7 +22518,7 @@ public struct CareersResumeFields: Equatable, Hashable {
      */
     public var website: String?
     /**
-     * "City, ON" near the top.
+     * "City, ON" or "City, Canada" near the top.
      */
     public var location: String?
     /**
@@ -22529,7 +22534,7 @@ public struct CareersResumeFields: Equatable, Hashable {
      */
     public var currentRole: String?
     /**
-     * Years of experience.
+     * "10+ years of experience".
      */
     public var yearsExperience: UInt32?
 
@@ -22537,7 +22542,7 @@ public struct CareersResumeFields: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The résumé's words.
+         * The résumé's words, cut to the profile's limit.
          */text: String, 
         /**
          * The name at the top.
@@ -22555,7 +22560,7 @@ public struct CareersResumeFields: Equatable, Hashable {
          * Another web address.
          */website: String?, 
         /**
-         * "City, ON" near the top.
+         * "City, ON" or "City, Canada" near the top.
          */location: String?, 
         /**
          * The line under the name.
@@ -22567,7 +22572,7 @@ public struct CareersResumeFields: Equatable, Hashable {
          * The current role.
          */currentRole: String?, 
         /**
-         * Years of experience.
+         * "10+ years of experience".
          */yearsExperience: UInt32?) {
         self.text = text
         self.name = name
@@ -22644,11 +22649,11 @@ public func FfiConverterTypeCareersResumeFields_lower(_ value: CareersResumeFiel
 
 
 /**
- * What one of the four tools gave back.
+ * What one of the four tools gave back; the fields its tool fills.
  */
 public struct CareersToolResult: Equatable, Hashable {
     /**
-     * The tool.
+     * `tailor-resume`, `cover-letter`, `match-score` or `interview-prep`.
      */
     public var tool: String
     /**
@@ -22656,7 +22661,7 @@ public struct CareersToolResult: Equatable, Hashable {
      */
     public var text: String?
     /**
-     * The match score.
+     * The match score (0 to 100).
      */
     public var score: UInt32?
     /**
@@ -22676,13 +22681,13 @@ public struct CareersToolResult: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The tool.
+         * `tailor-resume`, `cover-letter`, `match-score` or `interview-prep`.
          */tool: String, 
         /**
          * The tailored résumé or the cover letter.
          */text: String?, 
         /**
-         * The match score.
+         * The match score (0 to 100).
          */score: UInt32?, 
         /**
          * What to change to match better.

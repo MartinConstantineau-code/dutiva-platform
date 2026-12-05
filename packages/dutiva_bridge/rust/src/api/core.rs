@@ -8320,12 +8320,7 @@ impl DutivaCore {
         filter: CareersBoardFilter,
         today: String,
     ) -> Result<Vec<CareersPosting>, Failure> {
-        Ok(self
-            .0
-            .careers_board(&careers_filter_in(filter), &today)?
-            .into_iter()
-            .map(careers_posting_out)
-            .collect())
+        Ok(self.0.careers_board(&filter, &today)?)
     }
 
     #[cfg(not(feature = "careers"))]
@@ -8341,7 +8336,7 @@ impl DutivaCore {
     /// The board's filter choices, from the postings open on `today`.
     #[cfg(feature = "careers")]
     pub fn careers_board_facets(&self, today: String) -> Result<CareersFacets, Failure> {
-        Ok(careers_facets_out(self.0.careers_board_facets(&today)?))
+        Ok(self.0.careers_board_facets(&today)?)
     }
 
     #[cfg(not(feature = "careers"))]
@@ -8353,7 +8348,7 @@ impl DutivaCore {
     /// One posting as last read; none once it has left the board.
     #[cfg(feature = "careers")]
     pub fn careers_posting(&self, id: String) -> Result<Option<CareersPosting>, Failure> {
-        Ok(self.0.careers_posting(&id)?.map(careers_posting_out))
+        Ok(self.0.careers_posting(&id)?)
     }
 
     #[cfg(not(feature = "careers"))]
@@ -8527,7 +8522,7 @@ impl DutivaCore {
     /// Asks the agent to search now (online).
     #[cfg(feature = "careers")]
     pub fn careers_agent_scan(&self) -> Result<CareersAgentScan, Failure> {
-        Ok(careers_scan_out(self.0.careers_agent_scan()?))
+        Ok(self.0.careers_agent_scan()?)
     }
 
     #[cfg(not(feature = "careers"))]
@@ -8558,13 +8553,9 @@ impl DutivaCore {
         requirements: Vec<String>,
         resume: String,
     ) -> Result<CareersToolResult, Failure> {
-        Ok(careers_tool_out(self.0.careers_tool(
-            &tool,
-            &job_title,
-            &job_description,
-            &requirements,
-            &resume,
-        )?))
+        Ok(self
+            .0
+            .careers_tool(&tool, &job_title, &job_description, &requirements, &resume)?)
     }
 
     #[cfg(not(feature = "careers"))]
@@ -8631,7 +8622,7 @@ impl DutivaCore {
     /// The candidate's own model, if one is kept.
     #[cfg(feature = "careers")]
     pub fn careers_claire_own_model(&self) -> Result<Option<CareersOwnModel>, Failure> {
-        Ok(self.0.careers_claire_own_model()?.map(careers_own_out))
+        Ok(self.0.careers_claire_own_model()?)
     }
 
     #[cfg(not(feature = "careers"))]
@@ -8697,12 +8688,7 @@ impl DutivaCore {
     /// Claire's conversations, newest first.
     #[cfg(feature = "careers")]
     pub fn careers_claire_threads(&self) -> Result<Vec<CareersClaireThread>, Failure> {
-        Ok(self
-            .0
-            .careers_claire_threads()?
-            .into_iter()
-            .map(careers_thread_out)
-            .collect())
+        Ok(self.0.careers_claire_threads()?)
     }
 
     #[cfg(not(feature = "careers"))]
@@ -8717,12 +8703,7 @@ impl DutivaCore {
         &self,
         thread_id: String,
     ) -> Result<Vec<CareersClaireMessage>, Failure> {
-        Ok(self
-            .0
-            .careers_claire_messages(&thread_id)?
-            .into_iter()
-            .map(careers_message_out)
-            .collect())
+        Ok(self.0.careers_claire_messages(&thread_id)?)
     }
 
     #[cfg(not(feature = "careers"))]
@@ -8754,11 +8735,9 @@ impl DutivaCore {
         text: String,
         lang: String,
     ) -> Result<CareersClaireReply, Failure> {
-        Ok(careers_reply_out(self.0.careers_claire_send(
-            thread_id.as_deref(),
-            &text,
-            &lang,
-        )?))
+        Ok(self
+            .0
+            .careers_claire_send(thread_id.as_deref(), &text, &lang)?)
     }
 
     #[cfg(not(feature = "careers"))]
@@ -8780,11 +8759,9 @@ impl DutivaCore {
         text: String,
         lang: String,
     ) -> Result<CareersClaireTurn, Failure> {
-        Ok(careers_turn_out(self.0.careers_claire_local_turn(
-            thread_id.as_deref(),
-            &text,
-            &lang,
-        )?))
+        Ok(self
+            .0
+            .careers_claire_local_turn(thread_id.as_deref(), &text, &lang)?)
     }
 
     #[cfg(not(feature = "careers"))]
@@ -8806,11 +8783,9 @@ impl DutivaCore {
         text: String,
         reply: String,
     ) -> Result<CareersClaireReply, Failure> {
-        Ok(careers_reply_out(self.0.careers_claire_local_answer(
-            thread_id.as_deref(),
-            &text,
-            &reply,
-        )?))
+        Ok(self
+            .0
+            .careers_claire_local_answer(thread_id.as_deref(), &text, &reply)?)
     }
 
     #[cfg(not(feature = "careers"))]
@@ -19780,129 +19755,6 @@ fn careers_profile_in(x: CareersProfile) -> dutiva_core::careers::CareersProfile
     }
 }
 
-/// One posting on the public board.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersPosting {
-    /// The posting's id.
-    pub id: String,
-    /// Its address on the web board.
-    pub slug: String,
-    /// The employer.
-    pub organization_name: String,
-    /// The role.
-    pub title: String,
-    /// The team.
-    pub department: String,
-    /// Where.
-    pub location: String,
-    /// As the employer wrote it ("Full-time").
-    pub employment: String,
-    /// The role, in the employer's words.
-    pub description: String,
-    /// What it asks for.
-    pub requirements: Vec<String>,
-    /// What the role does.
-    pub responsibilities: Vec<String>,
-    /// What it offers.
-    pub benefits: Vec<String>,
-    /// The salary's floor, decimal text, if published.
-    pub salary_min: Option<String>,
-    /// The salary's ceiling, decimal text, if published.
-    pub salary_max: Option<String>,
-    /// `year` or `hour`.
-    pub salary_period: String,
-    /// A word from the employer.
-    pub employer_blurb: Option<String>,
-    /// When it was posted (RFC 3339).
-    pub posted: Option<String>,
-    /// When applications close (RFC 3339), if they do.
-    pub closing: Option<String>,
-    /// `remote`, `hybrid` or `onsite`.
-    pub workplace: String,
-}
-
-#[cfg(feature = "careers")]
-fn careers_posting_out(x: dutiva_core::careers::CareersPosting) -> CareersPosting {
-    CareersPosting {
-        id: x.id,
-        slug: x.slug,
-        organization_name: x.organization_name,
-        title: x.title,
-        department: x.department,
-        location: x.location,
-        employment: x.employment,
-        description: x.description,
-        requirements: x.requirements,
-        responsibilities: x.responsibilities,
-        benefits: x.benefits,
-        salary_min: x.salary_min,
-        salary_max: x.salary_max,
-        salary_period: x.salary_period,
-        employer_blurb: x.employer_blurb,
-        posted: x.posted,
-        closing: x.closing,
-        workplace: x.workplace,
-    }
-}
-
-/// What the board shows; every field empty or zero shows everything.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct CareersBoardFilter {
-    /// Words to look for.
-    pub query: String,
-    /// One location, exactly.
-    pub location: String,
-    /// `remote`, `hybrid` or `onsite`.
-    pub workplace: String,
-    /// One employer, exactly.
-    pub employer: String,
-    /// One team, exactly.
-    pub department: String,
-    /// A yearly salary the posting must reach.
-    pub salary_min: u32,
-    /// `newest` or `relevance`.
-    pub sort: String,
-}
-
-#[cfg(feature = "careers")]
-fn careers_filter_in(x: CareersBoardFilter) -> dutiva_core::careers::CareersBoardFilter {
-    dutiva_core::careers::CareersBoardFilter {
-        query: x.query,
-        location: x.location,
-        workplace: x.workplace,
-        employer: x.employer,
-        department: x.department,
-        salary_min: x.salary_min,
-        sort: x.sort,
-    }
-}
-
-/// The board's filter choices.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersFacets {
-    /// The locations, sorted.
-    pub locations: Vec<String>,
-    /// The employers, sorted.
-    pub employers: Vec<String>,
-    /// The teams, sorted.
-    pub departments: Vec<String>,
-    /// `remote`, `hybrid`, `onsite`, those present.
-    pub workplaces: Vec<String>,
-    /// The salary floors at least one posting reaches.
-    pub salary_bands: Vec<u32>,
-}
-
-#[cfg(feature = "careers")]
-fn careers_facets_out(x: dutiva_core::careers::CareersFacets) -> CareersFacets {
-    CareersFacets {
-        locations: x.locations,
-        employers: x.employers,
-        departments: x.departments,
-        workplaces: x.workplaces,
-        salary_bands: x.salary_bands,
-    }
-}
-
 /// One of the candidate's applications.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CareersApplication {
@@ -19944,67 +19796,6 @@ fn careers_application_out(x: dutiva_core::careers::CareersApplication) -> Caree
         may_withdraw: x.may_withdraw,
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
-    }
-}
-
-/// What a résumé says, as far as the rules can tell.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersResumeFields {
-    /// The résumé's words.
-    pub text: String,
-    /// The name at the top.
-    pub name: Option<String>,
-    /// An email address.
-    pub email: Option<String>,
-    /// A phone number.
-    pub phone: Option<String>,
-    /// A `LinkedIn` address.
-    pub linkedin: Option<String>,
-    /// Another web address.
-    pub website: Option<String>,
-    /// "City, ON" near the top.
-    pub location: Option<String>,
-    /// The line under the name.
-    pub headline: Option<String>,
-    /// The summary section.
-    pub summary: Option<String>,
-    /// The current role.
-    pub current_role: Option<String>,
-    /// Years of experience.
-    pub years_experience: Option<u32>,
-}
-
-#[cfg(feature = "careers")]
-fn careers_resume_out(x: dutiva_core::careers_resume::CareersResumeFields) -> CareersResumeFields {
-    CareersResumeFields {
-        text: x.text,
-        name: x.name,
-        email: x.email,
-        phone: x.phone,
-        linkedin: x.linkedin,
-        website: x.website,
-        location: x.location,
-        headline: x.headline,
-        summary: x.summary,
-        current_role: x.current_role,
-        years_experience: x.years_experience,
-    }
-}
-
-#[cfg(feature = "careers")]
-fn careers_resume_in(x: CareersResumeFields) -> dutiva_core::careers_resume::CareersResumeFields {
-    dutiva_core::careers_resume::CareersResumeFields {
-        text: x.text,
-        name: x.name,
-        email: x.email,
-        phone: x.phone,
-        linkedin: x.linkedin,
-        website: x.website,
-        location: x.location,
-        headline: x.headline,
-        summary: x.summary,
-        current_role: x.current_role,
-        years_experience: x.years_experience,
     }
 }
 
@@ -20141,198 +19932,6 @@ fn careers_package_out(
     }
 }
 
-/// What a search found and did.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersAgentScan {
-    /// Postings found.
-    pub discovered: u32,
-    /// Postings scored.
-    pub scored: u32,
-    /// Packages prepared.
-    pub prepared: u32,
-    /// Packages sent.
-    pub submitted: u32,
-    /// Boards or postings that failed.
-    pub errors: u32,
-}
-
-#[cfg(feature = "careers")]
-fn careers_scan_out(x: dutiva_core::careers_more::CareersAgentScan) -> CareersAgentScan {
-    CareersAgentScan {
-        discovered: x.discovered,
-        scored: x.scored,
-        prepared: x.prepared,
-        submitted: x.submitted,
-        errors: x.errors,
-    }
-}
-
-/// What one of the four tools gave back.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersToolResult {
-    /// The tool.
-    pub tool: String,
-    /// The tailored résumé or the cover letter.
-    pub text: Option<String>,
-    /// The match score.
-    pub score: Option<u32>,
-    /// What to change to match better.
-    pub suggestions: Vec<String>,
-    /// Questions to prepare for.
-    pub questions: Vec<String>,
-    /// Points to make.
-    pub talking_points: Vec<String>,
-}
-
-#[cfg(feature = "careers")]
-fn careers_tool_out(x: dutiva_core::careers_more::CareersToolResult) -> CareersToolResult {
-    CareersToolResult {
-        tool: x.tool,
-        text: x.text,
-        score: x.score,
-        suggestions: x.suggestions,
-        questions: x.questions,
-        talking_points: x.talking_points,
-    }
-}
-
-/// The candidate's own model, as kept.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersOwnModel {
-    /// The `OpenAI`-style base address.
-    pub url: String,
-    /// The model's name there.
-    pub model: String,
-    /// A key is kept for it.
-    pub has_key: bool,
-    /// A cloud provider.
-    pub cloud: bool,
-}
-
-#[cfg(feature = "careers")]
-fn careers_own_out(x: dutiva_core::careers_claire::CareersOwnModel) -> CareersOwnModel {
-    CareersOwnModel {
-        url: x.url,
-        model: x.model,
-        has_key: x.has_key,
-        cloud: x.cloud,
-    }
-}
-
-/// One conversation with Claire.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersClaireThread {
-    /// Its id.
-    pub id: String,
-    /// Its title, or its first words.
-    pub title: String,
-    /// When it last changed (RFC 3339).
-    pub updated_at: Option<String>,
-    /// Kept on this device only.
-    pub local: bool,
-}
-
-#[cfg(feature = "careers")]
-fn careers_thread_out(x: dutiva_core::careers_claire::CareersClaireThread) -> CareersClaireThread {
-    CareersClaireThread {
-        id: x.id,
-        title: x.title,
-        updated_at: x.updated_at,
-        local: x.local,
-    }
-}
-
-/// One message in a conversation.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersClaireMessage {
-    /// `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-    /// When (RFC 3339), if known.
-    pub at: Option<String>,
-}
-
-#[cfg(feature = "careers")]
-fn careers_message_out(
-    x: dutiva_core::careers_claire::CareersClaireMessage,
-) -> CareersClaireMessage {
-    CareersClaireMessage {
-        role: x.role,
-        content: x.content,
-        at: x.at,
-    }
-}
-
-/// What a send gave back.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersClaireReply {
-    /// `reply` or `crisis`.
-    pub kind: String,
-    /// The conversation it went into.
-    pub thread_id: Option<String>,
-    /// Claire's words (the fixed reply for a crisis turn).
-    pub reply: String,
-    /// Someone else is in danger: 911 first.
-    pub others: bool,
-    /// Up to three short things to ask next.
-    pub suggests: Vec<String>,
-    /// Where her answer came from.
-    pub sources: Vec<String>,
-}
-
-#[cfg(feature = "careers")]
-fn careers_reply_out(x: dutiva_core::careers_claire::CareersClaireReply) -> CareersClaireReply {
-    CareersClaireReply {
-        kind: x.kind,
-        thread_id: x.thread_id,
-        reply: x.reply,
-        others: x.others,
-        suggests: x.suggests,
-        sources: x.sources,
-    }
-}
-
-/// One line of a turn for a device model.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersChatLine {
-    /// `system`, `user` or `assistant`.
-    pub role: String,
-    /// The words.
-    pub content: String,
-}
-
-#[cfg(feature = "careers")]
-fn careers_line_out(x: dutiva_core::careers_claire::CareersChatLine) -> CareersChatLine {
-    CareersChatLine {
-        role: x.role,
-        content: x.content,
-    }
-}
-
-/// A turn built for a model on this device.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CareersClaireTurn {
-    /// `turn` or `crisis`.
-    pub kind: String,
-    /// Someone else is in danger: 911 first.
-    pub others: bool,
-    /// The fixed reply for a crisis turn.
-    pub crisis_reply: Option<String>,
-    /// Claire's rules, then the conversation, then the words.
-    pub lines: Vec<CareersChatLine>,
-}
-
-#[cfg(feature = "careers")]
-fn careers_turn_out(x: dutiva_core::careers_claire::CareersClaireTurn) -> CareersClaireTurn {
-    CareersClaireTurn {
-        kind: x.kind,
-        others: x.others,
-        crisis_reply: x.crisis_reply,
-        lines: x.lines.into_iter().map(careers_line_out).collect(),
-    }
-}
-
 /// A résumé file's words, read into the profile's fields (PDF, Word or
 /// plain text, on the device).
 #[frb(sync)]
@@ -20340,9 +19939,7 @@ fn careers_turn_out(x: dutiva_core::careers_claire::CareersClaireTurn) -> Career
 pub fn careers_read_resume(name: String, bytes: Vec<u8>) -> Result<CareersResumeFields, Failure> {
     #[cfg(feature = "careers")]
     {
-        Ok(careers_resume_out(
-            dutiva_core::careers_resume::read_resume(&name, &bytes)?,
-        ))
+        Ok(dutiva_core::careers_resume::read_resume(&name, &bytes)?)
     }
     #[cfg(not(feature = "careers"))]
     {
@@ -20363,7 +19960,7 @@ pub fn careers_prefill_profile(
     {
         careers_profile_out(dutiva_core::careers_resume::prefill_profile(
             careers_profile_in(profile),
-            careers_resume_in(read),
+            read,
         ))
     }
     #[cfg(not(feature = "careers"))]
@@ -20371,6 +19968,229 @@ pub fn careers_prefill_profile(
         let _ = (&read);
         profile
     }
+}
+
+pub use dutiva_types::careers::{
+    CareersAgentScan, CareersBoardFilter, CareersChatLine, CareersClaireMessage,
+    CareersClaireReply, CareersClaireThread, CareersClaireTurn, CareersFacets, CareersOwnModel,
+    CareersPosting, CareersResumeFields, CareersToolResult,
+};
+
+// flutter_rust_bridge's mirrors compile-check these shared Careers records
+// and let the monolithic surface pass the core's own types.
+
+/// What the board shows: every field empty or zero shows everything.
+#[frb(mirror(CareersBoardFilter))]
+pub struct _CareersBoardFilter {
+    /// Words to look for in the title, team, place, employer and type.
+    pub query: String,
+    /// One location, exactly.
+    pub location: String,
+    /// `remote`, `hybrid` or `onsite`.
+    pub workplace: String,
+    /// One employer, exactly.
+    pub employer: String,
+    /// One team, exactly.
+    pub department: String,
+    /// A yearly salary the posting must reach (one of `SALARY_BANDS`).
+    pub salary_min: u32,
+    /// `newest` (the default) or `relevance` (with words to rank by).
+    pub sort: String,
+}
+
+/// The choices the board's filters offer, from what is on it.
+#[frb(mirror(CareersFacets))]
+pub struct _CareersFacets {
+    /// The locations, sorted.
+    pub locations: Vec<String>,
+    /// The employers, sorted.
+    pub employers: Vec<String>,
+    /// The teams, sorted.
+    pub departments: Vec<String>,
+    /// `remote`, `hybrid`, `onsite`, those present, in that order.
+    pub workplaces: Vec<String>,
+    /// The salary floors at least one posting reaches.
+    pub salary_bands: Vec<u32>,
+}
+
+/// One posting on the public board (`public_job_postings`: active ones,
+/// with their organization's name).
+#[frb(mirror(CareersPosting))]
+pub struct _CareersPosting {
+    /// The posting's id.
+    pub id: String,
+    /// Its address on the web board.
+    pub slug: String,
+    /// The employer.
+    pub organization_name: String,
+    /// The role.
+    pub title: String,
+    /// The team.
+    pub department: String,
+    /// Where.
+    pub location: String,
+    /// As the employer wrote it ("Full-time", "Temps partiel").
+    pub employment: String,
+    /// The role, in the employer's words.
+    pub description: String,
+    /// What it asks for.
+    pub requirements: Vec<String>,
+    /// What the role does.
+    pub responsibilities: Vec<String>,
+    /// What it offers.
+    pub benefits: Vec<String>,
+    /// The salary's floor, as decimal text, if published.
+    pub salary_min: Option<String>,
+    /// The salary's ceiling, as decimal text, if published.
+    pub salary_max: Option<String>,
+    /// `year` or `hour`.
+    pub salary_period: String,
+    /// A word from the employer.
+    pub employer_blurb: Option<String>,
+    /// When it was posted (RFC 3339).
+    pub posted: Option<String>,
+    /// When applications close (RFC 3339), if they do.
+    pub closing: Option<String>,
+    /// `remote`, `hybrid` or `onsite`, read from its location and type.
+    pub workplace: String,
+}
+
+/// What a search found and did.
+#[frb(mirror(CareersAgentScan))]
+pub struct _CareersAgentScan {
+    /// Postings found.
+    pub discovered: u32,
+    /// Postings scored.
+    pub scored: u32,
+    /// Packages prepared.
+    pub prepared: u32,
+    /// Packages sent.
+    pub submitted: u32,
+    /// Boards or postings that failed.
+    pub errors: u32,
+}
+
+/// What one of the four tools gave back; the fields its tool fills.
+#[frb(mirror(CareersToolResult))]
+pub struct _CareersToolResult {
+    /// `tailor-resume`, `cover-letter`, `match-score` or `interview-prep`.
+    pub tool: String,
+    /// The tailored résumé or the cover letter.
+    pub text: Option<String>,
+    /// The match score (0 to 100).
+    pub score: Option<u32>,
+    /// What to change to match better.
+    pub suggestions: Vec<String>,
+    /// Questions to prepare for.
+    pub questions: Vec<String>,
+    /// Points to make.
+    pub talking_points: Vec<String>,
+}
+
+/// One line of a turn for a device model.
+#[frb(mirror(CareersChatLine))]
+pub struct _CareersChatLine {
+    /// `system`, `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+}
+
+/// One message in a conversation.
+#[frb(mirror(CareersClaireMessage))]
+pub struct _CareersClaireMessage {
+    /// `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+    /// When (RFC 3339), if known.
+    pub at: Option<String>,
+}
+
+/// What a send gave back.
+#[frb(mirror(CareersClaireReply))]
+pub struct _CareersClaireReply {
+    /// `reply`, or `crisis` (show the fixed reply and the 988 card).
+    pub kind: String,
+    /// The conversation it went into (none for a crisis turn on a device).
+    pub thread_id: Option<String>,
+    /// Claire's words (the fixed reply for a crisis turn).
+    pub reply: String,
+    /// A crisis turn about someone else being in danger: 911 first.
+    pub others: bool,
+    /// Up to three short things to ask next.
+    pub suggests: Vec<String>,
+    /// Where her answer came from, as the server named it.
+    pub sources: Vec<String>,
+}
+
+/// One conversation with Claire.
+#[frb(mirror(CareersClaireThread))]
+pub struct _CareersClaireThread {
+    /// Its id (`local-…` on this device; `default` the server's first).
+    pub id: String,
+    /// Its title, or its first words.
+    pub title: String,
+    /// When it last changed (RFC 3339).
+    pub updated_at: Option<String>,
+    /// Kept on this device only.
+    pub local: bool,
+}
+
+/// A turn built for a model on this device.
+#[frb(mirror(CareersClaireTurn))]
+pub struct _CareersClaireTurn {
+    /// `turn` (run the model on `lines`) or `crisis` (show the fixed reply
+    /// and the 988 card; no model runs, nothing is kept).
+    pub kind: String,
+    /// A crisis turn about someone else: 911 first.
+    pub others: bool,
+    /// The fixed reply for a crisis turn.
+    pub crisis_reply: Option<String>,
+    /// Claire's rules, then the conversation, then the words.
+    pub lines: Vec<CareersChatLine>,
+}
+
+/// The candidate's own model, as kept (the key never leaves the vault
+/// through this view).
+#[frb(mirror(CareersOwnModel))]
+pub struct _CareersOwnModel {
+    /// The `OpenAI`-style base address.
+    pub url: String,
+    /// The model's name there.
+    pub model: String,
+    /// A key is kept for it.
+    pub has_key: bool,
+    /// A cloud provider: what they type goes to it, under its terms.
+    pub cloud: bool,
+}
+
+/// What a résumé says, as far as the rules can tell; `None` where they
+/// cannot.
+#[frb(mirror(CareersResumeFields))]
+pub struct _CareersResumeFields {
+    /// The résumé's words, cut to the profile's limit.
+    pub text: String,
+    /// The name at the top.
+    pub name: Option<String>,
+    /// An email address.
+    pub email: Option<String>,
+    /// A phone number.
+    pub phone: Option<String>,
+    /// A `LinkedIn` address.
+    pub linkedin: Option<String>,
+    /// Another web address.
+    pub website: Option<String>,
+    /// "City, ON" or "City, Canada" near the top.
+    pub location: Option<String>,
+    /// The line under the name.
+    pub headline: Option<String>,
+    /// The summary section.
+    pub summary: Option<String>,
+    /// The current role.
+    pub current_role: Option<String>,
+    /// "10+ years of experience".
+    pub years_experience: Option<u32>,
 }
 
 /// One application to the organization's postings.

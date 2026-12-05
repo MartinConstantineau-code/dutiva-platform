@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 962540070;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 501949395;
 
 // Section: executor
 
@@ -40400,38 +40400,6 @@ fn wire__crate__api__core__VoiceCall_view_impl(
         },
     )
 }
-fn wire__crate__api__core__careers_board_filter_default_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "careers_board_filter_default",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>(crate::api::core::CareersBoardFilter::default())?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
 fn wire__crate__api__core__careers_prefill_profile_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -43793,6 +43761,117 @@ const _: fn() = || {
         let _: Option<String> = AssistantTurn.reply_id;
         let _: Vec<crate::api::core::ChatLine> = AssistantTurn.lines;
         let _: Option<String> = AssistantTurn.safety_reply;
+    }
+    {
+        let CareersAgentScan = None::<crate::api::core::CareersAgentScan>.unwrap();
+        let _: u32 = CareersAgentScan.discovered;
+        let _: u32 = CareersAgentScan.scored;
+        let _: u32 = CareersAgentScan.prepared;
+        let _: u32 = CareersAgentScan.submitted;
+        let _: u32 = CareersAgentScan.errors;
+    }
+    {
+        let CareersBoardFilter = None::<crate::api::core::CareersBoardFilter>.unwrap();
+        let _: String = CareersBoardFilter.query;
+        let _: String = CareersBoardFilter.location;
+        let _: String = CareersBoardFilter.workplace;
+        let _: String = CareersBoardFilter.employer;
+        let _: String = CareersBoardFilter.department;
+        let _: u32 = CareersBoardFilter.salary_min;
+        let _: String = CareersBoardFilter.sort;
+    }
+    {
+        let CareersChatLine = None::<crate::api::core::CareersChatLine>.unwrap();
+        let _: String = CareersChatLine.role;
+        let _: String = CareersChatLine.content;
+    }
+    {
+        let CareersClaireMessage = None::<crate::api::core::CareersClaireMessage>.unwrap();
+        let _: String = CareersClaireMessage.role;
+        let _: String = CareersClaireMessage.content;
+        let _: Option<String> = CareersClaireMessage.at;
+    }
+    {
+        let CareersClaireReply = None::<crate::api::core::CareersClaireReply>.unwrap();
+        let _: String = CareersClaireReply.kind;
+        let _: Option<String> = CareersClaireReply.thread_id;
+        let _: String = CareersClaireReply.reply;
+        let _: bool = CareersClaireReply.others;
+        let _: Vec<String> = CareersClaireReply.suggests;
+        let _: Vec<String> = CareersClaireReply.sources;
+    }
+    {
+        let CareersClaireThread = None::<crate::api::core::CareersClaireThread>.unwrap();
+        let _: String = CareersClaireThread.id;
+        let _: String = CareersClaireThread.title;
+        let _: Option<String> = CareersClaireThread.updated_at;
+        let _: bool = CareersClaireThread.local;
+    }
+    {
+        let CareersClaireTurn = None::<crate::api::core::CareersClaireTurn>.unwrap();
+        let _: String = CareersClaireTurn.kind;
+        let _: bool = CareersClaireTurn.others;
+        let _: Option<String> = CareersClaireTurn.crisis_reply;
+        let _: Vec<crate::api::core::CareersChatLine> = CareersClaireTurn.lines;
+    }
+    {
+        let CareersFacets = None::<crate::api::core::CareersFacets>.unwrap();
+        let _: Vec<String> = CareersFacets.locations;
+        let _: Vec<String> = CareersFacets.employers;
+        let _: Vec<String> = CareersFacets.departments;
+        let _: Vec<String> = CareersFacets.workplaces;
+        let _: Vec<u32> = CareersFacets.salary_bands;
+    }
+    {
+        let CareersOwnModel = None::<crate::api::core::CareersOwnModel>.unwrap();
+        let _: String = CareersOwnModel.url;
+        let _: String = CareersOwnModel.model;
+        let _: bool = CareersOwnModel.has_key;
+        let _: bool = CareersOwnModel.cloud;
+    }
+    {
+        let CareersPosting = None::<crate::api::core::CareersPosting>.unwrap();
+        let _: String = CareersPosting.id;
+        let _: String = CareersPosting.slug;
+        let _: String = CareersPosting.organization_name;
+        let _: String = CareersPosting.title;
+        let _: String = CareersPosting.department;
+        let _: String = CareersPosting.location;
+        let _: String = CareersPosting.employment;
+        let _: String = CareersPosting.description;
+        let _: Vec<String> = CareersPosting.requirements;
+        let _: Vec<String> = CareersPosting.responsibilities;
+        let _: Vec<String> = CareersPosting.benefits;
+        let _: Option<String> = CareersPosting.salary_min;
+        let _: Option<String> = CareersPosting.salary_max;
+        let _: String = CareersPosting.salary_period;
+        let _: Option<String> = CareersPosting.employer_blurb;
+        let _: Option<String> = CareersPosting.posted;
+        let _: Option<String> = CareersPosting.closing;
+        let _: String = CareersPosting.workplace;
+    }
+    {
+        let CareersResumeFields = None::<crate::api::core::CareersResumeFields>.unwrap();
+        let _: String = CareersResumeFields.text;
+        let _: Option<String> = CareersResumeFields.name;
+        let _: Option<String> = CareersResumeFields.email;
+        let _: Option<String> = CareersResumeFields.phone;
+        let _: Option<String> = CareersResumeFields.linkedin;
+        let _: Option<String> = CareersResumeFields.website;
+        let _: Option<String> = CareersResumeFields.location;
+        let _: Option<String> = CareersResumeFields.headline;
+        let _: Option<String> = CareersResumeFields.summary;
+        let _: Option<String> = CareersResumeFields.current_role;
+        let _: Option<u32> = CareersResumeFields.years_experience;
+    }
+    {
+        let CareersToolResult = None::<crate::api::core::CareersToolResult>.unwrap();
+        let _: String = CareersToolResult.tool;
+        let _: Option<String> = CareersToolResult.text;
+        let _: Option<u32> = CareersToolResult.score;
+        let _: Vec<String> = CareersToolResult.suggestions;
+        let _: Vec<String> = CareersToolResult.questions;
+        let _: Vec<String> = CareersToolResult.talking_points;
     }
     {
         let ChatLine = None::<crate::api::core::ChatLine>.unwrap();
@@ -60525,164 +60604,158 @@ fn pde_ffi_dispatcher_primary_impl(
         752 => {
             wire__crate__api__core__SpeechStream_push_wav_impl(port, ptr, rust_vec_len, data_len)
         }
-        772 => wire__crate__api__core__careers_board_filter_default_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        774 => {
+        773 => {
             wire__crate__api__core__careers_profile_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        784 => wire__crate__api__core__hr_case_default_impl(port, ptr, rust_vec_len, data_len),
-        788 => wire__crate__api__core__hr_finding_default_impl(port, ptr, rust_vec_len, data_len),
-        793 => {
+        783 => wire__crate__api__core__hr_case_default_impl(port, ptr, rust_vec_len, data_len),
+        787 => wire__crate__api__core__hr_finding_default_impl(port, ptr, rust_vec_len, data_len),
+        792 => {
             wire__crate__api__core__hr_obligation_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        795 => wire__crate__api__core__hr_person_default_impl(port, ptr, rust_vec_len, data_len),
-        796 => wire__crate__api__core__hr_policy_default_impl(port, ptr, rust_vec_len, data_len),
-        799 => wire__crate__api__core__hr_task_default_impl(port, ptr, rust_vec_len, data_len),
-        801 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
-        804 => wire__crate__api__core__ops_account_default_impl(port, ptr, rust_vec_len, data_len),
-        805 => wire__crate__api__core__ops_activity_default_impl(port, ptr, rust_vec_len, data_len),
-        806 => {
+        794 => wire__crate__api__core__hr_person_default_impl(port, ptr, rust_vec_len, data_len),
+        795 => wire__crate__api__core__hr_policy_default_impl(port, ptr, rust_vec_len, data_len),
+        798 => wire__crate__api__core__hr_task_default_impl(port, ptr, rust_vec_len, data_len),
+        800 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
+        803 => wire__crate__api__core__ops_account_default_impl(port, ptr, rust_vec_len, data_len),
+        804 => wire__crate__api__core__ops_activity_default_impl(port, ptr, rust_vec_len, data_len),
+        805 => {
             wire__crate__api__core__ops_attachment_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        807 => {
+        806 => {
             wire__crate__api__core__ops_capital_call_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        808 => {
+        807 => {
             wire__crate__api__core__ops_commitment_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        809 => {
+        808 => {
             wire__crate__api__core__ops_comms_draft_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        810 => {
+        809 => {
             wire__crate__api__core__ops_comms_log_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        811 => wire__crate__api__core__ops_company_default_impl(port, ptr, rust_vec_len, data_len),
-        812 => wire__crate__api__core__ops_contact_default_impl(port, ptr, rust_vec_len, data_len),
-        813 => wire__crate__api__core__ops_deal_default_impl(port, ptr, rust_vec_len, data_len),
-        814 => wire__crate__api__core__ops_document_default_impl(port, ptr, rust_vec_len, data_len),
-        815 => wire__crate__api__core__ops_document_link_default_impl(
+        810 => wire__crate__api__core__ops_company_default_impl(port, ptr, rust_vec_len, data_len),
+        811 => wire__crate__api__core__ops_contact_default_impl(port, ptr, rust_vec_len, data_len),
+        812 => wire__crate__api__core__ops_deal_default_impl(port, ptr, rust_vec_len, data_len),
+        813 => wire__crate__api__core__ops_document_default_impl(port, ptr, rust_vec_len, data_len),
+        814 => wire__crate__api__core__ops_document_link_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        816 => wire__crate__api__core__ops_entity_default_impl(port, ptr, rust_vec_len, data_len),
-        817 => wire__crate__api__core__ops_filing_default_impl(port, ptr, rust_vec_len, data_len),
-        818 => wire__crate__api__core__ops_finance_decision_default_impl(
+        815 => wire__crate__api__core__ops_entity_default_impl(port, ptr, rust_vec_len, data_len),
+        816 => wire__crate__api__core__ops_filing_default_impl(port, ptr, rust_vec_len, data_len),
+        817 => wire__crate__api__core__ops_finance_decision_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        819 => {
+        818 => {
             wire__crate__api__core__ops_gov_decision_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        820 => {
+        819 => {
             wire__crate__api__core__ops_gov_record_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        821 => wire__crate__api__core__ops_holding_default_impl(port, ptr, rust_vec_len, data_len),
-        822 => wire__crate__api__core__ops_knowledge_entry_default_impl(
+        820 => wire__crate__api__core__ops_holding_default_impl(port, ptr, rust_vec_len, data_len),
+        821 => wire__crate__api__core__ops_knowledge_entry_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        823 => wire__crate__api__core__ops_movement_default_impl(port, ptr, rust_vec_len, data_len),
-        824 => wire__crate__api__core__ops_officer_default_impl(port, ptr, rust_vec_len, data_len),
-        825 => {
+        822 => wire__crate__api__core__ops_movement_default_impl(port, ptr, rust_vec_len, data_len),
+        823 => wire__crate__api__core__ops_officer_default_impl(port, ptr, rust_vec_len, data_len),
+        824 => {
             wire__crate__api__core__ops_opportunity_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        826 => wire__crate__api__core__ops_party_default_impl(port, ptr, rust_vec_len, data_len),
-        827 => wire__crate__api__core__ops_plan_default_impl(port, ptr, rust_vec_len, data_len),
-        828 => {
+        825 => wire__crate__api__core__ops_party_default_impl(port, ptr, rust_vec_len, data_len),
+        826 => wire__crate__api__core__ops_plan_default_impl(port, ptr, rust_vec_len, data_len),
+        827 => {
             wire__crate__api__core__ops_plan_step_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        829 => {
+        828 => {
             wire__crate__api__core__ops_shareholder_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        830 => wire__crate__api__core__ops_task_default_impl(port, ptr, rust_vec_len, data_len),
-        831 => wire__crate__api__core__ops_workflow_default_impl(port, ptr, rust_vec_len, data_len),
-        835 => wire__crate__api__core__press_asset_default_impl(port, ptr, rust_vec_len, data_len),
-        836 => {
+        829 => wire__crate__api__core__ops_task_default_impl(port, ptr, rust_vec_len, data_len),
+        830 => wire__crate__api__core__ops_workflow_default_impl(port, ptr, rust_vec_len, data_len),
+        834 => wire__crate__api__core__press_asset_default_impl(port, ptr, rust_vec_len, data_len),
+        835 => {
             wire__crate__api__core__press_attachment_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        837 => wire__crate__api__core__press_brief_default_impl(port, ptr, rust_vec_len, data_len),
-        838 => {
+        836 => wire__crate__api__core__press_brief_default_impl(port, ptr, rust_vec_len, data_len),
+        837 => {
             wire__crate__api__core__press_campaign_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        839 => {
+        838 => {
             wire__crate__api__core__press_contact_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        840 => {
+        839 => {
             wire__crate__api__core__press_content_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        841 => wire__crate__api__core__press_draft_default_impl(port, ptr, rust_vec_len, data_len),
-        842 => wire__crate__api__core__press_feed_default_impl(port, ptr, rust_vec_len, data_len),
-        843 => {
+        840 => wire__crate__api__core__press_draft_default_impl(port, ptr, rust_vec_len, data_len),
+        841 => wire__crate__api__core__press_feed_default_impl(port, ptr, rust_vec_len, data_len),
+        842 => {
             wire__crate__api__core__press_geo_prompt_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        844 => {
+        843 => {
             wire__crate__api__core__press_keyword_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        845 => {
+        844 => {
             wire__crate__api__core__press_link_meta_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        846 => wire__crate__api__core__press_list_default_impl(port, ptr, rust_vec_len, data_len),
-        847 => wire__crate__api__core__press_list_member_default_impl(
+        845 => wire__crate__api__core__press_list_default_impl(port, ptr, rust_vec_len, data_len),
+        846 => wire__crate__api__core__press_list_member_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        848 => {
+        847 => {
             wire__crate__api__core__press_mention_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        849 => wire__crate__api__core__press_outlet_default_impl(port, ptr, rust_vec_len, data_len),
-        850 => wire__crate__api__core__press_pitch_default_impl(port, ptr, rust_vec_len, data_len),
-        851 => {
+        848 => wire__crate__api__core__press_outlet_default_impl(port, ptr, rust_vec_len, data_len),
+        849 => wire__crate__api__core__press_pitch_default_impl(port, ptr, rust_vec_len, data_len),
+        850 => {
             wire__crate__api__core__press_release_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        853 => {
+        852 => {
             wire__crate__api__core__sentinel_asset_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        854 => wire__crate__api__core__sentinel_attachment_default_impl(
+        853 => wire__crate__api__core__sentinel_attachment_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        855 => wire__crate__api__core__sentinel_attestation_default_impl(
+        854 => wire__crate__api__core__sentinel_attestation_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        857 => {
+        856 => {
             wire__crate__api__core__sentinel_check_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        858 => wire__crate__api__core__sentinel_check_params_default_impl(
+        857 => wire__crate__api__core__sentinel_check_params_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        860 => {
+        859 => {
             wire__crate__api__core__sentinel_memory_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        862 => {
+        861 => {
             wire__crate__api__core__sentinel_scope_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        863 => wire__crate__api__core__sentinel_stack_item_default_impl(
+        862 => wire__crate__api__core__sentinel_stack_item_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        865 => wire__crate__api__core__sentinel_watch_item_default_impl(
+        864 => wire__crate__api__core__sentinel_watch_item_default_impl(
             port,
             ptr,
             rust_vec_len,
@@ -60737,51 +60810,51 @@ fn pde_ffi_dispatcher_sync_impl(
         769 => wire__crate__api__core__VoiceCall_toggle_mute_impl(ptr, rust_vec_len, data_len),
         770 => wire__crate__api__core__VoiceCall_toggle_quiet_impl(ptr, rust_vec_len, data_len),
         771 => wire__crate__api__core__VoiceCall_view_impl(ptr, rust_vec_len, data_len),
-        773 => wire__crate__api__core__careers_prefill_profile_impl(ptr, rust_vec_len, data_len),
-        775 => wire__crate__api__core__careers_read_resume_impl(ptr, rust_vec_len, data_len),
-        776 => wire__crate__api__core__carried_text_impl(ptr, rust_vec_len, data_len),
-        777 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
-        778 => wire__crate__api__core__crisis_signal_impl(ptr, rust_vec_len, data_len),
-        779 => wire__crate__api__core__crisis_window_impl(ptr, rust_vec_len, data_len),
-        780 => wire__crate__api__core__guide_gentle_checks_impl(ptr, rust_vec_len, data_len),
-        781 => wire__crate__api__core__guide_section_kinds_impl(ptr, rust_vec_len, data_len),
-        782 => wire__crate__api__core__guide_suggest_link_impl(ptr, rust_vec_len, data_len),
-        783 => {
+        772 => wire__crate__api__core__careers_prefill_profile_impl(ptr, rust_vec_len, data_len),
+        774 => wire__crate__api__core__careers_read_resume_impl(ptr, rust_vec_len, data_len),
+        775 => wire__crate__api__core__carried_text_impl(ptr, rust_vec_len, data_len),
+        776 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
+        777 => wire__crate__api__core__crisis_signal_impl(ptr, rust_vec_len, data_len),
+        778 => wire__crate__api__core__crisis_window_impl(ptr, rust_vec_len, data_len),
+        779 => wire__crate__api__core__guide_gentle_checks_impl(ptr, rust_vec_len, data_len),
+        780 => wire__crate__api__core__guide_section_kinds_impl(ptr, rust_vec_len, data_len),
+        781 => wire__crate__api__core__guide_suggest_link_impl(ptr, rust_vec_len, data_len),
+        782 => {
             wire__crate__api__core__hr_application_status_choices_impl(ptr, rust_vec_len, data_len)
         }
-        785 => wire__crate__api__core__hr_document_categories_impl(ptr, rust_vec_len, data_len),
-        786 => wire__crate__api__core__hr_document_questions_impl(ptr, rust_vec_len, data_len),
-        787 => wire__crate__api__core__hr_document_templates_impl(ptr, rust_vec_len, data_len),
-        789 => wire__crate__api__core__hr_flows_impl(ptr, rust_vec_len, data_len),
-        790 => wire__crate__api__core__hr_guide_impl(ptr, rust_vec_len, data_len),
-        791 => wire__crate__api__core__hr_guides_impl(ptr, rust_vec_len, data_len),
-        792 => wire__crate__api__core__hr_notice_weeks_impl(ptr, rust_vec_len, data_len),
-        794 => wire__crate__api__core__hr_overtime_pay_impl(ptr, rust_vec_len, data_len),
-        797 => wire__crate__api__core__hr_record_specs_impl(ptr, rust_vec_len, data_len),
-        798 => wire__crate__api__core__hr_render_document_impl(ptr, rust_vec_len, data_len),
-        800 => wire__crate__api__core__hr_termination_pay_impl(ptr, rust_vec_len, data_len),
-        802 => wire__crate__api__core__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
-        803 => wire__crate__api__core__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len),
-        832 => wire__crate__api__core__own_model_address_impl(ptr, rust_vec_len, data_len),
-        833 => wire__crate__api__core__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
-        834 => wire__crate__api__core__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
-        852 => wire__crate__api__core__sentinel_address_public_impl(ptr, rust_vec_len, data_len),
-        856 => {
+        784 => wire__crate__api__core__hr_document_categories_impl(ptr, rust_vec_len, data_len),
+        785 => wire__crate__api__core__hr_document_questions_impl(ptr, rust_vec_len, data_len),
+        786 => wire__crate__api__core__hr_document_templates_impl(ptr, rust_vec_len, data_len),
+        788 => wire__crate__api__core__hr_flows_impl(ptr, rust_vec_len, data_len),
+        789 => wire__crate__api__core__hr_guide_impl(ptr, rust_vec_len, data_len),
+        790 => wire__crate__api__core__hr_guides_impl(ptr, rust_vec_len, data_len),
+        791 => wire__crate__api__core__hr_notice_weeks_impl(ptr, rust_vec_len, data_len),
+        793 => wire__crate__api__core__hr_overtime_pay_impl(ptr, rust_vec_len, data_len),
+        796 => wire__crate__api__core__hr_record_specs_impl(ptr, rust_vec_len, data_len),
+        797 => wire__crate__api__core__hr_render_document_impl(ptr, rust_vec_len, data_len),
+        799 => wire__crate__api__core__hr_termination_pay_impl(ptr, rust_vec_len, data_len),
+        801 => wire__crate__api__core__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
+        802 => wire__crate__api__core__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len),
+        831 => wire__crate__api__core__own_model_address_impl(ptr, rust_vec_len, data_len),
+        832 => wire__crate__api__core__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
+        833 => wire__crate__api__core__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
+        851 => wire__crate__api__core__sentinel_address_public_impl(ptr, rust_vec_len, data_len),
+        855 => {
             wire__crate__api__core__sentinel_canonical_identifier_impl(ptr, rust_vec_len, data_len)
         }
-        859 => wire__crate__api__core__sentinel_check_tier_impl(ptr, rust_vec_len, data_len),
-        861 => wire__crate__api__core__sentinel_posture_band_impl(ptr, rust_vec_len, data_len),
-        864 => wire__crate__api__core__sentinel_triage_allowed_impl(ptr, rust_vec_len, data_len),
-        866 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
-        867 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
-        868 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
-        869 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
-        870 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
-        871 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
-        872 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
-        873 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
-        874 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
-        875 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
+        858 => wire__crate__api__core__sentinel_check_tier_impl(ptr, rust_vec_len, data_len),
+        860 => wire__crate__api__core__sentinel_posture_band_impl(ptr, rust_vec_len, data_len),
+        863 => wire__crate__api__core__sentinel_triage_allowed_impl(ptr, rust_vec_len, data_len),
+        865 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
+        866 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
+        867 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
+        868 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
+        869 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
+        870 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
+        871 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
+        872 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
+        873 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
+        874 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -61421,27 +61494,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersAgentApplication
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CareersAgentScan {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CareersAgentScan> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.discovered.into_into_dart().into_dart(),
-            self.scored.into_into_dart().into_dart(),
-            self.prepared.into_into_dart().into_dart(),
-            self.submitted.into_into_dart().into_dart(),
-            self.errors.into_into_dart().into_dart(),
+            self.0.discovered.into_into_dart().into_dart(),
+            self.0.scored.into_into_dart().into_dart(),
+            self.0.prepared.into_into_dart().into_dart(),
+            self.0.submitted.into_into_dart().into_dart(),
+            self.0.errors.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CareersAgentScan
+    for FrbWrapper<crate::api::core::CareersAgentScan>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersAgentScan>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CareersAgentScan>>
     for crate::api::core::CareersAgentScan
 {
-    fn into_into_dart(self) -> crate::api::core::CareersAgentScan {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CareersAgentScan> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -61506,227 +61579,227 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersApplication>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CareersBoardFilter {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CareersBoardFilter> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.query.into_into_dart().into_dart(),
-            self.location.into_into_dart().into_dart(),
-            self.workplace.into_into_dart().into_dart(),
-            self.employer.into_into_dart().into_dart(),
-            self.department.into_into_dart().into_dart(),
-            self.salary_min.into_into_dart().into_dart(),
-            self.sort.into_into_dart().into_dart(),
+            self.0.query.into_into_dart().into_dart(),
+            self.0.location.into_into_dart().into_dart(),
+            self.0.workplace.into_into_dart().into_dart(),
+            self.0.employer.into_into_dart().into_dart(),
+            self.0.department.into_into_dart().into_dart(),
+            self.0.salary_min.into_into_dart().into_dart(),
+            self.0.sort.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::CareersBoardFilter>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CareersBoardFilter>>
     for crate::api::core::CareersBoardFilter
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersBoardFilter>
-    for crate::api::core::CareersBoardFilter
-{
-    fn into_into_dart(self) -> crate::api::core::CareersBoardFilter {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CareersBoardFilter> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CareersChatLine {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CareersChatLine> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.role.into_into_dart().into_dart(),
-            self.content.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.content.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::CareersChatLine>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CareersChatLine>>
     for crate::api::core::CareersChatLine
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersChatLine>
-    for crate::api::core::CareersChatLine
-{
-    fn into_into_dart(self) -> crate::api::core::CareersChatLine {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CareersChatLine> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CareersClaireMessage {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CareersClaireMessage> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.role.into_into_dart().into_dart(),
-            self.content.into_into_dart().into_dart(),
-            self.at.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.content.into_into_dart().into_dart(),
+            self.0.at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::CareersClaireMessage>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CareersClaireMessage>>
     for crate::api::core::CareersClaireMessage
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersClaireMessage>
-    for crate::api::core::CareersClaireMessage
-{
-    fn into_into_dart(self) -> crate::api::core::CareersClaireMessage {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CareersClaireMessage> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CareersClaireReply {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CareersClaireReply> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.thread_id.into_into_dart().into_dart(),
-            self.reply.into_into_dart().into_dart(),
-            self.others.into_into_dart().into_dart(),
-            self.suggests.into_into_dart().into_dart(),
-            self.sources.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.thread_id.into_into_dart().into_dart(),
+            self.0.reply.into_into_dart().into_dart(),
+            self.0.others.into_into_dart().into_dart(),
+            self.0.suggests.into_into_dart().into_dart(),
+            self.0.sources.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::CareersClaireReply>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CareersClaireReply>>
     for crate::api::core::CareersClaireReply
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersClaireReply>
-    for crate::api::core::CareersClaireReply
-{
-    fn into_into_dart(self) -> crate::api::core::CareersClaireReply {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CareersClaireReply> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CareersClaireThread {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CareersClaireThread> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.updated_at.into_into_dart().into_dart(),
-            self.local.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.updated_at.into_into_dart().into_dart(),
+            self.0.local.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::CareersClaireThread>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CareersClaireThread>>
     for crate::api::core::CareersClaireThread
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersClaireThread>
-    for crate::api::core::CareersClaireThread
-{
-    fn into_into_dart(self) -> crate::api::core::CareersClaireThread {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CareersClaireThread> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CareersClaireTurn {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CareersClaireTurn> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.kind.into_into_dart().into_dart(),
-            self.others.into_into_dart().into_dart(),
-            self.crisis_reply.into_into_dart().into_dart(),
-            self.lines.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.others.into_into_dart().into_dart(),
+            self.0.crisis_reply.into_into_dart().into_dart(),
+            self.0.lines.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::CareersClaireTurn>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CareersClaireTurn>>
     for crate::api::core::CareersClaireTurn
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersClaireTurn>
-    for crate::api::core::CareersClaireTurn
-{
-    fn into_into_dart(self) -> crate::api::core::CareersClaireTurn {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CareersClaireTurn> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CareersFacets {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CareersFacets> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.locations.into_into_dart().into_dart(),
-            self.employers.into_into_dart().into_dart(),
-            self.departments.into_into_dart().into_dart(),
-            self.workplaces.into_into_dart().into_dart(),
-            self.salary_bands.into_into_dart().into_dart(),
+            self.0.locations.into_into_dart().into_dart(),
+            self.0.employers.into_into_dart().into_dart(),
+            self.0.departments.into_into_dart().into_dart(),
+            self.0.workplaces.into_into_dart().into_dart(),
+            self.0.salary_bands.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::CareersFacets>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CareersFacets>>
     for crate::api::core::CareersFacets
 {
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersFacets>
-    for crate::api::core::CareersFacets
-{
-    fn into_into_dart(self) -> crate::api::core::CareersFacets {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CareersFacets> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CareersOwnModel {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CareersOwnModel> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.url.into_into_dart().into_dart(),
-            self.model.into_into_dart().into_dart(),
-            self.has_key.into_into_dart().into_dart(),
-            self.cloud.into_into_dart().into_dart(),
+            self.0.url.into_into_dart().into_dart(),
+            self.0.model.into_into_dart().into_dart(),
+            self.0.has_key.into_into_dart().into_dart(),
+            self.0.cloud.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CareersOwnModel
+    for FrbWrapper<crate::api::core::CareersOwnModel>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersOwnModel>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CareersOwnModel>>
     for crate::api::core::CareersOwnModel
 {
-    fn into_into_dart(self) -> crate::api::core::CareersOwnModel {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CareersOwnModel> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CareersPosting {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CareersPosting> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.slug.into_into_dart().into_dart(),
-            self.organization_name.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.department.into_into_dart().into_dart(),
-            self.location.into_into_dart().into_dart(),
-            self.employment.into_into_dart().into_dart(),
-            self.description.into_into_dart().into_dart(),
-            self.requirements.into_into_dart().into_dart(),
-            self.responsibilities.into_into_dart().into_dart(),
-            self.benefits.into_into_dart().into_dart(),
-            self.salary_min.into_into_dart().into_dart(),
-            self.salary_max.into_into_dart().into_dart(),
-            self.salary_period.into_into_dart().into_dart(),
-            self.employer_blurb.into_into_dart().into_dart(),
-            self.posted.into_into_dart().into_dart(),
-            self.closing.into_into_dart().into_dart(),
-            self.workplace.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.slug.into_into_dart().into_dart(),
+            self.0.organization_name.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.department.into_into_dart().into_dart(),
+            self.0.location.into_into_dart().into_dart(),
+            self.0.employment.into_into_dart().into_dart(),
+            self.0.description.into_into_dart().into_dart(),
+            self.0.requirements.into_into_dart().into_dart(),
+            self.0.responsibilities.into_into_dart().into_dart(),
+            self.0.benefits.into_into_dart().into_dart(),
+            self.0.salary_min.into_into_dart().into_dart(),
+            self.0.salary_max.into_into_dart().into_dart(),
+            self.0.salary_period.into_into_dart().into_dart(),
+            self.0.employer_blurb.into_into_dart().into_dart(),
+            self.0.posted.into_into_dart().into_dart(),
+            self.0.closing.into_into_dart().into_dart(),
+            self.0.workplace.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CareersPosting
+    for FrbWrapper<crate::api::core::CareersPosting>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersPosting>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CareersPosting>>
     for crate::api::core::CareersPosting
 {
-    fn into_into_dart(self) -> crate::api::core::CareersPosting {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CareersPosting> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -61765,58 +61838,58 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersProfile>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CareersResumeFields {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CareersResumeFields> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.text.into_into_dart().into_dart(),
-            self.name.into_into_dart().into_dart(),
-            self.email.into_into_dart().into_dart(),
-            self.phone.into_into_dart().into_dart(),
-            self.linkedin.into_into_dart().into_dart(),
-            self.website.into_into_dart().into_dart(),
-            self.location.into_into_dart().into_dart(),
-            self.headline.into_into_dart().into_dart(),
-            self.summary.into_into_dart().into_dart(),
-            self.current_role.into_into_dart().into_dart(),
-            self.years_experience.into_into_dart().into_dart(),
+            self.0.text.into_into_dart().into_dart(),
+            self.0.name.into_into_dart().into_dart(),
+            self.0.email.into_into_dart().into_dart(),
+            self.0.phone.into_into_dart().into_dart(),
+            self.0.linkedin.into_into_dart().into_dart(),
+            self.0.website.into_into_dart().into_dart(),
+            self.0.location.into_into_dart().into_dart(),
+            self.0.headline.into_into_dart().into_dart(),
+            self.0.summary.into_into_dart().into_dart(),
+            self.0.current_role.into_into_dart().into_dart(),
+            self.0.years_experience.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CareersResumeFields
+    for FrbWrapper<crate::api::core::CareersResumeFields>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersResumeFields>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CareersResumeFields>>
     for crate::api::core::CareersResumeFields
 {
-    fn into_into_dart(self) -> crate::api::core::CareersResumeFields {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CareersResumeFields> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::CareersToolResult {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::CareersToolResult> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.tool.into_into_dart().into_dart(),
-            self.text.into_into_dart().into_dart(),
-            self.score.into_into_dart().into_dart(),
-            self.suggestions.into_into_dart().into_dart(),
-            self.questions.into_into_dart().into_dart(),
-            self.talking_points.into_into_dart().into_dart(),
+            self.0.tool.into_into_dart().into_dart(),
+            self.0.text.into_into_dart().into_dart(),
+            self.0.score.into_into_dart().into_dart(),
+            self.0.suggestions.into_into_dart().into_dart(),
+            self.0.questions.into_into_dart().into_dart(),
+            self.0.talking_points.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::CareersToolResult
+    for FrbWrapper<crate::api::core::CareersToolResult>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CareersToolResult>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::CareersToolResult>>
     for crate::api::core::CareersToolResult
 {
-    fn into_into_dart(self) -> crate::api::core::CareersToolResult {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::CareersToolResult> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs

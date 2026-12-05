@@ -61,7 +61,7 @@ sentinel_workspace = ["sync", "safety"]
 # Dutiva Careers (ADR-0026): a candidate's own profile, résumé and
 # applications, and the public job board, on HR's project, cached on the
 # device and synced through the same per-row revision outbox.
-careers_core = ["sync", "safety"]
+careers_core = ["sync", "safety", "dep:dutiva-types"]
 # Reading a résumé on the device (ADR-0026, decision 4): a PDF's or Word
 # file's words, and the web's rules that prefill the profile from them.
 # Behind a feature so a watch leaves it out.

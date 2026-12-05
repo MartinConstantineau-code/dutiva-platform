@@ -6,5 +6,6 @@
 
 pub mod agent;
 pub mod assistant;
+pub mod careers;
 pub mod shelf;
 pub mod shelf_own;
