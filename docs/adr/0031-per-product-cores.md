@@ -564,6 +564,14 @@ unchanged at 4,806,779 bytes (1,888,926 after gzip), 1,944,537 below the
 typed-stub measurement. The remaining borrowing seam inside `dutiva-core`,
 UniFFI's `all-products` dependency and the other products remain ahead.
 
+2026-12-05 — Press is the third product with an owned core facade.
+`dutiva_core::PressCore` opens the Press vault and exposes only account,
+sync, vault, shared-assistant, desk, newsroom, review/sweep and Paige
+methods. Internally it still delegates to the monolithic `Core`; this facade
+slice narrows the ownership boundary without moving Press's rules or
+changing either adapter. No WebAssembly size change is expected because no
+adapter calls the facade yet.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
