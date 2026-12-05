@@ -21,7 +21,6 @@ use crate::error::Result;
 use crate::guide::{GuideVersion, GuideView, ProviderNote};
 use crate::habits::Habit;
 use crate::journal::Letter;
-use crate::ledger::{AccountView, CashKind, CashTotal, EntryView};
 use crate::library::{KnowledgeTopic, LibraryRead, ReviewDesk};
 use crate::live::LiveWatch;
 use crate::memory::{MemoryView, NewMemory};
@@ -386,39 +385,6 @@ delegate! {
     pub fn last_sync_at(&self) -> Result<Option<String>>;
     pub fn cloud_ai_on(&self) -> bool;
 
-    pub fn accounts(&self) -> Result<Vec<AccountView>>;
-    /// One account's ledger, newest first.
-    ///
-    /// # Errors
-    /// Any store failure.
-    pub fn entries(&self, account_id: &str) -> Result<Vec<EntryView>>;
-    /// Records a deposit or withdrawal; it is pending until the next sync.
-    ///
-    /// # Errors
-    /// [`CoreError::InvalidAmount`], [`CoreError::Overdraft`], [`CoreError::AccountNotFound`].
-    pub fn record_cash(
-        &self,
-        account_id: &str,
-        kind: CashKind,
-        amount: &str,
-        note: Option<&str>,
-    ) -> Result<String>;
-    /// Cash per currency across every account; currencies never mix.
-    ///
-    /// # Errors
-    /// Any store failure.
-    pub fn cash_totals(&self) -> Result<Vec<CashTotal>>;
-    /// Takes back an entry that has never left the device.
-    ///
-    /// # Errors
-    /// [`CoreError::AlreadySent`] while a sync is sending it, or once a
-    /// send has been tried: the server may already hold it.
-    pub fn cancel_pending(&self, op_id: &str) -> Result<()>;
-    /// Clears a refused entry after the member has seen why.
-    ///
-    /// # Errors
-    /// Any store failure.
-    pub fn dismiss_rejected(&self, op_id: &str) -> Result<()>;
     /// The check-in for `day` (`YYYY-MM-DD`), if the member made one.
     ///
     /// # Errors

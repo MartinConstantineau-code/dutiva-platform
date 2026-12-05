@@ -878,6 +878,14 @@ forgetting a local assistant conversation remains a shared assistant service,
 and the persona callback still receives `Core` because the shared assistant
 owns that seam. The cash ledger remains transitional.
 
+
+2026-12-05 — Wellness's accidental cash-ledger facade methods are removed.
+Wellness never had a cash ledger; those methods were monolithic compatibility
+surface left after the product facade split. Neither adapter exposed them on
+`WellnessCore`, so no app or native client API changes. Their removal lets
+the remaining ledger ownership tranche treat cash as Invest's alone rather
+than a cross-product duplicate.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
