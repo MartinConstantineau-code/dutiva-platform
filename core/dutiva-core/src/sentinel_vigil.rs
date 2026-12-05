@@ -290,7 +290,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_vigil_brain(&self) -> Result<String> {
+    pub(crate) fn sentinel_vigil_brain(&self) -> Result<String> {
         self.brain_of(&SLOT)
     }
 
@@ -299,7 +299,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (`unknown_brain`, `no_own_model`); a store failure.
-    pub fn set_sentinel_vigil_brain(&self, brain: &str) -> Result<()> {
+    pub(crate) fn set_sentinel_vigil_brain(&self, brain: &str) -> Result<()> {
         self.set_brain_of(&SLOT, brain)
     }
 
@@ -307,7 +307,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_vigil_own_model(&self) -> Result<Option<SentinelOwnModel>> {
+    pub(crate) fn sentinel_vigil_own_model(&self) -> Result<Option<SentinelOwnModel>> {
         Ok(self.own_model_of(&SLOT)?.map(|m| SentinelOwnModel {
             url: m.url,
             model: m.model,
@@ -324,7 +324,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel("blank_name")` without a model; `chat_base`'s
     /// refusals; a store failure.
-    pub fn set_sentinel_vigil_own_model(
+    pub(crate) fn set_sentinel_vigil_own_model(
         &self,
         url: &str,
         model: &str,
@@ -338,7 +338,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn clear_sentinel_vigil_own_model(&self) -> Result<()> {
+    pub(crate) fn clear_sentinel_vigil_own_model(&self) -> Result<()> {
         self.clear_own_model_of(&SLOT)
     }
 
@@ -347,7 +347,11 @@ impl Core {
     /// # Errors
     /// `Offline` when it cannot be reached; `Rejected("needs_key")`;
     /// `Server`.
-    pub fn sentinel_vigil_own_probe(&self, url: &str, key: Option<String>) -> Result<Vec<String>> {
+    pub(crate) fn sentinel_vigil_own_probe(
+        &self,
+        url: &str,
+        key: Option<String>,
+    ) -> Result<Vec<String>> {
         let (base, _) = chat_base(url)?;
         let key = if let Some(k) = key {
             Some(k)
@@ -380,7 +384,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_vigil_threads(&self) -> Result<Vec<SentinelVigilThread>> {
+    pub(crate) fn sentinel_vigil_threads(&self) -> Result<Vec<SentinelVigilThread>> {
         self.sentinel_product()?;
         let Some(m) = self.sentinel_active_membership()? else {
             return Ok(Vec::new());
@@ -418,7 +422,10 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("thread_not_found")`; `InvalidSentinel("no_organization")`.
-    pub fn sentinel_vigil_messages(&self, thread_id: &str) -> Result<Vec<SentinelVigilMessage>> {
+    pub(crate) fn sentinel_vigil_messages(
+        &self,
+        thread_id: &str,
+    ) -> Result<Vec<SentinelVigilMessage>> {
         let m = self.sentinel_active()?;
         let body = self
             .db()
@@ -475,7 +482,7 @@ impl Core {
     /// `attach_too_large`, `attach_too_much_text`, `image_dutiva_only`, the
     /// server's or own model's refusals); `InvalidSentinel` (`bad_language`,
     /// `no_organization`); `Offline`.
-    pub fn sentinel_vigil_send(
+    pub(crate) fn sentinel_vigil_send(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -588,7 +595,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::sentinel_vigil_send`].
-    pub fn sentinel_vigil_local_turn(
+    pub(crate) fn sentinel_vigil_local_turn(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -664,7 +671,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (`empty_message`, `thread_not_found`); `Server("local_empty")`.
-    pub fn sentinel_vigil_local_answer(
+    pub(crate) fn sentinel_vigil_local_answer(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -716,7 +723,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("thread_not_found")` for one that is not local.
-    pub fn forget_sentinel_vigil_thread(&self, thread_id: &str) -> Result<()> {
+    pub(crate) fn forget_sentinel_vigil_thread(&self, thread_id: &str) -> Result<()> {
         if !thread_id.starts_with(SENTINEL_LOCAL_PREFIX) {
             return Err(CoreError::Rejected("thread_not_found".into()));
         }

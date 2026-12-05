@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1716159461;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -785276168;
 
 // Section: executor
 
@@ -3450,7 +3450,7 @@ fn wire__crate__api__sentinel__SentinelCore_sentinel_save_asset_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SentinelCore>,
             >>::sse_decode(&mut deserializer);
-            let api_a = <crate::api::core::SentinelAsset>::sse_decode(&mut deserializer);
+            let api_a = <crate::api::sentinel::SentinelAsset>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -3503,7 +3503,7 @@ fn wire__crate__api__sentinel__SentinelCore_sentinel_save_attestation_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SentinelCore>,
             >>::sse_decode(&mut deserializer);
-            let api_a = <crate::api::core::SentinelAttestation>::sse_decode(&mut deserializer);
+            let api_a = <crate::api::sentinel::SentinelAttestation>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -3556,7 +3556,7 @@ fn wire__crate__api__sentinel__SentinelCore_sentinel_save_check_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SentinelCore>,
             >>::sse_decode(&mut deserializer);
-            let api_c = <crate::api::core::SentinelCheck>::sse_decode(&mut deserializer);
+            let api_c = <crate::api::sentinel::SentinelCheck>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -3609,7 +3609,7 @@ fn wire__crate__api__sentinel__SentinelCore_sentinel_save_memory_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SentinelCore>,
             >>::sse_decode(&mut deserializer);
-            let api_m = <crate::api::core::SentinelMemory>::sse_decode(&mut deserializer);
+            let api_m = <crate::api::sentinel::SentinelMemory>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -3662,7 +3662,7 @@ fn wire__crate__api__sentinel__SentinelCore_sentinel_save_watch_item_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SentinelCore>,
             >>::sse_decode(&mut deserializer);
-            let api_w = <crate::api::core::SentinelWatchItem>::sse_decode(&mut deserializer);
+            let api_w = <crate::api::sentinel::SentinelWatchItem>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4357,7 +4357,7 @@ fn wire__crate__api__sentinel__SentinelCore_sentinel_vigil_local_turn_impl(
             let api_text = <String>::sse_decode(&mut deserializer);
             let api_lang = <String>::sse_decode(&mut deserializer);
             let api_files =
-                <Vec<crate::api::core::SentinelAttachment>>::sse_decode(&mut deserializer);
+                <Vec<crate::api::sentinel::SentinelAttachment>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4576,7 +4576,7 @@ fn wire__crate__api__sentinel__SentinelCore_sentinel_vigil_send_impl(
             let api_text = <String>::sse_decode(&mut deserializer);
             let api_lang = <String>::sse_decode(&mut deserializer);
             let api_files =
-                <Vec<crate::api::core::SentinelAttachment>>::sse_decode(&mut deserializer);
+                <Vec<crate::api::sentinel::SentinelAttachment>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -5283,6 +5283,325 @@ fn wire__crate__api__sentinel__SentinelCore_verify_code_impl(
         },
     )
 }
+fn wire__crate__api__sentinel__sentinel_address_public_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "sentinel_address_public",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_address = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok =
+                    Ok::<_, ()>(crate::api::sentinel::sentinel_address_public(api_address))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__sentinel__sentinel_asset_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "sentinel_asset_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::sentinel::SentinelAsset::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__sentinel__sentinel_attestation_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "sentinel_attestation_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok =
+                        Ok::<_, ()>(crate::api::sentinel::SentinelAttestation::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__sentinel__sentinel_canonical_identifier_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "sentinel_canonical_identifier",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_kind = <String>::sse_decode(&mut deserializer);
+            let api_input = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, crate::api::core::Failure>((move || {
+                let output_ok =
+                    crate::api::sentinel::sentinel_canonical_identifier(api_kind, api_input)?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__sentinel__sentinel_check_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "sentinel_check_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::sentinel::SentinelCheck::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__sentinel__sentinel_check_tier_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "sentinel_check_tier",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_kind = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::sentinel::sentinel_check_tier(api_kind))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__sentinel__sentinel_memory_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "sentinel_memory_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::sentinel::SentinelMemory::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__sentinel__sentinel_posture_band_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "sentinel_posture_band",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_score = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok =
+                    Ok::<_, ()>(crate::api::sentinel::sentinel_posture_band(api_score))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__sentinel__sentinel_triage_allowed_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "sentinel_triage_allowed",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_from = <String>::sse_decode(&mut deserializer);
+            let api_to = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::sentinel::sentinel_triage_allowed(
+                    api_from, api_to,
+                ))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__sentinel__sentinel_watch_item_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "sentinel_watch_item_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok =
+                        Ok::<_, ()>(crate::api::sentinel::SentinelWatchItem::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 
 // Section: static_checks
 
@@ -5337,7 +5656,7 @@ const _: fn() = || {
         let _: Vec<String> = AgentStep.args;
     }
     {
-        let SentinelAddressProof = None::<crate::api::core::SentinelAddressProof>.unwrap();
+        let SentinelAddressProof = None::<crate::api::sentinel::SentinelAddressProof>.unwrap();
         let _: String = SentinelAddressProof.id;
         let _: String = SentinelAddressProof.asset_id;
         let _: String = SentinelAddressProof.address;
@@ -5345,12 +5664,12 @@ const _: fn() = || {
         let _: Option<String> = SentinelAddressProof.expires_at;
     }
     {
-        let SentinelAttachment = None::<crate::api::core::SentinelAttachment>.unwrap();
+        let SentinelAttachment = None::<crate::api::sentinel::SentinelAttachment>.unwrap();
         let _: String = SentinelAttachment.name;
         let _: Vec<u8> = SentinelAttachment.bytes;
     }
     {
-        let SentinelChallenge = None::<crate::api::core::SentinelChallenge>.unwrap();
+        let SentinelChallenge = None::<crate::api::sentinel::SentinelChallenge>.unwrap();
         let _: String = SentinelChallenge.verification_id;
         let _: String = SentinelChallenge.token;
         let _: Option<String> = SentinelChallenge.record_name;
@@ -5359,12 +5678,12 @@ const _: fn() = || {
         let _: Option<String> = SentinelChallenge.expires_at;
     }
     {
-        let SentinelChatLine = None::<crate::api::core::SentinelChatLine>.unwrap();
+        let SentinelChatLine = None::<crate::api::sentinel::SentinelChatLine>.unwrap();
         let _: String = SentinelChatLine.role;
         let _: String = SentinelChatLine.content;
     }
     {
-        let SentinelCheckParams = None::<crate::api::core::SentinelCheckParams>.unwrap();
+        let SentinelCheckParams = None::<crate::api::sentinel::SentinelCheckParams>.unwrap();
         let _: String = SentinelCheckParams.assert;
         let _: Vec<String> = SentinelCheckParams.expected;
         let _: Option<u32> = SentinelCheckParams.days_to_expiry;
@@ -5382,7 +5701,7 @@ const _: fn() = || {
         let _: Option<u32> = SentinelCheckParams.warn_days;
     }
     {
-        let SentinelFindingEvent = None::<crate::api::core::SentinelFindingEvent>.unwrap();
+        let SentinelFindingEvent = None::<crate::api::sentinel::SentinelFindingEvent>.unwrap();
         let _: String = SentinelFindingEvent.id;
         let _: String = SentinelFindingEvent.finding_id;
         let _: Option<String> = SentinelFindingEvent.at;
@@ -5392,14 +5711,14 @@ const _: fn() = || {
         let _: String = SentinelFindingEvent.note;
     }
     {
-        let SentinelGate = None::<crate::api::core::SentinelGate>.unwrap();
+        let SentinelGate = None::<crate::api::sentinel::SentinelGate>.unwrap();
         let _: bool = SentinelGate.allowed;
         let _: u32 = SentinelGate.tier;
         let _: u32 = SentinelGate.allowed_tier;
         let _: Option<String> = SentinelGate.reason;
     }
     {
-        let SentinelImport = None::<crate::api::core::SentinelImport>.unwrap();
+        let SentinelImport = None::<crate::api::sentinel::SentinelImport>.unwrap();
         let _: String = SentinelImport.id;
         let _: String = SentinelImport.format;
         let _: String = SentinelImport.file_name;
@@ -5411,7 +5730,7 @@ const _: fn() = || {
         let _: Option<String> = SentinelImport.created_at;
     }
     {
-        let SentinelIntelItem = None::<crate::api::core::SentinelIntelItem>.unwrap();
+        let SentinelIntelItem = None::<crate::api::sentinel::SentinelIntelItem>.unwrap();
         let _: String = SentinelIntelItem.id;
         let _: String = SentinelIntelItem.source;
         let _: String = SentinelIntelItem.external_id;
@@ -5427,21 +5746,21 @@ const _: fn() = || {
         let _: Vec<String> = SentinelIntelItem.matched_asset_ids;
     }
     {
-        let SentinelInvite = None::<crate::api::core::SentinelInvite>.unwrap();
+        let SentinelInvite = None::<crate::api::sentinel::SentinelInvite>.unwrap();
         let _: String = SentinelInvite.id;
         let _: String = SentinelInvite.email;
         let _: String = SentinelInvite.role;
         let _: Option<String> = SentinelInvite.expires_at;
     }
     {
-        let SentinelOwnModel = None::<crate::api::core::SentinelOwnModel>.unwrap();
+        let SentinelOwnModel = None::<crate::api::sentinel::SentinelOwnModel>.unwrap();
         let _: String = SentinelOwnModel.url;
         let _: String = SentinelOwnModel.model;
         let _: bool = SentinelOwnModel.has_key;
         let _: bool = SentinelOwnModel.cloud;
     }
     {
-        let SentinelPostureMark = None::<crate::api::core::SentinelPostureMark>.unwrap();
+        let SentinelPostureMark = None::<crate::api::sentinel::SentinelPostureMark>.unwrap();
         let _: String = SentinelPostureMark.mark_date;
         let _: u32 = SentinelPostureMark.score;
         let _: String = SentinelPostureMark.band;
@@ -5456,7 +5775,7 @@ const _: fn() = || {
         let _: u32 = SentinelPostureMark.info;
     }
     {
-        let SentinelProbeRun = None::<crate::api::core::SentinelProbeRun>.unwrap();
+        let SentinelProbeRun = None::<crate::api::sentinel::SentinelProbeRun>.unwrap();
         let _: String = SentinelProbeRun.id;
         let _: Option<String> = SentinelProbeRun.check_id;
         let _: String = SentinelProbeRun.asset_id;
@@ -5471,19 +5790,19 @@ const _: fn() = || {
         let _: Option<u32> = SentinelProbeRun.duration_ms;
     }
     {
-        let SentinelScope = None::<crate::api::core::SentinelScope>.unwrap();
+        let SentinelScope = None::<crate::api::sentinel::SentinelScope>.unwrap();
         let _: Vec<String> = SentinelScope.asset_ids;
         let _: Vec<String> = SentinelScope.kinds;
         let _: Vec<String> = SentinelScope.tags;
     }
     {
-        let SentinelStackItem = None::<crate::api::core::SentinelStackItem>.unwrap();
+        let SentinelStackItem = None::<crate::api::sentinel::SentinelStackItem>.unwrap();
         let _: String = SentinelStackItem.ecosystem;
         let _: String = SentinelStackItem.name;
         let _: Option<String> = SentinelStackItem.version;
     }
     {
-        let SentinelSweepRun = None::<crate::api::core::SentinelSweepRun>.unwrap();
+        let SentinelSweepRun = None::<crate::api::sentinel::SentinelSweepRun>.unwrap();
         let _: String = SentinelSweepRun.id;
         let _: String = SentinelSweepRun.trigger;
         let _: Option<String> = SentinelSweepRun.started_at;
@@ -5495,14 +5814,14 @@ const _: fn() = || {
         let _: String = SentinelSweepRun.status;
     }
     {
-        let SentinelTeamMember = None::<crate::api::core::SentinelTeamMember>.unwrap();
+        let SentinelTeamMember = None::<crate::api::sentinel::SentinelTeamMember>.unwrap();
         let _: String = SentinelTeamMember.user_id;
         let _: String = SentinelTeamMember.email;
         let _: String = SentinelTeamMember.role;
         let _: Option<String> = SentinelTeamMember.joined_at;
     }
     {
-        let SentinelVerification = None::<crate::api::core::SentinelVerification>.unwrap();
+        let SentinelVerification = None::<crate::api::sentinel::SentinelVerification>.unwrap();
         let _: String = SentinelVerification.id;
         let _: String = SentinelVerification.asset_id;
         let _: String = SentinelVerification.method;
@@ -5513,20 +5832,20 @@ const _: fn() = || {
         let _: Option<String> = SentinelVerification.last_result;
     }
     {
-        let SentinelVerifyOutcome = None::<crate::api::core::SentinelVerifyOutcome>.unwrap();
+        let SentinelVerifyOutcome = None::<crate::api::sentinel::SentinelVerifyOutcome>.unwrap();
         let _: bool = SentinelVerifyOutcome.verified;
         let _: Option<String> = SentinelVerifyOutcome.result;
         let _: Vec<String> = SentinelVerifyOutcome.proven_addresses;
     }
     {
-        let SentinelVigilMessage = None::<crate::api::core::SentinelVigilMessage>.unwrap();
+        let SentinelVigilMessage = None::<crate::api::sentinel::SentinelVigilMessage>.unwrap();
         let _: String = SentinelVigilMessage.role;
         let _: String = SentinelVigilMessage.content;
         let _: Option<String> = SentinelVigilMessage.at;
         let _: Option<String> = SentinelVigilMessage.suggestion_id;
     }
     {
-        let SentinelVigilReply = None::<crate::api::core::SentinelVigilReply>.unwrap();
+        let SentinelVigilReply = None::<crate::api::sentinel::SentinelVigilReply>.unwrap();
         let _: String = SentinelVigilReply.kind;
         let _: Option<String> = SentinelVigilReply.thread_id;
         let _: String = SentinelVigilReply.reply;
@@ -5535,22 +5854,22 @@ const _: fn() = || {
         let _: Vec<String> = SentinelVigilReply.sources;
     }
     {
-        let SentinelVigilThread = None::<crate::api::core::SentinelVigilThread>.unwrap();
+        let SentinelVigilThread = None::<crate::api::sentinel::SentinelVigilThread>.unwrap();
         let _: String = SentinelVigilThread.id;
         let _: String = SentinelVigilThread.title;
         let _: Option<String> = SentinelVigilThread.updated_at;
         let _: bool = SentinelVigilThread.local;
     }
     {
-        let SentinelVigilTurn = None::<crate::api::core::SentinelVigilTurn>.unwrap();
+        let SentinelVigilTurn = None::<crate::api::sentinel::SentinelVigilTurn>.unwrap();
         let _: String = SentinelVigilTurn.kind;
         let _: bool = SentinelVigilTurn.others;
         let _: Option<String> = SentinelVigilTurn.crisis_reply;
-        let _: Vec<crate::api::core::SentinelChatLine> = SentinelVigilTurn.lines;
+        let _: Vec<crate::api::sentinel::SentinelChatLine> = SentinelVigilTurn.lines;
     }
     {
-        let SentinelWatchSummary = None::<crate::api::core::SentinelWatchSummary>.unwrap();
-        let _: Option<crate::api::core::SentinelPostureMark> = SentinelWatchSummary.mark;
+        let SentinelWatchSummary = None::<crate::api::sentinel::SentinelWatchSummary>.unwrap();
+        let _: Option<crate::api::sentinel::SentinelPostureMark> = SentinelWatchSummary.mark;
         let _: Option<u32> = SentinelWatchSummary.previous_score;
         let _: Vec<u32> = SentinelWatchSummary.open_by_severity;
         let _: u32 = SentinelWatchSummary.new_today;
@@ -5842,13 +6161,13 @@ impl SseDecode for Vec<u8> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelAddressProof> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelAddressProof> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelAddressProof>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelAddressProof>::sse_decode(
                 deserializer,
             ));
         }
@@ -5856,25 +6175,13 @@ impl SseDecode for Vec<crate::api::core::SentinelAddressProof> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelAsset> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelAsset> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelAsset>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::SentinelAttachment> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelAttachment>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelAsset>::sse_decode(
                 deserializer,
             ));
         }
@@ -5882,13 +6189,13 @@ impl SseDecode for Vec<crate::api::core::SentinelAttachment> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelAttestation> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelAttachment> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelAttestation>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelAttachment>::sse_decode(
                 deserializer,
             ));
         }
@@ -5896,13 +6203,13 @@ impl SseDecode for Vec<crate::api::core::SentinelAttestation> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelChatLine> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelAttestation> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelChatLine>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelAttestation>::sse_decode(
                 deserializer,
             ));
         }
@@ -5910,25 +6217,13 @@ impl SseDecode for Vec<crate::api::core::SentinelChatLine> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelCheck> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelChatLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelCheck>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::SentinelControl> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelControl>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelChatLine>::sse_decode(
                 deserializer,
             ));
         }
@@ -5936,13 +6231,13 @@ impl SseDecode for Vec<crate::api::core::SentinelControl> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelFinding> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelCheck> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelFinding>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelCheck>::sse_decode(
                 deserializer,
             ));
         }
@@ -5950,13 +6245,13 @@ impl SseDecode for Vec<crate::api::core::SentinelFinding> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelFindingEvent> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelControl> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelFindingEvent>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelControl>::sse_decode(
                 deserializer,
             ));
         }
@@ -5964,25 +6259,13 @@ impl SseDecode for Vec<crate::api::core::SentinelFindingEvent> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelImport> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelFinding> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelImport>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::SentinelIntelItem> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelIntelItem>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelFinding>::sse_decode(
                 deserializer,
             ));
         }
@@ -5990,25 +6273,13 @@ impl SseDecode for Vec<crate::api::core::SentinelIntelItem> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelInvite> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelFindingEvent> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelInvite>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::SentinelMembership> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelMembership>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelFindingEvent>::sse_decode(
                 deserializer,
             ));
         }
@@ -6016,25 +6287,13 @@ impl SseDecode for Vec<crate::api::core::SentinelMembership> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelMemory> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelImport> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelMemory>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::SentinelPostureMark> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelPostureMark>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelImport>::sse_decode(
                 deserializer,
             ));
         }
@@ -6042,13 +6301,13 @@ impl SseDecode for Vec<crate::api::core::SentinelPostureMark> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelProbeRun> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelIntelItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelProbeRun>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelIntelItem>::sse_decode(
                 deserializer,
             ));
         }
@@ -6056,13 +6315,13 @@ impl SseDecode for Vec<crate::api::core::SentinelProbeRun> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelRiskAccept> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelInvite> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelRiskAccept>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelInvite>::sse_decode(
                 deserializer,
             ));
         }
@@ -6070,13 +6329,13 @@ impl SseDecode for Vec<crate::api::core::SentinelRiskAccept> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelStackItem> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelMembership> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelStackItem>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelMembership>::sse_decode(
                 deserializer,
             ));
         }
@@ -6084,13 +6343,13 @@ impl SseDecode for Vec<crate::api::core::SentinelStackItem> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelSuggestion> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelMemory> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelSuggestion>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelMemory>::sse_decode(
                 deserializer,
             ));
         }
@@ -6098,13 +6357,13 @@ impl SseDecode for Vec<crate::api::core::SentinelSuggestion> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelSweepRun> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelPostureMark> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelSweepRun>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelPostureMark>::sse_decode(
                 deserializer,
             ));
         }
@@ -6112,13 +6371,13 @@ impl SseDecode for Vec<crate::api::core::SentinelSweepRun> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelTeamMember> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelProbeRun> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelTeamMember>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelProbeRun>::sse_decode(
                 deserializer,
             ));
         }
@@ -6126,13 +6385,13 @@ impl SseDecode for Vec<crate::api::core::SentinelTeamMember> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelVerification> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelRiskAccept> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelVerification>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelRiskAccept>::sse_decode(
                 deserializer,
             ));
         }
@@ -6140,13 +6399,13 @@ impl SseDecode for Vec<crate::api::core::SentinelVerification> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelVigilMessage> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelStackItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelVigilMessage>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelStackItem>::sse_decode(
                 deserializer,
             ));
         }
@@ -6154,13 +6413,13 @@ impl SseDecode for Vec<crate::api::core::SentinelVigilMessage> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelVigilThread> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelSuggestion> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelVigilThread>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelSuggestion>::sse_decode(
                 deserializer,
             ));
         }
@@ -6168,13 +6427,83 @@ impl SseDecode for Vec<crate::api::core::SentinelVigilThread> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::SentinelWatchItem> {
+impl SseDecode for Vec<crate::api::sentinel::SentinelSweepRun> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::SentinelWatchItem>::sse_decode(
+            ans_.push(<crate::api::sentinel::SentinelSweepRun>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::sentinel::SentinelTeamMember> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::sentinel::SentinelTeamMember>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::sentinel::SentinelVerification> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::sentinel::SentinelVerification>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::sentinel::SentinelVigilMessage> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::sentinel::SentinelVigilMessage>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::sentinel::SentinelVigilThread> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::sentinel::SentinelVigilThread>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::sentinel::SentinelWatchItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::sentinel::SentinelWatchItem>::sse_decode(
                 deserializer,
             ));
         }
@@ -6193,11 +6522,11 @@ impl SseDecode for Option<String> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::SentinelMembership> {
+impl SseDecode for Option<crate::api::sentinel::SentinelMembership> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::SentinelMembership>::sse_decode(
+            return Some(<crate::api::sentinel::SentinelMembership>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -6206,11 +6535,11 @@ impl SseDecode for Option<crate::api::core::SentinelMembership> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::SentinelOwnModel> {
+impl SseDecode for Option<crate::api::sentinel::SentinelOwnModel> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::SentinelOwnModel>::sse_decode(
+            return Some(<crate::api::sentinel::SentinelOwnModel>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -6219,11 +6548,11 @@ impl SseDecode for Option<crate::api::core::SentinelOwnModel> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::SentinelPostureMark> {
+impl SseDecode for Option<crate::api::sentinel::SentinelPostureMark> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::SentinelPostureMark>::sse_decode(
+            return Some(<crate::api::sentinel::SentinelPostureMark>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -6243,7 +6572,7 @@ impl SseDecode for Option<u32> {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelAddressProof {
+impl SseDecode for crate::api::sentinel::SentinelAddressProof {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6251,7 +6580,7 @@ impl SseDecode for crate::api::core::SentinelAddressProof {
         let mut var_address = <String>::sse_decode(deserializer);
         let mut var_provenAt = <Option<String>>::sse_decode(deserializer);
         let mut var_expiresAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelAddressProof {
+        return crate::api::sentinel::SentinelAddressProof {
             id: var_id,
             asset_id: var_assetId,
             address: var_address,
@@ -6261,7 +6590,7 @@ impl SseDecode for crate::api::core::SentinelAddressProof {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelAsset {
+impl SseDecode for crate::api::sentinel::SentinelAsset {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6271,7 +6600,8 @@ impl SseDecode for crate::api::core::SentinelAsset {
         let mut var_verificationMethod = <Option<String>>::sse_decode(deserializer);
         let mut var_verifiedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_criticality = <String>::sse_decode(deserializer);
-        let mut var_stack = <Vec<crate::api::core::SentinelStackItem>>::sse_decode(deserializer);
+        let mut var_stack =
+            <Vec<crate::api::sentinel::SentinelStackItem>>::sse_decode(deserializer);
         let mut var_probeMaxTier = <u32>::sse_decode(deserializer);
         let mut var_probePorts = <Vec<u32>>::sse_decode(deserializer);
         let mut var_internal = <bool>::sse_decode(deserializer);
@@ -6282,7 +6612,7 @@ impl SseDecode for crate::api::core::SentinelAsset {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelAsset {
+        return crate::api::sentinel::SentinelAsset {
             id: var_id,
             kind: var_kind,
             identifier: var_identifier,
@@ -6305,19 +6635,19 @@ impl SseDecode for crate::api::core::SentinelAsset {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelAttachment {
+impl SseDecode for crate::api::sentinel::SentinelAttachment {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_bytes = <Vec<u8>>::sse_decode(deserializer);
-        return crate::api::core::SentinelAttachment {
+        return crate::api::sentinel::SentinelAttachment {
             name: var_name,
             bytes: var_bytes,
         };
     }
 }
 
-impl SseDecode for crate::api::core::SentinelAttestation {
+impl SseDecode for crate::api::sentinel::SentinelAttestation {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6329,7 +6659,7 @@ impl SseDecode for crate::api::core::SentinelAttestation {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelAttestation {
+        return crate::api::sentinel::SentinelAttestation {
             id: var_id,
             asset_id: var_assetId,
             subject: var_subject,
@@ -6343,7 +6673,7 @@ impl SseDecode for crate::api::core::SentinelAttestation {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelChallenge {
+impl SseDecode for crate::api::sentinel::SentinelChallenge {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_verificationId = <String>::sse_decode(deserializer);
@@ -6352,7 +6682,7 @@ impl SseDecode for crate::api::core::SentinelChallenge {
         let mut var_recordValue = <Option<String>>::sse_decode(deserializer);
         let mut var_filePath = <Option<String>>::sse_decode(deserializer);
         let mut var_expiresAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelChallenge {
+        return crate::api::sentinel::SentinelChallenge {
             verification_id: var_verificationId,
             token: var_token,
             record_name: var_recordName,
@@ -6363,26 +6693,26 @@ impl SseDecode for crate::api::core::SentinelChallenge {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelChatLine {
+impl SseDecode for crate::api::sentinel::SentinelChatLine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_role = <String>::sse_decode(deserializer);
         let mut var_content = <String>::sse_decode(deserializer);
-        return crate::api::core::SentinelChatLine {
+        return crate::api::sentinel::SentinelChatLine {
             role: var_role,
             content: var_content,
         };
     }
 }
 
-impl SseDecode for crate::api::core::SentinelCheck {
+impl SseDecode for crate::api::sentinel::SentinelCheck {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_kind = <String>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
-        let mut var_scope = <crate::api::core::SentinelScope>::sse_decode(deserializer);
-        let mut var_params = <crate::api::core::SentinelCheckParams>::sse_decode(deserializer);
+        let mut var_scope = <crate::api::sentinel::SentinelScope>::sse_decode(deserializer);
+        let mut var_params = <crate::api::sentinel::SentinelCheckParams>::sse_decode(deserializer);
         let mut var_severity = <Option<String>>::sse_decode(deserializer);
         let mut var_enabled = <bool>::sse_decode(deserializer);
         let mut var_cadence = <String>::sse_decode(deserializer);
@@ -6391,7 +6721,7 @@ impl SseDecode for crate::api::core::SentinelCheck {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelCheck {
+        return crate::api::sentinel::SentinelCheck {
             id: var_id,
             kind: var_kind,
             title: var_title,
@@ -6409,7 +6739,7 @@ impl SseDecode for crate::api::core::SentinelCheck {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelCheckParams {
+impl SseDecode for crate::api::sentinel::SentinelCheckParams {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_assert_ = <String>::sse_decode(deserializer);
@@ -6427,7 +6757,7 @@ impl SseDecode for crate::api::core::SentinelCheckParams {
         let mut var_maxPatchAgeDays = <Option<u32>>::sse_decode(deserializer);
         let mut var_claims = <Vec<String>>::sse_decode(deserializer);
         let mut var_warnDays = <Option<u32>>::sse_decode(deserializer);
-        return crate::api::core::SentinelCheckParams {
+        return crate::api::sentinel::SentinelCheckParams {
             assert: var_assert_,
             expected: var_expected,
             days_to_expiry: var_daysToExpiry,
@@ -6447,7 +6777,7 @@ impl SseDecode for crate::api::core::SentinelCheckParams {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelControl {
+impl SseDecode for crate::api::sentinel::SentinelControl {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6466,7 +6796,7 @@ impl SseDecode for crate::api::core::SentinelControl {
         let mut var_evidenceCount = <u32>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelControl {
+        return crate::api::sentinel::SentinelControl {
             id: var_id,
             framework: var_framework,
             code: var_code,
@@ -6487,20 +6817,20 @@ impl SseDecode for crate::api::core::SentinelControl {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelDoor {
+impl SseDecode for crate::api::sentinel::SentinelDoor {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_needsOrganization = <bool>::sse_decode(deserializer);
         let mut var_memberships =
-            <Vec<crate::api::core::SentinelMembership>>::sse_decode(deserializer);
-        return crate::api::core::SentinelDoor {
+            <Vec<crate::api::sentinel::SentinelMembership>>::sse_decode(deserializer);
+        return crate::api::sentinel::SentinelDoor {
             needs_organization: var_needsOrganization,
             memberships: var_memberships,
         };
     }
 }
 
-impl SseDecode for crate::api::core::SentinelFinding {
+impl SseDecode for crate::api::sentinel::SentinelFinding {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6528,7 +6858,7 @@ impl SseDecode for crate::api::core::SentinelFinding {
         let mut var_riskAcceptId = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelFinding {
+        return crate::api::sentinel::SentinelFinding {
             id: var_id,
             asset_id: var_assetId,
             check_id: var_checkId,
@@ -6558,7 +6888,7 @@ impl SseDecode for crate::api::core::SentinelFinding {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelFindingEvent {
+impl SseDecode for crate::api::sentinel::SentinelFindingEvent {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6568,7 +6898,7 @@ impl SseDecode for crate::api::core::SentinelFindingEvent {
         let mut var_toStatus = <String>::sse_decode(deserializer);
         let mut var_actor = <String>::sse_decode(deserializer);
         let mut var_note = <String>::sse_decode(deserializer);
-        return crate::api::core::SentinelFindingEvent {
+        return crate::api::sentinel::SentinelFindingEvent {
             id: var_id,
             finding_id: var_findingId,
             at: var_at,
@@ -6580,14 +6910,14 @@ impl SseDecode for crate::api::core::SentinelFindingEvent {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelGate {
+impl SseDecode for crate::api::sentinel::SentinelGate {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_allowed = <bool>::sse_decode(deserializer);
         let mut var_tier = <u32>::sse_decode(deserializer);
         let mut var_allowedTier = <u32>::sse_decode(deserializer);
         let mut var_reason = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelGate {
+        return crate::api::sentinel::SentinelGate {
             allowed: var_allowed,
             tier: var_tier,
             allowed_tier: var_allowedTier,
@@ -6596,7 +6926,7 @@ impl SseDecode for crate::api::core::SentinelGate {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelImport {
+impl SseDecode for crate::api::sentinel::SentinelImport {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6608,7 +6938,7 @@ impl SseDecode for crate::api::core::SentinelImport {
         let mut var_findings = <u32>::sse_decode(deserializer);
         let mut var_errors = <Vec<String>>::sse_decode(deserializer);
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelImport {
+        return crate::api::sentinel::SentinelImport {
             id: var_id,
             format: var_format,
             file_name: var_fileName,
@@ -6622,7 +6952,7 @@ impl SseDecode for crate::api::core::SentinelImport {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelIntelItem {
+impl SseDecode for crate::api::sentinel::SentinelIntelItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6638,7 +6968,7 @@ impl SseDecode for crate::api::core::SentinelIntelItem {
         let mut var_titleFr = <String>::sse_decode(deserializer);
         let mut var_summary = <String>::sse_decode(deserializer);
         let mut var_matchedAssetIds = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelIntelItem {
+        return crate::api::sentinel::SentinelIntelItem {
             id: var_id,
             source: var_source,
             external_id: var_externalId,
@@ -6656,14 +6986,14 @@ impl SseDecode for crate::api::core::SentinelIntelItem {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelInvite {
+impl SseDecode for crate::api::sentinel::SentinelInvite {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_email = <String>::sse_decode(deserializer);
         let mut var_role = <String>::sse_decode(deserializer);
         let mut var_expiresAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelInvite {
+        return crate::api::sentinel::SentinelInvite {
             id: var_id,
             email: var_email,
             role: var_role,
@@ -6672,7 +7002,7 @@ impl SseDecode for crate::api::core::SentinelInvite {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelMembership {
+impl SseDecode for crate::api::sentinel::SentinelMembership {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_organizationId = <String>::sse_decode(deserializer);
@@ -6681,7 +7011,7 @@ impl SseDecode for crate::api::core::SentinelMembership {
         let mut var_scanMaxTier = <u32>::sse_decode(deserializer);
         let mut var_deletionRequestedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_manages = <bool>::sse_decode(deserializer);
-        return crate::api::core::SentinelMembership {
+        return crate::api::sentinel::SentinelMembership {
             organization_id: var_organizationId,
             name: var_name,
             role: var_role,
@@ -6692,7 +7022,7 @@ impl SseDecode for crate::api::core::SentinelMembership {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelMemory {
+impl SseDecode for crate::api::sentinel::SentinelMemory {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6703,7 +7033,7 @@ impl SseDecode for crate::api::core::SentinelMemory {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelMemory {
+        return crate::api::sentinel::SentinelMemory {
             id: var_id,
             kind: var_kind,
             asset_id: var_assetId,
@@ -6716,14 +7046,14 @@ impl SseDecode for crate::api::core::SentinelMemory {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelOwnModel {
+impl SseDecode for crate::api::sentinel::SentinelOwnModel {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_url = <String>::sse_decode(deserializer);
         let mut var_model = <String>::sse_decode(deserializer);
         let mut var_hasKey = <bool>::sse_decode(deserializer);
         let mut var_cloud = <bool>::sse_decode(deserializer);
-        return crate::api::core::SentinelOwnModel {
+        return crate::api::sentinel::SentinelOwnModel {
             url: var_url,
             model: var_model,
             has_key: var_hasKey,
@@ -6732,7 +7062,7 @@ impl SseDecode for crate::api::core::SentinelOwnModel {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelPostureMark {
+impl SseDecode for crate::api::sentinel::SentinelPostureMark {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_markDate = <String>::sse_decode(deserializer);
@@ -6747,7 +7077,7 @@ impl SseDecode for crate::api::core::SentinelPostureMark {
         let mut var_medium = <u32>::sse_decode(deserializer);
         let mut var_low = <u32>::sse_decode(deserializer);
         let mut var_info = <u32>::sse_decode(deserializer);
-        return crate::api::core::SentinelPostureMark {
+        return crate::api::sentinel::SentinelPostureMark {
             mark_date: var_markDate,
             score: var_score,
             band: var_band,
@@ -6764,7 +7094,7 @@ impl SseDecode for crate::api::core::SentinelPostureMark {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelProbeRun {
+impl SseDecode for crate::api::sentinel::SentinelProbeRun {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6779,7 +7109,7 @@ impl SseDecode for crate::api::core::SentinelProbeRun {
         let mut var_reason = <Option<String>>::sse_decode(deserializer);
         let mut var_ranAt = <Option<String>>::sse_decode(deserializer);
         let mut var_durationMs = <Option<u32>>::sse_decode(deserializer);
-        return crate::api::core::SentinelProbeRun {
+        return crate::api::sentinel::SentinelProbeRun {
             id: var_id,
             check_id: var_checkId,
             asset_id: var_assetId,
@@ -6796,7 +7126,7 @@ impl SseDecode for crate::api::core::SentinelProbeRun {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelRiskAccept {
+impl SseDecode for crate::api::sentinel::SentinelRiskAccept {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6807,7 +7137,7 @@ impl SseDecode for crate::api::core::SentinelRiskAccept {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelRiskAccept {
+        return crate::api::sentinel::SentinelRiskAccept {
             id: var_id,
             finding_id: var_findingId,
             reason: var_reason,
@@ -6820,13 +7150,13 @@ impl SseDecode for crate::api::core::SentinelRiskAccept {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelScope {
+impl SseDecode for crate::api::sentinel::SentinelScope {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_assetIds = <Vec<String>>::sse_decode(deserializer);
         let mut var_kinds = <Vec<String>>::sse_decode(deserializer);
         let mut var_tags = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelScope {
+        return crate::api::sentinel::SentinelScope {
             asset_ids: var_assetIds,
             kinds: var_kinds,
             tags: var_tags,
@@ -6834,13 +7164,13 @@ impl SseDecode for crate::api::core::SentinelScope {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelStackItem {
+impl SseDecode for crate::api::sentinel::SentinelStackItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_ecosystem = <String>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_version = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelStackItem {
+        return crate::api::sentinel::SentinelStackItem {
             ecosystem: var_ecosystem,
             name: var_name,
             version: var_version,
@@ -6848,7 +7178,7 @@ impl SseDecode for crate::api::core::SentinelStackItem {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelSuggestion {
+impl SseDecode for crate::api::sentinel::SentinelSuggestion {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6860,7 +7190,7 @@ impl SseDecode for crate::api::core::SentinelSuggestion {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelSuggestion {
+        return crate::api::sentinel::SentinelSuggestion {
             id: var_id,
             kind: var_kind,
             title_en: var_titleEn,
@@ -6874,7 +7204,7 @@ impl SseDecode for crate::api::core::SentinelSuggestion {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelSweepRun {
+impl SseDecode for crate::api::sentinel::SentinelSweepRun {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6886,7 +7216,7 @@ impl SseDecode for crate::api::core::SentinelSweepRun {
         let mut var_warnings = <Vec<String>>::sse_decode(deserializer);
         let mut var_durationMs = <Option<u32>>::sse_decode(deserializer);
         let mut var_status = <String>::sse_decode(deserializer);
-        return crate::api::core::SentinelSweepRun {
+        return crate::api::sentinel::SentinelSweepRun {
             id: var_id,
             trigger: var_trigger,
             started_at: var_startedAt,
@@ -6900,14 +7230,14 @@ impl SseDecode for crate::api::core::SentinelSweepRun {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelTeamMember {
+impl SseDecode for crate::api::sentinel::SentinelTeamMember {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_userId = <String>::sse_decode(deserializer);
         let mut var_email = <String>::sse_decode(deserializer);
         let mut var_role = <String>::sse_decode(deserializer);
         let mut var_joinedAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelTeamMember {
+        return crate::api::sentinel::SentinelTeamMember {
             user_id: var_userId,
             email: var_email,
             role: var_role,
@@ -6916,7 +7246,7 @@ impl SseDecode for crate::api::core::SentinelTeamMember {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelVerification {
+impl SseDecode for crate::api::sentinel::SentinelVerification {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6927,7 +7257,7 @@ impl SseDecode for crate::api::core::SentinelVerification {
         let mut var_expiresAt = <Option<String>>::sse_decode(deserializer);
         let mut var_verifiedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_lastResult = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelVerification {
+        return crate::api::sentinel::SentinelVerification {
             id: var_id,
             asset_id: var_assetId,
             method: var_method,
@@ -6940,13 +7270,13 @@ impl SseDecode for crate::api::core::SentinelVerification {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelVerifyOutcome {
+impl SseDecode for crate::api::sentinel::SentinelVerifyOutcome {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_verified = <bool>::sse_decode(deserializer);
         let mut var_result = <Option<String>>::sse_decode(deserializer);
         let mut var_provenAddresses = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelVerifyOutcome {
+        return crate::api::sentinel::SentinelVerifyOutcome {
             verified: var_verified,
             result: var_result,
             proven_addresses: var_provenAddresses,
@@ -6954,14 +7284,14 @@ impl SseDecode for crate::api::core::SentinelVerifyOutcome {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelVigilMessage {
+impl SseDecode for crate::api::sentinel::SentinelVigilMessage {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_role = <String>::sse_decode(deserializer);
         let mut var_content = <String>::sse_decode(deserializer);
         let mut var_at = <Option<String>>::sse_decode(deserializer);
         let mut var_suggestionId = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelVigilMessage {
+        return crate::api::sentinel::SentinelVigilMessage {
             role: var_role,
             content: var_content,
             at: var_at,
@@ -6970,7 +7300,7 @@ impl SseDecode for crate::api::core::SentinelVigilMessage {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelVigilReply {
+impl SseDecode for crate::api::sentinel::SentinelVigilReply {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
@@ -6979,7 +7309,7 @@ impl SseDecode for crate::api::core::SentinelVigilReply {
         let mut var_others = <bool>::sse_decode(deserializer);
         let mut var_suggestionId = <Option<String>>::sse_decode(deserializer);
         let mut var_sources = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelVigilReply {
+        return crate::api::sentinel::SentinelVigilReply {
             kind: var_kind,
             thread_id: var_threadId,
             reply: var_reply,
@@ -6990,14 +7320,14 @@ impl SseDecode for crate::api::core::SentinelVigilReply {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelVigilThread {
+impl SseDecode for crate::api::sentinel::SentinelVigilThread {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_updatedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_local = <bool>::sse_decode(deserializer);
-        return crate::api::core::SentinelVigilThread {
+        return crate::api::sentinel::SentinelVigilThread {
             id: var_id,
             title: var_title,
             updated_at: var_updatedAt,
@@ -7006,14 +7336,14 @@ impl SseDecode for crate::api::core::SentinelVigilThread {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelVigilTurn {
+impl SseDecode for crate::api::sentinel::SentinelVigilTurn {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
         let mut var_others = <bool>::sse_decode(deserializer);
         let mut var_crisisReply = <Option<String>>::sse_decode(deserializer);
-        let mut var_lines = <Vec<crate::api::core::SentinelChatLine>>::sse_decode(deserializer);
-        return crate::api::core::SentinelVigilTurn {
+        let mut var_lines = <Vec<crate::api::sentinel::SentinelChatLine>>::sse_decode(deserializer);
+        return crate::api::sentinel::SentinelVigilTurn {
             kind: var_kind,
             others: var_others,
             crisis_reply: var_crisisReply,
@@ -7022,7 +7352,7 @@ impl SseDecode for crate::api::core::SentinelVigilTurn {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelWatchItem {
+impl SseDecode for crate::api::sentinel::SentinelWatchItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -7031,7 +7361,7 @@ impl SseDecode for crate::api::core::SentinelWatchItem {
         let mut var_minSeverity = <String>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::SentinelWatchItem {
+        return crate::api::sentinel::SentinelWatchItem {
             id: var_id,
             kind: var_kind,
             value: var_value,
@@ -7042,11 +7372,11 @@ impl SseDecode for crate::api::core::SentinelWatchItem {
     }
 }
 
-impl SseDecode for crate::api::core::SentinelWatchSummary {
+impl SseDecode for crate::api::sentinel::SentinelWatchSummary {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_mark =
-            <Option<crate::api::core::SentinelPostureMark>>::sse_decode(deserializer);
+            <Option<crate::api::sentinel::SentinelPostureMark>>::sse_decode(deserializer);
         let mut var_previousScore = <Option<u32>>::sse_decode(deserializer);
         let mut var_openBySeverity = <Vec<u32>>::sse_decode(deserializer);
         let mut var_newToday = <u32>::sse_decode(deserializer);
@@ -7058,7 +7388,7 @@ impl SseDecode for crate::api::core::SentinelWatchSummary {
         let mut var_unverifiedAssets = <u32>::sse_decode(deserializer);
         let mut var_lastRunAt = <Option<String>>::sse_decode(deserializer);
         let mut var_heartbeatLate = <bool>::sse_decode(deserializer);
-        return crate::api::core::SentinelWatchSummary {
+        return crate::api::sentinel::SentinelWatchSummary {
             mark: var_mark,
             previous_score: var_previousScore,
             open_by_severity: var_openBySeverity,
@@ -7728,6 +8058,36 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
+        102 => wire__crate__api__sentinel__sentinel_asset_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        103 => wire__crate__api__sentinel__sentinel_attestation_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        105 => wire__crate__api__sentinel__sentinel_check_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        107 => wire__crate__api__sentinel__sentinel_memory_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        110 => wire__crate__api__sentinel__sentinel_watch_item_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         _ => unreachable!(),
     }
 }
@@ -7740,6 +8100,19 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
+        101 => {
+            wire__crate__api__sentinel__sentinel_address_public_impl(ptr, rust_vec_len, data_len)
+        }
+        104 => wire__crate__api__sentinel__sentinel_canonical_identifier_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        106 => wire__crate__api__sentinel__sentinel_check_tier_impl(ptr, rust_vec_len, data_len),
+        108 => wire__crate__api__sentinel__sentinel_posture_band_impl(ptr, rust_vec_len, data_len),
+        109 => {
+            wire__crate__api__sentinel__sentinel_triage_allowed_impl(ptr, rust_vec_len, data_len)
+        }
         _ => unreachable!(),
     }
 }
@@ -7949,7 +8322,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::FailureKind>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelAddressProof> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelAddressProof> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -7962,18 +8335,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelAddr
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelAddressProof>
+    for FrbWrapper<crate::api::sentinel::SentinelAddressProof>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelAddressProof>>
-    for crate::api::core::SentinelAddressProof
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelAddressProof>>
+    for crate::api::sentinel::SentinelAddressProof
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelAddressProof> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelAddressProof> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelAsset {
+impl flutter_rust_bridge::IntoDart for crate::api::sentinel::SentinelAsset {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -7999,18 +8372,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelAsset {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelAsset
+    for crate::api::sentinel::SentinelAsset
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelAsset>
-    for crate::api::core::SentinelAsset
+impl flutter_rust_bridge::IntoIntoDart<crate::api::sentinel::SentinelAsset>
+    for crate::api::sentinel::SentinelAsset
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelAsset {
+    fn into_into_dart(self) -> crate::api::sentinel::SentinelAsset {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelAttachment> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelAttachment> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.name.into_into_dart().into_dart(),
@@ -8020,18 +8393,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelAtta
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelAttachment>
+    for FrbWrapper<crate::api::sentinel::SentinelAttachment>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelAttachment>>
-    for crate::api::core::SentinelAttachment
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelAttachment>>
+    for crate::api::sentinel::SentinelAttachment
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelAttachment> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelAttachment> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelAttestation {
+impl flutter_rust_bridge::IntoDart for crate::api::sentinel::SentinelAttestation {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8048,18 +8421,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelAttestation {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelAttestation
+    for crate::api::sentinel::SentinelAttestation
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelAttestation>
-    for crate::api::core::SentinelAttestation
+impl flutter_rust_bridge::IntoIntoDart<crate::api::sentinel::SentinelAttestation>
+    for crate::api::sentinel::SentinelAttestation
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelAttestation {
+    fn into_into_dart(self) -> crate::api::sentinel::SentinelAttestation {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelChallenge> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelChallenge> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.verification_id.into_into_dart().into_dart(),
@@ -8073,18 +8446,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelChal
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelChallenge>
+    for FrbWrapper<crate::api::sentinel::SentinelChallenge>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelChallenge>>
-    for crate::api::core::SentinelChallenge
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelChallenge>>
+    for crate::api::sentinel::SentinelChallenge
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelChallenge> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelChallenge> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelChatLine> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelChatLine> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.role.into_into_dart().into_dart(),
@@ -8094,18 +8467,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelChat
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelChatLine>
+    for FrbWrapper<crate::api::sentinel::SentinelChatLine>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelChatLine>>
-    for crate::api::core::SentinelChatLine
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelChatLine>>
+    for crate::api::sentinel::SentinelChatLine
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelChatLine> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelChatLine> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelCheck {
+impl flutter_rust_bridge::IntoDart for crate::api::sentinel::SentinelCheck {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8126,18 +8499,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelCheck {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelCheck
+    for crate::api::sentinel::SentinelCheck
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelCheck>
-    for crate::api::core::SentinelCheck
+impl flutter_rust_bridge::IntoIntoDart<crate::api::sentinel::SentinelCheck>
+    for crate::api::sentinel::SentinelCheck
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelCheck {
+    fn into_into_dart(self) -> crate::api::sentinel::SentinelCheck {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelCheckParams> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelCheckParams> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.assert.into_into_dart().into_dart(),
@@ -8160,18 +8533,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelChec
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelCheckParams>
+    for FrbWrapper<crate::api::sentinel::SentinelCheckParams>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelCheckParams>>
-    for crate::api::core::SentinelCheckParams
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelCheckParams>>
+    for crate::api::sentinel::SentinelCheckParams
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelCheckParams> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelCheckParams> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelControl {
+impl flutter_rust_bridge::IntoDart for crate::api::sentinel::SentinelControl {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8195,18 +8568,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelControl {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelControl
+    for crate::api::sentinel::SentinelControl
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelControl>
-    for crate::api::core::SentinelControl
+impl flutter_rust_bridge::IntoIntoDart<crate::api::sentinel::SentinelControl>
+    for crate::api::sentinel::SentinelControl
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelControl {
+    fn into_into_dart(self) -> crate::api::sentinel::SentinelControl {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelDoor {
+impl flutter_rust_bridge::IntoDart for crate::api::sentinel::SentinelDoor {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.needs_organization.into_into_dart().into_dart(),
@@ -8216,18 +8589,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelDoor {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelDoor
+    for crate::api::sentinel::SentinelDoor
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelDoor>
-    for crate::api::core::SentinelDoor
+impl flutter_rust_bridge::IntoIntoDart<crate::api::sentinel::SentinelDoor>
+    for crate::api::sentinel::SentinelDoor
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelDoor {
+    fn into_into_dart(self) -> crate::api::sentinel::SentinelDoor {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelFinding {
+impl flutter_rust_bridge::IntoDart for crate::api::sentinel::SentinelFinding {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8260,18 +8633,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelFinding {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelFinding
+    for crate::api::sentinel::SentinelFinding
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelFinding>
-    for crate::api::core::SentinelFinding
+impl flutter_rust_bridge::IntoIntoDart<crate::api::sentinel::SentinelFinding>
+    for crate::api::sentinel::SentinelFinding
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelFinding {
+    fn into_into_dart(self) -> crate::api::sentinel::SentinelFinding {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelFindingEvent> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelFindingEvent> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -8286,18 +8659,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelFind
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelFindingEvent>
+    for FrbWrapper<crate::api::sentinel::SentinelFindingEvent>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelFindingEvent>>
-    for crate::api::core::SentinelFindingEvent
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelFindingEvent>>
+    for crate::api::sentinel::SentinelFindingEvent
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelFindingEvent> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelFindingEvent> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelGate> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelGate> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.allowed.into_into_dart().into_dart(),
@@ -8309,18 +8682,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelGate
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelGate>
+    for FrbWrapper<crate::api::sentinel::SentinelGate>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelGate>>
-    for crate::api::core::SentinelGate
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelGate>>
+    for crate::api::sentinel::SentinelGate
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelGate> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelGate> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelImport> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelImport> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -8337,18 +8710,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelImpo
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelImport>
+    for FrbWrapper<crate::api::sentinel::SentinelImport>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelImport>>
-    for crate::api::core::SentinelImport
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelImport>>
+    for crate::api::sentinel::SentinelImport
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelImport> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelImport> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelIntelItem> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelIntelItem> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -8369,18 +8742,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelInte
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelIntelItem>
+    for FrbWrapper<crate::api::sentinel::SentinelIntelItem>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelIntelItem>>
-    for crate::api::core::SentinelIntelItem
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelIntelItem>>
+    for crate::api::sentinel::SentinelIntelItem
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelIntelItem> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelIntelItem> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelInvite> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelInvite> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -8392,18 +8765,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelInvi
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelInvite>
+    for FrbWrapper<crate::api::sentinel::SentinelInvite>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelInvite>>
-    for crate::api::core::SentinelInvite
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelInvite>>
+    for crate::api::sentinel::SentinelInvite
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelInvite> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelInvite> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelMembership {
+impl flutter_rust_bridge::IntoDart for crate::api::sentinel::SentinelMembership {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.organization_id.into_into_dart().into_dart(),
@@ -8417,18 +8790,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelMembership {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelMembership
+    for crate::api::sentinel::SentinelMembership
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelMembership>
-    for crate::api::core::SentinelMembership
+impl flutter_rust_bridge::IntoIntoDart<crate::api::sentinel::SentinelMembership>
+    for crate::api::sentinel::SentinelMembership
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelMembership {
+    fn into_into_dart(self) -> crate::api::sentinel::SentinelMembership {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelMemory {
+impl flutter_rust_bridge::IntoDart for crate::api::sentinel::SentinelMemory {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8444,18 +8817,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelMemory {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelMemory
+    for crate::api::sentinel::SentinelMemory
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelMemory>
-    for crate::api::core::SentinelMemory
+impl flutter_rust_bridge::IntoIntoDart<crate::api::sentinel::SentinelMemory>
+    for crate::api::sentinel::SentinelMemory
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelMemory {
+    fn into_into_dart(self) -> crate::api::sentinel::SentinelMemory {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelOwnModel> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelOwnModel> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.url.into_into_dart().into_dart(),
@@ -8467,18 +8840,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelOwnM
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelOwnModel>
+    for FrbWrapper<crate::api::sentinel::SentinelOwnModel>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelOwnModel>>
-    for crate::api::core::SentinelOwnModel
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelOwnModel>>
+    for crate::api::sentinel::SentinelOwnModel
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelOwnModel> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelOwnModel> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelPostureMark> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelPostureMark> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.mark_date.into_into_dart().into_dart(),
@@ -8498,18 +8871,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelPost
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelPostureMark>
+    for FrbWrapper<crate::api::sentinel::SentinelPostureMark>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelPostureMark>>
-    for crate::api::core::SentinelPostureMark
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelPostureMark>>
+    for crate::api::sentinel::SentinelPostureMark
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelPostureMark> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelPostureMark> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelProbeRun> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelProbeRun> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -8529,18 +8902,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelProb
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelProbeRun>
+    for FrbWrapper<crate::api::sentinel::SentinelProbeRun>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelProbeRun>>
-    for crate::api::core::SentinelProbeRun
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelProbeRun>>
+    for crate::api::sentinel::SentinelProbeRun
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelProbeRun> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelProbeRun> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelRiskAccept {
+impl flutter_rust_bridge::IntoDart for crate::api::sentinel::SentinelRiskAccept {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8556,18 +8929,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelRiskAccept {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelRiskAccept
+    for crate::api::sentinel::SentinelRiskAccept
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelRiskAccept>
-    for crate::api::core::SentinelRiskAccept
+impl flutter_rust_bridge::IntoIntoDart<crate::api::sentinel::SentinelRiskAccept>
+    for crate::api::sentinel::SentinelRiskAccept
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelRiskAccept {
+    fn into_into_dart(self) -> crate::api::sentinel::SentinelRiskAccept {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelScope> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelScope> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.asset_ids.into_into_dart().into_dart(),
@@ -8578,18 +8951,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelScop
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelScope>
+    for FrbWrapper<crate::api::sentinel::SentinelScope>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelScope>>
-    for crate::api::core::SentinelScope
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelScope>>
+    for crate::api::sentinel::SentinelScope
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelScope> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelScope> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelStackItem> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelStackItem> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.ecosystem.into_into_dart().into_dart(),
@@ -8600,18 +8973,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelStac
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelStackItem>
+    for FrbWrapper<crate::api::sentinel::SentinelStackItem>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelStackItem>>
-    for crate::api::core::SentinelStackItem
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelStackItem>>
+    for crate::api::sentinel::SentinelStackItem
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelStackItem> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelStackItem> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelSuggestion {
+impl flutter_rust_bridge::IntoDart for crate::api::sentinel::SentinelSuggestion {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8628,18 +9001,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelSuggestion {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelSuggestion
+    for crate::api::sentinel::SentinelSuggestion
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelSuggestion>
-    for crate::api::core::SentinelSuggestion
+impl flutter_rust_bridge::IntoIntoDart<crate::api::sentinel::SentinelSuggestion>
+    for crate::api::sentinel::SentinelSuggestion
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelSuggestion {
+    fn into_into_dart(self) -> crate::api::sentinel::SentinelSuggestion {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelSweepRun> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelSweepRun> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -8656,18 +9029,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelSwee
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelSweepRun>
+    for FrbWrapper<crate::api::sentinel::SentinelSweepRun>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelSweepRun>>
-    for crate::api::core::SentinelSweepRun
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelSweepRun>>
+    for crate::api::sentinel::SentinelSweepRun
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelSweepRun> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelSweepRun> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelTeamMember> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelTeamMember> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.user_id.into_into_dart().into_dart(),
@@ -8679,18 +9052,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelTeam
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelTeamMember>
+    for FrbWrapper<crate::api::sentinel::SentinelTeamMember>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelTeamMember>>
-    for crate::api::core::SentinelTeamMember
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelTeamMember>>
+    for crate::api::sentinel::SentinelTeamMember
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelTeamMember> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelTeamMember> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVerification> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelVerification> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -8706,18 +9079,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVeri
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelVerification>
+    for FrbWrapper<crate::api::sentinel::SentinelVerification>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelVerification>>
-    for crate::api::core::SentinelVerification
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelVerification>>
+    for crate::api::sentinel::SentinelVerification
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelVerification> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelVerification> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVerifyOutcome> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelVerifyOutcome> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.verified.into_into_dart().into_dart(),
@@ -8728,18 +9101,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVeri
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelVerifyOutcome>
+    for FrbWrapper<crate::api::sentinel::SentinelVerifyOutcome>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelVerifyOutcome>>
-    for crate::api::core::SentinelVerifyOutcome
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelVerifyOutcome>>
+    for crate::api::sentinel::SentinelVerifyOutcome
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelVerifyOutcome> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelVerifyOutcome> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVigilMessage> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelVigilMessage> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.role.into_into_dart().into_dart(),
@@ -8751,18 +9124,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVigi
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelVigilMessage>
+    for FrbWrapper<crate::api::sentinel::SentinelVigilMessage>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelVigilMessage>>
-    for crate::api::core::SentinelVigilMessage
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelVigilMessage>>
+    for crate::api::sentinel::SentinelVigilMessage
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelVigilMessage> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelVigilMessage> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVigilReply> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelVigilReply> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -8776,18 +9149,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVigi
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelVigilReply>
+    for FrbWrapper<crate::api::sentinel::SentinelVigilReply>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelVigilReply>>
-    for crate::api::core::SentinelVigilReply
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelVigilReply>>
+    for crate::api::sentinel::SentinelVigilReply
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelVigilReply> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelVigilReply> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVigilThread> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelVigilThread> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -8799,18 +9172,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVigi
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelVigilThread>
+    for FrbWrapper<crate::api::sentinel::SentinelVigilThread>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelVigilThread>>
-    for crate::api::core::SentinelVigilThread
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelVigilThread>>
+    for crate::api::sentinel::SentinelVigilThread
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelVigilThread> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelVigilThread> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVigilTurn> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelVigilTurn> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -8822,18 +9195,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelVigi
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelVigilTurn>
+    for FrbWrapper<crate::api::sentinel::SentinelVigilTurn>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelVigilTurn>>
-    for crate::api::core::SentinelVigilTurn
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelVigilTurn>>
+    for crate::api::sentinel::SentinelVigilTurn
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelVigilTurn> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelVigilTurn> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelWatchItem {
+impl flutter_rust_bridge::IntoDart for crate::api::sentinel::SentinelWatchItem {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8847,18 +9220,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelWatchItem {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::SentinelWatchItem
+    for crate::api::sentinel::SentinelWatchItem
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelWatchItem>
-    for crate::api::core::SentinelWatchItem
+impl flutter_rust_bridge::IntoIntoDart<crate::api::sentinel::SentinelWatchItem>
+    for crate::api::sentinel::SentinelWatchItem
 {
-    fn into_into_dart(self) -> crate::api::core::SentinelWatchItem {
+    fn into_into_dart(self) -> crate::api::sentinel::SentinelWatchItem {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelWatchSummary> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::sentinel::SentinelWatchSummary> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.mark.into_into_dart().into_dart(),
@@ -8878,13 +9251,13 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::SentinelWatc
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::SentinelWatchSummary>
+    for FrbWrapper<crate::api::sentinel::SentinelWatchSummary>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::SentinelWatchSummary>>
-    for crate::api::core::SentinelWatchSummary
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::sentinel::SentinelWatchSummary>>
+    for crate::api::sentinel::SentinelWatchSummary
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::SentinelWatchSummary> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::sentinel::SentinelWatchSummary> {
         self.into()
     }
 }
@@ -9120,252 +9493,252 @@ impl SseEncode for Vec<u8> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelAddressProof> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelAddressProof> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelAddressProof>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelAddressProof>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelAsset> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelAsset> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelAsset>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelAsset>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelAttachment> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelAttachment> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelAttachment>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelAttachment>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelAttestation> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelAttestation> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelAttestation>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelAttestation>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelChatLine> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelChatLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelChatLine>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelChatLine>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelCheck> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelCheck> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelCheck>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelCheck>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelControl> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelControl> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelControl>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelControl>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelFinding> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelFinding> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelFinding>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelFinding>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelFindingEvent> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelFindingEvent> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelFindingEvent>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelFindingEvent>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelImport> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelImport> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelImport>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelImport>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelIntelItem> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelIntelItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelIntelItem>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelIntelItem>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelInvite> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelInvite> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelInvite>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelInvite>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelMembership> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelMembership> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelMembership>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelMembership>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelMemory> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelMemory> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelMemory>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelMemory>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelPostureMark> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelPostureMark> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelPostureMark>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelPostureMark>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelProbeRun> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelProbeRun> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelProbeRun>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelProbeRun>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelRiskAccept> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelRiskAccept> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelRiskAccept>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelRiskAccept>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelStackItem> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelStackItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelStackItem>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelStackItem>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelSuggestion> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelSuggestion> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelSuggestion>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelSuggestion>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelSweepRun> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelSweepRun> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelSweepRun>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelSweepRun>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelTeamMember> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelTeamMember> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelTeamMember>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelTeamMember>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelVerification> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelVerification> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelVerification>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelVerification>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelVigilMessage> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelVigilMessage> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelVigilMessage>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelVigilMessage>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelVigilThread> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelVigilThread> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelVigilThread>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelVigilThread>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::SentinelWatchItem> {
+impl SseEncode for Vec<crate::api::sentinel::SentinelWatchItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::SentinelWatchItem>::sse_encode(item, serializer);
+            <crate::api::sentinel::SentinelWatchItem>::sse_encode(item, serializer);
         }
     }
 }
@@ -9380,32 +9753,32 @@ impl SseEncode for Option<String> {
     }
 }
 
-impl SseEncode for Option<crate::api::core::SentinelMembership> {
+impl SseEncode for Option<crate::api::sentinel::SentinelMembership> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::SentinelMembership>::sse_encode(value, serializer);
+            <crate::api::sentinel::SentinelMembership>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::core::SentinelOwnModel> {
+impl SseEncode for Option<crate::api::sentinel::SentinelOwnModel> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::SentinelOwnModel>::sse_encode(value, serializer);
+            <crate::api::sentinel::SentinelOwnModel>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::core::SentinelPostureMark> {
+impl SseEncode for Option<crate::api::sentinel::SentinelPostureMark> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::SentinelPostureMark>::sse_encode(value, serializer);
+            <crate::api::sentinel::SentinelPostureMark>::sse_encode(value, serializer);
         }
     }
 }
@@ -9420,7 +9793,7 @@ impl SseEncode for Option<u32> {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelAddressProof {
+impl SseEncode for crate::api::sentinel::SentinelAddressProof {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9431,7 +9804,7 @@ impl SseEncode for crate::api::core::SentinelAddressProof {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelAsset {
+impl SseEncode for crate::api::sentinel::SentinelAsset {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9441,7 +9814,7 @@ impl SseEncode for crate::api::core::SentinelAsset {
         <Option<String>>::sse_encode(self.verification_method, serializer);
         <Option<String>>::sse_encode(self.verified_at, serializer);
         <String>::sse_encode(self.criticality, serializer);
-        <Vec<crate::api::core::SentinelStackItem>>::sse_encode(self.stack, serializer);
+        <Vec<crate::api::sentinel::SentinelStackItem>>::sse_encode(self.stack, serializer);
         <u32>::sse_encode(self.probe_max_tier, serializer);
         <Vec<u32>>::sse_encode(self.probe_ports, serializer);
         <bool>::sse_encode(self.internal, serializer);
@@ -9455,7 +9828,7 @@ impl SseEncode for crate::api::core::SentinelAsset {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelAttachment {
+impl SseEncode for crate::api::sentinel::SentinelAttachment {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.name, serializer);
@@ -9463,7 +9836,7 @@ impl SseEncode for crate::api::core::SentinelAttachment {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelAttestation {
+impl SseEncode for crate::api::sentinel::SentinelAttestation {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9478,7 +9851,7 @@ impl SseEncode for crate::api::core::SentinelAttestation {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelChallenge {
+impl SseEncode for crate::api::sentinel::SentinelChallenge {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.verification_id, serializer);
@@ -9490,7 +9863,7 @@ impl SseEncode for crate::api::core::SentinelChallenge {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelChatLine {
+impl SseEncode for crate::api::sentinel::SentinelChatLine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.role, serializer);
@@ -9498,14 +9871,14 @@ impl SseEncode for crate::api::core::SentinelChatLine {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelCheck {
+impl SseEncode for crate::api::sentinel::SentinelCheck {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.kind, serializer);
         <String>::sse_encode(self.title, serializer);
-        <crate::api::core::SentinelScope>::sse_encode(self.scope, serializer);
-        <crate::api::core::SentinelCheckParams>::sse_encode(self.params, serializer);
+        <crate::api::sentinel::SentinelScope>::sse_encode(self.scope, serializer);
+        <crate::api::sentinel::SentinelCheckParams>::sse_encode(self.params, serializer);
         <Option<String>>::sse_encode(self.severity, serializer);
         <bool>::sse_encode(self.enabled, serializer);
         <String>::sse_encode(self.cadence, serializer);
@@ -9517,7 +9890,7 @@ impl SseEncode for crate::api::core::SentinelCheck {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelCheckParams {
+impl SseEncode for crate::api::sentinel::SentinelCheckParams {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.assert, serializer);
@@ -9538,7 +9911,7 @@ impl SseEncode for crate::api::core::SentinelCheckParams {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelControl {
+impl SseEncode for crate::api::sentinel::SentinelControl {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9560,15 +9933,15 @@ impl SseEncode for crate::api::core::SentinelControl {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelDoor {
+impl SseEncode for crate::api::sentinel::SentinelDoor {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.needs_organization, serializer);
-        <Vec<crate::api::core::SentinelMembership>>::sse_encode(self.memberships, serializer);
+        <Vec<crate::api::sentinel::SentinelMembership>>::sse_encode(self.memberships, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::SentinelFinding {
+impl SseEncode for crate::api::sentinel::SentinelFinding {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9599,7 +9972,7 @@ impl SseEncode for crate::api::core::SentinelFinding {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelFindingEvent {
+impl SseEncode for crate::api::sentinel::SentinelFindingEvent {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9612,7 +9985,7 @@ impl SseEncode for crate::api::core::SentinelFindingEvent {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelGate {
+impl SseEncode for crate::api::sentinel::SentinelGate {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.allowed, serializer);
@@ -9622,7 +9995,7 @@ impl SseEncode for crate::api::core::SentinelGate {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelImport {
+impl SseEncode for crate::api::sentinel::SentinelImport {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9637,7 +10010,7 @@ impl SseEncode for crate::api::core::SentinelImport {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelIntelItem {
+impl SseEncode for crate::api::sentinel::SentinelIntelItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9656,7 +10029,7 @@ impl SseEncode for crate::api::core::SentinelIntelItem {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelInvite {
+impl SseEncode for crate::api::sentinel::SentinelInvite {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9666,7 +10039,7 @@ impl SseEncode for crate::api::core::SentinelInvite {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelMembership {
+impl SseEncode for crate::api::sentinel::SentinelMembership {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.organization_id, serializer);
@@ -9678,7 +10051,7 @@ impl SseEncode for crate::api::core::SentinelMembership {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelMemory {
+impl SseEncode for crate::api::sentinel::SentinelMemory {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9692,7 +10065,7 @@ impl SseEncode for crate::api::core::SentinelMemory {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelOwnModel {
+impl SseEncode for crate::api::sentinel::SentinelOwnModel {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.url, serializer);
@@ -9702,7 +10075,7 @@ impl SseEncode for crate::api::core::SentinelOwnModel {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelPostureMark {
+impl SseEncode for crate::api::sentinel::SentinelPostureMark {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.mark_date, serializer);
@@ -9720,7 +10093,7 @@ impl SseEncode for crate::api::core::SentinelPostureMark {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelProbeRun {
+impl SseEncode for crate::api::sentinel::SentinelProbeRun {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9738,7 +10111,7 @@ impl SseEncode for crate::api::core::SentinelProbeRun {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelRiskAccept {
+impl SseEncode for crate::api::sentinel::SentinelRiskAccept {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9752,7 +10125,7 @@ impl SseEncode for crate::api::core::SentinelRiskAccept {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelScope {
+impl SseEncode for crate::api::sentinel::SentinelScope {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<String>>::sse_encode(self.asset_ids, serializer);
@@ -9761,7 +10134,7 @@ impl SseEncode for crate::api::core::SentinelScope {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelStackItem {
+impl SseEncode for crate::api::sentinel::SentinelStackItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.ecosystem, serializer);
@@ -9770,7 +10143,7 @@ impl SseEncode for crate::api::core::SentinelStackItem {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelSuggestion {
+impl SseEncode for crate::api::sentinel::SentinelSuggestion {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9785,7 +10158,7 @@ impl SseEncode for crate::api::core::SentinelSuggestion {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelSweepRun {
+impl SseEncode for crate::api::sentinel::SentinelSweepRun {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9800,7 +10173,7 @@ impl SseEncode for crate::api::core::SentinelSweepRun {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelTeamMember {
+impl SseEncode for crate::api::sentinel::SentinelTeamMember {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.user_id, serializer);
@@ -9810,7 +10183,7 @@ impl SseEncode for crate::api::core::SentinelTeamMember {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelVerification {
+impl SseEncode for crate::api::sentinel::SentinelVerification {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9824,7 +10197,7 @@ impl SseEncode for crate::api::core::SentinelVerification {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelVerifyOutcome {
+impl SseEncode for crate::api::sentinel::SentinelVerifyOutcome {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.verified, serializer);
@@ -9833,7 +10206,7 @@ impl SseEncode for crate::api::core::SentinelVerifyOutcome {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelVigilMessage {
+impl SseEncode for crate::api::sentinel::SentinelVigilMessage {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.role, serializer);
@@ -9843,7 +10216,7 @@ impl SseEncode for crate::api::core::SentinelVigilMessage {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelVigilReply {
+impl SseEncode for crate::api::sentinel::SentinelVigilReply {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
@@ -9855,7 +10228,7 @@ impl SseEncode for crate::api::core::SentinelVigilReply {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelVigilThread {
+impl SseEncode for crate::api::sentinel::SentinelVigilThread {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9865,17 +10238,17 @@ impl SseEncode for crate::api::core::SentinelVigilThread {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelVigilTurn {
+impl SseEncode for crate::api::sentinel::SentinelVigilTurn {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
         <bool>::sse_encode(self.others, serializer);
         <Option<String>>::sse_encode(self.crisis_reply, serializer);
-        <Vec<crate::api::core::SentinelChatLine>>::sse_encode(self.lines, serializer);
+        <Vec<crate::api::sentinel::SentinelChatLine>>::sse_encode(self.lines, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::SentinelWatchItem {
+impl SseEncode for crate::api::sentinel::SentinelWatchItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9887,10 +10260,10 @@ impl SseEncode for crate::api::core::SentinelWatchItem {
     }
 }
 
-impl SseEncode for crate::api::core::SentinelWatchSummary {
+impl SseEncode for crate::api::sentinel::SentinelWatchSummary {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::core::SentinelPostureMark>>::sse_encode(self.mark, serializer);
+        <Option<crate::api::sentinel::SentinelPostureMark>>::sse_encode(self.mark, serializer);
         <Option<u32>>::sse_encode(self.previous_score, serializer);
         <Vec<u32>>::sse_encode(self.open_by_severity, serializer);
         <u32>::sse_encode(self.new_today, serializer);

@@ -626,6 +626,17 @@ team and Vigil methods. The monolithic compatibility methods remain while
 migration continues, so this adds the product-native surface without a
 breaking change or expected WebAssembly change.
 
+2026-12-05 — Sentinel leaves the monolithic compatibility surface. Core's
+Sentinel constructor and product methods are crate-private implementation
+details; the public core surface is `SentinelCore`. Flutter's monolith loses
+`openSentinel` and the Sentinel methods; adapter records, conversions and
+mirrors move into `api/sentinel.rs` and generate as product-owned Dart types.
+UniFFI's monolith loses the same constructor and methods while `SentinelCore`
+remains. Sentinel's measured WebAssembly runtime is 4,107,918 bytes (gzip
+1,529,090), 1,814,983 bytes below the typed-stub measurement of 5,922,901.
+The facade still delegates internally to `Core`; that seam and other products
+remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

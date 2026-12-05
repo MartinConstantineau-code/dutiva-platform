@@ -257,7 +257,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure; `InvalidSentinel("not_sentinel")`.
-    pub fn sentinel_assets(&self, include_archived: bool) -> Result<Vec<SentinelAsset>> {
+    pub(crate) fn sentinel_assets(&self, include_archived: bool) -> Result<Vec<SentinelAsset>> {
         let mut out: Vec<SentinelAsset> =
             self.sentinel_list(Kind::Asset, |a: &mut SentinelAsset, s| {
                 a.sync = s;
@@ -276,7 +276,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("not_found")`.
-    pub fn sentinel_asset(&self, id: &str) -> Result<SentinelAsset> {
+    pub(crate) fn sentinel_asset(&self, id: &str) -> Result<SentinelAsset> {
         let id = uuid_text(id)?;
         self.sentinel_assets(true)?
             .into_iter()
@@ -296,7 +296,7 @@ impl Core {
     /// `duplicate`, `bad_criticality`, `bad_stack`, `bad_policy`,
     /// `bad_port`, `too_many_ports`, `bad_tag`, `too_long`, `admin_only`,
     /// `not_found`, `no_organization`).
-    pub fn sentinel_save_asset(&self, a: &SentinelAsset) -> Result<String> {
+    pub(crate) fn sentinel_save_asset(&self, a: &SentinelAsset) -> Result<String> {
         let m = self.sentinel_active()?;
         let kind = one_of(a.kind.trim(), &SENTINEL_ASSET_KINDS, "bad_kind")?;
         let before = if a.id.trim().is_empty() {
@@ -403,7 +403,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("not_found")`.
-    pub fn sentinel_archive_asset(&self, id: &str, archived: bool) -> Result<()> {
+    pub(crate) fn sentinel_archive_asset(&self, id: &str, archived: bool) -> Result<()> {
         let a = self.sentinel_asset(id)?;
         let at = if archived {
             Value::String(now_rfc3339())
@@ -419,7 +419,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel` (`admin_only`, `not_found`).
-    pub fn sentinel_delete_asset(&self, id: &str) -> Result<()> {
+    pub(crate) fn sentinel_delete_asset(&self, id: &str) -> Result<()> {
         self.sentinel_admin()?;
         self.sentinel_delete(Kind::Asset, id)
     }
@@ -428,7 +428,10 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_verifications(&self, asset_id: &str) -> Result<Vec<SentinelVerification>> {
+    pub(crate) fn sentinel_verifications(
+        &self,
+        asset_id: &str,
+    ) -> Result<Vec<SentinelVerification>> {
         let mut out: Vec<SentinelVerification> =
             self.sentinel_list(Kind::Verification, |_: &mut SentinelVerification, _| {})?;
         out.retain(|v| v.asset_id == asset_id);
@@ -440,7 +443,10 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_address_proofs(&self, asset_id: &str) -> Result<Vec<SentinelAddressProof>> {
+    pub(crate) fn sentinel_address_proofs(
+        &self,
+        asset_id: &str,
+    ) -> Result<Vec<SentinelAddressProof>> {
         let mut out: Vec<SentinelAddressProof> =
             self.sentinel_list(Kind::AddressProof, |_: &mut SentinelAddressProof, _| {})?;
         out.retain(|p| p.asset_id == asset_id);
@@ -455,7 +461,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`bad_method`, `verified`, `archived`, `not_found`);
     /// the remote's errors.
-    pub fn sentinel_start_verification(
+    pub(crate) fn sentinel_start_verification(
         &self,
         asset_id: &str,
         method: &str,
@@ -502,7 +508,10 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`no_challenge`, `not_found`, `rate_limited`); the
     /// remote's errors.
-    pub fn sentinel_check_verification(&self, asset_id: &str) -> Result<SentinelVerifyOutcome> {
+    pub(crate) fn sentinel_check_verification(
+        &self,
+        asset_id: &str,
+    ) -> Result<SentinelVerifyOutcome> {
         let a = self.sentinel_asset(asset_id)?;
         let out = self.sentinel_function(
             "sentinel-bot",
@@ -528,7 +537,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_checks(&self) -> Result<Vec<SentinelCheck>> {
+    pub(crate) fn sentinel_checks(&self) -> Result<Vec<SentinelCheck>> {
         let mut out: Vec<SentinelCheck> =
             self.sentinel_list(Kind::Check, |c: &mut SentinelCheck, s| {
                 c.sync = s;
@@ -546,7 +555,7 @@ impl Core {
     /// `InvalidSentinel` (`bad_kind`, `kind_fixed`, `blank_title`,
     /// `too_long`, `bad_cadence`, `bad_severity`, `bad_scope`, `bad_params`,
     /// `admin_only`, `not_found`, `no_organization`).
-    pub fn sentinel_save_check(&self, c: &SentinelCheck) -> Result<String> {
+    pub(crate) fn sentinel_save_check(&self, c: &SentinelCheck) -> Result<String> {
         let m = self.sentinel_active()?;
         let kind = one_of(c.kind.trim(), &SENTINEL_CHECK_KINDS, "bad_kind")?;
         let was_enabled = if c.id.trim().is_empty() {
@@ -619,7 +628,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel` (`admin_only`, `not_found`).
-    pub fn sentinel_delete_check(&self, id: &str) -> Result<()> {
+    pub(crate) fn sentinel_delete_check(&self, id: &str) -> Result<()> {
         self.sentinel_admin()?;
         self.sentinel_delete(Kind::Check, id)
     }
@@ -628,7 +637,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("not_found")`.
-    pub fn sentinel_check_targets(&self, check_id: &str) -> Result<Vec<SentinelAsset>> {
+    pub(crate) fn sentinel_check_targets(&self, check_id: &str) -> Result<Vec<SentinelAsset>> {
         let c: SentinelCheck =
             serde_json::from_value(self.sentinel_get_value(Kind::Check, &uuid_text(check_id)?)?)
                 .map_err(|_| invalid("not_found"))?;
@@ -644,7 +653,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel` (`not_found`, `bad_kind`, `no_organization`).
-    pub fn sentinel_gate(&self, asset_id: &str, check_kind: &str) -> Result<SentinelGate> {
+    pub(crate) fn sentinel_gate(&self, asset_id: &str, check_kind: &str) -> Result<SentinelGate> {
         let m = self.sentinel_active()?;
         let kind = one_of(check_kind, &SENTINEL_CHECK_KINDS, "bad_kind")?;
         let asset = self.sentinel_asset(asset_id)?;
@@ -665,7 +674,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_findings(&self) -> Result<Vec<SentinelFinding>> {
+    pub(crate) fn sentinel_findings(&self) -> Result<Vec<SentinelFinding>> {
         let mut out: Vec<SentinelFinding> = self
             .sentinel_values(Kind::Finding)?
             .into_iter()
@@ -679,7 +688,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("not_found")`.
-    pub fn sentinel_finding(&self, id: &str) -> Result<SentinelFinding> {
+    pub(crate) fn sentinel_finding(&self, id: &str) -> Result<SentinelFinding> {
         let id = uuid_text(id)?;
         self.sentinel_findings()?
             .into_iter()
@@ -691,7 +700,10 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_finding_events(&self, finding_id: &str) -> Result<Vec<SentinelFindingEvent>> {
+    pub(crate) fn sentinel_finding_events(
+        &self,
+        finding_id: &str,
+    ) -> Result<Vec<SentinelFindingEvent>> {
         let mut out: Vec<SentinelFindingEvent> =
             self.sentinel_list(Kind::FindingEvent, |_: &mut SentinelFindingEvent, _| {})?;
         out.retain(|e| e.finding_id == finding_id);
@@ -704,7 +716,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel` (`bad_status`, `resolved`, `too_long`, `not_found`).
-    pub fn sentinel_triage(&self, id: &str, status: &str, note: &str) -> Result<()> {
+    pub(crate) fn sentinel_triage(&self, id: &str, status: &str, note: &str) -> Result<()> {
         let f = self.sentinel_finding(id)?;
         if f.status == "resolved" {
             return Err(invalid("resolved"));
@@ -729,7 +741,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`admin_only`, `blank_reason`, `too_long`,
     /// `bad_expiry`, `resolved`, `not_found`).
-    pub fn sentinel_accept_risk(
+    pub(crate) fn sentinel_accept_risk(
         &self,
         finding_id: &str,
         reason: &str,
@@ -769,7 +781,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_risk_accepts(&self) -> Result<Vec<SentinelRiskAccept>> {
+    pub(crate) fn sentinel_risk_accepts(&self) -> Result<Vec<SentinelRiskAccept>> {
         let mut out: Vec<SentinelRiskAccept> =
             self.sentinel_list(Kind::RiskAccept, |r: &mut SentinelRiskAccept, s| {
                 r.sync = s;
@@ -784,7 +796,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`admin_only`, `revoked`, `not_found`); the
     /// remote's errors.
-    pub fn sentinel_revoke_risk_accept(&self, id: &str) -> Result<()> {
+    pub(crate) fn sentinel_revoke_risk_accept(&self, id: &str) -> Result<()> {
         let m = self.sentinel_admin()?;
         let id = uuid_text(id)?;
         let r: SentinelRiskAccept =
@@ -813,7 +825,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_watch_items(&self) -> Result<Vec<SentinelWatchItem>> {
+    pub(crate) fn sentinel_watch_items(&self) -> Result<Vec<SentinelWatchItem>> {
         let mut out: Vec<SentinelWatchItem> =
             self.sentinel_list(Kind::Watch, |w: &mut SentinelWatchItem, s| {
                 w.sync = s;
@@ -829,7 +841,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`bad_kind`, `blank_value`, `too_long`,
     /// `bad_severity`, `duplicate`, `not_found`).
-    pub fn sentinel_save_watch_item(&self, w: &SentinelWatchItem) -> Result<String> {
+    pub(crate) fn sentinel_save_watch_item(&self, w: &SentinelWatchItem) -> Result<String> {
         let kind = one_of(w.kind.trim(), &["product", "vendor", "keyword"], "bad_kind")?;
         let value = required(&w.value, 200, "blank_value")?;
         let me = w.id.trim().to_owned();
@@ -856,7 +868,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("not_found")`.
-    pub fn sentinel_delete_watch_item(&self, id: &str) -> Result<()> {
+    pub(crate) fn sentinel_delete_watch_item(&self, id: &str) -> Result<()> {
         self.sentinel_delete(Kind::Watch, id)
     }
 
@@ -867,7 +879,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_intel(&self) -> Result<Vec<SentinelIntelItem>> {
+    pub(crate) fn sentinel_intel(&self) -> Result<Vec<SentinelIntelItem>> {
         let findings = self.sentinel_findings()?;
         let mut out: Vec<SentinelIntelItem> = self
             .sentinel_values(Kind::Intel)?
@@ -920,7 +932,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("bad_framework")`; a store failure.
-    pub fn sentinel_controls(&self, framework: &str) -> Result<Vec<SentinelControl>> {
+    pub(crate) fn sentinel_controls(&self, framework: &str) -> Result<Vec<SentinelControl>> {
         let framework = one_of(
             framework,
             &["cybersecure_ca", "soc2", "iso27001", "cis", "dutiva"],
@@ -969,7 +981,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`admin_only`, `bad_status`, `too_long`,
     /// `not_found`).
-    pub fn sentinel_assess_control(
+    pub(crate) fn sentinel_assess_control(
         &self,
         control_id: &str,
         status: &str,
@@ -1006,7 +1018,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_attestations(&self) -> Result<Vec<SentinelAttestation>> {
+    pub(crate) fn sentinel_attestations(&self) -> Result<Vec<SentinelAttestation>> {
         let mut out: Vec<SentinelAttestation> =
             self.sentinel_list(Kind::Attestation, |a: &mut SentinelAttestation, s| {
                 a.sync = s;
@@ -1021,7 +1033,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`bad_claim`, `no_subject`, `too_long`,
     /// `bad_expiry`, `not_found`).
-    pub fn sentinel_save_attestation(&self, a: &SentinelAttestation) -> Result<String> {
+    pub(crate) fn sentinel_save_attestation(&self, a: &SentinelAttestation) -> Result<String> {
         let claim = one_of(a.claim.trim(), &SENTINEL_CLAIMS, "bad_claim")?;
         let asset_id = match a
             .asset_id
@@ -1062,7 +1074,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("not_found")`.
-    pub fn sentinel_delete_attestation(&self, id: &str) -> Result<()> {
+    pub(crate) fn sentinel_delete_attestation(&self, id: &str) -> Result<()> {
         self.sentinel_delete(Kind::Attestation, id)
     }
 
@@ -1072,7 +1084,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_posture_marks(&self) -> Result<Vec<SentinelPostureMark>> {
+    pub(crate) fn sentinel_posture_marks(&self) -> Result<Vec<SentinelPostureMark>> {
         let mut out: Vec<SentinelPostureMark> = self
             .sentinel_values(Kind::PostureMark)?
             .into_iter()
@@ -1103,7 +1115,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_sweep_runs(&self) -> Result<Vec<SentinelSweepRun>> {
+    pub(crate) fn sentinel_sweep_runs(&self) -> Result<Vec<SentinelSweepRun>> {
         let mut out: Vec<SentinelSweepRun> = self
             .sentinel_values(Kind::SweepRun)?
             .into_iter()
@@ -1132,7 +1144,10 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_probe_runs(&self, asset_id: Option<&str>) -> Result<Vec<SentinelProbeRun>> {
+    pub(crate) fn sentinel_probe_runs(
+        &self,
+        asset_id: Option<&str>,
+    ) -> Result<Vec<SentinelProbeRun>> {
         let mut out: Vec<SentinelProbeRun> = self
             .sentinel_values(Kind::ProbeRun)?
             .into_iter()
@@ -1165,7 +1180,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_imports(&self) -> Result<Vec<SentinelImport>> {
+    pub(crate) fn sentinel_imports(&self) -> Result<Vec<SentinelImport>> {
         let mut out: Vec<SentinelImport> = self
             .sentinel_values(Kind::Import)?
             .into_iter()
@@ -1194,7 +1209,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_suggestions(&self) -> Result<Vec<SentinelSuggestion>> {
+    pub(crate) fn sentinel_suggestions(&self) -> Result<Vec<SentinelSuggestion>> {
         let mut out: Vec<SentinelSuggestion> = self
             .sentinel_values(Kind::Suggestion)?
             .into_iter()
@@ -1218,7 +1233,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("not_found")`.
-    pub fn sentinel_dismiss_suggestion(&self, id: &str) -> Result<()> {
+    pub(crate) fn sentinel_dismiss_suggestion(&self, id: &str) -> Result<()> {
         let id = uuid_text(id)?;
         let v = self.sentinel_get_value(Kind::Suggestion, &id)?;
         if v["status"] != json!("pending") {
@@ -1235,7 +1250,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`not_found`, `admin_only`, `stale`); the remote's
     /// errors.
-    pub fn sentinel_accept_suggestion(&self, id: &str) -> Result<Option<String>> {
+    pub(crate) fn sentinel_accept_suggestion(&self, id: &str) -> Result<Option<String>> {
         let id = uuid_text(id)?;
         self.sentinel_get_value(Kind::Suggestion, &id)?;
         let out = self.sentinel_function(
@@ -1254,7 +1269,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("bad_date")`; a store failure.
-    pub fn sentinel_watch_summary(&self, now: &str) -> Result<SentinelWatchSummary> {
+    pub(crate) fn sentinel_watch_summary(&self, now: &str) -> Result<SentinelWatchSummary> {
         let now = parse_time(Some(now)).ok_or_else(|| invalid("bad_date"))?;
         let day_ago = now - Duration::hours(24);
         let marks = self.sentinel_posture_marks()?;
@@ -1324,7 +1339,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_triage_queue(&self) -> Result<Vec<SentinelFinding>> {
+    pub(crate) fn sentinel_triage_queue(&self) -> Result<Vec<SentinelFinding>> {
         let mut out = self.sentinel_findings()?;
         out.retain(|f| matches!(f.status.as_str(), "new" | "reopened"));
         Ok(out)
@@ -1338,7 +1353,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("rate_limited")`; the remote's errors.
-    pub fn sentinel_run_checks(&self) -> Result<Option<String>> {
+    pub(crate) fn sentinel_run_checks(&self) -> Result<Option<String>> {
         let m = self.sentinel_active()?;
         let out = self.sentinel_function(
             "sentinel-bot",
@@ -1357,7 +1372,11 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`empty_file`, `file_too_large`, `bad_format`,
     /// `unreadable_file`); the remote's errors.
-    pub fn sentinel_import_report(&self, file_name: &str, content: &str) -> Result<SentinelImport> {
+    pub(crate) fn sentinel_import_report(
+        &self,
+        file_name: &str,
+        content: &str,
+    ) -> Result<SentinelImport> {
         let m = self.sentinel_active()?;
         if content.trim().is_empty() {
             return Err(invalid("empty_file"));
@@ -1392,7 +1411,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel` (`admin_only`, `bad_policy`); the remote's errors.
-    pub fn sentinel_set_scan_ceiling(&self, tier: u32) -> Result<()> {
+    pub(crate) fn sentinel_set_scan_ceiling(&self, tier: u32) -> Result<()> {
         let m = self.sentinel_admin()?;
         if tier > 2 {
             return Err(invalid("bad_policy"));
@@ -1412,7 +1431,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("not_a_member")`; the remote's errors.
-    pub fn sentinel_team(&self) -> Result<Vec<SentinelTeamMember>> {
+    pub(crate) fn sentinel_team(&self) -> Result<Vec<SentinelTeamMember>> {
         let m = self.sentinel_active()?;
         let out = self.sentinel_rpc("sentinel_team", &json!({ "p_org": m.organization_id }))?;
         Ok(items(&out)
@@ -1431,7 +1450,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("admin_only")`; the remote's errors.
-    pub fn sentinel_invites(&self) -> Result<Vec<SentinelInvite>> {
+    pub(crate) fn sentinel_invites(&self) -> Result<Vec<SentinelInvite>> {
         let m = self.sentinel_admin()?;
         let org = Uuid::parse_str(&m.organization_id).map_err(|_| invalid("bad_organization"))?;
         let path = format!(
@@ -1456,7 +1475,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`admin_only`, `bad_email`, `bad_role`); the
     /// remote's errors (`23505`: already invited).
-    pub fn sentinel_invite(&self, email: &str, role: &str) -> Result<()> {
+    pub(crate) fn sentinel_invite(&self, email: &str, role: &str) -> Result<()> {
         let m = self.sentinel_admin()?;
         let email = email.trim().to_lowercase();
         let ok = email.len() <= 254
@@ -1484,7 +1503,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel` (`admin_only`, `not_found`); the remote's errors.
-    pub fn sentinel_withdraw_invite(&self, id: &str) -> Result<()> {
+    pub(crate) fn sentinel_withdraw_invite(&self, id: &str) -> Result<()> {
         let m = self.sentinel_admin()?;
         let id = uuid_text(id)?;
         let org = Uuid::parse_str(&m.organization_id).map_err(|_| invalid("bad_organization"))?;
@@ -1499,7 +1518,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`not_allowed`, `not_found`, `bad_role`,
     /// `last_owner`); the remote's errors.
-    pub fn sentinel_set_role(&self, user_id: &str, role: &str) -> Result<()> {
+    pub(crate) fn sentinel_set_role(&self, user_id: &str, role: &str) -> Result<()> {
         let m = self.sentinel_active()?;
         self.sentinel_rpc(
             "sentinel_set_role",
@@ -1513,7 +1532,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`not_allowed`, `not_found`, `last_owner`); the
     /// remote's errors.
-    pub fn sentinel_remove_member(&self, user_id: &str) -> Result<()> {
+    pub(crate) fn sentinel_remove_member(&self, user_id: &str) -> Result<()> {
         let m = self.sentinel_active()?;
         self.sentinel_rpc(
             "sentinel_remove_member",
@@ -1528,7 +1547,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`not_allowed`, `name_mismatch`); the remote's
     /// errors.
-    pub fn sentinel_request_deletion(&self, typed_name: &str) -> Result<()> {
+    pub(crate) fn sentinel_request_deletion(&self, typed_name: &str) -> Result<()> {
         let m = self.sentinel_active()?;
         self.sentinel_rpc(
             "sentinel_request_deletion",
@@ -1543,7 +1562,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`not_allowed`, `not_requested`); the remote's
     /// errors.
-    pub fn sentinel_cancel_deletion(&self) -> Result<()> {
+    pub(crate) fn sentinel_cancel_deletion(&self) -> Result<()> {
         let m = self.sentinel_active()?;
         self.sentinel_rpc(
             "sentinel_cancel_deletion",
@@ -1558,7 +1577,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn sentinel_memories(&self) -> Result<Vec<SentinelMemory>> {
+    pub(crate) fn sentinel_memories(&self) -> Result<Vec<SentinelMemory>> {
         let mut out: Vec<SentinelMemory> =
             self.sentinel_list(Kind::Memory, |m: &mut SentinelMemory, s| {
                 m.sync = s;
@@ -1575,7 +1594,7 @@ impl Core {
     /// # Errors
     /// `InvalidSentinel` (`bad_kind`, `blank_value`, `too_long`,
     /// `not_found`, `no_organization`).
-    pub fn sentinel_save_memory(&self, m: &SentinelMemory) -> Result<String> {
+    pub(crate) fn sentinel_save_memory(&self, m: &SentinelMemory) -> Result<String> {
         let kind = one_of(
             or_default(&m.kind, "context"),
             &["preference", "context", "decision", "exception"],
@@ -1610,7 +1629,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("not_found")`.
-    pub fn sentinel_delete_memory(&self, id: &str) -> Result<()> {
+    pub(crate) fn sentinel_delete_memory(&self, id: &str) -> Result<()> {
         self.sentinel_delete(Kind::Memory, id)
     }
 
@@ -1621,7 +1640,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("last_owner")`; the remote's errors.
-    pub fn sentinel_delete_account(&self) -> Result<()> {
+    pub(crate) fn sentinel_delete_account(&self) -> Result<()> {
         self.sentinel_function("sentinel-bot", &json!({ "action": "delete-account" }))
             .map_err(|e| match e {
                 crate::error::CoreError::Rejected(code) => invalid(&code),
@@ -1637,7 +1656,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidSentinel("no_organization")`; a store failure.
-    pub fn sentinel_export_json(&self) -> Result<String> {
+    pub(crate) fn sentinel_export_json(&self) -> Result<String> {
         let m = self.sentinel_active()?;
         let mut out = serde_json::Map::new();
         out.insert(
