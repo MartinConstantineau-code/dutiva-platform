@@ -31,8 +31,8 @@ use serde::Deserialize;
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
-use crate::api::Core;
 use crate::error::Result;
+use crate::ledger::InvestCoreRef;
 use crate::money::{parse_server_decimal, to_wire};
 use crate::store::Store;
 
@@ -874,7 +874,7 @@ impl Store {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl InvestCoreRef<'_> {
     /// Reads the portfolio whole and replaces the device's copy (a step
     /// of Invest's sync). A failed read keeps the last copy.
     pub(crate) fn read_portfolio(&self, session: &crate::remote::Session) -> Result<()> {

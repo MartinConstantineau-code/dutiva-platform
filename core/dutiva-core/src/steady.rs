@@ -23,8 +23,8 @@ use rusqlite::{OptionalExtension, params};
 use time::format_description::well_known::Rfc3339;
 use time::{Date, Month, OffsetDateTime};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::ledger::InvestCoreRef;
 use crate::store::Store;
 
 /// Answers the device keeps (twelve weeks).
@@ -159,7 +159,7 @@ impl Store {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl InvestCoreRef<'_> {
     fn steady_allowed(&self, day: &str) -> Result<()> {
         if self.remote.domain() != "invest" || !valid_day(day) {
             return Err(CoreError::InvalidCheckin);

@@ -15,7 +15,7 @@ use crate::charter::CharterView;
 use crate::charter_draft::CharterDraftView;
 use crate::checkups::{CheckupInput, CheckupsView, GoalInput, HistoryEntry, RuleInput, TopicInput};
 use crate::error::Result;
-use crate::ledger::{AccountView, CashKind, CashTotal, EntryView};
+use crate::ledger::{AccountView, CashKind, CashTotal, EntryView, InvestCoreRef};
 use crate::memory::{MemoryView, NewMemory};
 use crate::news::NewsView;
 use crate::portfolio::{OvernightItem, PortfolioView, ValueTrend};
@@ -40,6 +40,21 @@ macro_rules! delegate {
                 /// As the corresponding method on [`Core`].
                 pub fn $name(&self $(, $arg: $ty)*) -> $ret {
                     self.core.$name($($arg),*)
+                }
+            )*
+        }
+    };
+}
+
+macro_rules! delegate_product {
+    ($($(#[$meta:meta])* pub fn $name:ident(&self $(, $arg:ident : $ty:ty)* $(,)?) -> $ret:ty;)*) => {
+        impl InvestCore {
+            $(
+                $(#[$meta])*
+                /// # Errors
+                /// As the corresponding crate-private implementation method.
+                pub fn $name(&self $(, $arg: $ty)*) -> $ret {
+                    self.borrow().$name($($arg),*)
                 }
             )*
         }
@@ -77,6 +92,10 @@ impl InvestCore {
     /// As [`Core::restore_vault_snapshot`].
     pub fn restore_vault_snapshot(db_path: &Path, bytes: &[u8]) -> Result<()> {
         Core::restore_vault_snapshot(db_path, bytes)
+    }
+
+    pub(crate) fn borrow(&self) -> InvestCoreRef<'_> {
+        InvestCoreRef::new(&self.core)
     }
 }
 
@@ -400,6 +419,9 @@ delegate! {
     /// # Errors
     /// Any store failure.
     pub fn dismiss_rejected(&self, op_id: &str) -> Result<()>;
+}
+
+delegate_product! {
     /// Today as the steadying rules see it: the day's answer, whether to
     /// ask, whether amounts are hidden, and the two settings.
     ///
@@ -809,6 +831,9 @@ delegate! {
     /// # Errors
     /// `Rejected("no_draft")`; the online errors.
     pub fn discard_charter_draft(&self) -> Result<()>;
+}
+
+delegate! {
     /// Tally interviews the holder on one article of their Charter draft
     /// (`a1` to `a10`; `invest-ai` `chat` with `mode: "interview"`). Each
     /// clause she proposes waits in the review inbox; accepting it writes
@@ -825,6 +850,9 @@ delegate! {
         lang: &str,
         article: &str,
     ) -> Result<TallySent>;
+}
+
+delegate_product! {
     /// Headlines for Today (`symbol` empty) or for one holding, as of
     /// `now` (RFC 3339 with the holder's offset, so "today" is theirs;
     /// the device's clock when empty). `expanded` shows a holding's
@@ -851,6 +879,9 @@ delegate! {
     /// # Errors
     /// Another product; a store failure.
     pub fn set_show_paywalled(&self, show: bool) -> Result<()>;
+}
+
+delegate! {
     /// Tally's tab in `lang` (`en` or `fr`): conversations and the review
     /// inbox.
     ///

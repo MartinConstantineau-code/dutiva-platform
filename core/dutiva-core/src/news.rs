@@ -42,8 +42,8 @@ use serde::Deserialize;
 use time::format_description::well_known::Rfc3339;
 use time::{Date, Duration, OffsetDateTime};
 
-use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::ledger::InvestCoreRef;
 use crate::store::Store;
 
 /// Headlines one read brings (the web's `listNews` limit).
@@ -1109,7 +1109,7 @@ impl Store {
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl InvestCoreRef<'_> {
     fn news_only(&self) -> Result<()> {
         if self.remote.domain() == "invest" {
             Ok(())
