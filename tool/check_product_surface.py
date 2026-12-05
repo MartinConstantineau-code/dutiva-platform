@@ -2,7 +2,7 @@
 """Proves an app's generated-bridge calls are real in its product build.
 
 Most apps still use flutter_rust_bridge's monolithic Dart surface, so the
-compiler cannot catch a call into another product's typed stub. Library, Careers and Press have their own generated product surfaces (ADR-0031); this check
+compiler cannot catch a call into another product's typed stub. Library, Careers, Press and Sentinel have their own generated product surfaces (ADR-0031); this check
 also proves their apps no longer import the monolithic bridge. This is the
 static release-build check behind tool/check_product_features.sh.
 """
@@ -16,6 +16,7 @@ PRODUCT_MODULES = {
     "library": "packages/dutiva_bridge/rust/src/api/library.rs",
     "careers": "packages/dutiva_bridge/rust/src/api/careers.rs",
     "press": "packages/dutiva_bridge/rust/src/api/press.rs",
+    "sentinel": "packages/dutiva_bridge/rust/src/api/sentinel.rs",
 }
 
 
@@ -60,7 +61,7 @@ def app_bridge_calls(app):
         for filename in files:
             if filename.endswith(".dart"):
                 text = open(os.path.join(root, filename)).read()
-                calls.update(re.findall(r"(?:DutivaCore|LibraryCore|CareersCore|PressCore)\.([a-z][A-Za-z0-9]*)\s*\(", text))
+                calls.update(re.findall(r"(?:DutivaCore|LibraryCore|CareersCore|PressCore|SentinelCore)\.([a-z][A-Za-z0-9]*)\s*\(", text))
     return calls
 
 

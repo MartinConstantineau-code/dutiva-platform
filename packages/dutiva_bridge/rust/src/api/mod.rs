@@ -11,3 +11,6 @@ pub mod careers;
 
 #[cfg(feature = "press")]
 pub mod press;
+
+#[cfg(feature = "sentinel")]
+pub mod sentinel;

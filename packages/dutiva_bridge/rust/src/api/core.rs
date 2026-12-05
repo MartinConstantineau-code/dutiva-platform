@@ -17041,7 +17041,7 @@ pub struct SentinelDoor {
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_door_out(d: dutiva_core::sentinel::SentinelDoor) -> SentinelDoor {
+pub(crate) fn sentinel_door_out(d: dutiva_core::sentinel::SentinelDoor) -> SentinelDoor {
     match d {
         dutiva_core::sentinel::SentinelDoor::Member(m) => SentinelDoor {
             needs_organization: false,
@@ -17072,7 +17072,9 @@ pub struct SentinelMembership {
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_membership_out(x: dutiva_core::sentinel::SentinelMembership) -> SentinelMembership {
+pub(crate) fn sentinel_membership_out(
+    x: dutiva_core::sentinel::SentinelMembership,
+) -> SentinelMembership {
     SentinelMembership {
         manages: x.manages(),
         organization_id: x.organization_id,
@@ -17125,7 +17127,7 @@ pub struct SentinelAsset {
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_asset_out(x: dutiva_core::sentinel::SentinelAsset) -> SentinelAsset {
+pub(crate) fn sentinel_asset_out(x: dutiva_core::sentinel::SentinelAsset) -> SentinelAsset {
     SentinelAsset {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17149,7 +17151,7 @@ fn sentinel_asset_out(x: dutiva_core::sentinel::SentinelAsset) -> SentinelAsset 
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_asset_in(x: SentinelAsset) -> dutiva_core::sentinel::SentinelAsset {
+pub(crate) fn sentinel_asset_in(x: SentinelAsset) -> dutiva_core::sentinel::SentinelAsset {
     dutiva_core::sentinel::SentinelAsset {
         id: x.id,
         kind: x.kind,
@@ -17203,7 +17205,7 @@ pub struct SentinelCheck {
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_check_out(x: dutiva_core::sentinel::SentinelCheck) -> SentinelCheck {
+pub(crate) fn sentinel_check_out(x: dutiva_core::sentinel::SentinelCheck) -> SentinelCheck {
     SentinelCheck {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17222,7 +17224,7 @@ fn sentinel_check_out(x: dutiva_core::sentinel::SentinelCheck) -> SentinelCheck 
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_check_in(x: SentinelCheck) -> dutiva_core::sentinel::SentinelCheck {
+pub(crate) fn sentinel_check_in(x: SentinelCheck) -> dutiva_core::sentinel::SentinelCheck {
     dutiva_core::sentinel::SentinelCheck {
         id: x.id,
         kind: x.kind,
@@ -17295,7 +17297,7 @@ pub struct SentinelFinding {
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_finding_out(x: dutiva_core::sentinel::SentinelFinding) -> SentinelFinding {
+pub(crate) fn sentinel_finding_out(x: dutiva_core::sentinel::SentinelFinding) -> SentinelFinding {
     SentinelFinding {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17347,7 +17349,9 @@ pub struct SentinelRiskAccept {
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_risk_accept_out(x: dutiva_core::sentinel::SentinelRiskAccept) -> SentinelRiskAccept {
+pub(crate) fn sentinel_risk_accept_out(
+    x: dutiva_core::sentinel::SentinelRiskAccept,
+) -> SentinelRiskAccept {
     SentinelRiskAccept {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17378,7 +17382,9 @@ pub struct SentinelWatchItem {
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_watch_item_out(x: dutiva_core::sentinel::SentinelWatchItem) -> SentinelWatchItem {
+pub(crate) fn sentinel_watch_item_out(
+    x: dutiva_core::sentinel::SentinelWatchItem,
+) -> SentinelWatchItem {
     SentinelWatchItem {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17390,7 +17396,9 @@ fn sentinel_watch_item_out(x: dutiva_core::sentinel::SentinelWatchItem) -> Senti
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_watch_item_in(x: SentinelWatchItem) -> dutiva_core::sentinel::SentinelWatchItem {
+pub(crate) fn sentinel_watch_item_in(
+    x: SentinelWatchItem,
+) -> dutiva_core::sentinel::SentinelWatchItem {
     dutiva_core::sentinel::SentinelWatchItem {
         id: x.id,
         kind: x.kind,
@@ -17438,7 +17446,7 @@ pub struct SentinelControl {
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_control_out(x: dutiva_core::sentinel::SentinelControl) -> SentinelControl {
+pub(crate) fn sentinel_control_out(x: dutiva_core::sentinel::SentinelControl) -> SentinelControl {
     SentinelControl {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17483,7 +17491,9 @@ pub struct SentinelAttestation {
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_attestation_out(x: dutiva_core::sentinel::SentinelAttestation) -> SentinelAttestation {
+pub(crate) fn sentinel_attestation_out(
+    x: dutiva_core::sentinel::SentinelAttestation,
+) -> SentinelAttestation {
     SentinelAttestation {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17498,7 +17508,9 @@ fn sentinel_attestation_out(x: dutiva_core::sentinel::SentinelAttestation) -> Se
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_attestation_in(x: SentinelAttestation) -> dutiva_core::sentinel::SentinelAttestation {
+pub(crate) fn sentinel_attestation_in(
+    x: SentinelAttestation,
+) -> dutiva_core::sentinel::SentinelAttestation {
     dutiva_core::sentinel::SentinelAttestation {
         id: x.id,
         asset_id: x.asset_id,
@@ -17535,7 +17547,9 @@ pub struct SentinelSuggestion {
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_suggestion_out(x: dutiva_core::sentinel::SentinelSuggestion) -> SentinelSuggestion {
+pub(crate) fn sentinel_suggestion_out(
+    x: dutiva_core::sentinel::SentinelSuggestion,
+) -> SentinelSuggestion {
     SentinelSuggestion {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17571,7 +17585,7 @@ pub struct SentinelMemory {
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_memory_out(x: dutiva_core::sentinel::SentinelMemory) -> SentinelMemory {
+pub(crate) fn sentinel_memory_out(x: dutiva_core::sentinel::SentinelMemory) -> SentinelMemory {
     SentinelMemory {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -17585,7 +17599,7 @@ fn sentinel_memory_out(x: dutiva_core::sentinel::SentinelMemory) -> SentinelMemo
 }
 
 #[cfg(feature = "sentinel")]
-fn sentinel_memory_in(x: SentinelMemory) -> dutiva_core::sentinel::SentinelMemory {
+pub(crate) fn sentinel_memory_in(x: SentinelMemory) -> dutiva_core::sentinel::SentinelMemory {
     dutiva_core::sentinel::SentinelMemory {
         id: x.id,
         kind: x.kind,

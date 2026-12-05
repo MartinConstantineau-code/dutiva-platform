@@ -609,6 +609,16 @@ team and Vigil methods. Internally it still delegates to the monolithic
 Sentinel's rules or changing either adapter. No WebAssembly size change is
 expected because no adapter calls the facade yet.
 
+2026-12-05 — Sentinel has a generated Flutter product surface. Its app
+opens `RustLibSentinel`/`SentinelCore`; the generated bridge carries
+Sentinel's methods plus shared account, sync, vault and assistant methods
+instead of every product's typed stubs. Sentinel product records still use
+the monolithic generated Dart type identities while both surfaces compile.
+The measured Sentinel WebAssembly runtime is 4,099,017 bytes (gzip
+1,527,237), down 1,823,884 bytes from the typed-stub measurement of
+5,922,901. Sentinel's monolithic compatibility methods, UniFFI product
+object and other products remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
