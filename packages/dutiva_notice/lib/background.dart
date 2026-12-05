@@ -36,28 +36,6 @@ Future<Uint8List?> storedKey(String name) async {
 void serveBackgroundLook(Future<bool> Function() work) =>
     Workmanager().executeTask((_, _) => work());
 
-/// One look: [open] the app's copy (null: nothing to do), sync it where
-/// [syncs], let the assistant look, then tell, if asked, under [title]
-/// (the app's name, in the person's language). Offline or signed out, the next run or the app tries
-/// again.
-Future<bool> backgroundLook({
-  required String app,
-  required Future<DutivaCore?> Function() open,
-  required bool syncs,
-  required Msg title,
-  String Function(String lang, int fresh)? body,
-}) => backgroundProductLook<DutivaCore>(
-  app: app,
-  init: RustLib.init,
-  open: open,
-  sync: (core) => core.sync_(),
-  agentRun: (core) => core.agentRun(),
-  agentProposals: (core) => core.agentProposals(),
-  syncs: syncs,
-  title: title,
-  body: body,
-);
-
 /// One look over a product's own generated core surface (ADR-0031). The
 /// product passes its initializer and the calls its surface owns; the
 /// notification wording and quiet-telling rules stay shared here.

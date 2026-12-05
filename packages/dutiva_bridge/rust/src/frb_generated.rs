@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1248767351;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1438286217;
 
 // Section: executor
 
@@ -74,66 +74,6 @@ flutter_rust_bridge::for_generated::lazy_static! {
 
 // Section: wire_funcs
 
-fn wire__crate__api__core__core_version_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "core_version",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::core_version())?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__core__hr_application_status_choices_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "hr_application_status_choices",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_status = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok =
-                    Ok::<_, ()>(crate::api::core::hr_application_status_choices(api_status))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
 fn wire__crate__api__core__hr_case_default_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -163,103 +103,6 @@ fn wire__crate__api__core__hr_case_default_impl(
                     std::result::Result::Ok(output_ok)
                 })())
             }
-        },
-    )
-}
-fn wire__crate__api__core__hr_document_categories_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "hr_document_categories",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_lang = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::hr_document_categories(api_lang))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__core__hr_document_questions_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "hr_document_questions",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_tid = <String>::sse_decode(&mut deserializer);
-            let api_lang = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, crate::api::core::Failure>((move || {
-                let output_ok = crate::api::core::hr_document_questions(api_tid, api_lang)?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__core__hr_document_templates_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "hr_document_templates",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_lang = <String>::sse_decode(&mut deserializer);
-            let api_headcount = <u32>::sse_decode(&mut deserializer);
-            let api_unionized = <bool>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::hr_document_templates(
-                    api_lang,
-                    api_headcount,
-                    api_unionized,
-                ))?;
-                std::result::Result::Ok(output_ok)
-            })())
         },
     )
 }
@@ -295,131 +138,6 @@ fn wire__crate__api__core__hr_finding_default_impl(
         },
     )
 }
-fn wire__crate__api__core__hr_flows_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "hr_flows",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_lang = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::hr_flows(api_lang))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__core__hr_guide_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "hr_guide",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_slug = <String>::sse_decode(&mut deserializer);
-            let api_lang = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, crate::api::core::Failure>((move || {
-                let output_ok = crate::api::core::hr_guide(api_slug, api_lang)?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__core__hr_guides_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "hr_guides",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_lang = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::hr_guides(api_lang))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__core__hr_notice_weeks_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "hr_notice_weeks",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_jurisdiction = <String>::sse_decode(&mut deserializer);
-            let api_completed_months = <u32>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::hr_notice_weeks(
-                    api_jurisdiction,
-                    api_completed_months,
-                ))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
 fn wire__crate__api__core__hr_obligation_default_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -449,42 +167,6 @@ fn wire__crate__api__core__hr_obligation_default_impl(
                     std::result::Result::Ok(output_ok)
                 })())
             }
-        },
-    )
-}
-fn wire__crate__api__core__hr_overtime_pay_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "hr_overtime_pay",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_jurisdiction = <String>::sse_decode(&mut deserializer);
-            let api_hours_worked = <String>::sse_decode(&mut deserializer);
-            let api_hourly_rate = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, crate::api::core::Failure>((move || {
-                let output_ok = crate::api::core::hr_overtime_pay(
-                    api_jurisdiction,
-                    api_hours_worked,
-                    api_hourly_rate,
-                )?;
-                std::result::Result::Ok(output_ok)
-            })())
         },
     )
 }
@@ -552,68 +234,6 @@ fn wire__crate__api__core__hr_policy_default_impl(
         },
     )
 }
-fn wire__crate__api__core__hr_record_specs_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "hr_record_specs",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::hr_record_specs())?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__core__hr_render_document_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "hr_render_document",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_tid = <String>::sse_decode(&mut deserializer);
-            let api_answers = <Vec<crate::api::core::HrAnswer>>::sse_decode(&mut deserializer);
-            let api_ctx = <crate::api::core::HrDocContext>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, crate::api::core::Failure>((move || {
-                let output_ok =
-                    crate::api::core::hr_render_document(api_tid, api_answers, api_ctx)?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
 fn wire__crate__api__core__hr_task_default_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -643,165 +263,6 @@ fn wire__crate__api__core__hr_task_default_impl(
                     std::result::Result::Ok(output_ok)
                 })())
             }
-        },
-    )
-}
-fn wire__crate__api__core__hr_termination_pay_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "hr_termination_pay",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_jurisdiction = <String>::sse_decode(&mut deserializer);
-            let api_completed_months = <u32>::sse_decode(&mut deserializer);
-            let api_annual_salary = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, crate::api::core::Failure>((move || {
-                let output_ok = crate::api::core::hr_termination_pay(
-                    api_jurisdiction,
-                    api_completed_months,
-                    api_annual_salary,
-                )?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__core__init_app_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "init_app",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>({
-                        crate::api::core::init_app();
-                    })?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__crate__api__core__own_model_address_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "own_model_address",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_url = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, crate::api::core::Failure>((move || {
-                let output_ok = crate::api::core::own_model_address(api_url)?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__core__own_model_is_cloud_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "own_model_is_cloud",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_url = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::own_model_is_cloud(api_url))?;
-                std::result::Result::Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__crate__api__core__own_model_suggestions_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "own_model_suggestions",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::core::own_model_suggestions())?;
-                std::result::Result::Ok(output_ok)
-            })())
         },
     )
 }
@@ -1041,144 +502,6 @@ const _: fn() = || {
         let _: String = HeldState.asset_class;
         let _: String = HeldState.state;
         let _: Option<String> = HeldState.checkup_id;
-    }
-    {
-        let HrAnswer = None::<crate::api::core::HrAnswer>.unwrap();
-        let _: String = HrAnswer.id;
-        let _: String = HrAnswer.value;
-    }
-    {
-        let HrDocBlock = None::<crate::api::core::HrDocBlock>.unwrap();
-        let _: String = HrDocBlock.kind;
-        let _: String = HrDocBlock.lang;
-        let _: Option<u32> = HrDocBlock.n;
-        let _: Option<String> = HrDocBlock.heading;
-        let _: Vec<crate::api::core::HrSegment> = HrDocBlock.segments;
-        let _: Option<String> = HrDocBlock.date;
-        let _: Vec<String> = HrDocBlock.roles;
-        let _: Option<String> = HrDocBlock.tone;
-        let _: Option<u32> = HrDocBlock.lines;
-        let _: Option<String> = HrDocBlock.align;
-    }
-    {
-        let HrDocContext = None::<crate::api::core::HrDocContext>.unwrap();
-        let _: String = HrDocContext.jurisdiction;
-        let _: String = HrDocContext.lang;
-        let _: String = HrDocContext.today;
-        let _: String = HrDocContext.org_name;
-        let _: u32 = HrDocContext.headcount;
-        let _: bool = HrDocContext.unionized;
-    }
-    {
-        let HrFieldSpec = None::<crate::api::core::HrFieldSpec>.unwrap();
-        let _: String = HrFieldSpec.key;
-        let _: String = HrFieldSpec.kind;
-        let _: bool = HrFieldSpec.required;
-        let _: Vec<String> = HrFieldSpec.options;
-        let _: Option<u32> = HrFieldSpec.max;
-    }
-    {
-        let HrFlowSummary = None::<crate::api::core::HrFlowSummary>.unwrap();
-        let _: String = HrFlowSummary.slug;
-        let _: String = HrFlowSummary.title;
-        let _: String = HrFlowSummary.summary;
-        let _: Vec<String> = HrFlowSummary.jurisdictions;
-        let _: u32 = HrFlowSummary.est_minutes;
-        let _: bool = HrFlowSummary.calculator;
-    }
-    {
-        let HrGuide = None::<crate::api::core::HrGuide>.unwrap();
-        let _: crate::api::core::HrGuideSummary = HrGuide.summary;
-        let _: Vec<crate::api::core::HrGuideSection> = HrGuide.sections;
-        let _: Vec<crate::api::core::HrGuideNote> = HrGuide.notes;
-        let _: Vec<String> = HrGuide.related_templates;
-        let _: Vec<String> = HrGuide.related_flows;
-    }
-    {
-        let HrGuideBlock = None::<crate::api::core::HrGuideBlock>.unwrap();
-        let _: String = HrGuideBlock.kind;
-        let _: Option<String> = HrGuideBlock.text;
-        let _: Vec<String> = HrGuideBlock.items;
-        let _: Option<String> = HrGuideBlock.instead;
-        let _: Option<String> = HrGuideBlock.not_this;
-    }
-    {
-        let HrGuideNote = None::<crate::api::core::HrGuideNote>.unwrap();
-        let _: String = HrGuideNote.jurisdiction;
-        let _: String = HrGuideNote.text;
-    }
-    {
-        let HrGuideSection = None::<crate::api::core::HrGuideSection>.unwrap();
-        let _: String = HrGuideSection.heading;
-        let _: Vec<crate::api::core::HrGuideBlock> = HrGuideSection.blocks;
-    }
-    {
-        let HrGuideSummary = None::<crate::api::core::HrGuideSummary>.unwrap();
-        let _: String = HrGuideSummary.slug;
-        let _: String = HrGuideSummary.title;
-        let _: String = HrGuideSummary.summary;
-        let _: String = HrGuideSummary.tag;
-        let _: Vec<String> = HrGuideSummary.jurisdictions;
-        let _: Option<u32> = HrGuideSummary.reading_minutes;
-        let _: bool = HrGuideSummary.guide;
-    }
-    {
-        let HrQuestionOption = None::<crate::api::core::HrQuestionOption>.unwrap();
-        let _: String = HrQuestionOption.value;
-        let _: String = HrQuestionOption.label;
-    }
-    {
-        let HrRecordSpec = None::<crate::api::core::HrRecordSpec>.unwrap();
-        let _: String = HrRecordSpec.kind;
-        let _: String = HrRecordSpec.module;
-        let _: bool = HrRecordSpec.of_person;
-        let _: String = HrRecordSpec.title;
-        let _: bool = HrRecordSpec.insert_only;
-        let _: Vec<crate::api::core::HrFieldSpec> = HrRecordSpec.fields;
-    }
-    {
-        let HrRendered = None::<crate::api::core::HrRendered>.unwrap();
-        let _: Vec<crate::api::core::HrDocBlock> = HrRendered.blocks;
-        let _: u32 = HrRendered.filled;
-        let _: u32 = HrRendered.total;
-    }
-    {
-        let HrSegment = None::<crate::api::core::HrSegment>.unwrap();
-        let _: String = HrSegment.kind;
-        let _: String = HrSegment.text;
-    }
-    {
-        let HrTemplateCategory = None::<crate::api::core::HrTemplateCategory>.unwrap();
-        let _: String = HrTemplateCategory.id;
-        let _: String = HrTemplateCategory.name;
-        let _: String = HrTemplateCategory.description;
-    }
-    {
-        let HrTemplateQuestion = None::<crate::api::core::HrTemplateQuestion>.unwrap();
-        let _: String = HrTemplateQuestion.id;
-        let _: String = HrTemplateQuestion.section;
-        let _: String = HrTemplateQuestion.label;
-        let _: String = HrTemplateQuestion.kind;
-        let _: bool = HrTemplateQuestion.required;
-        let _: Option<String> = HrTemplateQuestion.placeholder;
-        let _: Option<String> = HrTemplateQuestion.hint;
-        let _: Vec<crate::api::core::HrQuestionOption> = HrTemplateQuestion.options;
-    }
-    {
-        let HrTemplateSummary = None::<crate::api::core::HrTemplateSummary>.unwrap();
-        let _: String = HrTemplateSummary.tid;
-        let _: String = HrTemplateSummary.key;
-        let _: String = HrTemplateSummary.category;
-        let _: String = HrTemplateSummary.name;
-        let _: String = HrTemplateSummary.description;
-        let _: Vec<String> = HrTemplateSummary.jurisdictions;
-        let _: String = HrTemplateSummary.risk;
-        let _: bool = HrTemplateSummary.requires_lawyer_review;
-        let _: Option<u32> = HrTemplateSummary.est_minutes;
-        let _: Option<String> = HrTemplateSummary.subject;
-        let _: bool = HrTemplateSummary.bilingual;
-        let _: String = HrTemplateSummary.applicability;
-        let _: String = HrTemplateSummary.applicability_reason;
     }
     {
         let JournalEntry = None::<crate::api::core::JournalEntry>.unwrap();
@@ -3161,18 +2484,6 @@ impl SseDecode for crate::api::core::Holding {
     }
 }
 
-impl SseDecode for crate::api::core::HrAnswer {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_value = <String>::sse_decode(deserializer);
-        return crate::api::core::HrAnswer {
-            id: var_id,
-            value: var_value,
-        };
-    }
-}
-
 impl SseDecode for crate::api::core::HrCase {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3197,72 +2508,6 @@ impl SseDecode for crate::api::core::HrCase {
             created_at: var_createdAt,
             pending_sync: var_pendingSync,
             sync_error: var_syncError,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrDocBlock {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_kind = <String>::sse_decode(deserializer);
-        let mut var_lang = <String>::sse_decode(deserializer);
-        let mut var_n = <Option<u32>>::sse_decode(deserializer);
-        let mut var_heading = <Option<String>>::sse_decode(deserializer);
-        let mut var_segments = <Vec<crate::api::core::HrSegment>>::sse_decode(deserializer);
-        let mut var_date = <Option<String>>::sse_decode(deserializer);
-        let mut var_roles = <Vec<String>>::sse_decode(deserializer);
-        let mut var_tone = <Option<String>>::sse_decode(deserializer);
-        let mut var_lines = <Option<u32>>::sse_decode(deserializer);
-        let mut var_align = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::HrDocBlock {
-            kind: var_kind,
-            lang: var_lang,
-            n: var_n,
-            heading: var_heading,
-            segments: var_segments,
-            date: var_date,
-            roles: var_roles,
-            tone: var_tone,
-            lines: var_lines,
-            align: var_align,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrDocContext {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_jurisdiction = <String>::sse_decode(deserializer);
-        let mut var_lang = <String>::sse_decode(deserializer);
-        let mut var_today = <String>::sse_decode(deserializer);
-        let mut var_orgName = <String>::sse_decode(deserializer);
-        let mut var_headcount = <u32>::sse_decode(deserializer);
-        let mut var_unionized = <bool>::sse_decode(deserializer);
-        return crate::api::core::HrDocContext {
-            jurisdiction: var_jurisdiction,
-            lang: var_lang,
-            today: var_today,
-            org_name: var_orgName,
-            headcount: var_headcount,
-            unionized: var_unionized,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrFieldSpec {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_key = <String>::sse_decode(deserializer);
-        let mut var_kind = <String>::sse_decode(deserializer);
-        let mut var_required_ = <bool>::sse_decode(deserializer);
-        let mut var_options = <Vec<String>>::sse_decode(deserializer);
-        let mut var_max = <Option<u32>>::sse_decode(deserializer);
-        return crate::api::core::HrFieldSpec {
-            key: var_key,
-            kind: var_kind,
-            required: var_required_,
-            options: var_options,
-            max: var_max,
         };
     }
 }
@@ -3297,108 +2542,6 @@ impl SseDecode for crate::api::core::HrFinding {
     }
 }
 
-impl SseDecode for crate::api::core::HrFlowSummary {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_slug = <String>::sse_decode(deserializer);
-        let mut var_title = <String>::sse_decode(deserializer);
-        let mut var_summary = <String>::sse_decode(deserializer);
-        let mut var_jurisdictions = <Vec<String>>::sse_decode(deserializer);
-        let mut var_estMinutes = <u32>::sse_decode(deserializer);
-        let mut var_calculator = <bool>::sse_decode(deserializer);
-        return crate::api::core::HrFlowSummary {
-            slug: var_slug,
-            title: var_title,
-            summary: var_summary,
-            jurisdictions: var_jurisdictions,
-            est_minutes: var_estMinutes,
-            calculator: var_calculator,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrGuide {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_summary = <crate::api::core::HrGuideSummary>::sse_decode(deserializer);
-        let mut var_sections = <Vec<crate::api::core::HrGuideSection>>::sse_decode(deserializer);
-        let mut var_notes = <Vec<crate::api::core::HrGuideNote>>::sse_decode(deserializer);
-        let mut var_relatedTemplates = <Vec<String>>::sse_decode(deserializer);
-        let mut var_relatedFlows = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::HrGuide {
-            summary: var_summary,
-            sections: var_sections,
-            notes: var_notes,
-            related_templates: var_relatedTemplates,
-            related_flows: var_relatedFlows,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrGuideBlock {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_kind = <String>::sse_decode(deserializer);
-        let mut var_text = <Option<String>>::sse_decode(deserializer);
-        let mut var_items = <Vec<String>>::sse_decode(deserializer);
-        let mut var_instead = <Option<String>>::sse_decode(deserializer);
-        let mut var_notThis = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::HrGuideBlock {
-            kind: var_kind,
-            text: var_text,
-            items: var_items,
-            instead: var_instead,
-            not_this: var_notThis,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrGuideNote {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_jurisdiction = <String>::sse_decode(deserializer);
-        let mut var_text = <String>::sse_decode(deserializer);
-        return crate::api::core::HrGuideNote {
-            jurisdiction: var_jurisdiction,
-            text: var_text,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrGuideSection {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_heading = <String>::sse_decode(deserializer);
-        let mut var_blocks = <Vec<crate::api::core::HrGuideBlock>>::sse_decode(deserializer);
-        return crate::api::core::HrGuideSection {
-            heading: var_heading,
-            blocks: var_blocks,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrGuideSummary {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_slug = <String>::sse_decode(deserializer);
-        let mut var_title = <String>::sse_decode(deserializer);
-        let mut var_summary = <String>::sse_decode(deserializer);
-        let mut var_tag = <String>::sse_decode(deserializer);
-        let mut var_jurisdictions = <Vec<String>>::sse_decode(deserializer);
-        let mut var_readingMinutes = <Option<u32>>::sse_decode(deserializer);
-        let mut var_guide = <bool>::sse_decode(deserializer);
-        return crate::api::core::HrGuideSummary {
-            slug: var_slug,
-            title: var_title,
-            summary: var_summary,
-            tag: var_tag,
-            jurisdictions: var_jurisdictions,
-            reading_minutes: var_readingMinutes,
-            guide: var_guide,
-        };
-    }
-}
-
 impl SseDecode for crate::api::core::HrObligation {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3427,22 +2570,6 @@ impl SseDecode for crate::api::core::HrObligation {
             created_at: var_createdAt,
             pending_sync: var_pendingSync,
             sync_error: var_syncError,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrOvertimePay {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_hours = <String>::sse_decode(deserializer);
-        let mut var_threshold = <String>::sse_decode(deserializer);
-        let mut var_rate = <String>::sse_decode(deserializer);
-        let mut var_pay = <String>::sse_decode(deserializer);
-        return crate::api::core::HrOvertimePay {
-            hours: var_hours,
-            threshold: var_threshold,
-            rate: var_rate,
-            pay: var_pay,
         };
     }
 }
@@ -3509,64 +2636,6 @@ impl SseDecode for crate::api::core::HrPolicy {
     }
 }
 
-impl SseDecode for crate::api::core::HrQuestionOption {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_value = <String>::sse_decode(deserializer);
-        let mut var_label = <String>::sse_decode(deserializer);
-        return crate::api::core::HrQuestionOption {
-            value: var_value,
-            label: var_label,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrRecordSpec {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_kind = <String>::sse_decode(deserializer);
-        let mut var_module = <String>::sse_decode(deserializer);
-        let mut var_ofPerson = <bool>::sse_decode(deserializer);
-        let mut var_title = <String>::sse_decode(deserializer);
-        let mut var_insertOnly = <bool>::sse_decode(deserializer);
-        let mut var_fields = <Vec<crate::api::core::HrFieldSpec>>::sse_decode(deserializer);
-        return crate::api::core::HrRecordSpec {
-            kind: var_kind,
-            module: var_module,
-            of_person: var_ofPerson,
-            title: var_title,
-            insert_only: var_insertOnly,
-            fields: var_fields,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrRendered {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_blocks = <Vec<crate::api::core::HrDocBlock>>::sse_decode(deserializer);
-        let mut var_filled = <u32>::sse_decode(deserializer);
-        let mut var_total = <u32>::sse_decode(deserializer);
-        return crate::api::core::HrRendered {
-            blocks: var_blocks,
-            filled: var_filled,
-            total: var_total,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrSegment {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_kind = <String>::sse_decode(deserializer);
-        let mut var_text = <String>::sse_decode(deserializer);
-        return crate::api::core::HrSegment {
-            kind: var_kind,
-            text: var_text,
-        };
-    }
-}
-
 impl SseDecode for crate::api::core::HrTask {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3597,92 +2666,6 @@ impl SseDecode for crate::api::core::HrTask {
             created_at: var_createdAt,
             pending_sync: var_pendingSync,
             sync_error: var_syncError,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrTemplateCategory {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_name = <String>::sse_decode(deserializer);
-        let mut var_description = <String>::sse_decode(deserializer);
-        return crate::api::core::HrTemplateCategory {
-            id: var_id,
-            name: var_name,
-            description: var_description,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrTemplateQuestion {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_section = <String>::sse_decode(deserializer);
-        let mut var_label = <String>::sse_decode(deserializer);
-        let mut var_kind = <String>::sse_decode(deserializer);
-        let mut var_required_ = <bool>::sse_decode(deserializer);
-        let mut var_placeholder = <Option<String>>::sse_decode(deserializer);
-        let mut var_hint = <Option<String>>::sse_decode(deserializer);
-        let mut var_options = <Vec<crate::api::core::HrQuestionOption>>::sse_decode(deserializer);
-        return crate::api::core::HrTemplateQuestion {
-            id: var_id,
-            section: var_section,
-            label: var_label,
-            kind: var_kind,
-            required: var_required_,
-            placeholder: var_placeholder,
-            hint: var_hint,
-            options: var_options,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrTemplateSummary {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_tid = <String>::sse_decode(deserializer);
-        let mut var_key = <String>::sse_decode(deserializer);
-        let mut var_category = <String>::sse_decode(deserializer);
-        let mut var_name = <String>::sse_decode(deserializer);
-        let mut var_description = <String>::sse_decode(deserializer);
-        let mut var_jurisdictions = <Vec<String>>::sse_decode(deserializer);
-        let mut var_risk = <String>::sse_decode(deserializer);
-        let mut var_requiresLawyerReview = <bool>::sse_decode(deserializer);
-        let mut var_estMinutes = <Option<u32>>::sse_decode(deserializer);
-        let mut var_subject = <Option<String>>::sse_decode(deserializer);
-        let mut var_bilingual = <bool>::sse_decode(deserializer);
-        let mut var_applicability = <String>::sse_decode(deserializer);
-        let mut var_applicabilityReason = <String>::sse_decode(deserializer);
-        return crate::api::core::HrTemplateSummary {
-            tid: var_tid,
-            key: var_key,
-            category: var_category,
-            name: var_name,
-            description: var_description,
-            jurisdictions: var_jurisdictions,
-            risk: var_risk,
-            requires_lawyer_review: var_requiresLawyerReview,
-            est_minutes: var_estMinutes,
-            subject: var_subject,
-            bilingual: var_bilingual,
-            applicability: var_applicability,
-            applicability_reason: var_applicabilityReason,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::HrTerminationPay {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_weeks = <u32>::sse_decode(deserializer);
-        let mut var_weeklyWage = <String>::sse_decode(deserializer);
-        let mut var_pay = <String>::sse_decode(deserializer);
-        return crate::api::core::HrTerminationPay {
-            weeks: var_weeks,
-            weekly_wage: var_weeklyWage,
-            pay: var_pay,
         };
     }
 }
@@ -4394,182 +3377,6 @@ impl SseDecode for Vec<crate::api::core::Holding> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::core::Holding>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrAnswer> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrAnswer>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrDocBlock> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrDocBlock>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrFieldSpec> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrFieldSpec>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrFlowSummary> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrFlowSummary>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrGuideBlock> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrGuideBlock>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrGuideNote> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrGuideNote>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrGuideSection> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrGuideSection>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrGuideSummary> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrGuideSummary>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrQuestionOption> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrQuestionOption>::sse_decode(
-                deserializer,
-            ));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrRecordSpec> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrRecordSpec>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrSegment> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrSegment>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrTemplateCategory> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrTemplateCategory>::sse_decode(
-                deserializer,
-            ));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrTemplateQuestion> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrTemplateQuestion>::sse_decode(
-                deserializer,
-            ));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::HrTemplateSummary> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::HrTemplateSummary>::sse_decode(
-                deserializer,
-            ));
         }
         return ans_;
     }
@@ -6445,30 +5252,6 @@ impl SseDecode for Option<crate::api::core::Holding> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::core::Holding>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::HrOvertimePay> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::HrOvertimePay>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::HrTerminationPay> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::HrTerminationPay>::sse_decode(
-                deserializer,
-            ));
         } else {
             return None;
         }
@@ -9172,14 +7955,13 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        3 => wire__crate__api__core__hr_case_default_impl(port, ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__core__hr_finding_default_impl(port, ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__core__hr_obligation_default_impl(port, ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__core__hr_person_default_impl(port, ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__core__hr_policy_default_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__core__hr_task_default_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
-        24 => {
+        1 => wire__crate__api__core__hr_case_default_impl(port, ptr, rust_vec_len, data_len),
+        2 => wire__crate__api__core__hr_finding_default_impl(port, ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__core__hr_obligation_default_impl(port, ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__core__hr_person_default_impl(port, ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__core__hr_policy_default_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__core__hr_task_default_impl(port, ptr, rust_vec_len, data_len),
+        7 => {
             wire__crate__api__core__personal_type_codec_seam_impl(port, ptr, rust_vec_len, data_len)
         }
         _ => unreachable!(),
@@ -9194,24 +7976,6 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
-        2 => {
-            wire__crate__api__core__hr_application_status_choices_impl(ptr, rust_vec_len, data_len)
-        }
-        4 => wire__crate__api__core__hr_document_categories_impl(ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__core__hr_document_questions_impl(ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__core__hr_document_templates_impl(ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__core__hr_flows_impl(ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__core__hr_guide_impl(ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__core__hr_guides_impl(ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__core__hr_notice_weeks_impl(ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__core__hr_overtime_pay_impl(ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__core__hr_record_specs_impl(ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__core__hr_render_document_impl(ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__core__hr_termination_pay_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__core__own_model_address_impl(ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__core__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__core__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -11054,27 +9818,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Holding> for crate::api
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrAnswer> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.id.into_into_dart().into_dart(),
-            self.0.value.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrAnswer>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrAnswer>>
-    for crate::api::core::HrAnswer
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrAnswer> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::HrCase {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -11096,84 +9839,6 @@ impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api:
 impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrCase> for crate::api::core::HrCase {
     fn into_into_dart(self) -> crate::api::core::HrCase {
         self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrDocBlock> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.kind.into_into_dart().into_dart(),
-            self.0.lang.into_into_dart().into_dart(),
-            self.0.n.into_into_dart().into_dart(),
-            self.0.heading.into_into_dart().into_dart(),
-            self.0.segments.into_into_dart().into_dart(),
-            self.0.date.into_into_dart().into_dart(),
-            self.0.roles.into_into_dart().into_dart(),
-            self.0.tone.into_into_dart().into_dart(),
-            self.0.lines.into_into_dart().into_dart(),
-            self.0.align.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrDocBlock>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrDocBlock>>
-    for crate::api::core::HrDocBlock
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrDocBlock> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrDocContext> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.jurisdiction.into_into_dart().into_dart(),
-            self.0.lang.into_into_dart().into_dart(),
-            self.0.today.into_into_dart().into_dart(),
-            self.0.org_name.into_into_dart().into_dart(),
-            self.0.headcount.into_into_dart().into_dart(),
-            self.0.unionized.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrDocContext>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrDocContext>>
-    for crate::api::core::HrDocContext
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrDocContext> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrFieldSpec> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.key.into_into_dart().into_dart(),
-            self.0.kind.into_into_dart().into_dart(),
-            self.0.required.into_into_dart().into_dart(),
-            self.0.options.into_into_dart().into_dart(),
-            self.0.max.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrFieldSpec>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrFieldSpec>>
-    for crate::api::core::HrFieldSpec
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrFieldSpec> {
-        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -11204,147 +9869,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrFinding>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrFlowSummary> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.slug.into_into_dart().into_dart(),
-            self.0.title.into_into_dart().into_dart(),
-            self.0.summary.into_into_dart().into_dart(),
-            self.0.jurisdictions.into_into_dart().into_dart(),
-            self.0.est_minutes.into_into_dart().into_dart(),
-            self.0.calculator.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrFlowSummary>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrFlowSummary>>
-    for crate::api::core::HrFlowSummary
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrFlowSummary> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrGuide> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.summary.into_into_dart().into_dart(),
-            self.0.sections.into_into_dart().into_dart(),
-            self.0.notes.into_into_dart().into_dart(),
-            self.0.related_templates.into_into_dart().into_dart(),
-            self.0.related_flows.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrGuide>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrGuide>>
-    for crate::api::core::HrGuide
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrGuide> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrGuideBlock> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.kind.into_into_dart().into_dart(),
-            self.0.text.into_into_dart().into_dart(),
-            self.0.items.into_into_dart().into_dart(),
-            self.0.instead.into_into_dart().into_dart(),
-            self.0.not_this.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrGuideBlock>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrGuideBlock>>
-    for crate::api::core::HrGuideBlock
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrGuideBlock> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrGuideNote> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.jurisdiction.into_into_dart().into_dart(),
-            self.0.text.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrGuideNote>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrGuideNote>>
-    for crate::api::core::HrGuideNote
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrGuideNote> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrGuideSection> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.heading.into_into_dart().into_dart(),
-            self.0.blocks.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrGuideSection>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrGuideSection>>
-    for crate::api::core::HrGuideSection
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrGuideSection> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrGuideSummary> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.slug.into_into_dart().into_dart(),
-            self.0.title.into_into_dart().into_dart(),
-            self.0.summary.into_into_dart().into_dart(),
-            self.0.tag.into_into_dart().into_dart(),
-            self.0.jurisdictions.into_into_dart().into_dart(),
-            self.0.reading_minutes.into_into_dart().into_dart(),
-            self.0.guide.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrGuideSummary>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrGuideSummary>>
-    for crate::api::core::HrGuideSummary
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrGuideSummary> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::HrObligation {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -11372,29 +9896,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrObligation>
     for crate::api::core::HrObligation
 {
     fn into_into_dart(self) -> crate::api::core::HrObligation {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrOvertimePay {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.hours.into_into_dart().into_dart(),
-            self.threshold.into_into_dart().into_dart(),
-            self.rate.into_into_dart().into_dart(),
-            self.pay.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrOvertimePay
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrOvertimePay>
-    for crate::api::core::HrOvertimePay
-{
-    fn into_into_dart(self) -> crate::api::core::HrOvertimePay {
         self
     }
 }
@@ -11450,95 +9951,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrPolicy> for crate::ap
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrQuestionOption> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.value.into_into_dart().into_dart(),
-            self.0.label.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrQuestionOption>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrQuestionOption>>
-    for crate::api::core::HrQuestionOption
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrQuestionOption> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrRecordSpec> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.kind.into_into_dart().into_dart(),
-            self.0.module.into_into_dart().into_dart(),
-            self.0.of_person.into_into_dart().into_dart(),
-            self.0.title.into_into_dart().into_dart(),
-            self.0.insert_only.into_into_dart().into_dart(),
-            self.0.fields.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrRecordSpec>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrRecordSpec>>
-    for crate::api::core::HrRecordSpec
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrRecordSpec> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrRendered> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.blocks.into_into_dart().into_dart(),
-            self.0.filled.into_into_dart().into_dart(),
-            self.0.total.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrRendered>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrRendered>>
-    for crate::api::core::HrRendered
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrRendered> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrSegment> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.kind.into_into_dart().into_dart(),
-            self.0.text.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrSegment>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrSegment>>
-    for crate::api::core::HrSegment
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrSegment> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::HrTask {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -11562,109 +9974,6 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::HrTask {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::HrTask {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrTask> for crate::api::core::HrTask {
     fn into_into_dart(self) -> crate::api::core::HrTask {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrTemplateCategory> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.id.into_into_dart().into_dart(),
-            self.0.name.into_into_dart().into_dart(),
-            self.0.description.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrTemplateCategory>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrTemplateCategory>>
-    for crate::api::core::HrTemplateCategory
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrTemplateCategory> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrTemplateQuestion> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.id.into_into_dart().into_dart(),
-            self.0.section.into_into_dart().into_dart(),
-            self.0.label.into_into_dart().into_dart(),
-            self.0.kind.into_into_dart().into_dart(),
-            self.0.required.into_into_dart().into_dart(),
-            self.0.placeholder.into_into_dart().into_dart(),
-            self.0.hint.into_into_dart().into_dart(),
-            self.0.options.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrTemplateQuestion>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrTemplateQuestion>>
-    for crate::api::core::HrTemplateQuestion
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrTemplateQuestion> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrTemplateSummary> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.tid.into_into_dart().into_dart(),
-            self.0.key.into_into_dart().into_dart(),
-            self.0.category.into_into_dart().into_dart(),
-            self.0.name.into_into_dart().into_dart(),
-            self.0.description.into_into_dart().into_dart(),
-            self.0.jurisdictions.into_into_dart().into_dart(),
-            self.0.risk.into_into_dart().into_dart(),
-            self.0.requires_lawyer_review.into_into_dart().into_dart(),
-            self.0.est_minutes.into_into_dart().into_dart(),
-            self.0.subject.into_into_dart().into_dart(),
-            self.0.bilingual.into_into_dart().into_dart(),
-            self.0.applicability.into_into_dart().into_dart(),
-            self.0.applicability_reason.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::HrTemplateSummary>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrTemplateSummary>>
-    for crate::api::core::HrTemplateSummary
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrTemplateSummary> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrTerminationPay {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.weeks.into_into_dart().into_dart(),
-            self.weekly_wage.into_into_dart().into_dart(),
-            self.pay.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrTerminationPay
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrTerminationPay>
-    for crate::api::core::HrTerminationPay
-{
-    fn into_into_dart(self) -> crate::api::core::HrTerminationPay {
         self
     }
 }
@@ -15136,14 +13445,6 @@ impl SseEncode for crate::api::core::Holding {
     }
 }
 
-impl SseEncode for crate::api::core::HrAnswer {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.value, serializer);
-    }
-}
-
 impl SseEncode for crate::api::core::HrCase {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -15157,45 +13458,6 @@ impl SseEncode for crate::api::core::HrCase {
         <Option<String>>::sse_encode(self.created_at, serializer);
         <bool>::sse_encode(self.pending_sync, serializer);
         <Option<String>>::sse_encode(self.sync_error, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrDocBlock {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.kind, serializer);
-        <String>::sse_encode(self.lang, serializer);
-        <Option<u32>>::sse_encode(self.n, serializer);
-        <Option<String>>::sse_encode(self.heading, serializer);
-        <Vec<crate::api::core::HrSegment>>::sse_encode(self.segments, serializer);
-        <Option<String>>::sse_encode(self.date, serializer);
-        <Vec<String>>::sse_encode(self.roles, serializer);
-        <Option<String>>::sse_encode(self.tone, serializer);
-        <Option<u32>>::sse_encode(self.lines, serializer);
-        <Option<String>>::sse_encode(self.align, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrDocContext {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.jurisdiction, serializer);
-        <String>::sse_encode(self.lang, serializer);
-        <String>::sse_encode(self.today, serializer);
-        <String>::sse_encode(self.org_name, serializer);
-        <u32>::sse_encode(self.headcount, serializer);
-        <bool>::sse_encode(self.unionized, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrFieldSpec {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.key, serializer);
-        <String>::sse_encode(self.kind, serializer);
-        <bool>::sse_encode(self.required, serializer);
-        <Vec<String>>::sse_encode(self.options, serializer);
-        <Option<u32>>::sse_encode(self.max, serializer);
     }
 }
 
@@ -15216,69 +13478,6 @@ impl SseEncode for crate::api::core::HrFinding {
     }
 }
 
-impl SseEncode for crate::api::core::HrFlowSummary {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.slug, serializer);
-        <String>::sse_encode(self.title, serializer);
-        <String>::sse_encode(self.summary, serializer);
-        <Vec<String>>::sse_encode(self.jurisdictions, serializer);
-        <u32>::sse_encode(self.est_minutes, serializer);
-        <bool>::sse_encode(self.calculator, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrGuide {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <crate::api::core::HrGuideSummary>::sse_encode(self.summary, serializer);
-        <Vec<crate::api::core::HrGuideSection>>::sse_encode(self.sections, serializer);
-        <Vec<crate::api::core::HrGuideNote>>::sse_encode(self.notes, serializer);
-        <Vec<String>>::sse_encode(self.related_templates, serializer);
-        <Vec<String>>::sse_encode(self.related_flows, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrGuideBlock {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.kind, serializer);
-        <Option<String>>::sse_encode(self.text, serializer);
-        <Vec<String>>::sse_encode(self.items, serializer);
-        <Option<String>>::sse_encode(self.instead, serializer);
-        <Option<String>>::sse_encode(self.not_this, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrGuideNote {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.jurisdiction, serializer);
-        <String>::sse_encode(self.text, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrGuideSection {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.heading, serializer);
-        <Vec<crate::api::core::HrGuideBlock>>::sse_encode(self.blocks, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrGuideSummary {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.slug, serializer);
-        <String>::sse_encode(self.title, serializer);
-        <String>::sse_encode(self.summary, serializer);
-        <String>::sse_encode(self.tag, serializer);
-        <Vec<String>>::sse_encode(self.jurisdictions, serializer);
-        <Option<u32>>::sse_encode(self.reading_minutes, serializer);
-        <bool>::sse_encode(self.guide, serializer);
-    }
-}
-
 impl SseEncode for crate::api::core::HrObligation {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -15294,16 +13493,6 @@ impl SseEncode for crate::api::core::HrObligation {
         <Option<String>>::sse_encode(self.created_at, serializer);
         <bool>::sse_encode(self.pending_sync, serializer);
         <Option<String>>::sse_encode(self.sync_error, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrOvertimePay {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.hours, serializer);
-        <String>::sse_encode(self.threshold, serializer);
-        <String>::sse_encode(self.rate, serializer);
-        <String>::sse_encode(self.pay, serializer);
     }
 }
 
@@ -15342,43 +13531,6 @@ impl SseEncode for crate::api::core::HrPolicy {
     }
 }
 
-impl SseEncode for crate::api::core::HrQuestionOption {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.value, serializer);
-        <String>::sse_encode(self.label, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrRecordSpec {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.kind, serializer);
-        <String>::sse_encode(self.module, serializer);
-        <bool>::sse_encode(self.of_person, serializer);
-        <String>::sse_encode(self.title, serializer);
-        <bool>::sse_encode(self.insert_only, serializer);
-        <Vec<crate::api::core::HrFieldSpec>>::sse_encode(self.fields, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrRendered {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::core::HrDocBlock>>::sse_encode(self.blocks, serializer);
-        <u32>::sse_encode(self.filled, serializer);
-        <u32>::sse_encode(self.total, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrSegment {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.kind, serializer);
-        <String>::sse_encode(self.text, serializer);
-    }
-}
-
 impl SseEncode for crate::api::core::HrTask {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -15395,57 +13547,6 @@ impl SseEncode for crate::api::core::HrTask {
         <Option<String>>::sse_encode(self.created_at, serializer);
         <bool>::sse_encode(self.pending_sync, serializer);
         <Option<String>>::sse_encode(self.sync_error, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrTemplateCategory {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.name, serializer);
-        <String>::sse_encode(self.description, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrTemplateQuestion {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.section, serializer);
-        <String>::sse_encode(self.label, serializer);
-        <String>::sse_encode(self.kind, serializer);
-        <bool>::sse_encode(self.required, serializer);
-        <Option<String>>::sse_encode(self.placeholder, serializer);
-        <Option<String>>::sse_encode(self.hint, serializer);
-        <Vec<crate::api::core::HrQuestionOption>>::sse_encode(self.options, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrTemplateSummary {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.tid, serializer);
-        <String>::sse_encode(self.key, serializer);
-        <String>::sse_encode(self.category, serializer);
-        <String>::sse_encode(self.name, serializer);
-        <String>::sse_encode(self.description, serializer);
-        <Vec<String>>::sse_encode(self.jurisdictions, serializer);
-        <String>::sse_encode(self.risk, serializer);
-        <bool>::sse_encode(self.requires_lawyer_review, serializer);
-        <Option<u32>>::sse_encode(self.est_minutes, serializer);
-        <Option<String>>::sse_encode(self.subject, serializer);
-        <bool>::sse_encode(self.bilingual, serializer);
-        <String>::sse_encode(self.applicability, serializer);
-        <String>::sse_encode(self.applicability_reason, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::HrTerminationPay {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <u32>::sse_encode(self.weeks, serializer);
-        <String>::sse_encode(self.weekly_wage, serializer);
-        <String>::sse_encode(self.pay, serializer);
     }
 }
 
@@ -15960,146 +14061,6 @@ impl SseEncode for Vec<crate::api::core::Holding> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::core::Holding>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrAnswer> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrAnswer>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrDocBlock> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrDocBlock>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrFieldSpec> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrFieldSpec>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrFlowSummary> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrFlowSummary>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrGuideBlock> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrGuideBlock>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrGuideNote> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrGuideNote>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrGuideSection> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrGuideSection>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrGuideSummary> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrGuideSummary>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrQuestionOption> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrQuestionOption>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrRecordSpec> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrRecordSpec>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrSegment> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrSegment>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrTemplateCategory> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrTemplateCategory>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrTemplateQuestion> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrTemplateQuestion>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::HrTemplateSummary> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::HrTemplateSummary>::sse_encode(item, serializer);
         }
     }
 }
@@ -17615,26 +15576,6 @@ impl SseEncode for Option<crate::api::core::Holding> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::core::Holding>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::HrOvertimePay> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::HrOvertimePay>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::HrTerminationPay> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::HrTerminationPay>::sse_encode(value, serializer);
         }
     }
 }
