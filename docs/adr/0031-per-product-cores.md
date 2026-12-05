@@ -572,6 +572,16 @@ slice narrows the ownership boundary without moving Press's rules or
 changing either adapter. No WebAssembly size change is expected because no
 adapter calls the facade yet.
 
+2026-12-05 — Press is the second workspace product with a generated
+Flutter product surface. Its app opens `RustLibPress`/`PressCore`; the
+generated bridge carries Press's methods plus shared account, sync, vault and
+assistant methods instead of every product's typed stubs. Press product
+records still use the monolithic generated Dart type identities while both
+surfaces compile during the migration. The measured Press WebAssembly
+runtime is 4,150,678 bytes (gzip 1,530,643), down 1,815,734 bytes from the
+typed-stub measurement of 5,966,412. Press's monolithic compatibility
+methods, UniFFI product object and other products remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

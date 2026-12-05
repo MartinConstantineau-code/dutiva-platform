@@ -18282,7 +18282,7 @@ pub struct PressCampaign {
 }
 
 #[cfg(feature = "press")]
-fn press_campaign_out(x: dutiva_core::press::PressCampaign) -> PressCampaign {
+pub(crate) fn press_campaign_out(x: dutiva_core::press::PressCampaign) -> PressCampaign {
     PressCampaign {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -18299,7 +18299,7 @@ fn press_campaign_out(x: dutiva_core::press::PressCampaign) -> PressCampaign {
 }
 
 #[cfg(feature = "press")]
-fn press_campaign_in(x: PressCampaign) -> dutiva_core::press::PressCampaign {
+pub(crate) fn press_campaign_in(x: PressCampaign) -> dutiva_core::press::PressCampaign {
     dutiva_core::press::PressCampaign {
         id: x.id,
         name: x.name,
@@ -18350,7 +18350,7 @@ pub struct PressContent {
 }
 
 #[cfg(feature = "press")]
-fn press_content_out(x: dutiva_core::press::PressContent) -> PressContent {
+pub(crate) fn press_content_out(x: dutiva_core::press::PressContent) -> PressContent {
     PressContent {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -18371,7 +18371,7 @@ fn press_content_out(x: dutiva_core::press::PressContent) -> PressContent {
 }
 
 #[cfg(feature = "press")]
-fn press_content_in(x: PressContent) -> dutiva_core::press::PressContent {
+pub(crate) fn press_content_in(x: PressContent) -> dutiva_core::press::PressContent {
     dutiva_core::press::PressContent {
         id: x.id,
         campaign_id: x.campaign_id,
@@ -18424,7 +18424,7 @@ pub struct PressRelease {
 }
 
 #[cfg(feature = "press")]
-fn press_release_out(x: dutiva_core::press::PressRelease) -> PressRelease {
+pub(crate) fn press_release_out(x: dutiva_core::press::PressRelease) -> PressRelease {
     PressRelease {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -18444,7 +18444,7 @@ fn press_release_out(x: dutiva_core::press::PressRelease) -> PressRelease {
 }
 
 #[cfg(feature = "press")]
-fn press_release_in(x: PressRelease) -> dutiva_core::press::PressRelease {
+pub(crate) fn press_release_in(x: PressRelease) -> dutiva_core::press::PressRelease {
     dutiva_core::press::PressRelease {
         id: x.id,
         campaign_id: x.campaign_id,
@@ -18486,7 +18486,7 @@ pub struct PressOutlet {
 }
 
 #[cfg(feature = "press")]
-fn press_outlet_out(x: dutiva_core::press::PressOutlet) -> PressOutlet {
+pub(crate) fn press_outlet_out(x: dutiva_core::press::PressOutlet) -> PressOutlet {
     PressOutlet {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -18501,7 +18501,7 @@ fn press_outlet_out(x: dutiva_core::press::PressOutlet) -> PressOutlet {
 }
 
 #[cfg(feature = "press")]
-fn press_outlet_in(x: PressOutlet) -> dutiva_core::press::PressOutlet {
+pub(crate) fn press_outlet_in(x: PressOutlet) -> dutiva_core::press::PressOutlet {
     dutiva_core::press::PressOutlet {
         id: x.id,
         name: x.name,
@@ -18536,7 +18536,7 @@ pub struct PressContact {
 }
 
 #[cfg(feature = "press")]
-fn press_contact_out(x: dutiva_core::press::PressContact) -> PressContact {
+pub(crate) fn press_contact_out(x: dutiva_core::press::PressContact) -> PressContact {
     PressContact {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -18550,7 +18550,7 @@ fn press_contact_out(x: dutiva_core::press::PressContact) -> PressContact {
 }
 
 #[cfg(feature = "press")]
-fn press_contact_in(x: PressContact) -> dutiva_core::press::PressContact {
+pub(crate) fn press_contact_in(x: PressContact) -> dutiva_core::press::PressContact {
     dutiva_core::press::PressContact {
         id: x.id,
         outlet_id: x.outlet_id,
@@ -18596,7 +18596,7 @@ pub struct PressPitch {
 }
 
 #[cfg(feature = "press")]
-fn press_pitch_out(x: dutiva_core::press::PressPitch) -> PressPitch {
+pub(crate) fn press_pitch_out(x: dutiva_core::press::PressPitch) -> PressPitch {
     PressPitch {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -18616,7 +18616,7 @@ fn press_pitch_out(x: dutiva_core::press::PressPitch) -> PressPitch {
 }
 
 #[cfg(feature = "press")]
-fn press_pitch_in(x: PressPitch) -> dutiva_core::press::PressPitch {
+pub(crate) fn press_pitch_in(x: PressPitch) -> dutiva_core::press::PressPitch {
     dutiva_core::press::PressPitch {
         id: x.id,
         contact_id: x.contact_id,
@@ -18662,7 +18662,7 @@ pub struct PressMention {
 }
 
 #[cfg(feature = "press")]
-fn press_mention_out(x: dutiva_core::press::PressMention) -> PressMention {
+pub(crate) fn press_mention_out(x: dutiva_core::press::PressMention) -> PressMention {
     PressMention {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -18679,7 +18679,7 @@ fn press_mention_out(x: dutiva_core::press::PressMention) -> PressMention {
 }
 
 #[cfg(feature = "press")]
-fn press_mention_in(x: PressMention) -> dutiva_core::press::PressMention {
+pub(crate) fn press_mention_in(x: PressMention) -> dutiva_core::press::PressMention {
     dutiva_core::press::PressMention {
         id: x.id,
         outlet_id: x.outlet_id,
@@ -18695,7 +18695,7 @@ fn press_mention_in(x: PressMention) -> dutiva_core::press::PressMention {
 }
 
 #[cfg(feature = "press")]
-fn press_membership_out(m: dutiva_core::press::PressMembership) -> PressMembership {
+pub(crate) fn press_membership_out(m: dutiva_core::press::PressMembership) -> PressMembership {
     PressMembership {
         manages: m.manages(),
         organization_id: m.organization_id,
@@ -18706,7 +18706,7 @@ fn press_membership_out(m: dutiva_core::press::PressMembership) -> PressMembersh
 }
 
 #[cfg(feature = "press")]
-fn press_door_out(d: dutiva_core::press::PressDoor) -> PressDoor {
+pub(crate) fn press_door_out(d: dutiva_core::press::PressDoor) -> PressDoor {
     match d {
         dutiva_core::press::PressDoor::Member(m) => PressDoor {
             needs_organization: false,
@@ -18739,7 +18739,7 @@ pub struct PressList {
 }
 
 #[cfg(feature = "press")]
-fn press_list_out(x: dutiva_core::press_desk::PressList) -> PressList {
+pub(crate) fn press_list_out(x: dutiva_core::press_desk::PressList) -> PressList {
     PressList {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -18751,7 +18751,7 @@ fn press_list_out(x: dutiva_core::press_desk::PressList) -> PressList {
 }
 
 #[cfg(feature = "press")]
-fn press_list_in(x: PressList) -> dutiva_core::press_desk::PressList {
+pub(crate) fn press_list_in(x: PressList) -> dutiva_core::press_desk::PressList {
     dutiva_core::press_desk::PressList {
         id: x.id,
         name: x.name,
@@ -18777,7 +18777,9 @@ pub struct PressListMember {
 }
 
 #[cfg(feature = "press")]
-fn press_list_member_out(x: dutiva_core::press_desk::PressListMember) -> PressListMember {
+pub(crate) fn press_list_member_out(
+    x: dutiva_core::press_desk::PressListMember,
+) -> PressListMember {
     PressListMember {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -18809,7 +18811,7 @@ pub struct PressKeyword {
 }
 
 #[cfg(feature = "press")]
-fn press_keyword_out(x: dutiva_core::press_desk::PressKeyword) -> PressKeyword {
+pub(crate) fn press_keyword_out(x: dutiva_core::press_desk::PressKeyword) -> PressKeyword {
     PressKeyword {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -18823,7 +18825,7 @@ fn press_keyword_out(x: dutiva_core::press_desk::PressKeyword) -> PressKeyword {
 }
 
 #[cfg(feature = "press")]
-fn press_keyword_in(x: PressKeyword) -> dutiva_core::press_desk::PressKeyword {
+pub(crate) fn press_keyword_in(x: PressKeyword) -> dutiva_core::press_desk::PressKeyword {
     dutiva_core::press_desk::PressKeyword {
         id: x.id,
         keyword: x.keyword,
@@ -18861,7 +18863,7 @@ pub struct PressGeoPrompt {
 }
 
 #[cfg(feature = "press")]
-fn press_geo_prompt_out(x: dutiva_core::press_desk::PressGeoPrompt) -> PressGeoPrompt {
+pub(crate) fn press_geo_prompt_out(x: dutiva_core::press_desk::PressGeoPrompt) -> PressGeoPrompt {
     PressGeoPrompt {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -18877,7 +18879,7 @@ fn press_geo_prompt_out(x: dutiva_core::press_desk::PressGeoPrompt) -> PressGeoP
 }
 
 #[cfg(feature = "press")]
-fn press_geo_prompt_in(x: PressGeoPrompt) -> dutiva_core::press_desk::PressGeoPrompt {
+pub(crate) fn press_geo_prompt_in(x: PressGeoPrompt) -> dutiva_core::press_desk::PressGeoPrompt {
     dutiva_core::press_desk::PressGeoPrompt {
         id: x.id,
         prompt: x.prompt,
@@ -18911,7 +18913,7 @@ pub struct PressFeed {
 }
 
 #[cfg(feature = "press")]
-fn press_feed_out(x: dutiva_core::press_desk::PressFeed) -> PressFeed {
+pub(crate) fn press_feed_out(x: dutiva_core::press_desk::PressFeed) -> PressFeed {
     PressFeed {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -18924,7 +18926,7 @@ fn press_feed_out(x: dutiva_core::press_desk::PressFeed) -> PressFeed {
 }
 
 #[cfg(feature = "press")]
-fn press_feed_in(x: PressFeed) -> dutiva_core::press_desk::PressFeed {
+pub(crate) fn press_feed_in(x: PressFeed) -> dutiva_core::press_desk::PressFeed {
     dutiva_core::press_desk::PressFeed {
         id: x.id,
         url: x.url,
@@ -18959,7 +18961,7 @@ pub struct PressBrief {
 }
 
 #[cfg(feature = "press")]
-fn press_brief_out(x: dutiva_core::press_desk::PressBrief) -> PressBrief {
+pub(crate) fn press_brief_out(x: dutiva_core::press_desk::PressBrief) -> PressBrief {
     PressBrief {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -18974,7 +18976,7 @@ fn press_brief_out(x: dutiva_core::press_desk::PressBrief) -> PressBrief {
 }
 
 #[cfg(feature = "press")]
-fn press_brief_in(x: PressBrief) -> dutiva_core::press_desk::PressBrief {
+pub(crate) fn press_brief_in(x: PressBrief) -> dutiva_core::press_desk::PressBrief {
     dutiva_core::press_desk::PressBrief {
         id: x.id,
         kind: x.kind,
@@ -19011,7 +19013,7 @@ pub struct PressAsset {
 }
 
 #[cfg(feature = "press")]
-fn press_asset_out(x: dutiva_core::press_desk::PressAsset) -> PressAsset {
+pub(crate) fn press_asset_out(x: dutiva_core::press_desk::PressAsset) -> PressAsset {
     PressAsset {
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
@@ -19026,7 +19028,7 @@ fn press_asset_out(x: dutiva_core::press_desk::PressAsset) -> PressAsset {
 }
 
 #[cfg(feature = "press")]
-fn press_asset_in(x: PressAsset) -> dutiva_core::press_desk::PressAsset {
+pub(crate) fn press_asset_in(x: PressAsset) -> dutiva_core::press_desk::PressAsset {
     dutiva_core::press_desk::PressAsset {
         id: x.id,
         kind: x.kind,
