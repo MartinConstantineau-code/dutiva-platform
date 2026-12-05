@@ -452,6 +452,12 @@ shapes are unchanged apart from documentation and ordering. HR's rebuilt
 release WebAssembly is 8,941,758 bytes (2,901,695 after gzip), 112,905 below
 the typed-stub measurement.
 
+2026-12-05 — HR's action exact-shape records move into `dutiva-types`:
+proposed actions, action items and outcomes. Both adapters pass them straight
+through, including Advisor replies' nested action cards. HR's rebuilt release
+WebAssembly is 8,941,128 bytes (2,901,466 after gzip), 113,535 below the
+typed-stub measurement.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
