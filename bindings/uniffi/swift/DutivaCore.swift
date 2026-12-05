@@ -33666,7 +33666,7 @@ public struct HrModelProvider: Equatable, Hashable {
      */
     public var baseUrl: String?
     /**
-     * The secret holding its key (its name; never the key).
+     * Its key is an edge-function secret (its name; never the key).
      */
     public var secretName: String?
     /**
@@ -33694,7 +33694,7 @@ public struct HrModelProvider: Equatable, Hashable {
          * Its OpenAI-compatible address, if any.
          */baseUrl: String?, 
         /**
-         * The secret holding its key (its name; never the key).
+         * Its key is an edge-function secret (its name; never the key).
          */secretName: String?, 
         /**
          * In use.
@@ -33773,11 +33773,11 @@ public struct HrModelRoute: Equatable, Hashable {
      */
     public var id: String
     /**
-     * Which call resolves it.
+     * Which call resolves it (`advisor_chat`).
      */
     public var routeKey: String
     /**
-     * What it does.
+     * What it does (`chat`…).
      */
     public var operation: String
     /**
@@ -33804,10 +33804,10 @@ public struct HrModelRoute: Equatable, Hashable {
          * Its id.
          */id: String, 
         /**
-         * Which call resolves it.
+         * Which call resolves it (`advisor_chat`).
          */routeKey: String, 
         /**
-         * What it does.
+         * What it does (`chat`…).
          */operation: String, 
         /**
          * The provider it points at.

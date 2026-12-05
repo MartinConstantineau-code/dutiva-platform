@@ -42112,7 +42112,7 @@ data class HrModelProvider (
     var `baseUrl`: kotlin.String?
     , 
     /**
-     * The secret holding its key (its name; never the key).
+     * Its key is an edge-function secret (its name; never the key).
      */
     var `secretName`: kotlin.String?
     , 
@@ -42184,12 +42184,12 @@ data class HrModelRoute (
     var `id`: kotlin.String
     , 
     /**
-     * Which call resolves it.
+     * Which call resolves it (`advisor_chat`).
      */
     var `routeKey`: kotlin.String
     , 
     /**
-     * What it does.
+     * What it does (`chat`…).
      */
     var `operation`: kotlin.String
     , 

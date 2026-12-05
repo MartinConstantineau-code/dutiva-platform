@@ -182,3 +182,41 @@ pub struct HrActionOutcome {
     /// What it touched, or the first records a read found.
     pub items: Vec<HrActionItem>,
 }
+
+/// A model provider the Advisor's routes may use.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrModelProvider {
+    /// Its id.
+    pub id: String,
+    /// Its name as shown.
+    pub name: String,
+    /// `local`, `openai`… as the server records it.
+    pub kind: String,
+    /// Its OpenAI-compatible address, if any.
+    pub base_url: Option<String>,
+    /// Its key is an edge-function secret (its name; never the key).
+    pub secret_name: Option<String>,
+    /// In use.
+    pub active: bool,
+    /// What it accepts: `text`, `image`, `document`.
+    pub modalities: Vec<String>,
+}
+
+/// One of the server's model routes (`advisor_chat`…).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrModelRoute {
+    /// Its id.
+    pub id: String,
+    /// Which call resolves it (`advisor_chat`).
+    pub route_key: String,
+    /// What it does (`chat`…).
+    pub operation: String,
+    /// The provider it points at.
+    pub provider_id: Option<String>,
+    /// The model it asks for.
+    pub model_name: String,
+    /// In use.
+    pub active: bool,
+    /// What it accepts.
+    pub modalities: Vec<String>,
+}
