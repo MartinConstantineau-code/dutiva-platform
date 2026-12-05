@@ -8,7 +8,7 @@
 //   flutter run -t integration_test/four_places_preview.dart -d <device> \
 //     --dart-define=LANG=fr --dart-define=DARK=true
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_wellness/main.dart';
 import 'package:dutiva_wellness/settings.dart';
 import 'package:dutiva_wellness/vault.dart';

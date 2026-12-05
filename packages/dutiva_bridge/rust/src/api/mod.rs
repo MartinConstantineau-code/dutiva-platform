@@ -27,4 +27,5 @@ pub mod ops;
 #[cfg(feature = "hr")]
 pub mod hr;
 
+#[cfg(feature = "wellness")]
 pub mod wellness_voice;
