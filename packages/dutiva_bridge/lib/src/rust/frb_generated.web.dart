@@ -323,22 +323,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SharedCheckin dco_decode_box_autoadd_shared_checkin(dynamic raw);
 
   @protected
-  Steady dco_decode_box_autoadd_steady(dynamic raw);
-
-  @protected
   SyncResult dco_decode_box_autoadd_sync_result(dynamic raw);
-
-  @protected
-  Tally dco_decode_box_autoadd_tally(dynamic raw);
-
-  @protected
-  TallyMessage dco_decode_box_autoadd_tally_message(dynamic raw);
-
-  @protected
-  TallySuggestion dco_decode_box_autoadd_tally_suggestion(dynamic raw);
-
-  @protected
-  TallyThread dco_decode_box_autoadd_tally_thread(dynamic raw);
 
   @protected
   TopicView dco_decode_box_autoadd_topic_view(dynamic raw);
@@ -555,12 +540,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ReviewTopic> dco_decode_list_review_topic(dynamic raw);
-
-  @protected
-  List<TallySuggestion> dco_decode_list_tally_suggestion(dynamic raw);
-
-  @protected
-  List<TallyThread> dco_decode_list_tally_thread(dynamic raw);
 
   @protected
   LiveEvent dco_decode_live_event(dynamic raw);
@@ -903,22 +882,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SharedCheckin? dco_decode_opt_box_autoadd_shared_checkin(dynamic raw);
 
   @protected
-  Steady? dco_decode_opt_box_autoadd_steady(dynamic raw);
-
-  @protected
   SyncResult? dco_decode_opt_box_autoadd_sync_result(dynamic raw);
-
-  @protected
-  Tally? dco_decode_opt_box_autoadd_tally(dynamic raw);
-
-  @protected
-  TallyMessage? dco_decode_opt_box_autoadd_tally_message(dynamic raw);
-
-  @protected
-  TallySuggestion? dco_decode_opt_box_autoadd_tally_suggestion(dynamic raw);
-
-  @protected
-  TallyThread? dco_decode_opt_box_autoadd_tally_thread(dynamic raw);
 
   @protected
   TopicView? dco_decode_opt_box_autoadd_topic_view(dynamic raw);
@@ -990,22 +954,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SharedCheckin dco_decode_shared_checkin(dynamic raw);
 
   @protected
-  Steady dco_decode_steady(dynamic raw);
-
-  @protected
   SyncResult dco_decode_sync_result(dynamic raw);
-
-  @protected
-  Tally dco_decode_tally(dynamic raw);
-
-  @protected
-  TallyMessage dco_decode_tally_message(dynamic raw);
-
-  @protected
-  TallySuggestion dco_decode_tally_suggestion(dynamic raw);
-
-  @protected
-  TallyThread dco_decode_tally_thread(dynamic raw);
 
   @protected
   TopicView dco_decode_topic_view(dynamic raw);
@@ -1397,26 +1346,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  Steady sse_decode_box_autoadd_steady(SseDeserializer deserializer);
-
-  @protected
   SyncResult sse_decode_box_autoadd_sync_result(SseDeserializer deserializer);
-
-  @protected
-  Tally sse_decode_box_autoadd_tally(SseDeserializer deserializer);
-
-  @protected
-  TallyMessage sse_decode_box_autoadd_tally_message(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  TallySuggestion sse_decode_box_autoadd_tally_suggestion(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  TallyThread sse_decode_box_autoadd_tally_thread(SseDeserializer deserializer);
 
   @protected
   TopicView sse_decode_box_autoadd_topic_view(SseDeserializer deserializer);
@@ -1659,14 +1589,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ReviewTopic> sse_decode_list_review_topic(SseDeserializer deserializer);
-
-  @protected
-  List<TallySuggestion> sse_decode_list_tally_suggestion(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<TallyThread> sse_decode_list_tally_thread(SseDeserializer deserializer);
 
   @protected
   LiveEvent sse_decode_live_event(SseDeserializer deserializer);
@@ -2137,28 +2059,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  Steady? sse_decode_opt_box_autoadd_steady(SseDeserializer deserializer);
-
-  @protected
   SyncResult? sse_decode_opt_box_autoadd_sync_result(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Tally? sse_decode_opt_box_autoadd_tally(SseDeserializer deserializer);
-
-  @protected
-  TallyMessage? sse_decode_opt_box_autoadd_tally_message(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  TallySuggestion? sse_decode_opt_box_autoadd_tally_suggestion(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  TallyThread? sse_decode_opt_box_autoadd_tally_thread(
     SseDeserializer deserializer,
   );
 
@@ -2238,22 +2139,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SharedCheckin sse_decode_shared_checkin(SseDeserializer deserializer);
 
   @protected
-  Steady sse_decode_steady(SseDeserializer deserializer);
-
-  @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer);
-
-  @protected
-  Tally sse_decode_tally(SseDeserializer deserializer);
-
-  @protected
-  TallyMessage sse_decode_tally_message(SseDeserializer deserializer);
-
-  @protected
-  TallySuggestion sse_decode_tally_suggestion(SseDeserializer deserializer);
-
-  @protected
-  TallyThread sse_decode_tally_thread(SseDeserializer deserializer);
 
   @protected
   TopicView sse_decode_topic_view(SseDeserializer deserializer);
@@ -2799,32 +2685,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_steady(Steady self, SseSerializer serializer);
-
-  @protected
   void sse_encode_box_autoadd_sync_result(
     SyncResult self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_tally(Tally self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_tally_message(
-    TallyMessage self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_tally_suggestion(
-    TallySuggestion self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_tally_thread(
-    TallyThread self,
     SseSerializer serializer,
   );
 
@@ -3155,18 +3017,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_review_topic(
     List<ReviewTopic> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_tally_suggestion(
-    List<TallySuggestion> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_tally_thread(
-    List<TallyThread> self,
     SseSerializer serializer,
   );
 
@@ -3762,35 +3612,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_steady(
-    Steady? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_sync_result(
     SyncResult? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_tally(Tally? self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_opt_box_autoadd_tally_message(
-    TallyMessage? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_tally_suggestion(
-    TallySuggestion? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_tally_thread(
-    TallyThread? self,
     SseSerializer serializer,
   );
 
@@ -3882,25 +3705,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_shared_checkin(SharedCheckin self, SseSerializer serializer);
 
   @protected
-  void sse_encode_steady(Steady self, SseSerializer serializer);
-
-  @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_tally(Tally self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_tally_message(TallyMessage self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_tally_suggestion(
-    TallySuggestion self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_tally_thread(TallyThread self, SseSerializer serializer);
 
   @protected
   void sse_encode_topic_view(TopicView self, SseSerializer serializer);

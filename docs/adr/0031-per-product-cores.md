@@ -806,6 +806,11 @@ alert records. Their generated Dart types are product-owned end to end; the
 transitional monolith no longer re-exports Invest's `dutiva-types` input
 records, avoiding split type identity.
 
+2026-12-05 — Invest's type split is complete. Steadying and Tally records
+move into `api/invest.rs`; the only Invest types still canonicalized through
+the transitional monolith are the genuinely shared failure, sync, memory and
+local-assistant records.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

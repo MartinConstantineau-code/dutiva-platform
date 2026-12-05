@@ -1771,32 +1771,6 @@ impl SseDecode for Vec<crate::api::core::ReviewTopic> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::TallySuggestion> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::TallySuggestion>::sse_decode(
-                deserializer,
-            ));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::TallyThread> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::TallyThread>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
 impl SseDecode for crate::api::core::LiveEvent {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3195,68 +3169,11 @@ impl SseDecode for Option<crate::api::core::SharedCheckin> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::Steady> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::Steady>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
 impl SseDecode for Option<crate::api::core::SyncResult> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::core::SyncResult>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::Tally> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::Tally>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::TallyMessage> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::TallyMessage>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::TallySuggestion> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::TallySuggestion>::sse_decode(
-                deserializer,
-            ));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::core::TallyThread> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::TallyThread>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -3424,14 +3341,7 @@ impl SseDecode for crate::api::core::PersonalTypeCodecSeam {
         let mut var_memory = <Option<crate::api::core::Memory>>::sse_decode(deserializer);
         let mut var_newMemory = <Option<crate::api::core::NewMemory>>::sse_decode(deserializer);
         let mut var_ownModel = <Option<crate::api::core::OwnModel>>::sse_decode(deserializer);
-        let mut var_steady = <Option<crate::api::core::Steady>>::sse_decode(deserializer);
         let mut var_syncResult = <Option<crate::api::core::SyncResult>>::sse_decode(deserializer);
-        let mut var_tally = <Option<crate::api::core::Tally>>::sse_decode(deserializer);
-        let mut var_tallyMessage =
-            <Option<crate::api::core::TallyMessage>>::sse_decode(deserializer);
-        let mut var_tallySuggestion =
-            <Option<crate::api::core::TallySuggestion>>::sse_decode(deserializer);
-        let mut var_tallyThread = <Option<crate::api::core::TallyThread>>::sse_decode(deserializer);
         let mut var_biText = <Option<crate::api::core::BiText>>::sse_decode(deserializer);
         let mut var_blockedMember =
             <Option<crate::api::core::BlockedMember>>::sse_decode(deserializer);
@@ -3552,12 +3462,7 @@ impl SseDecode for crate::api::core::PersonalTypeCodecSeam {
             memory: var_memory,
             new_memory: var_newMemory,
             own_model: var_ownModel,
-            steady: var_steady,
             sync_result: var_syncResult,
-            tally: var_tally,
-            tally_message: var_tallyMessage,
-            tally_suggestion: var_tallySuggestion,
-            tally_thread: var_tallyThread,
             bi_text: var_biText,
             blocked_member: var_blockedMember,
             checkin: var_checkin,
@@ -3903,28 +3808,6 @@ impl SseDecode for crate::api::core::SharedCheckin {
     }
 }
 
-impl SseDecode for crate::api::core::Steady {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_day = <String>::sse_decode(deserializer);
-        let mut var_feeling = <Option<String>>::sse_decode(deserializer);
-        let mut var_ask = <bool>::sse_decode(deserializer);
-        let mut var_amountsHidden = <bool>::sse_decode(deserializer);
-        let mut var_amountsShownToday = <bool>::sse_decode(deserializer);
-        let mut var_checkinOn = <bool>::sse_decode(deserializer);
-        let mut var_hideAmounts = <bool>::sse_decode(deserializer);
-        return crate::api::core::Steady {
-            day: var_day,
-            feeling: var_feeling,
-            ask: var_ask,
-            amounts_hidden: var_amountsHidden,
-            amounts_shown_today: var_amountsShownToday,
-            checkin_on: var_checkinOn,
-            hide_amounts: var_hideAmounts,
-        };
-    }
-}
-
 impl SseDecode for crate::api::core::SyncResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3937,85 +3820,6 @@ impl SseDecode for crate::api::core::SyncResult {
             rejected: var_rejected,
             accounts: var_accounts,
             events: var_events,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::Tally {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_threads = <Vec<crate::api::core::TallyThread>>::sse_decode(deserializer);
-        let mut var_suggestions =
-            <Vec<crate::api::core::TallySuggestion>>::sse_decode(deserializer);
-        let mut var_readAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::Tally {
-            threads: var_threads,
-            suggestions: var_suggestions,
-            read_at: var_readAt,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::TallyMessage {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_role = <String>::sse_decode(deserializer);
-        let mut var_text = <String>::sse_decode(deserializer);
-        let mut var_proposed = <u32>::sse_decode(deserializer);
-        let mut var_warnings = <Vec<String>>::sse_decode(deserializer);
-        let mut var_undone = <bool>::sse_decode(deserializer);
-        let mut var_canUndo = <bool>::sse_decode(deserializer);
-        let mut var_feedback = <Option<String>>::sse_decode(deserializer);
-        let mut var_crisis = <bool>::sse_decode(deserializer);
-        let mut var_createdAt = <String>::sse_decode(deserializer);
-        return crate::api::core::TallyMessage {
-            id: var_id,
-            role: var_role,
-            text: var_text,
-            proposed: var_proposed,
-            warnings: var_warnings,
-            undone: var_undone,
-            can_undo: var_canUndo,
-            feedback: var_feedback,
-            crisis: var_crisis,
-            created_at: var_createdAt,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::TallySuggestion {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_kind = <String>::sse_decode(deserializer);
-        let mut var_title = <String>::sse_decode(deserializer);
-        let mut var_payload = <String>::sse_decode(deserializer);
-        let mut var_createdAt = <String>::sse_decode(deserializer);
-        return crate::api::core::TallySuggestion {
-            id: var_id,
-            kind: var_kind,
-            title: var_title,
-            payload: var_payload,
-            created_at: var_createdAt,
-        };
-    }
-}
-
-impl SseDecode for crate::api::core::TallyThread {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_title = <String>::sse_decode(deserializer);
-        let mut var_updatedAt = <String>::sse_decode(deserializer);
-        let mut var_closed = <bool>::sse_decode(deserializer);
-        let mut var_onDevice = <bool>::sse_decode(deserializer);
-        return crate::api::core::TallyThread {
-            id: var_id,
-            title: var_title,
-            updated_at: var_updatedAt,
-            closed: var_closed,
-            on_device: var_onDevice,
         };
     }
 }
@@ -5820,12 +5624,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PersonalTypeCodecSeam {
             self.memory.into_into_dart().into_dart(),
             self.new_memory.into_into_dart().into_dart(),
             self.own_model.into_into_dart().into_dart(),
-            self.steady.into_into_dart().into_dart(),
             self.sync_result.into_into_dart().into_dart(),
-            self.tally.into_into_dart().into_dart(),
-            self.tally_message.into_into_dart().into_dart(),
-            self.tally_suggestion.into_into_dart().into_dart(),
-            self.tally_thread.into_into_dart().into_dart(),
             self.bi_text.into_into_dart().into_dart(),
             self.blocked_member.into_into_dart().into_dart(),
             self.checkin.into_into_dart().into_dart(),
@@ -6231,27 +6030,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SharedCheckin>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::Steady {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.day.into_into_dart().into_dart(),
-            self.feeling.into_into_dart().into_dart(),
-            self.ask.into_into_dart().into_dart(),
-            self.amounts_hidden.into_into_dart().into_dart(),
-            self.amounts_shown_today.into_into_dart().into_dart(),
-            self.checkin_on.into_into_dart().into_dart(),
-            self.hide_amounts.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Steady {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Steady> for crate::api::core::Steady {
-    fn into_into_dart(self) -> crate::api::core::Steady {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::SyncResult {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -6268,97 +6046,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SyncResult>
     for crate::api::core::SyncResult
 {
     fn into_into_dart(self) -> crate::api::core::SyncResult {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::Tally {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.threads.into_into_dart().into_dart(),
-            self.suggestions.into_into_dart().into_dart(),
-            self.read_at.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Tally {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Tally> for crate::api::core::Tally {
-    fn into_into_dart(self) -> crate::api::core::Tally {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::TallyMessage {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.role.into_into_dart().into_dart(),
-            self.text.into_into_dart().into_dart(),
-            self.proposed.into_into_dart().into_dart(),
-            self.warnings.into_into_dart().into_dart(),
-            self.undone.into_into_dart().into_dart(),
-            self.can_undo.into_into_dart().into_dart(),
-            self.feedback.into_into_dart().into_dart(),
-            self.crisis.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::TallyMessage
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::TallyMessage>
-    for crate::api::core::TallyMessage
-{
-    fn into_into_dart(self) -> crate::api::core::TallyMessage {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::TallySuggestion {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.payload.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::TallySuggestion
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::TallySuggestion>
-    for crate::api::core::TallySuggestion
-{
-    fn into_into_dart(self) -> crate::api::core::TallySuggestion {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::TallyThread {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.updated_at.into_into_dart().into_dart(),
-            self.closed.into_into_dart().into_dart(),
-            self.on_device.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::TallyThread {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::TallyThread>
-    for crate::api::core::TallyThread
-{
-    fn into_into_dart(self) -> crate::api::core::TallyThread {
         self
     }
 }
@@ -7288,26 +6975,6 @@ impl SseEncode for Vec<crate::api::core::ReviewTopic> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::core::ReviewTopic>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::TallySuggestion> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::TallySuggestion>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<crate::api::core::TallyThread> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::core::TallyThread>::sse_encode(item, serializer);
         }
     }
 }
@@ -8470,62 +8137,12 @@ impl SseEncode for Option<crate::api::core::SharedCheckin> {
     }
 }
 
-impl SseEncode for Option<crate::api::core::Steady> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::Steady>::sse_encode(value, serializer);
-        }
-    }
-}
-
 impl SseEncode for Option<crate::api::core::SyncResult> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::core::SyncResult>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::Tally> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::Tally>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::TallyMessage> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::TallyMessage>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::TallySuggestion> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::TallySuggestion>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<crate::api::core::TallyThread> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <crate::api::core::TallyThread>::sse_encode(value, serializer);
         }
     }
 }
@@ -8642,12 +8259,7 @@ impl SseEncode for crate::api::core::PersonalTypeCodecSeam {
         <Option<crate::api::core::Memory>>::sse_encode(self.memory, serializer);
         <Option<crate::api::core::NewMemory>>::sse_encode(self.new_memory, serializer);
         <Option<crate::api::core::OwnModel>>::sse_encode(self.own_model, serializer);
-        <Option<crate::api::core::Steady>>::sse_encode(self.steady, serializer);
         <Option<crate::api::core::SyncResult>>::sse_encode(self.sync_result, serializer);
-        <Option<crate::api::core::Tally>>::sse_encode(self.tally, serializer);
-        <Option<crate::api::core::TallyMessage>>::sse_encode(self.tally_message, serializer);
-        <Option<crate::api::core::TallySuggestion>>::sse_encode(self.tally_suggestion, serializer);
-        <Option<crate::api::core::TallyThread>>::sse_encode(self.tally_thread, serializer);
         <Option<crate::api::core::BiText>>::sse_encode(self.bi_text, serializer);
         <Option<crate::api::core::BlockedMember>>::sse_encode(self.blocked_member, serializer);
         <Option<crate::api::core::Checkin>>::sse_encode(self.checkin, serializer);
@@ -8898,19 +8510,6 @@ impl SseEncode for crate::api::core::SharedCheckin {
     }
 }
 
-impl SseEncode for crate::api::core::Steady {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.day, serializer);
-        <Option<String>>::sse_encode(self.feeling, serializer);
-        <bool>::sse_encode(self.ask, serializer);
-        <bool>::sse_encode(self.amounts_hidden, serializer);
-        <bool>::sse_encode(self.amounts_shown_today, serializer);
-        <bool>::sse_encode(self.checkin_on, serializer);
-        <bool>::sse_encode(self.hide_amounts, serializer);
-    }
-}
-
 impl SseEncode for crate::api::core::SyncResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -8918,53 +8517,6 @@ impl SseEncode for crate::api::core::SyncResult {
         <u32>::sse_encode(self.rejected, serializer);
         <u32>::sse_encode(self.accounts, serializer);
         <u32>::sse_encode(self.events, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::Tally {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::core::TallyThread>>::sse_encode(self.threads, serializer);
-        <Vec<crate::api::core::TallySuggestion>>::sse_encode(self.suggestions, serializer);
-        <Option<String>>::sse_encode(self.read_at, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::TallyMessage {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.role, serializer);
-        <String>::sse_encode(self.text, serializer);
-        <u32>::sse_encode(self.proposed, serializer);
-        <Vec<String>>::sse_encode(self.warnings, serializer);
-        <bool>::sse_encode(self.undone, serializer);
-        <bool>::sse_encode(self.can_undo, serializer);
-        <Option<String>>::sse_encode(self.feedback, serializer);
-        <bool>::sse_encode(self.crisis, serializer);
-        <String>::sse_encode(self.created_at, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::TallySuggestion {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.kind, serializer);
-        <String>::sse_encode(self.title, serializer);
-        <String>::sse_encode(self.payload, serializer);
-        <String>::sse_encode(self.created_at, serializer);
-    }
-}
-
-impl SseEncode for crate::api::core::TallyThread {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.title, serializer);
-        <String>::sse_encode(self.updated_at, serializer);
-        <bool>::sse_encode(self.closed, serializer);
-        <bool>::sse_encode(self.on_device, serializer);
     }
 }
 

@@ -22,9 +22,4 @@ export '../../rust/api/core.dart'
         Memory,
         NewMemory,
         OwnModel,
-        Steady,
-        SyncResult,
-        Tally,
-        TallyMessage,
-        TallySuggestion,
-        TallyThread;
+        SyncResult;

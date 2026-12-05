@@ -4,8 +4,8 @@
 
 use crate::api::core::{
     AgentProposal, AgentRun, AgentSettings, AssistantEvent, AssistantReply, AssistantTurn,
-    ChatLine, Failure, FailureKind, LocalProposal, Memory, NewMemory, OwnModel, Steady, SyncResult,
-    Tally, TallyMessage, TallySuggestion, TallyThread, assistant_event, memory, steady,
+    ChatLine, Failure, FailureKind, LocalProposal, Memory, NewMemory, OwnModel, SyncResult,
+    assistant_event, memory,
 };
 use crate::frb_generated::StreamSink;
 use dutiva_core::CashKind;
@@ -1824,6 +1824,88 @@ pub(crate) fn checkups_of(v: dutiva_core::CheckupsView) -> Checkups {
         waiting: v.waiting,
         read_at: v.read_at,
     }
+}
+
+/// Today, as Invest's steadying rules see it (ADR-0013): how the holder
+/// feels about money today, whether to ask, and whether amounts are
+/// hidden. On this device only; never synced.
+#[derive(Debug, Clone)]
+pub struct Steady {
+    /// `YYYY-MM-DD`, the holder's own calendar day.
+    pub day: String,
+    /// `settled`, `uneasy`, `anxious` or `skipped`; none before an answer.
+    pub feeling: Option<String>,
+    /// Show the question on Today.
+    pub ask: bool,
+    /// Show states and percentages instead of amounts.
+    pub amounts_hidden: bool,
+    /// The holder chose to see amounts anyway, today only.
+    pub amounts_shown_today: bool,
+    /// The daily check-in is on (the default).
+    pub checkin_on: bool,
+    /// "Hide dollar amounts", every day.
+    pub hide_amounts: bool,
+}
+
+#[cfg(feature = "invest")]
+pub(crate) fn steady(v: dutiva_core::SteadyView) -> Steady {
+    Steady {
+        day: v.day,
+        feeling: v.feeling,
+        ask: v.ask,
+        amounts_hidden: v.amounts_hidden,
+        amounts_shown_today: v.amounts_shown_today,
+        checkin_on: v.checkin_on,
+        hide_amounts: v.hide_amounts,
+    }
+}
+
+/// One conversation with Tally (Invest).
+#[derive(Debug, Clone)]
+pub struct TallyThread {
+    pub id: String,
+    pub title: String,
+    pub updated_at: String,
+    pub closed: bool,
+    /// Kept on this device only: a device model's or the holder's own
+    /// (ADR-0015).
+    pub on_device: bool,
+}
+
+/// One message in a conversation, in the holder's language (Invest).
+#[derive(Debug, Clone)]
+pub struct TallyMessage {
+    pub id: String,
+    /// `user` or `assistant`.
+    pub role: String,
+    pub text: String,
+    pub proposed: u32,
+    pub warnings: Vec<String>,
+    pub undone: bool,
+    pub can_undo: bool,
+    pub feedback: Option<String>,
+    /// A crisis turn's fixed reply: show the 9-8-8 card with it.
+    pub crisis: bool,
+    pub created_at: String,
+}
+
+/// One proposal in the review inbox (Invest).
+#[derive(Debug, Clone)]
+pub struct TallySuggestion {
+    pub id: String,
+    pub kind: String,
+    pub title: String,
+    /// The server's JSON payload, for review-card evidence.
+    pub payload: String,
+    pub created_at: String,
+}
+
+/// Tally's tab (Invest).
+#[derive(Debug, Clone)]
+pub struct Tally {
+    pub threads: Vec<TallyThread>,
+    pub suggestions: Vec<TallySuggestion>,
+    pub read_at: Option<String>,
 }
 
 /// The Invest product core. Thread-safe; hold one for the app's lifetime.
