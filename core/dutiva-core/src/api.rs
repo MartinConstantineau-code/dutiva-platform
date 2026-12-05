@@ -202,7 +202,12 @@ impl Core {
     /// # Errors
     /// As [`Core::open`].
     #[cfg(feature = "careers_core")]
-    pub fn open_careers(db_path: &Path, key: &[u8; 32], url: &str, anon_key: &str) -> Result<Self> {
+    pub(crate) fn open_careers(
+        db_path: &Path,
+        key: &[u8; 32],
+        url: &str,
+        anon_key: &str,
+    ) -> Result<Self> {
         Self::open(
             db_path,
             key,

@@ -550,6 +550,20 @@ Library's. Careers' rebuilt release WebAssembly is 4,805,923 bytes
 the monolithic compatibility methods and UniFFI's `all-products` dependency
 remain ahead.
 
+2026-12-05 — Careers' compatibility surface is removed. Its constructor
+and product methods are crate-private implementation details on `Core`; the
+public core surface is `CareersCore`, which both adapters already use. The
+Flutter monolith loses `open_careers`, the Careers methods and the résumé
+compatibility free functions, while Careers-specific adapter records move
+into `api/careers.rs` and become product-owned Dart types. UniFFI's
+monolithic object loses the same constructor and methods; the stateless
+résumé helpers remain free functions in both product surfaces. Shared
+assistant, account, sync and error types keep the monolithic Dart identity
+for the shared packages. Careers' rebuilt release WebAssembly is essentially
+unchanged at 4,806,779 bytes (1,888,926 after gzip), 1,944,537 below the
+typed-stub measurement. The remaining borrowing seam inside `dutiva-core`,
+UniFFI's `all-products` dependency and the other products remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

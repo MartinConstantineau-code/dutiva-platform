@@ -135,7 +135,7 @@ the crate carries no domain rules and no binding-generator dependency.
 
 ## The `Core` API
 
-Every app and both adapters hold one core object per product per device: `Core` for the products still on the monolithic surface, `LibraryCore` for Library and `CareersCore` for Careers. Careers' facade still delegates internally to `Core`; the Flutter app now uses the facade through its generated product surface while the monolithic compatibility surface remains.
+Every app and both adapters hold one core object per product per device: `Core` for the products still on the monolithic surface, `LibraryCore` for Library and `CareersCore` for Careers. Careers' facade still delegates internally to `Core`, but its public constructor and product methods are only on `CareersCore`; both adapters use that product object.
 
 | Method | Does | Fails with |
 |---|---|---|
@@ -148,7 +148,6 @@ Every app and both adapters hold one core object per product per device: `Core` 
 | `open_press(db_path, key, url, anon_key)` | Opens Dutiva Press: its organizations and their desks; no cash ledger, no personal vault. | As `open` |
 | `open_ops(db_path, key, url, anon_key)` | Opens Dutiva Ops: its organizations and their records; no cash ledger, no personal vault. | As `open` |
 | `open_sentinel(db_path, key, url, anon_key)` | Opens Dutiva Sentinel: its organizations and their estates; no cash ledger, no personal vault. | As `open` |
-| `open_careers(db_path, key, url, anon_key)` | `open` against HR's project as Dutiva Careers (ADR-0026): a candidate's own records and the board, a vault of its own (never the HR app's), no ledger, no memory vault. Sign-up is open. A Careers sync sends the queued profile and applications, then reads the profile, the candidate's own applications and the board. | as `open` |
 | `request_code(email)` | Emails a one-time sign-in code or link, whichever the project's template carries (Invest's carries only the link; Wellness's the code). For Invest the link lands on the app's web surface: `redirect_to`, in the query string, names `/app`. Invite-only. | `Offline`, `Rejected` (`rate_limited`…) |
 | `verify_code(email, code)` | Signs in. A different person signing in on this device starts from an empty database. | `Rejected`, `Offline` |
 | `accept_link(url)` | Signs in from the mailed link's landing URL: the fragment carries the session tokens, `GET /auth/v1/user` says who they belong to, then `adopt_session` keeps it like a code does. The web build passes its address when it opens carrying tokens, or the auth server's refusal. | `Rejected` (`link_expired` for a used or expired link, `bad_link` for no usable tokens or another refusal), `SignedOut`, `Offline` |
@@ -1649,7 +1648,7 @@ Both adapters also expose the pure rules as free functions:
 
 Dutiva Careers (ADR-0026) is the candidate's side of Dutiva Web: HR's
 project and HR's accounts, in a vault and a sign-in of its own
-(`Core::open_careers`), apart from the HR app's even on one device. Its
+(`CareersCore::open`), apart from the HR app's even on one device. Its
 records are the person's own, never an organization's.
 
 | Method | Does | Fails with |

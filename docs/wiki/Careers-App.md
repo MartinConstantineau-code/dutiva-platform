@@ -10,7 +10,7 @@ candidate signs up with an emailed code, makes a profile, applies, and can
 download or delete their data without talking to anyone.
 
 It runs on HR's Supabase project and HR's accounts, in a vault and a
-sign-in of its own (`Core::open_careers`, its own key in the platform's
+sign-in of its own (`CareersCore.openCareers`, its own key in the platform's
 secure store, `careers.db`; never the HR app's). It reads and writes the
 candidate's records through the core's `careers` and `resume` features
 (`careers.rs`, `careers_more.rs`, `careers_claire.rs`,
@@ -123,7 +123,7 @@ Look now and "What Claire did". The `CorePort` calls are named
 
 | File | What it holds |
 |---|---|
-| `lib/main.dart` | Boot: preferences before the first frame, the key in the secure store, the web vault in the browser, `Core::open_careers`. |
+| `lib/main.dart` | Boot: preferences before the first frame, the key in the secure store, the web vault in the browser, `CareersCore.openCareers`. |
 | `lib/app.dart` | `CareersApp`, `Prefs` (language, theme, access), the boot states. |
 | `lib/workspace.dart` | `Workspace`: the stage, the profile and applications as the core holds them, sync with a quiet notice. |
 | `lib/core_port.dart` | `CorePort` and `BridgeCore`: every call the screens make. |

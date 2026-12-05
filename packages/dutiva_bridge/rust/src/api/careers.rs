@@ -2,16 +2,495 @@
 //! job-search agent, Claire, and the shared account/sync/assistant services.
 //! It adapts the owned `dutiva_core::CareersCore`; no rule lives here.
 
-use crate::api::core::{
-    AgentProposal, AgentRun, AgentSettings, CareersAgentApplication, CareersAgentScan,
-    CareersAgentSettings, CareersApplication, CareersBoardFilter, CareersClaireMessage,
-    CareersClaireReply, CareersClaireThread, CareersClaireTurn, CareersFacets, CareersOwnModel,
-    CareersPosting, CareersProfile, CareersResumeFields, CareersToolResult, Failure, FailureKind,
-    SyncResult, careers_agent_in, careers_agent_out, careers_application_out, careers_package_out,
-    careers_profile_in, careers_profile_out,
-};
+use crate::api::core::{AgentProposal, AgentRun, AgentSettings, Failure, FailureKind, SyncResult};
 use flutter_rust_bridge::frb;
 use std::path::Path;
+
+/// The candidate's profile, with their résumé as text.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct CareersProfile {
+    /// The profile's id (empty before the first save).
+    pub id: String,
+    /// Their name.
+    pub name: String,
+    /// The email employers reach them at.
+    pub email: String,
+    /// A phone number.
+    pub phone: Option<String>,
+    /// Where they are.
+    pub location: String,
+    /// A line under their name.
+    pub headline: String,
+    /// A few sentences about them.
+    pub summary: String,
+    /// Their résumé, as text.
+    pub resume_text: String,
+    /// A cover letter they reuse.
+    pub cover_letter: Option<String>,
+    /// Their `LinkedIn` address.
+    pub linkedin: Option<String>,
+    /// Their own site.
+    pub website: Option<String>,
+    /// Their current role.
+    pub current_role: Option<String>,
+    /// Years of experience, 0 to 60.
+    pub years_experience: Option<u32>,
+    /// `authorized`, `needs_sponsorship` or `unknown`.
+    pub work_authorization: String,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+#[cfg(feature = "careers")]
+pub(crate) fn careers_profile_out(x: dutiva_core::careers::CareersProfile) -> CareersProfile {
+    CareersProfile {
+        id: x.id,
+        name: x.name,
+        email: x.email,
+        phone: x.phone,
+        location: x.location,
+        headline: x.headline,
+        summary: x.summary,
+        resume_text: x.resume_text,
+        cover_letter: x.cover_letter,
+        linkedin: x.linkedin,
+        website: x.website,
+        current_role: x.current_role,
+        years_experience: x.years_experience,
+        work_authorization: x.work_authorization,
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+    }
+}
+
+#[cfg(feature = "careers")]
+pub(crate) fn careers_profile_in(x: CareersProfile) -> dutiva_core::careers::CareersProfile {
+    dutiva_core::careers::CareersProfile {
+        id: x.id,
+        name: x.name,
+        email: x.email,
+        phone: x.phone,
+        location: x.location,
+        headline: x.headline,
+        summary: x.summary,
+        resume_text: x.resume_text,
+        cover_letter: x.cover_letter,
+        linkedin: x.linkedin,
+        website: x.website,
+        current_role: x.current_role,
+        years_experience: x.years_experience,
+        work_authorization: x.work_authorization,
+        sync: dutiva_core::careers::CareersSync::default(),
+    }
+}
+
+/// One of the candidate's applications.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersApplication {
+    /// The application's id.
+    pub id: String,
+    /// The posting it answers.
+    pub posting_id: String,
+    /// The posting's title, if still on the board.
+    pub posting_title: Option<String>,
+    /// The employer, if the posting is still on the board.
+    pub organization_name: Option<String>,
+    /// Its status.
+    pub status: String,
+    /// When it was sent (RFC 3339; empty until the server has it).
+    pub applied_at: String,
+    /// The cover letter sent with it.
+    pub cover_letter: Option<String>,
+    /// The résumé as sent.
+    pub resume: String,
+    /// The candidate may withdraw it now.
+    pub may_withdraw: bool,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+#[cfg(feature = "careers")]
+pub(crate) fn careers_application_out(
+    x: dutiva_core::careers::CareersApplication,
+) -> CareersApplication {
+    CareersApplication {
+        id: x.id,
+        posting_id: x.posting_id,
+        posting_title: x.posting_title,
+        organization_name: x.organization_name,
+        status: x.status,
+        applied_at: x.applied_at,
+        cover_letter: x.cover_letter,
+        resume: x.resume,
+        may_withdraw: x.may_withdraw,
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+    }
+}
+
+/// The job-search agent's settings.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersAgentSettings {
+    /// The agent watches the boards.
+    pub enabled: bool,
+    /// `review` or `auto_submit` (only while the candidate's consent
+    /// stands).
+    pub autonomy: String,
+    /// Words a role must match.
+    pub keywords: Vec<String>,
+    /// Places a role may be.
+    pub locations: Vec<String>,
+    /// Remote roles count.
+    pub remote_ok: bool,
+    /// The server's match score a posting must reach.
+    pub min_match_score: u32,
+    /// The boards watched, as `ats:slug`.
+    pub boards: Vec<String>,
+    /// The most it sends in a day.
+    pub daily_apply_cap: u32,
+    /// When the candidate agreed to applications sent on their behalf;
+    /// none without consent. Read only.
+    pub auto_submit_consented_at: Option<String>,
+    /// The daily limit they agreed to. Read only.
+    pub auto_submit_consented_cap: Option<u32>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+#[cfg(feature = "careers")]
+pub(crate) fn careers_agent_out(
+    x: dutiva_core::careers_more::CareersAgentSettings,
+) -> CareersAgentSettings {
+    CareersAgentSettings {
+        enabled: x.enabled,
+        autonomy: x.autonomy,
+        keywords: x.keywords,
+        locations: x.locations,
+        remote_ok: x.remote_ok,
+        min_match_score: x.min_match_score,
+        boards: x.boards,
+        daily_apply_cap: x.daily_apply_cap,
+        auto_submit_consented_at: x.auto_submit_consented_at,
+        auto_submit_consented_cap: x.auto_submit_consented_cap,
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+    }
+}
+
+#[cfg(feature = "careers")]
+pub(crate) fn careers_agent_in(
+    x: CareersAgentSettings,
+) -> dutiva_core::careers_more::CareersAgentSettings {
+    dutiva_core::careers_more::CareersAgentSettings {
+        enabled: x.enabled,
+        autonomy: x.autonomy,
+        keywords: x.keywords,
+        locations: x.locations,
+        remote_ok: x.remote_ok,
+        min_match_score: x.min_match_score,
+        boards: x.boards,
+        daily_apply_cap: x.daily_apply_cap,
+        auto_submit_consented_at: x.auto_submit_consented_at,
+        auto_submit_consented_cap: x.auto_submit_consented_cap,
+        sync: dutiva_core::careers::CareersSync::default(),
+    }
+}
+
+/// One package the agent prepared.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersAgentApplication {
+    /// The package's id.
+    pub id: String,
+    /// Its status.
+    pub status: String,
+    /// The employer.
+    pub company: String,
+    /// The role.
+    pub title: String,
+    /// Where.
+    pub location: String,
+    /// The posting.
+    pub url: String,
+    /// Where to apply by hand.
+    pub apply_url: Option<String>,
+    /// `greenhouse` or `lever`.
+    pub source: String,
+    /// The résumé the agent tailored.
+    pub tailored_resume: String,
+    /// The cover letter it wrote.
+    pub cover_letter: String,
+    /// The server's match score.
+    pub match_score: Option<u32>,
+    /// `greenhouse_api` or `manual`, once sent.
+    pub channel: Option<String>,
+    /// When it was sent (RFC 3339).
+    pub submitted_at: Option<String>,
+    /// What went wrong, if it did.
+    pub error: Option<String>,
+    /// When it was prepared (RFC 3339).
+    pub created_at: String,
+    /// The candidate may approve or skip it now.
+    pub awaiting: bool,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+#[cfg(feature = "careers")]
+pub(crate) fn careers_package_out(
+    x: dutiva_core::careers_more::CareersAgentApplication,
+) -> CareersAgentApplication {
+    CareersAgentApplication {
+        id: x.id,
+        status: x.status,
+        company: x.company,
+        title: x.title,
+        location: x.location,
+        url: x.url,
+        apply_url: x.apply_url,
+        source: x.source,
+        tailored_resume: x.tailored_resume,
+        cover_letter: x.cover_letter,
+        match_score: x.match_score,
+        channel: x.channel,
+        submitted_at: x.submitted_at,
+        error: x.error,
+        created_at: x.created_at,
+        awaiting: x.awaiting,
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+    }
+}
+
+pub use dutiva_types::careers::{
+    CareersAgentScan, CareersBoardFilter, CareersChatLine, CareersClaireMessage,
+    CareersClaireReply, CareersClaireThread, CareersClaireTurn, CareersFacets, CareersOwnModel,
+    CareersPosting, CareersResumeFields, CareersToolResult,
+};
+
+// flutter_rust_bridge's mirrors compile-check these shared Careers records
+// and let the monolithic surface pass the core's own types.
+
+/// What the board shows: every field empty or zero shows everything.
+#[frb(mirror(CareersBoardFilter))]
+pub struct _CareersBoardFilter {
+    /// Words to look for in the title, team, place, employer and type.
+    pub query: String,
+    /// One location, exactly.
+    pub location: String,
+    /// `remote`, `hybrid` or `onsite`.
+    pub workplace: String,
+    /// One employer, exactly.
+    pub employer: String,
+    /// One team, exactly.
+    pub department: String,
+    /// A yearly salary the posting must reach (one of `SALARY_BANDS`).
+    pub salary_min: u32,
+    /// `newest` (the default) or `relevance` (with words to rank by).
+    pub sort: String,
+}
+
+/// The choices the board's filters offer, from what is on it.
+#[frb(mirror(CareersFacets))]
+pub struct _CareersFacets {
+    /// The locations, sorted.
+    pub locations: Vec<String>,
+    /// The employers, sorted.
+    pub employers: Vec<String>,
+    /// The teams, sorted.
+    pub departments: Vec<String>,
+    /// `remote`, `hybrid`, `onsite`, those present, in that order.
+    pub workplaces: Vec<String>,
+    /// The salary floors at least one posting reaches.
+    pub salary_bands: Vec<u32>,
+}
+
+/// One posting on the public board (`public_job_postings`: active ones,
+/// with their organization's name).
+#[frb(mirror(CareersPosting))]
+pub struct _CareersPosting {
+    /// The posting's id.
+    pub id: String,
+    /// Its address on the web board.
+    pub slug: String,
+    /// The employer.
+    pub organization_name: String,
+    /// The role.
+    pub title: String,
+    /// The team.
+    pub department: String,
+    /// Where.
+    pub location: String,
+    /// As the employer wrote it ("Full-time", "Temps partiel").
+    pub employment: String,
+    /// The role, in the employer's words.
+    pub description: String,
+    /// What it asks for.
+    pub requirements: Vec<String>,
+    /// What the role does.
+    pub responsibilities: Vec<String>,
+    /// What it offers.
+    pub benefits: Vec<String>,
+    /// The salary's floor, as decimal text, if published.
+    pub salary_min: Option<String>,
+    /// The salary's ceiling, as decimal text, if published.
+    pub salary_max: Option<String>,
+    /// `year` or `hour`.
+    pub salary_period: String,
+    /// A word from the employer.
+    pub employer_blurb: Option<String>,
+    /// When it was posted (RFC 3339).
+    pub posted: Option<String>,
+    /// When applications close (RFC 3339), if they do.
+    pub closing: Option<String>,
+    /// `remote`, `hybrid` or `onsite`, read from its location and type.
+    pub workplace: String,
+}
+
+/// What a search found and did.
+#[frb(mirror(CareersAgentScan))]
+pub struct _CareersAgentScan {
+    /// Postings found.
+    pub discovered: u32,
+    /// Postings scored.
+    pub scored: u32,
+    /// Packages prepared.
+    pub prepared: u32,
+    /// Packages sent.
+    pub submitted: u32,
+    /// Boards or postings that failed.
+    pub errors: u32,
+}
+
+/// What one of the four tools gave back; the fields its tool fills.
+#[frb(mirror(CareersToolResult))]
+pub struct _CareersToolResult {
+    /// `tailor-resume`, `cover-letter`, `match-score` or `interview-prep`.
+    pub tool: String,
+    /// The tailored résumé or the cover letter.
+    pub text: Option<String>,
+    /// The match score (0 to 100).
+    pub score: Option<u32>,
+    /// What to change to match better.
+    pub suggestions: Vec<String>,
+    /// Questions to prepare for.
+    pub questions: Vec<String>,
+    /// Points to make.
+    pub talking_points: Vec<String>,
+}
+
+/// One line of a turn for a device model.
+#[frb(mirror(CareersChatLine))]
+pub struct _CareersChatLine {
+    /// `system`, `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+}
+
+/// One message in a conversation.
+#[frb(mirror(CareersClaireMessage))]
+pub struct _CareersClaireMessage {
+    /// `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+    /// When (RFC 3339), if known.
+    pub at: Option<String>,
+}
+
+/// What a send gave back.
+#[frb(mirror(CareersClaireReply))]
+pub struct _CareersClaireReply {
+    /// `reply`, or `crisis` (show the fixed reply and the 988 card).
+    pub kind: String,
+    /// The conversation it went into (none for a crisis turn on a device).
+    pub thread_id: Option<String>,
+    /// Claire's words (the fixed reply for a crisis turn).
+    pub reply: String,
+    /// A crisis turn about someone else being in danger: 911 first.
+    pub others: bool,
+    /// Up to three short things to ask next.
+    pub suggests: Vec<String>,
+    /// Where her answer came from, as the server named it.
+    pub sources: Vec<String>,
+}
+
+/// One conversation with Claire.
+#[frb(mirror(CareersClaireThread))]
+pub struct _CareersClaireThread {
+    /// Its id (`local-…` on this device; `default` the server's first).
+    pub id: String,
+    /// Its title, or its first words.
+    pub title: String,
+    /// When it last changed (RFC 3339).
+    pub updated_at: Option<String>,
+    /// Kept on this device only.
+    pub local: bool,
+}
+
+/// A turn built for a model on this device.
+#[frb(mirror(CareersClaireTurn))]
+pub struct _CareersClaireTurn {
+    /// `turn` (run the model on `lines`) or `crisis` (show the fixed reply
+    /// and the 988 card; no model runs, nothing is kept).
+    pub kind: String,
+    /// A crisis turn about someone else: 911 first.
+    pub others: bool,
+    /// The fixed reply for a crisis turn.
+    pub crisis_reply: Option<String>,
+    /// Claire's rules, then the conversation, then the words.
+    pub lines: Vec<CareersChatLine>,
+}
+
+/// The candidate's own model, as kept (the key never leaves the vault
+/// through this view).
+#[frb(mirror(CareersOwnModel))]
+pub struct _CareersOwnModel {
+    /// The `OpenAI`-style base address.
+    pub url: String,
+    /// The model's name there.
+    pub model: String,
+    /// A key is kept for it.
+    pub has_key: bool,
+    /// A cloud provider: what they type goes to it, under its terms.
+    pub cloud: bool,
+}
+
+/// What a résumé says, as far as the rules can tell; `None` where they
+/// cannot.
+#[frb(mirror(CareersResumeFields))]
+pub struct _CareersResumeFields {
+    /// The résumé's words, cut to the profile's limit.
+    pub text: String,
+    /// The name at the top.
+    pub name: Option<String>,
+    /// An email address.
+    pub email: Option<String>,
+    /// A phone number.
+    pub phone: Option<String>,
+    /// A `LinkedIn` address.
+    pub linkedin: Option<String>,
+    /// Another web address.
+    pub website: Option<String>,
+    /// "City, ON" or "City, Canada" near the top.
+    pub location: Option<String>,
+    /// The line under the name.
+    pub headline: Option<String>,
+    /// The summary section.
+    pub summary: Option<String>,
+    /// The current role.
+    pub current_role: Option<String>,
+    /// "10+ years of experience".
+    pub years_experience: Option<u32>,
+}
 
 /// The Careers product core. Thread-safe; hold one for the app's lifetime.
 #[frb(opaque)]

@@ -195,7 +195,7 @@ impl Core {
     ///
     /// # Errors
     /// A vault read.
-    pub fn careers_claire_brain(&self) -> Result<String> {
+    pub(crate) fn careers_claire_brain(&self) -> Result<String> {
         self.brain_of(&SLOT)
     }
 
@@ -203,7 +203,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` `unknown_brain` or `no_own_model`; a vault write.
-    pub fn set_careers_claire_brain(&self, brain: &str) -> Result<()> {
+    pub(crate) fn set_careers_claire_brain(&self, brain: &str) -> Result<()> {
         self.set_brain_of(&SLOT, brain)
     }
 
@@ -213,7 +213,7 @@ impl Core {
     ///
     /// # Errors
     /// A vault read.
-    pub fn careers_claire_shares_profile(&self) -> Result<bool> {
+    pub(crate) fn careers_claire_shares_profile(&self) -> Result<bool> {
         Ok(self.db().meta_get(SHARE_KEY)?.as_deref() == Some("on"))
     }
 
@@ -221,7 +221,7 @@ impl Core {
     ///
     /// # Errors
     /// A vault write.
-    pub fn set_careers_claire_shares_profile(&self, on: bool) -> Result<()> {
+    pub(crate) fn set_careers_claire_shares_profile(&self, on: bool) -> Result<()> {
         self.db().meta_set(SHARE_KEY, on.then_some("on"))
     }
 
@@ -229,7 +229,7 @@ impl Core {
     ///
     /// # Errors
     /// A vault read.
-    pub fn careers_claire_own_model(&self) -> Result<Option<CareersOwnModel>> {
+    pub(crate) fn careers_claire_own_model(&self) -> Result<Option<CareersOwnModel>> {
         Ok(self.own_model_of(&SLOT)?.map(|m| CareersOwnModel {
             url: m.url,
             model: m.model,
@@ -244,7 +244,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` `bad_address`, `not_private` or `blank_name`.
-    pub fn set_careers_claire_own_model(
+    pub(crate) fn set_careers_claire_own_model(
         &self,
         url: &str,
         model: &str,
@@ -260,7 +260,7 @@ impl Core {
     ///
     /// # Errors
     /// A vault write.
-    pub fn clear_careers_claire_own_model(&self) -> Result<()> {
+    pub(crate) fn clear_careers_claire_own_model(&self) -> Result<()> {
         self.clear_own_model_of(&SLOT)
     }
 
@@ -268,7 +268,11 @@ impl Core {
     ///
     /// # Errors
     /// The address's refusals; `Rejected` `needs_key`; `Offline`.
-    pub fn careers_claire_own_probe(&self, url: &str, key: Option<String>) -> Result<Vec<String>> {
+    pub(crate) fn careers_claire_own_probe(
+        &self,
+        url: &str,
+        key: Option<String>,
+    ) -> Result<Vec<String>> {
         let (base, _) = chat_base(url)?;
         let key = if key.is_some() {
             key
@@ -299,7 +303,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidCareers("not_careers")`; a store failure.
-    pub fn careers_claire_threads(&self) -> Result<Vec<CareersClaireThread>> {
+    pub(crate) fn careers_claire_threads(&self) -> Result<Vec<CareersClaireThread>> {
         self.careers_product()?;
         let db = self.db();
         let mut all = Vec::new();
@@ -329,7 +333,10 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` `thread_not_found`.
-    pub fn careers_claire_messages(&self, thread_id: &str) -> Result<Vec<CareersClaireMessage>> {
+    pub(crate) fn careers_claire_messages(
+        &self,
+        thread_id: &str,
+    ) -> Result<Vec<CareersClaireMessage>> {
         self.careers_product()?;
         let body = self
             .db()
@@ -343,7 +350,7 @@ impl Core {
     ///
     /// # Errors
     /// `Offline`, `SignedOut`, `Rejected`.
-    pub fn careers_claire_refresh(&self) -> Result<()> {
+    pub(crate) fn careers_claire_refresh(&self) -> Result<()> {
         self.careers_product()?;
         let call = |body: Value| -> Result<Value> {
             let mut session = self.fresh_session()?;
@@ -396,7 +403,7 @@ impl Core {
     /// `Rejected`: `empty_message`, `message_too_long`, `bad_language`,
     /// `thread_not_found`, `use_device`, `daily_limit` and the server's
     /// codes; `Offline`, `SignedOut`, `Server`.
-    pub fn careers_claire_send(
+    pub(crate) fn careers_claire_send(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -488,7 +495,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `empty_message`, `message_too_long`, `bad_language`,
     /// `thread_not_found`.
-    pub fn careers_claire_local_turn(
+    pub(crate) fn careers_claire_local_turn(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -570,7 +577,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` `thread_not_found`; `Server` `local_empty`.
-    pub fn careers_claire_local_answer(
+    pub(crate) fn careers_claire_local_answer(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -613,7 +620,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` `thread_not_found` for one on the server.
-    pub fn forget_careers_claire_thread(&self, thread_id: &str) -> Result<()> {
+    pub(crate) fn forget_careers_claire_thread(&self, thread_id: &str) -> Result<()> {
         if !thread_id.starts_with(CLAIRE_LOCAL_PREFIX) {
             return Err(CoreError::Rejected("thread_not_found".into()));
         }
