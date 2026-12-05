@@ -513,7 +513,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_helm_brain(&self) -> Result<String> {
+    pub(crate) fn ops_helm_brain(&self) -> Result<String> {
         self.brain_of(&SLOT)
     }
 
@@ -522,7 +522,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (`unknown_brain`, `no_own_model`); a store failure.
-    pub fn set_ops_helm_brain(&self, brain: &str) -> Result<()> {
+    pub(crate) fn set_ops_helm_brain(&self, brain: &str) -> Result<()> {
         self.set_brain_of(&SLOT, brain)
     }
 
@@ -530,7 +530,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_helm_own_model(&self) -> Result<Option<OpsOwnModel>> {
+    pub(crate) fn ops_helm_own_model(&self) -> Result<Option<OpsOwnModel>> {
         Ok(self.own_model_of(&SLOT)?.map(|m| OpsOwnModel {
             url: m.url,
             model: m.model,
@@ -547,7 +547,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps("blank_name")` without a model; `chat_base`'s refusals;
     /// a store failure.
-    pub fn set_ops_helm_own_model(
+    pub(crate) fn set_ops_helm_own_model(
         &self,
         url: &str,
         model: &str,
@@ -561,7 +561,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn clear_ops_helm_own_model(&self) -> Result<()> {
+    pub(crate) fn clear_ops_helm_own_model(&self) -> Result<()> {
         self.clear_own_model_of(&SLOT)
     }
 
@@ -570,7 +570,7 @@ impl Core {
     /// # Errors
     /// `Offline` when it cannot be reached; `Rejected("needs_key")`;
     /// `Server`.
-    pub fn ops_helm_own_probe(&self, url: &str, key: Option<String>) -> Result<Vec<String>> {
+    pub(crate) fn ops_helm_own_probe(&self, url: &str, key: Option<String>) -> Result<Vec<String>> {
         let (base, _) = chat_base(url)?;
         let key = if let Some(k) = key {
             Some(k)
@@ -634,7 +634,7 @@ impl Core {
     /// # Errors
     /// `Rejected` (the server's codes); `Offline`; `InvalidOps`
     /// (`no_organization`, `not_allowed`).
-    pub fn ops_helm_tools(&self) -> Result<OpsHelmTools> {
+    pub(crate) fn ops_helm_tools(&self) -> Result<OpsHelmTools> {
         let d = self.ops_ai(json!({ "kind": "tools" }))?;
         Ok(OpsHelmTools {
             role: text_of(&d, "role"),
@@ -657,7 +657,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_helm_threads(&self) -> Result<Vec<OpsHelmThread>> {
+    pub(crate) fn ops_helm_threads(&self) -> Result<Vec<OpsHelmThread>> {
         let Some(m) = self.ops_active_membership()? else {
             return Ok(Vec::new());
         };
@@ -695,7 +695,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (the server's codes); `Offline`; `InvalidOps`.
-    pub fn ops_helm_refresh_threads(&self) -> Result<Vec<OpsHelmThread>> {
+    pub(crate) fn ops_helm_refresh_threads(&self) -> Result<Vec<OpsHelmThread>> {
         let m = self.ops_active()?;
         let d = self.ops_ai(json!({ "kind": "chat_threads" }))?;
         let org = &m.organization_id;
@@ -726,7 +726,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected("thread_not_found")`; `InvalidOps("no_organization")`.
-    pub fn ops_helm_messages(&self, thread_id: &str) -> Result<Vec<OpsHelmMessage>> {
+    pub(crate) fn ops_helm_messages(&self, thread_id: &str) -> Result<Vec<OpsHelmMessage>> {
         let m = self.ops_active()?;
         let body = self
             .db()
@@ -756,7 +756,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (`thread_not_found`, the server's codes); `Offline`.
-    pub fn ops_helm_history(&self, thread_id: &str) -> Result<Vec<OpsHelmMessage>> {
+    pub(crate) fn ops_helm_history(&self, thread_id: &str) -> Result<Vec<OpsHelmMessage>> {
         let m = self.ops_active()?;
         let id = server_thread(thread_id)?;
         let d = self.ops_ai(json!({ "kind": "chat_history", "thread_id": id, "limit": 120 }))?;
@@ -802,7 +802,7 @@ impl Core {
     /// `thread_not_found`, `attach_*`, `image_dutiva_only`, the server's or
     /// the own model's codes); `InvalidOps` (`bad_locale`,
     /// `no_organization`, `not_allowed`); `Offline`.
-    pub fn ops_helm_send(
+    pub(crate) fn ops_helm_send(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -925,7 +925,7 @@ impl Core {
     /// # Errors
     /// `Rejected` (`thread_not_found`, `nothing_to_regenerate`, the server's
     /// codes); `InvalidOps("bad_locale")`; `Offline`.
-    pub fn ops_helm_regenerate(&self, thread_id: &str, lang: &str) -> Result<OpsHelmReply> {
+    pub(crate) fn ops_helm_regenerate(&self, thread_id: &str, lang: &str) -> Result<OpsHelmReply> {
         let lang = lang_ok(lang)?;
         let m = self.ops_active()?;
         let id = server_thread(thread_id)?;
@@ -949,7 +949,7 @@ impl Core {
     /// # Errors
     /// `Rejected` (`thread_not_found`, `not_undoable`, `not_found`);
     /// `Offline`.
-    pub fn ops_helm_undo(&self, thread_id: &str, message_id: &str) -> Result<u32> {
+    pub(crate) fn ops_helm_undo(&self, thread_id: &str, message_id: &str) -> Result<u32> {
         let m = self.ops_active()?;
         let id = server_thread(thread_id)?;
         let message = uuid_of(message_id).map_err(|_| CoreError::Rejected("not_found".into()))?;
@@ -974,7 +974,7 @@ impl Core {
     /// # Errors
     /// `Rejected` (`bad_feedback`, `thread_not_found`, `not_found`);
     /// `Offline`.
-    pub fn ops_helm_feedback(
+    pub(crate) fn ops_helm_feedback(
         &self,
         thread_id: &str,
         message_id: &str,
@@ -1034,7 +1034,7 @@ impl Core {
     /// # Errors
     /// `Rejected` (`bad_title`, `thread_not_found`, the server's codes);
     /// `Offline`.
-    pub fn ops_helm_rename_thread(&self, thread_id: &str, title: &str) -> Result<()> {
+    pub(crate) fn ops_helm_rename_thread(&self, thread_id: &str, title: &str) -> Result<()> {
         let title = title.trim();
         if title.is_empty() || title.chars().count() > 200 {
             return Err(CoreError::Rejected("bad_title".into()));
@@ -1057,7 +1057,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (`thread_not_found`, the server's codes); `Offline`.
-    pub fn ops_helm_clear_thread(&self, thread_id: &str) -> Result<()> {
+    pub(crate) fn ops_helm_clear_thread(&self, thread_id: &str) -> Result<()> {
         let m = self.ops_active()?;
         let org = &m.organization_id;
         let kind = kind_of(thread_id);
@@ -1081,7 +1081,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (`thread_not_found`, the server's codes); `Offline`.
-    pub fn ops_helm_delete_thread(&self, thread_id: &str) -> Result<()> {
+    pub(crate) fn ops_helm_delete_thread(&self, thread_id: &str) -> Result<()> {
         self.ops_active()?;
         let kind = kind_of(thread_id);
         if kind == Kind::HelmThread {
@@ -1100,7 +1100,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::ops_helm_send`].
-    pub fn ops_helm_local_turn(
+    pub(crate) fn ops_helm_local_turn(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -1182,7 +1182,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (`empty_message`, `thread_not_found`); `Server("local_empty")`.
-    pub fn ops_helm_local_answer(
+    pub(crate) fn ops_helm_local_answer(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -1337,7 +1337,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_helm_inbox(&self) -> Result<Vec<OpsHelmProposal>> {
+    pub(crate) fn ops_helm_inbox(&self) -> Result<Vec<OpsHelmProposal>> {
         let mut out: Vec<OpsHelmProposal> = self
             .ops_helm_proposal_rows()?
             .into_iter()
@@ -1370,7 +1370,7 @@ impl Core {
     /// # Errors
     /// `Rejected` (`not_in_tier` for a viewer or a consultant, `not_pending`,
     /// `not_found`, `bad_params`, `unknown_tool`, `not_a_commit`); `Offline`.
-    pub fn ops_helm_confirm(&self, proposal_id: &str) -> Result<OpsHelmSettled> {
+    pub(crate) fn ops_helm_confirm(&self, proposal_id: &str) -> Result<OpsHelmSettled> {
         let id = uuid_of(proposal_id)?;
         let m = self.ops_active()?;
         if m.is_shut() || matches!(m.role.as_str(), "viewer" | "consultant") {
@@ -1408,7 +1408,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (`not_allowed`, `not_pending`, `not_found`); `Offline`.
-    pub fn ops_helm_dismiss(&self, proposal_id: &str) -> Result<OpsHelmSettled> {
+    pub(crate) fn ops_helm_dismiss(&self, proposal_id: &str) -> Result<OpsHelmSettled> {
         let id = uuid_of(proposal_id)?;
         let stored = self
             .ops_helm_proposal_rows()?
@@ -1444,7 +1444,7 @@ impl Core {
     /// `Rejected` (`purpose_required`, `bad_to_address`, `bad_contact_id`,
     /// `unknown_contact`, `not_in_tier`); `InvalidOps` (`not_allowed`,
     /// `bad_locale`, `too_long`); `Offline`.
-    pub fn ops_helm_draft_comms(
+    pub(crate) fn ops_helm_draft_comms(
         &self,
         purpose: &str,
         contact_id: Option<&str>,
@@ -1510,7 +1510,7 @@ impl Core {
     /// `Rejected` (`title_and_brief_required`, `bad_folder_path`,
     /// `not_in_tier`); `InvalidOps` (`not_allowed`, `bad_locale`, `too_long`);
     /// `Offline`.
-    pub fn ops_helm_draft_document(
+    pub(crate) fn ops_helm_draft_document(
         &self,
         title: &str,
         brief: &str,
@@ -1560,7 +1560,7 @@ impl Core {
     /// # Errors
     /// `Rejected` (`goal_required`, `not_in_tier`); `InvalidOps`
     /// (`not_allowed`, `bad_locale`, `too_long`); `Offline`.
-    pub fn ops_helm_draft_plan(
+    pub(crate) fn ops_helm_draft_plan(
         &self,
         goal: &str,
         title: Option<&str>,
@@ -1613,7 +1613,7 @@ impl Core {
     /// # Errors
     /// `Rejected` (`not_in_tier` for a viewer, `thread_not_found`,
     /// `unknown_thread`); `Offline`.
-    pub fn ops_helm_review_memories(
+    pub(crate) fn ops_helm_review_memories(
         &self,
         thread_id: &str,
         lang: &str,
@@ -1650,7 +1650,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps` (`not_found`, `not_allowed`); `Offline`.
-    pub fn ops_helm_keep_memory(&self, id: &str) -> Result<()> {
+    pub(crate) fn ops_helm_keep_memory(&self, id: &str) -> Result<()> {
         let path = self.helm_memory_path(id)?;
         let mut session = self.fresh_session()?;
         self.ops_call(&mut session, |t| {
@@ -1667,7 +1667,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps` (`not_found`, `not_allowed`); `Offline`.
-    pub fn ops_helm_forget_memory(&self, id: &str) -> Result<()> {
+    pub(crate) fn ops_helm_forget_memory(&self, id: &str) -> Result<()> {
         let path = self.helm_memory_path(id)?;
         let mut session = self.fresh_session()?;
         self.ops_call(&mut session, |t| self.remote.delete_rows(t, &path))
@@ -1685,7 +1685,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`bad_scope`, `not_allowed` for a module the member
     /// doesn't read, `bad_locale`); `Rejected`; `Offline`.
-    pub fn ops_helm_summary(&self, scope: &str, lang: &str) -> Result<OpsHelmSummary> {
+    pub(crate) fn ops_helm_summary(&self, scope: &str, lang: &str) -> Result<OpsHelmSummary> {
         let lang = lang_ok(lang)?;
         let scope = scope.trim();
         let m = self.ops_active()?;
@@ -1717,7 +1717,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`no_organization`, `not_allowed`, `wrong_name`,
     /// `already_closing`); `Offline`, `SignedOut`.
-    pub fn ops_close_organization(&self, confirm_name: &str) -> Result<OpsDoor> {
+    pub(crate) fn ops_close_organization(&self, confirm_name: &str) -> Result<OpsDoor> {
         self.ops_product()?;
         let m = self.ops_active()?;
         if m.role != "owner" || m.is_expired() {
@@ -1747,7 +1747,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`no_organization`, `not_allowed`, `not_closing`,
     /// `too_late`); `Offline`, `SignedOut`.
-    pub fn ops_cancel_close_organization(&self) -> Result<OpsDoor> {
+    pub(crate) fn ops_cancel_close_organization(&self) -> Result<OpsDoor> {
         self.ops_product()?;
         let m = self.ops_active()?;
         if m.role != "owner" {
@@ -1778,7 +1778,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps("last_owner")`; `InvalidOps("not_ops")`; `Offline`,
     /// `SignedOut`, `Rejected`, and then nothing here is forgotten.
-    pub fn ops_delete_account(&self) -> Result<Vec<String>> {
+    pub(crate) fn ops_delete_account(&self) -> Result<Vec<String>> {
         self.ops_product()?;
         let answer = match self.ops_ai_call(&json!({ "kind": "delete-account" })) {
             Err(CoreError::Rejected(c)) if c == "last_owner" => {

@@ -248,7 +248,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_tasks(&self) -> Result<Vec<OpsTask>> {
+    pub(crate) fn ops_tasks(&self) -> Result<Vec<OpsTask>> {
         self.ops_tasks_at(OffsetDateTime::now_utc())
     }
 
@@ -288,7 +288,7 @@ impl Core {
     /// `InvalidOps` (`not_allowed`, `blank_title`, `too_long`,
     /// `bad_status`, `bad_priority`, `bad_source`, `bad_recurrence`,
     /// `bad_date`, `bad_member`, `not_found`, `no_organization`).
-    pub fn ops_save_task(&self, t: &OpsTask) -> Result<String> {
+    pub(crate) fn ops_save_task(&self, t: &OpsTask) -> Result<String> {
         self.ops_writes(Kind::Task)?;
         let status = one_of_or(&t.status, "open", &TASK_STATUSES, "bad_status")?;
         if t.id.trim().is_empty() {
@@ -332,7 +332,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::ops_save_task`].
-    pub fn ops_set_task_status(&self, id: &str, status: &str) -> Result<()> {
+    pub(crate) fn ops_set_task_status(&self, id: &str, status: &str) -> Result<()> {
         let mut t = self
             .ops_tasks()?
             .into_iter()
@@ -346,7 +346,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_plans(&self) -> Result<Vec<OpsPlan>> {
+    pub(crate) fn ops_plans(&self) -> Result<Vec<OpsPlan>> {
         let mut out = self.ops_list(Kind::Plan, |p: &mut OpsPlan, s| p.sync = s)?;
         out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
         Ok(out)
@@ -359,7 +359,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `blank_title`, `too_long`,
     /// `bad_status`, `not_found`, `no_organization`).
-    pub fn ops_save_plan(&self, p: &OpsPlan) -> Result<String> {
+    pub(crate) fn ops_save_plan(&self, p: &OpsPlan) -> Result<String> {
         self.ops_writes(Kind::Plan)?;
         let status = one_of_or(&p.status, "draft", &PLAN_STATUSES, "bad_status")?;
         let mut fields =
@@ -385,7 +385,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `bad_status`, `no_steps`, `bad_date`,
     /// `not_found`).
-    pub fn ops_activate_plan(&self, id: &str, start: &str) -> Result<Vec<String>> {
+    pub(crate) fn ops_activate_plan(&self, id: &str, start: &str) -> Result<Vec<String>> {
         self.ops_writes(Kind::Plan)?;
         let plan: OpsPlan = self.ops_get(Kind::Plan, id)?;
         if !matches!(plan.status.as_str(), "draft" | "proposed") {
@@ -420,7 +420,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_plan_steps(&self, plan_id: &str) -> Result<Vec<OpsPlanStep>> {
+    pub(crate) fn ops_plan_steps(&self, plan_id: &str) -> Result<Vec<OpsPlanStep>> {
         let mut out: Vec<OpsPlanStep> = self
             .ops_list(Kind::PlanStep, |p: &mut OpsPlanStep, s| p.sync = s)?
             .into_iter()
@@ -436,7 +436,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `no_plan`, `blank_title`, `too_long`,
     /// `bad_position`, `bad_offset`, `bad_member`, `not_found`).
-    pub fn ops_save_plan_step(&self, s: &OpsPlanStep) -> Result<String> {
+    pub(crate) fn ops_save_plan_step(&self, s: &OpsPlanStep) -> Result<String> {
         self.ops_writes(Kind::PlanStep)?;
         let plan = self.ops_ref_required(Kind::Plan, &s.plan_id, "no_plan")?;
         let others: Vec<OpsPlanStep> = self
@@ -473,7 +473,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `bad_position`, `not_found`).
-    pub fn ops_move_plan_step(&self, id: &str, position: u32) -> Result<()> {
+    pub(crate) fn ops_move_plan_step(&self, id: &str, position: u32) -> Result<()> {
         self.ops_writes(Kind::PlanStep)?;
         let step: OpsPlanStep = self.ops_get(Kind::PlanStep, id)?;
         if position == 0 {
@@ -501,7 +501,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_workflows(&self) -> Result<Vec<OpsWorkflow>> {
+    pub(crate) fn ops_workflows(&self) -> Result<Vec<OpsWorkflow>> {
         let mut out: Vec<OpsWorkflow> = self
             .ops_rows(Kind::Workflow)?
             .into_iter()
@@ -529,7 +529,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `blank_title`, `too_long`,
     /// `bad_recurrence`, `bad_date`, `not_found`).
-    pub fn ops_save_workflow(&self, w: &OpsWorkflow) -> Result<String> {
+    pub(crate) fn ops_save_workflow(&self, w: &OpsWorkflow) -> Result<String> {
         self.ops_writes(Kind::Workflow)?;
         let steps = w
             .steps
@@ -552,7 +552,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_workflow_runs(&self) -> Result<Vec<OpsWorkflowRun>> {
+    pub(crate) fn ops_workflow_runs(&self) -> Result<Vec<OpsWorkflowRun>> {
         let mut out = self.ops_list(Kind::WorkflowRun, |_: &mut OpsWorkflowRun, _| {})?;
         out.sort_by(|a, b| b.fired_at.cmp(&a.fired_at));
         Ok(out)
@@ -566,7 +566,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `not_found`, `workflow_paused`,
     /// `no_steps`, `bad_subject`); the remote's errors.
-    pub fn ops_start_workflow(
+    pub(crate) fn ops_start_workflow(
         &self,
         workflow_id: &str,
         subject_type: Option<&str>,
@@ -609,7 +609,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_approvals(&self) -> Result<Vec<OpsApproval>> {
+    pub(crate) fn ops_approvals(&self) -> Result<Vec<OpsApproval>> {
         let mut out = self.ops_list(Kind::Approval, |a: &mut OpsApproval, s| a.sync = s)?;
         out.sort_by(|a, b| {
             (b.status == "pending")
@@ -626,7 +626,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `bad_subject`, `too_long`,
     /// `not_found`, `no_organization`).
-    pub fn ops_request_approval(
+    pub(crate) fn ops_request_approval(
         &self,
         subject_type: &str,
         subject_id: &str,
@@ -661,7 +661,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `approval_needs_manager`,
     /// `approval_not_own`, `approval_decided`, `too_long`, `not_found`).
-    pub fn ops_decide_approval(&self, id: &str, approve: bool, note: &str) -> Result<()> {
+    pub(crate) fn ops_decide_approval(&self, id: &str, approve: bool, note: &str) -> Result<()> {
         self.ops_writes(Kind::Approval)?;
         let a: OpsApproval = self.ops_get(Kind::Approval, id)?;
         if a.status != "pending" {

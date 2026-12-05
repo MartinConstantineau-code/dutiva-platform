@@ -180,7 +180,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_gov_records(&self) -> Result<Vec<OpsGovRecord>> {
+    pub(crate) fn ops_gov_records(&self) -> Result<Vec<OpsGovRecord>> {
         let mut out = self.ops_list(Kind::GovRecord, |r: &mut OpsGovRecord, s| r.sync = s)?;
         out.sort_by(|a, b| b.record_date.cmp(&a.record_date));
         Ok(out)
@@ -192,7 +192,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `no_entity`, `bad_kind`, `blank_title`,
     /// `too_long`, `bad_status`, `bad_date`, `not_found`).
-    pub fn ops_save_gov_record(&self, r: &OpsGovRecord) -> Result<String> {
+    pub(crate) fn ops_save_gov_record(&self, r: &OpsGovRecord) -> Result<String> {
         self.ops_writes(Kind::GovRecord)?;
         let status = one_of_or(
             &r.status,
@@ -229,7 +229,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_gov_decisions(&self) -> Result<Vec<OpsGovDecision>> {
+    pub(crate) fn ops_gov_decisions(&self) -> Result<Vec<OpsGovDecision>> {
         let mut out = self.ops_list(Kind::GovDecision, |d: &mut OpsGovDecision, s| d.sync = s)?;
         out.sort_by(|a, b| b.decided_at.cmp(&a.decided_at));
         Ok(out)
@@ -240,7 +240,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `no_entity`, `blank_title`, `too_long`,
     /// `bad_date`, `not_found`).
-    pub fn ops_save_gov_decision(&self, d: &OpsGovDecision) -> Result<String> {
+    pub(crate) fn ops_save_gov_decision(&self, d: &OpsGovDecision) -> Result<String> {
         self.ops_writes(Kind::GovDecision)?;
         self.ops_save(
             Kind::GovDecision,
@@ -260,7 +260,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_officers(&self) -> Result<Vec<OpsOfficer>> {
+    pub(crate) fn ops_officers(&self) -> Result<Vec<OpsOfficer>> {
         let mut out = self.ops_list(Kind::Officer, |o: &mut OpsOfficer, s| o.sync = s)?;
         out.sort_by(|a, b| {
             a.resigned_at
@@ -277,7 +277,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `no_entity`, `no_party`, `bad_role`,
     /// `too_long`, `bad_date`, `ends_before_start`, `not_found`).
-    pub fn ops_save_officer(&self, o: &OpsOfficer) -> Result<String> {
+    pub(crate) fn ops_save_officer(&self, o: &OpsOfficer) -> Result<String> {
         self.ops_writes(Kind::Officer)?;
         let appointed = day(o.appointed_at.as_deref())?;
         let resigned = day(o.resigned_at.as_deref())?;
@@ -303,7 +303,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_shareholders(&self) -> Result<Vec<OpsShareholder>> {
+    pub(crate) fn ops_shareholders(&self) -> Result<Vec<OpsShareholder>> {
         let mut out = self.ops_list(Kind::Shareholder, |h: &mut OpsShareholder, s| h.sync = s)?;
         out.sort_by(|a, b| {
             crate::ops::decimal(Some(&b.share_count))
@@ -317,7 +317,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `no_entity`, `no_party`, `too_long`,
     /// `bad_number`, `bad_percent`, `bad_date`, `not_found`).
-    pub fn ops_save_shareholder(&self, h: &OpsShareholder) -> Result<String> {
+    pub(crate) fn ops_save_shareholder(&self, h: &OpsShareholder) -> Result<String> {
         self.ops_writes(Kind::Shareholder)?;
         let class = text(&h.share_class, 100)?;
         self.ops_save(
@@ -338,7 +338,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_filings(&self) -> Result<Vec<OpsFiling>> {
+    pub(crate) fn ops_filings(&self) -> Result<Vec<OpsFiling>> {
         let today = today();
         let mut out = self.ops_list(Kind::Filing, |f: &mut OpsFiling, s| f.sync = s)?;
         for f in &mut out {
@@ -358,7 +358,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `no_entity`, `bad_kind`, `too_long`,
     /// `bad_date`, `filing_status_by_sweep`, `already_filed`, `not_found`).
-    pub fn ops_save_filing(&self, f: &OpsFiling) -> Result<String> {
+    pub(crate) fn ops_save_filing(&self, f: &OpsFiling) -> Result<String> {
         self.ops_writes(Kind::Filing)?;
         let asked = f.status.trim();
         let (status, filed_at) = if f.id.trim().is_empty() {
@@ -399,7 +399,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `bad_status` when it isn't filed,
     /// `not_found`).
-    pub fn ops_unfile_filing(&self, id: &str) -> Result<()> {
+    pub(crate) fn ops_unfile_filing(&self, id: &str) -> Result<()> {
         self.ops_writes(Kind::Filing)?;
         let f: OpsFiling = self.ops_get(Kind::Filing, id)?;
         if f.status != "filed" {
@@ -419,7 +419,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `already_filed`, `bad_date`,
     /// `not_found`).
-    pub fn ops_mark_filing_filed(&self, id: &str, on: Option<&str>) -> Result<()> {
+    pub(crate) fn ops_mark_filing_filed(&self, id: &str, on: Option<&str>) -> Result<()> {
         self.ops_writes(Kind::Filing)?;
         let f: OpsFiling = self.ops_get(Kind::Filing, id)?;
         if f.status == "filed" {

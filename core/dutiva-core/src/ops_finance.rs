@@ -305,7 +305,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_entities(&self) -> Result<Vec<OpsEntity>> {
+    pub(crate) fn ops_entities(&self) -> Result<Vec<OpsEntity>> {
         let mut out = self.ops_list(Kind::Entity, |e: &mut OpsEntity, s| e.sync = s)?;
         out.sort_by_key(|e| e.legal_name.to_lowercase());
         Ok(out)
@@ -316,7 +316,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `blank_name`, `too_long`, `bad_kind`,
     /// `entity_cycle`, `bad_percent`, `not_found`).
-    pub fn ops_save_entity(&self, e: &OpsEntity) -> Result<String> {
+    pub(crate) fn ops_save_entity(&self, e: &OpsEntity) -> Result<String> {
         self.ops_writes(Kind::Entity)?;
         let parent = self.ops_ref(Kind::Entity, e.parent_entity_id.as_deref())?;
         if let Value::String(p) = &parent {
@@ -353,7 +353,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_parties(&self) -> Result<Vec<OpsParty>> {
+    pub(crate) fn ops_parties(&self) -> Result<Vec<OpsParty>> {
         let mut out = self.ops_list(Kind::Party, |p: &mut OpsParty, s| p.sync = s)?;
         out.sort_by_key(|p| p.name.to_lowercase());
         Ok(out)
@@ -365,7 +365,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `blank_name`, `too_long`, `bad_type`,
     /// `bad_email`, `not_found`).
-    pub fn ops_save_party(&self, p: &OpsParty) -> Result<String> {
+    pub(crate) fn ops_save_party(&self, p: &OpsParty) -> Result<String> {
         self.ops_writes(Kind::Party)?;
         let email = text(&p.contact_email, 254)?.to_lowercase();
         if !email.is_empty() && !plausible_email(&email) {
@@ -393,7 +393,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_accounts(&self) -> Result<Vec<OpsAccount>> {
+    pub(crate) fn ops_accounts(&self) -> Result<Vec<OpsAccount>> {
         let mut out = self.ops_list(Kind::Account, |a: &mut OpsAccount, s| a.sync = s)?;
         out.sort_by_key(|a| a.name.to_lowercase());
         Ok(out)
@@ -405,7 +405,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `no_entity`, `blank_name`, `too_long`,
     /// `bad_kind`, `bad_currency`, `currency_fixed`, `not_found`).
-    pub fn ops_save_account(&self, a: &OpsAccount) -> Result<String> {
+    pub(crate) fn ops_save_account(&self, a: &OpsAccount) -> Result<String> {
         self.ops_writes(Kind::Account)?;
         let entity = self.ops_ref_required(Kind::Entity, &a.entity_id, "no_entity")?;
         let currency = ops_currency(&a.currency)?;
@@ -435,7 +435,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_movements(&self) -> Result<Vec<OpsMovement>> {
+    pub(crate) fn ops_movements(&self) -> Result<Vec<OpsMovement>> {
         let mut out = self.ops_list(Kind::Movement, |m: &mut OpsMovement, s| m.sync = s)?;
         out.sort_by(|a, b| {
             b.booked_at
@@ -452,7 +452,7 @@ impl Core {
     /// `InvalidOps` (`not_allowed`, `no_account`, `bad_amount`,
     /// `bad_currency`, `wrong_currency`, `bad_kind`, `bad_date`,
     /// `too_long`, `not_found`).
-    pub fn ops_save_movement(&self, m: &OpsMovement) -> Result<String> {
+    pub(crate) fn ops_save_movement(&self, m: &OpsMovement) -> Result<String> {
         self.ops_writes(Kind::Movement)?;
         let account_id = self.ops_ref_required(Kind::Account, &m.account_id, "no_account")?;
         let account: OpsAccount = self.ops_get(Kind::Account, &account_id)?;
@@ -484,7 +484,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps("not_found")`; a store failure.
-    pub fn ops_account_balance(&self, account_id: &str) -> Result<String> {
+    pub(crate) fn ops_account_balance(&self, account_id: &str) -> Result<String> {
         let a: OpsAccount = self.ops_get(Kind::Account, account_id)?;
         let sum: Decimal = self
             .ops_movements()?
@@ -501,7 +501,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_account_balances(&self) -> Result<Vec<OpsAccountBalance>> {
+    pub(crate) fn ops_account_balances(&self) -> Result<Vec<OpsAccountBalance>> {
         let movements = self.ops_movements()?;
         Ok(self
             .ops_accounts()?
@@ -525,7 +525,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_holdings(&self) -> Result<Vec<OpsHolding>> {
+    pub(crate) fn ops_holdings(&self) -> Result<Vec<OpsHolding>> {
         Ok(self
             .ops_rows(Kind::Holding)?
             .into_iter()
@@ -549,7 +549,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `no_entity`, `bad_kind`, `bad_number`,
     /// `bad_amount`, `bad_currency`, `bad_date`, `not_found`).
-    pub fn ops_save_holding(&self, h: &OpsHolding) -> Result<String> {
+    pub(crate) fn ops_save_holding(&self, h: &OpsHolding) -> Result<String> {
         self.ops_writes(Kind::Holding)?;
         let quantity = h
             .quantity
@@ -580,7 +580,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_deals(&self) -> Result<Vec<OpsDeal>> {
+    pub(crate) fn ops_deals(&self) -> Result<Vec<OpsDeal>> {
         let mut out = self.ops_list(Kind::Deal, |d: &mut OpsDeal, s| d.sync = s)?;
         out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
         Ok(out)
@@ -594,7 +594,7 @@ impl Core {
     /// `too_long`, `bad_kind`, `bad_stage`, `terminal_stage`,
     /// `bad_amount`, `bad_currency`, `bad_date`, `bad_member`,
     /// `not_found`).
-    pub fn ops_save_deal(&self, d: &OpsDeal) -> Result<String> {
+    pub(crate) fn ops_save_deal(&self, d: &OpsDeal) -> Result<String> {
         self.ops_writes(Kind::Deal)?;
         let stage = one_of_or(&d.stage, "sourcing", &DEAL_STAGES, "bad_stage")?;
         if !d.id.trim().is_empty() {
@@ -628,7 +628,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_commitments(&self) -> Result<Vec<OpsCommitment>> {
+    pub(crate) fn ops_commitments(&self) -> Result<Vec<OpsCommitment>> {
         let calls = self.ops_capital_calls()?;
         let mut out = self.ops_list(Kind::Commitment, |c: &mut OpsCommitment, s| c.sync = s)?;
         for c in &mut out {
@@ -646,7 +646,7 @@ impl Core {
     /// `InvalidOps` (`not_allowed`, `no_party`, `no_entity`, `bad_amount`,
     /// `bad_currency`, `over_committed`, `currency_fixed`, `bad_date`,
     /// `not_found`).
-    pub fn ops_save_commitment(&self, c: &OpsCommitment) -> Result<String> {
+    pub(crate) fn ops_save_commitment(&self, c: &OpsCommitment) -> Result<String> {
         self.ops_writes(Kind::Commitment)?;
         let committed = ops_money(&c.committed, OpsSign::NonNegative)?;
         let currency = ops_currency(&c.currency)?;
@@ -676,7 +676,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_capital_calls(&self) -> Result<Vec<OpsCapitalCall>> {
+    pub(crate) fn ops_capital_calls(&self) -> Result<Vec<OpsCapitalCall>> {
         let mut out = self.ops_list(Kind::CapitalCall, |c: &mut OpsCapitalCall, s| c.sync = s)?;
         out.sort_by(|a, b| a.due_date.cmp(&b.due_date));
         Ok(out)
@@ -690,7 +690,7 @@ impl Core {
     /// `InvalidOps` (`not_allowed`, `no_commitment`, `bad_status`,
     /// `bad_amount`, `bad_currency`, `wrong_currency`, `bad_date`,
     /// `over_committed`, `too_long`, `not_found`).
-    pub fn ops_save_capital_call(&self, c: &OpsCapitalCall) -> Result<String> {
+    pub(crate) fn ops_save_capital_call(&self, c: &OpsCapitalCall) -> Result<String> {
         self.ops_writes(Kind::CapitalCall)?;
         let commitment_id =
             self.ops_ref_required(Kind::Commitment, &c.commitment_id, "no_commitment")?;
@@ -746,7 +746,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_finance_decisions(&self) -> Result<Vec<OpsFinanceDecision>> {
+    pub(crate) fn ops_finance_decisions(&self) -> Result<Vec<OpsFinanceDecision>> {
         let mut out = self.ops_list(Kind::FinanceDecision, |d: &mut OpsFinanceDecision, s| {
             d.sync = s;
         })?;
@@ -760,7 +760,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `blank_title`, `too_long`, `bad_date`,
     /// `not_found`).
-    pub fn ops_save_finance_decision(&self, d: &OpsFinanceDecision) -> Result<String> {
+    pub(crate) fn ops_save_finance_decision(&self, d: &OpsFinanceDecision) -> Result<String> {
         self.ops_writes(Kind::FinanceDecision)?;
         let author = match d
             .author_member_id

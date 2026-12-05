@@ -225,7 +225,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_companies(&self) -> Result<Vec<OpsCompany>> {
+    pub(crate) fn ops_companies(&self) -> Result<Vec<OpsCompany>> {
         let mut out = self.ops_list(Kind::Company, |c: &mut OpsCompany, s| c.sync = s)?;
         out.sort_by_key(|c| c.name.to_lowercase());
         Ok(out)
@@ -236,7 +236,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `blank_name`, `too_long`, `bad_kind`,
     /// `not_found`, `no_organization`).
-    pub fn ops_save_company(&self, c: &OpsCompany) -> Result<String> {
+    pub(crate) fn ops_save_company(&self, c: &OpsCompany) -> Result<String> {
         self.ops_writes(Kind::Company)?;
         self.ops_save(
             Kind::Company,
@@ -255,7 +255,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_contacts(&self) -> Result<Vec<OpsContact>> {
+    pub(crate) fn ops_contacts(&self) -> Result<Vec<OpsContact>> {
         let mut out: Vec<OpsContact> = self
             .ops_list(Kind::Contact, |c: &mut OpsContact, s| c.sync = s)?
             .into_iter()
@@ -271,7 +271,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `blank_name`, `too_long`, `bad_email`,
     /// `duplicate`, `not_found`, `no_organization`).
-    pub fn ops_save_contact(&self, c: &OpsContact) -> Result<String> {
+    pub(crate) fn ops_save_contact(&self, c: &OpsContact) -> Result<String> {
         self.ops_writes(Kind::Contact)?;
         let name = required(&c.name, 200, "blank_name")?;
         let email = text(&c.email, 254)?.to_lowercase();
@@ -304,7 +304,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `bad_merge`, `not_found`).
-    pub fn ops_merge_contact(&self, from: &str, into: &str) -> Result<()> {
+    pub(crate) fn ops_merge_contact(&self, from: &str, into: &str) -> Result<()> {
         self.ops_writes(Kind::Contact)?;
         let a: OpsContact = self.ops_get(Kind::Contact, from)?;
         let b: OpsContact = self.ops_get(Kind::Contact, into)?;
@@ -324,7 +324,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_opportunities(&self) -> Result<Vec<OpsOpportunity>> {
+    pub(crate) fn ops_opportunities(&self) -> Result<Vec<OpsOpportunity>> {
         let mut out = self.ops_list(Kind::Opportunity, |o: &mut OpsOpportunity, s| o.sync = s)?;
         out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
         Ok(out)
@@ -339,7 +339,7 @@ impl Core {
     /// `too_long`, `bad_stage`, `terminal_stage`, `bad_reason`,
     /// `bad_amount`, `bad_currency`, `bad_date`, `bad_member`,
     /// `not_found`, `no_organization`).
-    pub fn ops_save_opportunity(&self, o: &OpsOpportunity) -> Result<String> {
+    pub(crate) fn ops_save_opportunity(&self, o: &OpsOpportunity) -> Result<String> {
         self.ops_writes(Kind::Opportunity)?;
         let company = self.ops_ref_required(Kind::Company, &o.company_id, "no_company")?;
         let stage = one_of_or(&o.stage, "lead", &STAGES, "bad_stage")?;
@@ -386,7 +386,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_activities(&self) -> Result<Vec<OpsActivity>> {
+    pub(crate) fn ops_activities(&self) -> Result<Vec<OpsActivity>> {
         let mut out = self.ops_list(Kind::Activity, |a: &mut OpsActivity, s| a.sync = s)?;
         out.sort_by(|a, b| b.occurred_at.cmp(&a.occurred_at));
         Ok(out)
@@ -397,7 +397,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `bad_kind`, `too_long`, `bad_date`,
     /// `bad_member`, `not_found`, `no_organization`).
-    pub fn ops_save_activity(&self, a: &OpsActivity) -> Result<String> {
+    pub(crate) fn ops_save_activity(&self, a: &OpsActivity) -> Result<String> {
         self.ops_writes(Kind::Activity)?;
         let author = match a
             .author_member_id
@@ -426,7 +426,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_comms_drafts(&self) -> Result<Vec<OpsCommsDraft>> {
+    pub(crate) fn ops_comms_drafts(&self) -> Result<Vec<OpsCommsDraft>> {
         let mut out = self.ops_list(Kind::CommsDraft, |d: &mut OpsCommsDraft, s| d.sync = s)?;
         out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
         Ok(out)
@@ -440,7 +440,7 @@ impl Core {
     /// `InvalidOps` (`not_allowed`, `bad_channel`, `bad_status`,
     /// `terminal_stage`, `bad_email`, `too_long`, `not_found`,
     /// `no_organization`).
-    pub fn ops_save_comms_draft(&self, d: &OpsCommsDraft) -> Result<String> {
+    pub(crate) fn ops_save_comms_draft(&self, d: &OpsCommsDraft) -> Result<String> {
         self.ops_writes(Kind::CommsDraft)?;
         let status = one_of_or(
             &d.status,
@@ -478,7 +478,7 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps` (`not_found`, `no_organization`).
-    pub fn ops_comms_mailto(&self, id: &str, lang: &str) -> Result<String> {
+    pub(crate) fn ops_comms_mailto(&self, id: &str, lang: &str) -> Result<String> {
         let d: OpsCommsDraft = self.ops_get(Kind::CommsDraft, id)?;
         let to = d.to_address.trim();
         let (a, b) = if lang == "fr" {
@@ -501,7 +501,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `terminal_stage`, `bad_date`,
     /// `not_found`).
-    pub fn ops_record_comms_sent(&self, id: &str, at: Option<&str>) -> Result<()> {
+    pub(crate) fn ops_record_comms_sent(&self, id: &str, at: Option<&str>) -> Result<()> {
         self.ops_writes(Kind::CommsDraft)?;
         let d: OpsCommsDraft = self.ops_get(Kind::CommsDraft, id)?;
         if !matches!(d.status.as_str(), "draft" | "approved") {
@@ -520,7 +520,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn ops_comms_log(&self) -> Result<Vec<OpsCommsLog>> {
+    pub(crate) fn ops_comms_log(&self) -> Result<Vec<OpsCommsLog>> {
         let mut out = self.ops_list(Kind::CommsLog, |l: &mut OpsCommsLog, s| l.sync = s)?;
         out.sort_by(|a, b| b.occurred_at.cmp(&a.occurred_at));
         Ok(out)
@@ -531,7 +531,7 @@ impl Core {
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `bad_channel`, `bad_direction`,
     /// `too_long`, `bad_date`, `not_found`, `no_organization`).
-    pub fn ops_save_comms_log(&self, l: &OpsCommsLog) -> Result<String> {
+    pub(crate) fn ops_save_comms_log(&self, l: &OpsCommsLog) -> Result<String> {
         self.ops_writes(Kind::CommsLog)?;
         let logged_by = match optional_id(l.logged_by_member_id.as_deref())? {
             Value::Null => self.ops_my_member_id()?.map_or(Value::Null, Value::String),

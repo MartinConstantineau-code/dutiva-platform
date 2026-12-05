@@ -69,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -957315457;
+  int get rustContentHash => 1299153348;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -371,10 +371,6 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<void> crateApiCoreDutivaCoreClearHrAdvisorOwnModel({
-    required DutivaCore that,
-  });
-
-  Future<void> crateApiCoreDutivaCoreClearOpsHelmOwnModel({
     required DutivaCore that,
   });
 
@@ -1345,685 +1341,11 @@ abstract class RustLibApi extends BaseApi {
     required String anonKey,
   });
 
-  Future<DutivaCore> crateApiCoreDutivaCoreOpenOps({
-    required String dbPath,
-    required List<int> key,
-    required String supabaseUrl,
-    required String anonKey,
-  });
-
   Future<DutivaCore> crateApiCoreDutivaCoreOpenWellness({
     required String dbPath,
     required List<int> key,
     required String supabaseUrl,
     required String anonKey,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsAccountBalance({
-    required DutivaCore that,
-    required String accountId,
-  });
-
-  Future<List<OpsAccountBalance>> crateApiCoreDutivaCoreOpsAccountBalances({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsAccount>> crateApiCoreDutivaCoreOpsAccounts({
-    required DutivaCore that,
-  });
-
-  Future<List<String>> crateApiCoreDutivaCoreOpsActivatePlan({
-    required DutivaCore that,
-    required String id,
-    required String start,
-  });
-
-  Future<OpsMembership?> crateApiCoreDutivaCoreOpsActiveMembership({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsActivity>> crateApiCoreDutivaCoreOpsActivities({
-    required DutivaCore that,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsAddDocumentVersion({
-    required DutivaCore that,
-    required String documentId,
-    required String storagePath,
-    required String content,
-  });
-
-  Future<List<AgentCap>> crateApiCoreDutivaCoreOpsAgentCeiling({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsApproval>> crateApiCoreDutivaCoreOpsApprovals({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsAuditEvent>> crateApiCoreDutivaCoreOpsAuditEvents({
-    required DutivaCore that,
-  });
-
-  Future<OpsDoor> crateApiCoreDutivaCoreOpsCancelCloseOrganization({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsCapitalCall>> crateApiCoreDutivaCoreOpsCapitalCalls({
-    required DutivaCore that,
-  });
-
-  Future<OpsDoor> crateApiCoreDutivaCoreOpsCloseOrganization({
-    required DutivaCore that,
-    required String confirmName,
-  });
-
-  Future<List<OpsCommitment>> crateApiCoreDutivaCoreOpsCommitments({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsCommsDraft>> crateApiCoreDutivaCoreOpsCommsDrafts({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsCommsLog>> crateApiCoreDutivaCoreOpsCommsLog({
-    required DutivaCore that,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsCommsMailto({
-    required DutivaCore that,
-    required String id,
-    required String lang,
-  });
-
-  Future<List<OpsCompany>> crateApiCoreDutivaCoreOpsCompanies({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsContact>> crateApiCoreDutivaCoreOpsContacts({
-    required DutivaCore that,
-  });
-
-  Future<OpsDoor> crateApiCoreDutivaCoreOpsCreateOrganization({
-    required DutivaCore that,
-    required String name,
-  });
-
-  Future<List<OpsDeal>> crateApiCoreDutivaCoreOpsDeals({
-    required DutivaCore that,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsDecideApproval({
-    required DutivaCore that,
-    required String id,
-    required bool approve,
-    required String note,
-  });
-
-  Future<List<String>> crateApiCoreDutivaCoreOpsDeleteAccount({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsMembership>> crateApiCoreDutivaCoreOpsDeleteAccountBlockers({
-    required DutivaCore that,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsDeleteRecord({
-    required DutivaCore that,
-    required String kind,
-    required String id,
-  });
-
-  Future<List<String>> crateApiCoreDutivaCoreOpsDocumentDuplicates({
-    required DutivaCore that,
-    required String id,
-  });
-
-  Future<List<OpsDocumentLink>> crateApiCoreDutivaCoreOpsDocumentLinks({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsDocumentVersion>> crateApiCoreDutivaCoreOpsDocumentVersions({
-    required DutivaCore that,
-    required String documentId,
-  });
-
-  Future<List<OpsDocument>> crateApiCoreDutivaCoreOpsDocuments({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsDocument>> crateApiCoreDutivaCoreOpsDocumentsFor({
-    required DutivaCore that,
-    required String entityType,
-    required String entityId,
-  });
-
-  Future<OpsDoor> crateApiCoreDutivaCoreOpsDoor({required DutivaCore that});
-
-  Future<List<OpsEntity>> crateApiCoreDutivaCoreOpsEntities({
-    required DutivaCore that,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsExport({
-    required DutivaCore that,
-    required String lang,
-  });
-
-  Future<List<OpsExportFile>> crateApiCoreDutivaCoreOpsExportCsv({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsFiling>> crateApiCoreDutivaCoreOpsFilings({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsFinanceDecision>> crateApiCoreDutivaCoreOpsFinanceDecisions({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsGovDecision>> crateApiCoreDutivaCoreOpsGovDecisions({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsGovRecord>> crateApiCoreDutivaCoreOpsGovRecords({
-    required DutivaCore that,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsHelmBrain({required DutivaCore that});
-
-  Future<void> crateApiCoreDutivaCoreOpsHelmClearThread({
-    required DutivaCore that,
-    required String threadId,
-  });
-
-  Future<OpsHelmSettled> crateApiCoreDutivaCoreOpsHelmConfirm({
-    required DutivaCore that,
-    required String proposalId,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsHelmDeleteThread({
-    required DutivaCore that,
-    required String threadId,
-  });
-
-  Future<OpsHelmSettled> crateApiCoreDutivaCoreOpsHelmDismiss({
-    required DutivaCore that,
-    required String proposalId,
-  });
-
-  Future<OpsHelmDraft> crateApiCoreDutivaCoreOpsHelmDraftComms({
-    required DutivaCore that,
-    required String purpose,
-    String? contactId,
-    String? toAddress,
-    String? channel,
-    required String lang,
-  });
-
-  Future<OpsHelmDraft> crateApiCoreDutivaCoreOpsHelmDraftDocument({
-    required DutivaCore that,
-    required String title,
-    required String brief,
-    String? documentKind,
-    String? folderPath,
-    required String lang,
-  });
-
-  Future<OpsHelmDraft> crateApiCoreDutivaCoreOpsHelmDraftPlan({
-    required DutivaCore that,
-    required String goal,
-    String? title,
-    required String lang,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsHelmFeedback({
-    required DutivaCore that,
-    required String threadId,
-    required String messageId,
-    required int rating,
-    String? reason,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsHelmForgetMemory({
-    required DutivaCore that,
-    required String id,
-  });
-
-  Future<List<OpsHelmMessage>> crateApiCoreDutivaCoreOpsHelmHistory({
-    required DutivaCore that,
-    required String threadId,
-  });
-
-  Future<List<OpsHelmProposal>> crateApiCoreDutivaCoreOpsHelmInbox({
-    required DutivaCore that,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsHelmKeepMemory({
-    required DutivaCore that,
-    required String id,
-  });
-
-  Future<OpsHelmReply> crateApiCoreDutivaCoreOpsHelmLocalAnswer({
-    required DutivaCore that,
-    String? threadId,
-    required String text,
-    required String reply,
-    required List<String> fileNames,
-  });
-
-  Future<OpsHelmTurn> crateApiCoreDutivaCoreOpsHelmLocalTurn({
-    required DutivaCore that,
-    String? threadId,
-    required String text,
-    required String lang,
-    required List<OpsAttachment> files,
-  });
-
-  Future<List<OpsHelmMessage>> crateApiCoreDutivaCoreOpsHelmMessages({
-    required DutivaCore that,
-    required String threadId,
-  });
-
-  Future<OpsOwnModel?> crateApiCoreDutivaCoreOpsHelmOwnModel({
-    required DutivaCore that,
-  });
-
-  Future<List<String>> crateApiCoreDutivaCoreOpsHelmOwnProbe({
-    required DutivaCore that,
-    required String url,
-    String? key,
-  });
-
-  Future<List<OpsHelmProposal>> crateApiCoreDutivaCoreOpsHelmProposals({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsHelmThread>> crateApiCoreDutivaCoreOpsHelmRefreshThreads({
-    required DutivaCore that,
-  });
-
-  Future<OpsHelmReply> crateApiCoreDutivaCoreOpsHelmRegenerate({
-    required DutivaCore that,
-    required String threadId,
-    required String lang,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsHelmRenameThread({
-    required DutivaCore that,
-    required String threadId,
-    required String title,
-  });
-
-  Future<List<OpsHelmMemory>> crateApiCoreDutivaCoreOpsHelmReviewMemories({
-    required DutivaCore that,
-    required String threadId,
-    required String lang,
-  });
-
-  Future<OpsHelmReply> crateApiCoreDutivaCoreOpsHelmSend({
-    required DutivaCore that,
-    String? threadId,
-    required String text,
-    required String lang,
-    required List<OpsAttachment> files,
-  });
-
-  Future<OpsHelmSummary> crateApiCoreDutivaCoreOpsHelmSummary({
-    required DutivaCore that,
-    required String scope,
-    required String lang,
-  });
-
-  Future<List<OpsHelmThread>> crateApiCoreDutivaCoreOpsHelmThreads({
-    required DutivaCore that,
-  });
-
-  Future<OpsHelmTools> crateApiCoreDutivaCoreOpsHelmTools({
-    required DutivaCore that,
-  });
-
-  Future<int> crateApiCoreDutivaCoreOpsHelmUndo({
-    required DutivaCore that,
-    required String threadId,
-    required String messageId,
-  });
-
-  Future<List<OpsHolding>> crateApiCoreDutivaCoreOpsHoldings({
-    required DutivaCore that,
-  });
-
-  Future<OpsHome> crateApiCoreDutivaCoreOpsHome({
-    required DutivaCore that,
-    required String now,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsInvitationMailto({
-    required DutivaCore that,
-    required String email,
-    required String role,
-    required String lang,
-  });
-
-  Future<List<OpsInvitation>> crateApiCoreDutivaCoreOpsInvitations({
-    required DutivaCore that,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsInvite({
-    required DutivaCore that,
-    required String email,
-    required String role,
-    required List<String> modules,
-    String? accessExpiresAt,
-  });
-
-  Future<List<OpsKnowledgeEntry>> crateApiCoreDutivaCoreOpsKnowledge({
-    required DutivaCore that,
-  });
-
-  Future<OpsDoor> crateApiCoreDutivaCoreOpsLeaveOrganization({
-    required DutivaCore that,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsMarkFilingFiled({
-    required DutivaCore that,
-    required String id,
-    String? on_,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsMarkKnowledgeReviewed({
-    required DutivaCore that,
-    required String id,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsMarkNotificationRead({
-    required DutivaCore that,
-    required String id,
-  });
-
-  Future<List<OpsMembership>> crateApiCoreDutivaCoreOpsMemberships({
-    required DutivaCore that,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsMergeContact({
-    required DutivaCore that,
-    required String from,
-    required String into,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsMovePlanStep({
-    required DutivaCore that,
-    required String id,
-    required int position,
-  });
-
-  Future<List<OpsMovement>> crateApiCoreDutivaCoreOpsMovements({
-    required DutivaCore that,
-  });
-
-  Future<String?> crateApiCoreDutivaCoreOpsMyMemberId({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsNotification>> crateApiCoreDutivaCoreOpsNotifications({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsOfficer>> crateApiCoreDutivaCoreOpsOfficers({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsOpportunity>> crateApiCoreDutivaCoreOpsOpportunities({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsParty>> crateApiCoreDutivaCoreOpsParties({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsPlanStep>> crateApiCoreDutivaCoreOpsPlanSteps({
-    required DutivaCore that,
-    required String planId,
-  });
-
-  Future<List<OpsPlan>> crateApiCoreDutivaCoreOpsPlans({
-    required DutivaCore that,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsRecordCommsSent({
-    required DutivaCore that,
-    required String id,
-    String? at,
-  });
-
-  Future<List<OpsRecordKind>> crateApiCoreDutivaCoreOpsRecordKinds({
-    required DutivaCore that,
-  });
-
-  Future<String?> crateApiCoreDutivaCoreOpsRecordTitle({
-    required DutivaCore that,
-    required String table,
-    required String id,
-  });
-
-  Future<List<OpsRecordRef>> crateApiCoreDutivaCoreOpsRecordsOf({
-    required DutivaCore that,
-    required String table,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsRemoveMember({
-    required DutivaCore that,
-    required String userId,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsRequestApproval({
-    required DutivaCore that,
-    required String subjectType,
-    required String subjectId,
-    required String note,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveAccount({
-    required DutivaCore that,
-    required OpsAccount a,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveActivity({
-    required DutivaCore that,
-    required OpsActivity a,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveCapitalCall({
-    required DutivaCore that,
-    required OpsCapitalCall c,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveCommitment({
-    required DutivaCore that,
-    required OpsCommitment c,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveCommsDraft({
-    required DutivaCore that,
-    required OpsCommsDraft d,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveCommsLog({
-    required DutivaCore that,
-    required OpsCommsLog l,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveCompany({
-    required DutivaCore that,
-    required OpsCompany c,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveContact({
-    required DutivaCore that,
-    required OpsContact c,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveDeal({
-    required DutivaCore that,
-    required OpsDeal d,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveDocument({
-    required DutivaCore that,
-    required OpsDocument d,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveDocumentLink({
-    required DutivaCore that,
-    required OpsDocumentLink l,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveEntity({
-    required DutivaCore that,
-    required OpsEntity e,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveFiling({
-    required DutivaCore that,
-    required OpsFiling f,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveFinanceDecision({
-    required DutivaCore that,
-    required OpsFinanceDecision d,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveGovDecision({
-    required DutivaCore that,
-    required OpsGovDecision d,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveGovRecord({
-    required DutivaCore that,
-    required OpsGovRecord r,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveHolding({
-    required DutivaCore that,
-    required OpsHolding h,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveKnowledge({
-    required DutivaCore that,
-    required OpsKnowledgeEntry k,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveMovement({
-    required DutivaCore that,
-    required OpsMovement m,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveOfficer({
-    required DutivaCore that,
-    required OpsOfficer o,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveOpportunity({
-    required DutivaCore that,
-    required OpsOpportunity o,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveParty({
-    required DutivaCore that,
-    required OpsParty p,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSavePlan({
-    required DutivaCore that,
-    required OpsPlan p,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSavePlanStep({
-    required DutivaCore that,
-    required OpsPlanStep s,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveShareholder({
-    required DutivaCore that,
-    required OpsShareholder h,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveTask({
-    required DutivaCore that,
-    required OpsTask t,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsSaveWorkflow({
-    required DutivaCore that,
-    required OpsWorkflow w,
-  });
-
-  Future<List<AgentCap>> crateApiCoreDutivaCoreOpsSetAgentCeiling({
-    required DutivaCore that,
-    required List<AgentCap> caps,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsSetDisplayName({
-    required DutivaCore that,
-    required String name,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsSetRole({
-    required DutivaCore that,
-    required String userId,
-    required String role,
-    required List<String> modules,
-    String? accessExpiresAt,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsSetTaskStatus({
-    required DutivaCore that,
-    required String id,
-    required String status,
-  });
-
-  Future<List<OpsShareholder>> crateApiCoreDutivaCoreOpsShareholders({
-    required DutivaCore that,
-  });
-
-  Future<String> crateApiCoreDutivaCoreOpsStartWorkflow({
-    required DutivaCore that,
-    required String workflowId,
-    String? subjectType,
-    String? subjectId,
-  });
-
-  Future<List<OpsTask>> crateApiCoreDutivaCoreOpsTasks({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsTeamMember>> crateApiCoreDutivaCoreOpsTeam({
-    required DutivaCore that,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsUnfileFiling({
-    required DutivaCore that,
-    required String id,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsUpdateOrganization({
-    required DutivaCore that,
-    String? name,
-    String? legalName,
-    String? country,
-    String? defaultLocale,
-  });
-
-  Future<void> crateApiCoreDutivaCoreOpsWithdrawInvitation({
-    required DutivaCore that,
-    required String id,
-  });
-
-  Future<List<OpsWorkflowRun>> crateApiCoreDutivaCoreOpsWorkflowRuns({
-    required DutivaCore that,
-  });
-
-  Future<List<OpsWorkflow>> crateApiCoreDutivaCoreOpsWorkflows({
-    required DutivaCore that,
   });
 
   Future<List<OvernightItem>> crateApiCoreDutivaCoreOvernight({
@@ -2486,23 +1808,6 @@ abstract class RustLibApi extends BaseApi {
     required DutivaCore that,
     required String day,
     required String feeling,
-  });
-
-  Future<void> crateApiCoreDutivaCoreSetOpsActiveOrganization({
-    required DutivaCore that,
-    required String organizationId,
-  });
-
-  Future<void> crateApiCoreDutivaCoreSetOpsHelmBrain({
-    required DutivaCore that,
-    required String brain,
-  });
-
-  Future<void> crateApiCoreDutivaCoreSetOpsHelmOwnModel({
-    required DutivaCore that,
-    required String url,
-    required String model,
-    String? key,
   });
 
   Future<void> crateApiCoreDutivaCoreSetOwnModel({
@@ -3146,60 +2451,6 @@ abstract class RustLibApi extends BaseApi {
     required String caption,
     required String lang,
   });
-
-  Future<OpsAccount> crateApiCoreOpsAccountDefault();
-
-  Future<OpsActivity> crateApiCoreOpsActivityDefault();
-
-  Future<OpsCapitalCall> crateApiCoreOpsCapitalCallDefault();
-
-  Future<OpsCommitment> crateApiCoreOpsCommitmentDefault();
-
-  Future<OpsCommsDraft> crateApiCoreOpsCommsDraftDefault();
-
-  Future<OpsCommsLog> crateApiCoreOpsCommsLogDefault();
-
-  Future<OpsCompany> crateApiCoreOpsCompanyDefault();
-
-  Future<OpsContact> crateApiCoreOpsContactDefault();
-
-  Future<OpsDeal> crateApiCoreOpsDealDefault();
-
-  Future<OpsDocument> crateApiCoreOpsDocumentDefault();
-
-  Future<OpsDocumentLink> crateApiCoreOpsDocumentLinkDefault();
-
-  Future<OpsEntity> crateApiCoreOpsEntityDefault();
-
-  Future<OpsFiling> crateApiCoreOpsFilingDefault();
-
-  Future<OpsFinanceDecision> crateApiCoreOpsFinanceDecisionDefault();
-
-  Future<OpsGovDecision> crateApiCoreOpsGovDecisionDefault();
-
-  Future<OpsGovRecord> crateApiCoreOpsGovRecordDefault();
-
-  Future<OpsHolding> crateApiCoreOpsHoldingDefault();
-
-  Future<OpsKnowledgeEntry> crateApiCoreOpsKnowledgeEntryDefault();
-
-  Future<OpsMovement> crateApiCoreOpsMovementDefault();
-
-  Future<OpsOfficer> crateApiCoreOpsOfficerDefault();
-
-  Future<OpsOpportunity> crateApiCoreOpsOpportunityDefault();
-
-  Future<OpsParty> crateApiCoreOpsPartyDefault();
-
-  Future<OpsPlan> crateApiCoreOpsPlanDefault();
-
-  Future<OpsPlanStep> crateApiCoreOpsPlanStepDefault();
-
-  Future<OpsShareholder> crateApiCoreOpsShareholderDefault();
-
-  Future<OpsTask> crateApiCoreOpsTaskDefault();
-
-  Future<OpsWorkflow> crateApiCoreOpsWorkflowDefault();
 
   String crateApiCoreOwnModelAddress({required String url});
 
@@ -5398,42 +4649,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<void> crateApiCoreDutivaCoreClearOpsHelmOwnModel({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 55,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreClearOpsHelmOwnModelConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreClearOpsHelmOwnModelConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_clear_ops_helm_own_model",
-        argNames: ["that"],
-      );
-
-  @override
   Future<void> crateApiCoreDutivaCoreClearOwnModel({
     required DutivaCore that,
     required bool forgetTalks,
@@ -5450,7 +4665,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 56,
+            funcId: 55,
             port: port_,
           );
         },
@@ -5484,7 +4699,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 57,
+            funcId: 56,
             port: port_,
           );
         },
@@ -5518,7 +4733,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 58,
+            funcId: 57,
             port: port_,
           );
         },
@@ -5554,7 +4769,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 59,
+            funcId: 58,
             port: port_,
           );
         },
@@ -5588,7 +4803,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 60,
+            funcId: 59,
             port: port_,
           );
         },
@@ -5624,7 +4839,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 61,
+            funcId: 60,
             port: port_,
           );
         },
@@ -5660,7 +4875,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 62,
+            funcId: 61,
             port: port_,
           );
         },
@@ -5698,7 +4913,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 63,
+            funcId: 62,
             port: port_,
           );
         },
@@ -5736,7 +4951,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 64,
+            funcId: 63,
             port: port_,
           );
         },
@@ -5774,7 +4989,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 65,
+            funcId: 64,
             port: port_,
           );
         },
@@ -5812,7 +5027,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 66,
+            funcId: 65,
             port: port_,
           );
         },
@@ -5852,7 +5067,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 67,
+            funcId: 66,
             port: port_,
           );
         },
@@ -5886,7 +5101,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 68,
+            funcId: 67,
             port: port_,
           );
         },
@@ -5924,7 +5139,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 69,
+            funcId: 68,
             port: port_,
           );
         },
@@ -5962,7 +5177,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 70,
+            funcId: 69,
             port: port_,
           );
         },
@@ -6000,7 +5215,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 71,
+            funcId: 70,
             port: port_,
           );
         },
@@ -6038,7 +5253,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 72,
+            funcId: 71,
             port: port_,
           );
         },
@@ -6076,7 +5291,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 73,
+            funcId: 72,
             port: port_,
           );
         },
@@ -6114,7 +5329,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 74,
+            funcId: 73,
             port: port_,
           );
         },
@@ -6152,7 +5367,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 75,
+            funcId: 74,
             port: port_,
           );
         },
@@ -6190,7 +5405,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 76,
+            funcId: 75,
             port: port_,
           );
         },
@@ -6228,7 +5443,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 77,
+            funcId: 76,
             port: port_,
           );
         },
@@ -6264,7 +5479,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 78,
+            funcId: 77,
             port: port_,
           );
         },
@@ -6302,7 +5517,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 79,
+            funcId: 78,
             port: port_,
           );
         },
@@ -6340,7 +5555,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 80,
+            funcId: 79,
             port: port_,
           );
         },
@@ -6378,7 +5593,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 81,
+            funcId: 80,
             port: port_,
           );
         },
@@ -6416,7 +5631,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 82,
+            funcId: 81,
             port: port_,
           );
         },
@@ -6454,7 +5669,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 83,
+            funcId: 82,
             port: port_,
           );
         },
@@ -6498,7 +5713,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 84,
+            funcId: 83,
             port: port_,
           );
         },
@@ -6540,7 +5755,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 85,
+            funcId: 84,
             port: port_,
           );
         },
@@ -6580,7 +5795,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 86,
+            funcId: 85,
             port: port_,
           );
         },
@@ -6622,7 +5837,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 87,
+            funcId: 86,
             port: port_,
           );
         },
@@ -6662,7 +5877,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 88,
+            funcId: 87,
             port: port_,
           );
         },
@@ -6700,7 +5915,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 89,
+            funcId: 88,
             port: port_,
           );
         },
@@ -6736,7 +5951,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 90,
+            funcId: 89,
             port: port_,
           );
         },
@@ -6770,7 +5985,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 91,
+            funcId: 90,
             port: port_,
           );
         },
@@ -6812,7 +6027,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 92,
+            funcId: 91,
             port: port_,
           );
         },
@@ -6850,7 +6065,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 93,
+            funcId: 92,
             port: port_,
           );
         },
@@ -6890,7 +6105,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 94,
+            funcId: 93,
             port: port_,
           );
         },
@@ -6926,7 +6141,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 95,
+            funcId: 94,
             port: port_,
           );
         },
@@ -6961,7 +6176,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 96,
+            funcId: 95,
             port: port_,
           );
         },
@@ -6999,7 +6214,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 97,
+            funcId: 96,
             port: port_,
           );
         },
@@ -7037,7 +6252,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 98,
+            funcId: 97,
             port: port_,
           );
         },
@@ -7075,7 +6290,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 99,
+            funcId: 98,
             port: port_,
           );
         },
@@ -7113,7 +6328,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 100,
+            funcId: 99,
             port: port_,
           );
         },
@@ -7149,7 +6364,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 101,
+            funcId: 100,
             port: port_,
           );
         },
@@ -7187,7 +6402,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 102,
+            funcId: 101,
             port: port_,
           );
         },
@@ -7221,7 +6436,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 103,
+            funcId: 102,
             port: port_,
           );
         },
@@ -7254,7 +6469,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 104,
+            funcId: 103,
             port: port_,
           );
         },
@@ -7292,7 +6507,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 105,
+            funcId: 104,
             port: port_,
           );
         },
@@ -7326,7 +6541,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 106,
+            funcId: 105,
             port: port_,
           );
         },
@@ -7362,7 +6577,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 107,
+            funcId: 106,
             port: port_,
           );
         },
@@ -7402,7 +6617,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 108,
+            funcId: 107,
             port: port_,
           );
         },
@@ -7442,7 +6657,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 109,
+            funcId: 108,
             port: port_,
           );
         },
@@ -7478,7 +6693,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 110,
+            funcId: 109,
             port: port_,
           );
         },
@@ -7514,7 +6729,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 111,
+            funcId: 110,
             port: port_,
           );
         },
@@ -7550,7 +6765,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 112,
+            funcId: 111,
             port: port_,
           );
         },
@@ -7588,7 +6803,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 113,
+            funcId: 112,
             port: port_,
           );
         },
@@ -7630,7 +6845,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 114,
+            funcId: 113,
             port: port_,
           );
         },
@@ -7672,7 +6887,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 115,
+            funcId: 114,
             port: port_,
           );
         },
@@ -7712,7 +6927,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 116,
+            funcId: 115,
             port: port_,
           );
         },
@@ -7748,7 +6963,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 117,
+            funcId: 116,
             port: port_,
           );
         },
@@ -7788,7 +7003,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 118,
+            funcId: 117,
             port: port_,
           );
         },
@@ -7830,7 +7045,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 119,
+            funcId: 118,
             port: port_,
           );
         },
@@ -7866,7 +7081,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 120,
+            funcId: 119,
             port: port_,
           );
         },
@@ -7902,7 +7117,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 121,
+            funcId: 120,
             port: port_,
           );
         },
@@ -7940,7 +7155,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 122,
+            funcId: 121,
             port: port_,
           );
         },
@@ -7976,7 +7191,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 123,
+            funcId: 122,
             port: port_,
           );
         },
@@ -8014,7 +7229,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 124,
+            funcId: 123,
             port: port_,
           );
         },
@@ -8052,7 +7267,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 125,
+            funcId: 124,
             port: port_,
           );
         },
@@ -8096,7 +7311,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 126,
+            funcId: 125,
             port: port_,
           );
         },
@@ -8136,7 +7351,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 127,
+            funcId: 126,
             port: port_,
           );
         },
@@ -8172,7 +7387,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 128,
+            funcId: 127,
             port: port_,
           );
         },
@@ -8210,7 +7425,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 129,
+            funcId: 128,
             port: port_,
           );
         },
@@ -8248,7 +7463,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 130,
+            funcId: 129,
             port: port_,
           );
         },
@@ -8284,7 +7499,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 131,
+            funcId: 130,
             port: port_,
           );
         },
@@ -8319,7 +7534,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 132,
+            funcId: 131,
             port: port_,
           );
         },
@@ -8354,7 +7569,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 133,
+            funcId: 132,
             port: port_,
           );
         },
@@ -8394,7 +7609,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 134,
+            funcId: 133,
             port: port_,
           );
         },
@@ -8430,7 +7645,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 135,
+            funcId: 134,
             port: port_,
           );
         },
@@ -8468,7 +7683,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 136,
+            funcId: 135,
             port: port_,
           );
         },
@@ -8508,7 +7723,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 137,
+            funcId: 136,
             port: port_,
           );
         },
@@ -8546,7 +7761,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 138,
+            funcId: 137,
             port: port_,
           );
         },
@@ -8586,7 +7801,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 139,
+            funcId: 138,
             port: port_,
           );
         },
@@ -8622,7 +7837,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 140,
+            funcId: 139,
             port: port_,
           );
         },
@@ -8660,7 +7875,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 141,
+            funcId: 140,
             port: port_,
           );
         },
@@ -8700,7 +7915,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 142,
+            funcId: 141,
             port: port_,
           );
         },
@@ -8738,7 +7953,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 143,
+            funcId: 142,
             port: port_,
           );
         },
@@ -8776,7 +7991,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 144,
+            funcId: 143,
             port: port_,
           );
         },
@@ -8810,7 +8025,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 145,
+            funcId: 144,
             port: port_,
           );
         },
@@ -8841,7 +8056,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 146,
+            funcId: 145,
             port: port_,
           );
         },
@@ -8883,7 +8098,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 147,
+            funcId: 146,
             port: port_,
           );
         },
@@ -8923,7 +8138,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 148,
+            funcId: 147,
             port: port_,
           );
         },
@@ -8959,7 +8174,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 149,
+            funcId: 148,
             port: port_,
           );
         },
@@ -9001,7 +8216,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 150,
+            funcId: 149,
             port: port_,
           );
         },
@@ -9041,7 +8256,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 151,
+            funcId: 150,
             port: port_,
           );
         },
@@ -9081,7 +8296,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 152,
+            funcId: 151,
             port: port_,
           );
         },
@@ -9119,7 +8334,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 153,
+            funcId: 152,
             port: port_,
           );
         },
@@ -9159,7 +8374,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 154,
+            funcId: 153,
             port: port_,
           );
         },
@@ -9197,7 +8412,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 155,
+            funcId: 154,
             port: port_,
           );
         },
@@ -9233,7 +8448,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 156,
+            funcId: 155,
             port: port_,
           );
         },
@@ -9277,7 +8492,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 157,
+            funcId: 156,
             port: port_,
           );
         },
@@ -9317,7 +8532,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 158,
+            funcId: 157,
             port: port_,
           );
         },
@@ -9355,7 +8570,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 159,
+            funcId: 158,
             port: port_,
           );
         },
@@ -9393,7 +8608,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 160,
+            funcId: 159,
             port: port_,
           );
         },
@@ -9429,7 +8644,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 161,
+            funcId: 160,
             port: port_,
           );
         },
@@ -9467,7 +8682,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 162,
+            funcId: 161,
             port: port_,
           );
         },
@@ -9505,7 +8720,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 163,
+            funcId: 162,
             port: port_,
           );
         },
@@ -9541,7 +8756,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 164,
+            funcId: 163,
             port: port_,
           );
         },
@@ -9583,7 +8798,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 165,
+            funcId: 164,
             port: port_,
           );
         },
@@ -9619,7 +8834,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 166,
+            funcId: 165,
             port: port_,
           );
         },
@@ -9655,7 +8870,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 167,
+            funcId: 166,
             port: port_,
           );
         },
@@ -9691,7 +8906,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 168,
+            funcId: 167,
             port: port_,
           );
         },
@@ -9727,7 +8942,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 169,
+            funcId: 168,
             port: port_,
           );
         },
@@ -9763,7 +8978,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 170,
+            funcId: 169,
             port: port_,
           );
         },
@@ -9799,7 +9014,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 171,
+            funcId: 170,
             port: port_,
           );
         },
@@ -9835,7 +9050,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 172,
+            funcId: 171,
             port: port_,
           );
         },
@@ -9875,7 +9090,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 173,
+            funcId: 172,
             port: port_,
           );
         },
@@ -9919,7 +9134,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 174,
+            funcId: 173,
             port: port_,
           );
         },
@@ -9957,7 +9172,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 175,
+            funcId: 174,
             port: port_,
           );
         },
@@ -9995,7 +9210,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 176,
+            funcId: 175,
             port: port_,
           );
         },
@@ -10039,7 +9254,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 177,
+            funcId: 176,
             port: port_,
           );
         },
@@ -10077,7 +9292,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 178,
+            funcId: 177,
             port: port_,
           );
         },
@@ -10115,7 +9330,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 179,
+            funcId: 178,
             port: port_,
           );
         },
@@ -10153,7 +9368,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 180,
+            funcId: 179,
             port: port_,
           );
         },
@@ -10191,7 +9406,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 181,
+            funcId: 180,
             port: port_,
           );
         },
@@ -10229,7 +9444,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 182,
+            funcId: 181,
             port: port_,
           );
         },
@@ -10267,7 +9482,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 183,
+            funcId: 182,
             port: port_,
           );
         },
@@ -10311,7 +9526,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 184,
+            funcId: 183,
             port: port_,
           );
         },
@@ -10349,7 +9564,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 185,
+            funcId: 184,
             port: port_,
           );
         },
@@ -10385,7 +9600,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 186,
+            funcId: 185,
             port: port_,
           );
         },
@@ -10427,7 +9642,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 187,
+            funcId: 186,
             port: port_,
           );
         },
@@ -10465,7 +9680,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 188,
+            funcId: 187,
             port: port_,
           );
         },
@@ -10505,7 +9720,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 189,
+            funcId: 188,
             port: port_,
           );
         },
@@ -10545,7 +9760,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 190,
+            funcId: 189,
             port: port_,
           );
         },
@@ -10587,7 +9802,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 191,
+            funcId: 190,
             port: port_,
           );
         },
@@ -10627,7 +9842,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 192,
+            funcId: 191,
             port: port_,
           );
         },
@@ -10669,7 +9884,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 193,
+            funcId: 192,
             port: port_,
           );
         },
@@ -10707,7 +9922,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 194,
+            funcId: 193,
             port: port_,
           );
         },
@@ -10745,7 +9960,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 195,
+            funcId: 194,
             port: port_,
           );
         },
@@ -10785,7 +10000,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 196,
+            funcId: 195,
             port: port_,
           );
         },
@@ -10829,7 +10044,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 197,
+            funcId: 196,
             port: port_,
           );
         },
@@ -10865,7 +10080,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 198,
+            funcId: 197,
             port: port_,
           );
         },
@@ -10898,7 +10113,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 199,
+            funcId: 198,
             port: port_,
           );
         },
@@ -10933,7 +10148,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 200,
+            funcId: 199,
             port: port_,
           );
         },
@@ -10969,7 +10184,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 201,
+            funcId: 200,
             port: port_,
           );
         },
@@ -11005,7 +10220,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 202,
+            funcId: 201,
             port: port_,
           );
         },
@@ -11041,7 +10256,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 203,
+            funcId: 202,
             port: port_,
           );
         },
@@ -11077,7 +10292,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 204,
+            funcId: 203,
             port: port_,
           );
         },
@@ -11119,7 +10334,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 205,
+            funcId: 204,
             port: port_,
           );
         },
@@ -11159,7 +10374,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 206,
+            funcId: 205,
             port: port_,
           );
         },
@@ -11201,7 +10416,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 207,
+            funcId: 206,
             port: port_,
           );
         },
@@ -11241,7 +10456,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 208,
+            funcId: 207,
             port: port_,
           );
         },
@@ -11283,7 +10498,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 209,
+            funcId: 208,
             port: port_,
           );
         },
@@ -11319,7 +10534,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 210,
+            funcId: 209,
             port: port_,
           );
         },
@@ -11355,7 +10570,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 211,
+            funcId: 210,
             port: port_,
           );
         },
@@ -11391,7 +10606,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 212,
+            funcId: 211,
             port: port_,
           );
         },
@@ -11425,7 +10640,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 213,
+            funcId: 212,
             port: port_,
           );
         },
@@ -11463,7 +10678,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 214,
+            funcId: 213,
             port: port_,
           );
         },
@@ -11501,7 +10716,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 215,
+            funcId: 214,
             port: port_,
           );
         },
@@ -11544,7 +10759,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 216,
+              funcId: 215,
               port: port_,
             );
           },
@@ -11584,7 +10799,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 217,
+            funcId: 216,
             port: port_,
           );
         },
@@ -11624,7 +10839,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 218,
+            funcId: 217,
             port: port_,
           );
         },
@@ -11658,7 +10873,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 219,
+            funcId: 218,
             port: port_,
           );
         },
@@ -11694,7 +10909,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 220,
+            funcId: 219,
             port: port_,
           );
         },
@@ -11727,7 +10942,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 221,
+            funcId: 220,
             port: port_,
           );
         },
@@ -11765,7 +10980,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 222,
+            funcId: 221,
             port: port_,
           );
         },
@@ -11805,7 +11020,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 223,
+            funcId: 222,
             port: port_,
           );
         },
@@ -11841,7 +11056,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 224,
+            funcId: 223,
             port: port_,
           );
         },
@@ -11887,7 +11102,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 225,
+            funcId: 224,
             port: port_,
           );
         },
@@ -11925,7 +11140,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 226,
+            funcId: 225,
             port: port_,
           );
         },
@@ -11965,7 +11180,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 227,
+            funcId: 226,
             port: port_,
           );
         },
@@ -12003,7 +11218,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 228,
+            funcId: 227,
             port: port_,
           );
         },
@@ -12041,7 +11256,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 229,
+            funcId: 228,
             port: port_,
           );
         },
@@ -12087,7 +11302,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 230,
+            funcId: 229,
             port: port_,
           );
         },
@@ -12127,7 +11342,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 231,
+            funcId: 230,
             port: port_,
           );
         },
@@ -12163,7 +11378,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 232,
+            funcId: 231,
             port: port_,
           );
         },
@@ -12206,7 +11421,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 233,
+              funcId: 232,
               port: port_,
             );
           },
@@ -12253,7 +11468,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 234,
+              funcId: 233,
               port: port_,
             );
           },
@@ -12302,7 +11517,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 235,
+              funcId: 234,
               port: port_,
             );
           },
@@ -12344,7 +11559,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 236,
+            funcId: 235,
             port: port_,
           );
         },
@@ -12378,7 +11593,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 237,
+            funcId: 236,
             port: port_,
           );
         },
@@ -12414,7 +11629,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 238,
+            funcId: 237,
             port: port_,
           );
         },
@@ -12452,7 +11667,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 239,
+            funcId: 238,
             port: port_,
           );
         },
@@ -12490,7 +11705,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 240,
+            funcId: 239,
             port: port_,
           );
         },
@@ -12528,7 +11743,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 241,
+            funcId: 240,
             port: port_,
           );
         },
@@ -12564,7 +11779,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 242,
+            funcId: 241,
             port: port_,
           );
         },
@@ -12606,7 +11821,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 243,
+            funcId: 242,
             port: port_,
           );
         },
@@ -12645,7 +11860,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 244,
+            funcId: 243,
             port: port_,
           );
         },
@@ -12679,7 +11894,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 245,
+            funcId: 244,
             port: port_,
           );
         },
@@ -12715,7 +11930,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 246,
+            funcId: 245,
             port: port_,
           );
         },
@@ -12754,7 +11969,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 247,
+            funcId: 246,
             port: port_,
           );
         },
@@ -12777,46 +11992,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<DutivaCore> crateApiCoreDutivaCoreOpenOps({
-    required String dbPath,
-    required List<int> key,
-    required String supabaseUrl,
-    required String anonKey,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(dbPath, serializer);
-          sse_encode_list_prim_u_8_loose(key, serializer);
-          sse_encode_String(supabaseUrl, serializer);
-          sse_encode_String(anonKey, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 248,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpenOpsConstMeta,
-        argValues: [dbPath, key, supabaseUrl, anonKey],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpenOpsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_open_ops",
-        argNames: ["dbPath", "key", "supabaseUrl", "anonKey"],
-      );
-
-  @override
   Future<DutivaCore> crateApiCoreDutivaCoreOpenWellness({
     required String dbPath,
     required List<int> key,
@@ -12834,7 +12009,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 249,
+            funcId: 247,
             port: port_,
           );
         },
@@ -12857,5079 +12032,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<String> crateApiCoreDutivaCoreOpsAccountBalance({
-    required DutivaCore that,
-    required String accountId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(accountId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 250,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsAccountBalanceConstMeta,
-        argValues: [that, accountId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsAccountBalanceConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_account_balance",
-        argNames: ["that", "accountId"],
-      );
-
-  @override
-  Future<List<OpsAccountBalance>> crateApiCoreDutivaCoreOpsAccountBalances({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 251,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_account_balance,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsAccountBalancesConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsAccountBalancesConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_account_balances",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsAccount>> crateApiCoreDutivaCoreOpsAccounts({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 252,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_account,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsAccountsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsAccountsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_accounts",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<String>> crateApiCoreDutivaCoreOpsActivatePlan({
-    required DutivaCore that,
-    required String id,
-    required String start,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          sse_encode_String(start, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 253,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsActivatePlanConstMeta,
-        argValues: [that, id, start],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsActivatePlanConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_activate_plan",
-        argNames: ["that", "id", "start"],
-      );
-
-  @override
-  Future<OpsMembership?> crateApiCoreDutivaCoreOpsActiveMembership({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 254,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_opt_box_autoadd_ops_membership,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsActiveMembershipConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsActiveMembershipConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_active_membership",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsActivity>> crateApiCoreDutivaCoreOpsActivities({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 255,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_activity,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsActivitiesConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsActivitiesConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_activities",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsAddDocumentVersion({
-    required DutivaCore that,
-    required String documentId,
-    required String storagePath,
-    required String content,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(documentId, serializer);
-          sse_encode_String(storagePath, serializer);
-          sse_encode_String(content, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 256,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsAddDocumentVersionConstMeta,
-        argValues: [that, documentId, storagePath, content],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsAddDocumentVersionConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_add_document_version",
-        argNames: ["that", "documentId", "storagePath", "content"],
-      );
-
-  @override
-  Future<List<AgentCap>> crateApiCoreDutivaCoreOpsAgentCeiling({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 257,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_agent_cap,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsAgentCeilingConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsAgentCeilingConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_agent_ceiling",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsApproval>> crateApiCoreDutivaCoreOpsApprovals({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 258,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_approval,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsApprovalsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsApprovalsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_approvals",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsAuditEvent>> crateApiCoreDutivaCoreOpsAuditEvents({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 259,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_audit_event,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsAuditEventsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsAuditEventsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_audit_events",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<OpsDoor> crateApiCoreDutivaCoreOpsCancelCloseOrganization({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 260,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_door,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsCancelCloseOrganizationConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta
-  get kCrateApiCoreDutivaCoreOpsCancelCloseOrganizationConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_cancel_close_organization",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsCapitalCall>> crateApiCoreDutivaCoreOpsCapitalCalls({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 261,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_capital_call,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsCapitalCallsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsCapitalCallsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_capital_calls",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<OpsDoor> crateApiCoreDutivaCoreOpsCloseOrganization({
-    required DutivaCore that,
-    required String confirmName,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(confirmName, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 262,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_door,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsCloseOrganizationConstMeta,
-        argValues: [that, confirmName],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsCloseOrganizationConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_close_organization",
-        argNames: ["that", "confirmName"],
-      );
-
-  @override
-  Future<List<OpsCommitment>> crateApiCoreDutivaCoreOpsCommitments({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 263,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_commitment,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsCommitmentsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsCommitmentsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_commitments",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsCommsDraft>> crateApiCoreDutivaCoreOpsCommsDrafts({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 264,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_comms_draft,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsCommsDraftsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsCommsDraftsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_comms_drafts",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsCommsLog>> crateApiCoreDutivaCoreOpsCommsLog({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 265,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_comms_log,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsCommsLogConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsCommsLogConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_comms_log",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsCommsMailto({
-    required DutivaCore that,
-    required String id,
-    required String lang,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          sse_encode_String(lang, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 266,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsCommsMailtoConstMeta,
-        argValues: [that, id, lang],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsCommsMailtoConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_comms_mailto",
-        argNames: ["that", "id", "lang"],
-      );
-
-  @override
-  Future<List<OpsCompany>> crateApiCoreDutivaCoreOpsCompanies({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 267,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_company,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsCompaniesConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsCompaniesConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_companies",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsContact>> crateApiCoreDutivaCoreOpsContacts({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 268,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_contact,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsContactsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsContactsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_contacts",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<OpsDoor> crateApiCoreDutivaCoreOpsCreateOrganization({
-    required DutivaCore that,
-    required String name,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(name, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 269,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_door,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsCreateOrganizationConstMeta,
-        argValues: [that, name],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsCreateOrganizationConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_create_organization",
-        argNames: ["that", "name"],
-      );
-
-  @override
-  Future<List<OpsDeal>> crateApiCoreDutivaCoreOpsDeals({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 270,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_deal,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsDealsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsDealsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_deals",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsDecideApproval({
-    required DutivaCore that,
-    required String id,
-    required bool approve,
-    required String note,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          sse_encode_bool(approve, serializer);
-          sse_encode_String(note, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 271,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsDecideApprovalConstMeta,
-        argValues: [that, id, approve, note],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsDecideApprovalConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_decide_approval",
-        argNames: ["that", "id", "approve", "note"],
-      );
-
-  @override
-  Future<List<String>> crateApiCoreDutivaCoreOpsDeleteAccount({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 272,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsDeleteAccountConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsDeleteAccountConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_delete_account",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsMembership>> crateApiCoreDutivaCoreOpsDeleteAccountBlockers({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 273,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_membership,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsDeleteAccountBlockersConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsDeleteAccountBlockersConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_delete_account_blockers",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsDeleteRecord({
-    required DutivaCore that,
-    required String kind,
-    required String id,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(kind, serializer);
-          sse_encode_String(id, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 274,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsDeleteRecordConstMeta,
-        argValues: [that, kind, id],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsDeleteRecordConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_delete_record",
-        argNames: ["that", "kind", "id"],
-      );
-
-  @override
-  Future<List<String>> crateApiCoreDutivaCoreOpsDocumentDuplicates({
-    required DutivaCore that,
-    required String id,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 275,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsDocumentDuplicatesConstMeta,
-        argValues: [that, id],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsDocumentDuplicatesConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_document_duplicates",
-        argNames: ["that", "id"],
-      );
-
-  @override
-  Future<List<OpsDocumentLink>> crateApiCoreDutivaCoreOpsDocumentLinks({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 276,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_document_link,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsDocumentLinksConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsDocumentLinksConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_document_links",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsDocumentVersion>> crateApiCoreDutivaCoreOpsDocumentVersions({
-    required DutivaCore that,
-    required String documentId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(documentId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 277,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_document_version,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsDocumentVersionsConstMeta,
-        argValues: [that, documentId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsDocumentVersionsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_document_versions",
-        argNames: ["that", "documentId"],
-      );
-
-  @override
-  Future<List<OpsDocument>> crateApiCoreDutivaCoreOpsDocuments({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 278,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_document,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsDocumentsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsDocumentsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_documents",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsDocument>> crateApiCoreDutivaCoreOpsDocumentsFor({
-    required DutivaCore that,
-    required String entityType,
-    required String entityId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(entityType, serializer);
-          sse_encode_String(entityId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 279,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_document,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsDocumentsForConstMeta,
-        argValues: [that, entityType, entityId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsDocumentsForConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_documents_for",
-        argNames: ["that", "entityType", "entityId"],
-      );
-
-  @override
-  Future<OpsDoor> crateApiCoreDutivaCoreOpsDoor({required DutivaCore that}) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 280,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_door,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsDoorConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsDoorConstMeta =>
-      const TaskConstMeta(debugName: "DutivaCore_ops_door", argNames: ["that"]);
-
-  @override
-  Future<List<OpsEntity>> crateApiCoreDutivaCoreOpsEntities({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 281,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_entity,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsEntitiesConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsEntitiesConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_entities",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsExport({
-    required DutivaCore that,
-    required String lang,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(lang, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 282,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsExportConstMeta,
-        argValues: [that, lang],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsExportConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_export",
-        argNames: ["that", "lang"],
-      );
-
-  @override
-  Future<List<OpsExportFile>> crateApiCoreDutivaCoreOpsExportCsv({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 283,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_export_file,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsExportCsvConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsExportCsvConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_export_csv",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsFiling>> crateApiCoreDutivaCoreOpsFilings({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 284,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_filing,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsFilingsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsFilingsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_filings",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsFinanceDecision>> crateApiCoreDutivaCoreOpsFinanceDecisions({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 285,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_finance_decision,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsFinanceDecisionsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsFinanceDecisionsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_finance_decisions",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsGovDecision>> crateApiCoreDutivaCoreOpsGovDecisions({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 286,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_gov_decision,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsGovDecisionsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsGovDecisionsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_gov_decisions",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsGovRecord>> crateApiCoreDutivaCoreOpsGovRecords({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 287,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_gov_record,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsGovRecordsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsGovRecordsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_gov_records",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsHelmBrain({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 288,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmBrainConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmBrainConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_brain",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsHelmClearThread({
-    required DutivaCore that,
-    required String threadId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(threadId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 289,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmClearThreadConstMeta,
-        argValues: [that, threadId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmClearThreadConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_clear_thread",
-        argNames: ["that", "threadId"],
-      );
-
-  @override
-  Future<OpsHelmSettled> crateApiCoreDutivaCoreOpsHelmConfirm({
-    required DutivaCore that,
-    required String proposalId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(proposalId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 290,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_helm_settled,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmConfirmConstMeta,
-        argValues: [that, proposalId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmConfirmConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_confirm",
-        argNames: ["that", "proposalId"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsHelmDeleteThread({
-    required DutivaCore that,
-    required String threadId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(threadId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 291,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmDeleteThreadConstMeta,
-        argValues: [that, threadId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmDeleteThreadConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_delete_thread",
-        argNames: ["that", "threadId"],
-      );
-
-  @override
-  Future<OpsHelmSettled> crateApiCoreDutivaCoreOpsHelmDismiss({
-    required DutivaCore that,
-    required String proposalId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(proposalId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 292,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_helm_settled,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmDismissConstMeta,
-        argValues: [that, proposalId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmDismissConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_dismiss",
-        argNames: ["that", "proposalId"],
-      );
-
-  @override
-  Future<OpsHelmDraft> crateApiCoreDutivaCoreOpsHelmDraftComms({
-    required DutivaCore that,
-    required String purpose,
-    String? contactId,
-    String? toAddress,
-    String? channel,
-    required String lang,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(purpose, serializer);
-          sse_encode_opt_String(contactId, serializer);
-          sse_encode_opt_String(toAddress, serializer);
-          sse_encode_opt_String(channel, serializer);
-          sse_encode_String(lang, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 293,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_helm_draft,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmDraftCommsConstMeta,
-        argValues: [that, purpose, contactId, toAddress, channel, lang],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmDraftCommsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_draft_comms",
-        argNames: [
-          "that",
-          "purpose",
-          "contactId",
-          "toAddress",
-          "channel",
-          "lang",
-        ],
-      );
-
-  @override
-  Future<OpsHelmDraft> crateApiCoreDutivaCoreOpsHelmDraftDocument({
-    required DutivaCore that,
-    required String title,
-    required String brief,
-    String? documentKind,
-    String? folderPath,
-    required String lang,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(title, serializer);
-          sse_encode_String(brief, serializer);
-          sse_encode_opt_String(documentKind, serializer);
-          sse_encode_opt_String(folderPath, serializer);
-          sse_encode_String(lang, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 294,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_helm_draft,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmDraftDocumentConstMeta,
-        argValues: [that, title, brief, documentKind, folderPath, lang],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmDraftDocumentConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_draft_document",
-        argNames: [
-          "that",
-          "title",
-          "brief",
-          "documentKind",
-          "folderPath",
-          "lang",
-        ],
-      );
-
-  @override
-  Future<OpsHelmDraft> crateApiCoreDutivaCoreOpsHelmDraftPlan({
-    required DutivaCore that,
-    required String goal,
-    String? title,
-    required String lang,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(goal, serializer);
-          sse_encode_opt_String(title, serializer);
-          sse_encode_String(lang, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 295,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_helm_draft,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmDraftPlanConstMeta,
-        argValues: [that, goal, title, lang],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmDraftPlanConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_draft_plan",
-        argNames: ["that", "goal", "title", "lang"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsHelmFeedback({
-    required DutivaCore that,
-    required String threadId,
-    required String messageId,
-    required int rating,
-    String? reason,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(threadId, serializer);
-          sse_encode_String(messageId, serializer);
-          sse_encode_i_32(rating, serializer);
-          sse_encode_opt_String(reason, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 296,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmFeedbackConstMeta,
-        argValues: [that, threadId, messageId, rating, reason],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmFeedbackConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_feedback",
-        argNames: ["that", "threadId", "messageId", "rating", "reason"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsHelmForgetMemory({
-    required DutivaCore that,
-    required String id,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 297,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmForgetMemoryConstMeta,
-        argValues: [that, id],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmForgetMemoryConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_forget_memory",
-        argNames: ["that", "id"],
-      );
-
-  @override
-  Future<List<OpsHelmMessage>> crateApiCoreDutivaCoreOpsHelmHistory({
-    required DutivaCore that,
-    required String threadId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(threadId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 298,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_helm_message,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmHistoryConstMeta,
-        argValues: [that, threadId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmHistoryConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_history",
-        argNames: ["that", "threadId"],
-      );
-
-  @override
-  Future<List<OpsHelmProposal>> crateApiCoreDutivaCoreOpsHelmInbox({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 299,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_helm_proposal,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmInboxConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmInboxConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_inbox",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsHelmKeepMemory({
-    required DutivaCore that,
-    required String id,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 300,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmKeepMemoryConstMeta,
-        argValues: [that, id],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmKeepMemoryConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_keep_memory",
-        argNames: ["that", "id"],
-      );
-
-  @override
-  Future<OpsHelmReply> crateApiCoreDutivaCoreOpsHelmLocalAnswer({
-    required DutivaCore that,
-    String? threadId,
-    required String text,
-    required String reply,
-    required List<String> fileNames,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_opt_String(threadId, serializer);
-          sse_encode_String(text, serializer);
-          sse_encode_String(reply, serializer);
-          sse_encode_list_String(fileNames, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 301,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_helm_reply,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmLocalAnswerConstMeta,
-        argValues: [that, threadId, text, reply, fileNames],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmLocalAnswerConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_local_answer",
-        argNames: ["that", "threadId", "text", "reply", "fileNames"],
-      );
-
-  @override
-  Future<OpsHelmTurn> crateApiCoreDutivaCoreOpsHelmLocalTurn({
-    required DutivaCore that,
-    String? threadId,
-    required String text,
-    required String lang,
-    required List<OpsAttachment> files,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_opt_String(threadId, serializer);
-          sse_encode_String(text, serializer);
-          sse_encode_String(lang, serializer);
-          sse_encode_list_ops_attachment(files, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 302,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_helm_turn,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmLocalTurnConstMeta,
-        argValues: [that, threadId, text, lang, files],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmLocalTurnConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_local_turn",
-        argNames: ["that", "threadId", "text", "lang", "files"],
-      );
-
-  @override
-  Future<List<OpsHelmMessage>> crateApiCoreDutivaCoreOpsHelmMessages({
-    required DutivaCore that,
-    required String threadId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(threadId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 303,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_helm_message,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmMessagesConstMeta,
-        argValues: [that, threadId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmMessagesConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_messages",
-        argNames: ["that", "threadId"],
-      );
-
-  @override
-  Future<OpsOwnModel?> crateApiCoreDutivaCoreOpsHelmOwnModel({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 304,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_opt_box_autoadd_ops_own_model,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmOwnModelConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmOwnModelConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_own_model",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<String>> crateApiCoreDutivaCoreOpsHelmOwnProbe({
-    required DutivaCore that,
-    required String url,
-    String? key,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(url, serializer);
-          sse_encode_opt_String(key, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 305,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmOwnProbeConstMeta,
-        argValues: [that, url, key],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmOwnProbeConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_own_probe",
-        argNames: ["that", "url", "key"],
-      );
-
-  @override
-  Future<List<OpsHelmProposal>> crateApiCoreDutivaCoreOpsHelmProposals({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 306,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_helm_proposal,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmProposalsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmProposalsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_proposals",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsHelmThread>> crateApiCoreDutivaCoreOpsHelmRefreshThreads({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 307,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_helm_thread,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmRefreshThreadsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmRefreshThreadsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_refresh_threads",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<OpsHelmReply> crateApiCoreDutivaCoreOpsHelmRegenerate({
-    required DutivaCore that,
-    required String threadId,
-    required String lang,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(threadId, serializer);
-          sse_encode_String(lang, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 308,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_helm_reply,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmRegenerateConstMeta,
-        argValues: [that, threadId, lang],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmRegenerateConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_regenerate",
-        argNames: ["that", "threadId", "lang"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsHelmRenameThread({
-    required DutivaCore that,
-    required String threadId,
-    required String title,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(threadId, serializer);
-          sse_encode_String(title, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 309,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmRenameThreadConstMeta,
-        argValues: [that, threadId, title],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmRenameThreadConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_rename_thread",
-        argNames: ["that", "threadId", "title"],
-      );
-
-  @override
-  Future<List<OpsHelmMemory>> crateApiCoreDutivaCoreOpsHelmReviewMemories({
-    required DutivaCore that,
-    required String threadId,
-    required String lang,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(threadId, serializer);
-          sse_encode_String(lang, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 310,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_helm_memory,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmReviewMemoriesConstMeta,
-        argValues: [that, threadId, lang],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmReviewMemoriesConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_review_memories",
-        argNames: ["that", "threadId", "lang"],
-      );
-
-  @override
-  Future<OpsHelmReply> crateApiCoreDutivaCoreOpsHelmSend({
-    required DutivaCore that,
-    String? threadId,
-    required String text,
-    required String lang,
-    required List<OpsAttachment> files,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_opt_String(threadId, serializer);
-          sse_encode_String(text, serializer);
-          sse_encode_String(lang, serializer);
-          sse_encode_list_ops_attachment(files, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 311,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_helm_reply,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmSendConstMeta,
-        argValues: [that, threadId, text, lang, files],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmSendConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_send",
-        argNames: ["that", "threadId", "text", "lang", "files"],
-      );
-
-  @override
-  Future<OpsHelmSummary> crateApiCoreDutivaCoreOpsHelmSummary({
-    required DutivaCore that,
-    required String scope,
-    required String lang,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(scope, serializer);
-          sse_encode_String(lang, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 312,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_helm_summary,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmSummaryConstMeta,
-        argValues: [that, scope, lang],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmSummaryConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_summary",
-        argNames: ["that", "scope", "lang"],
-      );
-
-  @override
-  Future<List<OpsHelmThread>> crateApiCoreDutivaCoreOpsHelmThreads({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 313,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_helm_thread,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmThreadsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmThreadsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_threads",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<OpsHelmTools> crateApiCoreDutivaCoreOpsHelmTools({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 314,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_helm_tools,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmToolsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmToolsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_tools",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<int> crateApiCoreDutivaCoreOpsHelmUndo({
-    required DutivaCore that,
-    required String threadId,
-    required String messageId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(threadId, serializer);
-          sse_encode_String(messageId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 315,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_u_32,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHelmUndoConstMeta,
-        argValues: [that, threadId, messageId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHelmUndoConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_helm_undo",
-        argNames: ["that", "threadId", "messageId"],
-      );
-
-  @override
-  Future<List<OpsHolding>> crateApiCoreDutivaCoreOpsHoldings({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 316,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_holding,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHoldingsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHoldingsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_holdings",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<OpsHome> crateApiCoreDutivaCoreOpsHome({
-    required DutivaCore that,
-    required String now,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(now, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 317,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_home,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsHomeConstMeta,
-        argValues: [that, now],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsHomeConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_home",
-        argNames: ["that", "now"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsInvitationMailto({
-    required DutivaCore that,
-    required String email,
-    required String role,
-    required String lang,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(email, serializer);
-          sse_encode_String(role, serializer);
-          sse_encode_String(lang, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 318,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsInvitationMailtoConstMeta,
-        argValues: [that, email, role, lang],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsInvitationMailtoConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_invitation_mailto",
-        argNames: ["that", "email", "role", "lang"],
-      );
-
-  @override
-  Future<List<OpsInvitation>> crateApiCoreDutivaCoreOpsInvitations({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 319,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_invitation,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsInvitationsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsInvitationsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_invitations",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsInvite({
-    required DutivaCore that,
-    required String email,
-    required String role,
-    required List<String> modules,
-    String? accessExpiresAt,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(email, serializer);
-          sse_encode_String(role, serializer);
-          sse_encode_list_String(modules, serializer);
-          sse_encode_opt_String(accessExpiresAt, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 320,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsInviteConstMeta,
-        argValues: [that, email, role, modules, accessExpiresAt],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsInviteConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_invite",
-        argNames: ["that", "email", "role", "modules", "accessExpiresAt"],
-      );
-
-  @override
-  Future<List<OpsKnowledgeEntry>> crateApiCoreDutivaCoreOpsKnowledge({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 321,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_knowledge_entry,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsKnowledgeConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsKnowledgeConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_knowledge",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<OpsDoor> crateApiCoreDutivaCoreOpsLeaveOrganization({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 322,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_door,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsLeaveOrganizationConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsLeaveOrganizationConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_leave_organization",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsMarkFilingFiled({
-    required DutivaCore that,
-    required String id,
-    String? on_,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          sse_encode_opt_String(on_, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 323,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsMarkFilingFiledConstMeta,
-        argValues: [that, id, on_],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsMarkFilingFiledConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_mark_filing_filed",
-        argNames: ["that", "id", "on_"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsMarkKnowledgeReviewed({
-    required DutivaCore that,
-    required String id,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 324,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsMarkKnowledgeReviewedConstMeta,
-        argValues: [that, id],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsMarkKnowledgeReviewedConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_mark_knowledge_reviewed",
-        argNames: ["that", "id"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsMarkNotificationRead({
-    required DutivaCore that,
-    required String id,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 325,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsMarkNotificationReadConstMeta,
-        argValues: [that, id],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsMarkNotificationReadConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_mark_notification_read",
-        argNames: ["that", "id"],
-      );
-
-  @override
-  Future<List<OpsMembership>> crateApiCoreDutivaCoreOpsMemberships({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 326,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_membership,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsMembershipsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsMembershipsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_memberships",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsMergeContact({
-    required DutivaCore that,
-    required String from,
-    required String into,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(from, serializer);
-          sse_encode_String(into, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 327,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsMergeContactConstMeta,
-        argValues: [that, from, into],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsMergeContactConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_merge_contact",
-        argNames: ["that", "from", "into"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsMovePlanStep({
-    required DutivaCore that,
-    required String id,
-    required int position,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          sse_encode_u_32(position, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 328,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsMovePlanStepConstMeta,
-        argValues: [that, id, position],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsMovePlanStepConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_move_plan_step",
-        argNames: ["that", "id", "position"],
-      );
-
-  @override
-  Future<List<OpsMovement>> crateApiCoreDutivaCoreOpsMovements({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 329,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_movement,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsMovementsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsMovementsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_movements",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<String?> crateApiCoreDutivaCoreOpsMyMemberId({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 330,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_opt_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsMyMemberIdConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsMyMemberIdConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_my_member_id",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsNotification>> crateApiCoreDutivaCoreOpsNotifications({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 331,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_notification,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsNotificationsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsNotificationsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_notifications",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsOfficer>> crateApiCoreDutivaCoreOpsOfficers({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 332,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_officer,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsOfficersConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsOfficersConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_officers",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsOpportunity>> crateApiCoreDutivaCoreOpsOpportunities({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 333,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_opportunity,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsOpportunitiesConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsOpportunitiesConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_opportunities",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsParty>> crateApiCoreDutivaCoreOpsParties({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 334,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_party,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsPartiesConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsPartiesConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_parties",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsPlanStep>> crateApiCoreDutivaCoreOpsPlanSteps({
-    required DutivaCore that,
-    required String planId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(planId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 335,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_plan_step,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsPlanStepsConstMeta,
-        argValues: [that, planId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsPlanStepsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_plan_steps",
-        argNames: ["that", "planId"],
-      );
-
-  @override
-  Future<List<OpsPlan>> crateApiCoreDutivaCoreOpsPlans({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 336,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_plan,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsPlansConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsPlansConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_plans",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsRecordCommsSent({
-    required DutivaCore that,
-    required String id,
-    String? at,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          sse_encode_opt_String(at, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 337,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsRecordCommsSentConstMeta,
-        argValues: [that, id, at],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsRecordCommsSentConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_record_comms_sent",
-        argNames: ["that", "id", "at"],
-      );
-
-  @override
-  Future<List<OpsRecordKind>> crateApiCoreDutivaCoreOpsRecordKinds({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 338,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_record_kind,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsRecordKindsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsRecordKindsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_record_kinds",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<String?> crateApiCoreDutivaCoreOpsRecordTitle({
-    required DutivaCore that,
-    required String table,
-    required String id,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(table, serializer);
-          sse_encode_String(id, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 339,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_opt_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsRecordTitleConstMeta,
-        argValues: [that, table, id],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsRecordTitleConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_record_title",
-        argNames: ["that", "table", "id"],
-      );
-
-  @override
-  Future<List<OpsRecordRef>> crateApiCoreDutivaCoreOpsRecordsOf({
-    required DutivaCore that,
-    required String table,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(table, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 340,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_record_ref,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsRecordsOfConstMeta,
-        argValues: [that, table],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsRecordsOfConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_records_of",
-        argNames: ["that", "table"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsRemoveMember({
-    required DutivaCore that,
-    required String userId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(userId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 341,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsRemoveMemberConstMeta,
-        argValues: [that, userId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsRemoveMemberConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_remove_member",
-        argNames: ["that", "userId"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsRequestApproval({
-    required DutivaCore that,
-    required String subjectType,
-    required String subjectId,
-    required String note,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(subjectType, serializer);
-          sse_encode_String(subjectId, serializer);
-          sse_encode_String(note, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 342,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsRequestApprovalConstMeta,
-        argValues: [that, subjectType, subjectId, note],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsRequestApprovalConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_request_approval",
-        argNames: ["that", "subjectType", "subjectId", "note"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveAccount({
-    required DutivaCore that,
-    required OpsAccount a,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_account(a, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 343,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveAccountConstMeta,
-        argValues: [that, a],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveAccountConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_account",
-        argNames: ["that", "a"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveActivity({
-    required DutivaCore that,
-    required OpsActivity a,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_activity(a, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 344,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveActivityConstMeta,
-        argValues: [that, a],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveActivityConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_activity",
-        argNames: ["that", "a"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveCapitalCall({
-    required DutivaCore that,
-    required OpsCapitalCall c,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_capital_call(c, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 345,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveCapitalCallConstMeta,
-        argValues: [that, c],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveCapitalCallConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_capital_call",
-        argNames: ["that", "c"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveCommitment({
-    required DutivaCore that,
-    required OpsCommitment c,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_commitment(c, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 346,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveCommitmentConstMeta,
-        argValues: [that, c],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveCommitmentConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_commitment",
-        argNames: ["that", "c"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveCommsDraft({
-    required DutivaCore that,
-    required OpsCommsDraft d,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_comms_draft(d, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 347,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveCommsDraftConstMeta,
-        argValues: [that, d],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveCommsDraftConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_comms_draft",
-        argNames: ["that", "d"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveCommsLog({
-    required DutivaCore that,
-    required OpsCommsLog l,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_comms_log(l, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 348,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveCommsLogConstMeta,
-        argValues: [that, l],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveCommsLogConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_comms_log",
-        argNames: ["that", "l"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveCompany({
-    required DutivaCore that,
-    required OpsCompany c,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_company(c, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 349,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveCompanyConstMeta,
-        argValues: [that, c],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveCompanyConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_company",
-        argNames: ["that", "c"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveContact({
-    required DutivaCore that,
-    required OpsContact c,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_contact(c, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 350,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveContactConstMeta,
-        argValues: [that, c],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveContactConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_contact",
-        argNames: ["that", "c"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveDeal({
-    required DutivaCore that,
-    required OpsDeal d,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_deal(d, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 351,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveDealConstMeta,
-        argValues: [that, d],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveDealConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_deal",
-        argNames: ["that", "d"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveDocument({
-    required DutivaCore that,
-    required OpsDocument d,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_document(d, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 352,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveDocumentConstMeta,
-        argValues: [that, d],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveDocumentConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_document",
-        argNames: ["that", "d"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveDocumentLink({
-    required DutivaCore that,
-    required OpsDocumentLink l,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_document_link(l, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 353,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveDocumentLinkConstMeta,
-        argValues: [that, l],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveDocumentLinkConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_document_link",
-        argNames: ["that", "l"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveEntity({
-    required DutivaCore that,
-    required OpsEntity e,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_entity(e, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 354,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveEntityConstMeta,
-        argValues: [that, e],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveEntityConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_entity",
-        argNames: ["that", "e"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveFiling({
-    required DutivaCore that,
-    required OpsFiling f,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_filing(f, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 355,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveFilingConstMeta,
-        argValues: [that, f],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveFilingConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_filing",
-        argNames: ["that", "f"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveFinanceDecision({
-    required DutivaCore that,
-    required OpsFinanceDecision d,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_finance_decision(d, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 356,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveFinanceDecisionConstMeta,
-        argValues: [that, d],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveFinanceDecisionConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_finance_decision",
-        argNames: ["that", "d"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveGovDecision({
-    required DutivaCore that,
-    required OpsGovDecision d,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_gov_decision(d, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 357,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveGovDecisionConstMeta,
-        argValues: [that, d],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveGovDecisionConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_gov_decision",
-        argNames: ["that", "d"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveGovRecord({
-    required DutivaCore that,
-    required OpsGovRecord r,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_gov_record(r, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 358,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveGovRecordConstMeta,
-        argValues: [that, r],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveGovRecordConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_gov_record",
-        argNames: ["that", "r"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveHolding({
-    required DutivaCore that,
-    required OpsHolding h,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_holding(h, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 359,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveHoldingConstMeta,
-        argValues: [that, h],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveHoldingConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_holding",
-        argNames: ["that", "h"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveKnowledge({
-    required DutivaCore that,
-    required OpsKnowledgeEntry k,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_knowledge_entry(k, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 360,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveKnowledgeConstMeta,
-        argValues: [that, k],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveKnowledgeConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_knowledge",
-        argNames: ["that", "k"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveMovement({
-    required DutivaCore that,
-    required OpsMovement m,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_movement(m, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 361,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveMovementConstMeta,
-        argValues: [that, m],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveMovementConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_movement",
-        argNames: ["that", "m"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveOfficer({
-    required DutivaCore that,
-    required OpsOfficer o,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_officer(o, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 362,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveOfficerConstMeta,
-        argValues: [that, o],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveOfficerConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_officer",
-        argNames: ["that", "o"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveOpportunity({
-    required DutivaCore that,
-    required OpsOpportunity o,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_opportunity(o, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 363,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveOpportunityConstMeta,
-        argValues: [that, o],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveOpportunityConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_opportunity",
-        argNames: ["that", "o"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveParty({
-    required DutivaCore that,
-    required OpsParty p,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_party(p, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 364,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSavePartyConstMeta,
-        argValues: [that, p],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSavePartyConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_party",
-        argNames: ["that", "p"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSavePlan({
-    required DutivaCore that,
-    required OpsPlan p,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_plan(p, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 365,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSavePlanConstMeta,
-        argValues: [that, p],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSavePlanConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_plan",
-        argNames: ["that", "p"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSavePlanStep({
-    required DutivaCore that,
-    required OpsPlanStep s,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_plan_step(s, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 366,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSavePlanStepConstMeta,
-        argValues: [that, s],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSavePlanStepConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_plan_step",
-        argNames: ["that", "s"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveShareholder({
-    required DutivaCore that,
-    required OpsShareholder h,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_shareholder(h, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 367,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveShareholderConstMeta,
-        argValues: [that, h],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveShareholderConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_shareholder",
-        argNames: ["that", "h"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveTask({
-    required DutivaCore that,
-    required OpsTask t,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_task(t, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 368,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveTaskConstMeta,
-        argValues: [that, t],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveTaskConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_task",
-        argNames: ["that", "t"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsSaveWorkflow({
-    required DutivaCore that,
-    required OpsWorkflow w,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_ops_workflow(w, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 369,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSaveWorkflowConstMeta,
-        argValues: [that, w],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSaveWorkflowConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_save_workflow",
-        argNames: ["that", "w"],
-      );
-
-  @override
-  Future<List<AgentCap>> crateApiCoreDutivaCoreOpsSetAgentCeiling({
-    required DutivaCore that,
-    required List<AgentCap> caps,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_list_agent_cap(caps, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 370,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_agent_cap,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSetAgentCeilingConstMeta,
-        argValues: [that, caps],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSetAgentCeilingConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_set_agent_ceiling",
-        argNames: ["that", "caps"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsSetDisplayName({
-    required DutivaCore that,
-    required String name,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(name, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 371,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSetDisplayNameConstMeta,
-        argValues: [that, name],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSetDisplayNameConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_set_display_name",
-        argNames: ["that", "name"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsSetRole({
-    required DutivaCore that,
-    required String userId,
-    required String role,
-    required List<String> modules,
-    String? accessExpiresAt,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(userId, serializer);
-          sse_encode_String(role, serializer);
-          sse_encode_list_String(modules, serializer);
-          sse_encode_opt_String(accessExpiresAt, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 372,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSetRoleConstMeta,
-        argValues: [that, userId, role, modules, accessExpiresAt],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSetRoleConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_set_role",
-        argNames: ["that", "userId", "role", "modules", "accessExpiresAt"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsSetTaskStatus({
-    required DutivaCore that,
-    required String id,
-    required String status,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          sse_encode_String(status, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 373,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsSetTaskStatusConstMeta,
-        argValues: [that, id, status],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsSetTaskStatusConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_set_task_status",
-        argNames: ["that", "id", "status"],
-      );
-
-  @override
-  Future<List<OpsShareholder>> crateApiCoreDutivaCoreOpsShareholders({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 374,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_shareholder,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsShareholdersConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsShareholdersConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_shareholders",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<String> crateApiCoreDutivaCoreOpsStartWorkflow({
-    required DutivaCore that,
-    required String workflowId,
-    String? subjectType,
-    String? subjectId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(workflowId, serializer);
-          sse_encode_opt_String(subjectType, serializer);
-          sse_encode_opt_String(subjectId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 375,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsStartWorkflowConstMeta,
-        argValues: [that, workflowId, subjectType, subjectId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsStartWorkflowConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_start_workflow",
-        argNames: ["that", "workflowId", "subjectType", "subjectId"],
-      );
-
-  @override
-  Future<List<OpsTask>> crateApiCoreDutivaCoreOpsTasks({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 376,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_task,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsTasksConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsTasksConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_tasks",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsTeamMember>> crateApiCoreDutivaCoreOpsTeam({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 377,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_team_member,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsTeamConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsTeamConstMeta =>
-      const TaskConstMeta(debugName: "DutivaCore_ops_team", argNames: ["that"]);
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsUnfileFiling({
-    required DutivaCore that,
-    required String id,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 378,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsUnfileFilingConstMeta,
-        argValues: [that, id],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsUnfileFilingConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_unfile_filing",
-        argNames: ["that", "id"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsUpdateOrganization({
-    required DutivaCore that,
-    String? name,
-    String? legalName,
-    String? country,
-    String? defaultLocale,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_opt_String(name, serializer);
-          sse_encode_opt_String(legalName, serializer);
-          sse_encode_opt_String(country, serializer);
-          sse_encode_opt_String(defaultLocale, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 379,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsUpdateOrganizationConstMeta,
-        argValues: [that, name, legalName, country, defaultLocale],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsUpdateOrganizationConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_update_organization",
-        argNames: ["that", "name", "legalName", "country", "defaultLocale"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreOpsWithdrawInvitation({
-    required DutivaCore that,
-    required String id,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(id, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 380,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsWithdrawInvitationConstMeta,
-        argValues: [that, id],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsWithdrawInvitationConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_withdraw_invitation",
-        argNames: ["that", "id"],
-      );
-
-  @override
-  Future<List<OpsWorkflowRun>> crateApiCoreDutivaCoreOpsWorkflowRuns({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 381,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_workflow_run,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsWorkflowRunsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsWorkflowRunsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_workflow_runs",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<List<OpsWorkflow>> crateApiCoreDutivaCoreOpsWorkflows({
-    required DutivaCore that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 382,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_ops_workflow,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreOpsWorkflowsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreOpsWorkflowsConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_ops_workflows",
-        argNames: ["that"],
-      );
-
-  @override
   Future<List<OvernightItem>> crateApiCoreDutivaCoreOvernight({
     required DutivaCore that,
     required String lang,
@@ -17946,7 +12048,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 383,
+            funcId: 248,
             port: port_,
           );
         },
@@ -17980,7 +12082,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 384,
+            funcId: 249,
             port: port_,
           );
         },
@@ -18020,7 +12122,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 385,
+            funcId: 250,
             port: port_,
           );
         },
@@ -18060,7 +12162,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 386,
+            funcId: 251,
             port: port_,
           );
         },
@@ -18094,7 +12196,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 387,
+            funcId: 252,
             port: port_,
           );
         },
@@ -18134,7 +12236,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 388,
+            funcId: 253,
             port: port_,
           );
         },
@@ -18168,7 +12270,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 389,
+            funcId: 254,
             port: port_,
           );
         },
@@ -18203,7 +12305,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 390,
+            funcId: 255,
             port: port_,
           );
         },
@@ -18239,7 +12341,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 391,
+            funcId: 256,
             port: port_,
           );
         },
@@ -18285,7 +12387,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 392,
+            funcId: 257,
             port: port_,
           );
         },
@@ -18314,7 +12416,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 393,
+            funcId: 258,
             port: port_,
           );
         },
@@ -18348,7 +12450,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 394,
+            funcId: 259,
             port: port_,
           );
         },
@@ -18386,7 +12488,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 395,
+            funcId: 260,
             port: port_,
           );
         },
@@ -18426,7 +12528,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 396,
+            funcId: 261,
             port: port_,
           );
         },
@@ -18464,7 +12566,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 397,
+            funcId: 262,
             port: port_,
           );
         },
@@ -18502,7 +12604,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 398,
+            funcId: 263,
           )!;
         },
         codec: SseCodec(
@@ -18537,7 +12639,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 399,
+            funcId: 264,
             port: port_,
           );
         },
@@ -18581,7 +12683,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 400,
+            funcId: 265,
             port: port_,
           );
         },
@@ -18623,7 +12725,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 401,
+            funcId: 266,
             port: port_,
           );
         },
@@ -18659,7 +12761,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 402,
+            funcId: 267,
             port: port_,
           );
         },
@@ -18697,7 +12799,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 403,
+            funcId: 268,
             port: port_,
           );
         },
@@ -18739,7 +12841,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 404,
+            funcId: 269,
             port: port_,
           );
         },
@@ -18779,7 +12881,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 405,
+            funcId: 270,
             port: port_,
           );
         },
@@ -18817,7 +12919,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 406,
+            funcId: 271,
             port: port_,
           );
         },
@@ -18853,7 +12955,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 407,
+            funcId: 272,
             port: port_,
           );
         },
@@ -18895,7 +12997,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 408,
+            funcId: 273,
             port: port_,
           );
         },
@@ -18933,7 +13035,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 409,
+            funcId: 274,
             port: port_,
           );
         },
@@ -18971,7 +13073,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 410,
+            funcId: 275,
             port: port_,
           );
         },
@@ -19009,7 +13111,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 411,
+            funcId: 276,
             port: port_,
           );
         },
@@ -19047,7 +13149,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 412,
+            funcId: 277,
             port: port_,
           );
         },
@@ -19087,7 +13189,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 413,
+            funcId: 278,
             port: port_,
           );
         },
@@ -19127,7 +13229,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 414,
+            funcId: 279,
             port: port_,
           );
         },
@@ -19167,7 +13269,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 415,
+            funcId: 280,
             port: port_,
           );
         },
@@ -19209,7 +13311,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 416,
+            funcId: 281,
             port: port_,
           );
         },
@@ -19251,7 +13353,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 417,
+            funcId: 282,
             port: port_,
           );
         },
@@ -19289,7 +13391,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 418,
+            funcId: 283,
             port: port_,
           );
         },
@@ -19325,7 +13427,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 419,
+            funcId: 284,
             port: port_,
           );
         },
@@ -19367,7 +13469,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 420,
+            funcId: 285,
             port: port_,
           );
         },
@@ -19409,7 +13511,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 421,
+            funcId: 286,
             port: port_,
           );
         },
@@ -19449,7 +13551,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 422,
+            funcId: 287,
             port: port_,
           );
         },
@@ -19487,7 +13589,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 423,
+            funcId: 288,
             port: port_,
           );
         },
@@ -19522,7 +13624,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 424,
+            funcId: 289,
             port: port_,
           );
         },
@@ -19566,7 +13668,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 425,
+            funcId: 290,
             port: port_,
           );
         },
@@ -19604,7 +13706,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 426,
+            funcId: 291,
             port: port_,
           );
         },
@@ -19640,7 +13742,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 427,
+            funcId: 292,
             port: port_,
           );
         },
@@ -19676,7 +13778,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 428,
+            funcId: 293,
             port: port_,
           );
         },
@@ -19718,7 +13820,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 429,
+            funcId: 294,
             port: port_,
           );
         },
@@ -19766,7 +13868,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 430,
+            funcId: 295,
             port: port_,
           );
         },
@@ -19812,7 +13914,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 431,
+            funcId: 296,
             port: port_,
           );
         },
@@ -19852,7 +13954,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 432,
+            funcId: 297,
             port: port_,
           );
         },
@@ -19890,7 +13992,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 433,
+            funcId: 298,
             port: port_,
           );
         },
@@ -19926,7 +14028,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 434,
+            funcId: 299,
             port: port_,
           );
         },
@@ -19964,7 +14066,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 435,
+            funcId: 300,
             port: port_,
           );
         },
@@ -20006,7 +14108,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 436,
+            funcId: 301,
             port: port_,
           );
         },
@@ -20044,7 +14146,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 437,
+            funcId: 302,
             port: port_,
           );
         },
@@ -20082,7 +14184,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 438,
+            funcId: 303,
             port: port_,
           );
         },
@@ -20120,7 +14222,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 439,
+            funcId: 304,
             port: port_,
           );
         },
@@ -20160,7 +14262,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 440,
+            funcId: 305,
             port: port_,
           );
         },
@@ -20198,7 +14300,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 441,
+            funcId: 306,
             port: port_,
           );
         },
@@ -20234,7 +14336,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 442,
+            funcId: 307,
             port: port_,
           );
         },
@@ -20274,7 +14376,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 443,
+            funcId: 308,
             port: port_,
           );
         },
@@ -20316,7 +14418,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 444,
+            funcId: 309,
             port: port_,
           );
         },
@@ -20354,7 +14456,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 445,
+            funcId: 310,
             port: port_,
           );
         },
@@ -20394,7 +14496,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 446,
+            funcId: 311,
             port: port_,
           );
         },
@@ -20432,7 +14534,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 447,
+            funcId: 312,
             port: port_,
           );
         },
@@ -20472,7 +14574,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 448,
+            funcId: 313,
             port: port_,
           );
         },
@@ -20510,7 +14612,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 449,
+            funcId: 314,
             port: port_,
           );
         },
@@ -20550,7 +14652,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 450,
+            funcId: 315,
             port: port_,
           );
         },
@@ -20592,7 +14694,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 451,
+            funcId: 316,
             port: port_,
           );
         },
@@ -20632,7 +14734,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 452,
+            funcId: 317,
             port: port_,
           );
         },
@@ -20672,7 +14774,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 453,
+            funcId: 318,
             port: port_,
           );
         },
@@ -20714,7 +14816,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 454,
+            funcId: 319,
             port: port_,
           );
         },
@@ -20754,7 +14856,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 455,
+            funcId: 320,
             port: port_,
           );
         },
@@ -20794,7 +14896,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 456,
+            funcId: 321,
             port: port_,
           );
         },
@@ -20834,7 +14936,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 457,
+            funcId: 322,
             port: port_,
           );
         },
@@ -20874,7 +14976,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 458,
+            funcId: 323,
             port: port_,
           );
         },
@@ -20912,7 +15014,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 459,
+            funcId: 324,
             port: port_,
           );
         },
@@ -20950,7 +15052,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 460,
+            funcId: 325,
             port: port_,
           );
         },
@@ -20988,7 +15090,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 461,
+            funcId: 326,
             port: port_,
           );
         },
@@ -21030,7 +15132,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 462,
+            funcId: 327,
             port: port_,
           );
         },
@@ -21070,7 +15172,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 463,
+            funcId: 328,
             port: port_,
           );
         },
@@ -21110,7 +15212,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 464,
+            funcId: 329,
             port: port_,
           );
         },
@@ -21150,7 +15252,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 465,
+            funcId: 330,
             port: port_,
           );
         },
@@ -21190,7 +15292,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 466,
+            funcId: 331,
             port: port_,
           );
         },
@@ -21209,124 +15311,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(
         debugName: "DutivaCore_set_money_feeling",
         argNames: ["that", "day", "feeling"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreSetOpsActiveOrganization({
-    required DutivaCore that,
-    required String organizationId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(organizationId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 467,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreSetOpsActiveOrganizationConstMeta,
-        argValues: [that, organizationId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreSetOpsActiveOrganizationConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_set_ops_active_organization",
-        argNames: ["that", "organizationId"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreSetOpsHelmBrain({
-    required DutivaCore that,
-    required String brain,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(brain, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 468,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreSetOpsHelmBrainConstMeta,
-        argValues: [that, brain],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreSetOpsHelmBrainConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_set_ops_helm_brain",
-        argNames: ["that", "brain"],
-      );
-
-  @override
-  Future<void> crateApiCoreDutivaCoreSetOpsHelmOwnModel({
-    required DutivaCore that,
-    required String url,
-    required String model,
-    String? key,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
-            that,
-            serializer,
-          );
-          sse_encode_String(url, serializer);
-          sse_encode_String(model, serializer);
-          sse_encode_opt_String(key, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 469,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_failure,
-        ),
-        constMeta: kCrateApiCoreDutivaCoreSetOpsHelmOwnModelConstMeta,
-        argValues: [that, url, model, key],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreDutivaCoreSetOpsHelmOwnModelConstMeta =>
-      const TaskConstMeta(
-        debugName: "DutivaCore_set_ops_helm_own_model",
-        argNames: ["that", "url", "model", "key"],
       );
 
   @override
@@ -21350,7 +15334,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 470,
+            funcId: 332,
             port: port_,
           );
         },
@@ -21396,7 +15380,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 471,
+            funcId: 333,
             port: port_,
           );
         },
@@ -21436,7 +15420,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 472,
+            funcId: 334,
             port: port_,
           );
         },
@@ -21478,7 +15462,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 473,
+            funcId: 335,
             port: port_,
           );
         },
@@ -21518,7 +15502,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 474,
+            funcId: 336,
             port: port_,
           );
         },
@@ -21558,7 +15542,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 475,
+            funcId: 337,
             port: port_,
           );
         },
@@ -21596,7 +15580,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 476,
+            funcId: 338,
             port: port_,
           );
         },
@@ -21636,7 +15620,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 477,
+            funcId: 339,
             port: port_,
           );
         },
@@ -21674,7 +15658,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 478,
+            funcId: 340,
             port: port_,
           );
         },
@@ -21714,7 +15698,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 479,
+            funcId: 341,
             port: port_,
           );
         },
@@ -21754,7 +15738,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 480,
+            funcId: 342,
             port: port_,
           );
         },
@@ -21792,7 +15776,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 481,
+            funcId: 343,
             port: port_,
           );
         },
@@ -21834,7 +15818,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 482,
+            funcId: 344,
             port: port_,
           );
         },
@@ -21876,7 +15860,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 483,
+            funcId: 345,
             port: port_,
           );
         },
@@ -21916,7 +15900,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 484,
+            funcId: 346,
             port: port_,
           );
         },
@@ -21958,7 +15942,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 485,
+            funcId: 347,
             port: port_,
           );
         },
@@ -21998,7 +15982,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 486,
+            funcId: 348,
             port: port_,
           );
         },
@@ -22036,7 +16020,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 487,
+            funcId: 349,
             port: port_,
           );
         },
@@ -22072,7 +16056,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 488,
+            funcId: 350,
             port: port_,
           );
         },
@@ -22108,7 +16092,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 489,
+            funcId: 351,
             port: port_,
           );
         },
@@ -22146,7 +16130,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 490,
+            funcId: 352,
             port: port_,
           );
         },
@@ -22188,7 +16172,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 491,
+            funcId: 353,
             port: port_,
           );
         },
@@ -22232,7 +16216,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 492,
+            funcId: 354,
             port: port_,
           );
         },
@@ -22266,7 +16250,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 493,
+            funcId: 355,
             port: port_,
           );
         },
@@ -22299,7 +16283,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 494,
+            funcId: 356,
             port: port_,
           );
         },
@@ -22335,7 +16319,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 495,
+            funcId: 357,
             port: port_,
           );
         },
@@ -22370,7 +16354,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 496,
+            funcId: 358,
             port: port_,
           );
         },
@@ -22410,7 +16394,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 497,
+            funcId: 359,
             port: port_,
           );
         },
@@ -22448,7 +16432,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 498,
+            funcId: 360,
             port: port_,
           );
         },
@@ -22486,7 +16470,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 499,
+            funcId: 361,
             port: port_,
           );
         },
@@ -22522,7 +16506,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 500,
+            funcId: 362,
             port: port_,
           );
         },
@@ -22556,7 +16540,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 501,
+            funcId: 363,
             port: port_,
           );
         },
@@ -22594,7 +16578,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 502,
+            funcId: 364,
             port: port_,
           );
         },
@@ -22636,7 +16620,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 503,
+            funcId: 365,
             port: port_,
           );
         },
@@ -22670,7 +16654,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 504,
+            funcId: 366,
             port: port_,
           );
         },
@@ -22707,7 +16691,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 505,
+            funcId: 367,
             port: port_,
           );
         },
@@ -22745,7 +16729,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 506,
+            funcId: 368,
             port: port_,
           );
         },
@@ -22783,7 +16767,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 507,
+            funcId: 369,
             port: port_,
           );
         },
@@ -22819,7 +16803,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 508,
+            funcId: 370,
             port: port_,
           );
         },
@@ -22863,7 +16847,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 509,
+            funcId: 371,
             port: port_,
           );
         },
@@ -22903,7 +16887,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 510,
+            funcId: 372,
             port: port_,
           );
         },
@@ -22945,7 +16929,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 511,
+            funcId: 373,
             port: port_,
           );
         },
@@ -22987,7 +16971,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 512,
+            funcId: 374,
             port: port_,
           );
         },
@@ -23027,7 +17011,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 513,
+            funcId: 375,
             port: port_,
           );
         },
@@ -23063,7 +17047,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 514,
+            funcId: 376,
             port: port_,
           );
         },
@@ -23101,7 +17085,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 515,
+            funcId: 377,
             port: port_,
           );
         },
@@ -23141,7 +17125,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 516,
+            funcId: 378,
             port: port_,
           );
         },
@@ -23177,7 +17161,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 517,
+            funcId: 379,
             port: port_,
           );
         },
@@ -23213,7 +17197,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 518,
+            funcId: 380,
             port: port_,
           );
         },
@@ -23249,7 +17233,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 519,
+            funcId: 381,
             port: port_,
           );
         },
@@ -23284,7 +17268,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 520,
+            funcId: 382,
             port: port_,
           );
         },
@@ -23326,7 +17310,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 521,
+            funcId: 383,
             port: port_,
           );
         },
@@ -23364,7 +17348,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 522,
+            funcId: 384,
             port: port_,
           );
         },
@@ -23402,7 +17386,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 523,
+            funcId: 385,
             port: port_,
           );
         },
@@ -23440,7 +17424,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 524,
+            funcId: 386,
             port: port_,
           );
         },
@@ -23478,7 +17462,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 525,
+            funcId: 387,
             port: port_,
           );
         },
@@ -23516,7 +17500,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 526,
+            funcId: 388,
             port: port_,
           );
         },
@@ -23554,7 +17538,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 527,
+            funcId: 389,
             port: port_,
           );
         },
@@ -23592,7 +17576,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 528,
+            funcId: 390,
             port: port_,
           );
         },
@@ -23628,7 +17612,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 529,
+            funcId: 391,
             port: port_,
           );
         },
@@ -23664,7 +17648,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 530,
+            funcId: 392,
             port: port_,
           );
         },
@@ -23704,7 +17688,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 531,
+            funcId: 393,
             port: port_,
           );
         },
@@ -23740,7 +17724,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 532,
+            funcId: 394,
             port: port_,
           );
         },
@@ -23778,7 +17762,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 533,
+            funcId: 395,
             port: port_,
           );
         },
@@ -23818,7 +17802,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 534,
+            funcId: 396,
             port: port_,
           );
         },
@@ -23848,7 +17832,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 535,
+            funcId: 397,
             port: port_,
           );
         },
@@ -23887,7 +17871,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 536,
+            funcId: 398,
             port: port_,
           );
         },
@@ -23929,7 +17913,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 537,
+            funcId: 399,
             port: port_,
           );
         },
@@ -23971,7 +17955,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 538,
+            funcId: 400,
           )!;
         },
         codec: SseCodec(
@@ -24007,7 +17991,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 539,
+            funcId: 401,
           )!;
         },
         codec: SseCodec(
@@ -24042,7 +18026,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 540,
+            funcId: 402,
           )!;
         },
         codec: SseCodec(
@@ -24080,7 +18064,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 541,
+            funcId: 403,
           )!;
         },
         codec: SseCodec(
@@ -24117,7 +18101,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 542,
+            funcId: 404,
           )!;
         },
         codec: SseCodec(
@@ -24150,7 +18134,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 543,
+            funcId: 405,
           )!;
         },
         codec: SseCodec(
@@ -24189,7 +18173,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 544,
+            funcId: 406,
           )!;
         },
         codec: SseCodec(
@@ -24226,7 +18210,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 545,
+            funcId: 407,
           )!;
         },
         codec: SseCodec(
@@ -24265,7 +18249,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 546,
+            funcId: 408,
           )!;
         },
         codec: SseCodec(
@@ -24298,7 +18282,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 547,
+            funcId: 409,
           )!;
         },
         codec: SseCodec(
@@ -24332,7 +18316,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 548,
+            funcId: 410,
           )!;
         },
         codec: SseCodec(
@@ -24366,7 +18350,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 549,
+            funcId: 411,
           )!;
         },
         codec: SseCodec(
@@ -24399,7 +18383,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 550,
+            funcId: 412,
           )!;
         },
         codec: SseCodec(
@@ -24429,7 +18413,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 551,
+            funcId: 413,
             port: port_,
           );
         },
@@ -24464,7 +18448,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 552,
+            funcId: 414,
           )!;
         },
         codec: SseCodec(
@@ -24495,7 +18479,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 553,
+            funcId: 415,
             port: port_,
           );
         },
@@ -24537,7 +18521,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 554,
+            funcId: 416,
             port: port_,
           );
         },
@@ -24581,7 +18565,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 555,
+            funcId: 417,
             port: port_,
           );
         },
@@ -24614,7 +18598,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 556,
+            funcId: 418,
             port: port_,
           );
         },
@@ -24645,7 +18629,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 557,
+            funcId: 419,
           )!;
         },
         codec: SseCodec(
@@ -24675,7 +18659,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 558,
+            funcId: 420,
           )!;
         },
         codec: SseCodec(
@@ -24705,7 +18689,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 559,
+            funcId: 421,
           )!;
         },
         codec: SseCodec(
@@ -24738,7 +18722,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 560,
+            funcId: 422,
             port: port_,
           );
         },
@@ -24776,7 +18760,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 561,
+            funcId: 423,
             port: port_,
           );
         },
@@ -24814,7 +18798,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 562,
+            funcId: 424,
             port: port_,
           );
         },
@@ -24858,7 +18842,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 563,
+            funcId: 425,
             port: port_,
           );
         },
@@ -24892,7 +18876,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 564,
+            funcId: 426,
           )!;
         },
         codec: SseCodec(
@@ -24926,7 +18910,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 565,
+            funcId: 427,
           )!;
         },
         codec: SseCodec(
@@ -24965,7 +18949,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 566,
+            funcId: 428,
           )!;
         },
         codec: SseCodec(
@@ -24998,7 +18982,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 567,
+            funcId: 429,
           )!;
         },
         codec: SseCodec(
@@ -25032,7 +19016,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 568,
+            funcId: 430,
           )!;
         },
         codec: SseCodec(
@@ -25072,7 +19056,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 569,
+            funcId: 431,
           )!;
         },
         codec: SseCodec(
@@ -25100,7 +19084,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 570,
+            funcId: 432,
           )!;
         },
         codec: SseCodec(
@@ -25137,7 +19121,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 571,
+            funcId: 433,
           )!;
         },
         codec: SseCodec(
@@ -25174,7 +19158,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 572,
+            funcId: 434,
           )!;
         },
         codec: SseCodec(
@@ -25215,7 +19199,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 573,
+            funcId: 435,
           )!;
         },
         codec: SseCodec(
@@ -25254,7 +19238,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 574,
+            funcId: 436,
           )!;
         },
         codec: SseCodec(
@@ -25291,7 +19275,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 575,
+            funcId: 437,
           )!;
         },
         codec: SseCodec(
@@ -25330,7 +19314,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 576,
+            funcId: 438,
           )!;
         },
         codec: SseCodec(
@@ -25367,7 +19351,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 577,
+            funcId: 439,
           )!;
         },
         codec: SseCodec(
@@ -25400,7 +19384,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 578,
+            funcId: 440,
           )!;
         },
         codec: SseCodec(
@@ -25430,7 +19414,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 579,
+            funcId: 441,
           )!;
         },
         codec: SseCodec(
@@ -25460,7 +19444,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 580,
+            funcId: 442,
           )!;
         },
         codec: SseCodec(
@@ -25493,7 +19477,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 581,
+            funcId: 443,
           )!;
         },
         codec: SseCodec(
@@ -25526,7 +19510,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 582,
+            funcId: 444,
           )!;
         },
         codec: SseCodec(
@@ -25553,7 +19537,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 583,
+            funcId: 445,
           )!;
         },
         codec: SseCodec(
@@ -25579,7 +19563,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 584,
+            funcId: 446,
           )!;
         },
         codec: SseCodec(
@@ -25606,7 +19590,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 585,
+            funcId: 447,
           )!;
         },
         codec: SseCodec(
@@ -25632,7 +19616,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 586,
+            funcId: 448,
           )!;
         },
         codec: SseCodec(
@@ -25663,7 +19647,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 587,
+            funcId: 449,
           )!;
         },
         codec: SseCodec(
@@ -25693,7 +19677,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 588,
+            funcId: 450,
           )!;
         },
         codec: SseCodec(
@@ -25733,7 +19717,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 589,
+            funcId: 451,
           )!;
         },
         codec: SseCodec(
@@ -25771,7 +19755,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 590,
+            funcId: 452,
           )!;
         },
         codec: SseCodec(
@@ -25800,7 +19784,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 591,
+            funcId: 453,
             port: port_,
           );
         },
@@ -25830,7 +19814,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 592,
+            funcId: 454,
           )!;
         },
         codec: SseCodec(
@@ -25864,7 +19848,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 593,
+            funcId: 455,
           )!;
         },
         codec: SseCodec(
@@ -25900,7 +19884,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 594,
+            funcId: 456,
           )!;
         },
         codec: SseCodec(
@@ -25929,7 +19913,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 595,
+            funcId: 457,
             port: port_,
           );
         },
@@ -25957,7 +19941,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 596,
+            funcId: 458,
           )!;
         },
         codec: SseCodec(
@@ -25985,7 +19969,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 597,
+            funcId: 459,
           )!;
         },
         codec: SseCodec(
@@ -26012,7 +19996,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 598,
+            funcId: 460,
           )!;
         },
         codec: SseCodec(
@@ -26043,7 +20027,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 599,
+            funcId: 461,
           )!;
         },
         codec: SseCodec(
@@ -26071,7 +20055,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 600,
+            funcId: 462,
             port: port_,
           );
         },
@@ -26105,7 +20089,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 601,
+            funcId: 463,
           )!;
         },
         codec: SseCodec(
@@ -26133,7 +20117,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 602,
+            funcId: 464,
             port: port_,
           );
         },
@@ -26160,7 +20144,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 603,
+            funcId: 465,
             port: port_,
           );
         },
@@ -26187,7 +20171,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 604,
+            funcId: 466,
           )!;
         },
         codec: SseCodec(
@@ -26220,7 +20204,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 605,
+            funcId: 467,
           )!;
         },
         codec: SseCodec(
@@ -26249,7 +20233,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 606,
+            funcId: 468,
             port: port_,
           );
         },
@@ -26283,7 +20267,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 607,
+            funcId: 469,
           )!;
         },
         codec: SseCodec(
@@ -26312,7 +20296,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 608,
+            funcId: 470,
             port: port_,
           );
         },
@@ -26340,7 +20324,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 609,
+            funcId: 471,
           )!;
         },
         codec: SseCodec(
@@ -26371,7 +20355,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 610,
+            funcId: 472,
           )!;
         },
         codec: SseCodec(
@@ -26392,741 +20376,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<OpsAccount> crateApiCoreOpsAccountDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 611,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_account,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsAccountDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsAccountDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_account_default", argNames: []);
-
-  @override
-  Future<OpsActivity> crateApiCoreOpsActivityDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 612,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_activity,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsActivityDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsActivityDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_activity_default", argNames: []);
-
-  @override
-  Future<OpsCapitalCall> crateApiCoreOpsCapitalCallDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 613,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_capital_call,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsCapitalCallDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsCapitalCallDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_capital_call_default", argNames: []);
-
-  @override
-  Future<OpsCommitment> crateApiCoreOpsCommitmentDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 614,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_commitment,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsCommitmentDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsCommitmentDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_commitment_default", argNames: []);
-
-  @override
-  Future<OpsCommsDraft> crateApiCoreOpsCommsDraftDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 615,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_comms_draft,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsCommsDraftDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsCommsDraftDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_comms_draft_default", argNames: []);
-
-  @override
-  Future<OpsCommsLog> crateApiCoreOpsCommsLogDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 616,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_comms_log,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsCommsLogDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsCommsLogDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_comms_log_default", argNames: []);
-
-  @override
-  Future<OpsCompany> crateApiCoreOpsCompanyDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 617,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_company,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsCompanyDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsCompanyDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_company_default", argNames: []);
-
-  @override
-  Future<OpsContact> crateApiCoreOpsContactDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 618,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_contact,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsContactDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsContactDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_contact_default", argNames: []);
-
-  @override
-  Future<OpsDeal> crateApiCoreOpsDealDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 619,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_deal,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsDealDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsDealDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_deal_default", argNames: []);
-
-  @override
-  Future<OpsDocument> crateApiCoreOpsDocumentDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 620,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_document,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsDocumentDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsDocumentDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_document_default", argNames: []);
-
-  @override
-  Future<OpsDocumentLink> crateApiCoreOpsDocumentLinkDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 621,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_document_link,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsDocumentLinkDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsDocumentLinkDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_document_link_default", argNames: []);
-
-  @override
-  Future<OpsEntity> crateApiCoreOpsEntityDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 622,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_entity,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsEntityDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsEntityDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_entity_default", argNames: []);
-
-  @override
-  Future<OpsFiling> crateApiCoreOpsFilingDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 623,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_filing,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsFilingDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsFilingDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_filing_default", argNames: []);
-
-  @override
-  Future<OpsFinanceDecision> crateApiCoreOpsFinanceDecisionDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 624,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_finance_decision,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsFinanceDecisionDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsFinanceDecisionDefaultConstMeta =>
-      const TaskConstMeta(
-        debugName: "ops_finance_decision_default",
-        argNames: [],
-      );
-
-  @override
-  Future<OpsGovDecision> crateApiCoreOpsGovDecisionDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 625,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_gov_decision,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsGovDecisionDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsGovDecisionDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_gov_decision_default", argNames: []);
-
-  @override
-  Future<OpsGovRecord> crateApiCoreOpsGovRecordDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 626,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_gov_record,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsGovRecordDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsGovRecordDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_gov_record_default", argNames: []);
-
-  @override
-  Future<OpsHolding> crateApiCoreOpsHoldingDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 627,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_holding,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsHoldingDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsHoldingDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_holding_default", argNames: []);
-
-  @override
-  Future<OpsKnowledgeEntry> crateApiCoreOpsKnowledgeEntryDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 628,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_knowledge_entry,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsKnowledgeEntryDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsKnowledgeEntryDefaultConstMeta =>
-      const TaskConstMeta(
-        debugName: "ops_knowledge_entry_default",
-        argNames: [],
-      );
-
-  @override
-  Future<OpsMovement> crateApiCoreOpsMovementDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 629,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_movement,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsMovementDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsMovementDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_movement_default", argNames: []);
-
-  @override
-  Future<OpsOfficer> crateApiCoreOpsOfficerDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 630,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_officer,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsOfficerDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsOfficerDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_officer_default", argNames: []);
-
-  @override
-  Future<OpsOpportunity> crateApiCoreOpsOpportunityDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 631,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_opportunity,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsOpportunityDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsOpportunityDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_opportunity_default", argNames: []);
-
-  @override
-  Future<OpsParty> crateApiCoreOpsPartyDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 632,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_party,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsPartyDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsPartyDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_party_default", argNames: []);
-
-  @override
-  Future<OpsPlan> crateApiCoreOpsPlanDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 633,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_plan,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsPlanDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsPlanDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_plan_default", argNames: []);
-
-  @override
-  Future<OpsPlanStep> crateApiCoreOpsPlanStepDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 634,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_plan_step,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsPlanStepDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsPlanStepDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_plan_step_default", argNames: []);
-
-  @override
-  Future<OpsShareholder> crateApiCoreOpsShareholderDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 635,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_shareholder,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsShareholderDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsShareholderDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_shareholder_default", argNames: []);
-
-  @override
-  Future<OpsTask> crateApiCoreOpsTaskDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 636,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_task,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsTaskDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsTaskDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_task_default", argNames: []);
-
-  @override
-  Future<OpsWorkflow> crateApiCoreOpsWorkflowDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 637,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_ops_workflow,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiCoreOpsWorkflowDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCoreOpsWorkflowDefaultConstMeta =>
-      const TaskConstMeta(debugName: "ops_workflow_default", argNames: []);
-
-  @override
   String crateApiCoreOwnModelAddress({required String url}) {
     return handler.executeSync(
       SyncTask(
@@ -27136,7 +20385,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 638,
+            funcId: 473,
           )!;
         },
         codec: SseCodec(
@@ -27163,7 +20412,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 639,
+            funcId: 474,
           )!;
         },
         codec: SseCodec(
@@ -27189,7 +20438,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 640,
+            funcId: 475,
           )!;
         },
         codec: SseCodec(
@@ -27222,7 +20471,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 641,
+            funcId: 476,
           )!;
         },
         codec: SseCodec(
@@ -27251,7 +20500,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 642,
+            funcId: 477,
           )!;
         },
         codec: SseCodec(
@@ -27286,7 +20535,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 643,
+            funcId: 478,
           )!;
         },
         codec: SseCodec(
@@ -27324,7 +20573,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 644,
+            funcId: 479,
           )!;
         },
         codec: SseCodec(
@@ -27354,7 +20603,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 645,
+            funcId: 480,
           )!;
         },
         codec: SseCodec(
@@ -27382,7 +20631,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 646,
+            funcId: 481,
           )!;
         },
         codec: SseCodec(
@@ -27415,7 +20664,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 647,
+            funcId: 482,
           )!;
         },
         codec: SseCodec(
@@ -27445,7 +20694,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 648,
+            funcId: 483,
           )!;
         },
         codec: SseCodec(
@@ -27472,7 +20721,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 649,
+            funcId: 484,
           )!;
         },
         codec: SseCodec(
@@ -27503,7 +20752,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 650,
+            funcId: 485,
           )!;
         },
         codec: SseCodec(
@@ -28169,180 +21418,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   NewTrade dco_decode_box_autoadd_new_trade(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_new_trade(raw);
-  }
-
-  @protected
-  OpsAccount dco_decode_box_autoadd_ops_account(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_account(raw);
-  }
-
-  @protected
-  OpsActivity dco_decode_box_autoadd_ops_activity(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_activity(raw);
-  }
-
-  @protected
-  OpsCapitalCall dco_decode_box_autoadd_ops_capital_call(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_capital_call(raw);
-  }
-
-  @protected
-  OpsCommitment dco_decode_box_autoadd_ops_commitment(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_commitment(raw);
-  }
-
-  @protected
-  OpsCommsDraft dco_decode_box_autoadd_ops_comms_draft(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_comms_draft(raw);
-  }
-
-  @protected
-  OpsCommsLog dco_decode_box_autoadd_ops_comms_log(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_comms_log(raw);
-  }
-
-  @protected
-  OpsCompany dco_decode_box_autoadd_ops_company(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_company(raw);
-  }
-
-  @protected
-  OpsContact dco_decode_box_autoadd_ops_contact(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_contact(raw);
-  }
-
-  @protected
-  OpsDeal dco_decode_box_autoadd_ops_deal(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_deal(raw);
-  }
-
-  @protected
-  OpsDocument dco_decode_box_autoadd_ops_document(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_document(raw);
-  }
-
-  @protected
-  OpsDocumentLink dco_decode_box_autoadd_ops_document_link(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_document_link(raw);
-  }
-
-  @protected
-  OpsEntity dco_decode_box_autoadd_ops_entity(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_entity(raw);
-  }
-
-  @protected
-  OpsFiling dco_decode_box_autoadd_ops_filing(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_filing(raw);
-  }
-
-  @protected
-  OpsFinanceDecision dco_decode_box_autoadd_ops_finance_decision(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_finance_decision(raw);
-  }
-
-  @protected
-  OpsGovDecision dco_decode_box_autoadd_ops_gov_decision(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_gov_decision(raw);
-  }
-
-  @protected
-  OpsGovRecord dco_decode_box_autoadd_ops_gov_record(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_gov_record(raw);
-  }
-
-  @protected
-  OpsHolding dco_decode_box_autoadd_ops_holding(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_holding(raw);
-  }
-
-  @protected
-  OpsKnowledgeEntry dco_decode_box_autoadd_ops_knowledge_entry(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_knowledge_entry(raw);
-  }
-
-  @protected
-  OpsMembership dco_decode_box_autoadd_ops_membership(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_membership(raw);
-  }
-
-  @protected
-  OpsMovement dco_decode_box_autoadd_ops_movement(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_movement(raw);
-  }
-
-  @protected
-  OpsOfficer dco_decode_box_autoadd_ops_officer(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_officer(raw);
-  }
-
-  @protected
-  OpsOpportunity dco_decode_box_autoadd_ops_opportunity(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_opportunity(raw);
-  }
-
-  @protected
-  OpsOwnModel dco_decode_box_autoadd_ops_own_model(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_own_model(raw);
-  }
-
-  @protected
-  OpsParty dco_decode_box_autoadd_ops_party(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_party(raw);
-  }
-
-  @protected
-  OpsPlan dco_decode_box_autoadd_ops_plan(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_plan(raw);
-  }
-
-  @protected
-  OpsPlanStep dco_decode_box_autoadd_ops_plan_step(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_plan_step(raw);
-  }
-
-  @protected
-  OpsShareholder dco_decode_box_autoadd_ops_shareholder(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_shareholder(raw);
-  }
-
-  @protected
-  OpsTask dco_decode_box_autoadd_ops_task(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_task(raw);
-  }
-
-  @protected
-  OpsWorkflow dco_decode_box_autoadd_ops_workflow(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_ops_workflow(raw);
   }
 
   @protected
@@ -31999,306 +25074,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<OpsAccount> dco_decode_list_ops_account(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_account).toList();
-  }
-
-  @protected
-  List<OpsAccountBalance> dco_decode_list_ops_account_balance(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_account_balance).toList();
-  }
-
-  @protected
-  List<OpsActivity> dco_decode_list_ops_activity(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_activity).toList();
-  }
-
-  @protected
-  List<OpsApproval> dco_decode_list_ops_approval(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_approval).toList();
-  }
-
-  @protected
-  List<OpsAttachment> dco_decode_list_ops_attachment(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_attachment).toList();
-  }
-
-  @protected
-  List<OpsAuditEvent> dco_decode_list_ops_audit_event(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_audit_event).toList();
-  }
-
-  @protected
-  List<OpsCapitalCall> dco_decode_list_ops_capital_call(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_capital_call).toList();
-  }
-
-  @protected
-  List<OpsChatLine> dco_decode_list_ops_chat_line(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_chat_line).toList();
-  }
-
-  @protected
-  List<OpsCommitment> dco_decode_list_ops_commitment(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_commitment).toList();
-  }
-
-  @protected
-  List<OpsCommsDraft> dco_decode_list_ops_comms_draft(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_comms_draft).toList();
-  }
-
-  @protected
-  List<OpsCommsLog> dco_decode_list_ops_comms_log(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_comms_log).toList();
-  }
-
-  @protected
-  List<OpsCompany> dco_decode_list_ops_company(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_company).toList();
-  }
-
-  @protected
-  List<OpsContact> dco_decode_list_ops_contact(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_contact).toList();
-  }
-
-  @protected
-  List<OpsDeal> dco_decode_list_ops_deal(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_deal).toList();
-  }
-
-  @protected
-  List<OpsDocument> dco_decode_list_ops_document(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_document).toList();
-  }
-
-  @protected
-  List<OpsDocumentLink> dco_decode_list_ops_document_link(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_document_link).toList();
-  }
-
-  @protected
-  List<OpsDocumentVersion> dco_decode_list_ops_document_version(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_document_version).toList();
-  }
-
-  @protected
-  List<OpsEntity> dco_decode_list_ops_entity(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_entity).toList();
-  }
-
-  @protected
-  List<OpsExportFile> dco_decode_list_ops_export_file(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_export_file).toList();
-  }
-
-  @protected
-  List<OpsFiling> dco_decode_list_ops_filing(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_filing).toList();
-  }
-
-  @protected
-  List<OpsFinanceDecision> dco_decode_list_ops_finance_decision(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_finance_decision).toList();
-  }
-
-  @protected
-  List<OpsGovDecision> dco_decode_list_ops_gov_decision(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_gov_decision).toList();
-  }
-
-  @protected
-  List<OpsGovRecord> dco_decode_list_ops_gov_record(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_gov_record).toList();
-  }
-
-  @protected
-  List<OpsHelmMemory> dco_decode_list_ops_helm_memory(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_helm_memory).toList();
-  }
-
-  @protected
-  List<OpsHelmMessage> dco_decode_list_ops_helm_message(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_helm_message).toList();
-  }
-
-  @protected
-  List<OpsHelmOutcome> dco_decode_list_ops_helm_outcome(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_helm_outcome).toList();
-  }
-
-  @protected
-  List<OpsHelmPlanStep> dco_decode_list_ops_helm_plan_step(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_helm_plan_step).toList();
-  }
-
-  @protected
-  List<OpsHelmProposal> dco_decode_list_ops_helm_proposal(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_helm_proposal).toList();
-  }
-
-  @protected
-  List<OpsHelmSource> dco_decode_list_ops_helm_source(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_helm_source).toList();
-  }
-
-  @protected
-  List<OpsHelmThread> dco_decode_list_ops_helm_thread(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_helm_thread).toList();
-  }
-
-  @protected
-  List<OpsHelmTool> dco_decode_list_ops_helm_tool(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_helm_tool).toList();
-  }
-
-  @protected
-  List<OpsHolding> dco_decode_list_ops_holding(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_holding).toList();
-  }
-
-  @protected
-  List<OpsInvitation> dco_decode_list_ops_invitation(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_invitation).toList();
-  }
-
-  @protected
-  List<OpsKnowledgeEntry> dco_decode_list_ops_knowledge_entry(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_knowledge_entry).toList();
-  }
-
-  @protected
-  List<OpsMembership> dco_decode_list_ops_membership(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_membership).toList();
-  }
-
-  @protected
-  List<OpsMovement> dco_decode_list_ops_movement(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_movement).toList();
-  }
-
-  @protected
-  List<OpsNotification> dco_decode_list_ops_notification(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_notification).toList();
-  }
-
-  @protected
-  List<OpsOfficer> dco_decode_list_ops_officer(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_officer).toList();
-  }
-
-  @protected
-  List<OpsOpportunity> dco_decode_list_ops_opportunity(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_opportunity).toList();
-  }
-
-  @protected
-  List<OpsParty> dco_decode_list_ops_party(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_party).toList();
-  }
-
-  @protected
-  List<OpsPlan> dco_decode_list_ops_plan(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_plan).toList();
-  }
-
-  @protected
-  List<OpsPlanStep> dco_decode_list_ops_plan_step(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_plan_step).toList();
-  }
-
-  @protected
-  List<OpsRecentItem> dco_decode_list_ops_recent_item(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_recent_item).toList();
-  }
-
-  @protected
-  List<OpsRecordKind> dco_decode_list_ops_record_kind(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_record_kind).toList();
-  }
-
-  @protected
-  List<OpsRecordRef> dco_decode_list_ops_record_ref(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_record_ref).toList();
-  }
-
-  @protected
-  List<OpsShareholder> dco_decode_list_ops_shareholder(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_shareholder).toList();
-  }
-
-  @protected
-  List<OpsTask> dco_decode_list_ops_task(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_task).toList();
-  }
-
-  @protected
-  List<OpsTeamMember> dco_decode_list_ops_team_member(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_team_member).toList();
-  }
-
-  @protected
-  List<OpsWorkflow> dco_decode_list_ops_workflow(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_workflow).toList();
-  }
-
-  @protected
-  List<OpsWorkflowRun> dco_decode_list_ops_workflow_run(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_ops_workflow_run).toList();
-  }
-
-  @protected
   List<OvernightItem> dco_decode_list_overnight_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_overnight_item).toList();
@@ -32947,1085 +25722,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  OpsAccount dco_decode_ops_account(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
-    return OpsAccount(
-      id: dco_decode_String(arr[0]),
-      entityId: dco_decode_String(arr[1]),
-      name: dco_decode_String(arr[2]),
-      kind: dco_decode_String(arr[3]),
-      currency: dco_decode_String(arr[4]),
-      institution: dco_decode_String(arr[5]),
-      createdAt: dco_decode_opt_String(arr[6]),
-      pendingSync: dco_decode_bool(arr[7]),
-      syncError: dco_decode_opt_String(arr[8]),
-    );
-  }
-
-  @protected
-  OpsAccountBalance dco_decode_ops_account_balance(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return OpsAccountBalance(
-      accountId: dco_decode_String(arr[0]),
-      balance: dco_decode_String(arr[1]),
-      currency: dco_decode_String(arr[2]),
-    );
-  }
-
-  @protected
-  OpsActivity dco_decode_ops_activity(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 12)
-      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
-    return OpsActivity(
-      id: dco_decode_String(arr[0]),
-      contactId: dco_decode_opt_String(arr[1]),
-      companyId: dco_decode_opt_String(arr[2]),
-      opportunityId: dco_decode_opt_String(arr[3]),
-      kind: dco_decode_String(arr[4]),
-      bodyEn: dco_decode_String(arr[5]),
-      bodyFr: dco_decode_String(arr[6]),
-      occurredAt: dco_decode_opt_String(arr[7]),
-      authorMemberId: dco_decode_opt_String(arr[8]),
-      createdAt: dco_decode_opt_String(arr[9]),
-      pendingSync: dco_decode_bool(arr[10]),
-      syncError: dco_decode_opt_String(arr[11]),
-    );
-  }
-
-  @protected
-  OpsApproval dco_decode_ops_approval(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
-    return OpsApproval(
-      id: dco_decode_String(arr[0]),
-      subjectType: dco_decode_String(arr[1]),
-      subjectId: dco_decode_String(arr[2]),
-      requestedByMemberId: dco_decode_opt_String(arr[3]),
-      status: dco_decode_String(arr[4]),
-      decidedByMemberId: dco_decode_opt_String(arr[5]),
-      decidedAt: dco_decode_opt_String(arr[6]),
-      note: dco_decode_String(arr[7]),
-      createdAt: dco_decode_opt_String(arr[8]),
-      pendingSync: dco_decode_bool(arr[9]),
-      syncError: dco_decode_opt_String(arr[10]),
-    );
-  }
-
-  @protected
-  OpsAttachment dco_decode_ops_attachment(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return OpsAttachment(
-      name: dco_decode_String(arr[0]),
-      bytes: dco_decode_list_prim_u_8_strict(arr[1]),
-    );
-  }
-
-  @protected
-  OpsAuditEvent dco_decode_ops_audit_event(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
-    return OpsAuditEvent(
-      id: dco_decode_String(arr[0]),
-      actorUserId: dco_decode_opt_String(arr[1]),
-      action: dco_decode_String(arr[2]),
-      entityType: dco_decode_String(arr[3]),
-      entityId: dco_decode_opt_String(arr[4]),
-      detail: dco_decode_String(arr[5]),
-      createdAt: dco_decode_opt_String(arr[6]),
-    );
-  }
-
-  @protected
-  OpsCapitalCall dco_decode_ops_capital_call(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
-    return OpsCapitalCall(
-      id: dco_decode_String(arr[0]),
-      commitmentId: dco_decode_String(arr[1]),
-      status: dco_decode_String(arr[2]),
-      amount: dco_decode_String(arr[3]),
-      currency: dco_decode_String(arr[4]),
-      dueDate: dco_decode_String(arr[5]),
-      reference: dco_decode_String(arr[6]),
-      receivedAt: dco_decode_opt_String(arr[7]),
-      createdAt: dco_decode_opt_String(arr[8]),
-      pendingSync: dco_decode_bool(arr[9]),
-      syncError: dco_decode_opt_String(arr[10]),
-    );
-  }
-
-  @protected
-  OpsChatLine dco_decode_ops_chat_line(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return OpsChatLine(
-      role: dco_decode_String(arr[0]),
-      content: dco_decode_String(arr[1]),
-    );
-  }
-
-  @protected
-  OpsCommitment dco_decode_ops_commitment(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
-    return OpsCommitment(
-      id: dco_decode_String(arr[0]),
-      partyId: dco_decode_String(arr[1]),
-      entityId: dco_decode_String(arr[2]),
-      committed: dco_decode_String(arr[3]),
-      called: dco_decode_String(arr[4]),
-      currency: dco_decode_String(arr[5]),
-      nextCallDate: dco_decode_opt_String(arr[6]),
-      createdAt: dco_decode_opt_String(arr[7]),
-      pendingSync: dco_decode_bool(arr[8]),
-      syncError: dco_decode_opt_String(arr[9]),
-    );
-  }
-
-  @protected
-  OpsCommsDraft dco_decode_ops_comms_draft(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 13)
-      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
-    return OpsCommsDraft(
-      id: dco_decode_String(arr[0]),
-      channel: dco_decode_String(arr[1]),
-      subject: dco_decode_String(arr[2]),
-      bodyEn: dco_decode_String(arr[3]),
-      bodyFr: dco_decode_String(arr[4]),
-      toAddress: dco_decode_String(arr[5]),
-      status: dco_decode_String(arr[6]),
-      recordedAt: dco_decode_opt_String(arr[7]),
-      authorMemberId: dco_decode_opt_String(arr[8]),
-      origin: dco_decode_String(arr[9]),
-      createdAt: dco_decode_opt_String(arr[10]),
-      pendingSync: dco_decode_bool(arr[11]),
-      syncError: dco_decode_opt_String(arr[12]),
-    );
-  }
-
-  @protected
-  OpsCommsLog dco_decode_ops_comms_log(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
-    return OpsCommsLog(
-      id: dco_decode_String(arr[0]),
-      channel: dco_decode_String(arr[1]),
-      direction: dco_decode_String(arr[2]),
-      counterparty: dco_decode_String(arr[3]),
-      occurredAt: dco_decode_opt_String(arr[4]),
-      summaryEn: dco_decode_String(arr[5]),
-      summaryFr: dco_decode_String(arr[6]),
-      loggedByMemberId: dco_decode_opt_String(arr[7]),
-      createdAt: dco_decode_opt_String(arr[8]),
-      pendingSync: dco_decode_bool(arr[9]),
-      syncError: dco_decode_opt_String(arr[10]),
-    );
-  }
-
-  @protected
-  OpsCompany dco_decode_ops_company(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
-    return OpsCompany(
-      id: dco_decode_String(arr[0]),
-      name: dco_decode_String(arr[1]),
-      domain: dco_decode_String(arr[2]),
-      kind: dco_decode_String(arr[3]),
-      notesEn: dco_decode_String(arr[4]),
-      notesFr: dco_decode_String(arr[5]),
-      createdAt: dco_decode_opt_String(arr[6]),
-      pendingSync: dco_decode_bool(arr[7]),
-      syncError: dco_decode_opt_String(arr[8]),
-    );
-  }
-
-  @protected
-  OpsContact dco_decode_ops_contact(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
-    return OpsContact(
-      id: dco_decode_String(arr[0]),
-      companyId: dco_decode_opt_String(arr[1]),
-      name: dco_decode_String(arr[2]),
-      email: dco_decode_String(arr[3]),
-      phone: dco_decode_String(arr[4]),
-      title: dco_decode_String(arr[5]),
-      dedupeKey: dco_decode_String(arr[6]),
-      mergedIntoId: dco_decode_opt_String(arr[7]),
-      createdAt: dco_decode_opt_String(arr[8]),
-      pendingSync: dco_decode_bool(arr[9]),
-      syncError: dco_decode_opt_String(arr[10]),
-    );
-  }
-
-  @protected
-  OpsDeal dco_decode_ops_deal(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 16)
-      throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
-    return OpsDeal(
-      id: dco_decode_String(arr[0]),
-      entityId: dco_decode_String(arr[1]),
-      title: dco_decode_String(arr[2]),
-      kind: dco_decode_String(arr[3]),
-      stage: dco_decode_String(arr[4]),
-      counterpartyPartyId: dco_decode_opt_String(arr[5]),
-      value: dco_decode_opt_String(arr[6]),
-      currency: dco_decode_String(arr[7]),
-      targetDate: dco_decode_opt_String(arr[8]),
-      ownerMemberId: dco_decode_opt_String(arr[9]),
-      notesEn: dco_decode_String(arr[10]),
-      notesFr: dco_decode_String(arr[11]),
-      holdingId: dco_decode_opt_String(arr[12]),
-      createdAt: dco_decode_opt_String(arr[13]),
-      pendingSync: dco_decode_bool(arr[14]),
-      syncError: dco_decode_opt_String(arr[15]),
-    );
-  }
-
-  @protected
-  OpsDocument dco_decode_ops_document(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 12)
-      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
-    return OpsDocument(
-      id: dco_decode_String(arr[0]),
-      title: dco_decode_String(arr[1]),
-      folderPath: dco_decode_String(arr[2]),
-      tags: dco_decode_list_String(arr[3]),
-      kind: dco_decode_String(arr[4]),
-      status: dco_decode_String(arr[5]),
-      currentVersionId: dco_decode_opt_String(arr[6]),
-      contentHash: dco_decode_opt_String(arr[7]),
-      createdAt: dco_decode_opt_String(arr[8]),
-      updatedAt: dco_decode_opt_String(arr[9]),
-      pendingSync: dco_decode_bool(arr[10]),
-      syncError: dco_decode_opt_String(arr[11]),
-    );
-  }
-
-  @protected
-  OpsDocumentLink dco_decode_ops_document_link(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
-    return OpsDocumentLink(
-      id: dco_decode_String(arr[0]),
-      documentId: dco_decode_String(arr[1]),
-      entityType: dco_decode_String(arr[2]),
-      entityId: dco_decode_String(arr[3]),
-      createdAt: dco_decode_opt_String(arr[4]),
-      pendingSync: dco_decode_bool(arr[5]),
-      syncError: dco_decode_opt_String(arr[6]),
-    );
-  }
-
-  @protected
-  OpsDocumentVersion dco_decode_ops_document_version(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
-    return OpsDocumentVersion(
-      id: dco_decode_String(arr[0]),
-      documentId: dco_decode_String(arr[1]),
-      versionNo: dco_decode_u_32(arr[2]),
-      storagePath: dco_decode_String(arr[3]),
-      content: dco_decode_String(arr[4]),
-      contentHash: dco_decode_opt_String(arr[5]),
-      authorMemberId: dco_decode_opt_String(arr[6]),
-      createdAt: dco_decode_opt_String(arr[7]),
-      pendingSync: dco_decode_bool(arr[8]),
-      syncError: dco_decode_opt_String(arr[9]),
-    );
-  }
-
-  @protected
-  OpsDoor dco_decode_ops_door(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return OpsDoor(
-      needsOrganization: dco_decode_bool(arr[0]),
-      memberships: dco_decode_list_ops_membership(arr[1]),
-    );
-  }
-
-  @protected
-  OpsEntity dco_decode_ops_entity(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
-    return OpsEntity(
-      id: dco_decode_String(arr[0]),
-      legalName: dco_decode_String(arr[1]),
-      legalForm: dco_decode_String(arr[2]),
-      jurisdiction: dco_decode_String(arr[3]),
-      parentEntityId: dco_decode_opt_String(arr[4]),
-      ownershipPct: dco_decode_opt_String(arr[5]),
-      createdAt: dco_decode_opt_String(arr[6]),
-      pendingSync: dco_decode_bool(arr[7]),
-      syncError: dco_decode_opt_String(arr[8]),
-    );
-  }
-
-  @protected
-  OpsExportFile dco_decode_ops_export_file(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return OpsExportFile(
-      name: dco_decode_String(arr[0]),
-      mime: dco_decode_String(arr[1]),
-      text: dco_decode_String(arr[2]),
-    );
-  }
-
-  @protected
-  OpsFiling dco_decode_ops_filing(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
-    return OpsFiling(
-      id: dco_decode_String(arr[0]),
-      entityId: dco_decode_String(arr[1]),
-      kind: dco_decode_String(arr[2]),
-      jurisdiction: dco_decode_String(arr[3]),
-      dueAt: dco_decode_String(arr[4]),
-      filedAt: dco_decode_opt_String(arr[5]),
-      status: dco_decode_String(arr[6]),
-      displayStatus: dco_decode_String(arr[7]),
-      createdAt: dco_decode_opt_String(arr[8]),
-      pendingSync: dco_decode_bool(arr[9]),
-      syncError: dco_decode_opt_String(arr[10]),
-    );
-  }
-
-  @protected
-  OpsFinanceDecision dco_decode_ops_finance_decision(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
-    return OpsFinanceDecision(
-      id: dco_decode_String(arr[0]),
-      entityId: dco_decode_opt_String(arr[1]),
-      dealId: dco_decode_opt_String(arr[2]),
-      title: dco_decode_String(arr[3]),
-      bodyEn: dco_decode_String(arr[4]),
-      bodyFr: dco_decode_String(arr[5]),
-      decidedAt: dco_decode_opt_String(arr[6]),
-      authorMemberId: dco_decode_opt_String(arr[7]),
-      createdAt: dco_decode_opt_String(arr[8]),
-      pendingSync: dco_decode_bool(arr[9]),
-      syncError: dco_decode_opt_String(arr[10]),
-    );
-  }
-
-  @protected
-  OpsGovDecision dco_decode_ops_gov_decision(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
-    return OpsGovDecision(
-      id: dco_decode_String(arr[0]),
-      entityId: dco_decode_String(arr[1]),
-      title: dco_decode_String(arr[2]),
-      decidedAt: dco_decode_opt_String(arr[3]),
-      resolutionEn: dco_decode_String(arr[4]),
-      resolutionFr: dco_decode_String(arr[5]),
-      recordId: dco_decode_opt_String(arr[6]),
-      createdAt: dco_decode_opt_String(arr[7]),
-      pendingSync: dco_decode_bool(arr[8]),
-      syncError: dco_decode_opt_String(arr[9]),
-    );
-  }
-
-  @protected
-  OpsGovRecord dco_decode_ops_gov_record(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
-    return OpsGovRecord(
-      id: dco_decode_String(arr[0]),
-      entityId: dco_decode_String(arr[1]),
-      kind: dco_decode_String(arr[2]),
-      title: dco_decode_String(arr[3]),
-      recordDate: dco_decode_opt_String(arr[4]),
-      documentId: dco_decode_opt_String(arr[5]),
-      status: dco_decode_String(arr[6]),
-      createdAt: dco_decode_opt_String(arr[7]),
-      pendingSync: dco_decode_bool(arr[8]),
-      syncError: dco_decode_opt_String(arr[9]),
-    );
-  }
-
-  @protected
-  OpsHelmDraft dco_decode_ops_helm_draft(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 12)
-      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
-    return OpsHelmDraft(
-      kind: dco_decode_String(arr[0]),
-      id: dco_decode_opt_String(arr[1]),
-      title: dco_decode_String(arr[2]),
-      bodyEn: dco_decode_String(arr[3]),
-      bodyFr: dco_decode_String(arr[4]),
-      toAddress: dco_decode_String(arr[5]),
-      channel: dco_decode_String(arr[6]),
-      mailto: dco_decode_opt_String(arr[7]),
-      versionId: dco_decode_opt_String(arr[8]),
-      steps: dco_decode_list_ops_helm_plan_step(arr[9]),
-      crisisReply: dco_decode_opt_String(arr[10]),
-      others: dco_decode_bool(arr[11]),
-    );
-  }
-
-  @protected
-  OpsHelmMemory dco_decode_ops_helm_memory(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
-    return OpsHelmMemory(
-      id: dco_decode_String(arr[0]),
-      kind: dco_decode_String(arr[1]),
-      key: dco_decode_String(arr[2]),
-      value: dco_decode_String(arr[3]),
-      scope: dco_decode_String(arr[4]),
-    );
-  }
-
-  @protected
-  OpsHelmMessage dco_decode_ops_helm_message(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
-    return OpsHelmMessage(
-      role: dco_decode_String(arr[0]),
-      content: dco_decode_String(arr[1]),
-      at: dco_decode_opt_String(arr[2]),
-      messageId: dco_decode_opt_String(arr[3]),
-      outcomes: dco_decode_list_ops_helm_outcome(arr[4]),
-      sources: dco_decode_list_ops_helm_source(arr[5]),
-      feedback: dco_decode_opt_box_autoadd_i_32(arr[6]),
-    );
-  }
-
-  @protected
-  OpsHelmOutcome dco_decode_ops_helm_outcome(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
-    return OpsHelmOutcome(
-      kind: dco_decode_String(arr[0]),
-      toolId: dco_decode_String(arr[1]),
-      ok: dco_decode_bool(arr[2]),
-      summaryEn: dco_decode_String(arr[3]),
-      summaryFr: dco_decode_String(arr[4]),
-      refTable: dco_decode_opt_String(arr[5]),
-      refId: dco_decode_opt_String(arr[6]),
-      proposalId: dco_decode_opt_String(arr[7]),
-      status: dco_decode_String(arr[8]),
-      error: dco_decode_opt_String(arr[9]),
-      undone: dco_decode_bool(arr[10]),
-    );
-  }
-
-  @protected
-  OpsHelmPlanStep dco_decode_ops_helm_plan_step(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return OpsHelmPlanStep(
-      title: dco_decode_String(arr[0]),
-      offsetDays: dco_decode_i_32(arr[1]),
-    );
-  }
-
-  @protected
-  OpsHelmProposal dco_decode_ops_helm_proposal(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 12)
-      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
-    return OpsHelmProposal(
-      id: dco_decode_String(arr[0]),
-      memberId: dco_decode_opt_String(arr[1]),
-      toolId: dco_decode_String(arr[2]),
-      summaryEn: dco_decode_String(arr[3]),
-      summaryFr: dco_decode_String(arr[4]),
-      status: dco_decode_String(arr[5]),
-      origin: dco_decode_String(arr[6]),
-      createdAt: dco_decode_opt_String(arr[7]),
-      decidedAt: dco_decode_opt_String(arr[8]),
-      error: dco_decode_opt_String(arr[9]),
-      mayConfirm: dco_decode_bool(arr[10]),
-      mayDismiss: dco_decode_bool(arr[11]),
-    );
-  }
-
-  @protected
-  OpsHelmReply dco_decode_ops_helm_reply(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
-    return OpsHelmReply(
-      kind: dco_decode_String(arr[0]),
-      threadId: dco_decode_opt_String(arr[1]),
-      reply: dco_decode_String(arr[2]),
-      others: dco_decode_bool(arr[3]),
-      messageId: dco_decode_opt_String(arr[4]),
-      outcomes: dco_decode_list_ops_helm_outcome(arr[5]),
-      sources: dco_decode_list_ops_helm_source(arr[6]),
-      suggests: dco_decode_list_String(arr[7]),
-    );
-  }
-
-  @protected
-  OpsHelmSettled dco_decode_ops_helm_settled(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return OpsHelmSettled(
-      proposalId: dco_decode_String(arr[0]),
-      status: dco_decode_String(arr[1]),
-      error: dco_decode_opt_String(arr[2]),
-    );
-  }
-
-  @protected
-  OpsHelmSource dco_decode_ops_helm_source(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
-    return OpsHelmSource(
-      kind: dco_decode_String(arr[0]),
-      toolId: dco_decode_String(arr[1]),
-      count: dco_decode_u_32(arr[2]),
-      table: dco_decode_String(arr[3]),
-      id: dco_decode_String(arr[4]),
-      label: dco_decode_String(arr[5]),
-    );
-  }
-
-  @protected
-  OpsHelmSummary dco_decode_ops_helm_summary(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return OpsHelmSummary(
-      scope: dco_decode_String(arr[0]),
-      stats: dco_decode_String(arr[1]),
-      intro: dco_decode_String(arr[2]),
-      source: dco_decode_String(arr[3]),
-    );
-  }
-
-  @protected
-  OpsHelmThread dco_decode_ops_helm_thread(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return OpsHelmThread(
-      id: dco_decode_String(arr[0]),
-      title: dco_decode_String(arr[1]),
-      updatedAt: dco_decode_opt_String(arr[2]),
-      local: dco_decode_bool(arr[3]),
-    );
-  }
-
-  @protected
-  OpsHelmTool dco_decode_ops_helm_tool(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return OpsHelmTool(
-      id: dco_decode_String(arr[0]),
-      risk: dco_decode_String(arr[1]),
-      module: dco_decode_opt_String(arr[2]),
-    );
-  }
-
-  @protected
-  OpsHelmTools dco_decode_ops_helm_tools(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return OpsHelmTools(
-      role: dco_decode_String(arr[0]),
-      tier: dco_decode_String(arr[1]),
-      tools: dco_decode_list_ops_helm_tool(arr[2]),
-    );
-  }
-
-  @protected
-  OpsHelmTurn dco_decode_ops_helm_turn(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return OpsHelmTurn(
-      kind: dco_decode_String(arr[0]),
-      others: dco_decode_bool(arr[1]),
-      crisisReply: dco_decode_opt_String(arr[2]),
-      lines: dco_decode_list_ops_chat_line(arr[3]),
-    );
-  }
-
-  @protected
-  OpsHolding dco_decode_ops_holding(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 13)
-      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
-    return OpsHolding(
-      id: dco_decode_String(arr[0]),
-      entityId: dco_decode_String(arr[1]),
-      partyId: dco_decode_opt_String(arr[2]),
-      kind: dco_decode_String(arr[3]),
-      quantity: dco_decode_opt_String(arr[4]),
-      cost: dco_decode_opt_String(arr[5]),
-      value: dco_decode_opt_String(arr[6]),
-      currency: dco_decode_String(arr[7]),
-      asOf: dco_decode_opt_String(arr[8]),
-      sourceDealId: dco_decode_opt_String(arr[9]),
-      createdAt: dco_decode_opt_String(arr[10]),
-      pendingSync: dco_decode_bool(arr[11]),
-      syncError: dco_decode_opt_String(arr[12]),
-    );
-  }
-
-  @protected
-  OpsHome dco_decode_ops_home(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
-    return OpsHome(
-      tasksDueToday: dco_decode_list_ops_task(arr[0]),
-      tasksOverdue: dco_decode_list_ops_task(arr[1]),
-      approvalsWaiting: dco_decode_list_ops_approval(arr[2]),
-      openOpportunities: dco_decode_list_ops_opportunity(arr[3]),
-      recentRecords: dco_decode_list_ops_recent_item(arr[4]),
-      upcomingFilings: dco_decode_list_ops_filing(arr[5]),
-      unreadNotifications: dco_decode_u_32(arr[6]),
-    );
-  }
-
-  @protected
-  OpsInvitation dco_decode_ops_invitation(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
-    return OpsInvitation(
-      id: dco_decode_String(arr[0]),
-      email: dco_decode_String(arr[1]),
-      role: dco_decode_String(arr[2]),
-      grantedModules: dco_decode_list_String(arr[3]),
-      accessExpiresAt: dco_decode_opt_String(arr[4]),
-      expiresAt: dco_decode_opt_String(arr[5]),
-      createdAt: dco_decode_opt_String(arr[6]),
-    );
-  }
-
-  @protected
-  OpsKnowledgeEntry dco_decode_ops_knowledge_entry(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 12)
-      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
-    return OpsKnowledgeEntry(
-      id: dco_decode_String(arr[0]),
-      title: dco_decode_String(arr[1]),
-      kind: dco_decode_String(arr[2]),
-      bodyEn: dco_decode_String(arr[3]),
-      bodyFr: dco_decode_String(arr[4]),
-      tags: dco_decode_list_String(arr[5]),
-      reviewedAt: dco_decode_opt_String(arr[6]),
-      status: dco_decode_String(arr[7]),
-      createdAt: dco_decode_opt_String(arr[8]),
-      updatedAt: dco_decode_opt_String(arr[9]),
-      pendingSync: dco_decode_bool(arr[10]),
-      syncError: dco_decode_opt_String(arr[11]),
-    );
-  }
-
-  @protected
-  OpsMembership dco_decode_ops_membership(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 16)
-      throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
-    return OpsMembership(
-      organizationId: dco_decode_String(arr[0]),
-      memberId: dco_decode_String(arr[1]),
-      name: dco_decode_String(arr[2]),
-      legalName: dco_decode_String(arr[3]),
-      country: dco_decode_String(arr[4]),
-      defaultLocale: dco_decode_String(arr[5]),
-      role: dco_decode_String(arr[6]),
-      grantedModules: dco_decode_list_String(arr[7]),
-      accessExpiresAt: dco_decode_opt_String(arr[8]),
-      expired: dco_decode_bool(arr[9]),
-      closing: dco_decode_bool(arr[10]),
-      purgeAfter: dco_decode_opt_String(arr[11]),
-      manages: dco_decode_bool(arr[12]),
-      modulesRead: dco_decode_list_String(arr[13]),
-      modulesWritten: dco_decode_list_String(arr[14]),
-      modulesDeleted: dco_decode_list_String(arr[15]),
-    );
-  }
-
-  @protected
-  OpsMovement dco_decode_ops_movement(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
-    return OpsMovement(
-      id: dco_decode_String(arr[0]),
-      accountId: dco_decode_String(arr[1]),
-      amount: dco_decode_String(arr[2]),
-      currency: dco_decode_String(arr[3]),
-      kind: dco_decode_String(arr[4]),
-      bookedAt: dco_decode_opt_String(arr[5]),
-      memo: dco_decode_String(arr[6]),
-      createdAt: dco_decode_opt_String(arr[7]),
-      pendingSync: dco_decode_bool(arr[8]),
-      syncError: dco_decode_opt_String(arr[9]),
-    );
-  }
-
-  @protected
-  OpsNotification dco_decode_ops_notification(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
-    return OpsNotification(
-      id: dco_decode_String(arr[0]),
-      kind: dco_decode_String(arr[1]),
-      titleEn: dco_decode_String(arr[2]),
-      titleFr: dco_decode_String(arr[3]),
-      bodyEn: dco_decode_String(arr[4]),
-      bodyFr: dco_decode_String(arr[5]),
-      routeLink: dco_decode_String(arr[6]),
-      readAt: dco_decode_opt_String(arr[7]),
-      createdAt: dco_decode_opt_String(arr[8]),
-      pendingSync: dco_decode_bool(arr[9]),
-      syncError: dco_decode_opt_String(arr[10]),
-    );
-  }
-
-  @protected
-  OpsOfficer dco_decode_ops_officer(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
-    return OpsOfficer(
-      id: dco_decode_String(arr[0]),
-      entityId: dco_decode_String(arr[1]),
-      partyId: dco_decode_String(arr[2]),
-      role: dco_decode_String(arr[3]),
-      title: dco_decode_String(arr[4]),
-      appointedAt: dco_decode_opt_String(arr[5]),
-      resignedAt: dco_decode_opt_String(arr[6]),
-      createdAt: dco_decode_opt_String(arr[7]),
-      pendingSync: dco_decode_bool(arr[8]),
-      syncError: dco_decode_opt_String(arr[9]),
-    );
-  }
-
-  @protected
-  OpsOpportunity dco_decode_ops_opportunity(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 13)
-      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
-    return OpsOpportunity(
-      id: dco_decode_String(arr[0]),
-      companyId: dco_decode_String(arr[1]),
-      title: dco_decode_String(arr[2]),
-      stage: dco_decode_String(arr[3]),
-      value: dco_decode_opt_String(arr[4]),
-      currency: dco_decode_String(arr[5]),
-      expectedClose: dco_decode_opt_String(arr[6]),
-      ownerMemberId: dco_decode_opt_String(arr[7]),
-      closedAt: dco_decode_opt_String(arr[8]),
-      lostReason: dco_decode_opt_String(arr[9]),
-      createdAt: dco_decode_opt_String(arr[10]),
-      pendingSync: dco_decode_bool(arr[11]),
-      syncError: dco_decode_opt_String(arr[12]),
-    );
-  }
-
-  @protected
-  OpsOwnModel dco_decode_ops_own_model(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return OpsOwnModel(
-      url: dco_decode_String(arr[0]),
-      model: dco_decode_String(arr[1]),
-      hasKey: dco_decode_bool(arr[2]),
-      cloud: dco_decode_bool(arr[3]),
-    );
-  }
-
-  @protected
-  OpsParty dco_decode_ops_party(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
-    return OpsParty(
-      id: dco_decode_String(arr[0]),
-      name: dco_decode_String(arr[1]),
-      partyType: dco_decode_String(arr[2]),
-      contactName: dco_decode_String(arr[3]),
-      contactEmail: dco_decode_String(arr[4]),
-      contactPhone: dco_decode_String(arr[5]),
-      crmCompanyId: dco_decode_opt_String(arr[6]),
-      createdAt: dco_decode_opt_String(arr[7]),
-      pendingSync: dco_decode_bool(arr[8]),
-      syncError: dco_decode_opt_String(arr[9]),
-    );
-  }
-
-  @protected
-  OpsPlan dco_decode_ops_plan(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
-    return OpsPlan(
-      id: dco_decode_String(arr[0]),
-      title: dco_decode_String(arr[1]),
-      status: dco_decode_String(arr[2]),
-      origin: dco_decode_String(arr[3]),
-      activatedAt: dco_decode_opt_String(arr[4]),
-      createdAt: dco_decode_opt_String(arr[5]),
-      pendingSync: dco_decode_bool(arr[6]),
-      syncError: dco_decode_opt_String(arr[7]),
-    );
-  }
-
-  @protected
-  OpsPlanStep dco_decode_ops_plan_step(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
-    return OpsPlanStep(
-      id: dco_decode_String(arr[0]),
-      planId: dco_decode_String(arr[1]),
-      position: dco_decode_u_32(arr[2]),
-      title: dco_decode_String(arr[3]),
-      offsetDays: dco_decode_u_32(arr[4]),
-      defaultAssigneeMemberId: dco_decode_opt_String(arr[5]),
-      createdAt: dco_decode_opt_String(arr[6]),
-      pendingSync: dco_decode_bool(arr[7]),
-      syncError: dco_decode_opt_String(arr[8]),
-    );
-  }
-
-  @protected
-  OpsRecentItem dco_decode_ops_recent_item(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return OpsRecentItem(
-      kind: dco_decode_String(arr[0]),
-      id: dco_decode_String(arr[1]),
-      title: dco_decode_String(arr[2]),
-      at: dco_decode_String(arr[3]),
-    );
-  }
-
-  @protected
-  OpsRecordKind dco_decode_ops_record_kind(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
-    return OpsRecordKind(
-      kind: dco_decode_String(arr[0]),
-      table: dco_decode_String(arr[1]),
-      modules: dco_decode_list_String(arr[2]),
-      linkable: dco_decode_bool(arr[3]),
-      approvable: dco_decode_bool(arr[4]),
-      reach: dco_decode_list_String(arr[5]),
-    );
-  }
-
-  @protected
-  OpsRecordRef dco_decode_ops_record_ref(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return OpsRecordRef(
-      id: dco_decode_String(arr[0]),
-      title: dco_decode_String(arr[1]),
-    );
-  }
-
-  @protected
-  OpsShareholder dco_decode_ops_shareholder(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
-    return OpsShareholder(
-      id: dco_decode_String(arr[0]),
-      entityId: dco_decode_String(arr[1]),
-      partyId: dco_decode_String(arr[2]),
-      shareClass: dco_decode_String(arr[3]),
-      shareCount: dco_decode_String(arr[4]),
-      ownershipPct: dco_decode_opt_String(arr[5]),
-      asOf: dco_decode_opt_String(arr[6]),
-      createdAt: dco_decode_opt_String(arr[7]),
-      pendingSync: dco_decode_bool(arr[8]),
-      syncError: dco_decode_opt_String(arr[9]),
-    );
-  }
-
-  @protected
-  OpsTask dco_decode_ops_task(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 15)
-      throw Exception('unexpected arr length: expect 15 but see ${arr.length}');
-    return OpsTask(
-      id: dco_decode_String(arr[0]),
-      title: dco_decode_String(arr[1]),
-      assigneeMemberId: dco_decode_opt_String(arr[2]),
-      dueAt: dco_decode_opt_String(arr[3]),
-      status: dco_decode_String(arr[4]),
-      priority: dco_decode_String(arr[5]),
-      sourceType: dco_decode_opt_String(arr[6]),
-      sourceId: dco_decode_opt_String(arr[7]),
-      recurrenceEvery: dco_decode_opt_box_autoadd_u_32(arr[8]),
-      recurrenceUnit: dco_decode_String(arr[9]),
-      recurrenceUntil: dco_decode_opt_String(arr[10]),
-      overdue: dco_decode_bool(arr[11]),
-      createdAt: dco_decode_opt_String(arr[12]),
-      pendingSync: dco_decode_bool(arr[13]),
-      syncError: dco_decode_opt_String(arr[14]),
-    );
-  }
-
-  @protected
-  OpsTeamMember dco_decode_ops_team_member(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
-    return OpsTeamMember(
-      id: dco_decode_String(arr[0]),
-      userId: dco_decode_String(arr[1]),
-      email: dco_decode_String(arr[2]),
-      displayName: dco_decode_String(arr[3]),
-      role: dco_decode_String(arr[4]),
-      grantedModules: dco_decode_list_String(arr[5]),
-      accessExpiresAt: dco_decode_opt_String(arr[6]),
-      joinedAt: dco_decode_opt_String(arr[7]),
-    );
-  }
-
-  @protected
-  OpsWorkflow dco_decode_ops_workflow(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
-    return OpsWorkflow(
-      id: dco_decode_String(arr[0]),
-      title: dco_decode_String(arr[1]),
-      steps: dco_decode_list_String(arr[2]),
-      recurrenceEvery: dco_decode_opt_box_autoadd_u_32(arr[3]),
-      recurrenceUnit: dco_decode_String(arr[4]),
-      recurrenceUntil: dco_decode_opt_String(arr[5]),
-      active: dco_decode_bool(arr[6]),
-      createdAt: dco_decode_opt_String(arr[7]),
-      pendingSync: dco_decode_bool(arr[8]),
-      syncError: dco_decode_opt_String(arr[9]),
-    );
-  }
-
-  @protected
-  OpsWorkflowRun dco_decode_ops_workflow_run(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
-    return OpsWorkflowRun(
-      id: dco_decode_String(arr[0]),
-      workflowId: dco_decode_String(arr[1]),
-      firedAt: dco_decode_opt_String(arr[2]),
-      status: dco_decode_String(arr[3]),
-      error: dco_decode_opt_String(arr[4]),
-      subjectType: dco_decode_opt_String(arr[5]),
-      subjectId: dco_decode_opt_String(arr[6]),
-      createdBy: dco_decode_opt_String(arr[7]),
-    );
-  }
-
-  @protected
   String? dco_decode_opt_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_String(raw);
@@ -34179,18 +25875,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   MiraUnsent? dco_decode_opt_box_autoadd_mira_unsent(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_mira_unsent(raw);
-  }
-
-  @protected
-  OpsMembership? dco_decode_opt_box_autoadd_ops_membership(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_ops_membership(raw);
-  }
-
-  @protected
-  OpsOwnModel? dco_decode_opt_box_autoadd_ops_own_model(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_ops_own_model(raw);
   }
 
   @protected
@@ -35980,216 +27664,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   NewTrade sse_decode_box_autoadd_new_trade(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_new_trade(deserializer));
-  }
-
-  @protected
-  OpsAccount sse_decode_box_autoadd_ops_account(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_account(deserializer));
-  }
-
-  @protected
-  OpsActivity sse_decode_box_autoadd_ops_activity(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_activity(deserializer));
-  }
-
-  @protected
-  OpsCapitalCall sse_decode_box_autoadd_ops_capital_call(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_capital_call(deserializer));
-  }
-
-  @protected
-  OpsCommitment sse_decode_box_autoadd_ops_commitment(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_commitment(deserializer));
-  }
-
-  @protected
-  OpsCommsDraft sse_decode_box_autoadd_ops_comms_draft(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_comms_draft(deserializer));
-  }
-
-  @protected
-  OpsCommsLog sse_decode_box_autoadd_ops_comms_log(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_comms_log(deserializer));
-  }
-
-  @protected
-  OpsCompany sse_decode_box_autoadd_ops_company(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_company(deserializer));
-  }
-
-  @protected
-  OpsContact sse_decode_box_autoadd_ops_contact(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_contact(deserializer));
-  }
-
-  @protected
-  OpsDeal sse_decode_box_autoadd_ops_deal(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_deal(deserializer));
-  }
-
-  @protected
-  OpsDocument sse_decode_box_autoadd_ops_document(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_document(deserializer));
-  }
-
-  @protected
-  OpsDocumentLink sse_decode_box_autoadd_ops_document_link(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_document_link(deserializer));
-  }
-
-  @protected
-  OpsEntity sse_decode_box_autoadd_ops_entity(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_entity(deserializer));
-  }
-
-  @protected
-  OpsFiling sse_decode_box_autoadd_ops_filing(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_filing(deserializer));
-  }
-
-  @protected
-  OpsFinanceDecision sse_decode_box_autoadd_ops_finance_decision(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_finance_decision(deserializer));
-  }
-
-  @protected
-  OpsGovDecision sse_decode_box_autoadd_ops_gov_decision(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_gov_decision(deserializer));
-  }
-
-  @protected
-  OpsGovRecord sse_decode_box_autoadd_ops_gov_record(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_gov_record(deserializer));
-  }
-
-  @protected
-  OpsHolding sse_decode_box_autoadd_ops_holding(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_holding(deserializer));
-  }
-
-  @protected
-  OpsKnowledgeEntry sse_decode_box_autoadd_ops_knowledge_entry(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_knowledge_entry(deserializer));
-  }
-
-  @protected
-  OpsMembership sse_decode_box_autoadd_ops_membership(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_membership(deserializer));
-  }
-
-  @protected
-  OpsMovement sse_decode_box_autoadd_ops_movement(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_movement(deserializer));
-  }
-
-  @protected
-  OpsOfficer sse_decode_box_autoadd_ops_officer(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_officer(deserializer));
-  }
-
-  @protected
-  OpsOpportunity sse_decode_box_autoadd_ops_opportunity(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_opportunity(deserializer));
-  }
-
-  @protected
-  OpsOwnModel sse_decode_box_autoadd_ops_own_model(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_own_model(deserializer));
-  }
-
-  @protected
-  OpsParty sse_decode_box_autoadd_ops_party(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_party(deserializer));
-  }
-
-  @protected
-  OpsPlan sse_decode_box_autoadd_ops_plan(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_plan(deserializer));
-  }
-
-  @protected
-  OpsPlanStep sse_decode_box_autoadd_ops_plan_step(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_plan_step(deserializer));
-  }
-
-  @protected
-  OpsShareholder sse_decode_box_autoadd_ops_shareholder(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_shareholder(deserializer));
-  }
-
-  @protected
-  OpsTask sse_decode_box_autoadd_ops_task(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_task(deserializer));
-  }
-
-  @protected
-  OpsWorkflow sse_decode_box_autoadd_ops_workflow(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_ops_workflow(deserializer));
   }
 
   @protected
@@ -41312,674 +32786,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<OpsAccount> sse_decode_list_ops_account(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsAccount>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_account(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsAccountBalance> sse_decode_list_ops_account_balance(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsAccountBalance>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_account_balance(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsActivity> sse_decode_list_ops_activity(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsActivity>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_activity(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsApproval> sse_decode_list_ops_approval(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsApproval>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_approval(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsAttachment> sse_decode_list_ops_attachment(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsAttachment>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_attachment(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsAuditEvent> sse_decode_list_ops_audit_event(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsAuditEvent>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_audit_event(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsCapitalCall> sse_decode_list_ops_capital_call(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsCapitalCall>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_capital_call(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsChatLine> sse_decode_list_ops_chat_line(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsChatLine>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_chat_line(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsCommitment> sse_decode_list_ops_commitment(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsCommitment>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_commitment(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsCommsDraft> sse_decode_list_ops_comms_draft(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsCommsDraft>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_comms_draft(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsCommsLog> sse_decode_list_ops_comms_log(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsCommsLog>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_comms_log(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsCompany> sse_decode_list_ops_company(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsCompany>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_company(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsContact> sse_decode_list_ops_contact(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsContact>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_contact(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsDeal> sse_decode_list_ops_deal(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsDeal>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_deal(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsDocument> sse_decode_list_ops_document(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsDocument>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_document(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsDocumentLink> sse_decode_list_ops_document_link(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsDocumentLink>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_document_link(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsDocumentVersion> sse_decode_list_ops_document_version(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsDocumentVersion>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_document_version(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsEntity> sse_decode_list_ops_entity(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsEntity>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_entity(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsExportFile> sse_decode_list_ops_export_file(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsExportFile>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_export_file(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsFiling> sse_decode_list_ops_filing(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsFiling>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_filing(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsFinanceDecision> sse_decode_list_ops_finance_decision(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsFinanceDecision>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_finance_decision(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsGovDecision> sse_decode_list_ops_gov_decision(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsGovDecision>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_gov_decision(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsGovRecord> sse_decode_list_ops_gov_record(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsGovRecord>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_gov_record(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsHelmMemory> sse_decode_list_ops_helm_memory(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsHelmMemory>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_helm_memory(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsHelmMessage> sse_decode_list_ops_helm_message(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsHelmMessage>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_helm_message(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsHelmOutcome> sse_decode_list_ops_helm_outcome(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsHelmOutcome>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_helm_outcome(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsHelmPlanStep> sse_decode_list_ops_helm_plan_step(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsHelmPlanStep>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_helm_plan_step(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsHelmProposal> sse_decode_list_ops_helm_proposal(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsHelmProposal>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_helm_proposal(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsHelmSource> sse_decode_list_ops_helm_source(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsHelmSource>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_helm_source(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsHelmThread> sse_decode_list_ops_helm_thread(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsHelmThread>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_helm_thread(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsHelmTool> sse_decode_list_ops_helm_tool(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsHelmTool>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_helm_tool(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsHolding> sse_decode_list_ops_holding(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsHolding>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_holding(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsInvitation> sse_decode_list_ops_invitation(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsInvitation>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_invitation(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsKnowledgeEntry> sse_decode_list_ops_knowledge_entry(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsKnowledgeEntry>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_knowledge_entry(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsMembership> sse_decode_list_ops_membership(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsMembership>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_membership(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsMovement> sse_decode_list_ops_movement(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsMovement>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_movement(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsNotification> sse_decode_list_ops_notification(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsNotification>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_notification(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsOfficer> sse_decode_list_ops_officer(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsOfficer>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_officer(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsOpportunity> sse_decode_list_ops_opportunity(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsOpportunity>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_opportunity(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsParty> sse_decode_list_ops_party(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsParty>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_party(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsPlan> sse_decode_list_ops_plan(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsPlan>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_plan(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsPlanStep> sse_decode_list_ops_plan_step(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsPlanStep>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_plan_step(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsRecentItem> sse_decode_list_ops_recent_item(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsRecentItem>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_recent_item(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsRecordKind> sse_decode_list_ops_record_kind(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsRecordKind>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_record_kind(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsRecordRef> sse_decode_list_ops_record_ref(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsRecordRef>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_record_ref(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsShareholder> sse_decode_list_ops_shareholder(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsShareholder>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_shareholder(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsTask> sse_decode_list_ops_task(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsTask>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_task(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsTeamMember> sse_decode_list_ops_team_member(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsTeamMember>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_team_member(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsWorkflow> sse_decode_list_ops_workflow(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsWorkflow>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_workflow(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OpsWorkflowRun> sse_decode_list_ops_workflow_run(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OpsWorkflowRun>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_ops_workflow_run(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
   List<OvernightItem> sse_decode_list_overnight_item(
     SseDeserializer deserializer,
   ) {
@@ -42944,1381 +33750,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  OpsAccount sse_decode_ops_account(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_entityId = sse_decode_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_currency = sse_decode_String(deserializer);
-    var var_institution = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsAccount(
-      id: var_id,
-      entityId: var_entityId,
-      name: var_name,
-      kind: var_kind,
-      currency: var_currency,
-      institution: var_institution,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsAccountBalance sse_decode_ops_account_balance(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_accountId = sse_decode_String(deserializer);
-    var var_balance = sse_decode_String(deserializer);
-    var var_currency = sse_decode_String(deserializer);
-    return OpsAccountBalance(
-      accountId: var_accountId,
-      balance: var_balance,
-      currency: var_currency,
-    );
-  }
-
-  @protected
-  OpsActivity sse_decode_ops_activity(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_contactId = sse_decode_opt_String(deserializer);
-    var var_companyId = sse_decode_opt_String(deserializer);
-    var var_opportunityId = sse_decode_opt_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_bodyEn = sse_decode_String(deserializer);
-    var var_bodyFr = sse_decode_String(deserializer);
-    var var_occurredAt = sse_decode_opt_String(deserializer);
-    var var_authorMemberId = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsActivity(
-      id: var_id,
-      contactId: var_contactId,
-      companyId: var_companyId,
-      opportunityId: var_opportunityId,
-      kind: var_kind,
-      bodyEn: var_bodyEn,
-      bodyFr: var_bodyFr,
-      occurredAt: var_occurredAt,
-      authorMemberId: var_authorMemberId,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsApproval sse_decode_ops_approval(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_subjectType = sse_decode_String(deserializer);
-    var var_subjectId = sse_decode_String(deserializer);
-    var var_requestedByMemberId = sse_decode_opt_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_decidedByMemberId = sse_decode_opt_String(deserializer);
-    var var_decidedAt = sse_decode_opt_String(deserializer);
-    var var_note = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsApproval(
-      id: var_id,
-      subjectType: var_subjectType,
-      subjectId: var_subjectId,
-      requestedByMemberId: var_requestedByMemberId,
-      status: var_status,
-      decidedByMemberId: var_decidedByMemberId,
-      decidedAt: var_decidedAt,
-      note: var_note,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsAttachment sse_decode_ops_attachment(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_name = sse_decode_String(deserializer);
-    var var_bytes = sse_decode_list_prim_u_8_strict(deserializer);
-    return OpsAttachment(name: var_name, bytes: var_bytes);
-  }
-
-  @protected
-  OpsAuditEvent sse_decode_ops_audit_event(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_actorUserId = sse_decode_opt_String(deserializer);
-    var var_action = sse_decode_String(deserializer);
-    var var_entityType = sse_decode_String(deserializer);
-    var var_entityId = sse_decode_opt_String(deserializer);
-    var var_detail = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    return OpsAuditEvent(
-      id: var_id,
-      actorUserId: var_actorUserId,
-      action: var_action,
-      entityType: var_entityType,
-      entityId: var_entityId,
-      detail: var_detail,
-      createdAt: var_createdAt,
-    );
-  }
-
-  @protected
-  OpsCapitalCall sse_decode_ops_capital_call(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_commitmentId = sse_decode_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_amount = sse_decode_String(deserializer);
-    var var_currency = sse_decode_String(deserializer);
-    var var_dueDate = sse_decode_String(deserializer);
-    var var_reference = sse_decode_String(deserializer);
-    var var_receivedAt = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsCapitalCall(
-      id: var_id,
-      commitmentId: var_commitmentId,
-      status: var_status,
-      amount: var_amount,
-      currency: var_currency,
-      dueDate: var_dueDate,
-      reference: var_reference,
-      receivedAt: var_receivedAt,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsChatLine sse_decode_ops_chat_line(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_role = sse_decode_String(deserializer);
-    var var_content = sse_decode_String(deserializer);
-    return OpsChatLine(role: var_role, content: var_content);
-  }
-
-  @protected
-  OpsCommitment sse_decode_ops_commitment(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_partyId = sse_decode_String(deserializer);
-    var var_entityId = sse_decode_String(deserializer);
-    var var_committed = sse_decode_String(deserializer);
-    var var_called = sse_decode_String(deserializer);
-    var var_currency = sse_decode_String(deserializer);
-    var var_nextCallDate = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsCommitment(
-      id: var_id,
-      partyId: var_partyId,
-      entityId: var_entityId,
-      committed: var_committed,
-      called: var_called,
-      currency: var_currency,
-      nextCallDate: var_nextCallDate,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsCommsDraft sse_decode_ops_comms_draft(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_channel = sse_decode_String(deserializer);
-    var var_subject = sse_decode_String(deserializer);
-    var var_bodyEn = sse_decode_String(deserializer);
-    var var_bodyFr = sse_decode_String(deserializer);
-    var var_toAddress = sse_decode_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_recordedAt = sse_decode_opt_String(deserializer);
-    var var_authorMemberId = sse_decode_opt_String(deserializer);
-    var var_origin = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsCommsDraft(
-      id: var_id,
-      channel: var_channel,
-      subject: var_subject,
-      bodyEn: var_bodyEn,
-      bodyFr: var_bodyFr,
-      toAddress: var_toAddress,
-      status: var_status,
-      recordedAt: var_recordedAt,
-      authorMemberId: var_authorMemberId,
-      origin: var_origin,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsCommsLog sse_decode_ops_comms_log(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_channel = sse_decode_String(deserializer);
-    var var_direction = sse_decode_String(deserializer);
-    var var_counterparty = sse_decode_String(deserializer);
-    var var_occurredAt = sse_decode_opt_String(deserializer);
-    var var_summaryEn = sse_decode_String(deserializer);
-    var var_summaryFr = sse_decode_String(deserializer);
-    var var_loggedByMemberId = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsCommsLog(
-      id: var_id,
-      channel: var_channel,
-      direction: var_direction,
-      counterparty: var_counterparty,
-      occurredAt: var_occurredAt,
-      summaryEn: var_summaryEn,
-      summaryFr: var_summaryFr,
-      loggedByMemberId: var_loggedByMemberId,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsCompany sse_decode_ops_company(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_domain = sse_decode_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_notesEn = sse_decode_String(deserializer);
-    var var_notesFr = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsCompany(
-      id: var_id,
-      name: var_name,
-      domain: var_domain,
-      kind: var_kind,
-      notesEn: var_notesEn,
-      notesFr: var_notesFr,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsContact sse_decode_ops_contact(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_companyId = sse_decode_opt_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_email = sse_decode_String(deserializer);
-    var var_phone = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_dedupeKey = sse_decode_String(deserializer);
-    var var_mergedIntoId = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsContact(
-      id: var_id,
-      companyId: var_companyId,
-      name: var_name,
-      email: var_email,
-      phone: var_phone,
-      title: var_title,
-      dedupeKey: var_dedupeKey,
-      mergedIntoId: var_mergedIntoId,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsDeal sse_decode_ops_deal(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_entityId = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_stage = sse_decode_String(deserializer);
-    var var_counterpartyPartyId = sse_decode_opt_String(deserializer);
-    var var_value = sse_decode_opt_String(deserializer);
-    var var_currency = sse_decode_String(deserializer);
-    var var_targetDate = sse_decode_opt_String(deserializer);
-    var var_ownerMemberId = sse_decode_opt_String(deserializer);
-    var var_notesEn = sse_decode_String(deserializer);
-    var var_notesFr = sse_decode_String(deserializer);
-    var var_holdingId = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsDeal(
-      id: var_id,
-      entityId: var_entityId,
-      title: var_title,
-      kind: var_kind,
-      stage: var_stage,
-      counterpartyPartyId: var_counterpartyPartyId,
-      value: var_value,
-      currency: var_currency,
-      targetDate: var_targetDate,
-      ownerMemberId: var_ownerMemberId,
-      notesEn: var_notesEn,
-      notesFr: var_notesFr,
-      holdingId: var_holdingId,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsDocument sse_decode_ops_document(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_folderPath = sse_decode_String(deserializer);
-    var var_tags = sse_decode_list_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_currentVersionId = sse_decode_opt_String(deserializer);
-    var var_contentHash = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_updatedAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsDocument(
-      id: var_id,
-      title: var_title,
-      folderPath: var_folderPath,
-      tags: var_tags,
-      kind: var_kind,
-      status: var_status,
-      currentVersionId: var_currentVersionId,
-      contentHash: var_contentHash,
-      createdAt: var_createdAt,
-      updatedAt: var_updatedAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsDocumentLink sse_decode_ops_document_link(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_documentId = sse_decode_String(deserializer);
-    var var_entityType = sse_decode_String(deserializer);
-    var var_entityId = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsDocumentLink(
-      id: var_id,
-      documentId: var_documentId,
-      entityType: var_entityType,
-      entityId: var_entityId,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsDocumentVersion sse_decode_ops_document_version(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_documentId = sse_decode_String(deserializer);
-    var var_versionNo = sse_decode_u_32(deserializer);
-    var var_storagePath = sse_decode_String(deserializer);
-    var var_content = sse_decode_String(deserializer);
-    var var_contentHash = sse_decode_opt_String(deserializer);
-    var var_authorMemberId = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsDocumentVersion(
-      id: var_id,
-      documentId: var_documentId,
-      versionNo: var_versionNo,
-      storagePath: var_storagePath,
-      content: var_content,
-      contentHash: var_contentHash,
-      authorMemberId: var_authorMemberId,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsDoor sse_decode_ops_door(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_needsOrganization = sse_decode_bool(deserializer);
-    var var_memberships = sse_decode_list_ops_membership(deserializer);
-    return OpsDoor(
-      needsOrganization: var_needsOrganization,
-      memberships: var_memberships,
-    );
-  }
-
-  @protected
-  OpsEntity sse_decode_ops_entity(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_legalName = sse_decode_String(deserializer);
-    var var_legalForm = sse_decode_String(deserializer);
-    var var_jurisdiction = sse_decode_String(deserializer);
-    var var_parentEntityId = sse_decode_opt_String(deserializer);
-    var var_ownershipPct = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsEntity(
-      id: var_id,
-      legalName: var_legalName,
-      legalForm: var_legalForm,
-      jurisdiction: var_jurisdiction,
-      parentEntityId: var_parentEntityId,
-      ownershipPct: var_ownershipPct,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsExportFile sse_decode_ops_export_file(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_name = sse_decode_String(deserializer);
-    var var_mime = sse_decode_String(deserializer);
-    var var_text = sse_decode_String(deserializer);
-    return OpsExportFile(name: var_name, mime: var_mime, text: var_text);
-  }
-
-  @protected
-  OpsFiling sse_decode_ops_filing(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_entityId = sse_decode_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_jurisdiction = sse_decode_String(deserializer);
-    var var_dueAt = sse_decode_String(deserializer);
-    var var_filedAt = sse_decode_opt_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_displayStatus = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsFiling(
-      id: var_id,
-      entityId: var_entityId,
-      kind: var_kind,
-      jurisdiction: var_jurisdiction,
-      dueAt: var_dueAt,
-      filedAt: var_filedAt,
-      status: var_status,
-      displayStatus: var_displayStatus,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsFinanceDecision sse_decode_ops_finance_decision(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_entityId = sse_decode_opt_String(deserializer);
-    var var_dealId = sse_decode_opt_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_bodyEn = sse_decode_String(deserializer);
-    var var_bodyFr = sse_decode_String(deserializer);
-    var var_decidedAt = sse_decode_opt_String(deserializer);
-    var var_authorMemberId = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsFinanceDecision(
-      id: var_id,
-      entityId: var_entityId,
-      dealId: var_dealId,
-      title: var_title,
-      bodyEn: var_bodyEn,
-      bodyFr: var_bodyFr,
-      decidedAt: var_decidedAt,
-      authorMemberId: var_authorMemberId,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsGovDecision sse_decode_ops_gov_decision(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_entityId = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_decidedAt = sse_decode_opt_String(deserializer);
-    var var_resolutionEn = sse_decode_String(deserializer);
-    var var_resolutionFr = sse_decode_String(deserializer);
-    var var_recordId = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsGovDecision(
-      id: var_id,
-      entityId: var_entityId,
-      title: var_title,
-      decidedAt: var_decidedAt,
-      resolutionEn: var_resolutionEn,
-      resolutionFr: var_resolutionFr,
-      recordId: var_recordId,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsGovRecord sse_decode_ops_gov_record(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_entityId = sse_decode_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_recordDate = sse_decode_opt_String(deserializer);
-    var var_documentId = sse_decode_opt_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsGovRecord(
-      id: var_id,
-      entityId: var_entityId,
-      kind: var_kind,
-      title: var_title,
-      recordDate: var_recordDate,
-      documentId: var_documentId,
-      status: var_status,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsHelmDraft sse_decode_ops_helm_draft(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_kind = sse_decode_String(deserializer);
-    var var_id = sse_decode_opt_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_bodyEn = sse_decode_String(deserializer);
-    var var_bodyFr = sse_decode_String(deserializer);
-    var var_toAddress = sse_decode_String(deserializer);
-    var var_channel = sse_decode_String(deserializer);
-    var var_mailto = sse_decode_opt_String(deserializer);
-    var var_versionId = sse_decode_opt_String(deserializer);
-    var var_steps = sse_decode_list_ops_helm_plan_step(deserializer);
-    var var_crisisReply = sse_decode_opt_String(deserializer);
-    var var_others = sse_decode_bool(deserializer);
-    return OpsHelmDraft(
-      kind: var_kind,
-      id: var_id,
-      title: var_title,
-      bodyEn: var_bodyEn,
-      bodyFr: var_bodyFr,
-      toAddress: var_toAddress,
-      channel: var_channel,
-      mailto: var_mailto,
-      versionId: var_versionId,
-      steps: var_steps,
-      crisisReply: var_crisisReply,
-      others: var_others,
-    );
-  }
-
-  @protected
-  OpsHelmMemory sse_decode_ops_helm_memory(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_key = sse_decode_String(deserializer);
-    var var_value = sse_decode_String(deserializer);
-    var var_scope = sse_decode_String(deserializer);
-    return OpsHelmMemory(
-      id: var_id,
-      kind: var_kind,
-      key: var_key,
-      value: var_value,
-      scope: var_scope,
-    );
-  }
-
-  @protected
-  OpsHelmMessage sse_decode_ops_helm_message(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_role = sse_decode_String(deserializer);
-    var var_content = sse_decode_String(deserializer);
-    var var_at = sse_decode_opt_String(deserializer);
-    var var_messageId = sse_decode_opt_String(deserializer);
-    var var_outcomes = sse_decode_list_ops_helm_outcome(deserializer);
-    var var_sources = sse_decode_list_ops_helm_source(deserializer);
-    var var_feedback = sse_decode_opt_box_autoadd_i_32(deserializer);
-    return OpsHelmMessage(
-      role: var_role,
-      content: var_content,
-      at: var_at,
-      messageId: var_messageId,
-      outcomes: var_outcomes,
-      sources: var_sources,
-      feedback: var_feedback,
-    );
-  }
-
-  @protected
-  OpsHelmOutcome sse_decode_ops_helm_outcome(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_kind = sse_decode_String(deserializer);
-    var var_toolId = sse_decode_String(deserializer);
-    var var_ok = sse_decode_bool(deserializer);
-    var var_summaryEn = sse_decode_String(deserializer);
-    var var_summaryFr = sse_decode_String(deserializer);
-    var var_refTable = sse_decode_opt_String(deserializer);
-    var var_refId = sse_decode_opt_String(deserializer);
-    var var_proposalId = sse_decode_opt_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_error = sse_decode_opt_String(deserializer);
-    var var_undone = sse_decode_bool(deserializer);
-    return OpsHelmOutcome(
-      kind: var_kind,
-      toolId: var_toolId,
-      ok: var_ok,
-      summaryEn: var_summaryEn,
-      summaryFr: var_summaryFr,
-      refTable: var_refTable,
-      refId: var_refId,
-      proposalId: var_proposalId,
-      status: var_status,
-      error: var_error,
-      undone: var_undone,
-    );
-  }
-
-  @protected
-  OpsHelmPlanStep sse_decode_ops_helm_plan_step(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_title = sse_decode_String(deserializer);
-    var var_offsetDays = sse_decode_i_32(deserializer);
-    return OpsHelmPlanStep(title: var_title, offsetDays: var_offsetDays);
-  }
-
-  @protected
-  OpsHelmProposal sse_decode_ops_helm_proposal(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_memberId = sse_decode_opt_String(deserializer);
-    var var_toolId = sse_decode_String(deserializer);
-    var var_summaryEn = sse_decode_String(deserializer);
-    var var_summaryFr = sse_decode_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_origin = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_decidedAt = sse_decode_opt_String(deserializer);
-    var var_error = sse_decode_opt_String(deserializer);
-    var var_mayConfirm = sse_decode_bool(deserializer);
-    var var_mayDismiss = sse_decode_bool(deserializer);
-    return OpsHelmProposal(
-      id: var_id,
-      memberId: var_memberId,
-      toolId: var_toolId,
-      summaryEn: var_summaryEn,
-      summaryFr: var_summaryFr,
-      status: var_status,
-      origin: var_origin,
-      createdAt: var_createdAt,
-      decidedAt: var_decidedAt,
-      error: var_error,
-      mayConfirm: var_mayConfirm,
-      mayDismiss: var_mayDismiss,
-    );
-  }
-
-  @protected
-  OpsHelmReply sse_decode_ops_helm_reply(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_kind = sse_decode_String(deserializer);
-    var var_threadId = sse_decode_opt_String(deserializer);
-    var var_reply = sse_decode_String(deserializer);
-    var var_others = sse_decode_bool(deserializer);
-    var var_messageId = sse_decode_opt_String(deserializer);
-    var var_outcomes = sse_decode_list_ops_helm_outcome(deserializer);
-    var var_sources = sse_decode_list_ops_helm_source(deserializer);
-    var var_suggests = sse_decode_list_String(deserializer);
-    return OpsHelmReply(
-      kind: var_kind,
-      threadId: var_threadId,
-      reply: var_reply,
-      others: var_others,
-      messageId: var_messageId,
-      outcomes: var_outcomes,
-      sources: var_sources,
-      suggests: var_suggests,
-    );
-  }
-
-  @protected
-  OpsHelmSettled sse_decode_ops_helm_settled(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_proposalId = sse_decode_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_error = sse_decode_opt_String(deserializer);
-    return OpsHelmSettled(
-      proposalId: var_proposalId,
-      status: var_status,
-      error: var_error,
-    );
-  }
-
-  @protected
-  OpsHelmSource sse_decode_ops_helm_source(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_kind = sse_decode_String(deserializer);
-    var var_toolId = sse_decode_String(deserializer);
-    var var_count = sse_decode_u_32(deserializer);
-    var var_table = sse_decode_String(deserializer);
-    var var_id = sse_decode_String(deserializer);
-    var var_label = sse_decode_String(deserializer);
-    return OpsHelmSource(
-      kind: var_kind,
-      toolId: var_toolId,
-      count: var_count,
-      table: var_table,
-      id: var_id,
-      label: var_label,
-    );
-  }
-
-  @protected
-  OpsHelmSummary sse_decode_ops_helm_summary(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_scope = sse_decode_String(deserializer);
-    var var_stats = sse_decode_String(deserializer);
-    var var_intro = sse_decode_String(deserializer);
-    var var_source = sse_decode_String(deserializer);
-    return OpsHelmSummary(
-      scope: var_scope,
-      stats: var_stats,
-      intro: var_intro,
-      source: var_source,
-    );
-  }
-
-  @protected
-  OpsHelmThread sse_decode_ops_helm_thread(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_updatedAt = sse_decode_opt_String(deserializer);
-    var var_local = sse_decode_bool(deserializer);
-    return OpsHelmThread(
-      id: var_id,
-      title: var_title,
-      updatedAt: var_updatedAt,
-      local: var_local,
-    );
-  }
-
-  @protected
-  OpsHelmTool sse_decode_ops_helm_tool(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_risk = sse_decode_String(deserializer);
-    var var_module = sse_decode_opt_String(deserializer);
-    return OpsHelmTool(id: var_id, risk: var_risk, module: var_module);
-  }
-
-  @protected
-  OpsHelmTools sse_decode_ops_helm_tools(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_role = sse_decode_String(deserializer);
-    var var_tier = sse_decode_String(deserializer);
-    var var_tools = sse_decode_list_ops_helm_tool(deserializer);
-    return OpsHelmTools(role: var_role, tier: var_tier, tools: var_tools);
-  }
-
-  @protected
-  OpsHelmTurn sse_decode_ops_helm_turn(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_kind = sse_decode_String(deserializer);
-    var var_others = sse_decode_bool(deserializer);
-    var var_crisisReply = sse_decode_opt_String(deserializer);
-    var var_lines = sse_decode_list_ops_chat_line(deserializer);
-    return OpsHelmTurn(
-      kind: var_kind,
-      others: var_others,
-      crisisReply: var_crisisReply,
-      lines: var_lines,
-    );
-  }
-
-  @protected
-  OpsHolding sse_decode_ops_holding(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_entityId = sse_decode_String(deserializer);
-    var var_partyId = sse_decode_opt_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_quantity = sse_decode_opt_String(deserializer);
-    var var_cost = sse_decode_opt_String(deserializer);
-    var var_value = sse_decode_opt_String(deserializer);
-    var var_currency = sse_decode_String(deserializer);
-    var var_asOf = sse_decode_opt_String(deserializer);
-    var var_sourceDealId = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsHolding(
-      id: var_id,
-      entityId: var_entityId,
-      partyId: var_partyId,
-      kind: var_kind,
-      quantity: var_quantity,
-      cost: var_cost,
-      value: var_value,
-      currency: var_currency,
-      asOf: var_asOf,
-      sourceDealId: var_sourceDealId,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsHome sse_decode_ops_home(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_tasksDueToday = sse_decode_list_ops_task(deserializer);
-    var var_tasksOverdue = sse_decode_list_ops_task(deserializer);
-    var var_approvalsWaiting = sse_decode_list_ops_approval(deserializer);
-    var var_openOpportunities = sse_decode_list_ops_opportunity(deserializer);
-    var var_recentRecords = sse_decode_list_ops_recent_item(deserializer);
-    var var_upcomingFilings = sse_decode_list_ops_filing(deserializer);
-    var var_unreadNotifications = sse_decode_u_32(deserializer);
-    return OpsHome(
-      tasksDueToday: var_tasksDueToday,
-      tasksOverdue: var_tasksOverdue,
-      approvalsWaiting: var_approvalsWaiting,
-      openOpportunities: var_openOpportunities,
-      recentRecords: var_recentRecords,
-      upcomingFilings: var_upcomingFilings,
-      unreadNotifications: var_unreadNotifications,
-    );
-  }
-
-  @protected
-  OpsInvitation sse_decode_ops_invitation(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_email = sse_decode_String(deserializer);
-    var var_role = sse_decode_String(deserializer);
-    var var_grantedModules = sse_decode_list_String(deserializer);
-    var var_accessExpiresAt = sse_decode_opt_String(deserializer);
-    var var_expiresAt = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    return OpsInvitation(
-      id: var_id,
-      email: var_email,
-      role: var_role,
-      grantedModules: var_grantedModules,
-      accessExpiresAt: var_accessExpiresAt,
-      expiresAt: var_expiresAt,
-      createdAt: var_createdAt,
-    );
-  }
-
-  @protected
-  OpsKnowledgeEntry sse_decode_ops_knowledge_entry(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_bodyEn = sse_decode_String(deserializer);
-    var var_bodyFr = sse_decode_String(deserializer);
-    var var_tags = sse_decode_list_String(deserializer);
-    var var_reviewedAt = sse_decode_opt_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_updatedAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsKnowledgeEntry(
-      id: var_id,
-      title: var_title,
-      kind: var_kind,
-      bodyEn: var_bodyEn,
-      bodyFr: var_bodyFr,
-      tags: var_tags,
-      reviewedAt: var_reviewedAt,
-      status: var_status,
-      createdAt: var_createdAt,
-      updatedAt: var_updatedAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsMembership sse_decode_ops_membership(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_organizationId = sse_decode_String(deserializer);
-    var var_memberId = sse_decode_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_legalName = sse_decode_String(deserializer);
-    var var_country = sse_decode_String(deserializer);
-    var var_defaultLocale = sse_decode_String(deserializer);
-    var var_role = sse_decode_String(deserializer);
-    var var_grantedModules = sse_decode_list_String(deserializer);
-    var var_accessExpiresAt = sse_decode_opt_String(deserializer);
-    var var_expired = sse_decode_bool(deserializer);
-    var var_closing = sse_decode_bool(deserializer);
-    var var_purgeAfter = sse_decode_opt_String(deserializer);
-    var var_manages = sse_decode_bool(deserializer);
-    var var_modulesRead = sse_decode_list_String(deserializer);
-    var var_modulesWritten = sse_decode_list_String(deserializer);
-    var var_modulesDeleted = sse_decode_list_String(deserializer);
-    return OpsMembership(
-      organizationId: var_organizationId,
-      memberId: var_memberId,
-      name: var_name,
-      legalName: var_legalName,
-      country: var_country,
-      defaultLocale: var_defaultLocale,
-      role: var_role,
-      grantedModules: var_grantedModules,
-      accessExpiresAt: var_accessExpiresAt,
-      expired: var_expired,
-      closing: var_closing,
-      purgeAfter: var_purgeAfter,
-      manages: var_manages,
-      modulesRead: var_modulesRead,
-      modulesWritten: var_modulesWritten,
-      modulesDeleted: var_modulesDeleted,
-    );
-  }
-
-  @protected
-  OpsMovement sse_decode_ops_movement(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_accountId = sse_decode_String(deserializer);
-    var var_amount = sse_decode_String(deserializer);
-    var var_currency = sse_decode_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_bookedAt = sse_decode_opt_String(deserializer);
-    var var_memo = sse_decode_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsMovement(
-      id: var_id,
-      accountId: var_accountId,
-      amount: var_amount,
-      currency: var_currency,
-      kind: var_kind,
-      bookedAt: var_bookedAt,
-      memo: var_memo,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsNotification sse_decode_ops_notification(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_kind = sse_decode_String(deserializer);
-    var var_titleEn = sse_decode_String(deserializer);
-    var var_titleFr = sse_decode_String(deserializer);
-    var var_bodyEn = sse_decode_String(deserializer);
-    var var_bodyFr = sse_decode_String(deserializer);
-    var var_routeLink = sse_decode_String(deserializer);
-    var var_readAt = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsNotification(
-      id: var_id,
-      kind: var_kind,
-      titleEn: var_titleEn,
-      titleFr: var_titleFr,
-      bodyEn: var_bodyEn,
-      bodyFr: var_bodyFr,
-      routeLink: var_routeLink,
-      readAt: var_readAt,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsOfficer sse_decode_ops_officer(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_entityId = sse_decode_String(deserializer);
-    var var_partyId = sse_decode_String(deserializer);
-    var var_role = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_appointedAt = sse_decode_opt_String(deserializer);
-    var var_resignedAt = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsOfficer(
-      id: var_id,
-      entityId: var_entityId,
-      partyId: var_partyId,
-      role: var_role,
-      title: var_title,
-      appointedAt: var_appointedAt,
-      resignedAt: var_resignedAt,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsOpportunity sse_decode_ops_opportunity(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_companyId = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_stage = sse_decode_String(deserializer);
-    var var_value = sse_decode_opt_String(deserializer);
-    var var_currency = sse_decode_String(deserializer);
-    var var_expectedClose = sse_decode_opt_String(deserializer);
-    var var_ownerMemberId = sse_decode_opt_String(deserializer);
-    var var_closedAt = sse_decode_opt_String(deserializer);
-    var var_lostReason = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsOpportunity(
-      id: var_id,
-      companyId: var_companyId,
-      title: var_title,
-      stage: var_stage,
-      value: var_value,
-      currency: var_currency,
-      expectedClose: var_expectedClose,
-      ownerMemberId: var_ownerMemberId,
-      closedAt: var_closedAt,
-      lostReason: var_lostReason,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsOwnModel sse_decode_ops_own_model(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_url = sse_decode_String(deserializer);
-    var var_model = sse_decode_String(deserializer);
-    var var_hasKey = sse_decode_bool(deserializer);
-    var var_cloud = sse_decode_bool(deserializer);
-    return OpsOwnModel(
-      url: var_url,
-      model: var_model,
-      hasKey: var_hasKey,
-      cloud: var_cloud,
-    );
-  }
-
-  @protected
-  OpsParty sse_decode_ops_party(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_partyType = sse_decode_String(deserializer);
-    var var_contactName = sse_decode_String(deserializer);
-    var var_contactEmail = sse_decode_String(deserializer);
-    var var_contactPhone = sse_decode_String(deserializer);
-    var var_crmCompanyId = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsParty(
-      id: var_id,
-      name: var_name,
-      partyType: var_partyType,
-      contactName: var_contactName,
-      contactEmail: var_contactEmail,
-      contactPhone: var_contactPhone,
-      crmCompanyId: var_crmCompanyId,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsPlan sse_decode_ops_plan(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_origin = sse_decode_String(deserializer);
-    var var_activatedAt = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsPlan(
-      id: var_id,
-      title: var_title,
-      status: var_status,
-      origin: var_origin,
-      activatedAt: var_activatedAt,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsPlanStep sse_decode_ops_plan_step(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_planId = sse_decode_String(deserializer);
-    var var_position = sse_decode_u_32(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_offsetDays = sse_decode_u_32(deserializer);
-    var var_defaultAssigneeMemberId = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsPlanStep(
-      id: var_id,
-      planId: var_planId,
-      position: var_position,
-      title: var_title,
-      offsetDays: var_offsetDays,
-      defaultAssigneeMemberId: var_defaultAssigneeMemberId,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsRecentItem sse_decode_ops_recent_item(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_kind = sse_decode_String(deserializer);
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_at = sse_decode_String(deserializer);
-    return OpsRecentItem(
-      kind: var_kind,
-      id: var_id,
-      title: var_title,
-      at: var_at,
-    );
-  }
-
-  @protected
-  OpsRecordKind sse_decode_ops_record_kind(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_kind = sse_decode_String(deserializer);
-    var var_table = sse_decode_String(deserializer);
-    var var_modules = sse_decode_list_String(deserializer);
-    var var_linkable = sse_decode_bool(deserializer);
-    var var_approvable = sse_decode_bool(deserializer);
-    var var_reach = sse_decode_list_String(deserializer);
-    return OpsRecordKind(
-      kind: var_kind,
-      table: var_table,
-      modules: var_modules,
-      linkable: var_linkable,
-      approvable: var_approvable,
-      reach: var_reach,
-    );
-  }
-
-  @protected
-  OpsRecordRef sse_decode_ops_record_ref(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    return OpsRecordRef(id: var_id, title: var_title);
-  }
-
-  @protected
-  OpsShareholder sse_decode_ops_shareholder(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_entityId = sse_decode_String(deserializer);
-    var var_partyId = sse_decode_String(deserializer);
-    var var_shareClass = sse_decode_String(deserializer);
-    var var_shareCount = sse_decode_String(deserializer);
-    var var_ownershipPct = sse_decode_opt_String(deserializer);
-    var var_asOf = sse_decode_opt_String(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsShareholder(
-      id: var_id,
-      entityId: var_entityId,
-      partyId: var_partyId,
-      shareClass: var_shareClass,
-      shareCount: var_shareCount,
-      ownershipPct: var_ownershipPct,
-      asOf: var_asOf,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsTask sse_decode_ops_task(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_assigneeMemberId = sse_decode_opt_String(deserializer);
-    var var_dueAt = sse_decode_opt_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_priority = sse_decode_String(deserializer);
-    var var_sourceType = sse_decode_opt_String(deserializer);
-    var var_sourceId = sse_decode_opt_String(deserializer);
-    var var_recurrenceEvery = sse_decode_opt_box_autoadd_u_32(deserializer);
-    var var_recurrenceUnit = sse_decode_String(deserializer);
-    var var_recurrenceUntil = sse_decode_opt_String(deserializer);
-    var var_overdue = sse_decode_bool(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsTask(
-      id: var_id,
-      title: var_title,
-      assigneeMemberId: var_assigneeMemberId,
-      dueAt: var_dueAt,
-      status: var_status,
-      priority: var_priority,
-      sourceType: var_sourceType,
-      sourceId: var_sourceId,
-      recurrenceEvery: var_recurrenceEvery,
-      recurrenceUnit: var_recurrenceUnit,
-      recurrenceUntil: var_recurrenceUntil,
-      overdue: var_overdue,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsTeamMember sse_decode_ops_team_member(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_userId = sse_decode_String(deserializer);
-    var var_email = sse_decode_String(deserializer);
-    var var_displayName = sse_decode_String(deserializer);
-    var var_role = sse_decode_String(deserializer);
-    var var_grantedModules = sse_decode_list_String(deserializer);
-    var var_accessExpiresAt = sse_decode_opt_String(deserializer);
-    var var_joinedAt = sse_decode_opt_String(deserializer);
-    return OpsTeamMember(
-      id: var_id,
-      userId: var_userId,
-      email: var_email,
-      displayName: var_displayName,
-      role: var_role,
-      grantedModules: var_grantedModules,
-      accessExpiresAt: var_accessExpiresAt,
-      joinedAt: var_joinedAt,
-    );
-  }
-
-  @protected
-  OpsWorkflow sse_decode_ops_workflow(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_title = sse_decode_String(deserializer);
-    var var_steps = sse_decode_list_String(deserializer);
-    var var_recurrenceEvery = sse_decode_opt_box_autoadd_u_32(deserializer);
-    var var_recurrenceUnit = sse_decode_String(deserializer);
-    var var_recurrenceUntil = sse_decode_opt_String(deserializer);
-    var var_active = sse_decode_bool(deserializer);
-    var var_createdAt = sse_decode_opt_String(deserializer);
-    var var_pendingSync = sse_decode_bool(deserializer);
-    var var_syncError = sse_decode_opt_String(deserializer);
-    return OpsWorkflow(
-      id: var_id,
-      title: var_title,
-      steps: var_steps,
-      recurrenceEvery: var_recurrenceEvery,
-      recurrenceUnit: var_recurrenceUnit,
-      recurrenceUntil: var_recurrenceUntil,
-      active: var_active,
-      createdAt: var_createdAt,
-      pendingSync: var_pendingSync,
-      syncError: var_syncError,
-    );
-  }
-
-  @protected
-  OpsWorkflowRun sse_decode_ops_workflow_run(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_workflowId = sse_decode_String(deserializer);
-    var var_firedAt = sse_decode_opt_String(deserializer);
-    var var_status = sse_decode_String(deserializer);
-    var var_error = sse_decode_opt_String(deserializer);
-    var var_subjectType = sse_decode_opt_String(deserializer);
-    var var_subjectId = sse_decode_opt_String(deserializer);
-    var var_createdBy = sse_decode_opt_String(deserializer);
-    return OpsWorkflowRun(
-      id: var_id,
-      workflowId: var_workflowId,
-      firedAt: var_firedAt,
-      status: var_status,
-      error: var_error,
-      subjectType: var_subjectType,
-      subjectId: var_subjectId,
-      createdBy: var_createdBy,
-    );
-  }
-
-  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -44635,32 +34066,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_mira_unsent(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  OpsMembership? sse_decode_opt_box_autoadd_ops_membership(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_ops_membership(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  OpsOwnModel? sse_decode_opt_box_autoadd_ops_own_model(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_ops_own_model(deserializer));
     } else {
       return null;
     }
@@ -46663,258 +36068,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_new_trade(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_account(
-    OpsAccount self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_account(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_activity(
-    OpsActivity self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_activity(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_capital_call(
-    OpsCapitalCall self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_capital_call(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_commitment(
-    OpsCommitment self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_commitment(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_comms_draft(
-    OpsCommsDraft self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_comms_draft(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_comms_log(
-    OpsCommsLog self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_comms_log(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_company(
-    OpsCompany self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_company(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_contact(
-    OpsContact self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_contact(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_deal(OpsDeal self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_deal(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_document(
-    OpsDocument self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_document(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_document_link(
-    OpsDocumentLink self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_document_link(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_entity(
-    OpsEntity self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_entity(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_filing(
-    OpsFiling self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_filing(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_finance_decision(
-    OpsFinanceDecision self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_finance_decision(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_gov_decision(
-    OpsGovDecision self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_gov_decision(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_gov_record(
-    OpsGovRecord self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_gov_record(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_holding(
-    OpsHolding self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_holding(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_knowledge_entry(
-    OpsKnowledgeEntry self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_knowledge_entry(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_membership(
-    OpsMembership self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_membership(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_movement(
-    OpsMovement self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_movement(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_officer(
-    OpsOfficer self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_officer(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_opportunity(
-    OpsOpportunity self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_opportunity(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_own_model(
-    OpsOwnModel self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_own_model(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_party(
-    OpsParty self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_party(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_plan(OpsPlan self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_plan(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_plan_step(
-    OpsPlanStep self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_plan_step(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_shareholder(
-    OpsShareholder self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_shareholder(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_task(OpsTask self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_task(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_ops_workflow(
-    OpsWorkflow self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_ops_workflow(self, serializer);
   }
 
   @protected
@@ -50665,597 +39818,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_ops_account(
-    List<OpsAccount> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_account(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_account_balance(
-    List<OpsAccountBalance> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_account_balance(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_activity(
-    List<OpsActivity> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_activity(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_approval(
-    List<OpsApproval> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_approval(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_attachment(
-    List<OpsAttachment> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_attachment(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_audit_event(
-    List<OpsAuditEvent> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_audit_event(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_capital_call(
-    List<OpsCapitalCall> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_capital_call(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_chat_line(
-    List<OpsChatLine> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_chat_line(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_commitment(
-    List<OpsCommitment> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_commitment(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_comms_draft(
-    List<OpsCommsDraft> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_comms_draft(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_comms_log(
-    List<OpsCommsLog> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_comms_log(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_company(
-    List<OpsCompany> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_company(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_contact(
-    List<OpsContact> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_contact(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_deal(List<OpsDeal> self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_deal(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_document(
-    List<OpsDocument> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_document(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_document_link(
-    List<OpsDocumentLink> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_document_link(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_document_version(
-    List<OpsDocumentVersion> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_document_version(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_entity(
-    List<OpsEntity> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_entity(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_export_file(
-    List<OpsExportFile> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_export_file(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_filing(
-    List<OpsFiling> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_filing(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_finance_decision(
-    List<OpsFinanceDecision> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_finance_decision(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_gov_decision(
-    List<OpsGovDecision> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_gov_decision(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_gov_record(
-    List<OpsGovRecord> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_gov_record(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_helm_memory(
-    List<OpsHelmMemory> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_helm_memory(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_helm_message(
-    List<OpsHelmMessage> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_helm_message(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_helm_outcome(
-    List<OpsHelmOutcome> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_helm_outcome(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_helm_plan_step(
-    List<OpsHelmPlanStep> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_helm_plan_step(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_helm_proposal(
-    List<OpsHelmProposal> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_helm_proposal(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_helm_source(
-    List<OpsHelmSource> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_helm_source(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_helm_thread(
-    List<OpsHelmThread> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_helm_thread(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_helm_tool(
-    List<OpsHelmTool> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_helm_tool(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_holding(
-    List<OpsHolding> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_holding(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_invitation(
-    List<OpsInvitation> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_invitation(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_knowledge_entry(
-    List<OpsKnowledgeEntry> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_knowledge_entry(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_membership(
-    List<OpsMembership> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_membership(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_movement(
-    List<OpsMovement> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_movement(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_notification(
-    List<OpsNotification> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_notification(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_officer(
-    List<OpsOfficer> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_officer(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_opportunity(
-    List<OpsOpportunity> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_opportunity(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_party(
-    List<OpsParty> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_party(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_plan(List<OpsPlan> self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_plan(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_plan_step(
-    List<OpsPlanStep> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_plan_step(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_recent_item(
-    List<OpsRecentItem> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_recent_item(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_record_kind(
-    List<OpsRecordKind> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_record_kind(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_record_ref(
-    List<OpsRecordRef> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_record_ref(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_shareholder(
-    List<OpsShareholder> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_shareholder(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_task(List<OpsTask> self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_task(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_team_member(
-    List<OpsTeamMember> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_team_member(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_workflow(
-    List<OpsWorkflow> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_workflow(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_ops_workflow_run(
-    List<OpsWorkflowRun> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_ops_workflow_run(item, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_list_overnight_item(
     List<OvernightItem> self,
     SseSerializer serializer,
@@ -52009,868 +40571,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_ops_account(OpsAccount self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.entityId, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.currency, serializer);
-    sse_encode_String(self.institution, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_account_balance(
-    OpsAccountBalance self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.accountId, serializer);
-    sse_encode_String(self.balance, serializer);
-    sse_encode_String(self.currency, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_activity(OpsActivity self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_opt_String(self.contactId, serializer);
-    sse_encode_opt_String(self.companyId, serializer);
-    sse_encode_opt_String(self.opportunityId, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.bodyEn, serializer);
-    sse_encode_String(self.bodyFr, serializer);
-    sse_encode_opt_String(self.occurredAt, serializer);
-    sse_encode_opt_String(self.authorMemberId, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_approval(OpsApproval self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.subjectType, serializer);
-    sse_encode_String(self.subjectId, serializer);
-    sse_encode_opt_String(self.requestedByMemberId, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_opt_String(self.decidedByMemberId, serializer);
-    sse_encode_opt_String(self.decidedAt, serializer);
-    sse_encode_String(self.note, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_attachment(OpsAttachment self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.name, serializer);
-    sse_encode_list_prim_u_8_strict(self.bytes, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_audit_event(
-    OpsAuditEvent self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_opt_String(self.actorUserId, serializer);
-    sse_encode_String(self.action, serializer);
-    sse_encode_String(self.entityType, serializer);
-    sse_encode_opt_String(self.entityId, serializer);
-    sse_encode_String(self.detail, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_capital_call(
-    OpsCapitalCall self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.commitmentId, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_String(self.amount, serializer);
-    sse_encode_String(self.currency, serializer);
-    sse_encode_String(self.dueDate, serializer);
-    sse_encode_String(self.reference, serializer);
-    sse_encode_opt_String(self.receivedAt, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_chat_line(OpsChatLine self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.role, serializer);
-    sse_encode_String(self.content, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_commitment(OpsCommitment self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.partyId, serializer);
-    sse_encode_String(self.entityId, serializer);
-    sse_encode_String(self.committed, serializer);
-    sse_encode_String(self.called, serializer);
-    sse_encode_String(self.currency, serializer);
-    sse_encode_opt_String(self.nextCallDate, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_comms_draft(
-    OpsCommsDraft self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.channel, serializer);
-    sse_encode_String(self.subject, serializer);
-    sse_encode_String(self.bodyEn, serializer);
-    sse_encode_String(self.bodyFr, serializer);
-    sse_encode_String(self.toAddress, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_opt_String(self.recordedAt, serializer);
-    sse_encode_opt_String(self.authorMemberId, serializer);
-    sse_encode_String(self.origin, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_comms_log(OpsCommsLog self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.channel, serializer);
-    sse_encode_String(self.direction, serializer);
-    sse_encode_String(self.counterparty, serializer);
-    sse_encode_opt_String(self.occurredAt, serializer);
-    sse_encode_String(self.summaryEn, serializer);
-    sse_encode_String(self.summaryFr, serializer);
-    sse_encode_opt_String(self.loggedByMemberId, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_company(OpsCompany self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_String(self.domain, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.notesEn, serializer);
-    sse_encode_String(self.notesFr, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_contact(OpsContact self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_opt_String(self.companyId, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_String(self.email, serializer);
-    sse_encode_String(self.phone, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_String(self.dedupeKey, serializer);
-    sse_encode_opt_String(self.mergedIntoId, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_deal(OpsDeal self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.entityId, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.stage, serializer);
-    sse_encode_opt_String(self.counterpartyPartyId, serializer);
-    sse_encode_opt_String(self.value, serializer);
-    sse_encode_String(self.currency, serializer);
-    sse_encode_opt_String(self.targetDate, serializer);
-    sse_encode_opt_String(self.ownerMemberId, serializer);
-    sse_encode_String(self.notesEn, serializer);
-    sse_encode_String(self.notesFr, serializer);
-    sse_encode_opt_String(self.holdingId, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_document(OpsDocument self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_String(self.folderPath, serializer);
-    sse_encode_list_String(self.tags, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_opt_String(self.currentVersionId, serializer);
-    sse_encode_opt_String(self.contentHash, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_opt_String(self.updatedAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_document_link(
-    OpsDocumentLink self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.documentId, serializer);
-    sse_encode_String(self.entityType, serializer);
-    sse_encode_String(self.entityId, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_document_version(
-    OpsDocumentVersion self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.documentId, serializer);
-    sse_encode_u_32(self.versionNo, serializer);
-    sse_encode_String(self.storagePath, serializer);
-    sse_encode_String(self.content, serializer);
-    sse_encode_opt_String(self.contentHash, serializer);
-    sse_encode_opt_String(self.authorMemberId, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_door(OpsDoor self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_bool(self.needsOrganization, serializer);
-    sse_encode_list_ops_membership(self.memberships, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_entity(OpsEntity self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.legalName, serializer);
-    sse_encode_String(self.legalForm, serializer);
-    sse_encode_String(self.jurisdiction, serializer);
-    sse_encode_opt_String(self.parentEntityId, serializer);
-    sse_encode_opt_String(self.ownershipPct, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_export_file(
-    OpsExportFile self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.name, serializer);
-    sse_encode_String(self.mime, serializer);
-    sse_encode_String(self.text, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_filing(OpsFiling self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.entityId, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.jurisdiction, serializer);
-    sse_encode_String(self.dueAt, serializer);
-    sse_encode_opt_String(self.filedAt, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_String(self.displayStatus, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_finance_decision(
-    OpsFinanceDecision self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_opt_String(self.entityId, serializer);
-    sse_encode_opt_String(self.dealId, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_String(self.bodyEn, serializer);
-    sse_encode_String(self.bodyFr, serializer);
-    sse_encode_opt_String(self.decidedAt, serializer);
-    sse_encode_opt_String(self.authorMemberId, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_gov_decision(
-    OpsGovDecision self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.entityId, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_opt_String(self.decidedAt, serializer);
-    sse_encode_String(self.resolutionEn, serializer);
-    sse_encode_String(self.resolutionFr, serializer);
-    sse_encode_opt_String(self.recordId, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_gov_record(OpsGovRecord self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.entityId, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_opt_String(self.recordDate, serializer);
-    sse_encode_opt_String(self.documentId, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_draft(OpsHelmDraft self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.kind, serializer);
-    sse_encode_opt_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_String(self.bodyEn, serializer);
-    sse_encode_String(self.bodyFr, serializer);
-    sse_encode_String(self.toAddress, serializer);
-    sse_encode_String(self.channel, serializer);
-    sse_encode_opt_String(self.mailto, serializer);
-    sse_encode_opt_String(self.versionId, serializer);
-    sse_encode_list_ops_helm_plan_step(self.steps, serializer);
-    sse_encode_opt_String(self.crisisReply, serializer);
-    sse_encode_bool(self.others, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_memory(
-    OpsHelmMemory self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.key, serializer);
-    sse_encode_String(self.value, serializer);
-    sse_encode_String(self.scope, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_message(
-    OpsHelmMessage self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.role, serializer);
-    sse_encode_String(self.content, serializer);
-    sse_encode_opt_String(self.at, serializer);
-    sse_encode_opt_String(self.messageId, serializer);
-    sse_encode_list_ops_helm_outcome(self.outcomes, serializer);
-    sse_encode_list_ops_helm_source(self.sources, serializer);
-    sse_encode_opt_box_autoadd_i_32(self.feedback, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_outcome(
-    OpsHelmOutcome self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.toolId, serializer);
-    sse_encode_bool(self.ok, serializer);
-    sse_encode_String(self.summaryEn, serializer);
-    sse_encode_String(self.summaryFr, serializer);
-    sse_encode_opt_String(self.refTable, serializer);
-    sse_encode_opt_String(self.refId, serializer);
-    sse_encode_opt_String(self.proposalId, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_opt_String(self.error, serializer);
-    sse_encode_bool(self.undone, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_plan_step(
-    OpsHelmPlanStep self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.title, serializer);
-    sse_encode_i_32(self.offsetDays, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_proposal(
-    OpsHelmProposal self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_opt_String(self.memberId, serializer);
-    sse_encode_String(self.toolId, serializer);
-    sse_encode_String(self.summaryEn, serializer);
-    sse_encode_String(self.summaryFr, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_String(self.origin, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_opt_String(self.decidedAt, serializer);
-    sse_encode_opt_String(self.error, serializer);
-    sse_encode_bool(self.mayConfirm, serializer);
-    sse_encode_bool(self.mayDismiss, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_reply(OpsHelmReply self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.kind, serializer);
-    sse_encode_opt_String(self.threadId, serializer);
-    sse_encode_String(self.reply, serializer);
-    sse_encode_bool(self.others, serializer);
-    sse_encode_opt_String(self.messageId, serializer);
-    sse_encode_list_ops_helm_outcome(self.outcomes, serializer);
-    sse_encode_list_ops_helm_source(self.sources, serializer);
-    sse_encode_list_String(self.suggests, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_settled(
-    OpsHelmSettled self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.proposalId, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_opt_String(self.error, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_source(
-    OpsHelmSource self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.toolId, serializer);
-    sse_encode_u_32(self.count, serializer);
-    sse_encode_String(self.table, serializer);
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.label, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_summary(
-    OpsHelmSummary self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.scope, serializer);
-    sse_encode_String(self.stats, serializer);
-    sse_encode_String(self.intro, serializer);
-    sse_encode_String(self.source, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_thread(
-    OpsHelmThread self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_opt_String(self.updatedAt, serializer);
-    sse_encode_bool(self.local, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_tool(OpsHelmTool self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.risk, serializer);
-    sse_encode_opt_String(self.module, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_tools(OpsHelmTools self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.role, serializer);
-    sse_encode_String(self.tier, serializer);
-    sse_encode_list_ops_helm_tool(self.tools, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_helm_turn(OpsHelmTurn self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.kind, serializer);
-    sse_encode_bool(self.others, serializer);
-    sse_encode_opt_String(self.crisisReply, serializer);
-    sse_encode_list_ops_chat_line(self.lines, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_holding(OpsHolding self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.entityId, serializer);
-    sse_encode_opt_String(self.partyId, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_opt_String(self.quantity, serializer);
-    sse_encode_opt_String(self.cost, serializer);
-    sse_encode_opt_String(self.value, serializer);
-    sse_encode_String(self.currency, serializer);
-    sse_encode_opt_String(self.asOf, serializer);
-    sse_encode_opt_String(self.sourceDealId, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_home(OpsHome self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_list_ops_task(self.tasksDueToday, serializer);
-    sse_encode_list_ops_task(self.tasksOverdue, serializer);
-    sse_encode_list_ops_approval(self.approvalsWaiting, serializer);
-    sse_encode_list_ops_opportunity(self.openOpportunities, serializer);
-    sse_encode_list_ops_recent_item(self.recentRecords, serializer);
-    sse_encode_list_ops_filing(self.upcomingFilings, serializer);
-    sse_encode_u_32(self.unreadNotifications, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_invitation(OpsInvitation self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.email, serializer);
-    sse_encode_String(self.role, serializer);
-    sse_encode_list_String(self.grantedModules, serializer);
-    sse_encode_opt_String(self.accessExpiresAt, serializer);
-    sse_encode_opt_String(self.expiresAt, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_knowledge_entry(
-    OpsKnowledgeEntry self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.bodyEn, serializer);
-    sse_encode_String(self.bodyFr, serializer);
-    sse_encode_list_String(self.tags, serializer);
-    sse_encode_opt_String(self.reviewedAt, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_opt_String(self.updatedAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_membership(OpsMembership self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.organizationId, serializer);
-    sse_encode_String(self.memberId, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_String(self.legalName, serializer);
-    sse_encode_String(self.country, serializer);
-    sse_encode_String(self.defaultLocale, serializer);
-    sse_encode_String(self.role, serializer);
-    sse_encode_list_String(self.grantedModules, serializer);
-    sse_encode_opt_String(self.accessExpiresAt, serializer);
-    sse_encode_bool(self.expired, serializer);
-    sse_encode_bool(self.closing, serializer);
-    sse_encode_opt_String(self.purgeAfter, serializer);
-    sse_encode_bool(self.manages, serializer);
-    sse_encode_list_String(self.modulesRead, serializer);
-    sse_encode_list_String(self.modulesWritten, serializer);
-    sse_encode_list_String(self.modulesDeleted, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_movement(OpsMovement self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.accountId, serializer);
-    sse_encode_String(self.amount, serializer);
-    sse_encode_String(self.currency, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_opt_String(self.bookedAt, serializer);
-    sse_encode_String(self.memo, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_notification(
-    OpsNotification self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.titleEn, serializer);
-    sse_encode_String(self.titleFr, serializer);
-    sse_encode_String(self.bodyEn, serializer);
-    sse_encode_String(self.bodyFr, serializer);
-    sse_encode_String(self.routeLink, serializer);
-    sse_encode_opt_String(self.readAt, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_officer(OpsOfficer self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.entityId, serializer);
-    sse_encode_String(self.partyId, serializer);
-    sse_encode_String(self.role, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_opt_String(self.appointedAt, serializer);
-    sse_encode_opt_String(self.resignedAt, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_opportunity(
-    OpsOpportunity self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.companyId, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_String(self.stage, serializer);
-    sse_encode_opt_String(self.value, serializer);
-    sse_encode_String(self.currency, serializer);
-    sse_encode_opt_String(self.expectedClose, serializer);
-    sse_encode_opt_String(self.ownerMemberId, serializer);
-    sse_encode_opt_String(self.closedAt, serializer);
-    sse_encode_opt_String(self.lostReason, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_own_model(OpsOwnModel self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.url, serializer);
-    sse_encode_String(self.model, serializer);
-    sse_encode_bool(self.hasKey, serializer);
-    sse_encode_bool(self.cloud, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_party(OpsParty self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_String(self.partyType, serializer);
-    sse_encode_String(self.contactName, serializer);
-    sse_encode_String(self.contactEmail, serializer);
-    sse_encode_String(self.contactPhone, serializer);
-    sse_encode_opt_String(self.crmCompanyId, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_plan(OpsPlan self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_String(self.origin, serializer);
-    sse_encode_opt_String(self.activatedAt, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_plan_step(OpsPlanStep self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.planId, serializer);
-    sse_encode_u_32(self.position, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_u_32(self.offsetDays, serializer);
-    sse_encode_opt_String(self.defaultAssigneeMemberId, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_recent_item(
-    OpsRecentItem self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_String(self.at, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_record_kind(
-    OpsRecordKind self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.kind, serializer);
-    sse_encode_String(self.table, serializer);
-    sse_encode_list_String(self.modules, serializer);
-    sse_encode_bool(self.linkable, serializer);
-    sse_encode_bool(self.approvable, serializer);
-    sse_encode_list_String(self.reach, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_record_ref(OpsRecordRef self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_shareholder(
-    OpsShareholder self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.entityId, serializer);
-    sse_encode_String(self.partyId, serializer);
-    sse_encode_String(self.shareClass, serializer);
-    sse_encode_String(self.shareCount, serializer);
-    sse_encode_opt_String(self.ownershipPct, serializer);
-    sse_encode_opt_String(self.asOf, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_task(OpsTask self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_opt_String(self.assigneeMemberId, serializer);
-    sse_encode_opt_String(self.dueAt, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_String(self.priority, serializer);
-    sse_encode_opt_String(self.sourceType, serializer);
-    sse_encode_opt_String(self.sourceId, serializer);
-    sse_encode_opt_box_autoadd_u_32(self.recurrenceEvery, serializer);
-    sse_encode_String(self.recurrenceUnit, serializer);
-    sse_encode_opt_String(self.recurrenceUntil, serializer);
-    sse_encode_bool(self.overdue, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_team_member(
-    OpsTeamMember self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.userId, serializer);
-    sse_encode_String(self.email, serializer);
-    sse_encode_String(self.displayName, serializer);
-    sse_encode_String(self.role, serializer);
-    sse_encode_list_String(self.grantedModules, serializer);
-    sse_encode_opt_String(self.accessExpiresAt, serializer);
-    sse_encode_opt_String(self.joinedAt, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_workflow(OpsWorkflow self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.title, serializer);
-    sse_encode_list_String(self.steps, serializer);
-    sse_encode_opt_box_autoadd_u_32(self.recurrenceEvery, serializer);
-    sse_encode_String(self.recurrenceUnit, serializer);
-    sse_encode_opt_String(self.recurrenceUntil, serializer);
-    sse_encode_bool(self.active, serializer);
-    sse_encode_opt_String(self.createdAt, serializer);
-    sse_encode_bool(self.pendingSync, serializer);
-    sse_encode_opt_String(self.syncError, serializer);
-  }
-
-  @protected
-  void sse_encode_ops_workflow_run(
-    OpsWorkflowRun self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.workflowId, serializer);
-    sse_encode_opt_String(self.firedAt, serializer);
-    sse_encode_String(self.status, serializer);
-    sse_encode_opt_String(self.error, serializer);
-    sse_encode_opt_String(self.subjectType, serializer);
-    sse_encode_opt_String(self.subjectId, serializer);
-    sse_encode_opt_String(self.createdBy, serializer);
-  }
-
-  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -53199,32 +40899,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_mira_unsent(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_ops_membership(
-    OpsMembership? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_ops_membership(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_ops_own_model(
-    OpsOwnModel? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_ops_own_model(self, serializer);
     }
   }
 
@@ -54534,10 +42208,6 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
   /// Forgets the member's own model and its key.
   Future<void> clearHrAdvisorOwnModel() => RustLib.instance.api
       .crateApiCoreDutivaCoreClearHrAdvisorOwnModel(that: this);
-
-  /// Forgets the member's own model and its key.
-  Future<void> clearOpsHelmOwnModel() => RustLib.instance.api
-      .crateApiCoreDutivaCoreClearOpsHelmOwnModel(that: this);
 
   /// Forgets the person's own model and its key; the conversations kept
   /// here go too when `forget_talks`.
@@ -55862,831 +43532,6 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
   Future<NotesInbox> notes() =>
       RustLib.instance.api.crateApiCoreDutivaCoreNotes(that: this);
 
-  /// An account's balance: the exact sum of its stored movements, in its currency (offline). A record, not a ledger: what was booked here.
-  Future<String> opsAccountBalance({required String accountId}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsAccountBalance(
-        that: this,
-        accountId: accountId,
-      );
-
-  /// Every account's balance at once (offline): the exact sum of each one's stored movements, in its currency, for each account the member reaches.
-  Future<List<OpsAccountBalance>> opsAccountBalances() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsAccountBalances(that: this);
-
-  /// The accounts, by name (offline).
-  Future<List<OpsAccount>> opsAccounts() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsAccounts(that: this);
-
-  /// Activates a draft or proposed plan starting on `start` (`YYYY-MM-DD`): each step becomes a task, due `offset_days` after the start, assigned to its default, sourced to the step. Its id.
-  Future<List<String>> opsActivatePlan({
-    required String id,
-    required String start,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsActivatePlan(
-    that: this,
-    id: id,
-    start: start,
-  );
-
-  /// The organization the member works in: the one chosen, else the first.
-  Future<OpsMembership?> opsActiveMembership() => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsActiveMembership(that: this);
-
-  /// The organization's activities, latest first (offline).
-  Future<List<OpsActivity>> opsActivities() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsActivities(that: this);
-
-  /// Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), its text kept with it (at most 1 MiB) and its hash computed here; it becomes the document's current version. Its id.
-  Future<String> opsAddDocumentVersion({
-    required String documentId,
-    required String storagePath,
-    required String content,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsAddDocumentVersion(
-    that: this,
-    documentId: documentId,
-    storagePath: storagePath,
-    content: content,
-  );
-
-  /// OPS: how far the organization lets Helm go, kind by kind
-  /// (only the kinds it lowers).
-  Future<List<AgentCap>> opsAgentCeiling() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsAgentCeiling(that: this);
-
-  /// The approvals, pending first, then newest (offline).
-  Future<List<OpsApproval>> opsApprovals() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsApprovals(that: this);
-
-  /// The organization's audit trail, newest first (owners and admins; the latest 200 as the last sync read them).
-  Future<List<OpsAuditEvent>> opsAuditEvents() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsAuditEvents(that: this);
-
-  /// Takes back the active organization's closing (an owner, before its purge; online).
-  Future<OpsDoor> opsCancelCloseOrganization() => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsCancelCloseOrganization(that: this);
-
-  /// The capital calls, by due day (offline).
-  Future<List<OpsCapitalCall>> opsCapitalCalls() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsCapitalCalls(that: this);
-
-  /// Closes the active organization (its owner, typing its name; online): purged in 30 days unless cancelled.
-  Future<OpsDoor> opsCloseOrganization({required String confirmName}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsCloseOrganization(
-        that: this,
-        confirmName: confirmName,
-      );
-
-  /// The commitments, each with `called` the exact sum of its received calls (offline).
-  Future<List<OpsCommitment>> opsCommitments() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsCommitments(that: this);
-
-  /// The organization's comms drafts, newest first (offline).
-  Future<List<OpsCommsDraft>> opsCommsDrafts() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsCommsDrafts(that: this);
-
-  /// The organization's comms log, latest first (offline).
-  Future<List<OpsCommsLog>> opsCommsLog() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsCommsLog(that: this);
-
-  /// The `mailto:` that hands a draft to the member's own mail, to its `to_address` (blank: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
-  Future<String> opsCommsMailto({required String id, required String lang}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsCommsMailto(
-        that: this,
-        id: id,
-        lang: lang,
-      );
-
-  /// The organization's companies, by name (offline).
-  Future<List<OpsCompany>> opsCompanies() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsCompanies(that: this);
-
-  /// The organization's contacts, by name (offline); merged ones are kept as history, not listed.
-  Future<List<OpsContact>> opsContacts() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsContacts(that: this);
-
-  /// Creates the member's organization (self-serve); they are its owner and work in it.
-  Future<OpsDoor> opsCreateOrganization({required String name}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsCreateOrganization(that: this, name: name);
-
-  /// The deals, newest first (offline).
-  Future<List<OpsDeal>> opsDeals() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsDeals(that: this);
-
-  /// Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
-  Future<void> opsDecideApproval({
-    required String id,
-    required bool approve,
-    required String note,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsDecideApproval(
-    that: this,
-    id: id,
-    approve: approve,
-    note: note,
-  );
-
-  /// Deletes the member's Ops account (online), then forgets this device's copy; the organizations it leaves closing.
-  Future<List<String>> opsDeleteAccount() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsDeleteAccount(that: this);
-
-  /// The member's organizations that keep their account (offline): those they alone own while others still belong, open ones only, as the door last read each team. After a `last_owner` refusal the door has just been read again, so these are the ones the server named.
-  Future<List<OpsMembership>> opsDeleteAccountBlockers() => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsDeleteAccountBlockers(that: this);
-
-  /// Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
-  Future<void> opsDeleteRecord({required String kind, required String id}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsDeleteRecord(
-        that: this,
-        kind: kind,
-        id: id,
-      );
-
-  /// Other documents with the same content as this one (a warning; never merged).
-  Future<List<String>> opsDocumentDuplicates({required String id}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsDocumentDuplicates(that: this, id: id);
-
-  /// The links from documents to records (offline).
-  Future<List<OpsDocumentLink>> opsDocumentLinks() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsDocumentLinks(that: this);
-
-  /// A document's versions, by number (offline).
-  Future<List<OpsDocumentVersion>> opsDocumentVersions({
-    required String documentId,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsDocumentVersions(
-    that: this,
-    documentId: documentId,
-  );
-
-  /// The documents, the latest changed first (offline).
-  Future<List<OpsDocument>> opsDocuments() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsDocuments(that: this);
-
-  /// The documents linked to a record (offline): records surface their documents by link.
-  Future<List<OpsDocument>> opsDocumentsFor({
-    required String entityType,
-    required String entityId,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsDocumentsFor(
-    that: this,
-    entityType: entityType,
-    entityId: entityId,
-  );
-
-  /// The door (online): claims any invitation waiting for this email, then reads the member's organizations and each one's team.
-  Future<OpsDoor> opsDoor() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsDoor(that: this);
-
-  /// The entities, by legal name (offline).
-  Future<List<OpsEntity>> opsEntities() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsEntities(that: this);
-
-  /// Everything the member reaches in the active organization, from the device's copy as of the last sync and what waits to be sent, as one JSON document (offline): the organization's profile, the member, the team, each module's records by table (money as exact decimal text beside its currency, dates as stored), their notifications, and the trail for owners and admins. No other organization's rows, no key or token. The trail's `export` row goes on the next sync. `lang` (`fr`, else English) words the note.
-  Future<String> opsExport({required String lang}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsExport(that: this, lang: lang);
-
-  /// Each table the member reaches that holds a record, as one CSV file (`crm_companies.csv`; offline; RFC 4180, a header of every column, `id` first; a list or an object as its JSON): the same rows as [`Core::ops_export`], one export for the trail.
-  Future<List<OpsExportFile>> opsExportCsv() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsExportCsv(that: this);
-
-  /// The filings, by due day (offline).
-  Future<List<OpsFiling>> opsFilings() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsFilings(that: this);
-
-  /// The decision journal, latest first (offline).
-  Future<List<OpsFinanceDecision>> opsFinanceDecisions() => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsFinanceDecisions(that: this);
-
-  /// The governance decisions, latest first (offline).
-  Future<List<OpsGovDecision>> opsGovDecisions() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsGovDecisions(that: this);
-
-  /// The minute book, latest first (offline).
-  Future<List<OpsGovRecord>> opsGovRecords() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsGovRecords(that: this);
-
-  /// Where Helm thinks on this device: `dutiva`, `device` or `own`.
-  Future<String> opsHelmBrain() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmBrain(that: this);
-
-  /// Clears a conversation's messages and keeps it (a server one online).
-  Future<void> opsHelmClearThread({required String threadId}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsHelmClearThread(that: this, threadId: threadId);
-
-  /// Confirms one of Helm's proposals (online): the server runs it under the confirmer's session.
-  Future<OpsHelmSettled> opsHelmConfirm({required String proposalId}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsHelmConfirm(that: this, proposalId: proposalId);
-
-  /// Deletes a conversation (a server one online; one kept here is forgotten).
-  Future<void> opsHelmDeleteThread({required String threadId}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmDeleteThread(
-        that: this,
-        threadId: threadId,
-      );
-
-  /// Dismisses one of Helm's proposals (online); nothing runs.
-  Future<OpsHelmSettled> opsHelmDismiss({required String proposalId}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsHelmDismiss(that: this, proposalId: proposalId);
-
-  /// A comms draft from what it is for (online), handed to the member's own mail; nothing transmits.
-  Future<OpsHelmDraft> opsHelmDraftComms({
-    required String purpose,
-    String? contactId,
-    String? toAddress,
-    String? channel,
-    required String lang,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmDraftComms(
-    that: this,
-    purpose: purpose,
-    contactId: contactId,
-    toAddress: toAddress,
-    channel: channel,
-    lang: lang,
-  );
-
-  /// A document draft from its title and a brief (online).
-  Future<OpsHelmDraft> opsHelmDraftDocument({
-    required String title,
-    required String brief,
-    String? documentKind,
-    String? folderPath,
-    required String lang,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmDraftDocument(
-    that: this,
-    title: title,
-    brief: brief,
-    documentKind: documentKind,
-    folderPath: folderPath,
-    lang: lang,
-  );
-
-  /// A proposed plan with its steps from a goal (online).
-  Future<OpsHelmDraft> opsHelmDraftPlan({
-    required String goal,
-    String? title,
-    required String lang,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmDraftPlan(
-    that: this,
-    goal: goal,
-    title: title,
-    lang: lang,
-  );
-
-  /// The member's rating of an assistant turn: 1, -1 (with a reason) or 0 (online).
-  Future<void> opsHelmFeedback({
-    required String threadId,
-    required String messageId,
-    required int rating,
-    String? reason,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmFeedback(
-    that: this,
-    threadId: threadId,
-    messageId: messageId,
-    rating: rating,
-    reason: reason,
-  );
-
-  /// Forgets a memory Helm proposed (online).
-  Future<void> opsHelmForgetMemory({required String id}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsHelmForgetMemory(that: this, id: id);
-
-  /// Reads a server conversation's history again (online).
-  Future<List<OpsHelmMessage>> opsHelmHistory({required String threadId}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmHistory(
-        that: this,
-        threadId: threadId,
-      );
-
-  /// The proposals waiting for a person, newest first (offline).
-  Future<List<OpsHelmProposal>> opsHelmInbox() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmInbox(that: this);
-
-  /// Keeps a memory Helm proposed (online).
-  Future<void> opsHelmKeepMemory({required String id}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsHelmKeepMemory(that: this, id: id);
-
-  /// Files a reply from this device's model in the conversation kept here.
-  Future<OpsHelmReply> opsHelmLocalAnswer({
-    String? threadId,
-    required String text,
-    required String reply,
-    required List<String> fileNames,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmLocalAnswer(
-    that: this,
-    threadId: threadId,
-    text: text,
-    reply: reply,
-    fileNames: fileNames,
-  );
-
-  /// The turn for a model on this device (or the fixed reply for a crisis turn).
-  Future<OpsHelmTurn> opsHelmLocalTurn({
-    String? threadId,
-    required String text,
-    required String lang,
-    required List<OpsAttachment> files,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmLocalTurn(
-    that: this,
-    threadId: threadId,
-    text: text,
-    lang: lang,
-    files: files,
-  );
-
-  /// A conversation's messages as kept here (offline).
-  Future<List<OpsHelmMessage>> opsHelmMessages({required String threadId}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmMessages(
-        that: this,
-        threadId: threadId,
-      );
-
-  /// The member's own model for Helm, if set.
-  Future<OpsOwnModel?> opsHelmOwnModel() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmOwnModel(that: this);
-
-  /// The models an own address offers ("Find it for me").
-  Future<List<String>> opsHelmOwnProbe({required String url, String? key}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmOwnProbe(
-        that: this,
-        url: url,
-        key: key,
-      );
-
-  /// Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
-  Future<List<OpsHelmProposal>> opsHelmProposals() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmProposals(that: this);
-
-  /// Reads the member's server conversations again (online).
-  Future<List<OpsHelmThread>> opsHelmRefreshThreads() => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsHelmRefreshThreads(that: this);
-
-  /// Asks Helm again for a server conversation's last answer (online).
-  Future<OpsHelmReply> opsHelmRegenerate({
-    required String threadId,
-    required String lang,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmRegenerate(
-    that: this,
-    threadId: threadId,
-    lang: lang,
-  );
-
-  /// Renames a conversation (a server one online).
-  Future<void> opsHelmRenameThread({
-    required String threadId,
-    required String title,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmRenameThread(
-    that: this,
-    threadId: threadId,
-    title: title,
-  );
-
-  /// Up to three memories Helm proposes from a conversation (online); drafts until kept.
-  Future<List<OpsHelmMemory>> opsHelmReviewMemories({
-    required String threadId,
-    required String lang,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmReviewMemories(
-    that: this,
-    threadId: threadId,
-    lang: lang,
-  );
-
-  /// Sends the member's words to Helm where he thinks (`dutiva` or `own`), with any files; a crisis turn goes nowhere.
-  Future<OpsHelmReply> opsHelmSend({
-    String? threadId,
-    required String text,
-    required String lang,
-    required List<OpsAttachment> files,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmSend(
-    that: this,
-    threadId: threadId,
-    text: text,
-    lang: lang,
-    files: files,
-  );
-
-  /// The organization's or a module's summary: the server's counts, worded (online).
-  Future<OpsHelmSummary> opsHelmSummary({
-    required String scope,
-    required String lang,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmSummary(
-    that: this,
-    scope: scope,
-    lang: lang,
-  );
-
-  /// The member's conversations with Helm, newest first (offline).
-  Future<List<OpsHelmThread>> opsHelmThreads() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmThreads(that: this);
-
-  /// What this member's Helm is told of: role, tier and tools (online).
-  Future<OpsHelmTools> opsHelmTools() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmTools(that: this);
-
-  /// Undoes the drafts of an assistant turn while each is as written (online); how many went back.
-  Future<int> opsHelmUndo({
-    required String threadId,
-    required String messageId,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsHelmUndo(
-    that: this,
-    threadId: threadId,
-    messageId: messageId,
-  );
-
-  /// The holdings (offline).
-  Future<List<OpsHolding>> opsHoldings() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsHoldings(that: this);
-
-  /// Home as of `now` (RFC 3339 with the member's offset; blank for this moment in UTC): the member's tasks due that day and those late, approvals they may decide, open opportunities, the records changed last, filings due within 30 days or late, unread notifications. From stored rows only, within the member's reach.
-  Future<OpsHome> opsHome({required String now}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsHome(that: this, now: now);
-
-  /// The note that invites `email` into the active organization as `role`, as a `mailto:` for the inviter's own mail, in `lang`'s words (`fr`, else English): the organization, the role, where to sign in ([`OPS_SIGN_IN_URL`]) and with which address. Offline; Ops sends nothing.
-  Future<String> opsInvitationMailto({
-    required String email,
-    required String role,
-    required String lang,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsInvitationMailto(
-    that: this,
-    email: email,
-    role: role,
-    lang: lang,
-  );
-
-  /// The active organization's open invitations (online; owners and admins).
-  Future<List<OpsInvitation>> opsInvitations() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsInvitations(that: this);
-
-  /// Invites an address into the active organization (online; owners and admins; `ops_invite`): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the note ([`Core::ops_invitation_mailto`]) to the inviter's own mail. The invitation's id.
-  Future<String> opsInvite({
-    required String email,
-    required String role,
-    required List<String> modules,
-    String? accessExpiresAt,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsInvite(
-    that: this,
-    email: email,
-    role: role,
-    modules: modules,
-    accessExpiresAt: accessExpiresAt,
-  );
-
-  /// The knowledge entries, by title (offline).
-  Future<List<OpsKnowledgeEntry>> opsKnowledge() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsKnowledge(that: this);
-
-  /// Leaves the active organization (online; an expired member may too); its records leave this device.
-  Future<OpsDoor> opsLeaveOrganization() => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsLeaveOrganization(that: this);
-
-  /// Records a filing filed, on `on` (today when blank): a member's record that it was filed, not a certification. Final.
-  Future<void> opsMarkFilingFiled({required String id, String? on_}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsMarkFilingFiled(that: this, id: id, on_: on_);
-
-  /// Marks a knowledge entry reviewed now (offline, queued).
-  Future<void> opsMarkKnowledgeReviewed({required String id}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsMarkKnowledgeReviewed(that: this, id: id);
-
-  /// Marks a notification read (offline, queued).
-  Future<void> opsMarkNotificationRead({required String id}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsMarkNotificationRead(that: this, id: id);
-
-  /// The organizations this member belongs to, as last read (offline); an expired one included, flagged.
-  Future<List<OpsMembership>> opsMemberships() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsMemberships(that: this);
-
-  /// Merges a contact into another (offline, queued): `from` points at `into` and its activities move there. Nothing is deleted.
-  Future<void> opsMergeContact({required String from, required String into}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsMergeContact(
-        that: this,
-        from: from,
-        into: into,
-      );
-
-  /// Moves a step to `position` (from 1; past the end is the end) and renumbers its plan 1, 2, 3… (offline, queued).
-  Future<void> opsMovePlanStep({required String id, required int position}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsMovePlanStep(
-        that: this,
-        id: id,
-        position: position,
-      );
-
-  /// The movements, latest booked first (offline).
-  Future<List<OpsMovement>> opsMovements() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsMovements(that: this);
-
-  /// The member's own id in the active organization (what an assignee or an author names), as the last sync read the team.
-  Future<String?> opsMyMemberId() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsMyMemberId(that: this);
-
-  /// The member's notifications, newest first (offline).
-  Future<List<OpsNotification>> opsNotifications() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsNotifications(that: this);
-
-  /// The directors and officers (offline): serving ones first.
-  Future<List<OpsOfficer>> opsOfficers() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsOfficers(that: this);
-
-  /// The organization's opportunities, newest first (offline).
-  Future<List<OpsOpportunity>> opsOpportunities() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsOpportunities(that: this);
-
-  /// The parties, by name (offline).
-  Future<List<OpsParty>> opsParties() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsParties(that: this);
-
-  /// A plan's steps, in order (offline).
-  Future<List<OpsPlanStep>> opsPlanSteps({required String planId}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsPlanSteps(that: this, planId: planId);
-
-  /// The plans, newest first (offline).
-  Future<List<OpsPlan>> opsPlans() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsPlans(that: this);
-
-  /// Records that a draft went out, as the member attests (now, or the time given): `sent_recorded`, final.
-  Future<void> opsRecordCommsSent({required String id, String? at}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsRecordCommsSent(that: this, id: id, at: at);
-
-  /// Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
-  Future<List<OpsRecordKind>> opsRecordKinds() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsRecordKinds(that: this);
-
-  /// What a person would call a stored record of `table`, if it is here and the member reaches it (offline): an approval's subject, a link.
-  Future<String?> opsRecordTitle({required String table, required String id}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsRecordTitle(
-        that: this,
-        table: table,
-        id: id,
-      );
-
-  /// The stored records of a table the member reaches, each with what a person would call it, by that title (offline): what a link or an approval offers. A merged contact is left out.
-  Future<List<OpsRecordRef>> opsRecordsOf({required String table}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsRecordsOf(that: this, table: table);
-
-  /// Removes someone from the active organization (online; owners and admins; the last owner stays).
-  Future<void> opsRemoveMember({required String userId}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsRemoveMember(that: this, userId: userId);
-
-  /// Asks for an approval of a record (offline, queued): pending, the member its requester. A subject the member reaches must be stored here. Its id.
-  Future<String> opsRequestApproval({
-    required String subjectType,
-    required String subjectId,
-    required String note,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsRequestApproval(
-    that: this,
-    subjectType: subjectType,
-    subjectId: subjectId,
-    note: note,
-  );
-
-  /// Saves an account (offline, queued); its currency is fixed once it has movements.
-  Future<String> opsSaveAccount({required OpsAccount a}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsSaveAccount(that: this, a: a);
-
-  /// Logs an activity (offline, queued); its links must be stored here.
-  Future<String> opsSaveActivity({required OpsActivity a}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveActivity(that: this, a: a);
-
-  /// Saves a capital call (offline, queued) in its commitment's currency; received, it is dated and counts toward `called`, which may not pass `committed`.
-  Future<String> opsSaveCapitalCall({required OpsCapitalCall c}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveCapitalCall(that: this, c: c);
-
-  /// Saves a commitment (offline, queued). `called` is never sent; the commitment can't drop below what has been received, nor change currency once called.
-  Future<String> opsSaveCommitment({required OpsCommitment c}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveCommitment(that: this, c: c);
-
-  /// Saves a comms draft (offline, queued): `draft ⇄ approved`, or `dismissed`. A recorded or dismissed draft is final; `sent_recorded` comes only from [`Core::ops_record_comms_sent`].
-  Future<String> opsSaveCommsDraft({required OpsCommsDraft d}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveCommsDraft(that: this, d: d);
-
-  /// Logs a correspondence (offline, queued).
-  Future<String> opsSaveCommsLog({required OpsCommsLog l}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveCommsLog(that: this, l: l);
-
-  /// Saves a company (offline, queued).
-  Future<String> opsSaveCompany({required OpsCompany c}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsSaveCompany(that: this, c: c);
-
-  /// Saves a contact (offline, queued); its dedupe key is made here and another unmerged contact with the same one is refused.
-  Future<String> opsSaveContact({required OpsContact c}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsSaveContact(that: this, c: c);
-
-  /// Saves a deal (offline, queued): its stage moves among the open ones or to `closed` or `passed`, which stay.
-  Future<String> opsSaveDeal({required OpsDeal d}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsSaveDeal(that: this, d: d);
-
-  /// Saves a document's details (offline, queued); its versions come from [`Core::ops_add_document_version`].
-  Future<String> opsSaveDocument({required OpsDocument d}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveDocument(that: this, d: d);
-
-  /// Links a document to a record (offline, queued), once.
-  Future<String> opsSaveDocumentLink({required OpsDocumentLink l}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveDocumentLink(that: this, l: l);
-
-  /// Saves an entity (offline, queued); its parent never makes a cycle.
-  Future<String> opsSaveEntity({required OpsEntity e}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsSaveEntity(that: this, e: e);
-
-  /// Saves a filing (offline, queued). A new one is `upcoming` (blank) or `filed` (on `filed_at`, today when blank); a held one keeps its status, which only the sweep moves by date ([`Core::ops_mark_filing_filed`] records it filed, [`Core::ops_unfile_filing`] takes that back); a filed one is edited only once taken back.
-  Future<String> opsSaveFiling({required OpsFiling f}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsSaveFiling(that: this, f: f);
-
-  /// Writes a decision journal entry (offline, queued), in the member's own words.
-  Future<String> opsSaveFinanceDecision({required OpsFinanceDecision d}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsSaveFinanceDecision(
-        that: this,
-        d: d,
-      );
-
-  /// Saves a governance decision (offline, queued).
-  Future<String> opsSaveGovDecision({required OpsGovDecision d}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveGovDecision(that: this, d: d);
-
-  /// Saves a minute-book record (offline, queued): `draft → final → archived`; a final one never returns to draft.
-  Future<String> opsSaveGovRecord({required OpsGovRecord r}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveGovRecord(that: this, r: r);
-
-  /// Saves a holding (offline, queued); its position's amounts exact.
-  Future<String> opsSaveHolding({required OpsHolding h}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsSaveHolding(that: this, h: h);
-
-  /// Saves a knowledge entry (offline, queued); nothing returns to draft.
-  Future<String> opsSaveKnowledge({required OpsKnowledgeEntry k}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveKnowledge(that: this, k: k);
-
-  /// Books a movement (offline, queued): signed, never zero, in its account's currency.
-  Future<String> opsSaveMovement({required OpsMovement m}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveMovement(that: this, m: m);
-
-  /// Saves a director or officer (offline, queued); a resignation is not before the appointment.
-  Future<String> opsSaveOfficer({required OpsOfficer o}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsSaveOfficer(that: this, o: o);
-
-  /// Saves an opportunity (offline, queued). Its stage moves among `lead`, `qualified` and `proposal`, then to `won` or `lost`, which stay; `closed_at` is stamped on closing; a reason only when lost.
-  Future<String> opsSaveOpportunity({required OpsOpportunity o}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveOpportunity(that: this, o: o);
-
-  /// Saves a party (offline, queued). Its CRM company, when the member reaches relationships, must be stored here.
-  Future<String> opsSaveParty({required OpsParty p}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsSaveParty(that: this, p: p);
-
-  /// Saves a plan (offline, queued): `draft ⇄ proposed`, `active → completed`, anything but archived to `archived`. Activating is [`Core::ops_activate_plan`].
-  Future<String> opsSavePlan({required OpsPlan p}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsSavePlan(that: this, p: p);
-
-  /// Saves a plan's step (offline, queued); a new one at position 0 goes after the last. Two steps never share a place.
-  Future<String> opsSavePlanStep({required OpsPlanStep s}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSavePlanStep(that: this, s: s);
-
-  /// Saves a shareholding (offline, queued); the count is exact.
-  Future<String> opsSaveShareholder({required OpsShareholder h}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveShareholder(that: this, h: h);
-
-  /// Saves a task (offline, queued). A new one is open, in progress or blocked; done and cancelled are final.
-  Future<String> opsSaveTask({required OpsTask t}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsSaveTask(that: this, t: t);
-
-  /// Saves a workflow (offline, queued): its steps in order, its recurrence, whether it fires.
-  Future<String> opsSaveWorkflow({required OpsWorkflow w}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsSaveWorkflow(that: this, w: w);
-
-  /// OPS: sets the organization's ceiling (an admin's). `rejected`
-  /// (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
-  Future<List<AgentCap>> opsSetAgentCeiling({required List<AgentCap> caps}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsSetAgentCeiling(
-        that: this,
-        caps: caps,
-      );
-
-  /// Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
-  Future<void> opsSetDisplayName({required String name}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsSetDisplayName(that: this, name: name);
-
-  /// Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
-  Future<void> opsSetRole({
-    required String userId,
-    required String role,
-    required List<String> modules,
-    String? accessExpiresAt,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsSetRole(
-    that: this,
-    userId: userId,
-    role: role,
-    modules: modules,
-    accessExpiresAt: accessExpiresAt,
-  );
-
-  /// Moves a task to another status (offline, queued), as a save would.
-  Future<void> opsSetTaskStatus({required String id, required String status}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsSetTaskStatus(
-        that: this,
-        id: id,
-        status: status,
-      );
-
-  /// The shareholders, largest holding first (offline).
-  Future<List<OpsShareholder>> opsShareholders() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsShareholders(that: this);
-
-  /// Fires an active workflow by hand (online; Work's write; `ops_start_workflow`), about one linkable record or none: what waits is sent first, then the server writes the run and an open task per step, sourced to the run, which are read back. The run's id.
-  Future<String> opsStartWorkflow({
-    required String workflowId,
-    String? subjectType,
-    String? subjectId,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsStartWorkflow(
-    that: this,
-    workflowId: workflowId,
-    subjectType: subjectType,
-    subjectId: subjectId,
-  );
-
-  /// The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
-  Future<List<OpsTask>> opsTasks() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsTasks(that: this);
-
-  /// The active organization's team, by role then joining (offline).
-  Future<List<OpsTeamMember>> opsTeam() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsTeam(that: this);
-
-  /// Takes back a filing's filed mark (offline, queued): `upcoming` again, its filed day cleared; the sweep re-dates it on its next pass.
-  Future<void> opsUnfileFiling({required String id}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreOpsUnfileFiling(that: this, id: id);
-
-  /// Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
-  Future<void> opsUpdateOrganization({
-    String? name,
-    String? legalName,
-    String? country,
-    String? defaultLocale,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpsUpdateOrganization(
-    that: this,
-    name: name,
-    legalName: legalName,
-    country: country,
-    defaultLocale: defaultLocale,
-  );
-
-  /// Withdraws an open invitation (online; owners and admins).
-  Future<void> opsWithdrawInvitation({required String id}) => RustLib
-      .instance
-      .api
-      .crateApiCoreDutivaCoreOpsWithdrawInvitation(that: this, id: id);
-
-  /// The workflows' latest runs, newest first, as the server wrote them.
-  Future<List<OpsWorkflowRun>> opsWorkflowRuns() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsWorkflowRuns(that: this);
-
-  /// The workflows, by title (offline).
-  Future<List<OpsWorkflow>> opsWorkflows() =>
-      RustLib.instance.api.crateApiCoreDutivaCoreOpsWorkflows(that: this);
-
   /// What changed overnight, in `lang` (`en` or `fr`), at most five.
   Future<List<OvernightItem>> overnight({required String lang}) => RustLib
       .instance
@@ -57397,29 +44242,6 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
     that: this,
     day: day,
     feeling: feeling,
-  );
-
-  /// Works in another of the member's organizations.
-  Future<void> setOpsActiveOrganization({required String organizationId}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreSetOpsActiveOrganization(
-        that: this,
-        organizationId: organizationId,
-      );
-
-  /// Chooses where Helm thinks on this device; never synced.
-  Future<void> setOpsHelmBrain({required String brain}) => RustLib.instance.api
-      .crateApiCoreDutivaCoreSetOpsHelmBrain(that: this, brain: brain);
-
-  /// Keeps the member's own model for Helm (its key, if typed, stays in the vault).
-  Future<void> setOpsHelmOwnModel({
-    required String url,
-    required String model,
-    String? key,
-  }) => RustLib.instance.api.crateApiCoreDutivaCoreSetOpsHelmOwnModel(
-    that: this,
-    url: url,
-    model: model,
-    key: key,
   );
 
   /// Keeps the person's own model and key or token (`Some("")` forgets

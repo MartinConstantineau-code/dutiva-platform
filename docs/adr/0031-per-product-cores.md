@@ -659,6 +659,16 @@ methods. The monolithic compatibility methods remain while migration
 continues, so this adds the product-native surface without a breaking change
 or expected WebAssembly change.
 
+2026-12-05 — Ops leaves the monolithic compatibility surface. Core's Ops
+constructor and product methods are crate-private implementation details;
+the public core surface is `OpsCore`. Flutter's monolith loses `openOps` and
+the Ops methods; adapter records, conversions and mirrors move into
+`api/ops.rs` and generate as product-owned Dart types. UniFFI's monolith
+loses the same constructor and methods while `OpsCore` remains. Ops's
+measured WebAssembly runtime is 4,944,883 bytes (gzip 1,749,865), 1,651,188
+bytes below the typed-stub measurement of 6,596,071. The facade still
+delegates internally to `Core`; that seam and other products remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

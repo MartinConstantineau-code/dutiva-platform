@@ -66,7 +66,7 @@ class RustLibOps extends BaseEntrypoint<RustLibOpsApi, RustLibOpsApiImpl, RustLi
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 9815481;
+  int get rustContentHash => 652200713;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -668,6 +668,60 @@ abstract class RustLibOpsApi extends BaseApi {
     required String email,
     required String code,
   });
+
+  Future<OpsAccount> crateApiOpsOpsAccountDefault();
+
+  Future<OpsActivity> crateApiOpsOpsActivityDefault();
+
+  Future<OpsCapitalCall> crateApiOpsOpsCapitalCallDefault();
+
+  Future<OpsCommitment> crateApiOpsOpsCommitmentDefault();
+
+  Future<OpsCommsDraft> crateApiOpsOpsCommsDraftDefault();
+
+  Future<OpsCommsLog> crateApiOpsOpsCommsLogDefault();
+
+  Future<OpsCompany> crateApiOpsOpsCompanyDefault();
+
+  Future<OpsContact> crateApiOpsOpsContactDefault();
+
+  Future<OpsDeal> crateApiOpsOpsDealDefault();
+
+  Future<OpsDocument> crateApiOpsOpsDocumentDefault();
+
+  Future<OpsDocumentLink> crateApiOpsOpsDocumentLinkDefault();
+
+  Future<OpsEntity> crateApiOpsOpsEntityDefault();
+
+  Future<OpsFiling> crateApiOpsOpsFilingDefault();
+
+  Future<OpsFinanceDecision> crateApiOpsOpsFinanceDecisionDefault();
+
+  Future<OpsGovDecision> crateApiOpsOpsGovDecisionDefault();
+
+  Future<OpsGovRecord> crateApiOpsOpsGovRecordDefault();
+
+  Future<OpsHolding> crateApiOpsOpsHoldingDefault();
+
+  Future<OpsKnowledgeEntry> crateApiOpsOpsKnowledgeEntryDefault();
+
+  Future<OpsMovement> crateApiOpsOpsMovementDefault();
+
+  Future<OpsOfficer> crateApiOpsOpsOfficerDefault();
+
+  Future<OpsOpportunity> crateApiOpsOpsOpportunityDefault();
+
+  Future<OpsParty> crateApiOpsOpsPartyDefault();
+
+  Future<OpsPlan> crateApiOpsOpsPlanDefault();
+
+  Future<OpsPlanStep> crateApiOpsOpsPlanStepDefault();
+
+  Future<OpsShareholder> crateApiOpsOpsShareholderDefault();
+
+  Future<OpsTask> crateApiOpsOpsTaskDefault();
+
+  Future<OpsWorkflow> crateApiOpsOpsWorkflowDefault();
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_OpsCore;
 
@@ -5224,6 +5278,519 @@ class RustLibOpsApiImpl extends RustLibOpsApiImplPlatform implements RustLibOpsA
 
   TaskConstMeta get kCrateApiOpsOpsCoreVerifyCodeConstMeta =>
       const TaskConstMeta(debugName: "OpsCore_verify_code", argNames: ["that", "email", "code"]);
+
+  @override
+  Future<OpsAccount> crateApiOpsOpsAccountDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 163, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_account, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsAccountDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsAccountDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_account_default", argNames: []);
+
+  @override
+  Future<OpsActivity> crateApiOpsOpsActivityDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 164, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_activity, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsActivityDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsActivityDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_activity_default", argNames: []);
+
+  @override
+  Future<OpsCapitalCall> crateApiOpsOpsCapitalCallDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 165, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_capital_call, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsCapitalCallDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsCapitalCallDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_capital_call_default", argNames: []);
+
+  @override
+  Future<OpsCommitment> crateApiOpsOpsCommitmentDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 166, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_commitment, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsCommitmentDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsCommitmentDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_commitment_default", argNames: []);
+
+  @override
+  Future<OpsCommsDraft> crateApiOpsOpsCommsDraftDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 167, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_comms_draft, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsCommsDraftDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsCommsDraftDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_comms_draft_default", argNames: []);
+
+  @override
+  Future<OpsCommsLog> crateApiOpsOpsCommsLogDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 168, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_comms_log, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsCommsLogDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsCommsLogDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_comms_log_default", argNames: []);
+
+  @override
+  Future<OpsCompany> crateApiOpsOpsCompanyDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 169, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_company, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsCompanyDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsCompanyDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_company_default", argNames: []);
+
+  @override
+  Future<OpsContact> crateApiOpsOpsContactDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 170, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_contact, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsContactDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsContactDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_contact_default", argNames: []);
+
+  @override
+  Future<OpsDeal> crateApiOpsOpsDealDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 171, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_deal, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsDealDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsDealDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_deal_default", argNames: []);
+
+  @override
+  Future<OpsDocument> crateApiOpsOpsDocumentDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 172, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_document, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsDocumentDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsDocumentDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_document_default", argNames: []);
+
+  @override
+  Future<OpsDocumentLink> crateApiOpsOpsDocumentLinkDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 173, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_document_link, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsDocumentLinkDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsDocumentLinkDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_document_link_default", argNames: []);
+
+  @override
+  Future<OpsEntity> crateApiOpsOpsEntityDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 174, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_entity, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsEntityDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsEntityDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_entity_default", argNames: []);
+
+  @override
+  Future<OpsFiling> crateApiOpsOpsFilingDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 175, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_filing, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsFilingDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsFilingDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_filing_default", argNames: []);
+
+  @override
+  Future<OpsFinanceDecision> crateApiOpsOpsFinanceDecisionDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 176, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_finance_decision, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsFinanceDecisionDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsFinanceDecisionDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_finance_decision_default", argNames: []);
+
+  @override
+  Future<OpsGovDecision> crateApiOpsOpsGovDecisionDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 177, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_gov_decision, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsGovDecisionDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsGovDecisionDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_gov_decision_default", argNames: []);
+
+  @override
+  Future<OpsGovRecord> crateApiOpsOpsGovRecordDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 178, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_gov_record, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsGovRecordDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsGovRecordDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_gov_record_default", argNames: []);
+
+  @override
+  Future<OpsHolding> crateApiOpsOpsHoldingDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 179, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_holding, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsHoldingDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsHoldingDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_holding_default", argNames: []);
+
+  @override
+  Future<OpsKnowledgeEntry> crateApiOpsOpsKnowledgeEntryDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 180, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_knowledge_entry, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsKnowledgeEntryDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsKnowledgeEntryDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_knowledge_entry_default", argNames: []);
+
+  @override
+  Future<OpsMovement> crateApiOpsOpsMovementDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 181, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_movement, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsMovementDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsMovementDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_movement_default", argNames: []);
+
+  @override
+  Future<OpsOfficer> crateApiOpsOpsOfficerDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 182, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_officer, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsOfficerDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsOfficerDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_officer_default", argNames: []);
+
+  @override
+  Future<OpsOpportunity> crateApiOpsOpsOpportunityDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 183, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_opportunity, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsOpportunityDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsOpportunityDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_opportunity_default", argNames: []);
+
+  @override
+  Future<OpsParty> crateApiOpsOpsPartyDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 184, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_party, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsPartyDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsPartyDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_party_default", argNames: []);
+
+  @override
+  Future<OpsPlan> crateApiOpsOpsPlanDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 185, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_plan, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsPlanDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsPlanDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_plan_default", argNames: []);
+
+  @override
+  Future<OpsPlanStep> crateApiOpsOpsPlanStepDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 186, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_plan_step, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsPlanStepDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsPlanStepDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_plan_step_default", argNames: []);
+
+  @override
+  Future<OpsShareholder> crateApiOpsOpsShareholderDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 187, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_shareholder, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsShareholderDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsShareholderDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_shareholder_default", argNames: []);
+
+  @override
+  Future<OpsTask> crateApiOpsOpsTaskDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 188, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_task, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsTaskDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsTaskDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_task_default", argNames: []);
+
+  @override
+  Future<OpsWorkflow> crateApiOpsOpsWorkflowDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 189, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_ops_workflow, decodeErrorData: null),
+        constMeta: kCrateApiOpsOpsWorkflowDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpsOpsWorkflowDefaultConstMeta =>
+      const TaskConstMeta(debugName: "ops_workflow_default", argNames: []);
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_OpsCore => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpsCore;
