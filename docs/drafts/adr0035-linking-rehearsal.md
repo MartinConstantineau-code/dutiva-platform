@@ -204,6 +204,23 @@ synthetic data:
   sign-in;
 - a written list of anything the provider cannot prove.
 
+## First mock lifecycle rehearsal result (2026-12-05)
+
+`tool/rehearse_keycloak_lifecycle.py` ran the mock product verifier against a
+fresh disposable local Keycloak realm with synthetic users only. Twelve of
+thirteen checks passed: initial linking, idempotent retry, collision refusal,
+federated sign-in resolution, distinct second-product subjects, cross-product
+replay rejection, scope-creep rejection, explicit unlink/relink, product-scoped
+erasure, central-erasure containment and stopped federated sign-in after
+central-user deletion.
+
+The remaining check did **not** pass: Keycloak exposed zero manageable consent
+records for the direct-grant automation. This does not prove Keycloak cannot
+support revocation; it proves the automation has not yet demonstrated the
+browser authorization-code/consent lifecycle. The next rehearsal must use a
+real browser PKCE flow and prove provider-side revocation before the lifecycle
+can be marked passed.
+
 ## Remaining provider-specific gates
 
 Local Keycloak has already passed pairwise subject issuance, claim
