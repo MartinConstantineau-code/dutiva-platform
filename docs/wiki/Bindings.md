@@ -4,7 +4,9 @@ Back to [Home](Home.md). Two adapters expose the same core: one for the
 Flutter apps, one for native Swift and Kotlin clients. Neither holds a
 rule; each converts types and errors. Most of the surface still calls the
 monolithic `dutiva_core::Core`; Library is no longer on that surface at all.
-Its product objects call the owned `dutiva_core::LibraryCore` facade
+Careers also has a product object over its owned facade while its monolithic
+compatibility methods remain. Their product objects call the owned
+`dutiva_core::LibraryCore` and `dutiva_core::CareersCore` facades
 (ADR-0031).
 
 ## The parity rule
@@ -145,8 +147,9 @@ width 80, and the repo's format check is at 100.
   generator.
 - **It is still the monolithic native slice** for the other products while
   ADR-0031 moves product by product. Library's shelf/own surface is only on
-  its owned `LibraryCore` product object; the crate itself still depends on
-  `all-products` and `preview`.
+  its owned `LibraryCore` product object. Careers' product surface is also on
+  its owned `CareersCore` object while its monolithic compatibility methods
+  remain; the crate itself still depends on `all-products` and `preview`.
 - **Library's facade records, Wellness's extracted exact-shape records, HR's
   extracted exact-shape records, Careers', Press', Sentinel's, Ops' and
   Invest's exact-shape facade records, the shared assistant-autonomy records and the

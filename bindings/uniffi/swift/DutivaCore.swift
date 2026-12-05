@@ -867,6 +867,1183 @@ public func FfiConverterTypeAssistantListener_lower(_ value: AssistantListener) 
 
 
 /**
+ * Careers' product core (ADR-0031). Thread-safe; hold one for the app's
+ * lifetime. This is Careers' owned facade; the monolithic [`DutivaCore`]
+ * remains while the other products and compatibility surface move.
+ */
+public protocol CareersCoreProtocol: AnyObject, Sendable {
+
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+    func acceptLink(url: String) throws
+
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+    func agentApprove(id: String) throws  -> AgentProposal
+
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+    func agentAsk() throws  -> AgentRun
+
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+    func agentDecline(id: String) throws  -> AgentProposal
+
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+    func agentLater(id: String, days: UInt32) throws  -> AgentProposal
+
+    /**
+     * What became of every decided proposal, newest first.
+     */
+    func agentLog(limit: UInt32) throws  -> [AgentProposal]
+
+    /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+    func agentMute(id: String) throws  -> AgentSettings
+
+    /**
+     * What waits for the person, oldest first.
+     */
+    func agentProposals() throws  -> [AgentProposal]
+
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+    func agentRun() throws  -> AgentRun
+
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+    func agentSetAct(kind: String, on: Bool) throws  -> AgentSettings
+
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+    func agentSetLevel(level: String) throws  -> AgentSettings
+
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+    func agentSetPaused(paused: Bool) throws  -> AgentSettings
+
+    /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+    func agentSetWeekly(day: UInt32?) throws  -> AgentSettings
+
+    /**
+     * The person's choices for this app's assistant.
+     */
+    func agentSettings() throws  -> AgentSettings
+
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+    func agentUndo(id: String) throws  -> AgentProposal
+
+    /**
+     * Suggests that kind (an action) again.
+     */
+    func agentUnmute(action: String) throws  -> AgentSettings
+
+    /**
+     * The packages the agent prepared, newest first.
+     */
+    func careersAgentApplications() throws  -> [CareersAgentApplication]
+
+    /**
+     * Asks the agent to search now (online).
+     */
+    func careersAgentScan() throws  -> CareersAgentScan
+
+    /**
+     * The job-search agent's settings, as last read.
+     */
+    func careersAgentSettings() throws  -> CareersAgentSettings
+
+    /**
+     * Skips a package still waiting, queued.
+     */
+    func careersAgentSkip(id: String) throws
+
+    /**
+     * Approves a package waiting for review (online); its new status.
+     */
+    func careersAgentSubmit(id: String) throws  -> String
+
+    /**
+     * The candidate's applications, newest first (offline).
+     */
+    func careersApplications() throws  -> [CareersApplication]
+
+    /**
+     * Applies to a posting open on `today`, queued; an empty `resume`
+     * sends the profile's. The application's id.
+     */
+    func careersApply(postingId: String, coverLetter: String?, resume: String, today: String) throws  -> String
+
+    /**
+     * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
+     */
+    func careersBoard(filter: CareersBoardFilter, today: String) throws  -> [CareersPosting]
+
+    /**
+     * The board's filter choices, from the postings open on `today`.
+     */
+    func careersBoardFacets(today: String) throws  -> CareersFacets
+
+    /**
+     * Where Claire thinks: `dutiva`, `device` or `own`.
+     */
+    func careersClaireBrain() throws  -> String
+
+    /**
+     * Files a device model's reply, kept on this device only.
+     */
+    func careersClaireLocalAnswer(threadId: String?, text: String, reply: String) throws  -> CareersClaireReply
+
+    /**
+     * A turn for a model on this device; a crisis turn has no lines.
+     */
+    func careersClaireLocalTurn(threadId: String?, text: String, lang: String) throws  -> CareersClaireTurn
+
+    /**
+     * One conversation's messages, oldest first.
+     */
+    func careersClaireMessages(threadId: String) throws  -> [CareersClaireMessage]
+
+    /**
+     * The candidate's own model, if one is kept.
+     */
+    func careersClaireOwnModel() throws  -> CareersOwnModel?
+
+    /**
+     * The models an address serves.
+     */
+    func careersClaireOwnProbe(url: String, key: String?) throws  -> [String]
+
+    /**
+     * Reads Claire's conversations on Dutiva's server again (online).
+     */
+    func careersClaireRefresh() throws
+
+    /**
+     * Sends the candidate's words to Claire; a crisis turn goes nowhere.
+     */
+    func careersClaireSend(threadId: String?, text: String, lang: String) throws  -> CareersClaireReply
+
+    /**
+     * Whether a local model may read the candidate's profile.
+     */
+    func careersClaireSharesProfile() throws  -> Bool
+
+    /**
+     * Claire's conversations, newest first.
+     */
+    func careersClaireThreads() throws  -> [CareersClaireThread]
+
+    /**
+     * The candidate agrees, in the consent wording of `version`, to
+     * applications sent on their behalf, up to `daily_cap` a day.
+     */
+    func careersConsentAutoSubmit(version: String, dailyCap: UInt32) throws
+
+    /**
+     * Deletes the candidate's profile and its applications (online).
+     */
+    func careersDeleteProfile() throws
+
+    /**
+     * Everything the candidate has here, as one JSON file (offline).
+     */
+    func careersExport() throws  -> String
+
+    /**
+     * One posting as last read; none once it has left the board.
+     */
+    func careersPosting(id: String) throws  -> CareersPosting?
+
+    /**
+     * The candidate's profile (offline); none before they make one.
+     */
+    func careersProfile() throws  -> CareersProfile?
+
+    /**
+     * Saves the agent's settings, queued.
+     */
+    func careersSaveAgentSettings(settings: CareersAgentSettings) throws
+
+    /**
+     * Saves the candidate's profile, queued; its id.
+     */
+    func careersSaveProfile(profile: CareersProfile) throws  -> String
+
+    /**
+     * One of the four tools on Dutiva's server (online).
+     */
+    func careersTool(tool: String, jobTitle: String, jobDescription: String, requirements: [String], resume: String) throws  -> CareersToolResult
+
+    /**
+     * Withdraws one of the candidate's applications, queued.
+     */
+    func careersWithdraw(id: String) throws
+
+    /**
+     * Withdraws that consent: back to review.
+     */
+    func careersWithdrawAutoSubmit() throws
+
+    /**
+     * Forgets the candidate's own model and its key.
+     */
+    func clearCareersClaireOwnModel() throws
+
+    /**
+     * Forgets one conversation kept on this device.
+     */
+    func forgetCareersClaireThread(threadId: String) throws
+
+    /**
+     * Emails a sign-in code.
+     *
+     * # Errors
+     * `Offline`, `Rejected`.
+     */
+    func requestCode(email: String) throws
+
+    /**
+     * Chooses where Claire thinks.
+     */
+    func setCareersClaireBrain(brain: String) throws
+
+    /**
+     * Keeps the candidate's own model and, if given, their key.
+     */
+    func setCareersClaireOwnModel(url: String, model: String, key: String?) throws
+
+    /**
+     * Turns sharing the profile with a local model on or off.
+     */
+    func setCareersClaireSharesProfile(on: Bool) throws
+
+    /**
+     * Signs out and erases this device's copy, unsynced entries included.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func signOut() throws
+
+    /**
+     * The signed-in email, if any. Works offline.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func signedInEmail() throws  -> String?
+
+    /**
+     * Sends queued entries in order, then refreshes the device's copy.
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`.
+     */
+    func sync() throws  -> SyncResult
+
+    /**
+     * Signs in with the emailed code.
+     *
+     * # Errors
+     * `Rejected` for a wrong or expired code.
+     */
+    func verifyCode(email: String, code: String) throws
+
+}
+/**
+ * Careers' product core (ADR-0031). Thread-safe; hold one for the app's
+ * lifetime. This is Careers' owned facade; the monolithic [`DutivaCore`]
+ * remains while the other products and compatibility surface move.
+ */
+open class CareersCore: CareersCoreProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_dutiva_uniffi_fn_clone_careerscore(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_dutiva_uniffi_fn_free_careerscore(handle, $0) }
+    }
+
+
+    /**
+     * Opens Dutiva Careers against HR's project: a candidate's own records
+     * and the public board, in a vault of its own.
+     *
+     * # Errors
+     * `StoreLocked` for a wrong or malformed key.
+     */
+public static func `open`(dbPath: String, key: Data, supabaseUrl: String, anonKey: String)throws  -> CareersCore  {
+    return try  FfiConverterTypeCareersCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_careerscore_open(
+        FfiConverterString.lower(dbPath),
+        FfiConverterData.lower(key),
+        FfiConverterString.lower(supabaseUrl),
+        FfiConverterString.lower(anonKey),uniffiCallStatus
+    )
+})
+}
+
+
+
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+open func acceptLink(url: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_accept_link(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+open func agentApprove(id: String)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_approve(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+open func agentAsk()throws  -> AgentRun  {
+    return try  FfiConverterTypeAgentRun_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_ask(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+open func agentDecline(id: String)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_decline(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+open func agentLater(id: String, days: UInt32)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_later(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterUInt32.lower(days),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * What became of every decided proposal, newest first.
+     */
+open func agentLog(limit: UInt32)throws  -> [AgentProposal]  {
+    return try  FfiConverterSequenceTypeAgentProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_log(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(limit),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+open func agentMute(id: String)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_mute(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * What waits for the person, oldest first.
+     */
+open func agentProposals()throws  -> [AgentProposal]  {
+    return try  FfiConverterSequenceTypeAgentProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_proposals(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+open func agentRun()throws  -> AgentRun  {
+    return try  FfiConverterTypeAgentRun_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_run(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+open func agentSetAct(kind: String, on: Bool)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_set_act(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterBool.lower(on),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+open func agentSetLevel(level: String)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_set_level(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(level),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+open func agentSetPaused(paused: Bool)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_set_paused(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(paused),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+open func agentSetWeekly(day: UInt32?)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_set_weekly(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionUInt32.lower(day),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The person's choices for this app's assistant.
+     */
+open func agentSettings()throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_settings(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+open func agentUndo(id: String)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_undo(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Suggests that kind (an action) again.
+     */
+open func agentUnmute(action: String)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_agent_unmute(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(action),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The packages the agent prepared, newest first.
+     */
+open func careersAgentApplications()throws  -> [CareersAgentApplication]  {
+    return try  FfiConverterSequenceTypeCareersAgentApplication.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_applications(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Asks the agent to search now (online).
+     */
+open func careersAgentScan()throws  -> CareersAgentScan  {
+    return try  FfiConverterTypeCareersAgentScan_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_scan(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The job-search agent's settings, as last read.
+     */
+open func careersAgentSettings()throws  -> CareersAgentSettings  {
+    return try  FfiConverterTypeCareersAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_settings(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Skips a package still waiting, queued.
+     */
+open func careersAgentSkip(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_skip(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Approves a package waiting for review (online); its new status.
+     */
+open func careersAgentSubmit(id: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_agent_submit(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The candidate's applications, newest first (offline).
+     */
+open func careersApplications()throws  -> [CareersApplication]  {
+    return try  FfiConverterSequenceTypeCareersApplication.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_applications(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Applies to a posting open on `today`, queued; an empty `resume`
+     * sends the profile's. The application's id.
+     */
+open func careersApply(postingId: String, coverLetter: String?, resume: String, today: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_apply(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(postingId),
+        FfiConverterOptionString.lower(coverLetter),
+        FfiConverterString.lower(resume),
+        FfiConverterString.lower(today),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
+     */
+open func careersBoard(filter: CareersBoardFilter, today: String)throws  -> [CareersPosting]  {
+    return try  FfiConverterSequenceTypeCareersPosting.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_board(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeCareersBoardFilter_lower(filter),
+        FfiConverterString.lower(today),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The board's filter choices, from the postings open on `today`.
+     */
+open func careersBoardFacets(today: String)throws  -> CareersFacets  {
+    return try  FfiConverterTypeCareersFacets_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_board_facets(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(today),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Where Claire thinks: `dutiva`, `device` or `own`.
+     */
+open func careersClaireBrain()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_brain(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Files a device model's reply, kept on this device only.
+     */
+open func careersClaireLocalAnswer(threadId: String?, text: String, reply: String)throws  -> CareersClaireReply  {
+    return try  FfiConverterTypeCareersClaireReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_local_answer(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(reply),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * A turn for a model on this device; a crisis turn has no lines.
+     */
+open func careersClaireLocalTurn(threadId: String?, text: String, lang: String)throws  -> CareersClaireTurn  {
+    return try  FfiConverterTypeCareersClaireTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_local_turn(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * One conversation's messages, oldest first.
+     */
+open func careersClaireMessages(threadId: String)throws  -> [CareersClaireMessage]  {
+    return try  FfiConverterSequenceTypeCareersClaireMessage.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_messages(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The candidate's own model, if one is kept.
+     */
+open func careersClaireOwnModel()throws  -> CareersOwnModel?  {
+    return try  FfiConverterOptionTypeCareersOwnModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The models an address serves.
+     */
+open func careersClaireOwnProbe(url: String, key: String?)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_own_probe(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Reads Claire's conversations on Dutiva's server again (online).
+     */
+open func careersClaireRefresh()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_refresh(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Sends the candidate's words to Claire; a crisis turn goes nowhere.
+     */
+open func careersClaireSend(threadId: String?, text: String, lang: String)throws  -> CareersClaireReply  {
+    return try  FfiConverterTypeCareersClaireReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_send(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Whether a local model may read the candidate's profile.
+     */
+open func careersClaireSharesProfile()throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_shares_profile(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Claire's conversations, newest first.
+     */
+open func careersClaireThreads()throws  -> [CareersClaireThread]  {
+    return try  FfiConverterSequenceTypeCareersClaireThread.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_claire_threads(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The candidate agrees, in the consent wording of `version`, to
+     * applications sent on their behalf, up to `daily_cap` a day.
+     */
+open func careersConsentAutoSubmit(version: String, dailyCap: UInt32)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_consent_auto_submit(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(version),
+        FfiConverterUInt32.lower(dailyCap),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Deletes the candidate's profile and its applications (online).
+     */
+open func careersDeleteProfile()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_delete_profile(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Everything the candidate has here, as one JSON file (offline).
+     */
+open func careersExport()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_export(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * One posting as last read; none once it has left the board.
+     */
+open func careersPosting(id: String)throws  -> CareersPosting?  {
+    return try  FfiConverterOptionTypeCareersPosting.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_posting(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * The candidate's profile (offline); none before they make one.
+     */
+open func careersProfile()throws  -> CareersProfile?  {
+    return try  FfiConverterOptionTypeCareersProfile.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_profile(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Saves the agent's settings, queued.
+     */
+open func careersSaveAgentSettings(settings: CareersAgentSettings)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_save_agent_settings(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeCareersAgentSettings_lower(settings),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Saves the candidate's profile, queued; its id.
+     */
+open func careersSaveProfile(profile: CareersProfile)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_save_profile(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeCareersProfile_lower(profile),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * One of the four tools on Dutiva's server (online).
+     */
+open func careersTool(tool: String, jobTitle: String, jobDescription: String, requirements: [String], resume: String)throws  -> CareersToolResult  {
+    return try  FfiConverterTypeCareersToolResult_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_tool(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(tool),
+        FfiConverterString.lower(jobTitle),
+        FfiConverterString.lower(jobDescription),
+        FfiConverterSequenceString.lower(requirements),
+        FfiConverterString.lower(resume),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Withdraws one of the candidate's applications, queued.
+     */
+open func careersWithdraw(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_withdraw(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Withdraws that consent: back to review.
+     */
+open func careersWithdrawAutoSubmit()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_withdraw_auto_submit(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Forgets the candidate's own model and its key.
+     */
+open func clearCareersClaireOwnModel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_clear_careers_claire_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Forgets one conversation kept on this device.
+     */
+open func forgetCareersClaireThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_forget_careers_claire_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Emails a sign-in code.
+     *
+     * # Errors
+     * `Offline`, `Rejected`.
+     */
+open func requestCode(email: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_request_code(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Chooses where Claire thinks.
+     */
+open func setCareersClaireBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_set_careers_claire_brain(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(brain),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Keeps the candidate's own model and, if given, their key.
+     */
+open func setCareersClaireOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_set_careers_claire_own_model(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterString.lower(model),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Turns sharing the profile with a local model on or off.
+     */
+open func setCareersClaireSharesProfile(on: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_set_careers_claire_shares_profile(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(on),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Signs out and erases this device's copy, unsynced entries included.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func signOut()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_sign_out(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * The signed-in email, if any. Works offline.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func signedInEmail()throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_signed_in_email(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Sends queued entries in order, then refreshes the device's copy.
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`.
+     */
+open func sync()throws  -> SyncResult  {
+    return try  FfiConverterTypeSyncResult_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_sync(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Signs in with the emailed code.
+     *
+     * # Errors
+     * `Rejected` for a wrong or expired code.
+     */
+open func verifyCode(email: String, code: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_verify_code(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),
+        FfiConverterString.lower(code),uniffiCallStatus
+    )
+}
+}
+
+
+
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCareersCore: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = CareersCore
+
+    public static func lift(_ handle: UInt64) throws -> CareersCore {
+        return CareersCore(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: CareersCore) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CareersCore {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: CareersCore, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersCore_lift(_ handle: UInt64) throws -> CareersCore {
+    return try FfiConverterTypeCareersCore.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersCore_lower(_ value: CareersCore) -> UInt64 {
+    return FfiConverterTypeCareersCore.lower(value)
+}
+
+
+
+
+
+
+/**
  * The core for one product on one device. Thread-safe; hold one for the
  * app's lifetime.
  */
@@ -74351,6 +75528,171 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_assistantlistener_on_event() != 56089) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_accept_link() != 11975) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_approve() != 56714) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_ask() != 25776) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_decline() != 45940) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_later() != 41211) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_log() != 34093) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_mute() != 59921) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_proposals() != 7403) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_run() != 4695) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_set_act() != 15145) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_set_level() != 12442) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_set_paused() != 15879) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_set_weekly() != 28494) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_settings() != 57566) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_undo() != 6373) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_agent_unmute() != 59260) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_applications() != 40299) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_scan() != 22227) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_settings() != 53049) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_skip() != 6021) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_agent_submit() != 63792) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_applications() != 27482) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_apply() != 28010) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_board() != 26877) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_board_facets() != 50262) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_brain() != 65237) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_local_answer() != 29877) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_local_turn() != 2831) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_messages() != 14028) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_own_model() != 52222) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_own_probe() != 56659) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_refresh() != 1859) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_send() != 20316) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_shares_profile() != 1796) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_claire_threads() != 64971) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_consent_auto_submit() != 52002) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_delete_profile() != 28465) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_export() != 15196) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_posting() != 34861) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_profile() != 3531) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_save_agent_settings() != 35497) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_save_profile() != 38945) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_tool() != 6097) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_withdraw() != 58296) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_withdraw_auto_submit() != 26102) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_clear_careers_claire_own_model() != 20310) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_forget_careers_claire_thread() != 55847) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_request_code() != 53036) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_set_careers_claire_brain() != 48620) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_set_careers_claire_own_model() != 41804) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_set_careers_claire_shares_profile() != 44603) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_sign_out() != 52204) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_signed_in_email() != 30113) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_sync() != 47690) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_verify_code() != 26460) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_link() != 39338) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -76797,6 +78139,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_voicecall_view() != 56665) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_careerscore_open() != 52628) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open() != 27677) {
