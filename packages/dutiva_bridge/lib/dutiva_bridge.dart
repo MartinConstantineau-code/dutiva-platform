@@ -4,7 +4,6 @@
 library;
 
 export 'src/rust/api/core.dart';
-export 'src/rust/api/wellness_voice.dart';
 export 'src/rust/frb_generated.dart' show RustLib;
 
 // A 64-bit integer is an `int` on a device and a `BigInt` in the browser;

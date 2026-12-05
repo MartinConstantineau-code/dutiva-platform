@@ -692,7 +692,7 @@ abstract class RustLibInvestApi extends BaseApi {
     required int days,
   });
 
-  Future<int> crateApiInvestInvestCoreVaultChanges({required InvestCore that});
+  Future<BigInt> crateApiInvestInvestCoreVaultChanges({required InvestCore that});
 
   Future<Uint8List> crateApiInvestInvestCoreVaultSnapshot({required InvestCore that});
 
@@ -4558,7 +4558,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
       const TaskConstMeta(debugName: "InvestCore_value_trend", argNames: ["that", "days"]);
 
   @override
-  Future<int> crateApiInvestInvestCoreVaultChanges({required InvestCore that}) {
+  Future<BigInt> crateApiInvestInvestCoreVaultChanges({required InvestCore that}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -4569,7 +4569,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
           );
           pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 134, port: port_);
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_CastedPrimitive_u_64, decodeErrorData: null),
+        codec: SseCodec(decodeSuccessData: sse_decode_u_64, decodeErrorData: null),
         constMeta: kCrateApiInvestInvestCoreVaultChangesConstMeta,
         argValues: [that],
         apiImpl: this,
@@ -4822,18 +4822,6 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   }
 
   @protected
-  int dco_decode_CastedPrimitive_i_64(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    throw UnimplementedError('Not implemented in this codec, please use the other one');
-  }
-
-  @protected
-  int dco_decode_CastedPrimitive_u_64(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    throw UnimplementedError('Not implemented in this codec, please use the other one');
-  }
-
-  @protected
   InvestCore dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerInvestCore(
     dynamic raw,
   ) {
@@ -5069,6 +5057,12 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   }
 
   @protected
+  PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_i_64(raw);
+  }
+
+  @protected
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_new_memory(raw);
@@ -5285,7 +5279,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
     if (arr.length != 19) throw Exception('unexpected arr length: expect 19 but see ${arr.length}');
     return Charter(
       state: dco_decode_String(arr[0]),
-      version: dco_decode_opt_CastedPrimitive_i_64(arr[1]),
+      version: dco_decode_opt_box_autoadd_i_64(arr[1]),
       signedAt: dco_decode_opt_String(arr[2]),
       signedName: dco_decode_opt_String(arr[3]),
       stale: dco_decode_opt_String(arr[4]),
@@ -5437,7 +5431,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
     if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return CharterWaiting(
       id: dco_decode_String(arr[0]),
-      version: dco_decode_CastedPrimitive_i_64(arr[1]),
+      version: dco_decode_i_64(arr[1]),
       effectiveAt: dco_decode_opt_String(arr[2]),
       canConfirm: dco_decode_bool(arr[3]),
       reason: dco_decode_opt_String(arr[4]),
@@ -6339,12 +6333,6 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   }
 
   @protected
-  int? dco_decode_opt_CastedPrimitive_i_64(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_CastedPrimitive_i_64(raw);
-  }
-
-  @protected
   String? dco_decode_opt_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_String(raw);
@@ -6390,6 +6378,12 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   DropLine? dco_decode_opt_box_autoadd_drop_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_drop_line(raw);
+  }
+
+  @protected
+  PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_i_64(raw);
   }
 
   @protected
@@ -7032,20 +7026,6 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   }
 
   @protected
-  int sse_decode_CastedPrimitive_i_64(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_i_64(deserializer);
-    return inner.toInt();
-  }
-
-  @protected
-  int sse_decode_CastedPrimitive_u_64(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_u_64(deserializer);
-    return inner.toInt();
-  }
-
-  @protected
   InvestCore sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerInvestCore(
     SseDeserializer deserializer,
   ) {
@@ -7323,6 +7303,12 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   }
 
   @protected
+  PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_i_64(deserializer));
+  }
+
+  @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_new_memory(deserializer));
@@ -7574,7 +7560,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   Charter sse_decode_charter(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_state = sse_decode_String(deserializer);
-    var var_version = sse_decode_opt_CastedPrimitive_i_64(deserializer);
+    var var_version = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_signedAt = sse_decode_opt_String(deserializer);
     var var_signedName = sse_decode_opt_String(deserializer);
     var var_stale = sse_decode_opt_String(deserializer);
@@ -7785,7 +7771,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   CharterWaiting sse_decode_charter_waiting(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
-    var var_version = sse_decode_CastedPrimitive_i_64(deserializer);
+    var var_version = sse_decode_i_64(deserializer);
     var var_effectiveAt = sse_decode_opt_String(deserializer);
     var var_canConfirm = sse_decode_bool(deserializer);
     var var_reason = sse_decode_opt_String(deserializer);
@@ -9220,17 +9206,6 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   }
 
   @protected
-  int? sse_decode_opt_CastedPrimitive_i_64(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_CastedPrimitive_i_64(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -9313,6 +9288,17 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_drop_line(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_i_64(deserializer));
     } else {
       return null;
     }
@@ -10094,18 +10080,6 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   }
 
   @protected
-  void sse_encode_CastedPrimitive_i_64(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_64(sseEncodeCastedPrimitiveI64(self), serializer);
-  }
-
-  @protected
-  void sse_encode_CastedPrimitive_u_64(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_u_64(sseEncodeCastedPrimitiveU64(self), serializer);
-  }
-
-  @protected
   void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerInvestCore(
     InvestCore self,
     SseSerializer serializer,
@@ -10319,6 +10293,12 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   }
 
   @protected
+  void sse_encode_box_autoadd_i_64(PlatformInt64 self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_new_memory(NewMemory self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_new_memory(self, serializer);
@@ -10496,7 +10476,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   void sse_encode_charter(Charter self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.state, serializer);
-    sse_encode_opt_CastedPrimitive_i_64(self.version, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.version, serializer);
     sse_encode_opt_String(self.signedAt, serializer);
     sse_encode_opt_String(self.signedName, serializer);
     sse_encode_opt_String(self.stale, serializer);
@@ -10616,7 +10596,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   void sse_encode_charter_waiting(CharterWaiting self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
-    sse_encode_CastedPrimitive_i_64(self.version, serializer);
+    sse_encode_i_64(self.version, serializer);
     sse_encode_opt_String(self.effectiveAt, serializer);
     sse_encode_bool(self.canConfirm, serializer);
     sse_encode_opt_String(self.reason, serializer);
@@ -11584,16 +11564,6 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   }
 
   @protected
-  void sse_encode_opt_CastedPrimitive_i_64(int? self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_CastedPrimitive_i_64(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -11673,6 +11643,16 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_drop_line(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_i_64(PlatformInt64? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_i_64(self, serializer);
     }
   }
 
@@ -13194,7 +13174,7 @@ class InvestCoreImpl extends RustOpaque implements InvestCore {
       RustLibInvest.instance.api.crateApiInvestInvestCoreValueTrend(that: this, days: days);
 
   /// How many changes the vault has taken since it opened.
-  Future<int> vaultChanges() =>
+  Future<BigInt> vaultChanges() =>
       RustLibInvest.instance.api.crateApiInvestInvestCoreVaultChanges(that: this);
 
   /// The vault's bytes at rest, still encrypted, for the browser to keep.

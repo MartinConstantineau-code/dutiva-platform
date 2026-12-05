@@ -519,6 +519,7 @@ impl Store {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The product's assistant.
     pub(crate) fn persona(&self) -> Result<&'static Persona> {
@@ -539,7 +540,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for a product without an assistant;
     /// a vault read.
-    pub fn assistant_brain(&self) -> Result<String> {
+    pub(crate) fn assistant_brain(&self) -> Result<String> {
         self.persona()?;
         self.brain_of(&SLOT)
     }
@@ -557,7 +558,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::Rejected`] `unknown_brain`, or `no_own_model` for
     /// `own` without one; a vault write.
-    pub fn set_assistant_brain(&self, brain: &str) -> Result<()> {
+    pub(crate) fn set_assistant_brain(&self, brain: &str) -> Result<()> {
         self.persona()?;
         self.set_brain_of(&SLOT, brain)
     }
@@ -567,7 +568,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for a product without an assistant;
     /// a vault read.
-    pub fn own_model(&self) -> Result<Option<OwnModel>> {
+    pub(crate) fn own_model(&self) -> Result<Option<OwnModel>> {
         self.persona()?;
         Ok(self.own_model_of(&SLOT)?.map(|m| OwnModel {
             url: m.url,
@@ -585,7 +586,7 @@ impl Core {
     /// # Errors
     /// The address's refusals; [`CoreError::InvalidMessage`] for an empty
     /// or overlong model name; a vault write.
-    pub fn set_own_model(&self, url: &str, model: &str, key: Option<String>) -> Result<()> {
+    pub(crate) fn set_own_model(&self, url: &str, model: &str, key: Option<String>) -> Result<()> {
         self.persona()?;
         self.set_own_model_of(&SLOT, url, model, key, || CoreError::InvalidMessage)
     }
@@ -596,7 +597,7 @@ impl Core {
     ///
     /// # Errors
     /// A vault write.
-    pub fn clear_own_model(&self, forget_talks: bool) -> Result<()> {
+    pub(crate) fn clear_own_model(&self, forget_talks: bool) -> Result<()> {
         self.persona()?;
         self.clear_own_model_of(&SLOT)?;
         if forget_talks {
@@ -613,7 +614,7 @@ impl Core {
     /// # Errors
     /// The address's refusals; `Rejected` `needs_key` when it refuses
     /// without one; [`CoreError::Offline`] when nothing answers.
-    pub fn own_model_probe(&self, url: &str, key: Option<String>) -> Result<Vec<String>> {
+    pub(crate) fn own_model_probe(&self, url: &str, key: Option<String>) -> Result<Vec<String>> {
         self.persona()?;
         let (base, cloud) = chat_base(url)?;
         let key = match key {
@@ -677,7 +678,7 @@ impl Core {
     /// `thread_not_found`, `dutiva_brain` (the assistant thinks on the
     /// product's server); [`CoreError::InvalidMessage`] for another
     /// language or a product without an assistant; a vault write.
-    pub fn assistant_turn(
+    pub(crate) fn assistant_turn(
         &self,
         thread_id: Option<&str>,
         text: &str,
@@ -780,7 +781,7 @@ impl Core {
     /// `Rejected` `thread_not_found` for words not in that thread;
     /// [`CoreError::Server`] `local_empty` for an empty reply; a vault
     /// write.
-    pub fn assistant_answer(
+    pub(crate) fn assistant_answer(
         &self,
         thread_id: &str,
         message_id: &str,
@@ -829,7 +830,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for words not in that thread; a vault
     /// write.
-    pub fn assistant_take_back(&self, thread_id: &str, message_id: &str) -> Result<String> {
+    pub(crate) fn assistant_take_back(&self, thread_id: &str, message_id: &str) -> Result<String> {
         self.persona()?;
         self.db().assistant_take_back(thread_id, message_id)
     }
@@ -839,7 +840,7 @@ impl Core {
     /// # Errors
     /// `Rejected` `thread_not_found` for a thread not kept here; a vault
     /// write.
-    pub fn forget_assistant_thread(&self, thread_id: &str) -> Result<()> {
+    pub(crate) fn forget_assistant_thread(&self, thread_id: &str) -> Result<()> {
         self.persona()?;
         let db = self.db();
         if !db.assistant_thread_exists(thread_id)? {
@@ -853,7 +854,7 @@ impl Core {
     ///
     /// # Errors
     /// A vault read.
-    pub fn assistant_proposals(&self, thread_id: &str) -> Result<Vec<LocalProposal>> {
+    pub(crate) fn assistant_proposals(&self, thread_id: &str) -> Result<Vec<LocalProposal>> {
         self.persona()?;
         self.db().assistant_proposals(thread_id)
     }
@@ -867,7 +868,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `proposal_not_found`, `proposal_settled`; a memory's
     /// own refusals; a vault write.
-    pub fn settle_assistant_proposal(
+    pub(crate) fn settle_assistant_proposal(
         &self,
         message_id: &str,
         index: u32,
@@ -901,7 +902,12 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for an unknown ask, language or day,
     /// or a product whose assistant has no such ask; a vault read.
-    pub fn assistant_ask(&self, kind: &str, lang: &str, today: &str) -> Result<Vec<ChatLine>> {
+    pub(crate) fn assistant_ask(
+        &self,
+        kind: &str,
+        lang: &str,
+        today: &str,
+    ) -> Result<Vec<ChatLine>> {
         let p = self.persona()?;
         let lang = check_lang(lang)?;
         let ask = self.one_off_ask(kind, lang, today)?;
@@ -926,7 +932,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::assistant_ask`]; a vault write.
-    pub fn assistant_asked(
+    pub(crate) fn assistant_asked(
         &self,
         kind: &str,
         lang: &str,
@@ -1056,7 +1062,7 @@ impl Core {
     /// [`Core::assistant_turn`]'s; `Rejected` `not_own_brain` when the
     /// assistant doesn't think on the person's own model; [`Core::call_own`]'s
     /// (the words are taken back).
-    pub fn assistant_own_send(
+    pub(crate) fn assistant_own_send(
         &self,
         thread_id: Option<&str>,
         text: &str,

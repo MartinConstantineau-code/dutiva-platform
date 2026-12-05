@@ -778,7 +778,7 @@ abstract class InvestCore implements RustOpaqueInterface {
   Future<ValueTrend> valueTrend({required int days});
 
   /// How many changes the vault has taken since it opened.
-  Future<int> vaultChanges();
+  Future<BigInt> vaultChanges();
 
   /// The vault's bytes at rest, still encrypted, for the browser to keep.
   Future<Uint8List> vaultSnapshot();

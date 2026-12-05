@@ -170,6 +170,7 @@ fn upstream(status: u16) -> CoreError {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn own_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
@@ -187,7 +188,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidMessage`] for another product; a vault read.
-    pub fn own_voice(&self) -> Result<Option<OwnVoice>> {
+    pub(crate) fn own_voice(&self) -> Result<Option<OwnVoice>> {
         self.own_product()?;
         let Some(url) = self.own_meta(URL_KEY)? else {
             return Ok(None);
@@ -214,7 +215,7 @@ impl Core {
     /// [`CoreError::Rejected`] `bad_address` / `not_private`;
     /// [`CoreError::InvalidMessage`] for no model at all, a name over 200
     /// characters, or another product; a vault write.
-    pub fn set_own_voice(
+    pub(crate) fn set_own_voice(
         &self,
         url: &str,
         key: Option<String>,
@@ -259,7 +260,7 @@ impl Core {
     /// [`CoreError::Rejected`] `no_own_voice` with no provider kept, or
     /// `no_model` for a switch whose model is not set;
     /// [`CoreError::InvalidMessage`] for another product.
-    pub fn set_own_voice_use(&self, speak: bool, listen: bool) -> Result<()> {
+    pub(crate) fn set_own_voice_use(&self, speak: bool, listen: bool) -> Result<()> {
         let Some(own) = self.own_voice()? else {
             return Err(CoreError::Rejected("no_own_voice".into()));
         };
@@ -276,7 +277,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidMessage`] for another product; a vault write.
-    pub fn clear_own_voice(&self) -> Result<()> {
+    pub(crate) fn clear_own_voice(&self) -> Result<()> {
         self.own_product()?;
         let db = self.db();
         for k in [
@@ -309,7 +310,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidMessage`] for another product.
-    pub fn voice_server_voice(&self, _lang: &str) -> Result<String> {
+    pub(crate) fn voice_server_voice(&self, _lang: &str) -> Result<String> {
         self.own_product()?;
         Ok(if self.own_speaks() {
             OWN_VOICE.to_owned()
@@ -335,7 +336,7 @@ impl Core {
     /// credit or rate-limited); [`CoreError::Offline`] when the provider
     /// doesn't answer; [`CoreError::Server`] for its other refusals;
     /// [`CoreError::InvalidMessage`] for nothing to say.
-    pub fn own_speech(&self, text: &str, lang: &str) -> Result<Vec<(String, Vec<u8>)>> {
+    pub(crate) fn own_speech(&self, text: &str, lang: &str) -> Result<Vec<(String, Vec<u8>)>> {
         let own = self.own_voice()?.filter(|o| o.speak);
         let Some(own) = own else {
             return Err(CoreError::Rejected("no_own_voice".into()));

@@ -231,12 +231,13 @@ impl Store {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Your record, newest first.
     ///
     /// # Errors
     /// Any store failure.
-    pub fn record_items(&self) -> Result<Vec<RecordItem>> {
+    pub(crate) fn record_items(&self) -> Result<Vec<RecordItem>> {
         self.db().record_items()
     }
 
@@ -245,7 +246,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for an unknown kind, an empty or long
     /// name, a long note, a malformed date, or a product without a record.
-    pub fn add_record_item(
+    pub(crate) fn add_record_item(
         &self,
         kind: &str,
         title: &str,
@@ -283,7 +284,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for an item that is gone.
-    pub fn share_record_item(&self, id: &str, shared: bool) -> Result<()> {
+    pub(crate) fn share_record_item(&self, id: &str, shared: bool) -> Result<()> {
         self.db().change_item(id, "mira_shared", shared)
     }
 
@@ -291,7 +292,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for an item that is gone.
-    pub fn remove_record_item(&self, id: &str) -> Result<()> {
+    pub(crate) fn remove_record_item(&self, id: &str) -> Result<()> {
         self.db().change_item(id, "deleted", true)
     }
 
@@ -300,7 +301,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn member_name(&self) -> Result<Option<String>> {
+    pub(crate) fn member_name(&self) -> Result<Option<String>> {
         if self.remote.domain() != "wellness" {
             return Ok(None);
         }

@@ -1217,6 +1217,7 @@ fn words(s: Option<&String>) -> Option<String> {
     s.map(|r| r.trim().to_string()).filter(|r| !r.is_empty())
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn trades_only(&self) -> Result<()> {
         if self.remote.domain() == "invest" {
@@ -1259,7 +1260,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for a bad time or another product; a
     /// store failure.
-    pub fn trades(&self, now: &str) -> Result<TradesView> {
+    pub(crate) fn trades(&self, now: &str) -> Result<TradesView> {
         self.trades_only()?;
         let now = if now.is_empty() {
             OffsetDateTime::now_utc()
@@ -1277,7 +1278,7 @@ impl Core {
     /// `invalid_mode`, `invalid_order_type`, `limit_price_required`,
     /// `invalid_symbol`, `invalid_asset_class`, `account_not_found`; the
     /// online errors.
-    pub fn draft_trade(&self, t: &NewTrade) -> Result<String> {
+    pub(crate) fn draft_trade(&self, t: &NewTrade) -> Result<String> {
         self.trades_only()?;
         let symbol = checked_symbol(&t.symbol)?;
         let class = checked_class(&t.asset_class)?;
@@ -1336,7 +1337,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected`: `order_not_found`, `order_not_open`; the online errors.
-    pub fn approve_trade(&self, id: &str) -> Result<()> {
+    pub(crate) fn approve_trade(&self, id: &str) -> Result<()> {
         self.move_order(id, "queued")
     }
 
@@ -1344,7 +1345,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected`: `order_not_found`, `order_not_open`; the online errors.
-    pub fn cancel_trade(&self, id: &str) -> Result<()> {
+    pub(crate) fn cancel_trade(&self, id: &str) -> Result<()> {
         self.move_order(id, "cancelled")
     }
 
@@ -1374,7 +1375,7 @@ impl Core {
     /// `Rejected`: `order_not_found`, `order_not_open`, `invalid_price`,
     /// and the server's own (`fill_price_required`, `insufficient_cash`,
     /// `insufficient_position`, …); the online errors.
-    pub fn record_trade(&self, id: &str, r: &RecordTrade) -> Result<TradeOutcome> {
+    pub(crate) fn record_trade(&self, id: &str, r: &RecordTrade) -> Result<TradeOutcome> {
         self.trades_only()?;
         let o = self
             .db()
@@ -1446,7 +1447,7 @@ impl Core {
     /// `Rejected`: as [`Self::draft_trade`], `invalid_price`,
     /// `invalid_date` (a bad or future day), and the server's own; the
     /// online errors.
-    pub fn record_past_trade(&self, t: &NewPastTrade) -> Result<()> {
+    pub(crate) fn record_past_trade(&self, t: &NewPastTrade) -> Result<()> {
         self.trades_only()?;
         let price = checked_number(&t.price, "invalid_price")?;
         let filled_at = match t.filled_on.as_deref().filter(|d| !d.trim().is_empty()) {
@@ -1503,7 +1504,12 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidAmount`]; `Rejected`: `position_not_found` and
     /// the server's own; the online errors.
-    pub fn record_dividend(&self, account_id: &str, symbol: &str, amount: &str) -> Result<()> {
+    pub(crate) fn record_dividend(
+        &self,
+        account_id: &str,
+        symbol: &str,
+        amount: &str,
+    ) -> Result<()> {
         self.trades_only()?;
         let amount = to_wire(parse_cash_amount(amount)?);
         let symbol = checked_symbol(symbol)?;
@@ -1526,7 +1532,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `invalid_ratio`, `position_not_found` and the server's
     /// own; the online errors.
-    pub fn record_split(&self, account_id: &str, symbol: &str, ratio: &str) -> Result<()> {
+    pub(crate) fn record_split(&self, account_id: &str, symbol: &str, ratio: &str) -> Result<()> {
         self.trades_only()?;
         let ratio = checked_number(ratio, "invalid_ratio")?;
         let symbol = checked_symbol(symbol)?;
@@ -1558,7 +1564,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `invalid_symbol`, `invalid_asset_class`,
     /// `already_watched`; the online errors.
-    pub fn watch(&self, symbol: &str, asset_class: &str) -> Result<()> {
+    pub(crate) fn watch(&self, symbol: &str, asset_class: &str) -> Result<()> {
         self.trades_only()?;
         let symbol = checked_symbol(symbol)?;
         let class = checked_class(asset_class)?;
@@ -1580,7 +1586,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn unwatch(&self, id: &str) -> Result<()> {
+    pub(crate) fn unwatch(&self, id: &str) -> Result<()> {
         self.trades_only()?;
         self.trades_online(|token, _| self.remote.delete_trade_row(token, "invest_watchlist", id))?;
         self.db().drop_row("watchlist", id)
@@ -1593,7 +1599,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidAmount`]; `Rejected`: `invalid_cadence`,
     /// `invalid_date`, `account_not_found`; the online errors.
-    pub fn save_recurring(&self, r: &RecurringInput) -> Result<()> {
+    pub(crate) fn save_recurring(&self, r: &RecurringInput) -> Result<()> {
         self.trades_only()?;
         let amount = to_wire(parse_cash_amount(&r.amount)?);
         if !matches!(r.cadence.as_str(), "weekly" | "monthly") {
@@ -1637,7 +1643,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn delete_recurring(&self, id: &str) -> Result<()> {
+    pub(crate) fn delete_recurring(&self, id: &str) -> Result<()> {
         self.trades_only()?;
         self.trades_online(|token, _| {
             self.remote
@@ -1652,7 +1658,7 @@ impl Core {
     /// # Errors
     /// `Rejected("invalid_shock")`: none, more than twenty, a bad ticker
     /// or a move past ±1000 %; a store failure.
-    pub fn stress(&self, shocks: &[Shock]) -> Result<StressView> {
+    pub(crate) fn stress(&self, shocks: &[Shock]) -> Result<StressView> {
         self.trades_only()?;
         let shocks = checked_shocks(shocks)?;
         self.db().stress_view(&shocks)
@@ -1663,7 +1669,7 @@ impl Core {
     /// # Errors
     /// `Rejected`: `scenario_name` (blank or over 80 characters),
     /// `invalid_shock`; the online errors.
-    pub fn save_scenario(&self, name: &str, shocks: &[Shock]) -> Result<()> {
+    pub(crate) fn save_scenario(&self, name: &str, shocks: &[Shock]) -> Result<()> {
         self.trades_only()?;
         let name = name.trim();
         if name.is_empty() || name.chars().count() > SCENARIO_NAME_MAX {
@@ -1695,7 +1701,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn delete_scenario(&self, id: &str) -> Result<()> {
+    pub(crate) fn delete_scenario(&self, id: &str) -> Result<()> {
         self.trades_only()?;
         self.trades_online(|token, _| {
             self.remote
@@ -1710,7 +1716,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidMessage`] for a bad time; a store failure.
-    pub fn realized_csv(&self, now: &str) -> Result<String> {
+    pub(crate) fn realized_csv(&self, now: &str) -> Result<String> {
         self.trades_only()?;
         let now = if now.is_empty() {
             OffsetDateTime::now_utc()

@@ -13,13 +13,14 @@ use crate::offline::Offline;
 
 use crate::store::Store;
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The preview book: two CAD accounts (RRSP 250.00, TFSA 1 000.00) with
     /// a short history, nobody signed in, no network.
     ///
     /// # Errors
     /// Any store failure.
-    pub fn open_preview() -> Result<Self> {
+    pub(crate) fn open_preview() -> Result<Self> {
         let mut store = Store::open_in_memory(&[0x5a; 32])?;
         let account = |id: &str, name: &str, balance: &str| ServerAccount {
             id: id.into(),
@@ -90,7 +91,7 @@ impl Core {
     /// # Errors
     /// Any store failure.
     #[cfg(feature = "memory")]
-    pub fn open_wellness_preview() -> Result<Self> {
+    pub(crate) fn open_wellness_preview() -> Result<Self> {
         use crate::NewMemory;
         use crate::memory::ServerMemory;
 

@@ -292,6 +292,7 @@ fn export_path(table: &str, owners: &[&str], columns: &str, me: &str) -> String 
     format!("/rest/v1/{table}?select={columns}&{filter}")
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn account_call<T>(&self, call: impl Fn(&str, &str) -> Result<T>) -> Result<T> {
         let session = self.fresh_session()?;
@@ -317,7 +318,7 @@ impl Core {
     /// # Errors
     /// Any store failure.
     #[cfg(feature = "journal")]
-    pub fn shared_with_mira_count(&self) -> Result<u32> {
+    pub(crate) fn shared_with_mira_count(&self) -> Result<u32> {
         let n: i64 = self.db().conn.query_row(
             "SELECT (SELECT count(*) FROM journal_entries
                        WHERE deleted = 0 AND shared_at IS NOT NULL
@@ -344,7 +345,7 @@ impl Core {
     /// [`CoreError::InvalidCheckin`] for a product without them; any store
     /// failure.
     #[cfg(feature = "journal")]
-    pub fn journey_privacy(&self) -> Result<JourneyPrivacy> {
+    pub(crate) fn journey_privacy(&self) -> Result<JourneyPrivacy> {
         wellness(self)?;
         self.db().journey_privacy()
     }
@@ -366,7 +367,7 @@ impl Core {
     /// [`CoreError::InvalidCheckin`] for an unknown part, or a product
     /// without them; any store failure.
     #[cfg(feature = "journal")]
-    pub fn set_journey_privacy(&self, part: &str, allowed: bool) -> Result<()> {
+    pub(crate) fn set_journey_privacy(&self, part: &str, allowed: bool) -> Result<()> {
         wellness(self)?;
         if !JOURNEY_PARTS.contains(&part) {
             return Err(CoreError::InvalidCheckin);
@@ -459,7 +460,7 @@ impl Core {
     /// [`CoreError::InvalidCheckin`] for a product without them; any store
     /// failure.
     #[cfg(feature = "journal")]
-    pub fn stop_sharing_everything(&self) -> Result<u32> {
+    pub(crate) fn stop_sharing_everything(&self) -> Result<u32> {
         wellness(self)?;
         let db = self.db();
         let tx = db.conn.unchecked_transaction()?;
@@ -490,7 +491,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for another product; the online errors.
     #[cfg(feature = "journal")]
-    pub fn cloud_ai_consent(&self) -> Result<bool> {
+    pub(crate) fn cloud_ai_consent(&self) -> Result<bool> {
         wellness(self)?;
         let v = self.account_call(|t, me| {
             self.remote.get_rows(
@@ -506,7 +507,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for another product; the online errors.
     #[cfg(feature = "journal")]
-    pub fn set_cloud_ai_consent(&self, on: bool) -> Result<()> {
+    pub(crate) fn set_cloud_ai_consent(&self, on: bool) -> Result<()> {
         wellness(self)?;
         let at = on.then(|| {
             OffsetDateTime::now_utc()
@@ -529,7 +530,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for another product; the online errors.
-    pub fn export_data(&self) -> Result<String> {
+    pub(crate) fn export_data(&self) -> Result<String> {
         if self.remote.domain() == "invest" {
             return self.export_invest();
         }
@@ -597,7 +598,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for another product; the online
     /// errors, and then nothing here is forgotten.
-    pub fn delete_account(&self) -> Result<()> {
+    pub(crate) fn delete_account(&self) -> Result<()> {
         #[cfg(feature = "trades")]
         if self.remote.domain() == "invest" {
             // invest-bot deletes the stored attachments first, then every

@@ -293,6 +293,7 @@ impl LiveWatch {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// A live watch on `topic` (`space` or `note_thread` with its id;
     /// `member` without one), ready to run.
@@ -301,7 +302,7 @@ impl Core {
     /// [`CoreError::InvalidPost`] for another product, an unknown topic or
     /// an id that is not a plain identifier; [`CoreError::SignedOut`];
     /// [`CoreError::Offline`] where the server has no live channel.
-    pub fn live_watch(&self, topic: &str, id: Option<&str>) -> Result<LiveWatch> {
+    pub(crate) fn live_watch(&self, topic: &str, id: Option<&str>) -> Result<LiveWatch> {
         self.community_ready()?;
         // A malformed topic or id is refused before the session is asked.
         channel(topic, id, "member")?;

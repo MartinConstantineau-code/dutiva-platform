@@ -873,6 +873,7 @@ impl Store {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Reads the portfolio whole and replaces the device's copy (a step
     /// of Invest's sync). A failed read keeps the last copy.
@@ -888,7 +889,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn portfolio(&self) -> Result<PortfolioView> {
+    pub(crate) fn portfolio(&self) -> Result<PortfolioView> {
         self.db().portfolio()
     }
 
@@ -898,7 +899,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn value_trend(&self, days: u32) -> Result<ValueTrend> {
+    pub(crate) fn value_trend(&self, days: u32) -> Result<ValueTrend> {
         self.db().value_trend(days)
     }
 
@@ -907,7 +908,7 @@ impl Core {
     ///
     /// # Errors
     /// A store failure.
-    pub fn overnight(&self, lang: &str) -> Result<Vec<OvernightItem>> {
+    pub(crate) fn overnight(&self, lang: &str) -> Result<Vec<OvernightItem>> {
         self.db().overnight(lang)
     }
 }

@@ -108,17 +108,18 @@ code generator.
   Press, Sentinel, Ops, Invest and Wellness also have product adapter
   modules (`src/api/<product>.rs`), whose opaque product objects adapt the
   owned core facades. Wellness's voice, lipsync, guide-link and crisis
-  helpers live in the sibling `src/api/wellness_voice.rs`; both the
-  monolithic and Wellness codegen inputs use that module, so exactly one
-  Rust type backs each Dart type during the migration. The product scripts
-  generate only those surfaces into `lib/src/rust_<product>/`. Library's
+  helpers live in the sibling `src/api/wellness_voice.rs`; only Wellness's
+  product codegen uses that module now. The product scripts generate only
+  those surfaces into `lib/src/rust_<product>/`. Library's
   shelf/own records are flutter_rust_bridge mirrors of the facade's own
   Rust records, so no field-by-field conversion glue lives in that adapter.
   Shared assistant-autonomy, local-assistant, bridge and still-overlapping
   product types keep the monolithic Dart type identity through
-  `tool/frb_<product>_types.py`, so those product surfaces also keep the
-  monolith's `PlatformInt64` shape. Shelf and already-extracted product types
-  are product types in their own generated modules. Library alone uses
+  `tool/frb_<product>_types.py`; a hidden data-only codec seam keeps those
+  records in the monolithic generated types without exposing product
+  behavior. Those product surfaces also keep the monolith's
+  `PlatformInt64` shape. Shelf and already-extracted product types are
+  product types in their own generated modules. Library alone uses
   `--type-64bit-int`: its product-owned file sizes and offsets are bounded
   far below the web integer range, so Dart sees plain `int` rather than
   `PlatformInt64`/`BigInt`.
@@ -159,11 +160,11 @@ width 80, and the repo's format check is at 100.
   `cdylib` (Android, Wear OS, Android XR, the JVM check), a `staticlib`
   (Apple platforms link it into the app) and an `rlib` for the
   generator.
-- **It is still the monolithic native slice** for Wellness and HR while
-  ADR-0031 moves product by product. Library's, Careers', Press',
-  Sentinel's and Ops' surfaces are only on their owned product objects;
-  Invest and Wellness also have owned objects while their monolithic compatibility
-  methods remain. The crate itself still depends on `all-products` and `preview`.
+- **It is still the monolithic native slice** for HR and the shared
+  account/sync/assistant base while ADR-0031 moves product by product.
+  Library's, Careers', Press', Sentinel's, Ops', Invest's and Wellness's
+  product surfaces are only on their owned product objects. The crate itself
+  still depends on `all-products` and `preview`.
 - **Library's facade records, Wellness's extracted exact-shape records, HR's
   extracted exact-shape records, Careers', Press', Sentinel's, Ops' and
   Invest's exact-shape facade records, the shared assistant-autonomy records and the

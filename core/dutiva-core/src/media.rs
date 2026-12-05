@@ -108,13 +108,14 @@ fn base64(bytes: &[u8]) -> String {
     out
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Uploads a photo the member picked; returns the path to attach to a
     /// post or a note.
     ///
     /// # Errors
     /// [`CoreError::InvalidPhoto`] with `type` or `size`; the online errors.
-    pub fn upload_photo(&self, bytes: &[u8]) -> Result<String> {
+    pub(crate) fn upload_photo(&self, bytes: &[u8]) -> Result<String> {
         if self.remote.domain() != "wellness" {
             return Err(CoreError::InvalidPhoto("type".into()));
         }
@@ -134,7 +135,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn photo_url(&self, path: &str) -> Result<String> {
+    pub(crate) fn photo_url(&self, path: &str) -> Result<String> {
         self.online_call(|t| self.remote.sign_photo(t, path, SIGNED_FOR))
     }
 }

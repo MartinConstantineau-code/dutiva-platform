@@ -367,6 +367,7 @@ impl PostOutcome {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Wellness only; for the notes module too.
     pub(crate) fn community_ready(&self) -> Result<()> {
@@ -389,7 +390,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn community_me(&self) -> Result<CommunityMe> {
+    pub(crate) fn community_me(&self) -> Result<CommunityMe> {
         self.community_product()?;
         let me = self.member_id()?;
         let got = self.online_call(|t| self.remote.fetch_community_me(t, &me))?;
@@ -415,7 +416,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::Store`].
-    pub fn hide_bots(&self) -> Result<bool> {
+    pub(crate) fn hide_bots(&self) -> Result<bool> {
         Ok(self.db().meta_get(HIDE_BOTS_KEY)?.is_some())
     }
 
@@ -425,7 +426,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::Store`]; the online errors (the device keeps the
     /// choice).
-    pub fn set_hide_bots(&self, hide: bool) -> Result<()> {
+    pub(crate) fn set_hide_bots(&self, hide: bool) -> Result<()> {
         self.community_product()?;
         self.db().meta_set(HIDE_BOTS_KEY, hide.then_some("on"))?;
         let me = self.member_id()?;
@@ -442,7 +443,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn spaces(&self) -> Result<Vec<Space>> {
+    pub(crate) fn spaces(&self) -> Result<Vec<Space>> {
         self.community_product()?;
         let mut s = self.online_call(|t| self.remote.fetch_spaces(t))?;
         s.sort_by_key(|x| x.position);
@@ -455,7 +456,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn topic_list(&self) -> Result<Vec<CommunityTopic>> {
+    pub(crate) fn topic_list(&self) -> Result<Vec<CommunityTopic>> {
         self.community_product()?;
         let mut t = self.online_call(|t2| self.remote.fetch_topic_list(t2))?;
         t.sort_by_key(|x| x.position);
@@ -467,7 +468,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::Store`].
-    pub fn muted_handles(&self) -> Result<Vec<String>> {
+    pub(crate) fn muted_handles(&self) -> Result<Vec<String>> {
         let raw = self.db().meta_get(MUTED_KEY)?;
         Ok(raw
             .and_then(|r| serde_json::from_str(&r).ok())
@@ -478,7 +479,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::Store`].
-    pub fn set_handle_muted(&self, handle: &str, muted: bool) -> Result<()> {
+    pub(crate) fn set_handle_muted(&self, handle: &str, muted: bool) -> Result<()> {
         let mut list = self.muted_handles()?;
         list.retain(|h| h != handle);
         if muted {
@@ -493,7 +494,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn set_post_held(&self, post_id: &str, held: bool) -> Result<()> {
+    pub(crate) fn set_post_held(&self, post_id: &str, held: bool) -> Result<()> {
         self.community_product()?;
         if held {
             self.online_call(|t| {
@@ -523,7 +524,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn set_post_saved(&self, post_id: &str, saved: bool) -> Result<()> {
+    pub(crate) fn set_post_saved(&self, post_id: &str, saved: bool) -> Result<()> {
         self.community_product()?;
         if saved {
             self.online_call(|t| {
@@ -553,7 +554,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn saved_posts(&self) -> Result<Vec<Post>> {
+    pub(crate) fn saved_posts(&self) -> Result<Vec<Post>> {
         self.community_product()?;
         let me = self.member_id()?;
         let rows = self.online_call(|t| {
@@ -650,7 +651,7 @@ impl Core {
     ///
     /// # Errors
     /// The online and store errors.
-    pub fn shared_checkins(&self) -> Result<Vec<SharedCheckin>> {
+    pub(crate) fn shared_checkins(&self) -> Result<Vec<SharedCheckin>> {
         self.community_product()?;
         let me = self.member_id()?;
         let cutoff = (time::OffsetDateTime::now_utc() - time::Duration::hours(24))
@@ -715,7 +716,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::Store`].
-    pub fn mark_checkin_opened(&self, id: &str) -> Result<()> {
+    pub(crate) fn mark_checkin_opened(&self, id: &str) -> Result<()> {
         let mut opened = self.opened_checkins()?;
         if !opened.iter().any(|x| x == id) {
             opened.push(id.to_owned());
@@ -737,7 +738,12 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidPost`] for bad length or language; the online errors.
-    pub fn share_checkin(&self, mood: &str, line: Option<&str>, lang: &str) -> Result<PostOutcome> {
+    pub(crate) fn share_checkin(
+        &self,
+        mood: &str,
+        line: Option<&str>,
+        lang: &str,
+    ) -> Result<PostOutcome> {
         self.community_product()?;
         let mood = mood.trim();
         let line = line.map(str::trim).filter(|x| !x.is_empty());
@@ -763,7 +769,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn set_checkin_held(&self, checkin_id: &str, held: bool) -> Result<()> {
+    pub(crate) fn set_checkin_held(&self, checkin_id: &str, held: bool) -> Result<()> {
         self.community_product()?;
         if held {
             self.online_call(|t| {
@@ -792,7 +798,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn take_down_checkin(&self, checkin_id: &str) -> Result<()> {
+    pub(crate) fn take_down_checkin(&self, checkin_id: &str) -> Result<()> {
         self.community_product()?;
         self.online_call(|t| {
             self.remote.rpc(
@@ -810,7 +816,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidPost`] when the handle is not there; the online errors.
-    pub fn profile(&self, handle: &str) -> Result<Profile> {
+    pub(crate) fn profile(&self, handle: &str) -> Result<Profile> {
         self.community_product()?;
         let v = self.online_call(|t| {
             self.remote
@@ -863,7 +869,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn set_handle_following(&self, handle: &str, following: bool) -> Result<()> {
+    pub(crate) fn set_handle_following(&self, handle: &str, following: bool) -> Result<()> {
         self.community_product()?;
         self.online_call(|t| {
             self.remote.rpc(
@@ -881,7 +887,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn set_handle_blocked(&self, handle: &str, blocked: bool) -> Result<()> {
+    pub(crate) fn set_handle_blocked(&self, handle: &str, blocked: bool) -> Result<()> {
         self.community_product()?;
         self.online_call(|t| {
             self.remote.rpc(
@@ -901,7 +907,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMemory`] when the milestone is not in the
     /// vault; the online errors.
-    pub fn share_milestone(
+    pub(crate) fn share_milestone(
         &self,
         space_id: &str,
         milestone_id: &str,
@@ -942,7 +948,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidPost`] for a long line; the online errors.
-    pub fn set_about(&self, about: &str) -> Result<PostOutcome> {
+    pub(crate) fn set_about(&self, about: &str) -> Result<PostOutcome> {
         self.community_product()?;
         let about = about.trim();
         if about.chars().count() > 140 {
@@ -957,7 +963,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn set_space_joined(&self, space_id: &str, joined: bool) -> Result<()> {
+    pub(crate) fn set_space_joined(&self, space_id: &str, joined: bool) -> Result<()> {
         self.community_product()?;
         self.online_call(|t| self.remote.set_space_joined(t, space_id, joined))
     }
@@ -967,7 +973,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn threads(&self, space_id: &str, before: Option<&str>) -> Result<Vec<Post>> {
+    pub(crate) fn threads(&self, space_id: &str, before: Option<&str>) -> Result<Vec<Post>> {
         self.community_product()?;
         let me = self.member_id()?;
         let mut posts = self.online_call(|t| {
@@ -989,7 +995,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidPost`] when the post is not there; the online
     /// errors.
-    pub fn thread(&self, post_id: &str) -> Result<(Post, Vec<Post>)> {
+    pub(crate) fn thread(&self, post_id: &str) -> Result<(Post, Vec<Post>)> {
         self.community_product()?;
         let first = self
             .online_call(|t| self.remote.fetch_post(t, post_id))?
@@ -1020,7 +1026,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::Rejected`] with `handle_invalid:<reason>` or
     /// `handle_taken`; the online errors.
-    pub fn create_handle(&self, handle: &str) -> Result<()> {
+    pub(crate) fn create_handle(&self, handle: &str) -> Result<()> {
         self.community_product()?;
         let h = handle.trim();
         if let Some(why) = handle_problem(h) {
@@ -1040,7 +1046,7 @@ impl Core {
     /// [`CoreError::InvalidPost`] for an empty or long post;
     /// [`CoreError::Rejected`] (`rate_limited`, `muted`, `suspended`,
     /// `not_joined`, `no_handle`, `bad_parent`); the online errors.
-    pub fn post(
+    pub(crate) fn post(
         &self,
         space_id: &str,
         parent_id: Option<&str>,
@@ -1078,7 +1084,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn search_room(&self, space_id: &str, query: &str) -> Result<Vec<Post>> {
+    pub(crate) fn search_room(&self, space_id: &str, query: &str) -> Result<Vec<Post>> {
         self.community_product()?;
         let q = query.trim();
         if q.chars().count() < 2 {
@@ -1100,7 +1106,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidPost`] for an empty or long note, or no public
     /// square; the online errors.
-    pub fn share_to_square(&self, note: &str) -> Result<PostOutcome> {
+    pub(crate) fn share_to_square(&self, note: &str) -> Result<PostOutcome> {
         self.community_product()?;
         let b = note.trim();
         if b.is_empty() || b.chars().count() > MAX_POST {
@@ -1126,7 +1132,7 @@ impl Core {
     /// [`CoreError::InvalidPost`] for empty or long words;
     /// [`CoreError::Rejected`] (`not_editable`, `not_found`); the online
     /// errors.
-    pub fn edit_post(&self, post_id: &str, body: &str) -> Result<PostOutcome> {
+    pub(crate) fn edit_post(&self, post_id: &str, body: &str) -> Result<PostOutcome> {
         self.community_product()?;
         let b = body.trim();
         if b.is_empty() || b.chars().count() > MAX_POST {
@@ -1145,7 +1151,7 @@ impl Core {
     /// [`CoreError::InvalidPost`] for an unknown kind or a long line;
     /// [`CoreError::Rejected`] (`not_appealable`, `bad_subject`); the
     /// online errors.
-    pub fn appeal(&self, kind: &str, id: &str, note: Option<&str>) -> Result<()> {
+    pub(crate) fn appeal(&self, kind: &str, id: &str, note: Option<&str>) -> Result<()> {
         self.community_product()?;
         let key = match kind {
             "post" => "postId",
@@ -1192,7 +1198,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn community_pulse(&self) -> Result<Pulse> {
+    pub(crate) fn community_pulse(&self) -> Result<Pulse> {
         self.community_product()?;
         let me = self.member_id()?;
         let spaces = self.spaces()?;
@@ -1239,7 +1245,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn delete_post(&self, post_id: &str) -> Result<()> {
+    pub(crate) fn delete_post(&self, post_id: &str) -> Result<()> {
         self.community_product()?;
         self.online_call(|t| self.remote.delete_post(t, post_id))
     }
@@ -1250,7 +1256,12 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidPost`] for an unknown reason or a long note;
     /// the online errors.
-    pub fn report_post(&self, post_id: &str, reason: &str, note: Option<&str>) -> Result<()> {
+    pub(crate) fn report_post(
+        &self,
+        post_id: &str,
+        reason: &str,
+        note: Option<&str>,
+    ) -> Result<()> {
         self.community_product()?;
         let note = note.map(str::trim).filter(|n| !n.is_empty());
         if !REPORT_REASONS.contains(&reason) || note.is_some_and(|n| n.chars().count() > MAX_NOTE) {

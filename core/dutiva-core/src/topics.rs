@@ -200,13 +200,14 @@ impl Store {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The member's topics, oldest first — what they're working on, in
     /// the vault on this device. Never sent anywhere.
     ///
     /// # Errors
     /// The store errors.
-    pub fn topics(&self) -> Result<Vec<TopicView>> {
+    pub(crate) fn topics(&self) -> Result<Vec<TopicView>> {
         self.db().vault_topics()
     }
 
@@ -214,7 +215,7 @@ impl Core {
     ///
     /// # Errors
     /// The store errors.
-    pub fn topic_blocks(&self) -> Result<Vec<String>> {
+    pub(crate) fn topic_blocks(&self) -> Result<Vec<String>> {
         self.db().vault_topic_blocks()
     }
 
@@ -223,7 +224,7 @@ impl Core {
     ///
     /// # Errors
     /// The store errors; [`crate::CoreError::Validation`] on a bad source.
-    pub fn add_topic(&self, key: &str, source: &str) -> Result<()> {
+    pub(crate) fn add_topic(&self, key: &str, source: &str) -> Result<()> {
         if !matches!(source, "member" | "mira") {
             return Err(crate::CoreError::InvalidTopic);
         }
@@ -234,7 +235,7 @@ impl Core {
     ///
     /// # Errors
     /// The store errors.
-    pub fn remove_topic(&self, key: &str) -> Result<()> {
+    pub(crate) fn remove_topic(&self, key: &str) -> Result<()> {
         self.db().remove_vault_topic(key)
     }
 
@@ -243,7 +244,7 @@ impl Core {
     ///
     /// # Errors
     /// The store errors.
-    pub fn block_topic(&self, key: &str) -> Result<()> {
+    pub(crate) fn block_topic(&self, key: &str) -> Result<()> {
         self.db().block_vault_topic(key)
     }
 
@@ -251,7 +252,7 @@ impl Core {
     ///
     /// # Errors
     /// The store errors.
-    pub fn unblock_topic(&self, key: &str) -> Result<()> {
+    pub(crate) fn unblock_topic(&self, key: &str) -> Result<()> {
         self.db().unblock_vault_topic(key)
     }
 
@@ -263,7 +264,7 @@ impl Core {
     ///
     /// # Errors
     /// The online and store errors.
-    pub fn for_you(&self) -> Result<Vec<RankedPost>> {
+    pub(crate) fn for_you(&self) -> Result<Vec<RankedPost>> {
         self.community_product()?;
         let pool = self.online_call(|t| self.remote.fetch_for_you_pool(t, None, 200))?;
         let topics = self

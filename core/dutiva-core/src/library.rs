@@ -348,13 +348,14 @@ pub fn read_minutes(body: &str) -> u32 {
     (words.saturating_add(100) / 200).max(1)
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The Knowledge Centre's topics, in the order the server keeps them.
     ///
     /// # Errors
     /// [`CoreError::InvalidPractice`] for a product without a library; the
     /// online errors.
-    pub fn knowledge_topics(&self) -> Result<Vec<KnowledgeTopic>> {
+    pub(crate) fn knowledge_topics(&self) -> Result<Vec<KnowledgeTopic>> {
         if self.remote.domain() != "wellness" {
             return Err(CoreError::InvalidPractice);
         }
@@ -367,7 +368,7 @@ impl Core {
     ///
     /// # Errors
     /// The online errors.
-    pub fn knowledge_staff(&self) -> Result<bool> {
+    pub(crate) fn knowledge_staff(&self) -> Result<bool> {
         if self.remote.domain() != "wellness" {
             return Ok(false);
         }
@@ -387,7 +388,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidPractice`] for another product; the online
     /// errors (a refusal for someone who is not staff).
-    pub fn knowledge_review(&self) -> Result<ReviewDesk> {
+    pub(crate) fn knowledge_review(&self) -> Result<ReviewDesk> {
         if self.remote.domain() != "wellness" {
             return Err(CoreError::InvalidPractice);
         }
@@ -404,7 +405,7 @@ impl Core {
     /// [`CoreError::InvalidPractice`] for an unknown kind or action, a
     /// send-back without a note, or a note over 500 characters; the online
     /// errors.
-    pub fn review_knowledge_item(
+    pub(crate) fn review_knowledge_item(
         &self,
         kind: &str,
         key: &str,
@@ -440,7 +441,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidPractice`] for a product without the desk; the
     /// online errors (`forbidden` for anyone who is not staff).
-    pub fn index_reviewed_knowledge(&self) -> Result<u32> {
+    pub(crate) fn index_reviewed_knowledge(&self) -> Result<u32> {
         if self.remote.domain() != "wellness" {
             return Err(CoreError::InvalidPractice);
         }
@@ -473,7 +474,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidPractice`] for an unknown language or a product
     /// without a library; the online errors.
-    pub fn library_reads(&self, lang: &str) -> Result<Vec<LibraryRead>> {
+    pub(crate) fn library_reads(&self, lang: &str) -> Result<Vec<LibraryRead>> {
         if self.remote.domain() != "wellness" || !["en", "fr"].contains(&lang) {
             return Err(CoreError::InvalidPractice);
         }

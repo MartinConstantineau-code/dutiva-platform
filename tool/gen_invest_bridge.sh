@@ -13,7 +13,6 @@ cd "$(dirname "$0")/.."
     --dart-output lib/src/rust_invest \
     --rust-output rust/src/frb_generated_invest.rs \
     --dart-entrypoint-class-name RustLibInvest \
-    --type-64bit-int \
     --no-add-mod-to-lib
 )
 dart run tool/frb_pool.dart

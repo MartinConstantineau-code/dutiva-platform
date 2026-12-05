@@ -709,6 +709,17 @@ journey, guide, Mira, voice-settings, reminder, habit and shared-assistant
 methods; browser-only vault snapshot/change calls stay Flutter-only, and the
 monolithic object remains during migration.
 
+2026-12-05 — Invest and Wellness leave the monolithic compatibility surface.
+Their product behavior is only on `InvestCore` and `WellnessCore` in Flutter
+and UniFFI; the matching `Core` methods are crate-private implementation
+seams, and the monolith keeps HR and the shared account/sync/assistant base.
+Their generated Dart records still share the monolithic type identity where
+shared assistant and still-overlapping records cross package boundaries, now
+through a hidden data-only codec seam rather than product methods. Invest no
+longer uses `--type-64bit-int`, so its web serializers match those shared
+`PlatformInt64` types. `wellness_voice` is a Wellness-only product codegen
+input.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

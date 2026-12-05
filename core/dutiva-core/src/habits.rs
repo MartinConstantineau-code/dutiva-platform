@@ -292,6 +292,7 @@ impl Store {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn habits_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
@@ -305,7 +306,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a malformed day; any store failure.
-    pub fn habits(&self, day: &str) -> Result<Vec<Habit>> {
+    pub(crate) fn habits(&self, day: &str) -> Result<Vec<Habit>> {
         if !valid_day(day) {
             return Err(CoreError::InvalidCheckin);
         }
@@ -317,7 +318,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for an empty or long name, or a
     /// product without habits.
-    pub fn add_habit(&self, name: &str) -> Result<String> {
+    pub(crate) fn add_habit(&self, name: &str) -> Result<String> {
         self.habits_product()?;
         let name = clean_name(name)?;
         self.db().add_habit(&name)
@@ -328,7 +329,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a malformed day or a habit that is
     /// gone.
-    pub fn set_habit_done(&self, id: &str, day: &str, done: bool) -> Result<()> {
+    pub(crate) fn set_habit_done(&self, id: &str, day: &str, done: bool) -> Result<()> {
         if !valid_day(day) {
             return Err(CoreError::InvalidCheckin);
         }
@@ -340,7 +341,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a long version or a habit that is
     /// gone.
-    pub fn set_habit_small_version(&self, id: &str, text: &str) -> Result<()> {
+    pub(crate) fn set_habit_small_version(&self, id: &str, text: &str) -> Result<()> {
         let t = text.trim();
         if t.chars().count() > MAX_SMALL {
             return Err(CoreError::InvalidCheckin);
@@ -353,7 +354,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a habit that is gone.
-    pub fn remove_habit(&self, id: &str) -> Result<()> {
+    pub(crate) fn remove_habit(&self, id: &str) -> Result<()> {
         let at = stamp(OffsetDateTime::now_utc());
         self.db().change_habit(id, "archived_at = ?2", &at)
     }

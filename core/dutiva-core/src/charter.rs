@@ -670,6 +670,7 @@ fn refusal(body: &Value) -> CoreError {
     )
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn charter_only(&self) -> Result<()> {
         if self.remote.domain() == "invest" {
@@ -696,7 +697,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for a bad time or another product; a
     /// store failure.
-    pub fn charter(&self, now: &str) -> Result<CharterView> {
+    pub(crate) fn charter(&self, now: &str) -> Result<CharterView> {
         self.charter_only()?;
         let now = if now.is_empty() {
             OffsetDateTime::now_utc()
@@ -733,7 +734,12 @@ impl Core {
     /// `Rejected`: `draft_not_found`, `name_required`, `reason_required`,
     /// the server's own (`charter_not_ready`, `charter_waiting`); the
     /// online errors.
-    pub fn sign_charter(&self, draft_id: &str, name: &str, reason: Option<&str>) -> Result<()> {
+    pub(crate) fn sign_charter(
+        &self,
+        draft_id: &str,
+        name: &str,
+        reason: Option<&str>,
+    ) -> Result<()> {
         self.charter_only()?;
         let name = name.trim();
         if name.is_empty() {
@@ -770,7 +776,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected`: `review_incomplete`, and [`Core::sign_charter`]'s.
-    pub fn sign_charter_review(
+    pub(crate) fn sign_charter_review(
         &self,
         draft_id: &str,
         name: &str,
@@ -833,7 +839,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected`: `nothing_waiting`, `still_waiting`; the online errors.
-    pub fn confirm_charter(&self, id: &str) -> Result<()> {
+    pub(crate) fn confirm_charter(&self, id: &str) -> Result<()> {
         self.charter_only()?;
         let stored = self.db().stored_charters()?;
         let Some(w) = waiting(&stored.charters).filter(|w| w.id == id) else {
@@ -855,7 +861,7 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected`: `nothing_waiting`; the online errors.
-    pub fn withdraw_charter(&self, id: &str) -> Result<()> {
+    pub(crate) fn withdraw_charter(&self, id: &str) -> Result<()> {
         self.charter_only()?;
         let stored = self.db().stored_charters()?;
         if waiting(&stored.charters).is_none_or(|w| w.id != id) {
@@ -870,7 +876,12 @@ impl Core {
     /// # Errors
     /// `Rejected`: `bad_outcome`, `decision_not_found`,
     /// `decision_not_due`, `decision_answered`; the online errors.
-    pub fn answer_decision(&self, id: &str, outcome: &str, note: Option<&str>) -> Result<()> {
+    pub(crate) fn answer_decision(
+        &self,
+        id: &str,
+        outcome: &str,
+        note: Option<&str>,
+    ) -> Result<()> {
         self.charter_only()?;
         if !OUTCOMES.contains(&outcome) {
             return Err(CoreError::Rejected("bad_outcome".into()));

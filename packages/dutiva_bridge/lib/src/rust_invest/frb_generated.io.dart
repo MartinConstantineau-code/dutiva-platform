@@ -41,12 +41,6 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
   );
 
   @protected
-  int dco_decode_CastedPrimitive_i_64(dynamic raw);
-
-  @protected
-  int dco_decode_CastedPrimitive_u_64(dynamic raw);
-
-  @protected
   InvestCore dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerInvestCore(
     dynamic raw,
   );
@@ -119,6 +113,9 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
 
   @protected
   GoalInput dco_decode_box_autoadd_goal_input(dynamic raw);
+
+  @protected
+  PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
@@ -487,9 +484,6 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
   NewsDay dco_decode_news_day(dynamic raw);
 
   @protected
-  int? dco_decode_opt_CastedPrimitive_i_64(dynamic raw);
-
-  @protected
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
@@ -512,6 +506,9 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
 
   @protected
   DropLine? dco_decode_opt_box_autoadd_drop_line(dynamic raw);
+
+  @protected
+  PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
   OwnModel? dco_decode_opt_box_autoadd_own_model(dynamic raw);
@@ -667,12 +664,6 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
   );
 
   @protected
-  int sse_decode_CastedPrimitive_i_64(SseDeserializer deserializer);
-
-  @protected
-  int sse_decode_CastedPrimitive_u_64(SseDeserializer deserializer);
-
-  @protected
   InvestCore sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerInvestCore(
     SseDeserializer deserializer,
   );
@@ -747,6 +738,9 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
 
   @protected
   GoalInput sse_decode_box_autoadd_goal_input(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
@@ -1115,9 +1109,6 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
   NewsDay sse_decode_news_day(SseDeserializer deserializer);
 
   @protected
-  int? sse_decode_opt_CastedPrimitive_i_64(SseDeserializer deserializer);
-
-  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
@@ -1140,6 +1131,9 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
 
   @protected
   DropLine? sse_decode_opt_box_autoadd_drop_line(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   OwnModel? sse_decode_opt_box_autoadd_own_model(SseDeserializer deserializer);
@@ -1296,12 +1290,6 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
   );
 
   @protected
-  void sse_encode_CastedPrimitive_i_64(int self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_CastedPrimitive_u_64(int self, SseSerializer serializer);
-
-  @protected
   void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerInvestCore(
     InvestCore self,
     SseSerializer serializer,
@@ -1378,6 +1366,9 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
 
   @protected
   void sse_encode_box_autoadd_goal_input(GoalInput self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_new_memory(NewMemory self, SseSerializer serializer);
@@ -1755,9 +1746,6 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
   void sse_encode_news_day(NewsDay self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_CastedPrimitive_i_64(int? self, SseSerializer serializer);
-
-  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
@@ -1783,6 +1771,9 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
 
   @protected
   void sse_encode_opt_box_autoadd_drop_line(DropLine? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_i_64(PlatformInt64? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_own_model(OwnModel? self, SseSerializer serializer);

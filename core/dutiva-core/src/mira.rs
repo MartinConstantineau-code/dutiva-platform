@@ -454,6 +454,7 @@ fn check_lang(lang: &str) -> Result<&'static str> {
     }
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     fn wellness_only(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
@@ -482,7 +483,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for an unknown language or a product
     /// without Mira; the online errors.
-    pub fn mira_greeting(&self, lang: &str) -> Result<Option<String>> {
+    pub(crate) fn mira_greeting(&self, lang: &str) -> Result<Option<String>> {
         self.wellness_only()?;
         if self.thinks_here() {
             return self.local_mira_greeting(check_lang(lang)?);
@@ -511,7 +512,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for a scale outside 1–5, an unknown
     /// language or a product without Mira; the online errors.
-    pub fn mira_checkin_reflection(
+    pub(crate) fn mira_checkin_reflection(
         &self,
         mood: Option<u8>,
         energy: Option<u8>,
@@ -563,7 +564,7 @@ impl Core {
     /// [`CoreError::SignedOut`], [`CoreError::Offline`],
     /// [`CoreError::Server`]; [`CoreError::InvalidMessage`] for a product
     /// without Mira.
-    pub fn mira_thread(&self) -> Result<String> {
+    pub(crate) fn mira_thread(&self) -> Result<String> {
         self.wellness_only()?;
         if self.thinks_here() {
             let id = self.local_mira_thread()?;
@@ -584,7 +585,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::mira_thread`].
-    pub fn mira_threads(&self) -> Result<Vec<MiraThreadSummary>> {
+    pub(crate) fn mira_threads(&self) -> Result<Vec<MiraThreadSummary>> {
         self.wellness_only()?;
         if self.thinks_here() {
             return self.local_mira_threads();
@@ -623,7 +624,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::mira_thread`].
-    pub fn mira_new_thread(&self) -> Result<String> {
+    pub(crate) fn mira_new_thread(&self) -> Result<String> {
         self.wellness_only()?;
         if self.thinks_here() {
             return self.local_mira_new_thread();
@@ -663,7 +664,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for a malformed id; as
     /// [`Core::mira_thread`].
-    pub fn delete_mira_thread(&self, thread_id: &str) -> Result<()> {
+    pub(crate) fn delete_mira_thread(&self, thread_id: &str) -> Result<()> {
         self.wellness_only()?;
         if self.thinks_here() {
             return self.local_mira_delete_thread(plain_id(thread_id)?);
@@ -682,7 +683,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for a malformed id or a message that is
     /// not the member's; as [`Core::mira_thread`].
-    pub fn mira_take_back(&self, thread_id: &str, message_id: &str) -> Result<String> {
+    pub(crate) fn mira_take_back(&self, thread_id: &str, message_id: &str) -> Result<String> {
         self.wellness_only()?;
         if self.thinks_here() {
             return self.local_mira_take_back(plain_id(thread_id)?, plain_id(message_id)?);
@@ -723,7 +724,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for another signal or a malformed id;
     /// as [`Core::mira_thread`].
-    pub fn mira_feedback(&self, message_id: &str, signal: &str) -> Result<()> {
+    pub(crate) fn mira_feedback(&self, message_id: &str, signal: &str) -> Result<()> {
         self.wellness_only()?;
         if self.thinks_here() {
             return self.local_mira_feedback(plain_id(message_id)?, signal);
@@ -746,7 +747,10 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::mira_thread`].
-    pub fn mira_feedback_for(&self, message_ids: &[String]) -> Result<Vec<(String, String)>> {
+    pub(crate) fn mira_feedback_for(
+        &self,
+        message_ids: &[String],
+    ) -> Result<Vec<(String, String)>> {
         self.wellness_only()?;
         if self.thinks_here() {
             return self.local_mira_feedback_for(message_ids);
@@ -784,7 +788,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::mira_thread`].
-    pub fn mira_messages(&self, thread_id: &str, before: Option<&str>) -> Result<MiraPage> {
+    pub(crate) fn mira_messages(&self, thread_id: &str, before: Option<&str>) -> Result<MiraPage> {
         self.wellness_only()?;
         if self.thinks_here() {
             return self.local_mira_messages(plain_id(thread_id)?, before);
@@ -812,7 +816,7 @@ impl Core {
     /// (`mira_not_configured`, `mira_unavailable`, `mira_failed`);
     /// [`CoreError::Offline`]; [`CoreError::SignedOut`]. On any of these the
     /// member's message, if it was stored, is deleted again.
-    pub fn mira_send(
+    pub(crate) fn mira_send(
         &self,
         thread_id: &str,
         message: &str,
@@ -834,7 +838,7 @@ impl Core {
     /// [`CoreError::InvalidPhoto`] (`type`, `size`, or `count` for none or
     /// more than three); otherwise as [`Core::mira_send`].
     #[cfg(feature = "photo")]
-    pub fn mira_send_with_photos(
+    pub(crate) fn mira_send_with_photos(
         &self,
         thread_id: &str,
         message: &str,
@@ -873,7 +877,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for a long title or a malformed id; as
     /// [`Core::mira_thread`].
-    pub fn rename_mira_thread(&self, thread_id: &str, title: &str) -> Result<()> {
+    pub(crate) fn rename_mira_thread(&self, thread_id: &str, title: &str) -> Result<()> {
         self.wellness_only()?;
         if self.thinks_here() {
             let t = title.trim();
@@ -911,7 +915,7 @@ impl Core {
     /// an unknown language or a malformed id; [`CoreError::InvalidPhoto`]
     /// for more than [`MAX_PHOTOS`]; `Store` failures; a product without
     /// Mira reads [`CoreError::InvalidMessage`].
-    pub fn mira_hold_unsent(
+    pub(crate) fn mira_hold_unsent(
         &self,
         thread_id: &str,
         message: &str,
@@ -951,7 +955,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for a malformed id or a product
     /// without Mira; `Store` failures.
-    pub fn mira_unsent(&self, thread_id: Option<&str>) -> Result<Option<MiraUnsent>> {
+    pub(crate) fn mira_unsent(&self, thread_id: Option<&str>) -> Result<Option<MiraUnsent>> {
         self.wellness_only()?;
         let id = thread_id.map(unsent_key).transpose()?;
         let Some(mut held) = self.db().mira_unsent(id)? else {
@@ -966,7 +970,7 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidMessage`] for a malformed id or a product
     /// without Mira; `Store` failures.
-    pub fn mira_clear_unsent(&self, thread_id: &str) -> Result<()> {
+    pub(crate) fn mira_clear_unsent(&self, thread_id: &str) -> Result<()> {
         self.wellness_only()?;
         self.db().mira_clear_unsent(unsent_key(thread_id)?)
     }
@@ -983,7 +987,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::mira_send`]; the hold stays on any of them.
-    pub fn mira_retry_unsent(
+    pub(crate) fn mira_retry_unsent(
         &self,
         thread_id: &str,
         force: bool,
@@ -1122,7 +1126,7 @@ impl Core {
     /// memory proposal at `index`; [`CoreError::InvalidMemory`] for words
     /// the memory record refuses; the online errors.
     #[cfg(feature = "memory")]
-    pub fn keep_mira_proposal(
+    pub(crate) fn keep_mira_proposal(
         &self,
         message_id: &str,
         index: u32,
@@ -1154,7 +1158,12 @@ impl Core {
     /// line at `index`; [`CoreError::InvalidGuide`] for words or a section
     /// the guide refuses; the online errors.
     #[cfg(feature = "guide")]
-    pub fn keep_mira_guide_line(&self, message_id: &str, index: u32, body: &str) -> Result<String> {
+    pub(crate) fn keep_mira_guide_line(
+        &self,
+        message_id: &str,
+        index: u32,
+        body: &str,
+    ) -> Result<String> {
         self.wellness_only()?;
         let (meta, proposal) = self.pending_proposal(message_id, index)?;
         if proposal.kind != "guide_line" {
@@ -1173,7 +1182,7 @@ impl Core {
     /// [`CoreError::InvalidMessage`] when there is no pending exercise at
     /// `index` or it is not in the catalogue; the online errors.
     #[cfg(feature = "practice")]
-    pub fn keep_mira_exercise(
+    pub(crate) fn keep_mira_exercise(
         &self,
         message_id: &str,
         index: u32,
@@ -1202,7 +1211,7 @@ impl Core {
     /// `index` or it is not in the catalogue; [`CoreError::InvalidPractice`]
     /// while another path is active; the online errors.
     #[cfg(feature = "practice")]
-    pub fn keep_mira_path(&self, message_id: &str, index: u32) -> Result<String> {
+    pub(crate) fn keep_mira_path(&self, message_id: &str, index: u32) -> Result<String> {
         self.wellness_only()?;
         let (meta, p) = self.pending_proposal(message_id, index)?;
         let slug = p
@@ -1224,7 +1233,7 @@ impl Core {
     ///
     /// # Errors
     /// As [`Core::keep_mira_proposal`].
-    pub fn decline_mira_proposal(&self, message_id: &str, index: u32) -> Result<()> {
+    pub(crate) fn decline_mira_proposal(&self, message_id: &str, index: u32) -> Result<()> {
         self.wellness_only()?;
         let (meta, _) = self.pending_proposal(message_id, index)?;
         self.answer_proposal(message_id, meta, index, "declined", None)
@@ -1565,13 +1574,14 @@ fn local_role(role: &str) -> String {
     if role == "user" { "member" } else { "mira" }.to_owned()
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// Where the member's own records are kept: `synced` (the default) or
     /// `device` (this device only: nothing personal is pushed or pulled).
     ///
     /// # Errors
     /// A vault read failing.
-    pub fn storage_mode(&self) -> Result<String> {
+    pub(crate) fn storage_mode(&self) -> Result<String> {
         Ok(match self.db().meta_get(STORAGE_KEY)?.as_deref() {
             Some("device") => "device",
             _ => "synced",
@@ -1584,7 +1594,7 @@ impl Core {
     ///
     /// # Errors
     /// [`CoreError::Rejected`] `unknown_storage`; a vault write failing.
-    pub fn set_storage_mode(&self, mode: &str) -> Result<()> {
+    pub(crate) fn set_storage_mode(&self, mode: &str) -> Result<()> {
         match mode {
             "synced" => self.db().meta_set(STORAGE_KEY, None),
             "device" => self.db().meta_set(STORAGE_KEY, Some("device")),
@@ -1605,7 +1615,7 @@ impl Core {
     /// # Errors
     /// The online errors.
     #[cfg(feature = "practice")]
-    pub fn cloud_ai_access(&self) -> Result<bool> {
+    pub(crate) fn cloud_ai_access(&self) -> Result<bool> {
         let session = self.fresh_session()?;
         let ask = |tok: &str| self.remote.rpc(tok, "my_ai_access", &json!({}));
         let v = match ask(&session.access_token) {

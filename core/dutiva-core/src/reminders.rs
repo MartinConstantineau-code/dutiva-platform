@@ -94,12 +94,13 @@ fn encoded(v: &str) -> String {
         .collect()
 }
 
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
 impl Core {
     /// The member's reminder settings, or the defaults before any are saved.
     ///
     /// # Errors
     /// `SignedOut`, `Offline`, `Server`.
-    pub fn reminder_prefs(&self) -> Result<ReminderPrefs> {
+    pub(crate) fn reminder_prefs(&self) -> Result<ReminderPrefs> {
         let session = self.fresh_session()?;
         let rows = self.remote.get_rows(
             &session.access_token,
@@ -129,7 +130,7 @@ impl Core {
     /// # Errors
     /// `Rejected("invalid_reminder")` for a malformed time, days or date;
     /// `SignedOut`, `Offline`, `Server`.
-    pub fn save_reminder_prefs(&self, prefs: &ReminderPrefs) -> Result<()> {
+    pub(crate) fn save_reminder_prefs(&self, prefs: &ReminderPrefs) -> Result<()> {
         check(prefs)?;
         let session = self.fresh_session()?;
         self.remote.upsert_member_row(
@@ -153,7 +154,12 @@ impl Core {
     /// # Errors
     /// `Rejected("invalid_reminder")` for an endpoint that isn't `https` or
     /// keys that aren't base64url; `SignedOut`, `Offline`, `Server`.
-    pub fn save_push_endpoint(&self, endpoint: &str, p256dh: &str, auth: &str) -> Result<()> {
+    pub(crate) fn save_push_endpoint(
+        &self,
+        endpoint: &str,
+        p256dh: &str,
+        auth: &str,
+    ) -> Result<()> {
         if !endpoint.starts_with("https://")
             || endpoint.len() > 2048
             || !base64url(p256dh)
@@ -179,7 +185,7 @@ impl Core {
     ///
     /// # Errors
     /// `SignedOut`, `Offline`, `Server`.
-    pub fn drop_push_endpoint(&self, endpoint: &str) -> Result<()> {
+    pub(crate) fn drop_push_endpoint(&self, endpoint: &str) -> Result<()> {
         let session = self.fresh_session()?;
         self.remote.delete_rows(
             &session.access_token,
@@ -199,7 +205,7 @@ impl Core {
     /// `Rejected("invalid_reminder")` for a platform other than `apns`/
     /// `fcm` or a token outside the server's 8–4096 bound; `SignedOut`,
     /// `Offline`, `Server`.
-    pub fn save_device_token(&self, platform: &str, token: &str) -> Result<()> {
+    pub(crate) fn save_device_token(&self, platform: &str, token: &str) -> Result<()> {
         let t = token.trim();
         if !matches!(platform, "apns" | "fcm") || !(8..=4096).contains(&t.len()) {
             return Err(invalid());
@@ -222,7 +228,7 @@ impl Core {
     ///
     /// # Errors
     /// `SignedOut`, `Offline`, `Server`.
-    pub fn drop_device_token(&self, token: &str) -> Result<()> {
+    pub(crate) fn drop_device_token(&self, token: &str) -> Result<()> {
         let session = self.fresh_session()?;
         self.remote.delete_rows(
             &session.access_token,
