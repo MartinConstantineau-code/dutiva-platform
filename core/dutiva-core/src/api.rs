@@ -589,7 +589,7 @@ impl Core {
 
         #[cfg(feature = "sentinel_workspace")]
         if self.remote.domain() == "sentinel" {
-            report.pushed += self.sync_sentinel(&mut session)?;
+            report.pushed += self.sentinel().sync_sentinel(&mut session)?;
         }
 
         if self.has_ledger() {

@@ -1230,8 +1230,93 @@ impl Store {
 
 // -------------------------------------------------------------------- core
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+/// Sentinel's product implementation context (ADR-0031). It borrows the
+/// shared core but exposes only shared store/session/model services and
+/// Sentinel's remote; it never dereferences to the whole crate-private core.
+pub(crate) struct SentinelCoreRef<'a> {
+    core: &'a Core,
+    pub(crate) remote: &'a dyn crate::remote::Remote,
+}
+
+impl<'a> SentinelCoreRef<'a> {
+    pub(crate) fn new(core: &'a Core) -> Self {
+        Self {
+            core,
+            remote: &*core.remote,
+        }
+    }
+
+    pub(crate) fn db(&self) -> std::sync::MutexGuard<'_, Store> {
+        self.core.db()
+    }
+
+    pub(crate) fn fresh_session(&self) -> Result<Session> {
+        self.core.fresh_session()
+    }
+
+    pub(crate) fn renew(&self, session: &Session) -> Result<Session> {
+        self.core.renew(session)
+    }
+
+    pub(crate) fn sign_out(&self) -> Result<()> {
+        self.core.sign_out()
+    }
+
+    pub(crate) fn brain_of(&self, slot: &crate::brain::BrainSlot) -> Result<String> {
+        self.core.brain_of(slot)
+    }
+
+    pub(crate) fn set_brain_of(&self, slot: &crate::brain::BrainSlot, brain: &str) -> Result<()> {
+        self.core.set_brain_of(slot, brain)
+    }
+
+    pub(crate) fn own_model_of(
+        &self,
+        slot: &crate::brain::BrainSlot,
+    ) -> Result<Option<crate::brain::KeptModel>> {
+        self.core.own_model_of(slot)
+    }
+
+    pub(crate) fn set_own_model_of(
+        &self,
+        slot: &crate::brain::BrainSlot,
+        url: &str,
+        model: &str,
+        key: Option<String>,
+        blank: impl FnOnce() -> CoreError,
+    ) -> Result<()> {
+        self.core.set_own_model_of(slot, url, model, key, blank)
+    }
+
+    pub(crate) fn clear_own_model_of(&self, slot: &crate::brain::BrainSlot) -> Result<()> {
+        self.core.clear_own_model_of(slot)
+    }
+
+    pub(crate) fn agent_store_org_ceiling(&self, org: &str, value: &Value) -> Result<()> {
+        self.core.agent_store_org_ceiling(org, value)
+    }
+
+    pub(crate) fn agent_stored_org_ceiling(
+        &self,
+        org: &str,
+    ) -> Result<Vec<crate::agent::AgentCap>> {
+        self.core.agent_stored_org_ceiling(org)
+    }
+
+    pub(crate) fn agent_withdraw_capped(&self, caps: &[crate::agent::AgentCap]) -> Result<()> {
+        self.core.agent_withdraw_capped(caps)
+    }
+}
+
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core seam
 impl Core {
+    pub(crate) fn sentinel(&self) -> SentinelCoreRef<'_> {
+        SentinelCoreRef::new(self)
+    }
+}
+
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+impl SentinelCoreRef<'_> {
     pub(crate) fn sentinel_product(&self) -> Result<()> {
         if self.remote.domain() == "sentinel" {
             Ok(())

@@ -843,6 +843,15 @@ to that context; shared account/sync/vault/assistant methods still use the
 shared core, and assistant/sync orchestration enters Press through the
 narrow seam.
 
+2026-12-05 — Sentinel follows the same implementation-ownership pattern.
+Its estate, verification, findings, controls, review/sweep, team and Vigil
+rules now implement `SentinelCoreRef`, with only shared store,
+account/session/model services, organization assistant ceilings and
+Sentinel's remote visible. `SentinelCore` delegates product methods to
+that context; shared account/sync/vault/assistant methods still use the
+shared core, and assistant/sync orchestration enters Sentinel through the
+narrow seam.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

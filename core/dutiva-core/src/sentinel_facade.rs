@@ -11,10 +11,10 @@ use crate::api::{Core, SyncReport};
 use crate::error::Result;
 use crate::sentinel::{
     SentinelAddressProof, SentinelAsset, SentinelAttestation, SentinelCheck, SentinelControl,
-    SentinelDoor, SentinelFinding, SentinelFindingEvent, SentinelGate, SentinelImport,
-    SentinelIntelItem, SentinelMembership, SentinelMemory, SentinelPostureMark, SentinelProbeRun,
-    SentinelRiskAccept, SentinelSuggestion, SentinelSweepRun, SentinelVerification,
-    SentinelWatchItem,
+    SentinelCoreRef, SentinelDoor, SentinelFinding, SentinelFindingEvent, SentinelGate,
+    SentinelImport, SentinelIntelItem, SentinelMembership, SentinelMemory, SentinelPostureMark,
+    SentinelProbeRun, SentinelRiskAccept, SentinelSuggestion, SentinelSweepRun,
+    SentinelVerification, SentinelWatchItem,
 };
 use crate::sentinel_book::{
     SentinelChallenge, SentinelInvite, SentinelTeamMember, SentinelVerifyOutcome,
@@ -45,6 +45,21 @@ macro_rules! delegate {
     };
 }
 
+macro_rules! delegate_product {
+    ($($(#[$meta:meta])* pub fn $name:ident(&self $(, $arg:ident : $ty:ty)* $(,)?) -> $ret:ty;)*) => {
+        impl SentinelCore {
+            $(
+                $(#[$meta])*
+                /// # Errors
+                /// As the corresponding crate-private implementation method.
+                pub fn $name(&self $(, $arg: $ty)*) -> $ret {
+                    self.borrow().$name($($arg),*)
+                }
+            )*
+        }
+    };
+}
+
 impl SentinelCore {
     /// Opens Dutiva Sentinel against its Supabase project: the member's
     /// organizations and their estate in a vault of its own.
@@ -68,6 +83,10 @@ impl SentinelCore {
     pub fn restore_vault_snapshot(db_path: &Path, bytes: &[u8]) -> Result<()> {
         Core::restore_vault_snapshot(db_path, bytes)
     }
+
+    pub(crate) fn borrow(&self) -> SentinelCoreRef<'_> {
+        SentinelCoreRef::new(&self.core)
+    }
 }
 
 delegate! {
@@ -85,7 +104,9 @@ delegate! {
     pub fn sign_out(&self) -> Result<()>;
     /// Sends queued changes and reads the desk's records again.
     pub fn sync(&self) -> Result<SyncReport>;
+}
 
+delegate_product! {
     /// The organizations this member belongs to, as last read (offline).
     ///
     /// # Errors

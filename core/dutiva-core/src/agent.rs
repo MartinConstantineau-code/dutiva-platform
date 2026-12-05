@@ -414,8 +414,8 @@ impl Core {
             return self.press().press_agent_ceiling();
         }
         #[cfg(feature = "sentinel_workspace")]
-        if self.sentinel_product().is_ok() {
-            return self.sentinel_agent_ceiling();
+        if self.sentinel().sentinel_product().is_ok() {
+            return self.sentinel().sentinel_agent_ceiling();
         }
         Ok(Vec::new())
     }
@@ -1064,8 +1064,8 @@ impl Core {
             return self.hr_agent_candidates(now.date());
         }
         #[cfg(feature = "sentinel_workspace")]
-        if self.sentinel_product().is_ok() {
-            return self.sentinel_agent_candidates(now);
+        if self.sentinel().sentinel_product().is_ok() {
+            return self.sentinel().sentinel_agent_candidates(now);
         }
         #[cfg(feature = "careers_core")]
         if self.careers().careers_product().is_ok() {
@@ -1112,7 +1112,7 @@ impl Core {
             #[cfg(feature = "hr_workspace")]
             a if a.starts_with("hr.") => self.hr_agent_do(a, payload),
             #[cfg(feature = "sentinel_workspace")]
-            a if a.starts_with("sentinel.") => self.sentinel_agent_do(a, payload),
+            a if a.starts_with("sentinel.") => self.sentinel().sentinel_agent_do(a, payload),
             #[cfg(feature = "careers_core")]
             a if a.starts_with("careers.") => self.careers().careers_agent_do(a, payload),
             #[cfg(feature = "reminders")]
@@ -1150,7 +1150,7 @@ impl Core {
             #[cfg(feature = "hr_workspace")]
             a if a.starts_with("hr.") => self.hr_agent_can_undo(a, undo),
             #[cfg(feature = "sentinel_workspace")]
-            a if a.starts_with("sentinel.") => self.sentinel_agent_can_undo(a, undo),
+            a if a.starts_with("sentinel.") => self.sentinel().sentinel_agent_can_undo(a, undo),
             #[cfg(feature = "ops_workspace")]
             a if a.starts_with("ops.") => self.ops_agent_can_undo(a, undo),
             #[cfg(feature = "press_workspace")]
@@ -1178,7 +1178,7 @@ impl Core {
     fn agent_declined(&self, action: &str, payload: &Value) -> Result<()> {
         match action {
             #[cfg(feature = "sentinel_workspace")]
-            a if a.starts_with("sentinel.") => self.sentinel_agent_declined(a, payload),
+            a if a.starts_with("sentinel.") => self.sentinel().sentinel_agent_declined(a, payload),
             #[cfg(feature = "careers_core")]
             a if a.starts_with("careers.") => self.careers().careers_agent_declined(a, payload),
             #[cfg(feature = "press_workspace")]
@@ -1210,7 +1210,7 @@ impl Core {
             #[cfg(feature = "hr_workspace")]
             a if a.starts_with("hr.") => self.hr_agent_undo(a, undo),
             #[cfg(feature = "sentinel_workspace")]
-            a if a.starts_with("sentinel.") => self.sentinel_agent_undo(a, undo),
+            a if a.starts_with("sentinel.") => self.sentinel().sentinel_agent_undo(a, undo),
             #[cfg(feature = "ops_workspace")]
             a if a.starts_with("ops.") => self.ops_agent_undo(a, undo),
             #[cfg(feature = "press_workspace")]
