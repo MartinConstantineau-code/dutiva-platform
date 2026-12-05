@@ -8,6 +8,7 @@ section records the measurements. This page says where each one stands.
 
 | When | What |
 |---|---|
+| 2026-12-05 | Kotlin and Swift expose Ops’s product core ([ADR-0031](../adr/0031-per-product-cores.md), step 5): UniFFI `OpsCore` carries account, sync, shared assistant, organization, records, relationships, work, finance, governance and Helm methods while the monolithic compatibility surface remains. |
 | 2026-12-05 | Ops moves to its generated Flutter product surface ([ADR-0031](../adr/0031-per-product-cores.md), step 5): the app opens `RustLibOps`/`OpsCore`, with shared account, sync, vault and assistant methods product-local. Ops’s WebAssembly runtime is 4,918,825 bytes (gzip 1,750,752), 1,677,246 bytes below the typed-stub build. |
 | 2026-12-05 | Ops gets its owned core facade ([ADR-0031](../adr/0031-per-product-cores.md), step 5): `dutiva_core::OpsCore` narrows the product object to account, sync, vault, shared assistant, organization, records, relationships, work, finance, governance and Helm methods. It still delegates internally and no adapter calls it yet. |
 | 2026-12-05 | Sentinel leaves the monolithic compatibility surface ([ADR-0031](../adr/0031-per-product-cores.md), step 5): core constructor/product methods become crate-private, Flutter and UniFFI monoliths lose those methods, and Sentinel records generate as product-owned Dart types. Sentinel’s WebAssembly runtime is 4,107,918 bytes (gzip 1,529,090), 1,814,983 bytes below the typed-stub build. |
