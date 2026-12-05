@@ -9627,7 +9627,7 @@ impl DutivaCore {
     /// The organization's settings, as last synced.
     #[cfg(feature = "hr")]
     pub fn hr_organization(&self) -> Result<HrOrganization, Failure> {
-        Ok(hr_organization_out(self.0.hr_organization()?))
+        Ok(self.0.hr_organization()?)
     }
 
     #[cfg(not(feature = "hr"))]
@@ -9639,9 +9639,7 @@ impl DutivaCore {
     /// Changes the organization's settings (queued); billing stays the server's.
     #[cfg(feature = "hr")]
     pub fn hr_save_organization(&self, organization: HrOrganization) -> Result<(), Failure> {
-        Ok(self
-            .0
-            .hr_save_organization(hr_organization_in(organization))?)
+        Ok(self.0.hr_save_organization(organization)?)
     }
 
     #[cfg(not(feature = "hr"))]
@@ -9653,12 +9651,7 @@ impl DutivaCore {
     /// The team (online).
     #[cfg(feature = "hr")]
     pub fn hr_team(&self) -> Result<Vec<HrTeamMember>, Failure> {
-        Ok(self
-            .0
-            .hr_team()?
-            .into_iter()
-            .map(hr_team_member_out)
-            .collect())
+        Ok(self.0.hr_team()?)
     }
 
     #[cfg(not(feature = "hr"))]
@@ -9670,12 +9663,7 @@ impl DutivaCore {
     /// Invitations not yet accepted (online).
     #[cfg(feature = "hr")]
     pub fn hr_invitations(&self) -> Result<Vec<HrInvitation>, Failure> {
-        Ok(self
-            .0
-            .hr_invitations()?
-            .into_iter()
-            .map(hr_invitation_out)
-            .collect())
+        Ok(self.0.hr_invitations()?)
     }
 
     #[cfg(not(feature = "hr"))]
@@ -18478,148 +18466,6 @@ pub fn hr_record_specs() -> Vec<HrRecordSpec> {
 
 // ------------------------------------------------ HR settings (ADR-0020)
 
-/// The organization's settings.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrOrganization {
-    /// Its id.
-    pub id: String,
-    /// Its name.
-    pub name: String,
-    /// Its legal name.
-    pub legal_name: Option<String>,
-    /// Its website.
-    pub website: Option<String>,
-    /// Its industry.
-    pub industry: Option<String>,
-    /// Its main jurisdiction.
-    pub default_jurisdiction: String,
-    /// `EN`, `FR` or `BOTH`.
-    pub default_language: String,
-    /// Every jurisdiction it has people in.
-    pub jurisdictions: Vec<String>,
-    /// The HR modules it does not use.
-    pub modules_off: Vec<String>,
-    /// Days between policy reviews.
-    pub policy_review_days: u32,
-    /// Days between signing reminders.
-    pub signing_reminder_days: u32,
-    /// Its plan: the server's.
-    pub plan: String,
-    /// Its subscription's status.
-    pub subscription_status: String,
-    /// `monthly` or `annual`.
-    pub billing_period: String,
-    /// Not yet on the server.
-    pub pending_sync: bool,
-    /// The server's refusal.
-    pub sync_error: Option<String>,
-}
-
-/// One member of the team.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrTeamMember {
-    /// The membership's id.
-    pub member_id: String,
-    /// Their account's id.
-    pub user_id: String,
-    /// Their email.
-    pub email: String,
-    /// Their name.
-    pub display_name: String,
-    /// Their role.
-    pub role: String,
-    /// Their status.
-    pub status: String,
-    /// Modules a scoped member opens.
-    pub granted_modules: Vec<String>,
-    /// When their access ends.
-    pub access_expires_at: Option<String>,
-    /// The signed-in member.
-    pub me: bool,
-}
-
-/// An invitation not yet accepted.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HrInvitation {
-    /// Its id.
-    pub id: String,
-    /// Who it is for.
-    pub email: String,
-    /// The role it gives.
-    pub role: String,
-    /// When it expires.
-    pub expires_at: Option<String>,
-}
-
-#[cfg(feature = "hr")]
-fn hr_organization_out(x: dutiva_core::hr_settings::HrOrganization) -> HrOrganization {
-    HrOrganization {
-        id: x.id,
-        name: x.name,
-        legal_name: x.legal_name,
-        website: x.website,
-        industry: x.industry,
-        default_jurisdiction: x.default_jurisdiction,
-        default_language: x.default_language,
-        jurisdictions: x.jurisdictions,
-        modules_off: x.modules_off,
-        policy_review_days: x.policy_review_days,
-        signing_reminder_days: x.signing_reminder_days,
-        plan: x.plan,
-        subscription_status: x.subscription_status,
-        billing_period: x.billing_period,
-        pending_sync: x.pending_sync,
-        sync_error: x.sync_error,
-    }
-}
-
-#[cfg(feature = "hr")]
-fn hr_organization_in(x: HrOrganization) -> dutiva_core::hr_settings::HrOrganization {
-    dutiva_core::hr_settings::HrOrganization {
-        id: x.id,
-        name: x.name,
-        legal_name: x.legal_name,
-        website: x.website,
-        industry: x.industry,
-        default_jurisdiction: x.default_jurisdiction,
-        default_language: x.default_language,
-        jurisdictions: x.jurisdictions,
-        modules_off: x.modules_off,
-        policy_review_days: x.policy_review_days,
-        signing_reminder_days: x.signing_reminder_days,
-        plan: x.plan,
-        subscription_status: x.subscription_status,
-        billing_period: x.billing_period,
-        pending_sync: x.pending_sync,
-        sync_error: x.sync_error,
-    }
-}
-
-#[cfg(feature = "hr")]
-fn hr_team_member_out(x: dutiva_core::hr_settings::HrTeamMember) -> HrTeamMember {
-    HrTeamMember {
-        member_id: x.member_id,
-        user_id: x.user_id,
-        email: x.email,
-        display_name: x.display_name,
-        role: x.role,
-        status: x.status,
-        granted_modules: x.granted_modules,
-        access_expires_at: x.access_expires_at,
-        me: x.me,
-    }
-}
-
-#[cfg(feature = "hr")]
-fn hr_invitation_out(x: dutiva_core::hr_settings::HrInvitation) -> HrInvitation {
-    HrInvitation {
-        id: x.id,
-        email: x.email,
-        role: x.role,
-        expires_at: x.expires_at,
-    }
-}
-
 // ------------------------------------- HR export, support, memory (ADR-0020)
 
 /// One fact the Advisor keeps.
@@ -18847,9 +18693,9 @@ fn hr_analytics_out(x: dutiva_core::hr_analytics::HrAnalytics) -> HrAnalytics {
 }
 
 pub use dutiva_types::hr::{
-    HrActionItem, HrActionOutcome, HrCount, HrExpiries, HrExpiry, HrLeaveNow, HrModelProvider,
-    HrModelRoute, HrMonthPoint, HrNotification, HrProposedAction, HrScore, HrScoreComponent,
-    HrScoreSnapshot,
+    HrActionItem, HrActionOutcome, HrCount, HrExpiries, HrExpiry, HrInvitation, HrLeaveNow,
+    HrModelProvider, HrModelRoute, HrMonthPoint, HrNotification, HrOrganization, HrProposedAction,
+    HrScore, HrScoreComponent, HrScoreSnapshot, HrTeamMember,
 };
 
 /// One month's value.
@@ -19061,6 +18907,79 @@ pub struct _HrModelRoute {
     pub active: bool,
     /// What it accepts.
     pub modalities: Vec<String>,
+}
+
+/// The organization's settings.
+#[frb(mirror(HrOrganization))]
+pub struct _HrOrganization {
+    /// Its id.
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// Its legal name.
+    pub legal_name: Option<String>,
+    /// Its website.
+    pub website: Option<String>,
+    /// Its industry, in words.
+    pub industry: Option<String>,
+    /// The jurisdiction it mostly works under.
+    pub default_jurisdiction: String,
+    /// `EN`, `FR` or `BOTH`.
+    pub default_language: String,
+    /// Every jurisdiction it has people in.
+    pub jurisdictions: Vec<String>,
+    /// The HR modules it uses (a module not listed is on).
+    pub modules_off: Vec<String>,
+    /// Days between policy reviews (30 to 365).
+    pub policy_review_days: u32,
+    /// Days between signing reminders (1 to 14).
+    pub signing_reminder_days: u32,
+    /// `free`, `starter`, `growth` or `pro`: the server's.
+    pub plan: String,
+    /// The subscription's status: the server's.
+    pub subscription_status: String,
+    /// `monthly` or `annual`: the server's.
+    pub billing_period: String,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal, if any.
+    pub sync_error: Option<String>,
+}
+
+/// One member of the team.
+#[frb(mirror(HrTeamMember))]
+pub struct _HrTeamMember {
+    /// The membership's id.
+    pub member_id: String,
+    /// Their account's id.
+    pub user_id: String,
+    /// Their email.
+    pub email: String,
+    /// Their name, if they gave one.
+    pub display_name: String,
+    /// Their role.
+    pub role: String,
+    /// `active`, `invited`, `suspended`…
+    pub status: String,
+    /// The modules a consultant or viewer may open (empty: all).
+    pub granted_modules: Vec<String>,
+    /// When their access ends (RFC 3339), if it does.
+    pub access_expires_at: Option<String>,
+    /// This is the signed-in member.
+    pub me: bool,
+}
+
+/// An invitation not yet accepted.
+#[frb(mirror(HrInvitation))]
+pub struct _HrInvitation {
+    /// Its id.
+    pub id: String,
+    /// Who it is for.
+    pub email: String,
+    /// The role it gives.
+    pub role: String,
+    /// When it expires (RFC 3339).
+    pub expires_at: Option<String>,
 }
 
 // ------------------------------------------------- HR candidate assessments (ADR-0020)

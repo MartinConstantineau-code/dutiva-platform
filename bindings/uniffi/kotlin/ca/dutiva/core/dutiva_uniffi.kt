@@ -41560,7 +41560,7 @@ data class HrInvitation (
     var `role`: kotlin.String
     , 
     /**
-     * When it expires.
+     * When it expires (RFC 3339).
      */
     var `expiresAt`: kotlin.String?
     
@@ -42634,12 +42634,12 @@ data class HrOrganization (
     var `website`: kotlin.String?
     , 
     /**
-     * Its industry.
+     * Its industry, in words.
      */
     var `industry`: kotlin.String?
     , 
     /**
-     * Its main jurisdiction.
+     * The jurisdiction it mostly works under.
      */
     var `defaultJurisdiction`: kotlin.String
     , 
@@ -42654,42 +42654,42 @@ data class HrOrganization (
     var `jurisdictions`: List<kotlin.String>
     , 
     /**
-     * The HR modules it does not use.
+     * The HR modules it uses (a module not listed is on).
      */
     var `modulesOff`: List<kotlin.String>
     , 
     /**
-     * Days between policy reviews.
+     * Days between policy reviews (30 to 365).
      */
     var `policyReviewDays`: kotlin.UInt
     , 
     /**
-     * Days between signing reminders.
+     * Days between signing reminders (1 to 14).
      */
     var `signingReminderDays`: kotlin.UInt
     , 
     /**
-     * Its plan: the server's.
+     * `free`, `starter`, `growth` or `pro`: the server's.
      */
     var `plan`: kotlin.String
     , 
     /**
-     * Its subscription's status.
+     * The subscription's status: the server's.
      */
     var `subscriptionStatus`: kotlin.String
     , 
     /**
-     * `monthly` or `annual`.
+     * `monthly` or `annual`: the server's.
      */
     var `billingPeriod`: kotlin.String
     , 
     /**
-     * Not yet on the server.
+     * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
     , 
     /**
-     * The server's refusal.
+     * The server's refusal, if any.
      */
     var `syncError`: kotlin.String?
     
@@ -44264,7 +44264,7 @@ data class HrTeamMember (
     var `email`: kotlin.String
     , 
     /**
-     * Their name.
+     * Their name, if they gave one.
      */
     var `displayName`: kotlin.String
     , 
@@ -44274,22 +44274,22 @@ data class HrTeamMember (
     var `role`: kotlin.String
     , 
     /**
-     * Their status.
+     * `active`, `invited`, `suspended`…
      */
     var `status`: kotlin.String
     , 
     /**
-     * Modules a scoped member opens.
+     * The modules a consultant or viewer may open (empty: all).
      */
     var `grantedModules`: List<kotlin.String>
     , 
     /**
-     * When their access ends.
+     * When their access ends (RFC 3339), if it does.
      */
     var `accessExpiresAt`: kotlin.String?
     , 
     /**
-     * The signed-in member.
+     * This is the signed-in member.
      */
     var `me`: kotlin.Boolean
     
