@@ -7,11 +7,11 @@ use crate::api::core::{
     CharterDecision, CharterDraft, CharterGoalRead, CharterRule, CharterWaiting, ChatLine,
     CheckInput, CheckupHistoryDiff, CheckupHistoryEntry, CheckupInput, Checkups, Failure,
     FailureKind, GoalInput, InvestCalls, LocalProposal, Memory, NewMemory, NewPastTrade, NewTrade,
-    News, NewsDay, OvernightItem, OwnModel, Portfolio, RecordTrade, RecurringInput, ReviewAnswer,
-    RuleInput, Steady, Stress, StressShock, SyncResult, Tally, TallyMessage, TallySent,
-    TallySuggestion, TallyThread, ThesisArchetype, TopicInput, TradeOutcome, Trades, ValueTrend,
-    assistant_event, checkups_of, draft_charter_draft, drop_line, headline, invest_calls, memory,
-    portfolio, shocks_in, steady, stress_of, trades_of, value_trend,
+    OvernightItem, OwnModel, Portfolio, RecordTrade, RecurringInput, ReviewAnswer, RuleInput,
+    Steady, Stress, StressShock, SyncResult, Tally, TallyMessage, TallySent, TallySuggestion,
+    TallyThread, ThesisArchetype, TopicInput, TradeOutcome, Trades, ValueTrend, assistant_event,
+    checkups_of, draft_charter_draft, drop_line, invest_calls, memory, portfolio, shocks_in,
+    steady, stress_of, trades_of, value_trend,
 };
 use crate::frb_generated::StreamSink;
 use dutiva_core::CashKind;
@@ -107,6 +107,68 @@ pub struct Entry {
     pub error: Option<String>,
     /// Pending and never sent: the app may offer to cancel it.
     pub cancellable: bool,
+}
+
+/// One as a row shows it (Invest).
+#[derive(Debug, Clone)]
+pub struct Headline {
+    pub id: String,
+    /// Word for word.
+    pub title: String,
+    /// Set only for a link a browser may open (`http`, `https`).
+    pub url: Option<String>,
+    pub source: Option<String>,
+    pub published_at: Option<String>,
+    /// `event`, `news`, `view`, `move` or `filing`.
+    pub kind: String,
+    /// The instrument's chip; none for the general market.
+    pub symbol: Option<String>,
+    pub via_theme: Option<String>,
+}
+
+/// One day of headlines (Invest).
+#[derive(Debug, Clone)]
+pub struct NewsDay {
+    /// `today`, `yesterday`, `earlier` or `undated`.
+    pub when: String,
+    /// `YYYY-MM-DD`, the holder's day; none when undated.
+    pub day: Option<String>,
+    pub rows: Vec<Headline>,
+}
+
+/// Headlines for Today or one holding (Invest).
+#[derive(Debug, Clone)]
+pub struct News {
+    /// `owned`, `market` or `holding`.
+    pub scope: String,
+    /// Today draws none: `anxious` or `drop`.
+    pub hidden: Option<String>,
+    pub empty: bool,
+    pub days: Vec<NewsDay>,
+    pub more: u32,
+    pub can_show_fewer: bool,
+    /// A holding's price stories, folded last.
+    pub price: Vec<Headline>,
+    pub no_business: bool,
+    pub paywalled_hidden: u32,
+    pub paywalled_sources: Vec<String>,
+    pub show_paywalled: bool,
+    pub muted: Vec<String>,
+    pub read_at: Option<String>,
+}
+
+#[cfg(feature = "invest")]
+pub(crate) fn headline(h: dutiva_core::HeadlineView) -> Headline {
+    Headline {
+        id: h.id,
+        title: h.title,
+        url: h.url,
+        source: h.source,
+        published_at: h.published_at,
+        kind: h.kind,
+        symbol: h.symbol,
+        via_theme: h.via_theme,
+    }
 }
 
 /// The Invest product core. Thread-safe; hold one for the app's lifetime.

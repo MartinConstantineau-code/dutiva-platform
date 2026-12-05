@@ -784,6 +784,11 @@ surface instead of the transitional monolith. The hidden codec seam keeps
 only the personal records still shared through the monolithic Dart identity;
 each product-owned extraction removes its own fields from that seam.
 
+2026-12-05 — Invest's headline records follow the ledger extraction.
+`Headline`, `NewsDay` and `News` move into `api/invest.rs`; their generated
+Dart records are product-owned in Invest's surface. The personal codec seam
+shrinks by the same three records.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

@@ -8,7 +8,8 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `headline`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// The memory words carried in from another Dutiva app, or none when what
 /// was pasted is not one carried item.
@@ -952,4 +953,157 @@ class Entry {
           state == other.state &&
           error == other.error &&
           cancellable == other.cancellable;
+}
+
+/// One as a row shows it (Invest).
+class Headline {
+  final String id;
+
+  /// Word for word.
+  final String title;
+
+  /// Set only for a link a browser may open (`http`, `https`).
+  final String? url;
+  final String? source;
+  final String? publishedAt;
+
+  /// `event`, `news`, `view`, `move` or `filing`.
+  final String kind;
+
+  /// The instrument's chip; none for the general market.
+  final String? symbol;
+  final String? viaTheme;
+
+  const Headline({
+    required this.id,
+    required this.title,
+    this.url,
+    this.source,
+    this.publishedAt,
+    required this.kind,
+    this.symbol,
+    this.viaTheme,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      url.hashCode ^
+      source.hashCode ^
+      publishedAt.hashCode ^
+      kind.hashCode ^
+      symbol.hashCode ^
+      viaTheme.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Headline &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          url == other.url &&
+          source == other.source &&
+          publishedAt == other.publishedAt &&
+          kind == other.kind &&
+          symbol == other.symbol &&
+          viaTheme == other.viaTheme;
+}
+
+/// Headlines for Today or one holding (Invest).
+class News {
+  /// `owned`, `market` or `holding`.
+  final String scope;
+
+  /// Today draws none: `anxious` or `drop`.
+  final String? hidden;
+  final bool empty;
+  final List<NewsDay> days;
+  final int more;
+  final bool canShowFewer;
+
+  /// A holding's price stories, folded last.
+  final List<Headline> price;
+  final bool noBusiness;
+  final int paywalledHidden;
+  final List<String> paywalledSources;
+  final bool showPaywalled;
+  final List<String> muted;
+  final String? readAt;
+
+  const News({
+    required this.scope,
+    this.hidden,
+    required this.empty,
+    required this.days,
+    required this.more,
+    required this.canShowFewer,
+    required this.price,
+    required this.noBusiness,
+    required this.paywalledHidden,
+    required this.paywalledSources,
+    required this.showPaywalled,
+    required this.muted,
+    this.readAt,
+  });
+
+  @override
+  int get hashCode =>
+      scope.hashCode ^
+      hidden.hashCode ^
+      empty.hashCode ^
+      days.hashCode ^
+      more.hashCode ^
+      canShowFewer.hashCode ^
+      price.hashCode ^
+      noBusiness.hashCode ^
+      paywalledHidden.hashCode ^
+      paywalledSources.hashCode ^
+      showPaywalled.hashCode ^
+      muted.hashCode ^
+      readAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is News &&
+          runtimeType == other.runtimeType &&
+          scope == other.scope &&
+          hidden == other.hidden &&
+          empty == other.empty &&
+          days == other.days &&
+          more == other.more &&
+          canShowFewer == other.canShowFewer &&
+          price == other.price &&
+          noBusiness == other.noBusiness &&
+          paywalledHidden == other.paywalledHidden &&
+          paywalledSources == other.paywalledSources &&
+          showPaywalled == other.showPaywalled &&
+          muted == other.muted &&
+          readAt == other.readAt;
+}
+
+/// One day of headlines (Invest).
+class NewsDay {
+  /// `today`, `yesterday`, `earlier` or `undated`.
+  final String when;
+
+  /// `YYYY-MM-DD`, the holder's day; none when undated.
+  final String? day;
+  final List<Headline> rows;
+
+  const NewsDay({required this.when, this.day, required this.rows});
+
+  @override
+  int get hashCode => when.hashCode ^ day.hashCode ^ rows.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NewsDay &&
+          runtimeType == other.runtimeType &&
+          when == other.when &&
+          day == other.day &&
+          rows == other.rows;
 }
