@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `business_check`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_profile`, `community_space`, `exercise`, `feed_item`, `guide_view`, `holding`, `invest_call`, `invest_calls`, `invest_score`, `journey_privacy`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `of`, `paths_view`, `portfolio`, `private_moment`, `review_desk`, `review_evidence`, `shared_checkin`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `business_check`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_profile`, `community_space`, `exercise`, `feed_item`, `guide_view`, `journey_privacy`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `of`, `paths_view`, `private_moment`, `review_desk`, `review_evidence`, `shared_checkin`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 Future<PersonalTypeCodecSeam?> personalTypeCodecSeam() =>
     RustLib.instance.api.crateApiCorePersonalTypeCodecSeam();
@@ -602,247 +602,6 @@ class BusinessCheck {
           persistence == other.persistence &&
           source == other.source &&
           ownLabel == other.ownLabel;
-}
-
-/// One call's exit lines.
-class CallExit {
-  final String? trailingLine;
-  final String? referenceHigh;
-  final String? normalDropPct;
-  final String? trimAbovePct;
-  final String? trimToPct;
-  final bool letRun;
-  final String? reviewDate;
-  final CallTaxEstimate? tax;
-
-  const CallExit({
-    this.trailingLine,
-    this.referenceHigh,
-    this.normalDropPct,
-    this.trimAbovePct,
-    this.trimToPct,
-    required this.letRun,
-    this.reviewDate,
-    this.tax,
-  });
-
-  @override
-  int get hashCode =>
-      trailingLine.hashCode ^
-      referenceHigh.hashCode ^
-      normalDropPct.hashCode ^
-      trimAbovePct.hashCode ^
-      trimToPct.hashCode ^
-      letRun.hashCode ^
-      reviewDate.hashCode ^
-      tax.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CallExit &&
-          runtimeType == other.runtimeType &&
-          trailingLine == other.trailingLine &&
-          referenceHigh == other.referenceHigh &&
-          normalDropPct == other.normalDropPct &&
-          trimAbovePct == other.trimAbovePct &&
-          trimToPct == other.trimToPct &&
-          letRun == other.letRun &&
-          reviewDate == other.reviewDate &&
-          tax == other.tax;
-}
-
-/// Where the server would place a call.
-class CallPlacement {
-  final String? accountId;
-  final String? accountType;
-  final String? rule;
-  final String? prefers;
-  final String listingCurrency;
-  final bool conversion;
-  final bool orderable;
-
-  const CallPlacement({
-    this.accountId,
-    this.accountType,
-    this.rule,
-    this.prefers,
-    required this.listingCurrency,
-    required this.conversion,
-    required this.orderable,
-  });
-
-  @override
-  int get hashCode =>
-      accountId.hashCode ^
-      accountType.hashCode ^
-      rule.hashCode ^
-      prefers.hashCode ^
-      listingCurrency.hashCode ^
-      conversion.hashCode ^
-      orderable.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CallPlacement &&
-          runtimeType == other.runtimeType &&
-          accountId == other.accountId &&
-          accountType == other.accountType &&
-          rule == other.rule &&
-          prefers == other.prefers &&
-          listingCurrency == other.listingCurrency &&
-          conversion == other.conversion &&
-          orderable == other.orderable;
-}
-
-/// Why the server stands where it does.
-class CallReason {
-  final String code;
-  final String? value;
-  final String? limit;
-
-  const CallReason({required this.code, this.value, this.limit});
-
-  @override
-  int get hashCode => code.hashCode ^ value.hashCode ^ limit.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CallReason &&
-          runtimeType == other.runtimeType &&
-          code == other.code &&
-          value == other.value &&
-          limit == other.limit;
-}
-
-/// What sized a call.
-class CallSize {
-  final String? budgetBase;
-  final String bound;
-  final String tier;
-  final String? costCapPct;
-  final String? marketCapPct;
-  final String? sellQuantity;
-
-  const CallSize({
-    this.budgetBase,
-    required this.bound,
-    required this.tier,
-    this.costCapPct,
-    this.marketCapPct,
-    this.sellQuantity,
-  });
-
-  @override
-  int get hashCode =>
-      budgetBase.hashCode ^
-      bound.hashCode ^
-      tier.hashCode ^
-      costCapPct.hashCode ^
-      marketCapPct.hashCode ^
-      sellQuantity.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CallSize &&
-          runtimeType == other.runtimeType &&
-          budgetBase == other.budgetBase &&
-          bound == other.bound &&
-          tier == other.tier &&
-          costCapPct == other.costCapPct &&
-          marketCapPct == other.marketCapPct &&
-          sellQuantity == other.sellQuantity;
-}
-
-/// Non-registered sell context kept with a call.
-class CallTaxEstimate {
-  final String? quantity;
-  final String? estimatedGainBase;
-  final String baseCurrency;
-  final String? estimatedGainListing;
-  final String listingCurrency;
-  final String? superficialLossStart;
-  final String? superficialLossEnd;
-
-  const CallTaxEstimate({
-    this.quantity,
-    this.estimatedGainBase,
-    required this.baseCurrency,
-    this.estimatedGainListing,
-    required this.listingCurrency,
-    this.superficialLossStart,
-    this.superficialLossEnd,
-  });
-
-  @override
-  int get hashCode =>
-      quantity.hashCode ^
-      estimatedGainBase.hashCode ^
-      baseCurrency.hashCode ^
-      estimatedGainListing.hashCode ^
-      listingCurrency.hashCode ^
-      superficialLossStart.hashCode ^
-      superficialLossEnd.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CallTaxEstimate &&
-          runtimeType == other.runtimeType &&
-          quantity == other.quantity &&
-          estimatedGainBase == other.estimatedGainBase &&
-          baseCurrency == other.baseCurrency &&
-          estimatedGainListing == other.estimatedGainListing &&
-          listingCurrency == other.listingCurrency &&
-          superficialLossStart == other.superficialLossStart &&
-          superficialLossEnd == other.superficialLossEnd;
-}
-
-/// One entry tranche in a server-computed call (Invest, ADR-0036).
-class CallTranche {
-  final int n;
-  final String? level;
-  final String basis;
-  final String when;
-  final bool open;
-  final String? amountBase;
-  final String? quantity;
-
-  const CallTranche({
-    required this.n,
-    this.level,
-    required this.basis,
-    required this.when,
-    required this.open,
-    this.amountBase,
-    this.quantity,
-  });
-
-  @override
-  int get hashCode =>
-      n.hashCode ^
-      level.hashCode ^
-      basis.hashCode ^
-      when.hashCode ^
-      open.hashCode ^
-      amountBase.hashCode ^
-      quantity.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CallTranche &&
-          runtimeType == other.runtimeType &&
-          n == other.n &&
-          level == other.level &&
-          basis == other.basis &&
-          when == other.when &&
-          open == other.open &&
-          amountBase == other.amountBase &&
-          quantity == other.quantity;
 }
 
 /// One line of a turn for a model on this device.
@@ -2657,87 +2416,6 @@ class HeldState {
           checkupId == other.checkupId;
 }
 
-/// One holding, marked at the last price the device read (Invest).
-/// Amounts are in the portfolio's base currency.
-class Holding {
-  final String id;
-  final String accountId;
-  final String accountName;
-  final String symbol;
-
-  /// The company or fund's name; the ticker when the feed has none.
-  final String name;
-  final String assetClass;
-  final String quantity;
-
-  /// None without an exchange rate.
-  final String? value;
-
-  /// Value less what was paid, signed.
-  final String? gain;
-  final ValueChange? gainChange;
-
-  /// Share of the whole book, cash included, in percent.
-  final String? sharePct;
-
-  /// The share the holder aims for.
-  final String? targetPct;
-
-  /// `snapshot`, `last_price` or `avg_cost`.
-  final String priceSource;
-
-  const Holding({
-    required this.id,
-    required this.accountId,
-    required this.accountName,
-    required this.symbol,
-    required this.name,
-    required this.assetClass,
-    required this.quantity,
-    this.value,
-    this.gain,
-    this.gainChange,
-    this.sharePct,
-    this.targetPct,
-    required this.priceSource,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      accountId.hashCode ^
-      accountName.hashCode ^
-      symbol.hashCode ^
-      name.hashCode ^
-      assetClass.hashCode ^
-      quantity.hashCode ^
-      value.hashCode ^
-      gain.hashCode ^
-      gainChange.hashCode ^
-      sharePct.hashCode ^
-      targetPct.hashCode ^
-      priceSource.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Holding &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          accountId == other.accountId &&
-          accountName == other.accountName &&
-          symbol == other.symbol &&
-          name == other.name &&
-          assetClass == other.assetClass &&
-          quantity == other.quantity &&
-          value == other.value &&
-          gain == other.gain &&
-          gainChange == other.gainChange &&
-          sharePct == other.sharePct &&
-          targetPct == other.targetPct &&
-          priceSource == other.priceSource;
-}
-
 /// One alert not dismissed, in the holder's language (Invest).
 class InvestAlert {
   final String id;
@@ -2774,198 +2452,6 @@ class InvestAlert {
           text == other.text &&
           status == other.status &&
           createdAt == other.createdAt;
-}
-
-/// One live server-computed call.
-class InvestCall {
-  final String id;
-  final String symbol;
-  final String assetClass;
-  final String stance;
-  final List<CallReason> reasons;
-  final List<CallTranche> entry;
-  final CallExit? exit;
-  final CallSize size;
-  final CallPlacement placement;
-  final bool defaultsUsed;
-  final List<String> missing;
-  final String? mark;
-  final String? markAsOf;
-  final String? sleeve;
-  final String? benchmarkSymbol;
-  final String? benchmarkMark;
-  final String issuedAt;
-
-  const InvestCall({
-    required this.id,
-    required this.symbol,
-    required this.assetClass,
-    required this.stance,
-    required this.reasons,
-    required this.entry,
-    this.exit,
-    required this.size,
-    required this.placement,
-    required this.defaultsUsed,
-    required this.missing,
-    this.mark,
-    this.markAsOf,
-    this.sleeve,
-    this.benchmarkSymbol,
-    this.benchmarkMark,
-    required this.issuedAt,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      symbol.hashCode ^
-      assetClass.hashCode ^
-      stance.hashCode ^
-      reasons.hashCode ^
-      entry.hashCode ^
-      exit.hashCode ^
-      size.hashCode ^
-      placement.hashCode ^
-      defaultsUsed.hashCode ^
-      missing.hashCode ^
-      mark.hashCode ^
-      markAsOf.hashCode ^
-      sleeve.hashCode ^
-      benchmarkSymbol.hashCode ^
-      benchmarkMark.hashCode ^
-      issuedAt.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is InvestCall &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          symbol == other.symbol &&
-          assetClass == other.assetClass &&
-          stance == other.stance &&
-          reasons == other.reasons &&
-          entry == other.entry &&
-          exit == other.exit &&
-          size == other.size &&
-          placement == other.placement &&
-          defaultsUsed == other.defaultsUsed &&
-          missing == other.missing &&
-          mark == other.mark &&
-          markAsOf == other.markAsOf &&
-          sleeve == other.sleeve &&
-          benchmarkSymbol == other.benchmarkSymbol &&
-          benchmarkMark == other.benchmarkMark &&
-          issuedAt == other.issuedAt;
-}
-
-/// One call's measured result at a horizon.
-class InvestCallScore {
-  final String callId;
-  final int horizonMonths;
-  final String symbol;
-  final String assetClass;
-  final String stance;
-  final List<String> reasons;
-  final String? sleeve;
-  final String? benchmarkSymbol;
-  final String? symbolReturnPct;
-  final String? benchmarkReturnPct;
-  final String? excessVsBenchmarkPct;
-  final String? excessVsDoingNothingPct;
-  final String measuredAt;
-
-  const InvestCallScore({
-    required this.callId,
-    required this.horizonMonths,
-    required this.symbol,
-    required this.assetClass,
-    required this.stance,
-    required this.reasons,
-    this.sleeve,
-    this.benchmarkSymbol,
-    this.symbolReturnPct,
-    this.benchmarkReturnPct,
-    this.excessVsBenchmarkPct,
-    this.excessVsDoingNothingPct,
-    required this.measuredAt,
-  });
-
-  @override
-  int get hashCode =>
-      callId.hashCode ^
-      horizonMonths.hashCode ^
-      symbol.hashCode ^
-      assetClass.hashCode ^
-      stance.hashCode ^
-      reasons.hashCode ^
-      sleeve.hashCode ^
-      benchmarkSymbol.hashCode ^
-      symbolReturnPct.hashCode ^
-      benchmarkReturnPct.hashCode ^
-      excessVsBenchmarkPct.hashCode ^
-      excessVsDoingNothingPct.hashCode ^
-      measuredAt.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is InvestCallScore &&
-          runtimeType == other.runtimeType &&
-          callId == other.callId &&
-          horizonMonths == other.horizonMonths &&
-          symbol == other.symbol &&
-          assetClass == other.assetClass &&
-          stance == other.stance &&
-          reasons == other.reasons &&
-          sleeve == other.sleeve &&
-          benchmarkSymbol == other.benchmarkSymbol &&
-          symbolReturnPct == other.symbolReturnPct &&
-          benchmarkReturnPct == other.benchmarkReturnPct &&
-          excessVsBenchmarkPct == other.excessVsBenchmarkPct &&
-          excessVsDoingNothingPct == other.excessVsDoingNothingPct &&
-          measuredAt == other.measuredAt;
-}
-
-/// Invest's calls and their measured track record.
-class InvestCalls {
-  final List<InvestCall> current;
-  final List<InvestCallScore> scores;
-
-  /// The themes Tally researches.
-  final List<String> ideaThemes;
-
-  /// Whether the holder edited the themes.
-  final bool ideaThemesCustomized;
-  final String? readAt;
-
-  const InvestCalls({
-    required this.current,
-    required this.scores,
-    required this.ideaThemes,
-    required this.ideaThemesCustomized,
-    this.readAt,
-  });
-
-  @override
-  int get hashCode =>
-      current.hashCode ^
-      scores.hashCode ^
-      ideaThemes.hashCode ^
-      ideaThemesCustomized.hashCode ^
-      readAt.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is InvestCalls &&
-          runtimeType == other.runtimeType &&
-          current == other.current &&
-          scores == other.scores &&
-          ideaThemes == other.ideaThemes &&
-          ideaThemesCustomized == other.ideaThemesCustomized &&
-          readAt == other.readAt;
 }
 
 /// One goal, with the server's verdict (Invest).
@@ -4678,12 +4164,6 @@ class PersonalTypeCodecSeam {
   final AssistantReply? assistantReply;
   final AssistantTurn? assistantTurn;
   final BusinessCheck? businessCheck;
-  final CallExit? callExit;
-  final CallPlacement? callPlacement;
-  final CallReason? callReason;
-  final CallSize? callSize;
-  final CallTaxEstimate? callTaxEstimate;
-  final CallTranche? callTranche;
   final ChatLine? chatLine;
   final CheckInput? checkInput;
   final Checkup? checkup;
@@ -4698,11 +4178,7 @@ class PersonalTypeCodecSeam {
   final FailureKind? failureKind;
   final GoalInput? goalInput;
   final HeldState? heldState;
-  final Holding? holding;
   final InvestAlert? investAlert;
-  final InvestCall? investCall;
-  final InvestCallScore? investCallScore;
-  final InvestCalls? investCalls;
   final InvestGoal? investGoal;
   final LocalProposal? localProposal;
   final Memory? memory;
@@ -4711,7 +4187,6 @@ class PersonalTypeCodecSeam {
   final NewTrade? newTrade;
   final OvernightItem? overnightItem;
   final OwnModel? ownModel;
-  final Portfolio? portfolio;
   final RecordTrade? recordTrade;
   final Recurring? recurring;
   final RecurringInput? recurringInput;
@@ -4738,9 +4213,6 @@ class PersonalTypeCodecSeam {
   final TradeFill? tradeFill;
   final TradeOutcome? tradeOutcome;
   final Trades? trades;
-  final TrendPoint? trendPoint;
-  final ValueChange? valueChange;
-  final ValueTrend? valueTrend;
   final WatchItem? watchItem;
   final BiText? biText;
   final BlockedMember? blockedMember;
@@ -4825,12 +4297,6 @@ class PersonalTypeCodecSeam {
     this.assistantReply,
     this.assistantTurn,
     this.businessCheck,
-    this.callExit,
-    this.callPlacement,
-    this.callReason,
-    this.callSize,
-    this.callTaxEstimate,
-    this.callTranche,
     this.chatLine,
     this.checkInput,
     this.checkup,
@@ -4845,11 +4311,7 @@ class PersonalTypeCodecSeam {
     this.failureKind,
     this.goalInput,
     this.heldState,
-    this.holding,
     this.investAlert,
-    this.investCall,
-    this.investCallScore,
-    this.investCalls,
     this.investGoal,
     this.localProposal,
     this.memory,
@@ -4858,7 +4320,6 @@ class PersonalTypeCodecSeam {
     this.newTrade,
     this.overnightItem,
     this.ownModel,
-    this.portfolio,
     this.recordTrade,
     this.recurring,
     this.recurringInput,
@@ -4885,9 +4346,6 @@ class PersonalTypeCodecSeam {
     this.tradeFill,
     this.tradeOutcome,
     this.trades,
-    this.trendPoint,
-    this.valueChange,
-    this.valueTrend,
     this.watchItem,
     this.biText,
     this.blockedMember,
@@ -4974,12 +4432,6 @@ class PersonalTypeCodecSeam {
       assistantReply.hashCode ^
       assistantTurn.hashCode ^
       businessCheck.hashCode ^
-      callExit.hashCode ^
-      callPlacement.hashCode ^
-      callReason.hashCode ^
-      callSize.hashCode ^
-      callTaxEstimate.hashCode ^
-      callTranche.hashCode ^
       chatLine.hashCode ^
       checkInput.hashCode ^
       checkup.hashCode ^
@@ -4994,11 +4446,7 @@ class PersonalTypeCodecSeam {
       failureKind.hashCode ^
       goalInput.hashCode ^
       heldState.hashCode ^
-      holding.hashCode ^
       investAlert.hashCode ^
-      investCall.hashCode ^
-      investCallScore.hashCode ^
-      investCalls.hashCode ^
       investGoal.hashCode ^
       localProposal.hashCode ^
       memory.hashCode ^
@@ -5007,7 +4455,6 @@ class PersonalTypeCodecSeam {
       newTrade.hashCode ^
       overnightItem.hashCode ^
       ownModel.hashCode ^
-      portfolio.hashCode ^
       recordTrade.hashCode ^
       recurring.hashCode ^
       recurringInput.hashCode ^
@@ -5034,9 +4481,6 @@ class PersonalTypeCodecSeam {
       tradeFill.hashCode ^
       tradeOutcome.hashCode ^
       trades.hashCode ^
-      trendPoint.hashCode ^
-      valueChange.hashCode ^
-      valueTrend.hashCode ^
       watchItem.hashCode ^
       biText.hashCode ^
       blockedMember.hashCode ^
@@ -5125,12 +4569,6 @@ class PersonalTypeCodecSeam {
           assistantReply == other.assistantReply &&
           assistantTurn == other.assistantTurn &&
           businessCheck == other.businessCheck &&
-          callExit == other.callExit &&
-          callPlacement == other.callPlacement &&
-          callReason == other.callReason &&
-          callSize == other.callSize &&
-          callTaxEstimate == other.callTaxEstimate &&
-          callTranche == other.callTranche &&
           chatLine == other.chatLine &&
           checkInput == other.checkInput &&
           checkup == other.checkup &&
@@ -5145,11 +4583,7 @@ class PersonalTypeCodecSeam {
           failureKind == other.failureKind &&
           goalInput == other.goalInput &&
           heldState == other.heldState &&
-          holding == other.holding &&
           investAlert == other.investAlert &&
-          investCall == other.investCall &&
-          investCallScore == other.investCallScore &&
-          investCalls == other.investCalls &&
           investGoal == other.investGoal &&
           localProposal == other.localProposal &&
           memory == other.memory &&
@@ -5158,7 +4592,6 @@ class PersonalTypeCodecSeam {
           newTrade == other.newTrade &&
           overnightItem == other.overnightItem &&
           ownModel == other.ownModel &&
-          portfolio == other.portfolio &&
           recordTrade == other.recordTrade &&
           recurring == other.recurring &&
           recurringInput == other.recurringInput &&
@@ -5185,9 +4618,6 @@ class PersonalTypeCodecSeam {
           tradeFill == other.tradeFill &&
           tradeOutcome == other.tradeOutcome &&
           trades == other.trades &&
-          trendPoint == other.trendPoint &&
-          valueChange == other.valueChange &&
-          valueTrend == other.valueTrend &&
           watchItem == other.watchItem &&
           biText == other.biText &&
           blockedMember == other.blockedMember &&
@@ -5260,75 +4690,6 @@ class PersonalTypeCodecSeam {
           reviewTopic == other.reviewTopic &&
           sharedCheckin == other.sharedCheckin &&
           topicView == other.topicView;
-}
-
-/// The book marked at the last prices (Invest): the total, holdings and
-/// cash, what the holdings cost, and every holding, biggest share first.
-class Portfolio {
-  final String baseCurrency;
-
-  /// None when any part has no exchange rate.
-  final String? total;
-  final String? holdingsValue;
-  final String? cash;
-  final String? paid;
-  final ValueChange? vsPaid;
-  final List<Holding> holdings;
-
-  /// Symbols with no price, valued at what was paid.
-  final List<String> unpriced;
-
-  /// Currencies with no rate to the base currency.
-  final List<String> unconverted;
-  final String? pricesAt;
-
-  /// None before the first sync.
-  final String? readAt;
-
-  const Portfolio({
-    required this.baseCurrency,
-    this.total,
-    this.holdingsValue,
-    this.cash,
-    this.paid,
-    this.vsPaid,
-    required this.holdings,
-    required this.unpriced,
-    required this.unconverted,
-    this.pricesAt,
-    this.readAt,
-  });
-
-  @override
-  int get hashCode =>
-      baseCurrency.hashCode ^
-      total.hashCode ^
-      holdingsValue.hashCode ^
-      cash.hashCode ^
-      paid.hashCode ^
-      vsPaid.hashCode ^
-      holdings.hashCode ^
-      unpriced.hashCode ^
-      unconverted.hashCode ^
-      pricesAt.hashCode ^
-      readAt.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Portfolio &&
-          runtimeType == other.runtimeType &&
-          baseCurrency == other.baseCurrency &&
-          total == other.total &&
-          holdingsValue == other.holdingsValue &&
-          cash == other.cash &&
-          paid == other.paid &&
-          vsPaid == other.vsPaid &&
-          holdings == other.holdings &&
-          unpriced == other.unpriced &&
-          unconverted == other.unconverted &&
-          pricesAt == other.pricesAt &&
-          readAt == other.readAt;
 }
 
 /// What the server decided about a post. `crisis`: show support (9-8-8).
@@ -7151,102 +6512,6 @@ class Trades {
           recurring == other.recurring &&
           scenarios == other.scenarios &&
           readAt == other.readAt;
-}
-
-/// One day on the trend.
-class TrendPoint {
-  /// `YYYY-MM-DD`.
-  final String day;
-
-  /// The book's value that day, exact.
-  final String value;
-
-  const TrendPoint({required this.day, required this.value});
-
-  @override
-  int get hashCode => day.hashCode ^ value.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TrendPoint &&
-          runtimeType == other.runtimeType &&
-          day == other.day &&
-          value == other.value;
-}
-
-/// A change said in words (Invest): `up`, `down` or `flat` (under
-/// 0.05 %), and its size in percent, one decimal, never signed.
-class ValueChange {
-  final String direction;
-  final String pct;
-
-  const ValueChange({required this.direction, required this.pct});
-
-  @override
-  int get hashCode => direction.hashCode ^ pct.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ValueChange &&
-          runtimeType == other.runtimeType &&
-          direction == other.direction &&
-          pct == other.pct;
-}
-
-/// The whole book's value over the daily checks (Invest).
-class ValueTrend {
-  final String? currency;
-  final String? latest;
-  final String? latestDay;
-
-  /// The latest value against the one before.
-  final ValueChange? sinceLast;
-  final List<TrendPoint> points;
-
-  /// The first point against the last.
-  final ValueChange? over;
-
-  /// The market index over the same days, said in words.
-  final ValueChange? index;
-  final String indexSymbol;
-
-  const ValueTrend({
-    this.currency,
-    this.latest,
-    this.latestDay,
-    this.sinceLast,
-    required this.points,
-    this.over,
-    this.index,
-    required this.indexSymbol,
-  });
-
-  @override
-  int get hashCode =>
-      currency.hashCode ^
-      latest.hashCode ^
-      latestDay.hashCode ^
-      sinceLast.hashCode ^
-      points.hashCode ^
-      over.hashCode ^
-      index.hashCode ^
-      indexSymbol.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ValueTrend &&
-          runtimeType == other.runtimeType &&
-          currency == other.currency &&
-          latest == other.latest &&
-          latestDay == other.latestDay &&
-          sinceLast == other.sinceLast &&
-          points == other.points &&
-          over == other.over &&
-          index == other.index &&
-          indexSymbol == other.indexSymbol;
 }
 
 /// One watched instrument (Invest).

@@ -99,24 +99,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BusinessCheck dco_decode_box_autoadd_business_check(dynamic raw);
 
   @protected
-  CallExit dco_decode_box_autoadd_call_exit(dynamic raw);
-
-  @protected
-  CallPlacement dco_decode_box_autoadd_call_placement(dynamic raw);
-
-  @protected
-  CallReason dco_decode_box_autoadd_call_reason(dynamic raw);
-
-  @protected
-  CallSize dco_decode_box_autoadd_call_size(dynamic raw);
-
-  @protected
-  CallTaxEstimate dco_decode_box_autoadd_call_tax_estimate(dynamic raw);
-
-  @protected
-  CallTranche dco_decode_box_autoadd_call_tranche(dynamic raw);
-
-  @protected
   ChatLine dco_decode_box_autoadd_chat_line(dynamic raw);
 
   @protected
@@ -231,22 +213,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HeldState dco_decode_box_autoadd_held_state(dynamic raw);
 
   @protected
-  Holding dco_decode_box_autoadd_holding(dynamic raw);
-
-  @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
   InvestAlert dco_decode_box_autoadd_invest_alert(dynamic raw);
-
-  @protected
-  InvestCall dco_decode_box_autoadd_invest_call(dynamic raw);
-
-  @protected
-  InvestCallScore dco_decode_box_autoadd_invest_call_score(dynamic raw);
-
-  @protected
-  InvestCalls dco_decode_box_autoadd_invest_calls(dynamic raw);
 
   @protected
   InvestGoal dco_decode_box_autoadd_invest_goal(dynamic raw);
@@ -371,9 +341,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  Portfolio dco_decode_box_autoadd_portfolio(dynamic raw);
-
-  @protected
   PostOutcome dco_decode_box_autoadd_post_outcome(dynamic raw);
 
   @protected
@@ -494,43 +461,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Trades dco_decode_box_autoadd_trades(dynamic raw);
 
   @protected
-  TrendPoint dco_decode_box_autoadd_trend_point(dynamic raw);
-
-  @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_8(dynamic raw);
 
   @protected
-  ValueChange dco_decode_box_autoadd_value_change(dynamic raw);
-
-  @protected
-  ValueTrend dco_decode_box_autoadd_value_trend(dynamic raw);
-
-  @protected
   WatchItem dco_decode_box_autoadd_watch_item(dynamic raw);
 
   @protected
   BusinessCheck dco_decode_business_check(dynamic raw);
-
-  @protected
-  CallExit dco_decode_call_exit(dynamic raw);
-
-  @protected
-  CallPlacement dco_decode_call_placement(dynamic raw);
-
-  @protected
-  CallReason dco_decode_call_reason(dynamic raw);
-
-  @protected
-  CallSize dco_decode_call_size(dynamic raw);
-
-  @protected
-  CallTaxEstimate dco_decode_call_tax_estimate(dynamic raw);
-
-  @protected
-  CallTranche dco_decode_call_tranche(dynamic raw);
 
   @protected
   ChatLine dco_decode_chat_line(dynamic raw);
@@ -647,9 +587,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HeldState dco_decode_held_state(dynamic raw);
 
   @protected
-  Holding dco_decode_holding(dynamic raw);
-
-  @protected
   int dco_decode_i_32(dynamic raw);
 
   @protected
@@ -657,15 +594,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   InvestAlert dco_decode_invest_alert(dynamic raw);
-
-  @protected
-  InvestCall dco_decode_invest_call(dynamic raw);
-
-  @protected
-  InvestCallScore dco_decode_invest_call_score(dynamic raw);
-
-  @protected
-  InvestCalls dco_decode_invest_calls(dynamic raw);
 
   @protected
   InvestGoal dco_decode_invest_goal(dynamic raw);
@@ -713,12 +641,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<BusinessCheck> dco_decode_list_business_check(dynamic raw);
 
   @protected
-  List<CallReason> dco_decode_list_call_reason(dynamic raw);
-
-  @protected
-  List<CallTranche> dco_decode_list_call_tranche(dynamic raw);
-
-  @protected
   List<ChatLine> dco_decode_list_chat_line(dynamic raw);
 
   @protected
@@ -758,16 +680,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HeldState> dco_decode_list_held_state(dynamic raw);
 
   @protected
-  List<Holding> dco_decode_list_holding(dynamic raw);
-
-  @protected
   List<InvestAlert> dco_decode_list_invest_alert(dynamic raw);
-
-  @protected
-  List<InvestCall> dco_decode_list_invest_call(dynamic raw);
-
-  @protected
-  List<InvestCallScore> dco_decode_list_invest_call_score(dynamic raw);
 
   @protected
   List<InvestGoal> dco_decode_list_invest_goal(dynamic raw);
@@ -870,9 +783,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<TradeFill> dco_decode_list_trade_fill(dynamic raw);
-
-  @protected
-  List<TrendPoint> dco_decode_list_trend_point(dynamic raw);
 
   @protected
   List<WatchItem> dco_decode_list_watch_item(dynamic raw);
@@ -987,24 +897,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BusinessCheck? dco_decode_opt_box_autoadd_business_check(dynamic raw);
-
-  @protected
-  CallExit? dco_decode_opt_box_autoadd_call_exit(dynamic raw);
-
-  @protected
-  CallPlacement? dco_decode_opt_box_autoadd_call_placement(dynamic raw);
-
-  @protected
-  CallReason? dco_decode_opt_box_autoadd_call_reason(dynamic raw);
-
-  @protected
-  CallSize? dco_decode_opt_box_autoadd_call_size(dynamic raw);
-
-  @protected
-  CallTaxEstimate? dco_decode_opt_box_autoadd_call_tax_estimate(dynamic raw);
-
-  @protected
-  CallTranche? dco_decode_opt_box_autoadd_call_tranche(dynamic raw);
 
   @protected
   ChatLine? dco_decode_opt_box_autoadd_chat_line(dynamic raw);
@@ -1127,22 +1019,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HeldState? dco_decode_opt_box_autoadd_held_state(dynamic raw);
 
   @protected
-  Holding? dco_decode_opt_box_autoadd_holding(dynamic raw);
-
-  @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
   InvestAlert? dco_decode_opt_box_autoadd_invest_alert(dynamic raw);
-
-  @protected
-  InvestCall? dco_decode_opt_box_autoadd_invest_call(dynamic raw);
-
-  @protected
-  InvestCallScore? dco_decode_opt_box_autoadd_invest_call_score(dynamic raw);
-
-  @protected
-  InvestCalls? dco_decode_opt_box_autoadd_invest_calls(dynamic raw);
 
   @protected
   InvestGoal? dco_decode_opt_box_autoadd_invest_goal(dynamic raw);
@@ -1271,9 +1151,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  Portfolio? dco_decode_opt_box_autoadd_portfolio(dynamic raw);
-
-  @protected
   PostOutcome? dco_decode_opt_box_autoadd_post_outcome(dynamic raw);
 
   @protected
@@ -1398,19 +1275,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Trades? dco_decode_opt_box_autoadd_trades(dynamic raw);
 
   @protected
-  TrendPoint? dco_decode_opt_box_autoadd_trend_point(dynamic raw);
-
-  @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
-
-  @protected
-  ValueChange? dco_decode_opt_box_autoadd_value_change(dynamic raw);
-
-  @protected
-  ValueTrend? dco_decode_opt_box_autoadd_value_trend(dynamic raw);
 
   @protected
   WatchItem? dco_decode_opt_box_autoadd_watch_item(dynamic raw);
@@ -1438,9 +1306,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PersonalTypeCodecSeam dco_decode_personal_type_codec_seam(dynamic raw);
-
-  @protected
-  Portfolio dco_decode_portfolio(dynamic raw);
 
   @protected
   PostOutcome dco_decode_post_outcome(dynamic raw);
@@ -1563,9 +1428,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Trades dco_decode_trades(dynamic raw);
 
   @protected
-  TrendPoint dco_decode_trend_point(dynamic raw);
-
-  @protected
   int dco_decode_u_32(dynamic raw);
 
   @protected
@@ -1573,12 +1435,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void dco_decode_unit(dynamic raw);
-
-  @protected
-  ValueChange dco_decode_value_change(dynamic raw);
-
-  @protected
-  ValueTrend dco_decode_value_trend(dynamic raw);
 
   @protected
   WatchItem dco_decode_watch_item(dynamic raw);
@@ -1671,28 +1527,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BusinessCheck sse_decode_box_autoadd_business_check(
     SseDeserializer deserializer,
   );
-
-  @protected
-  CallExit sse_decode_box_autoadd_call_exit(SseDeserializer deserializer);
-
-  @protected
-  CallPlacement sse_decode_box_autoadd_call_placement(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CallReason sse_decode_box_autoadd_call_reason(SseDeserializer deserializer);
-
-  @protected
-  CallSize sse_decode_box_autoadd_call_size(SseDeserializer deserializer);
-
-  @protected
-  CallTaxEstimate sse_decode_box_autoadd_call_tax_estimate(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CallTranche sse_decode_box_autoadd_call_tranche(SseDeserializer deserializer);
 
   @protected
   ChatLine sse_decode_box_autoadd_chat_line(SseDeserializer deserializer);
@@ -1841,24 +1675,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HeldState sse_decode_box_autoadd_held_state(SseDeserializer deserializer);
 
   @protected
-  Holding sse_decode_box_autoadd_holding(SseDeserializer deserializer);
-
-  @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   InvestAlert sse_decode_box_autoadd_invest_alert(SseDeserializer deserializer);
-
-  @protected
-  InvestCall sse_decode_box_autoadd_invest_call(SseDeserializer deserializer);
-
-  @protected
-  InvestCallScore sse_decode_box_autoadd_invest_call_score(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  InvestCalls sse_decode_box_autoadd_invest_calls(SseDeserializer deserializer);
 
   @protected
   InvestGoal sse_decode_box_autoadd_invest_goal(SseDeserializer deserializer);
@@ -2017,9 +1837,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  Portfolio sse_decode_box_autoadd_portfolio(SseDeserializer deserializer);
-
-  @protected
   PostOutcome sse_decode_box_autoadd_post_outcome(SseDeserializer deserializer);
 
   @protected
@@ -2170,43 +1987,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Trades sse_decode_box_autoadd_trades(SseDeserializer deserializer);
 
   @protected
-  TrendPoint sse_decode_box_autoadd_trend_point(SseDeserializer deserializer);
-
-  @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_8(SseDeserializer deserializer);
 
   @protected
-  ValueChange sse_decode_box_autoadd_value_change(SseDeserializer deserializer);
-
-  @protected
-  ValueTrend sse_decode_box_autoadd_value_trend(SseDeserializer deserializer);
-
-  @protected
   WatchItem sse_decode_box_autoadd_watch_item(SseDeserializer deserializer);
 
   @protected
   BusinessCheck sse_decode_business_check(SseDeserializer deserializer);
-
-  @protected
-  CallExit sse_decode_call_exit(SseDeserializer deserializer);
-
-  @protected
-  CallPlacement sse_decode_call_placement(SseDeserializer deserializer);
-
-  @protected
-  CallReason sse_decode_call_reason(SseDeserializer deserializer);
-
-  @protected
-  CallSize sse_decode_call_size(SseDeserializer deserializer);
-
-  @protected
-  CallTaxEstimate sse_decode_call_tax_estimate(SseDeserializer deserializer);
-
-  @protected
-  CallTranche sse_decode_call_tranche(SseDeserializer deserializer);
 
   @protected
   ChatLine sse_decode_chat_line(SseDeserializer deserializer);
@@ -2329,9 +2119,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HeldState sse_decode_held_state(SseDeserializer deserializer);
 
   @protected
-  Holding sse_decode_holding(SseDeserializer deserializer);
-
-  @protected
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
@@ -2339,15 +2126,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   InvestAlert sse_decode_invest_alert(SseDeserializer deserializer);
-
-  @protected
-  InvestCall sse_decode_invest_call(SseDeserializer deserializer);
-
-  @protected
-  InvestCallScore sse_decode_invest_call_score(SseDeserializer deserializer);
-
-  @protected
-  InvestCalls sse_decode_invest_calls(SseDeserializer deserializer);
 
   @protected
   InvestGoal sse_decode_invest_goal(SseDeserializer deserializer);
@@ -2399,12 +2177,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  List<CallReason> sse_decode_list_call_reason(SseDeserializer deserializer);
-
-  @protected
-  List<CallTranche> sse_decode_list_call_tranche(SseDeserializer deserializer);
-
-  @protected
   List<ChatLine> sse_decode_list_chat_line(SseDeserializer deserializer);
 
   @protected
@@ -2452,18 +2224,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HeldState> sse_decode_list_held_state(SseDeserializer deserializer);
 
   @protected
-  List<Holding> sse_decode_list_holding(SseDeserializer deserializer);
-
-  @protected
   List<InvestAlert> sse_decode_list_invest_alert(SseDeserializer deserializer);
-
-  @protected
-  List<InvestCall> sse_decode_list_invest_call(SseDeserializer deserializer);
-
-  @protected
-  List<InvestCallScore> sse_decode_list_invest_call_score(
-    SseDeserializer deserializer,
-  );
 
   @protected
   List<InvestGoal> sse_decode_list_invest_goal(SseDeserializer deserializer);
@@ -2592,9 +2353,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<TradeFill> sse_decode_list_trade_fill(SseDeserializer deserializer);
-
-  @protected
-  List<TrendPoint> sse_decode_list_trend_point(SseDeserializer deserializer);
 
   @protected
   List<WatchItem> sse_decode_list_watch_item(SseDeserializer deserializer);
@@ -2729,32 +2487,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BusinessCheck? sse_decode_opt_box_autoadd_business_check(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CallExit? sse_decode_opt_box_autoadd_call_exit(SseDeserializer deserializer);
-
-  @protected
-  CallPlacement? sse_decode_opt_box_autoadd_call_placement(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CallReason? sse_decode_opt_box_autoadd_call_reason(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CallSize? sse_decode_opt_box_autoadd_call_size(SseDeserializer deserializer);
-
-  @protected
-  CallTaxEstimate? sse_decode_opt_box_autoadd_call_tax_estimate(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CallTranche? sse_decode_opt_box_autoadd_call_tranche(
     SseDeserializer deserializer,
   );
 
@@ -2929,28 +2661,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  Holding? sse_decode_opt_box_autoadd_holding(SseDeserializer deserializer);
-
-  @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   InvestAlert? sse_decode_opt_box_autoadd_invest_alert(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  InvestCall? sse_decode_opt_box_autoadd_invest_call(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  InvestCallScore? sse_decode_opt_box_autoadd_invest_call_score(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  InvestCalls? sse_decode_opt_box_autoadd_invest_calls(
     SseDeserializer deserializer,
   );
 
@@ -3135,9 +2849,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PersonalTypeCodecSeam? sse_decode_opt_box_autoadd_personal_type_codec_seam(
     SseDeserializer deserializer,
   );
-
-  @protected
-  Portfolio? sse_decode_opt_box_autoadd_portfolio(SseDeserializer deserializer);
 
   @protected
   PostOutcome? sse_decode_opt_box_autoadd_post_outcome(
@@ -3326,25 +3037,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Trades? sse_decode_opt_box_autoadd_trades(SseDeserializer deserializer);
 
   @protected
-  TrendPoint? sse_decode_opt_box_autoadd_trend_point(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
   int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
-
-  @protected
-  ValueChange? sse_decode_opt_box_autoadd_value_change(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ValueTrend? sse_decode_opt_box_autoadd_value_trend(
-    SseDeserializer deserializer,
-  );
 
   @protected
   WatchItem? sse_decode_opt_box_autoadd_watch_item(
@@ -3376,9 +3072,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PersonalTypeCodecSeam sse_decode_personal_type_codec_seam(
     SseDeserializer deserializer,
   );
-
-  @protected
-  Portfolio sse_decode_portfolio(SseDeserializer deserializer);
 
   @protected
   PostOutcome sse_decode_post_outcome(SseDeserializer deserializer);
@@ -3505,9 +3198,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Trades sse_decode_trades(SseDeserializer deserializer);
 
   @protected
-  TrendPoint sse_decode_trend_point(SseDeserializer deserializer);
-
-  @protected
   int sse_decode_u_32(SseDeserializer deserializer);
 
   @protected
@@ -3515,12 +3205,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
-
-  @protected
-  ValueChange sse_decode_value_change(SseDeserializer deserializer);
-
-  @protected
-  ValueTrend sse_decode_value_trend(SseDeserializer deserializer);
 
   @protected
   WatchItem sse_decode_watch_item(SseDeserializer deserializer);
@@ -3636,42 +3320,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_business_check(
     BusinessCheck self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_call_exit(
-    CallExit self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_call_placement(
-    CallPlacement self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_call_reason(
-    CallReason self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_call_size(
-    CallSize self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_call_tax_estimate(
-    CallTaxEstimate self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_call_tranche(
-    CallTranche self,
     SseSerializer serializer,
   );
 
@@ -3877,9 +3525,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_holding(Holding self, SseSerializer serializer);
-
-  @protected
   void sse_encode_box_autoadd_i_64(
     PlatformInt64 self,
     SseSerializer serializer,
@@ -3888,24 +3533,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_invest_alert(
     InvestAlert self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_invest_call(
-    InvestCall self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_invest_call_score(
-    InvestCallScore self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_invest_calls(
-    InvestCalls self,
     SseSerializer serializer,
   );
 
@@ -4141,12 +3768,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_portfolio(
-    Portfolio self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_post_outcome(
     PostOutcome self,
     SseSerializer serializer,
@@ -4369,28 +3990,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_trades(Trades self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_trend_point(
-    TrendPoint self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_value_change(
-    ValueChange self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_value_trend(
-    ValueTrend self,
-    SseSerializer serializer,
-  );
 
   @protected
   void sse_encode_box_autoadd_watch_item(
@@ -4400,27 +4003,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_business_check(BusinessCheck self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_call_exit(CallExit self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_call_placement(CallPlacement self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_call_reason(CallReason self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_call_size(CallSize self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_call_tax_estimate(
-    CallTaxEstimate self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_call_tranche(CallTranche self, SseSerializer serializer);
 
   @protected
   void sse_encode_chat_line(ChatLine self, SseSerializer serializer);
@@ -4564,9 +4146,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_held_state(HeldState self, SseSerializer serializer);
 
   @protected
-  void sse_encode_holding(Holding self, SseSerializer serializer);
-
-  @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
@@ -4574,18 +4153,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_invest_alert(InvestAlert self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_invest_call(InvestCall self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_invest_call_score(
-    InvestCallScore self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_invest_calls(InvestCalls self, SseSerializer serializer);
 
   @protected
   void sse_encode_invest_goal(InvestGoal self, SseSerializer serializer);
@@ -4650,18 +4217,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_business_check(
     List<BusinessCheck> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_call_reason(
-    List<CallReason> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_call_tranche(
-    List<CallTranche> self,
     SseSerializer serializer,
   );
 
@@ -4738,23 +4293,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_holding(List<Holding> self, SseSerializer serializer);
-
-  @protected
   void sse_encode_list_invest_alert(
     List<InvestAlert> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_invest_call(
-    List<InvestCall> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_invest_call_score(
-    List<InvestCallScore> self,
     SseSerializer serializer,
   );
 
@@ -4951,12 +4491,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_trend_point(
-    List<TrendPoint> self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_list_watch_item(
     List<WatchItem> self,
     SseSerializer serializer,
@@ -5115,42 +4649,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_business_check(
     BusinessCheck? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_call_exit(
-    CallExit? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_call_placement(
-    CallPlacement? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_call_reason(
-    CallReason? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_call_size(
-    CallSize? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_call_tax_estimate(
-    CallTaxEstimate? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_call_tranche(
-    CallTranche? self,
     SseSerializer serializer,
   );
 
@@ -5377,12 +4875,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_holding(
-    Holding? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_i_64(
     PlatformInt64? self,
     SseSerializer serializer,
@@ -5391,24 +4883,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_invest_alert(
     InvestAlert? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_invest_call(
-    InvestCall? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_invest_call_score(
-    InvestCallScore? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_invest_calls(
-    InvestCalls? self,
     SseSerializer serializer,
   );
 
@@ -5650,12 +5124,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_portfolio(
-    Portfolio? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_post_outcome(
     PostOutcome? self,
     SseSerializer serializer,
@@ -5890,28 +5358,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_trend_point(
-    TrendPoint? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_opt_box_autoadd_value_change(
-    ValueChange? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_value_trend(
-    ValueTrend? self,
-    SseSerializer serializer,
-  );
 
   @protected
   void sse_encode_opt_box_autoadd_watch_item(
@@ -5948,9 +5398,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     PersonalTypeCodecSeam self,
     SseSerializer serializer,
   );
-
-  @protected
-  void sse_encode_portfolio(Portfolio self, SseSerializer serializer);
 
   @protected
   void sse_encode_post_outcome(PostOutcome self, SseSerializer serializer);
@@ -6094,9 +5541,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_trades(Trades self, SseSerializer serializer);
 
   @protected
-  void sse_encode_trend_point(TrendPoint self, SseSerializer serializer);
-
-  @protected
   void sse_encode_u_32(int self, SseSerializer serializer);
 
   @protected
@@ -6104,12 +5548,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_value_change(ValueChange self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_value_trend(ValueTrend self, SseSerializer serializer);
 
   @protected
   void sse_encode_watch_item(WatchItem self, SseSerializer serializer);
