@@ -19,14 +19,7 @@ use time::{Date, Duration};
 use crate::api::Core;
 use crate::error::{CoreError, Result};
 
-/// One day of the week strip.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GlanceDay {
-    /// `YYYY-MM-DD`.
-    pub day: String,
-    /// The day's mood, if a check-in gave one.
-    pub mood: Option<u8>,
-}
+pub use dutiva_types::wellness::{DayCard, GlanceDay, JournalEntry};
 
 /// The last seven days, counting today.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -49,41 +42,6 @@ pub struct Glance {
     pub low_days: u32,
     /// Of [`Glance::low_days`], those with a habit kept.
     pub low_kept: u32,
-}
-
-/// One past day, for "Your days".
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DayCard {
-    /// `YYYY-MM-DD`.
-    pub day: String,
-    /// Its mood, if given.
-    pub mood: Option<u8>,
-    /// Its energy, if given.
-    pub energy: Option<u8>,
-    /// Its note, if written.
-    pub note: Option<String>,
-    /// Its day mode, if picked.
-    pub day_mode: Option<String>,
-    /// The habits kept that day, by name.
-    pub kept: Vec<String>,
-    /// The journal entries written that day (the member's own day), newest
-    /// first.
-    pub entries: Vec<JournalEntry>,
-}
-
-/// One journal entry (the journal module writes them).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct JournalEntry {
-    /// The device's id, kept by the server.
-    pub id: String,
-    /// The member's words.
-    pub body: String,
-    /// Mira may read it.
-    pub shared_with_mira: bool,
-    /// RFC 3339.
-    pub created_at: String,
-    /// Saved here; the server does not have this version yet.
-    pub pending_sync: bool,
 }
 
 impl crate::store::Store {

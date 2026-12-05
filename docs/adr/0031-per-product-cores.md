@@ -416,6 +416,22 @@ rebuilt release WebAssembly is 7,160,947 bytes (2,276,949 after gzip),
 dependency, the remaining borrowing seam and product facades beyond
 Library remain ahead.
 
+2026-12-05 — Wellness's journey, record and guide-check exact-shape facade
+records move into `dutiva-types`: glance days, day cards, journal entries,
+record items and record lines, milestones, private topics, gentle checks and
+link candidates. `dutiva-core` re-exports them at the same module paths,
+Flutter uses compile-checked mirrors and UniFFI remote records, deleting the
+matching field-by-field conversion glue from both adapters; the reshaped
+`Glance` and `ProviderNote` parents now pass those nested records straight
+through. `JourneyPrivacy` stays in the core with its domain constructor, and
+the review desk stays unsplit because its appraisals/topics carry bilingual
+and evidence shapes the FFI surfaces intentionally reshape. Generated
+Kotlin/Swift shapes are unchanged apart from documentation and ordering;
+generated Dart fields and constructors are unchanged. Wellness's rebuilt
+release WebAssembly is 7,159,269 bytes (2,274,370 after gzip), 119,501 below
+the typed-stub measurement. UniFFI's `all-products` dependency, the
+remaining borrowing seam and product facades beyond Library remain ahead.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

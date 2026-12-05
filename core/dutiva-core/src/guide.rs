@@ -28,6 +28,8 @@ use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::store::Store;
 
+pub use dutiva_types::wellness::{GentleChecks, LinkCandidate, RecordLine};
+
 /// The sections, in the order the guide shows them.
 pub const SECTIONS: [&str; 9] = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"];
 pub use dutiva_types::wellness::{GuideLine, GuideVersion};
@@ -55,22 +57,6 @@ pub fn section_kinds(section: &str) -> &'static [&'static str] {
         "s7" | "s8" | "s9" => &["note"],
         _ => &[],
     }
-}
-
-/// Gentle checks on a line being written (the web's FG1, FG4 and FG7):
-/// offers only, each dismissible, none blocking a save.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct GentleChecks {
-    /// FG1: more than 20 words in a line that is not a note or a letter.
-    pub too_long: bool,
-    /// FG4: the line with its grading words put more kindly, if it has any.
-    pub kinder: Option<String>,
-    /// FG7: it names a diagnosis or a medicine, which belongs in the
-    /// member's record with its own sharing switch.
-    pub names_label: bool,
-    /// FG3: a move that needs a good day to start (an hour, a workout, the
-    /// whole house); a low-battery version could help.
-    pub needs_full_day: bool,
 }
 
 /// FG3's big moves (`_shared/guide.ts`, `BIG_MOVE_RE`), whole words.
@@ -320,19 +306,6 @@ pub struct ProviderNote {
     pub record: Vec<RecordLine>,
 }
 
-/// One item of Your record, as the provider notes list it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RecordLine {
-    /// `condition`, `medication`, `provider`, `treatment` or `event`.
-    pub kind: String,
-    /// Its name.
-    pub title: String,
-    /// `YYYY-MM-DD`, if given.
-    pub occurred_on: Option<String>,
-    /// The member's note, if any.
-    pub note: Option<String>,
-}
-
 /// The record's kinds, in the order the notes list them.
 const RECORD_ORDER: [&str; 5] = ["condition", "medication", "provider", "treatment", "event"];
 
@@ -344,17 +317,6 @@ pub const LINK_TYPES: [&str; 6] = ["habit", "practice", "exercise", "path", "rea
 
 /// The section where a move can answer a sign.
 pub const PAIRS: &str = "s5";
-
-/// FG5's suggestion: a move that names something it could link to.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LinkCandidate {
-    /// `habit`, `exercise` or `practice`.
-    pub link_type: String,
-    /// The habit's id, the exercise's slug or the pause's id.
-    pub link_ref: String,
-    /// What it is called (a habit's name, an exercise's title; a pause's id).
-    pub label: String,
-}
 
 fn fold(s: &str) -> String {
     s.to_lowercase()

@@ -23,33 +23,14 @@ use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::store::Store;
 
+pub use dutiva_types::wellness::RecordItem;
+
 /// The kinds, in the order the record and the provider notes list them.
 pub const KINDS: [&str; 5] = ["condition", "medication", "provider", "treatment", "event"];
 /// The longest name written on this device.
 pub const MAX_TITLE: usize = 300;
 /// The longest note written on this device.
 pub const MAX_NOTE: usize = 2_000;
-
-/// One item on the record.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RecordItem {
-    /// The device's id, kept by the server.
-    pub id: String,
-    /// One of [`KINDS`].
-    pub kind: String,
-    /// Its name.
-    pub title: String,
-    /// The member's note, if any.
-    pub note: Option<String>,
-    /// `YYYY-MM-DD`, if given.
-    pub occurred_on: Option<String>,
-    /// Mira may read it.
-    pub mira_shared: bool,
-    /// RFC 3339.
-    pub created_at: String,
-    /// Saved here; the server does not have this version yet.
-    pub pending_sync: bool,
-}
 
 /// What the server receives for one item.
 #[derive(Debug, Clone, PartialEq, Eq)]

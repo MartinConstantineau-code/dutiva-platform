@@ -3,7 +3,7 @@
 //! These types carry data only. Wellness's rules stay in `dutiva-core`; the
 //! adapters mirror these records with compile-checked remote-type support.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 fn pending_status() -> String {
     "pending".into()
@@ -375,4 +375,136 @@ pub struct Habit {
     pub done: bool,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
+}
+
+/// One day of the week strip.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GlanceDay {
+    /// `YYYY-MM-DD`.
+    pub day: String,
+    /// The day's mood, if a check-in gave one.
+    pub mood: Option<u8>,
+}
+
+/// One past day, for "Your days".
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DayCard {
+    /// `YYYY-MM-DD`.
+    pub day: String,
+    /// Its mood, if given.
+    pub mood: Option<u8>,
+    /// Its energy, if given.
+    pub energy: Option<u8>,
+    /// Its note, if written.
+    pub note: Option<String>,
+    /// Its day mode, if picked.
+    pub day_mode: Option<String>,
+    /// The habits kept that day, by name.
+    pub kept: Vec<String>,
+    /// The journal entries written that day (the member's own day), newest
+    /// first.
+    pub entries: Vec<JournalEntry>,
+}
+
+/// One journal entry (the journal module writes them).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct JournalEntry {
+    /// The device's id, kept by the server.
+    pub id: String,
+    /// The member's words.
+    pub body: String,
+    /// Mira may read it.
+    pub shared_with_mira: bool,
+    /// RFC 3339.
+    pub created_at: String,
+    /// Saved here; the server does not have this version yet.
+    pub pending_sync: bool,
+}
+
+/// One item on the record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecordItem {
+    /// The device's id, kept by the server.
+    pub id: String,
+    /// One of the record kinds (`KINDS` in `dutiva-core`).
+    pub kind: String,
+    /// Its name.
+    pub title: String,
+    /// The member's note, if any.
+    pub note: Option<String>,
+    /// `YYYY-MM-DD`, if given.
+    pub occurred_on: Option<String>,
+    /// Mira may read it.
+    pub mira_shared: bool,
+    /// RFC 3339.
+    pub created_at: String,
+    /// Saved here; the server does not have this version yet.
+    pub pending_sync: bool,
+}
+
+/// A milestone the member marked in Story.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct MilestoneView {
+    /// The device's id.
+    pub id: String,
+    /// The member's words ("Back at work, three days a week").
+    pub text: String,
+    /// The day they chose, `YYYY-MM-DD`.
+    pub day: String,
+    /// RFC 3339.
+    pub created_at: String,
+    /// The post it became, once shared — set by the core when the
+    /// member shares it themselves.
+    pub shared_post_id: Option<String>,
+}
+
+/// One topic the member is working on.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct TopicView {
+    /// A key from the server's fixed list (`sleep`, `grief`…).
+    pub key: String,
+    /// `member` or `mira` (a suggestion they confirmed).
+    pub source: String,
+    /// RFC 3339.
+    pub created_at: String,
+}
+
+/// Gentle checks on a line being written (the web's FG1, FG4 and FG7):
+/// offers only, each dismissible, none blocking a save.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct GentleChecks {
+    /// FG1: more than 20 words in a line that is not a note or a letter.
+    pub too_long: bool,
+    /// FG4: the line with its grading words put more kindly, if it has any.
+    pub kinder: Option<String>,
+    /// FG7: it names a diagnosis or a medicine, which belongs in the
+    /// member's record with its own sharing switch.
+    pub names_label: bool,
+    /// FG3: a move that needs a good day to start (an hour, a workout, the
+    /// whole house); a low-battery version could help.
+    pub needs_full_day: bool,
+}
+
+/// One item of Your record, as the provider notes list it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecordLine {
+    /// `condition`, `medication`, `provider`, `treatment` or `event`.
+    pub kind: String,
+    /// Its name.
+    pub title: String,
+    /// `YYYY-MM-DD`, if given.
+    pub occurred_on: Option<String>,
+    /// The member's note, if any.
+    pub note: Option<String>,
+}
+
+/// FG5's suggestion: a move that names something it could link to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LinkCandidate {
+    /// `habit`, `exercise` or `practice`.
+    pub link_type: String,
+    /// The habit's id, the exercise's slug or the pause's id.
+    pub link_ref: String,
+    /// What it is called (a habit's name, an exercise's title; a pause's id).
+    pub label: String,
 }

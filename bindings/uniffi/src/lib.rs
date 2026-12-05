@@ -316,9 +316,11 @@ fn mira_event(e: dutiva_core::MiraEvent) -> MiraEvent {
 }
 
 pub use dutiva_types::wellness::{
-    BlockedMember, CommunityMe, CommunityTopic, ExerciseAnswer, GuideLine, GuideVersion, Habit,
-    Letter, MiraMessage, MiraPage, MiraProposal, MiraSource, MiraThreadSummary, MiraUnsent,
-    NoteMessage, NoteRequest, NoteThread, NoteThreadView, NotesInbox, OwnVoice, PathEnrollment,
+    BlockedMember, CommunityMe, CommunityTopic, DayCard, ExerciseAnswer, GentleChecks, GlanceDay,
+    GuideLine, GuideVersion, Habit, JournalEntry, Letter, LinkCandidate, MilestoneView,
+    MiraMessage, MiraPage, MiraProposal, MiraSource, MiraThreadSummary, MiraUnsent, NoteMessage,
+    NoteRequest, NoteThread, NoteThreadView, NotesInbox, OwnVoice, PathEnrollment, RecordItem,
+    RecordLine, TopicView,
 };
 
 // UniFFI's remote records mirror the shared Wellness types. Their shapes
@@ -679,6 +681,138 @@ pub struct Habit {
     pub pending_sync: bool,
 }
 
+/// One day of the week strip.
+#[uniffi::remote(Record)]
+pub struct GlanceDay {
+    /// `YYYY-MM-DD`.
+    pub day: String,
+    /// The day's mood, if a check-in gave one.
+    pub mood: Option<u8>,
+}
+
+/// One past day, for "Your days".
+#[uniffi::remote(Record)]
+pub struct DayCard {
+    /// `YYYY-MM-DD`.
+    pub day: String,
+    /// Its mood, if given.
+    pub mood: Option<u8>,
+    /// Its energy, if given.
+    pub energy: Option<u8>,
+    /// Its note, if written.
+    pub note: Option<String>,
+    /// Its day mode, if picked.
+    pub day_mode: Option<String>,
+    /// The habits kept that day, by name.
+    pub kept: Vec<String>,
+    /// The journal entries written that day (the member's own day), newest
+    /// first.
+    pub entries: Vec<JournalEntry>,
+}
+
+/// One journal entry (the journal module writes them).
+#[uniffi::remote(Record)]
+pub struct JournalEntry {
+    /// The device's id, kept by the server.
+    pub id: String,
+    /// The member's words.
+    pub body: String,
+    /// Mira may read it.
+    pub shared_with_mira: bool,
+    /// RFC 3339.
+    pub created_at: String,
+    /// Saved here; the server does not have this version yet.
+    pub pending_sync: bool,
+}
+
+/// One item on the record.
+#[uniffi::remote(Record)]
+pub struct RecordItem {
+    /// The device's id, kept by the server.
+    pub id: String,
+    /// One of the record kinds (`KINDS` in `dutiva-core`).
+    pub kind: String,
+    /// Its name.
+    pub title: String,
+    /// The member's note, if any.
+    pub note: Option<String>,
+    /// `YYYY-MM-DD`, if given.
+    pub occurred_on: Option<String>,
+    /// Mira may read it.
+    pub mira_shared: bool,
+    /// RFC 3339.
+    pub created_at: String,
+    /// Saved here; the server does not have this version yet.
+    pub pending_sync: bool,
+}
+
+/// A milestone the member marked in Story.
+#[uniffi::remote(Record)]
+pub struct MilestoneView {
+    /// The device's id.
+    pub id: String,
+    /// The member's words ("Back at work, three days a week").
+    pub text: String,
+    /// The day they chose, `YYYY-MM-DD`.
+    pub day: String,
+    /// RFC 3339.
+    pub created_at: String,
+    /// The post it became, once shared — set by the core when the
+    /// member shares it themselves.
+    pub shared_post_id: Option<String>,
+}
+
+/// One topic the member is working on.
+#[uniffi::remote(Record)]
+pub struct TopicView {
+    /// A key from the server's fixed list (`sleep`, `grief`…).
+    pub key: String,
+    /// `member` or `mira` (a suggestion they confirmed).
+    pub source: String,
+    /// RFC 3339.
+    pub created_at: String,
+}
+
+/// Gentle checks on a line being written (the web's FG1, FG4 and FG7):
+/// offers only, each dismissible, none blocking a save.
+#[uniffi::remote(Record)]
+pub struct GentleChecks {
+    /// FG1: more than 20 words in a line that is not a note or a letter.
+    pub too_long: bool,
+    /// FG4: the line with its grading words put more kindly, if it has any.
+    pub kinder: Option<String>,
+    /// FG7: it names a diagnosis or a medicine, which belongs in the
+    /// member's record with its own sharing switch.
+    pub names_label: bool,
+    /// FG3: a move that needs a good day to start (an hour, a workout, the
+    /// whole house); a low-battery version could help.
+    pub needs_full_day: bool,
+}
+
+/// One item of Your record, as the provider notes list it.
+#[uniffi::remote(Record)]
+pub struct RecordLine {
+    /// `condition`, `medication`, `provider`, `treatment` or `event`.
+    pub kind: String,
+    /// Its name.
+    pub title: String,
+    /// `YYYY-MM-DD`, if given.
+    pub occurred_on: Option<String>,
+    /// The member's note, if any.
+    pub note: Option<String>,
+}
+
+/// FG5's suggestion: a move that names something it could link to.
+#[uniffi::remote(Record)]
+pub struct LinkCandidate {
+    /// `habit`, `exercise` or `practice`.
+    pub link_type: String,
+    /// The habit's id, the exercise's slug or the pause's id.
+    pub link_ref: String,
+    /// What it is called (a habit's name, an exercise's title; a pause's id).
+    pub label: String,
+}
+
 /// Receives Mira's answer as it streams. Return false to stop reading.
 #[uniffi::export(with_foreign)]
 pub trait MiraListener: Send + Sync {
@@ -975,16 +1109,6 @@ fn community_profile(p: dutiva_core::community::Profile) -> CommunityProfile {
     }
 }
 
-/// One topic the member is working on — in the vault on this device,
-/// never sent.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct TopicView {
-    pub key: String,
-    /// `member` or `mira` (a suggestion they confirmed).
-    pub source: String,
-    pub created_at: String,
-}
-
 /// A post as For you shows it, with why it's here.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct RankedPost {
@@ -1100,16 +1224,6 @@ pub struct FeedItemView {
     /// `post`: the first overlapping topic ("Because you follow sleep").
     pub reason: Option<String>,
     pub moment: Option<PrivateMomentView>,
-}
-
-/// A milestone the member marked in Story.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct MilestoneView {
-    pub id: String,
-    pub text: String,
-    pub day: String,
-    pub created_at: String,
-    pub shared_post_id: Option<String>,
 }
 
 /// A thread: its first post and its replies, oldest first.
@@ -1268,13 +1382,6 @@ pub struct MiraFeedback {
     pub signal: String,
 }
 
-/// One day of the glance's week.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct GlanceDay {
-    pub day: String,
-    pub mood: Option<u8>,
-}
-
 /// A habit kept in the glance's window, with how many days.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct HabitKeep {
@@ -1297,39 +1404,6 @@ pub struct Glance {
     pub low_kept: u32,
 }
 
-/// One past day, for "Your days".
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct DayCard {
-    pub day: String,
-    pub mood: Option<u8>,
-    pub energy: Option<u8>,
-    pub note: Option<String>,
-    pub day_mode: Option<String>,
-    pub kept: Vec<String>,
-    /// The journal entries written that day, newest first.
-    pub entries: Vec<JournalEntry>,
-}
-
-/// One journal entry.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct JournalEntry {
-    pub id: String,
-    pub body: String,
-    pub shared_with_mira: bool,
-    pub created_at: String,
-    pub pending_sync: bool,
-}
-
-fn journal_entry(e: dutiva_core::days::JournalEntry) -> JournalEntry {
-    JournalEntry {
-        id: e.id,
-        body: e.body,
-        shared_with_mira: e.shared_with_mira,
-        created_at: e.created_at,
-        pending_sync: e.pending_sync,
-    }
-}
-
 /// Which parts of the journey Mira may read (S7): one switch per part.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct JourneyPrivacy {
@@ -1341,29 +1415,6 @@ pub struct JourneyPrivacy {
     pub journal: bool,
     /// The patterns Mira noticed: her pattern memories.
     pub patterns: bool,
-}
-
-/// One item on Your record.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct RecordItem {
-    pub id: String,
-    /// `condition`, `medication`, `provider`, `treatment` or `event`.
-    pub kind: String,
-    pub title: String,
-    pub note: Option<String>,
-    pub occurred_on: Option<String>,
-    pub mira_shared: bool,
-    pub created_at: String,
-    pub pending_sync: bool,
-}
-
-/// One item of Your record, as the provider notes list it.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct RecordLine {
-    pub kind: String,
-    pub title: String,
-    pub occurred_on: Option<String>,
-    pub note: Option<String>,
 }
 
 /// A check-in note in the provider notes.
@@ -8169,16 +8220,7 @@ impl DutivaCore {
 
     /// The member's topics, oldest first — never sent anywhere.
     pub fn topics(&self) -> Result<Vec<TopicView>> {
-        Ok(self
-            .0
-            .topics()?
-            .into_iter()
-            .map(|t| TopicView {
-                key: t.key,
-                source: t.source,
-                created_at: t.created_at,
-            })
-            .collect())
+        Ok(self.0.topics()?)
     }
 
     /// The "not interested" keys.
@@ -8359,18 +8401,7 @@ impl DutivaCore {
 
     /// The milestones the member marked in Story, newest first.
     pub fn milestones(&self) -> Result<Vec<MilestoneView>> {
-        Ok(self
-            .0
-            .milestones()?
-            .into_iter()
-            .map(|m| MilestoneView {
-                id: m.id,
-                text: m.text,
-                day: m.day,
-                created_at: m.created_at,
-                shared_post_id: m.shared_post_id,
-            })
-            .collect())
+        Ok(self.0.milestones()?)
     }
 
     /// Marks a milestone: the member's words and the day they chose.
@@ -8847,14 +8878,7 @@ impl DutivaCore {
     pub fn glance(&self, today: String) -> Result<Glance> {
         let g = self.0.glance(&today)?;
         Ok(Glance {
-            week: g
-                .week
-                .into_iter()
-                .map(|d| GlanceDay {
-                    day: d.day,
-                    mood: d.mood,
-                })
-                .collect(),
+            week: g.week,
             checkins: g.checkins,
             mood_avg_tenths: g.mood_avg_tenths,
             energy_avg_tenths: g.energy_avg_tenths,
@@ -8882,20 +8906,7 @@ impl DutivaCore {
         count: u32,
         offset_minutes: i32,
     ) -> Result<Vec<DayCard>> {
-        Ok(self
-            .0
-            .your_days(&today, count, offset_minutes)?
-            .into_iter()
-            .map(|d| DayCard {
-                day: d.day,
-                mood: d.mood,
-                energy: d.energy,
-                note: d.note,
-                day_mode: d.day_mode,
-                kept: d.kept,
-                entries: d.entries.into_iter().map(journal_entry).collect(),
-            })
-            .collect())
+        Ok(self.0.your_days(&today, count, offset_minutes)?)
     }
 
     /// The journal, newest first.
@@ -8903,12 +8914,7 @@ impl DutivaCore {
     /// # Errors
     /// A store failure.
     pub fn journal_entries(&self) -> Result<Vec<JournalEntry>> {
-        Ok(self
-            .0
-            .journal_entries()?
-            .into_iter()
-            .map(journal_entry)
-            .collect())
+        Ok(self.0.journal_entries()?)
     }
 
     /// Writes a private journal entry; its id.
@@ -8961,21 +8967,7 @@ impl DutivaCore {
     /// # Errors
     /// A store failure.
     pub fn record_items(&self) -> Result<Vec<RecordItem>> {
-        Ok(self
-            .0
-            .record_items()?
-            .into_iter()
-            .map(|i| RecordItem {
-                id: i.id,
-                kind: i.kind,
-                title: i.title,
-                note: i.note,
-                occurred_on: i.occurred_on,
-                mira_shared: i.mira_shared,
-                created_at: i.created_at,
-                pending_sync: i.pending_sync,
-            })
-            .collect())
+        Ok(self.0.record_items()?)
     }
 
     /// Adds an item to Your record; its id.
@@ -9292,16 +9284,7 @@ impl DutivaCore {
                 .into_iter()
                 .map(|(name, days)| HabitKeep { name, days })
                 .collect(),
-            record: n
-                .record
-                .into_iter()
-                .map(|l| RecordLine {
-                    kind: l.kind,
-                    title: l.title,
-                    occurred_on: l.occurred_on,
-                    note: l.note,
-                })
-                .collect(),
+            record: n.record,
         })
     }
 
@@ -9727,39 +9710,11 @@ pub fn core_version() -> String {
     dutiva_core::version().to_owned()
 }
 
-/// Gentle checks on a guide line being written: offers only.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct GentleChecks {
-    /// More than 20 words in a line that is not a note or a letter.
-    pub too_long: bool,
-    /// The line put more kindly, if it has grading words.
-    pub kinder: Option<String>,
-    /// It names a diagnosis or a medicine.
-    pub names_label: bool,
-    /// A move that needs a good day to start.
-    pub needs_full_day: bool,
-}
-
 /// The gentle checks for a guide line of `kind` being written.
 #[uniffi::export]
 #[must_use]
 pub fn guide_gentle_checks(body: String, kind: String) -> GentleChecks {
-    let g = dutiva_core::guide::gentle_checks(&body, &kind);
-    GentleChecks {
-        too_long: g.too_long,
-        kinder: g.kinder,
-        names_label: g.names_label,
-        needs_full_day: g.needs_full_day,
-    }
-}
-
-/// FG5's suggestion for a guide line being written.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct LinkCandidate {
-    /// `exercise` or `practice`.
-    pub link_type: String,
-    pub link_ref: String,
-    pub label: String,
+    dutiva_core::guide::gentle_checks(&body, &kind)
 }
 
 // ── Mira's voice ────────────────────────────────────────────────────────
@@ -10198,11 +10153,7 @@ pub fn guide_suggest_link(
 ) -> Option<LinkCandidate> {
     let habits: Vec<(String, String)> = habit_ids.into_iter().zip(habit_names).collect();
     let ex: Vec<(String, String)> = exercise_slugs.into_iter().zip(exercise_titles).collect();
-    dutiva_core::guide::suggest_link(&body, &habits, &ex).map(|c| LinkCandidate {
-        link_type: c.link_type,
-        link_ref: c.link_ref,
-        label: c.label,
-    })
+    dutiva_core::guide::suggest_link(&body, &habits, &ex)
 }
 
 // ── Mira's lips ─────────────────────────────────────────────────────────
