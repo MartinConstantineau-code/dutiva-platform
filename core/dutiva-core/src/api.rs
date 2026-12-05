@@ -574,7 +574,7 @@ impl Core {
 
         #[cfg(feature = "careers_core")]
         if self.remote.domain() == "careers" {
-            report.pushed += self.sync_careers(&mut session)?;
+            report.pushed += self.careers().sync_careers(&mut session)?;
         }
 
         #[cfg(feature = "press_workspace")]

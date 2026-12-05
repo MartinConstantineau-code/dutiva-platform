@@ -827,6 +827,14 @@ only an explicit aggregate check surface. The binding wiki now describes the
 shared generated surface as type glue rather than a compatibility application
 surface.
 
+2026-12-05 — Careers is the first business-product implementation-ownership
+tranche. Its board, application, export/delete, job-search-agent and Claire
+rules now implement `CareersCoreRef`, a crate-private borrowing context with
+only shared store/session/model services and Careers' remote. `CareersCore`
+delegates product methods to that context rather than `Core`; shared
+account/sync/vault/assistant methods still use the shared core, and the
+agent/sync orchestrators enter Careers only through the narrow context.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

@@ -18,9 +18,9 @@ use std::time::Duration;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::api::{Core, now_rfc3339};
+use crate::api::now_rfc3339;
 use crate::brain::BrainSlot;
-use crate::careers::{Kind, opt, s};
+use crate::careers::{CareersCoreRef, Kind, opt, s};
 use crate::error::{CoreError, Result};
 use crate::http::{Client, Method, Request};
 use crate::model_api::{chat_base, model_names, strip_thinking, turn_signal};
@@ -161,7 +161,7 @@ fn crisis(text: &str, history: &[CareersClaireMessage], lang: &str) -> Option<(b
 }
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
-impl Core {
+impl CareersCoreRef<'_> {
     fn claire_kind(thread: &str) -> Kind {
         if thread.starts_with(CLAIRE_LOCAL_PREFIX) {
             Kind::ClaireLocal

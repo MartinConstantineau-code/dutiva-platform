@@ -603,8 +603,84 @@ pub struct CareersApplication {
 
 // ------------------------------------------------------------------- core
 
-#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core implementations
+/// Careers' product implementation context (ADR-0031). It borrows the shared
+/// core but exposes only shared store/session/model services and Careers'
+/// remote; it never dereferences to the whole crate-private core.
+pub(crate) struct CareersCoreRef<'a> {
+    core: &'a Core,
+    pub(crate) remote: &'a dyn crate::remote::Remote,
+}
+
+impl<'a> CareersCoreRef<'a> {
+    pub(crate) fn new(core: &'a Core) -> Self {
+        Self {
+            core,
+            remote: &*core.remote,
+        }
+    }
+
+    pub(crate) fn db(&self) -> std::sync::MutexGuard<'_, Store> {
+        self.core.db()
+    }
+
+    pub(crate) fn fresh_session(&self) -> Result<Session> {
+        self.core.fresh_session()
+    }
+
+    pub(crate) fn renew(&self, session: &Session) -> Result<Session> {
+        self.core.renew(session)
+    }
+
+    pub(crate) fn brain_of(&self, slot: &crate::brain::BrainSlot) -> Result<String> {
+        self.core.brain_of(slot)
+    }
+
+    pub(crate) fn set_brain_of(&self, slot: &crate::brain::BrainSlot, brain: &str) -> Result<()> {
+        self.core.set_brain_of(slot, brain)
+    }
+
+    pub(crate) fn own_model_of(
+        &self,
+        slot: &crate::brain::BrainSlot,
+    ) -> Result<Option<crate::brain::KeptModel>> {
+        self.core.own_model_of(slot)
+    }
+
+    pub(crate) fn set_own_model_of(
+        &self,
+        slot: &crate::brain::BrainSlot,
+        url: &str,
+        model: &str,
+        key: Option<String>,
+        blank: impl FnOnce() -> CoreError,
+    ) -> Result<()> {
+        self.core.set_own_model_of(slot, url, model, key, blank)
+    }
+
+    pub(crate) fn clear_own_model_of(&self, slot: &crate::brain::BrainSlot) -> Result<()> {
+        self.core.clear_own_model_of(slot)
+    }
+
+    pub(crate) fn agent_note(
+        &self,
+        kind: &str,
+        action: &str,
+        dedupe: &str,
+        args: &[String],
+    ) -> Result<()> {
+        self.core.agent_note(kind, action, dedupe, args)
+    }
+}
+
+#[cfg_attr(not(feature = "all-products"), allow(dead_code))] // transitional Core seam
 impl Core {
+    #[cfg(feature = "careers_core")]
+    pub(crate) fn careers(&self) -> CareersCoreRef<'_> {
+        CareersCoreRef::new(self)
+    }
+}
+
+impl CareersCoreRef<'_> {
     pub(crate) fn careers_product(&self) -> Result<()> {
         if self.remote.domain() == "careers" {
             Ok(())
@@ -1378,12 +1454,13 @@ mod tests {
         let core = core(&fake);
         // Before any profile: nothing to apply with.
         core.sync().unwrap();
-        assert!(core.careers_profile().unwrap().is_none());
+        assert!(core.careers().careers_profile().unwrap().is_none());
         assert!(matches!(
-            core.careers_apply("p1", None, "", "2026-11-23"),
+            core.careers().careers_apply("p1", None, "", "2026-11-23"),
             Err(CoreError::InvalidCareers(c)) if c == "no_profile"
         ));
         let board = core
+            .careers()
             .careers_board(&CareersBoardFilter::default(), "2026-11-23")
             .unwrap();
         assert_eq!(
@@ -1392,25 +1469,26 @@ mod tests {
         );
         assert_eq!(board[0].salary_min.as_deref(), Some("62000"));
 
-        let profile = core.careers_save_profile(me()).unwrap();
+        let profile = core.careers().careers_save_profile(me()).unwrap();
         // A closed posting and an unknown one refuse; the profile's
         // résumé goes when none is given.
         assert!(matches!(
-            core.careers_apply("p2", None, "", "2026-11-23"),
+            core.careers().careers_apply("p2", None, "", "2026-11-23"),
             Err(CoreError::InvalidCareers(c)) if c == "posting_closed"
         ));
         assert!(matches!(
-            core.careers_apply("nope", None, "", "2026-11-23"),
+            core.careers().careers_apply("nope", None, "", "2026-11-23"),
             Err(CoreError::InvalidCareers(c)) if c == "no_posting"
         ));
         let app = core
+            .careers()
             .careers_apply("p1", Some("Dear Maple".into()), "", "2026-11-23")
             .unwrap();
         assert!(matches!(
-            core.careers_apply("p1", None, "", "2026-11-23"),
+            core.careers().careers_apply("p1", None, "", "2026-11-23"),
             Err(CoreError::InvalidCareers(c)) if c == "already_applied"
         ));
-        let mine = core.careers_applications().unwrap();
+        let mine = core.careers().careers_applications().unwrap();
         assert_eq!(mine[0].status, "submitted");
         assert!(mine[0].sync.pending && mine[0].may_withdraw);
         assert_eq!(mine[0].posting_title.as_deref(), Some("Head baker"));
@@ -1434,21 +1512,21 @@ mod tests {
                 .unwrap();
             assert!(asked.contains(&format!("candidate_id=eq.{profile}")));
         }
-        let mine = core.careers_applications().unwrap();
+        let mine = core.careers().careers_applications().unwrap();
         assert!(!mine[0].sync.pending);
         assert_eq!(mine[0].applied_at, "2026-11-23T15:00:00Z");
         // Nothing left to send.
         assert_eq!(core.sync().unwrap().pushed, 0);
 
         // Withdrawn: the status alone is patched, and it is then closed.
-        core.careers_withdraw(&app).unwrap();
+        core.careers().careers_withdraw(&app).unwrap();
         assert_eq!(core.sync().unwrap().pushed, 1);
         assert_eq!(
             fake.0.lock().unwrap().tables["candidate_applications"][&app]["status"],
             json!("withdrawn")
         );
         assert!(matches!(
-            core.careers_withdraw(&app),
+            core.careers().careers_withdraw(&app),
             Err(CoreError::InvalidCareers(c)) if c == "application_closed"
         ));
 
@@ -1463,13 +1541,14 @@ mod tests {
         seed_postings(&fake);
         let core = core(&fake);
         core.sync().unwrap();
-        core.careers_save_profile(me()).unwrap();
-        core.careers_apply("p1", None, "My own résumé", "2026-11-23")
+        core.careers().careers_save_profile(me()).unwrap();
+        core.careers()
+            .careers_apply("p1", None, "My own résumé", "2026-11-23")
             .unwrap();
         fake.0.lock().unwrap().refuse_insert = Some("42501".into());
         let report = core.sync().unwrap();
         assert_eq!(report.pushed, 1);
-        let a = &core.careers_applications().unwrap()[0];
+        let a = &core.careers().careers_applications().unwrap()[0];
         assert_eq!(a.sync.error.as_deref(), Some("42501"));
         assert_eq!(a.resume, "My own résumé");
     }
@@ -1480,6 +1559,7 @@ mod tests {
         let core = core(&fake);
         // A crisis turn: the fixed reply, nothing sent.
         let r = core
+            .careers()
             .careers_claire_send(None, "I want to kill myself", "en")
             .unwrap();
         assert_eq!(r.kind, "crisis");
@@ -1487,37 +1567,50 @@ mod tests {
         assert_eq!(fake.0.lock().unwrap().calls.len(), 0);
         // An ordinary one: a new thread, then the turn, kept for offline.
         let r = core
+            .careers()
             .careers_claire_send(None, "How do I stand out for a baker role?", "en")
             .unwrap();
         assert_eq!(r.reply, "Lead with the ovens you ran.");
         assert_eq!(r.suggests, ["Practise the answer"]);
         let thread = r.thread_id.unwrap();
-        assert_eq!(core.careers_claire_messages(&thread).unwrap().len(), 2);
+        assert_eq!(
+            core.careers()
+                .careers_claire_messages(&thread)
+                .unwrap()
+                .len(),
+            2
+        );
         // The next turn reads the conversation for the crisis rule too.
         assert_eq!(
-            core.careers_claire_send(Some(&thread), "I keep thinking about suicide", "en")
+            core.careers()
+                .careers_claire_send(Some(&thread), "I keep thinking about suicide", "en")
                 .unwrap()
                 .kind,
             "crisis"
         );
         // Reading the server's conversations again.
-        core.careers_claire_refresh().unwrap();
-        let threads = core.careers_claire_threads().unwrap();
+        core.careers().careers_claire_refresh().unwrap();
+        let threads = core.careers().careers_claire_threads().unwrap();
         assert!(threads.iter().any(|t| t.id == "t9" && t.title == "Salary"));
         // A device model: the turn is built here, its answer kept here.
-        core.set_careers_claire_brain("device").unwrap();
+        core.careers().set_careers_claire_brain("device").unwrap();
         assert!(matches!(
-            core.careers_claire_send(None, "Hello", "en"),
+            core.careers().careers_claire_send(None, "Hello", "en"),
             Err(CoreError::Rejected(c)) if c == "use_device"
         ));
-        let turn = core.careers_claire_local_turn(None, "Hello", "fr").unwrap();
+        let turn = core
+            .careers()
+            .careers_claire_local_turn(None, "Hello", "fr")
+            .unwrap();
         assert_eq!(turn.lines[0].role, "system");
         assert!(turn.lines[0].content.contains("Claire"));
         let kept = core
+            .careers()
             .careers_claire_local_answer(None, "Hello", "<think>…</think>Bonjour.")
             .unwrap();
         assert_eq!(kept.reply, "Bonjour.");
-        core.forget_careers_claire_thread(&kept.thread_id.unwrap())
+        core.careers()
+            .forget_careers_claire_thread(&kept.thread_id.unwrap())
             .unwrap();
     }
 
@@ -1530,7 +1623,7 @@ mod tests {
             boards: vec!["greenhouse:maple".into()],
             ..Default::default()
         };
-        core.careers_save_agent_settings(&a).unwrap();
+        core.careers().careers_save_agent_settings(&a).unwrap();
         fake.0
             .lock()
             .unwrap()
@@ -1553,23 +1646,27 @@ mod tests {
             );
             assert!(row.get("id").is_none(), "the table is keyed by user_id");
         }
-        let settings = core.careers_agent_settings().unwrap();
+        let settings = core.careers().careers_agent_settings().unwrap();
         assert!(settings.enabled && !settings.sync.pending);
-        let pkg = core.careers_agent_applications().unwrap();
+        let pkg = core.careers().careers_agent_applications().unwrap();
         assert!(pkg[0].awaiting);
-        assert_eq!(core.careers_agent_scan().unwrap().prepared, 1);
+        assert_eq!(core.careers().careers_agent_scan().unwrap().prepared, 1);
         let id = pkg[0].id.clone();
-        assert_eq!(core.careers_agent_submit(&id).unwrap(), "manual_required");
+        assert_eq!(
+            core.careers().careers_agent_submit(&id).unwrap(),
+            "manual_required"
+        );
         assert!(matches!(
-            core.careers_agent_skip(&id),
+            core.careers().careers_agent_skip(&id),
             Err(CoreError::InvalidCareers(c)) if c == "application_closed"
         ));
         // A tool over the profile's résumé.
         assert!(matches!(
-            core.careers_tool("match-score", "Baker", "Bread", &[], ""),
+            core.careers().careers_tool("match-score", "Baker", "Bread", &[], ""),
             Err(CoreError::InvalidCareers(c)) if c == "blank_resume"
         ));
         let t = core
+            .careers()
             .careers_tool(
                 "match-score",
                 "Baker",
@@ -1587,16 +1684,18 @@ mod tests {
         seed_postings(&fake);
         let core = core(&fake);
         core.sync().unwrap();
-        let profile = core.careers_save_profile(me()).unwrap();
-        core.careers_apply("p1", None, "", "2026-11-23").unwrap();
+        let profile = core.careers().careers_save_profile(me()).unwrap();
+        core.careers()
+            .careers_apply("p1", None, "", "2026-11-23")
+            .unwrap();
         core.sync().unwrap();
-        let out: Value = serde_json::from_str(&core.careers_export().unwrap()).unwrap();
+        let out: Value = serde_json::from_str(&core.careers().careers_export().unwrap()).unwrap();
         assert_eq!(out["profile"]["id"], json!(profile));
         assert_eq!(out["applications"].as_array().unwrap().len(), 1);
         assert!(!out.to_string().contains("_new"));
-        core.careers_delete_profile().unwrap();
-        assert!(core.careers_profile().unwrap().is_none());
-        assert_eq!(core.careers_applications().unwrap().len(), 0);
+        core.careers().careers_delete_profile().unwrap();
+        assert!(core.careers().careers_profile().unwrap().is_none());
+        assert_eq!(core.careers().careers_applications().unwrap().len(), 0);
         let s = fake.0.lock().unwrap();
         assert_eq!(s.tables["candidate_profiles"].len(), 0);
         assert_eq!(s.tables["candidate_applications"].len(), 0);
@@ -1624,20 +1723,24 @@ mod tests {
         };
         // Not without consent.
         assert_eq!(
-            refused(core.careers_save_agent_settings(&CareersAgentSettings {
-                autonomy: "auto_submit".into(),
-                ..Default::default()
-            })),
+            refused(
+                core.careers()
+                    .careers_save_agent_settings(&CareersAgentSettings {
+                        autonomy: "auto_submit".into(),
+                        ..Default::default()
+                    })
+            ),
             "consent_needed"
         );
         // Only to the words the app shows.
         assert_eq!(
-            refused(core.careers_consent_auto_submit("2020-01-01", 5)),
+            refused(core.careers().careers_consent_auto_submit("2020-01-01", 5)),
             "bad_consent"
         );
-        core.careers_consent_auto_submit(AUTO_SUBMIT_CONSENT_VERSION, 5)
+        core.careers()
+            .careers_consent_auto_submit(AUTO_SUBMIT_CONSENT_VERSION, 5)
             .unwrap();
-        let s = core.careers_agent_settings().unwrap();
+        let s = core.careers().careers_agent_settings().unwrap();
         assert_eq!((s.autonomy.as_str(), s.daily_apply_cap), ("auto_submit", 5));
         assert_eq!(s.auto_submit_consented_cap, Some(5));
         assert!(s.auto_submit_consented_at.is_some());
@@ -1655,27 +1758,29 @@ mod tests {
         // Raising the limit asks again; lowering it doesn't.
         let more = CareersAgentSettings {
             daily_apply_cap: 10,
-            ..core.careers_agent_settings().unwrap()
+            ..core.careers().careers_agent_settings().unwrap()
         };
         assert_eq!(
-            refused(core.careers_save_agent_settings(&more)),
+            refused(core.careers().careers_save_agent_settings(&more)),
             "consent_needed"
         );
-        core.careers_save_agent_settings(&CareersAgentSettings {
-            daily_apply_cap: 3,
-            ..more
-        })
-        .unwrap();
+        core.careers()
+            .careers_save_agent_settings(&CareersAgentSettings {
+                daily_apply_cap: 3,
+                ..more
+            })
+            .unwrap();
         assert_eq!(
-            core.careers_agent_settings()
+            core.careers()
+                .careers_agent_settings()
                 .unwrap()
                 .auto_submit_consented_cap,
             Some(5)
         );
         // Withdrawn: back to review, the consent gone, here and there.
-        core.careers_withdraw_auto_submit().unwrap();
+        core.careers().careers_withdraw_auto_submit().unwrap();
         core.sync().unwrap();
-        let s = core.careers_agent_settings().unwrap();
+        let s = core.careers().careers_agent_settings().unwrap();
         assert_eq!(s.autonomy, "review");
         assert_eq!(s.auto_submit_consented_at, None);
         assert_eq!(
@@ -1730,7 +1835,7 @@ mod tests {
         assert_eq!(core.agent_approve(&baker.id).unwrap().state, "done");
         let chef = ps.iter().find(|p| p.args[0] == "Pastry chef").unwrap();
         core.agent_decline(&chef.id).unwrap();
-        let pkg = core.careers_agent_applications().unwrap();
+        let pkg = core.careers().careers_agent_applications().unwrap();
         let status = |t: &str| pkg.iter().find(|a| a.title == t).unwrap().status.clone();
         assert_eq!(status("Baker"), "manual_required");
         assert_eq!(status("Pastry chef"), "skipped");
