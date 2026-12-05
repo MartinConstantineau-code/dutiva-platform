@@ -13,3 +13,4 @@ pub mod press;
 pub mod sentinel;
 pub mod shelf;
 pub mod shelf_own;
+pub mod wellness;

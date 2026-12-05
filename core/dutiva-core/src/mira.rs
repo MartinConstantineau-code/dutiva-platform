@@ -42,6 +42,10 @@ use crate::error::{CoreError, Result};
 use crate::safety::{CrisisSignal, crisis_signal};
 use crate::store::Store;
 
+pub use dutiva_types::wellness::{
+    MiraMessage, MiraPage, MiraProposal, MiraSource, MiraThreadSummary, MiraUnsent,
+};
+
 /// The longest message the member can send (the web's composer limit).
 pub const MAX_MESSAGE: usize = 4000;
 /// Photos one turn can carry (the web's).
@@ -55,23 +59,6 @@ pub(crate) const PAGE: u32 = 50;
 /// a day later, unprompted, could arrive after the moment has moved on —
 /// so past it, the bubble offers the member the send instead.
 pub const UNSENT_MAX_AGE_SECS: i64 = 24 * 60 * 60;
-
-/// One conversation, for the list of them.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MiraThreadSummary {
-    /// The server's id.
-    pub id: String,
-    /// Its title, when it has one of its own (not the default).
-    pub title: Option<String>,
-    /// Its newest message as plain text, at most about 60 characters.
-    pub preview: Option<String>,
-    /// Who wrote that message (`member` or `mira`).
-    pub preview_role: Option<String>,
-    /// That message carried a photo.
-    pub has_photo: bool,
-    /// When it was last active (RFC 3339).
-    pub last_at: String,
-}
 
 /// A message's words as one plain line: markdown marks dropped, spaces
 /// folded, clipped at a word near `n` characters.
@@ -145,119 +132,6 @@ fn plain_id(id: &str) -> Result<&str> {
     } else {
         Err(CoreError::InvalidMessage)
     }
-}
-
-/// One message in the conversation.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MiraMessage {
-    /// The server's id.
-    pub id: String,
-    /// `member` or `mira`.
-    pub role: String,
-    /// The words, as stored (Mira's are the guarded, final text).
-    pub content: String,
-    /// RFC 3339.
-    pub created_at: String,
-    /// What Mira proposed in this reply, with the member's answer.
-    pub proposals: Vec<MiraProposal>,
-    /// Photos the member's message carried (the server keeps the count,
-    /// never the photos).
-    pub image_count: u32,
-    /// The knowledge a knowledge-backed reply named at its end — only a
-    /// `mira` message carries them, whatever a member's `meta` holds.
-    pub sources: Vec<MiraSource>,
-}
-
-/// One knowledge entry a reply cited (`meta.sources`): what the reply
-/// drew on, so the member can read it too. A member read opens the
-/// library, a topic its Knowledge Centre page, and a corpus source the
-/// original it names.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-pub struct MiraSource {
-    /// The read's, chunk's or topic page's slug.
-    pub slug: String,
-    /// Its title, shown to the member.
-    pub title: String,
-    /// `member`, `corpus` or `topic` — anything else is dropped.
-    pub kind: String,
-    /// Who published it (corpus sources); the wire's `sourceLabel`.
-    #[serde(default, rename = "sourceLabel")]
-    pub source_label: Option<String>,
-    /// Where the original lives (corpus sources); `sourceUrl`.
-    #[serde(default, rename = "sourceUrl")]
-    pub source_url: Option<String>,
-}
-
-/// Something Mira proposed. Only `memory` proposals can be kept natively
-/// for now; the others wait for their screens.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-pub struct MiraProposal {
-    /// Its place in the reply's list, for keeping or declining it.
-    #[serde(skip)]
-    pub index: u32,
-    /// `memory`, `guide_line`, `exercise`, `screening` or `path`.
-    pub kind: String,
-    /// The proposed words (a memory or a guide line).
-    #[serde(default)]
-    pub content: Option<String>,
-    /// For a guide line: the section (`s1`..`s9`, never `s6`).
-    #[serde(default, rename = "guideSection")]
-    pub guide_section: Option<String>,
-    /// For a guide line: its kind (`sign`, `move`, `reason`, `note`).
-    #[serde(default, rename = "guideKind")]
-    pub guide_kind: Option<String>,
-    /// For an exercise: its slug in the catalogue.
-    #[serde(default, rename = "exerciseSlug")]
-    pub exercise_slug: Option<String>,
-    /// For a path: its slug in the catalogue.
-    #[serde(default, rename = "pathSlug")]
-    pub path_slug: Option<String>,
-    /// `pending`, `accepted` or `declined`.
-    #[serde(default = "pending")]
-    pub status: String,
-    /// For a kept memory: `account` or `device`.
-    #[serde(default)]
-    pub scope: Option<String>,
-}
-
-fn pending() -> String {
-    "pending".into()
-}
-
-/// A page of the conversation, oldest first.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MiraPage {
-    /// The messages, oldest first.
-    pub messages: Vec<MiraMessage>,
-    /// Earlier messages exist: ask again with `before` = the first one's time.
-    pub has_more: bool,
-}
-
-/// A crisis turn the device still holds unsent (ADR-0005, decision 3):
-/// written before the send is tried, cleared when the turn lands or the
-/// member removes it. One per thread, in the encrypted vault, so a
-/// restart loses neither the member's words nor the route it took.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MiraUnsent {
-    /// The thread the turn belongs to — empty when the member wrote it
-    /// before any thread could be had (Mira opened offline); the next
-    /// [`Core::mira_thread`] moves it onto the real one.
-    pub thread_id: String,
-    /// The member's words, trimmed (may be empty when photos carry it).
-    pub text: String,
-    /// `en` or `fr`.
-    pub lang: String,
-    /// The photos as picked, at most [`MAX_PHOTOS`].
-    pub photos: Vec<Vec<u8>>,
-    /// The crisis flags the device's rule found in the words.
-    pub self_harm: bool,
-    /// Harm-to-others flag.
-    pub others: bool,
-    /// When it was held (RFC 3339).
-    pub held_at: String,
-    /// Held longer than [`UNSENT_MAX_AGE_SECS`]: it no longer sends by
-    /// itself — the bubble offers "Send now" and "Remove" instead.
-    pub stale: bool,
 }
 
 /// The key a held turn takes when no thread could be had: Mira opened

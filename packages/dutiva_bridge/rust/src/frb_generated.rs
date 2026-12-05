@@ -43653,6 +43653,11 @@ const _: fn() = || {
         let _: Option<String> = DriverInput.checkpoint_date;
     }
     {
+        let ExerciseAnswer = None::<crate::api::core::ExerciseAnswer>.unwrap();
+        let _: String = ExerciseAnswer.step;
+        let _: String = ExerciseAnswer.note;
+    }
+    {
         let GoalInput = None::<crate::api::core::GoalInput>.unwrap();
         let _: Option<String> = GoalInput.id;
         let _: String = GoalInput.title;
@@ -43660,6 +43665,28 @@ const _: fn() = || {
         let _: String = GoalInput.op;
         let _: String = GoalInput.target;
         let _: Option<String> = GoalInput.deadline;
+    }
+    {
+        let GuideLine = None::<crate::api::core::GuideLine>.unwrap();
+        let _: String = GuideLine.id;
+        let _: String = GuideLine.section;
+        let _: String = GuideLine.kind;
+        let _: String = GuideLine.body;
+        let _: Option<String> = GuideLine.mode;
+        let _: String = GuideLine.source;
+        let _: bool = GuideLine.still_true_due;
+        let _: bool = GuideLine.pending_sync;
+        let _: Option<String> = GuideLine.link_type;
+        let _: Option<String> = GuideLine.link_ref;
+        let _: Option<String> = GuideLine.pair_id;
+        let _: bool = GuideLine.provider_include;
+    }
+    {
+        let GuideVersion = None::<crate::api::core::GuideVersion>.unwrap();
+        let _: String = GuideVersion.id;
+        let _: String = GuideVersion.created_at;
+        let _: Option<String> = GuideVersion.reason;
+        let _: u32 = GuideVersion.line_count;
     }
     {
         let HeldState = None::<crate::api::core::HeldState>.unwrap();
@@ -43675,6 +43702,61 @@ const _: fn() = || {
         let _: String = LocalProposal.kind;
         let _: String = LocalProposal.value;
         let _: String = LocalProposal.state;
+    }
+    {
+        let MiraMessage = None::<crate::api::core::MiraMessage>.unwrap();
+        let _: String = MiraMessage.id;
+        let _: String = MiraMessage.role;
+        let _: String = MiraMessage.content;
+        let _: String = MiraMessage.created_at;
+        let _: Vec<crate::api::core::MiraProposal> = MiraMessage.proposals;
+        let _: u32 = MiraMessage.image_count;
+        let _: Vec<crate::api::core::MiraSource> = MiraMessage.sources;
+    }
+    {
+        let MiraPage = None::<crate::api::core::MiraPage>.unwrap();
+        let _: Vec<crate::api::core::MiraMessage> = MiraPage.messages;
+        let _: bool = MiraPage.has_more;
+    }
+    {
+        let MiraProposal = None::<crate::api::core::MiraProposal>.unwrap();
+        let _: u32 = MiraProposal.index;
+        let _: String = MiraProposal.kind;
+        let _: Option<String> = MiraProposal.content;
+        let _: Option<String> = MiraProposal.guide_section;
+        let _: Option<String> = MiraProposal.guide_kind;
+        let _: Option<String> = MiraProposal.exercise_slug;
+        let _: Option<String> = MiraProposal.path_slug;
+        let _: String = MiraProposal.status;
+        let _: Option<String> = MiraProposal.scope;
+    }
+    {
+        let MiraSource = None::<crate::api::core::MiraSource>.unwrap();
+        let _: String = MiraSource.slug;
+        let _: String = MiraSource.title;
+        let _: String = MiraSource.kind;
+        let _: Option<String> = MiraSource.source_label;
+        let _: Option<String> = MiraSource.source_url;
+    }
+    {
+        let MiraThreadSummary = None::<crate::api::core::MiraThreadSummary>.unwrap();
+        let _: String = MiraThreadSummary.id;
+        let _: Option<String> = MiraThreadSummary.title;
+        let _: Option<String> = MiraThreadSummary.preview;
+        let _: Option<String> = MiraThreadSummary.preview_role;
+        let _: bool = MiraThreadSummary.has_photo;
+        let _: String = MiraThreadSummary.last_at;
+    }
+    {
+        let MiraUnsent = None::<crate::api::core::MiraUnsent>.unwrap();
+        let _: String = MiraUnsent.thread_id;
+        let _: String = MiraUnsent.text;
+        let _: String = MiraUnsent.lang;
+        let _: Vec<Vec<u8>> = MiraUnsent.photos;
+        let _: bool = MiraUnsent.self_harm;
+        let _: bool = MiraUnsent.others;
+        let _: String = MiraUnsent.held_at;
+        let _: bool = MiraUnsent.stale;
     }
     {
         let NewPastTrade = None::<crate::api::core::NewPastTrade>.unwrap();
@@ -43928,6 +44010,26 @@ const _: fn() = || {
         let _: String = OwnModel.model;
         let _: bool = OwnModel.has_key;
         let _: bool = OwnModel.cloud;
+    }
+    {
+        let OwnVoice = None::<crate::api::core::OwnVoice>.unwrap();
+        let _: String = OwnVoice.url;
+        let _: String = OwnVoice.host;
+        let _: bool = OwnVoice.has_key;
+        let _: String = OwnVoice.tts_model;
+        let _: String = OwnVoice.voice;
+        let _: String = OwnVoice.stt_model;
+        let _: bool = OwnVoice.speak;
+        let _: bool = OwnVoice.listen;
+    }
+    {
+        let PathEnrollment = None::<crate::api::core::PathEnrollment>.unwrap();
+        let _: String = PathEnrollment.id;
+        let _: String = PathEnrollment.path_id;
+        let _: String = PathEnrollment.status;
+        let _: Vec<u32> = PathEnrollment.done_positions;
+        let _: String = PathEnrollment.started_at;
+        let _: Option<String> = PathEnrollment.finished_at;
     }
     {
         let PressAttachment = None::<crate::api::core::PressAttachment>.unwrap();
@@ -63266,24 +63368,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Exercise> for crate::ap
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::ExerciseAnswer {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::ExerciseAnswer> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.step.into_into_dart().into_dart(),
-            self.note.into_into_dart().into_dart(),
+            self.0.step.into_into_dart().into_dart(),
+            self.0.note.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::ExerciseAnswer
+    for FrbWrapper<crate::api::core::ExerciseAnswer>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ExerciseAnswer>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::ExerciseAnswer>>
     for crate::api::core::ExerciseAnswer
 {
-    fn into_into_dart(self) -> crate::api::core::ExerciseAnswer {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::ExerciseAnswer> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -63538,54 +63640,57 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Guide> for crate::api::
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::GuideLine {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::GuideLine> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.section.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.body.into_into_dart().into_dart(),
-            self.mode.into_into_dart().into_dart(),
-            self.source.into_into_dart().into_dart(),
-            self.still_true_due.into_into_dart().into_dart(),
-            self.pending_sync.into_into_dart().into_dart(),
-            self.link_type.into_into_dart().into_dart(),
-            self.link_ref.into_into_dart().into_dart(),
-            self.pair_id.into_into_dart().into_dart(),
-            self.provider_include.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::GuideLine {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::GuideLine>
-    for crate::api::core::GuideLine
-{
-    fn into_into_dart(self) -> crate::api::core::GuideLine {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::GuideVersion {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
-            self.reason.into_into_dart().into_dart(),
-            self.line_count.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.section.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.body.into_into_dart().into_dart(),
+            self.0.mode.into_into_dart().into_dart(),
+            self.0.source.into_into_dart().into_dart(),
+            self.0.still_true_due.into_into_dart().into_dart(),
+            self.0.pending_sync.into_into_dart().into_dart(),
+            self.0.link_type.into_into_dart().into_dart(),
+            self.0.link_ref.into_into_dart().into_dart(),
+            self.0.pair_id.into_into_dart().into_dart(),
+            self.0.provider_include.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::GuideVersion
+    for FrbWrapper<crate::api::core::GuideLine>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::GuideVersion>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::GuideLine>>
+    for crate::api::core::GuideLine
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::GuideLine> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::GuideVersion> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.id.into_into_dart().into_dart(),
+            self.0.created_at.into_into_dart().into_dart(),
+            self.0.reason.into_into_dart().into_dart(),
+            self.0.line_count.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::GuideVersion>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::GuideVersion>>
     for crate::api::core::GuideVersion
 {
-    fn into_into_dart(self) -> crate::api::core::GuideVersion {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::GuideVersion> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -66314,70 +66419,78 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::MiraFeedback>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::MiraMessage {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::MiraMessage> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.role.into_into_dart().into_dart(),
-            self.content.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
-            self.proposals.into_into_dart().into_dart(),
-            self.image_count.into_into_dart().into_dart(),
-            self.sources.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::MiraMessage {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::MiraMessage>
-    for crate::api::core::MiraMessage
-{
-    fn into_into_dart(self) -> crate::api::core::MiraMessage {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::MiraPage {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.messages.into_into_dart().into_dart(),
-            self.has_more.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::MiraPage {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::MiraPage> for crate::api::core::MiraPage {
-    fn into_into_dart(self) -> crate::api::core::MiraPage {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::MiraProposal {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.index.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.content.into_into_dart().into_dart(),
-            self.guide_section.into_into_dart().into_dart(),
-            self.guide_kind.into_into_dart().into_dart(),
-            self.exercise_slug.into_into_dart().into_dart(),
-            self.path_slug.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.scope.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.role.into_into_dart().into_dart(),
+            self.0.content.into_into_dart().into_dart(),
+            self.0.created_at.into_into_dart().into_dart(),
+            self.0.proposals.into_into_dart().into_dart(),
+            self.0.image_count.into_into_dart().into_dart(),
+            self.0.sources.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::MiraProposal
+    for FrbWrapper<crate::api::core::MiraMessage>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::MiraProposal>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::MiraMessage>>
+    for crate::api::core::MiraMessage
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::MiraMessage> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::MiraPage> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.messages.into_into_dart().into_dart(),
+            self.0.has_more.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::MiraPage>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::MiraPage>>
+    for crate::api::core::MiraPage
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::MiraPage> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::MiraProposal> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.index.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.content.into_into_dart().into_dart(),
+            self.0.guide_section.into_into_dart().into_dart(),
+            self.0.guide_kind.into_into_dart().into_dart(),
+            self.0.exercise_slug.into_into_dart().into_dart(),
+            self.0.path_slug.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.scope.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::MiraProposal>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::MiraProposal>>
     for crate::api::core::MiraProposal
 {
-    fn into_into_dart(self) -> crate::api::core::MiraProposal {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::MiraProposal> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -66402,73 +66515,79 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::MiraRetry>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::MiraSource {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::MiraSource> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.slug.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.source_label.into_into_dart().into_dart(),
-            self.source_url.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::MiraSource {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::MiraSource>
-    for crate::api::core::MiraSource
-{
-    fn into_into_dart(self) -> crate::api::core::MiraSource {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::MiraThreadSummary {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.title.into_into_dart().into_dart(),
-            self.preview.into_into_dart().into_dart(),
-            self.preview_role.into_into_dart().into_dart(),
-            self.has_photo.into_into_dart().into_dart(),
-            self.last_at.into_into_dart().into_dart(),
+            self.0.slug.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.source_label.into_into_dart().into_dart(),
+            self.0.source_url.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::MiraThreadSummary
+    for FrbWrapper<crate::api::core::MiraSource>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::MiraThreadSummary>
-    for crate::api::core::MiraThreadSummary
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::MiraSource>>
+    for crate::api::core::MiraSource
 {
-    fn into_into_dart(self) -> crate::api::core::MiraThreadSummary {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::MiraSource> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::MiraUnsent {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::MiraThreadSummary> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.thread_id.into_into_dart().into_dart(),
-            self.text.into_into_dart().into_dart(),
-            self.lang.into_into_dart().into_dart(),
-            self.photos.into_into_dart().into_dart(),
-            self.self_harm.into_into_dart().into_dart(),
-            self.others.into_into_dart().into_dart(),
-            self.held_at.into_into_dart().into_dart(),
-            self.stale.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.preview.into_into_dart().into_dart(),
+            self.0.preview_role.into_into_dart().into_dart(),
+            self.0.has_photo.into_into_dart().into_dart(),
+            self.0.last_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::MiraUnsent {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::MiraUnsent>
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::MiraThreadSummary>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::MiraThreadSummary>>
+    for crate::api::core::MiraThreadSummary
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::MiraThreadSummary> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::MiraUnsent> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.thread_id.into_into_dart().into_dart(),
+            self.0.text.into_into_dart().into_dart(),
+            self.0.lang.into_into_dart().into_dart(),
+            self.0.photos.into_into_dart().into_dart(),
+            self.0.self_harm.into_into_dart().into_dart(),
+            self.0.others.into_into_dart().into_dart(),
+            self.0.held_at.into_into_dart().into_dart(),
+            self.0.stale.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::MiraUnsent>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::MiraUnsent>>
     for crate::api::core::MiraUnsent
 {
-    fn into_into_dart(self) -> crate::api::core::MiraUnsent {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::MiraUnsent> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -68362,50 +68481,55 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OwnSpeechPart>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::OwnVoice {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::OwnVoice> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.url.into_into_dart().into_dart(),
-            self.host.into_into_dart().into_dart(),
-            self.has_key.into_into_dart().into_dart(),
-            self.tts_model.into_into_dart().into_dart(),
-            self.voice.into_into_dart().into_dart(),
-            self.stt_model.into_into_dart().into_dart(),
-            self.speak.into_into_dart().into_dart(),
-            self.listen.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OwnVoice {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OwnVoice> for crate::api::core::OwnVoice {
-    fn into_into_dart(self) -> crate::api::core::OwnVoice {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PathEnrollment {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.path_id.into_into_dart().into_dart(),
-            self.status.into_into_dart().into_dart(),
-            self.done_positions.into_into_dart().into_dart(),
-            self.started_at.into_into_dart().into_dart(),
-            self.finished_at.into_into_dart().into_dart(),
+            self.0.url.into_into_dart().into_dart(),
+            self.0.host.into_into_dart().into_dart(),
+            self.0.has_key.into_into_dart().into_dart(),
+            self.0.tts_model.into_into_dart().into_dart(),
+            self.0.voice.into_into_dart().into_dart(),
+            self.0.stt_model.into_into_dart().into_dart(),
+            self.0.speak.into_into_dart().into_dart(),
+            self.0.listen.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PathEnrollment
+    for FrbWrapper<crate::api::core::OwnVoice>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PathEnrollment>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::OwnVoice>>
+    for crate::api::core::OwnVoice
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::OwnVoice> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PathEnrollment> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.id.into_into_dart().into_dart(),
+            self.0.path_id.into_into_dart().into_dart(),
+            self.0.status.into_into_dart().into_dart(),
+            self.0.done_positions.into_into_dart().into_dart(),
+            self.0.started_at.into_into_dart().into_dart(),
+            self.0.finished_at.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::PathEnrollment>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PathEnrollment>>
     for crate::api::core::PathEnrollment
 {
-    fn into_into_dart(self) -> crate::api::core::PathEnrollment {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PathEnrollment> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs

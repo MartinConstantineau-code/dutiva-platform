@@ -30,6 +30,8 @@ use crate::store::Store;
 
 /// The sections, in the order the guide shows them.
 pub const SECTIONS: [&str; 9] = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"];
+pub use dutiva_types::wellness::{GuideLine, GuideVersion};
+
 /// The hard-day card: never read by Mira, never written by her.
 pub const HARD_DAY: &str = "s6";
 /// The section whose lines carry a day mode.
@@ -291,51 +293,8 @@ fn check_body(body: &str) -> Result<String> {
     Ok(b.to_owned())
 }
 
-/// One line as the guide shows it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GuideLine {
-    /// The device's id, kept by the server.
-    pub id: String,
-    /// `s1`..`s9`.
-    pub section: String,
-    /// `sign`, `move`, `reason`, `note` or `letter`.
-    pub kind: String,
-    /// The member's words.
-    pub body: String,
-    /// For a day-modes line: `full`, `steady` or `low`.
-    pub mode: Option<String>,
-    /// `member`, or `mira_proposed` for a line the member took from Mira.
-    pub source: String,
-    /// Not affirmed for [`STILL_TRUE_DAYS`]: ask "Still true?".
-    pub still_true_due: bool,
-    /// Saved here; the server does not have this version yet.
-    pub pending_sync: bool,
-    /// What it points at: `practice`, `exercise`, `path`, `read`, `habit`
-    /// or `record`, with [`GuideLine::link_ref`].
-    pub link_type: Option<String>,
-    /// The linked thing's id or slug.
-    pub link_ref: Option<String>,
-    /// For a move in s5: the sign it answers (a live sign only).
-    pub pair_id: Option<String>,
-    /// "In my provider notes" (s9, s5 and s8 lines only).
-    pub provider_include: bool,
-}
-
 /// Sections whose lines can go into the provider notes, in their order.
 pub const PROVIDER_SECTIONS: [&str; 3] = ["s9", "s5", "s8"];
-
-/// One earlier version of the guide.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GuideVersion {
-    /// Its id.
-    pub id: String,
-    /// When it was kept (RFC 3339).
-    pub created_at: String,
-    /// `restore` for a version made by bringing one back; else none.
-    pub reason: Option<String>,
-    /// How many lines it holds.
-    pub line_count: u32,
-}
 
 /// What the provider notes are made of, for the last `days` days: the
 /// member's own words and counts, never an interpretation.

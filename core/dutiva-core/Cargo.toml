@@ -104,7 +104,7 @@ checkin = ["store"]
 mira = ["sync", "safety", "dep:dutiva-types"]
 # The field guide (Wellness): the member's lines in nine sections, which
 # sections Mira may read, and the day's mode on the check-in.
-guide = ["checkin"]
+guide = ["checkin", "dep:dutiva-types"]
 # Habits (Wellness): small kindnesses ticked on the day, each with a
 # low-battery version. Syncs through `sync`.
 habits = ["checkin"]
@@ -129,7 +129,7 @@ safety = ["dep:regex", "dep:unicode-normalization"]
 voice = ["mira", "lipsync"]
 # Guided exercises and paths (Wellness), from the server's catalogues.
 # Online only.
-practice = ["sync"]
+practice = ["sync", "dep:dutiva-types"]
 # The community (Wellness): rooms, posts and handles through
 # `community-submit`. Online only.
 community = ["sync"]

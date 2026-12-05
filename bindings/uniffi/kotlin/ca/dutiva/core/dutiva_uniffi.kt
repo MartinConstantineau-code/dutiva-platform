@@ -36497,8 +36497,14 @@ public object FfiConverterTypeExercise: FfiConverterRustBuffer<Exercise> {
  * One step's answer, for the reflection a finished run keeps.
  */
 data class ExerciseAnswer (
+    /**
+     * The step as shown.
+     */
     var `step`: kotlin.String
     , 
+    /**
+     * What the member wrote (blank is no answer).
+     */
     var `note`: kotlin.String
     
 ){
@@ -37078,9 +37084,12 @@ public object FfiConverterTypeGuide: FfiConverterRustBuffer<Guide> {
 
 
 /**
- * One field-guide line.
+ * One line as the guide shows it.
  */
 data class GuideLine (
+    /**
+     * The device's id, kept by the server.
+     */
     var `id`: kotlin.String
     , 
     /**
@@ -37093,40 +37102,49 @@ data class GuideLine (
      */
     var `kind`: kotlin.String
     , 
+    /**
+     * The member's words.
+     */
     var `body`: kotlin.String
     , 
     /**
-     * For a day-modes line (s4): `full`, `steady` or `low`.
+     * For a day-modes line: `full`, `steady` or `low`.
      */
     var `mode`: kotlin.String?
     , 
     /**
-     * `member`, or `mira_proposed` for a line taken from Mira.
+     * `member`, or `mira_proposed` for a line the member took from Mira.
      */
     var `source`: kotlin.String
     , 
     /**
-     * Not affirmed for 120 days: ask "Still true?".
+     * Not affirmed for [`STILL_TRUE_DAYS`]: ask "Still true?".
      */
     var `stillTrueDue`: kotlin.Boolean
     , 
+    /**
+     * Saved here; the server does not have this version yet.
+     */
     var `pendingSync`: kotlin.Boolean
     , 
     /**
-     * What it points at (`practice`, `exercise`, `path`, `read`, `habit`,
-     * `record`), with `link_ref`.
+     * What it points at: `practice`, `exercise`, `path`, `read`, `habit`
+     * or `record`, with [`GuideLine::link_ref`].
      */
     var `linkType`: kotlin.String?
     , 
+    /**
+     * The linked thing's id or slug.
+     */
     var `linkRef`: kotlin.String?
     , 
     /**
-     * For a move in s5: the sign it answers.
+     * For a move in s5: the sign it answers (a live sign only).
      */
     var `pairId`: kotlin.String?
     , 
     /**
-     * In the provider notes (s9, s5, s8 lines).
+     * "In my provider notes" (s9, s5 and s8 lines only).
      */
     var `providerInclude`: kotlin.Boolean
     
@@ -37194,18 +37212,27 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
 
 
 /**
- * One earlier version of the field guide.
+ * One earlier version of the guide.
  */
 data class GuideVersion (
+    /**
+     * Its id.
+     */
     var `id`: kotlin.String
     , 
+    /**
+     * When it was kept (RFC 3339).
+     */
     var `createdAt`: kotlin.String
     , 
     /**
-     * `restore` for one made by bringing another back.
+     * `restore` for a version made by bringing one back; else none.
      */
     var `reason`: kotlin.String?
     , 
+    /**
+     * How many lines it holds.
+     */
     var `lineCount`: kotlin.UInt
     
 ){
@@ -46285,6 +46312,9 @@ public object FfiConverterTypeMiraFeedback: FfiConverterRustBuffer<MiraFeedback>
  * One message in the conversation.
  */
 data class MiraMessage (
+    /**
+     * The server's id.
+     */
     var `id`: kotlin.String
     , 
     /**
@@ -46292,20 +46322,30 @@ data class MiraMessage (
      */
     var `role`: kotlin.String
     , 
+    /**
+     * The words, as stored (Mira's are the guarded, final text).
+     */
     var `content`: kotlin.String
     , 
+    /**
+     * RFC 3339.
+     */
     var `createdAt`: kotlin.String
     , 
+    /**
+     * What Mira proposed in this reply, with the member's answer.
+     */
     var `proposals`: List<MiraProposal>
     , 
     /**
-     * Photos the member's message carried (never the photos).
+     * Photos the member's message carried (the server keeps the count,
+     * never the photos).
      */
     var `imageCount`: kotlin.UInt
     , 
     /**
-     * The knowledge a knowledge-backed reply named — only a `mira`
-     * message's.
+     * The knowledge a knowledge-backed reply named at its end — only a
+     * `mira` message carries them, whatever a member's `meta` holds.
      */
     var `sources`: List<MiraSource>
     
@@ -46361,10 +46401,13 @@ public object FfiConverterTypeMiraMessage: FfiConverterRustBuffer<MiraMessage> {
  * A page of the conversation, oldest first.
  */
 data class MiraPage (
+    /**
+     * The messages, oldest first.
+     */
     var `messages`: List<MiraMessage>
     , 
     /**
-     * Earlier messages exist: ask with `before` = the first one's time.
+     * Earlier messages exist: ask again with `before` = the first one's time.
      */
     var `hasMore`: kotlin.Boolean
     
@@ -46402,11 +46445,12 @@ public object FfiConverterTypeMiraPage: FfiConverterRustBuffer<MiraPage> {
 
 
 /**
- * Something Mira proposed in a reply.
+ * Something Mira proposed. Only `memory` proposals can be kept natively
+ * for now; the others wait for their screens.
  */
 data class MiraProposal (
     /**
-     * Its place in the reply, for keeping or declining it.
+     * Its place in the reply's list, for keeping or declining it.
      */
     var `index`: kotlin.UInt
     , 
@@ -46415,25 +46459,28 @@ data class MiraProposal (
      */
     var `kind`: kotlin.String
     , 
+    /**
+     * The proposed words (a memory or a guide line).
+     */
     var `content`: kotlin.String?
     , 
     /**
-     * For a guide line: `s1`..`s9`, never `s6`.
+     * For a guide line: the section (`s1`..`s9`, never `s6`).
      */
     var `guideSection`: kotlin.String?
     , 
     /**
-     * For a guide line: `sign`, `move`, `reason` or `note`.
+     * For a guide line: its kind (`sign`, `move`, `reason`, `note`).
      */
     var `guideKind`: kotlin.String?
     , 
     /**
-     * For an exercise: its slug.
+     * For an exercise: its slug in the catalogue.
      */
     var `exerciseSlug`: kotlin.String?
     , 
     /**
-     * For a path: its slug.
+     * For a path: its slug in the catalogue.
      */
     var `pathSlug`: kotlin.String?
     , 
@@ -46502,8 +46549,10 @@ public object FfiConverterTypeMiraProposal: FfiConverterRustBuffer<MiraProposal>
 
 
 /**
- * One knowledge entry a reply cited: a member read (the library), a
- * topic (the Knowledge Centre) or a corpus source (its original).
+ * One knowledge entry a reply cited (`meta.sources`): what the reply
+ * drew on, so the member can read it too. A member read opens the
+ * library, a topic its Knowledge Centre page, and a corpus source the
+ * original it names.
  */
 data class MiraSource (
     /**
@@ -46517,17 +46566,17 @@ data class MiraSource (
     var `title`: kotlin.String
     , 
     /**
-     * `member`, `corpus` or `topic`.
+     * `member`, `corpus` or `topic` — anything else is dropped.
      */
     var `kind`: kotlin.String
     , 
     /**
-     * Who published it (corpus sources).
+     * Who published it (corpus sources); the wire's `sourceLabel`.
      */
     var `sourceLabel`: kotlin.String?
     , 
     /**
-     * Where the original lives (corpus sources).
+     * Where the original lives (corpus sources); `sourceUrl`.
      */
     var `sourceUrl`: kotlin.String?
     
@@ -46574,28 +46623,37 @@ public object FfiConverterTypeMiraSource: FfiConverterRustBuffer<MiraSource> {
 
 
 /**
- * One of the member's conversations with Mira, for the list.
+ * One conversation, for the list of them.
  */
 data class MiraThreadSummary (
+    /**
+     * The server's id.
+     */
     var `id`: kotlin.String
     , 
     /**
-     * Its own title, when it has one.
+     * Its title, when it has one of its own (not the default).
      */
     var `title`: kotlin.String?
     , 
     /**
-     * Its newest message as one plain line.
+     * Its newest message as plain text, at most about 60 characters.
      */
     var `preview`: kotlin.String?
     , 
     /**
-     * `member` or `mira`.
+     * Who wrote that message (`member` or `mira`).
      */
     var `previewRole`: kotlin.String?
     , 
+    /**
+     * That message carried a photo.
+     */
     var `hasPhoto`: kotlin.Boolean
     , 
+    /**
+     * When it was last active (RFC 3339).
+     */
     var `lastAt`: kotlin.String
     
 ){
@@ -46644,13 +46702,16 @@ public object FfiConverterTypeMiraThreadSummary: FfiConverterRustBuffer<MiraThre
 
 
 /**
- * A crisis turn the device still holds unsent (ADR-0005, decision 3),
- * in the encrypted vault: it survives a restart and goes when the
- * network returns, until it is stale.
+ * A crisis turn the device still holds unsent (ADR-0005, decision 3):
+ * written before the send is tried, cleared when the turn lands or the
+ * member removes it. One per thread, in the encrypted vault, so a
+ * restart loses neither the member's words nor the route it took.
  */
 data class MiraUnsent (
     /**
-     * The thread the turn belongs to.
+     * The thread the turn belongs to — empty when the member wrote it
+     * before any thread could be had (Mira opened offline); the next
+     * [`Core::mira_thread`] moves it onto the real one.
      */
     var `threadId`: kotlin.String
     , 
@@ -46665,7 +46726,7 @@ data class MiraUnsent (
     var `lang`: kotlin.String
     , 
     /**
-     * The photos as picked, at most three.
+     * The photos as picked, at most [`MAX_PHOTOS`].
      */
     var `photos`: List<kotlin.ByteArray>
     , 
@@ -46685,7 +46746,8 @@ data class MiraUnsent (
     var `heldAt`: kotlin.String
     , 
     /**
-     * Past the core's age limit: it no longer sends by itself.
+     * Held longer than [`UNSENT_MAX_AGE_SECS`]: it no longer sends by
+     * itself — the bubble offers "Send now" and "Remove" instead.
      */
     var `stale`: kotlin.Boolean
     
@@ -53635,26 +53697,37 @@ public object FfiConverterTypeOwnSync: FfiConverterRustBuffer<OwnSync> {
 
 
 /**
- * The member's own speech provider (ADR-0014): where it is, whether a
- * key is kept (never the key), the models, and the two switches.
+ * The member's own provider, as the settings screen shows it.
  */
 data class OwnVoice (
+    /**
+     * The API's base, as kept (`https://openrouter.ai/api/v1`).
+     */
     var `url`: kotlin.String
     , 
     /**
-     * The provider's host, for the screen's plain words.
+     * Its host, for the screen's plain words ("goes to openrouter.ai").
      */
     var `host`: kotlin.String
     , 
+    /**
+     * A key is kept (never shown again).
+     */
     var `hasKey`: kotlin.Boolean
     , 
+    /**
+     * The speaking model (`openai/gpt-4o-mini-tts`).
+     */
     var `ttsModel`: kotlin.String
     , 
     /**
-     * The voice's name at that provider.
+     * The voice's name at that provider (`alloy`).
      */
     var `voice`: kotlin.String
     , 
+    /**
+     * The listening model (`openai/whisper-1`).
+     */
     var `sttModel`: kotlin.String
     , 
     /**
@@ -53719,19 +53792,41 @@ public object FfiConverterTypeOwnVoice: FfiConverterRustBuffer<OwnVoice> {
 
 
 /**
- * The member on a path (`active` or `finished`).
+ * The member on a path.
  */
 data class PathEnrollment (
+    /**
+     * The enrolment's id.
+     */
     var `id`: kotlin.String
     , 
+    /**
+     * The path.
+     */
     var `pathId`: kotlin.String
     , 
+    /**
+     * `active` or `finished` (`dropped` ones are not shown).
+     */
     var `status`: kotlin.String
     , 
+    /**
+     * The steps checked so far.
+     */
     var `donePositions`: List<kotlin.UInt>
     , 
+    /**
+     * RFC 3339.
+     */
     var `startedAt`: kotlin.String
     , 
+    /**
+     * RFC 3339, when the last step was checked; `None` while the path
+     * is active. The server writes it when a path finishes (and clears
+     * it when one reopens), and the read brings it back, so a finished
+     * path can be dated by its finish, never its start. A finished
+     * path with no finish date names no moment.
+     */
     var `finishedAt`: kotlin.String?
     
 ){

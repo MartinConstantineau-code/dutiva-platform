@@ -25978,12 +25978,24 @@ public func FfiConverterTypeExercise_lower(_ value: Exercise) -> RustBuffer {
  * One step's answer, for the reflection a finished run keeps.
  */
 public struct ExerciseAnswer: Equatable, Hashable {
+    /**
+     * The step as shown.
+     */
     public var step: String
+    /**
+     * What the member wrote (blank is no answer).
+     */
     public var note: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(step: String, note: String) {
+    public init(
+        /**
+         * The step as shown.
+         */step: String,
+        /**
+         * What the member wrote (blank is no answer).
+         */note: String) {
         self.step = step
         self.note = note
     }
@@ -26729,9 +26741,12 @@ public func FfiConverterTypeGuide_lower(_ value: Guide) -> RustBuffer {
 
 
 /**
- * One field-guide line.
+ * One line as the guide shows it.
  */
 public struct GuideLine: Equatable, Hashable {
+    /**
+     * The device's id, kept by the server.
+     */
     public var id: String
     /**
      * `s1`..`s9`.
@@ -26741,62 +26756,83 @@ public struct GuideLine: Equatable, Hashable {
      * `sign`, `move`, `reason`, `note` or `letter`.
      */
     public var kind: String
+    /**
+     * The member's words.
+     */
     public var body: String
     /**
-     * For a day-modes line (s4): `full`, `steady` or `low`.
+     * For a day-modes line: `full`, `steady` or `low`.
      */
     public var mode: String?
     /**
-     * `member`, or `mira_proposed` for a line taken from Mira.
+     * `member`, or `mira_proposed` for a line the member took from Mira.
      */
     public var source: String
     /**
-     * Not affirmed for 120 days: ask "Still true?".
+     * Not affirmed for [`STILL_TRUE_DAYS`]: ask "Still true?".
      */
     public var stillTrueDue: Bool
+    /**
+     * Saved here; the server does not have this version yet.
+     */
     public var pendingSync: Bool
     /**
-     * What it points at (`practice`, `exercise`, `path`, `read`, `habit`,
-     * `record`), with `link_ref`.
+     * What it points at: `practice`, `exercise`, `path`, `read`, `habit`
+     * or `record`, with [`GuideLine::link_ref`].
      */
     public var linkType: String?
+    /**
+     * The linked thing's id or slug.
+     */
     public var linkRef: String?
     /**
-     * For a move in s5: the sign it answers.
+     * For a move in s5: the sign it answers (a live sign only).
      */
     public var pairId: String?
     /**
-     * In the provider notes (s9, s5, s8 lines).
+     * "In my provider notes" (s9, s5 and s8 lines only).
      */
     public var providerInclude: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, 
+    public init(
+        /**
+         * The device's id, kept by the server.
+         */id: String,
         /**
          * `s1`..`s9`.
          */section: String, 
         /**
          * `sign`, `move`, `reason`, `note` or `letter`.
-         */kind: String, body: String, 
+         */kind: String,
         /**
-         * For a day-modes line (s4): `full`, `steady` or `low`.
+         * The member's words.
+         */body: String,
+        /**
+         * For a day-modes line: `full`, `steady` or `low`.
          */mode: String?, 
         /**
-         * `member`, or `mira_proposed` for a line taken from Mira.
+         * `member`, or `mira_proposed` for a line the member took from Mira.
          */source: String, 
         /**
-         * Not affirmed for 120 days: ask "Still true?".
-         */stillTrueDue: Bool, pendingSync: Bool, 
+         * Not affirmed for [`STILL_TRUE_DAYS`]: ask "Still true?".
+         */stillTrueDue: Bool,
         /**
-         * What it points at (`practice`, `exercise`, `path`, `read`, `habit`,
-         * `record`), with `link_ref`.
-         */linkType: String?, linkRef: String?, 
+         * Saved here; the server does not have this version yet.
+         */pendingSync: Bool,
         /**
-         * For a move in s5: the sign it answers.
+         * What it points at: `practice`, `exercise`, `path`, `read`, `habit`
+         * or `record`, with [`GuideLine::link_ref`].
+         */linkType: String?,
+        /**
+         * The linked thing's id or slug.
+         */linkRef: String?,
+        /**
+         * For a move in s5: the sign it answers (a live sign only).
          */pairId: String?, 
         /**
-         * In the provider notes (s9, s5, s8 lines).
+         * "In my provider notes" (s9, s5 and s8 lines only).
          */providerInclude: Bool) {
         self.id = id
         self.section = section
@@ -26876,23 +26912,41 @@ public func FfiConverterTypeGuideLine_lower(_ value: GuideLine) -> RustBuffer {
 
 
 /**
- * One earlier version of the field guide.
+ * One earlier version of the guide.
  */
 public struct GuideVersion: Equatable, Hashable {
+    /**
+     * Its id.
+     */
     public var id: String
+    /**
+     * When it was kept (RFC 3339).
+     */
     public var createdAt: String
     /**
-     * `restore` for one made by bringing another back.
+     * `restore` for a version made by bringing one back; else none.
      */
     public var reason: String?
+    /**
+     * How many lines it holds.
+     */
     public var lineCount: UInt32
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, createdAt: String, 
+    public init(
         /**
-         * `restore` for one made by bringing another back.
-         */reason: String?, lineCount: UInt32) {
+         * Its id.
+         */id: String,
+        /**
+         * When it was kept (RFC 3339).
+         */createdAt: String,
+        /**
+         * `restore` for a version made by bringing one back; else none.
+         */reason: String?,
+        /**
+         * How many lines it holds.
+         */lineCount: UInt32) {
         self.id = id
         self.createdAt = createdAt
         self.reason = reason
@@ -39082,36 +39136,62 @@ public func FfiConverterTypeMiraFeedback_lower(_ value: MiraFeedback) -> RustBuf
  * One message in the conversation.
  */
 public struct MiraMessage: Equatable, Hashable {
+    /**
+     * The server's id.
+     */
     public var id: String
     /**
      * `member` or `mira`.
      */
     public var role: String
+    /**
+     * The words, as stored (Mira's are the guarded, final text).
+     */
     public var content: String
+    /**
+     * RFC 3339.
+     */
     public var createdAt: String
+    /**
+     * What Mira proposed in this reply, with the member's answer.
+     */
     public var proposals: [MiraProposal]
     /**
-     * Photos the member's message carried (never the photos).
+     * Photos the member's message carried (the server keeps the count,
+     * never the photos).
      */
     public var imageCount: UInt32
     /**
-     * The knowledge a knowledge-backed reply named — only a `mira`
-     * message's.
+     * The knowledge a knowledge-backed reply named at its end — only a
+     * `mira` message carries them, whatever a member's `meta` holds.
      */
     public var sources: [MiraSource]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, 
+    public init(
+        /**
+         * The server's id.
+         */id: String,
         /**
          * `member` or `mira`.
-         */role: String, content: String, createdAt: String, proposals: [MiraProposal], 
+         */role: String,
         /**
-         * Photos the member's message carried (never the photos).
+         * The words, as stored (Mira's are the guarded, final text).
+         */content: String,
+        /**
+         * RFC 3339.
+         */createdAt: String,
+        /**
+         * What Mira proposed in this reply, with the member's answer.
+         */proposals: [MiraProposal],
+        /**
+         * Photos the member's message carried (the server keeps the count,
+         * never the photos).
          */imageCount: UInt32, 
         /**
-         * The knowledge a knowledge-backed reply named — only a `mira`
-         * message's.
+         * The knowledge a knowledge-backed reply named at its end — only a
+         * `mira` message carries them, whatever a member's `meta` holds.
          */sources: [MiraSource]) {
         self.id = id
         self.role = role
@@ -39179,17 +39259,23 @@ public func FfiConverterTypeMiraMessage_lower(_ value: MiraMessage) -> RustBuffe
  * A page of the conversation, oldest first.
  */
 public struct MiraPage: Equatable, Hashable {
+    /**
+     * The messages, oldest first.
+     */
     public var messages: [MiraMessage]
     /**
-     * Earlier messages exist: ask with `before` = the first one's time.
+     * Earlier messages exist: ask again with `before` = the first one's time.
      */
     public var hasMore: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(messages: [MiraMessage], 
+    public init(
         /**
-         * Earlier messages exist: ask with `before` = the first one's time.
+         * The messages, oldest first.
+         */messages: [MiraMessage],
+        /**
+         * Earlier messages exist: ask again with `before` = the first one's time.
          */hasMore: Bool) {
         self.messages = messages
         self.hasMore = hasMore
@@ -39239,32 +39325,36 @@ public func FfiConverterTypeMiraPage_lower(_ value: MiraPage) -> RustBuffer {
 
 
 /**
- * Something Mira proposed in a reply.
+ * Something Mira proposed. Only `memory` proposals can be kept natively
+ * for now; the others wait for their screens.
  */
 public struct MiraProposal: Equatable, Hashable {
     /**
-     * Its place in the reply, for keeping or declining it.
+     * Its place in the reply's list, for keeping or declining it.
      */
     public var index: UInt32
     /**
      * `memory`, `guide_line`, `exercise`, `screening` or `path`.
      */
     public var kind: String
+    /**
+     * The proposed words (a memory or a guide line).
+     */
     public var content: String?
     /**
-     * For a guide line: `s1`..`s9`, never `s6`.
+     * For a guide line: the section (`s1`..`s9`, never `s6`).
      */
     public var guideSection: String?
     /**
-     * For a guide line: `sign`, `move`, `reason` or `note`.
+     * For a guide line: its kind (`sign`, `move`, `reason`, `note`).
      */
     public var guideKind: String?
     /**
-     * For an exercise: its slug.
+     * For an exercise: its slug in the catalogue.
      */
     public var exerciseSlug: String?
     /**
-     * For a path: its slug.
+     * For a path: its slug in the catalogue.
      */
     public var pathSlug: String?
     /**
@@ -39280,22 +39370,25 @@ public struct MiraProposal: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * Its place in the reply, for keeping or declining it.
+         * Its place in the reply's list, for keeping or declining it.
          */index: UInt32, 
         /**
          * `memory`, `guide_line`, `exercise`, `screening` or `path`.
-         */kind: String, content: String?, 
+         */kind: String,
         /**
-         * For a guide line: `s1`..`s9`, never `s6`.
+         * The proposed words (a memory or a guide line).
+         */content: String?,
+        /**
+         * For a guide line: the section (`s1`..`s9`, never `s6`).
          */guideSection: String?, 
         /**
-         * For a guide line: `sign`, `move`, `reason` or `note`.
+         * For a guide line: its kind (`sign`, `move`, `reason`, `note`).
          */guideKind: String?, 
         /**
-         * For an exercise: its slug.
+         * For an exercise: its slug in the catalogue.
          */exerciseSlug: String?, 
         /**
-         * For a path: its slug.
+         * For a path: its slug in the catalogue.
          */pathSlug: String?, 
         /**
          * `pending`, `accepted` or `declined`.
@@ -39372,8 +39465,10 @@ public func FfiConverterTypeMiraProposal_lower(_ value: MiraProposal) -> RustBuf
 
 
 /**
- * One knowledge entry a reply cited: a member read (the library), a
- * topic (the Knowledge Centre) or a corpus source (its original).
+ * One knowledge entry a reply cited (`meta.sources`): what the reply
+ * drew on, so the member can read it too. A member read opens the
+ * library, a topic its Knowledge Centre page, and a corpus source the
+ * original it names.
  */
 public struct MiraSource: Equatable, Hashable {
     /**
@@ -39385,15 +39480,15 @@ public struct MiraSource: Equatable, Hashable {
      */
     public var title: String
     /**
-     * `member`, `corpus` or `topic`.
+     * `member`, `corpus` or `topic` — anything else is dropped.
      */
     public var kind: String
     /**
-     * Who published it (corpus sources).
+     * Who published it (corpus sources); the wire's `sourceLabel`.
      */
     public var sourceLabel: String?
     /**
-     * Where the original lives (corpus sources).
+     * Where the original lives (corpus sources); `sourceUrl`.
      */
     public var sourceUrl: String?
 
@@ -39407,13 +39502,13 @@ public struct MiraSource: Equatable, Hashable {
          * Its title, shown to the member.
          */title: String, 
         /**
-         * `member`, `corpus` or `topic`.
+         * `member`, `corpus` or `topic` — anything else is dropped.
          */kind: String, 
         /**
-         * Who published it (corpus sources).
+         * Who published it (corpus sources); the wire's `sourceLabel`.
          */sourceLabel: String?, 
         /**
-         * Where the original lives (corpus sources).
+         * Where the original lives (corpus sources); `sourceUrl`.
          */sourceUrl: String?) {
         self.slug = slug
         self.title = title
@@ -39472,37 +39567,55 @@ public func FfiConverterTypeMiraSource_lower(_ value: MiraSource) -> RustBuffer 
 
 
 /**
- * One of the member's conversations with Mira, for the list.
+ * One conversation, for the list of them.
  */
 public struct MiraThreadSummary: Equatable, Hashable {
+    /**
+     * The server's id.
+     */
     public var id: String
     /**
-     * Its own title, when it has one.
+     * Its title, when it has one of its own (not the default).
      */
     public var title: String?
     /**
-     * Its newest message as one plain line.
+     * Its newest message as plain text, at most about 60 characters.
      */
     public var preview: String?
     /**
-     * `member` or `mira`.
+     * Who wrote that message (`member` or `mira`).
      */
     public var previewRole: String?
+    /**
+     * That message carried a photo.
+     */
     public var hasPhoto: Bool
+    /**
+     * When it was last active (RFC 3339).
+     */
     public var lastAt: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, 
+    public init(
         /**
-         * Its own title, when it has one.
+         * The server's id.
+         */id: String,
+        /**
+         * Its title, when it has one of its own (not the default).
          */title: String?, 
         /**
-         * Its newest message as one plain line.
+         * Its newest message as plain text, at most about 60 characters.
          */preview: String?, 
         /**
-         * `member` or `mira`.
-         */previewRole: String?, hasPhoto: Bool, lastAt: String) {
+         * Who wrote that message (`member` or `mira`).
+         */previewRole: String?,
+        /**
+         * That message carried a photo.
+         */hasPhoto: Bool,
+        /**
+         * When it was last active (RFC 3339).
+         */lastAt: String) {
         self.id = id
         self.title = title
         self.preview = preview
@@ -39563,13 +39676,16 @@ public func FfiConverterTypeMiraThreadSummary_lower(_ value: MiraThreadSummary) 
 
 
 /**
- * A crisis turn the device still holds unsent (ADR-0005, decision 3),
- * in the encrypted vault: it survives a restart and goes when the
- * network returns, until it is stale.
+ * A crisis turn the device still holds unsent (ADR-0005, decision 3):
+ * written before the send is tried, cleared when the turn lands or the
+ * member removes it. One per thread, in the encrypted vault, so a
+ * restart loses neither the member's words nor the route it took.
  */
 public struct MiraUnsent: Equatable, Hashable {
     /**
-     * The thread the turn belongs to.
+     * The thread the turn belongs to — empty when the member wrote it
+     * before any thread could be had (Mira opened offline); the next
+     * [`Core::mira_thread`] moves it onto the real one.
      */
     public var threadId: String
     /**
@@ -39581,7 +39697,7 @@ public struct MiraUnsent: Equatable, Hashable {
      */
     public var lang: String
     /**
-     * The photos as picked, at most three.
+     * The photos as picked, at most [`MAX_PHOTOS`].
      */
     public var photos: [Data]
     /**
@@ -39597,7 +39713,8 @@ public struct MiraUnsent: Equatable, Hashable {
      */
     public var heldAt: String
     /**
-     * Past the core's age limit: it no longer sends by itself.
+     * Held longer than [`UNSENT_MAX_AGE_SECS`]: it no longer sends by
+     * itself — the bubble offers "Send now" and "Remove" instead.
      */
     public var stale: Bool
 
@@ -39605,7 +39722,9 @@ public struct MiraUnsent: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * The thread the turn belongs to.
+         * The thread the turn belongs to — empty when the member wrote it
+         * before any thread could be had (Mira opened offline); the next
+         * [`Core::mira_thread`] moves it onto the real one.
          */threadId: String, 
         /**
          * The member's words, trimmed (may be empty when photos carry it).
@@ -39614,7 +39733,7 @@ public struct MiraUnsent: Equatable, Hashable {
          * `en` or `fr`.
          */lang: String, 
         /**
-         * The photos as picked, at most three.
+         * The photos as picked, at most [`MAX_PHOTOS`].
          */photos: [Data], 
         /**
          * The crisis flags the device's rule found in the words.
@@ -39626,7 +39745,8 @@ public struct MiraUnsent: Equatable, Hashable {
          * When it was held (RFC 3339).
          */heldAt: String, 
         /**
-         * Past the core's age limit: it no longer sends by itself.
+         * Held longer than [`UNSENT_MAX_AGE_SECS`]: it no longer sends by
+         * itself — the bubble offers "Send now" and "Remove" instead.
          */stale: Bool) {
         self.threadId = threadId
         self.text = text
@@ -48983,21 +49103,32 @@ public func FfiConverterTypeOwnSync_lower(_ value: OwnSync) -> RustBuffer {
 
 
 /**
- * The member's own speech provider (ADR-0014): where it is, whether a
- * key is kept (never the key), the models, and the two switches.
+ * The member's own provider, as the settings screen shows it.
  */
 public struct OwnVoice: Equatable, Hashable {
+    /**
+     * The API's base, as kept (`https://openrouter.ai/api/v1`).
+     */
     public var url: String
     /**
-     * The provider's host, for the screen's plain words.
+     * Its host, for the screen's plain words ("goes to openrouter.ai").
      */
     public var host: String
+    /**
+     * A key is kept (never shown again).
+     */
     public var hasKey: Bool
+    /**
+     * The speaking model (`openai/gpt-4o-mini-tts`).
+     */
     public var ttsModel: String
     /**
-     * The voice's name at that provider.
+     * The voice's name at that provider (`alloy`).
      */
     public var voice: String
+    /**
+     * The listening model (`openai/whisper-1`).
+     */
     public var sttModel: String
     /**
      * Her voice is the member's provider.
@@ -49010,13 +49141,25 @@ public struct OwnVoice: Equatable, Hashable {
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(url: String, 
+    public init(
         /**
-         * The provider's host, for the screen's plain words.
-         */host: String, hasKey: Bool, ttsModel: String, 
+         * The API's base, as kept (`https://openrouter.ai/api/v1`).
+         */url: String,
         /**
-         * The voice's name at that provider.
-         */voice: String, sttModel: String, 
+         * Its host, for the screen's plain words ("goes to openrouter.ai").
+         */host: String,
+        /**
+         * A key is kept (never shown again).
+         */hasKey: Bool,
+        /**
+         * The speaking model (`openai/gpt-4o-mini-tts`).
+         */ttsModel: String,
+        /**
+         * The voice's name at that provider (`alloy`).
+         */voice: String,
+        /**
+         * The listening model (`openai/whisper-1`).
+         */sttModel: String,
         /**
          * Her voice is the member's provider.
          */speak: Bool, 
@@ -49089,19 +49232,63 @@ public func FfiConverterTypeOwnVoice_lower(_ value: OwnVoice) -> RustBuffer {
 
 
 /**
- * The member on a path (`active` or `finished`).
+ * The member on a path.
  */
 public struct PathEnrollment: Equatable, Hashable {
+    /**
+     * The enrolment's id.
+     */
     public var id: String
+    /**
+     * The path.
+     */
     public var pathId: String
+    /**
+     * `active` or `finished` (`dropped` ones are not shown).
+     */
     public var status: String
+    /**
+     * The steps checked so far.
+     */
     public var donePositions: [UInt32]
+    /**
+     * RFC 3339.
+     */
     public var startedAt: String
+    /**
+     * RFC 3339, when the last step was checked; `None` while the path
+     * is active. The server writes it when a path finishes (and clears
+     * it when one reopens), and the read brings it back, so a finished
+     * path can be dated by its finish, never its start. A finished
+     * path with no finish date names no moment.
+     */
     public var finishedAt: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, pathId: String, status: String, donePositions: [UInt32], startedAt: String, finishedAt: String?) {
+    public init(
+        /**
+         * The enrolment's id.
+         */id: String,
+        /**
+         * The path.
+         */pathId: String,
+        /**
+         * `active` or `finished` (`dropped` ones are not shown).
+         */status: String,
+        /**
+         * The steps checked so far.
+         */donePositions: [UInt32],
+        /**
+         * RFC 3339.
+         */startedAt: String,
+        /**
+         * RFC 3339, when the last step was checked; `None` while the path
+         * is active. The server writes it when a path finishes (and clears
+         * it when one reopens), and the read brings it back, so a finished
+         * path can be dated by its finish, never its start. A finished
+         * path with no finish date names no moment.
+         */finishedAt: String?) {
         self.id = id
         self.pathId = pathId
         self.status = status
