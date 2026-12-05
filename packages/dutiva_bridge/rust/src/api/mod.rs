@@ -5,3 +5,6 @@ pub mod core;
 
 #[cfg(feature = "library")]
 pub mod library;
+
+#[cfg(feature = "careers")]
+pub mod careers;

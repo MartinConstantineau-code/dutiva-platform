@@ -135,7 +135,7 @@ the crate carries no domain rules and no binding-generator dependency.
 
 ## The `Core` API
 
-Every app and both adapters hold one core object per product per device: `Core` for the products still on the monolithic surface, `LibraryCore` for Library and `CareersCore` for Careers. Careers' facade is transitional: it narrows the owned object while delegating internally to `Core` until its binding surfaces migrate.
+Every app and both adapters hold one core object per product per device: `Core` for the products still on the monolithic surface, `LibraryCore` for Library and `CareersCore` for Careers. Careers' facade still delegates internally to `Core`; the Flutter app now uses the facade through its generated product surface while the monolithic compatibility surface remains.
 
 | Method | Does | Fails with |
 |---|---|---|

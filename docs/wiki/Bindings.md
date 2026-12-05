@@ -101,12 +101,12 @@ code generator.
 
 - **`rust/`** is the adapter crate `dutiva_bridge` (`cdylib` and
   `staticlib`). `src/api/core.rs` is the monolithic Dart-facing surface;
-  `DutivaCore` is an opaque handle (`#[frb(opaque)]`). Library also has
-  `src/api/library.rs`, whose opaque `LibraryCore` adapts the owned core
-  facade. Its shelf/own records are flutter_rust_bridge mirrors of the
+  `DutivaCore` is an opaque handle (`#[frb(opaque)]`). Library and Careers also have
+  product adapter modules (`src/api/library.rs`, `src/api/careers.rs`), whose
+  opaque product objects adapt the owned core facades. Its shelf/own records are flutter_rust_bridge mirrors of the
   facade's own Rust records, so no field-by-field conversion glue lives in
-  the product adapter; `tool/gen_library_bridge.sh` generates only that
-  product surface into `lib/src/rust_library/`. Shared assistant-autonomy,
+  each product adapter; the product scripts generate only those surfaces into
+  `lib/src/rust_library/` and `lib/src/rust_careers/`. Shared assistant-autonomy,
   local-assistant and bridge types keep the monolithic Dart type identity
   through `tool/frb_library_types.py`; shelf types are Library product
   types in `api/library.dart`. Library's product surface uses `--type-64bit-int`:
@@ -123,7 +123,7 @@ code generator.
   the Android build instead of packaging the last library it had.
 - **Use:** the app calls `RustLib.init()` once at start, then
   `DutivaCore.open(...)` or `DutivaCore.preview()`; Library instead uses
-  `RustLibLibrary` and `LibraryCore.openLibrary(...)`. Every call runs off
+  `RustLibLibrary`/`LibraryCore.openLibrary(...)` or `RustLibCareers`/`CareersCore.openCareers(...)`. Every call runs off
   the UI thread and returns a `Future`.
 
 Regenerate after changing `rust/src/api`:

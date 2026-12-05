@@ -18720,7 +18720,7 @@ pub struct CareersProfile {
 }
 
 #[cfg(feature = "careers")]
-fn careers_profile_out(x: dutiva_core::careers::CareersProfile) -> CareersProfile {
+pub(crate) fn careers_profile_out(x: dutiva_core::careers::CareersProfile) -> CareersProfile {
     CareersProfile {
         id: x.id,
         name: x.name,
@@ -18742,7 +18742,7 @@ fn careers_profile_out(x: dutiva_core::careers::CareersProfile) -> CareersProfil
 }
 
 #[cfg(feature = "careers")]
-fn careers_profile_in(x: CareersProfile) -> dutiva_core::careers::CareersProfile {
+pub(crate) fn careers_profile_in(x: CareersProfile) -> dutiva_core::careers::CareersProfile {
     dutiva_core::careers::CareersProfile {
         id: x.id,
         name: x.name,
@@ -18790,7 +18790,9 @@ pub struct CareersApplication {
 }
 
 #[cfg(feature = "careers")]
-fn careers_application_out(x: dutiva_core::careers::CareersApplication) -> CareersApplication {
+pub(crate) fn careers_application_out(
+    x: dutiva_core::careers::CareersApplication,
+) -> CareersApplication {
     CareersApplication {
         id: x.id,
         posting_id: x.posting_id,
@@ -18838,7 +18840,9 @@ pub struct CareersAgentSettings {
 }
 
 #[cfg(feature = "careers")]
-fn careers_agent_out(x: dutiva_core::careers_more::CareersAgentSettings) -> CareersAgentSettings {
+pub(crate) fn careers_agent_out(
+    x: dutiva_core::careers_more::CareersAgentSettings,
+) -> CareersAgentSettings {
     CareersAgentSettings {
         enabled: x.enabled,
         autonomy: x.autonomy,
@@ -18856,7 +18860,9 @@ fn careers_agent_out(x: dutiva_core::careers_more::CareersAgentSettings) -> Care
 }
 
 #[cfg(feature = "careers")]
-fn careers_agent_in(x: CareersAgentSettings) -> dutiva_core::careers_more::CareersAgentSettings {
+pub(crate) fn careers_agent_in(
+    x: CareersAgentSettings,
+) -> dutiva_core::careers_more::CareersAgentSettings {
     dutiva_core::careers_more::CareersAgentSettings {
         enabled: x.enabled,
         autonomy: x.autonomy,
@@ -18914,7 +18920,7 @@ pub struct CareersAgentApplication {
 }
 
 #[cfg(feature = "careers")]
-fn careers_package_out(
+pub(crate) fn careers_package_out(
     x: dutiva_core::careers_more::CareersAgentApplication,
 ) -> CareersAgentApplication {
     CareersAgentApplication {
