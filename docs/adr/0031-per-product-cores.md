@@ -811,6 +811,15 @@ move into `api/invest.rs`; the only Invest types still canonicalized through
 the transitional monolith are the genuinely shared failure, sync, memory and
 local-assistant records.
 
+2026-12-05 — Wellness's adapter records move into `api/wellness.rs`,
+completing the personal-product type split. The transitional Flutter
+monolith now carries only shared failure, sync, memory, agent and
+local-assistant records; product Dart types generate in their own surfaces.
+Streaming methods whose event types are product-owned compile in product
+builds, not in the aggregate `all-products` adapter check: that aggregate
+keeps only one generated codec and cannot encode product-owned event types
+without reintroducing duplicate implementations.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

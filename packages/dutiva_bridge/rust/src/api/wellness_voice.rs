@@ -5,7 +5,8 @@
 
 #[cfg(all(not(feature = "all-products"), not(feature = "wellness")))]
 use crate::api::core::unsupported_product;
-use crate::api::core::{Failure, FailureKind, GentleChecks, LinkCandidate};
+use crate::api::core::{Failure, FailureKind};
+use crate::api::wellness::{GentleChecks, LinkCandidate};
 use flutter_rust_bridge::frb;
 
 /// The kinds of line a field-guide section takes, the default first: the

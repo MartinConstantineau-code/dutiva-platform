@@ -51,12 +51,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AssistantTurn dco_decode_assistant_turn(dynamic raw);
 
   @protected
-  BiText dco_decode_bi_text(dynamic raw);
-
-  @protected
-  BlockedMember dco_decode_blocked_member(dynamic raw);
-
-  @protected
   bool dco_decode_bool(dynamic raw);
 
   @protected
@@ -84,52 +78,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AssistantTurn dco_decode_box_autoadd_assistant_turn(dynamic raw);
 
   @protected
-  BiText dco_decode_box_autoadd_bi_text(dynamic raw);
-
-  @protected
-  BlockedMember dco_decode_box_autoadd_blocked_member(dynamic raw);
-
-  @protected
   ChatLine dco_decode_box_autoadd_chat_line(dynamic raw);
-
-  @protected
-  Checkin dco_decode_box_autoadd_checkin(dynamic raw);
-
-  @protected
-  CommunityMe dco_decode_box_autoadd_community_me(dynamic raw);
-
-  @protected
-  CommunityPost dco_decode_box_autoadd_community_post(dynamic raw);
-
-  @protected
-  CommunityProfile dco_decode_box_autoadd_community_profile(dynamic raw);
-
-  @protected
-  CommunityPulse dco_decode_box_autoadd_community_pulse(dynamic raw);
-
-  @protected
-  CommunityRoomPulse dco_decode_box_autoadd_community_room_pulse(dynamic raw);
-
-  @protected
-  CommunitySpace dco_decode_box_autoadd_community_space(dynamic raw);
-
-  @protected
-  CommunityThread dco_decode_box_autoadd_community_thread(dynamic raw);
-
-  @protected
-  CommunityTopic dco_decode_box_autoadd_community_topic(dynamic raw);
-
-  @protected
-  DayCard dco_decode_box_autoadd_day_card(dynamic raw);
-
-  @protected
-  Exercise dco_decode_box_autoadd_exercise(dynamic raw);
-
-  @protected
-  ExerciseAnswer dco_decode_box_autoadd_exercise_answer(dynamic raw);
-
-  @protected
-  ExerciseRun dco_decode_box_autoadd_exercise_run(dynamic raw);
 
   @protected
   Failure dco_decode_box_autoadd_failure(dynamic raw);
@@ -138,145 +87,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FailureKind dco_decode_box_autoadd_failure_kind(dynamic raw);
 
   @protected
-  FeedItemView dco_decode_box_autoadd_feed_item_view(dynamic raw);
-
-  @protected
-  GentleChecks dco_decode_box_autoadd_gentle_checks(dynamic raw);
-
-  @protected
-  Glance dco_decode_box_autoadd_glance(dynamic raw);
-
-  @protected
-  GlanceDay dco_decode_box_autoadd_glance_day(dynamic raw);
-
-  @protected
-  GrowthPath dco_decode_box_autoadd_growth_path(dynamic raw);
-
-  @protected
-  Guide dco_decode_box_autoadd_guide(dynamic raw);
-
-  @protected
-  GuideLine dco_decode_box_autoadd_guide_line(dynamic raw);
-
-  @protected
-  GuideVersion dco_decode_box_autoadd_guide_version(dynamic raw);
-
-  @protected
-  Habit dco_decode_box_autoadd_habit(dynamic raw);
-
-  @protected
-  HabitItem dco_decode_box_autoadd_habit_item(dynamic raw);
-
-  @protected
-  HabitKeep dco_decode_box_autoadd_habit_keep(dynamic raw);
-
-  @protected
-  PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
-
-  @protected
-  JournalEntry dco_decode_box_autoadd_journal_entry(dynamic raw);
-
-  @protected
-  JourneyPrivacy dco_decode_box_autoadd_journey_privacy(dynamic raw);
-
-  @protected
-  KnowledgeSource dco_decode_box_autoadd_knowledge_source(dynamic raw);
-
-  @protected
-  KnowledgeTopic dco_decode_box_autoadd_knowledge_topic(dynamic raw);
-
-  @protected
-  Letter dco_decode_box_autoadd_letter(dynamic raw);
-
-  @protected
-  LibraryRead dco_decode_box_autoadd_library_read(dynamic raw);
-
-  @protected
-  LinkCandidate dco_decode_box_autoadd_link_candidate(dynamic raw);
-
-  @protected
-  LiveEvent dco_decode_box_autoadd_live_event(dynamic raw);
-
-  @protected
   LocalProposal dco_decode_box_autoadd_local_proposal(dynamic raw);
 
   @protected
   Memory dco_decode_box_autoadd_memory(dynamic raw);
 
   @protected
-  MilestoneView dco_decode_box_autoadd_milestone_view(dynamic raw);
-
-  @protected
-  MiraEvent dco_decode_box_autoadd_mira_event(dynamic raw);
-
-  @protected
-  MiraEventKind dco_decode_box_autoadd_mira_event_kind(dynamic raw);
-
-  @protected
-  MiraFeedback dco_decode_box_autoadd_mira_feedback(dynamic raw);
-
-  @protected
-  MiraMessage dco_decode_box_autoadd_mira_message(dynamic raw);
-
-  @protected
-  MiraPage dco_decode_box_autoadd_mira_page(dynamic raw);
-
-  @protected
-  MiraProposal dco_decode_box_autoadd_mira_proposal(dynamic raw);
-
-  @protected
-  MiraRetry dco_decode_box_autoadd_mira_retry(dynamic raw);
-
-  @protected
-  MiraSource dco_decode_box_autoadd_mira_source(dynamic raw);
-
-  @protected
-  MiraThreadSummary dco_decode_box_autoadd_mira_thread_summary(dynamic raw);
-
-  @protected
-  MiraUnsent dco_decode_box_autoadd_mira_unsent(dynamic raw);
-
-  @protected
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
 
   @protected
-  NoteLine dco_decode_box_autoadd_note_line(dynamic raw);
-
-  @protected
-  NoteMessage dco_decode_box_autoadd_note_message(dynamic raw);
-
-  @protected
-  NoteRequest dco_decode_box_autoadd_note_request(dynamic raw);
-
-  @protected
-  NoteRequestOutcome dco_decode_box_autoadd_note_request_outcome(dynamic raw);
-
-  @protected
-  NoteThread dco_decode_box_autoadd_note_thread(dynamic raw);
-
-  @protected
-  NoteThreadView dco_decode_box_autoadd_note_thread_view(dynamic raw);
-
-  @protected
-  NotesInbox dco_decode_box_autoadd_notes_inbox(dynamic raw);
-
-  @protected
   OwnModel dco_decode_box_autoadd_own_model(dynamic raw);
-
-  @protected
-  OwnSpeechPart dco_decode_box_autoadd_own_speech_part(dynamic raw);
-
-  @protected
-  OwnVoice dco_decode_box_autoadd_own_voice(dynamic raw);
-
-  @protected
-  PathEnrollment dco_decode_box_autoadd_path_enrollment(dynamic raw);
-
-  @protected
-  PathStep dco_decode_box_autoadd_path_step(dynamic raw);
-
-  @protected
-  Paths dco_decode_box_autoadd_paths(dynamic raw);
 
   @protected
   PersonalTypeCodecSeam dco_decode_box_autoadd_personal_type_codec_seam(
@@ -284,97 +104,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  PostOutcome dco_decode_box_autoadd_post_outcome(dynamic raw);
-
-  @protected
-  PrivateMomentView dco_decode_box_autoadd_private_moment_view(dynamic raw);
-
-  @protected
-  ProviderNote dco_decode_box_autoadd_provider_note(dynamic raw);
-
-  @protected
-  RankedPost dco_decode_box_autoadd_ranked_post(dynamic raw);
-
-  @protected
-  RecordItem dco_decode_box_autoadd_record_item(dynamic raw);
-
-  @protected
-  RecordLine dco_decode_box_autoadd_record_line(dynamic raw);
-
-  @protected
-  ReminderPrefs dco_decode_box_autoadd_reminder_prefs(dynamic raw);
-
-  @protected
-  ReviewAppraisal dco_decode_box_autoadd_review_appraisal(dynamic raw);
-
-  @protected
-  ReviewDesk dco_decode_box_autoadd_review_desk(dynamic raw);
-
-  @protected
-  ReviewEvidence dco_decode_box_autoadd_review_evidence(dynamic raw);
-
-  @protected
-  ReviewSource dco_decode_box_autoadd_review_source(dynamic raw);
-
-  @protected
-  ReviewTopic dco_decode_box_autoadd_review_topic(dynamic raw);
-
-  @protected
-  SharedCheckin dco_decode_box_autoadd_shared_checkin(dynamic raw);
-
-  @protected
   SyncResult dco_decode_box_autoadd_sync_result(dynamic raw);
-
-  @protected
-  TopicView dco_decode_box_autoadd_topic_view(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
-  int dco_decode_box_autoadd_u_8(dynamic raw);
-
-  @protected
   ChatLine dco_decode_chat_line(dynamic raw);
-
-  @protected
-  Checkin dco_decode_checkin(dynamic raw);
-
-  @protected
-  CommunityMe dco_decode_community_me(dynamic raw);
-
-  @protected
-  CommunityPost dco_decode_community_post(dynamic raw);
-
-  @protected
-  CommunityProfile dco_decode_community_profile(dynamic raw);
-
-  @protected
-  CommunityPulse dco_decode_community_pulse(dynamic raw);
-
-  @protected
-  CommunityRoomPulse dco_decode_community_room_pulse(dynamic raw);
-
-  @protected
-  CommunitySpace dco_decode_community_space(dynamic raw);
-
-  @protected
-  CommunityThread dco_decode_community_thread(dynamic raw);
-
-  @protected
-  CommunityTopic dco_decode_community_topic(dynamic raw);
-
-  @protected
-  DayCard dco_decode_day_card(dynamic raw);
-
-  @protected
-  Exercise dco_decode_exercise(dynamic raw);
-
-  @protected
-  ExerciseAnswer dco_decode_exercise_answer(dynamic raw);
-
-  @protected
-  ExerciseRun dco_decode_exercise_run(dynamic raw);
 
   @protected
   Failure dco_decode_failure(dynamic raw);
@@ -383,64 +119,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FailureKind dco_decode_failure_kind(dynamic raw);
 
   @protected
-  FeedItemView dco_decode_feed_item_view(dynamic raw);
-
-  @protected
-  GentleChecks dco_decode_gentle_checks(dynamic raw);
-
-  @protected
-  Glance dco_decode_glance(dynamic raw);
-
-  @protected
-  GlanceDay dco_decode_glance_day(dynamic raw);
-
-  @protected
-  GrowthPath dco_decode_growth_path(dynamic raw);
-
-  @protected
-  Guide dco_decode_guide(dynamic raw);
-
-  @protected
-  GuideLine dco_decode_guide_line(dynamic raw);
-
-  @protected
-  GuideVersion dco_decode_guide_version(dynamic raw);
-
-  @protected
-  Habit dco_decode_habit(dynamic raw);
-
-  @protected
-  HabitItem dco_decode_habit_item(dynamic raw);
-
-  @protected
-  HabitKeep dco_decode_habit_keep(dynamic raw);
-
-  @protected
   int dco_decode_i_32(dynamic raw);
-
-  @protected
-  PlatformInt64 dco_decode_i_64(dynamic raw);
-
-  @protected
-  JournalEntry dco_decode_journal_entry(dynamic raw);
-
-  @protected
-  JourneyPrivacy dco_decode_journey_privacy(dynamic raw);
-
-  @protected
-  KnowledgeSource dco_decode_knowledge_source(dynamic raw);
-
-  @protected
-  KnowledgeTopic dco_decode_knowledge_topic(dynamic raw);
-
-  @protected
-  Letter dco_decode_letter(dynamic raw);
-
-  @protected
-  LibraryRead dco_decode_library_read(dynamic raw);
-
-  @protected
-  LinkCandidate dco_decode_link_candidate(dynamic raw);
 
   @protected
   List<String> dco_decode_list_String(dynamic raw);
@@ -452,97 +131,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<AgentStep> dco_decode_list_agent_step(dynamic raw);
 
   @protected
-  List<BlockedMember> dco_decode_list_blocked_member(dynamic raw);
-
-  @protected
-  List<bool> dco_decode_list_bool(dynamic raw);
-
-  @protected
   List<ChatLine> dco_decode_list_chat_line(dynamic raw);
-
-  @protected
-  List<CommunityPost> dco_decode_list_community_post(dynamic raw);
-
-  @protected
-  List<CommunityRoomPulse> dco_decode_list_community_room_pulse(dynamic raw);
-
-  @protected
-  List<GlanceDay> dco_decode_list_glance_day(dynamic raw);
-
-  @protected
-  List<GrowthPath> dco_decode_list_growth_path(dynamic raw);
-
-  @protected
-  List<GuideLine> dco_decode_list_guide_line(dynamic raw);
-
-  @protected
-  List<HabitItem> dco_decode_list_habit_item(dynamic raw);
-
-  @protected
-  List<HabitKeep> dco_decode_list_habit_keep(dynamic raw);
-
-  @protected
-  List<JournalEntry> dco_decode_list_journal_entry(dynamic raw);
-
-  @protected
-  List<KnowledgeSource> dco_decode_list_knowledge_source(dynamic raw);
-
-  @protected
-  List<Uint8List> dco_decode_list_list_prim_u_8_strict(dynamic raw);
 
   @protected
   List<LocalProposal> dco_decode_list_local_proposal(dynamic raw);
 
   @protected
-  List<MiraMessage> dco_decode_list_mira_message(dynamic raw);
-
-  @protected
-  List<MiraProposal> dco_decode_list_mira_proposal(dynamic raw);
-
-  @protected
-  List<MiraSource> dco_decode_list_mira_source(dynamic raw);
-
-  @protected
-  List<NoteLine> dco_decode_list_note_line(dynamic raw);
-
-  @protected
-  List<NoteMessage> dco_decode_list_note_message(dynamic raw);
-
-  @protected
-  List<NoteRequest> dco_decode_list_note_request(dynamic raw);
-
-  @protected
-  List<NoteThread> dco_decode_list_note_thread(dynamic raw);
-
-  @protected
-  List<PathEnrollment> dco_decode_list_path_enrollment(dynamic raw);
-
-  @protected
-  List<PathStep> dco_decode_list_path_step(dynamic raw);
-
-  @protected
-  Uint32List dco_decode_list_prim_u_32_strict(dynamic raw);
-
-  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
-
-  @protected
-  List<RecordLine> dco_decode_list_record_line(dynamic raw);
-
-  @protected
-  List<ReviewAppraisal> dco_decode_list_review_appraisal(dynamic raw);
-
-  @protected
-  List<ReviewEvidence> dco_decode_list_review_evidence(dynamic raw);
-
-  @protected
-  List<ReviewSource> dco_decode_list_review_source(dynamic raw);
-
-  @protected
-  List<ReviewTopic> dco_decode_list_review_topic(dynamic raw);
-
-  @protected
-  LiveEvent dco_decode_live_event(dynamic raw);
 
   @protected
   LocalProposal dco_decode_local_proposal(dynamic raw);
@@ -551,61 +146,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Memory dco_decode_memory(dynamic raw);
 
   @protected
-  MilestoneView dco_decode_milestone_view(dynamic raw);
-
-  @protected
-  MiraEvent dco_decode_mira_event(dynamic raw);
-
-  @protected
-  MiraEventKind dco_decode_mira_event_kind(dynamic raw);
-
-  @protected
-  MiraFeedback dco_decode_mira_feedback(dynamic raw);
-
-  @protected
-  MiraMessage dco_decode_mira_message(dynamic raw);
-
-  @protected
-  MiraPage dco_decode_mira_page(dynamic raw);
-
-  @protected
-  MiraProposal dco_decode_mira_proposal(dynamic raw);
-
-  @protected
-  MiraRetry dco_decode_mira_retry(dynamic raw);
-
-  @protected
-  MiraSource dco_decode_mira_source(dynamic raw);
-
-  @protected
-  MiraThreadSummary dco_decode_mira_thread_summary(dynamic raw);
-
-  @protected
-  MiraUnsent dco_decode_mira_unsent(dynamic raw);
-
-  @protected
   NewMemory dco_decode_new_memory(dynamic raw);
-
-  @protected
-  NoteLine dco_decode_note_line(dynamic raw);
-
-  @protected
-  NoteMessage dco_decode_note_message(dynamic raw);
-
-  @protected
-  NoteRequest dco_decode_note_request(dynamic raw);
-
-  @protected
-  NoteRequestOutcome dco_decode_note_request_outcome(dynamic raw);
-
-  @protected
-  NoteThread dco_decode_note_thread(dynamic raw);
-
-  @protected
-  NoteThreadView dco_decode_note_thread_view(dynamic raw);
-
-  @protected
-  NotesInbox dco_decode_notes_inbox(dynamic raw);
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
@@ -635,54 +176,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AssistantTurn? dco_decode_opt_box_autoadd_assistant_turn(dynamic raw);
 
   @protected
-  BiText? dco_decode_opt_box_autoadd_bi_text(dynamic raw);
-
-  @protected
-  BlockedMember? dco_decode_opt_box_autoadd_blocked_member(dynamic raw);
-
-  @protected
   ChatLine? dco_decode_opt_box_autoadd_chat_line(dynamic raw);
-
-  @protected
-  Checkin? dco_decode_opt_box_autoadd_checkin(dynamic raw);
-
-  @protected
-  CommunityMe? dco_decode_opt_box_autoadd_community_me(dynamic raw);
-
-  @protected
-  CommunityPost? dco_decode_opt_box_autoadd_community_post(dynamic raw);
-
-  @protected
-  CommunityProfile? dco_decode_opt_box_autoadd_community_profile(dynamic raw);
-
-  @protected
-  CommunityPulse? dco_decode_opt_box_autoadd_community_pulse(dynamic raw);
-
-  @protected
-  CommunityRoomPulse? dco_decode_opt_box_autoadd_community_room_pulse(
-    dynamic raw,
-  );
-
-  @protected
-  CommunitySpace? dco_decode_opt_box_autoadd_community_space(dynamic raw);
-
-  @protected
-  CommunityThread? dco_decode_opt_box_autoadd_community_thread(dynamic raw);
-
-  @protected
-  CommunityTopic? dco_decode_opt_box_autoadd_community_topic(dynamic raw);
-
-  @protected
-  DayCard? dco_decode_opt_box_autoadd_day_card(dynamic raw);
-
-  @protected
-  Exercise? dco_decode_opt_box_autoadd_exercise(dynamic raw);
-
-  @protected
-  ExerciseAnswer? dco_decode_opt_box_autoadd_exercise_answer(dynamic raw);
-
-  @protected
-  ExerciseRun? dco_decode_opt_box_autoadd_exercise_run(dynamic raw);
 
   @protected
   Failure? dco_decode_opt_box_autoadd_failure(dynamic raw);
@@ -691,149 +185,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FailureKind? dco_decode_opt_box_autoadd_failure_kind(dynamic raw);
 
   @protected
-  FeedItemView? dco_decode_opt_box_autoadd_feed_item_view(dynamic raw);
-
-  @protected
-  GentleChecks? dco_decode_opt_box_autoadd_gentle_checks(dynamic raw);
-
-  @protected
-  Glance? dco_decode_opt_box_autoadd_glance(dynamic raw);
-
-  @protected
-  GlanceDay? dco_decode_opt_box_autoadd_glance_day(dynamic raw);
-
-  @protected
-  GrowthPath? dco_decode_opt_box_autoadd_growth_path(dynamic raw);
-
-  @protected
-  Guide? dco_decode_opt_box_autoadd_guide(dynamic raw);
-
-  @protected
-  GuideLine? dco_decode_opt_box_autoadd_guide_line(dynamic raw);
-
-  @protected
-  GuideVersion? dco_decode_opt_box_autoadd_guide_version(dynamic raw);
-
-  @protected
-  Habit? dco_decode_opt_box_autoadd_habit(dynamic raw);
-
-  @protected
-  HabitItem? dco_decode_opt_box_autoadd_habit_item(dynamic raw);
-
-  @protected
-  HabitKeep? dco_decode_opt_box_autoadd_habit_keep(dynamic raw);
-
-  @protected
-  PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
-
-  @protected
-  JournalEntry? dco_decode_opt_box_autoadd_journal_entry(dynamic raw);
-
-  @protected
-  JourneyPrivacy? dco_decode_opt_box_autoadd_journey_privacy(dynamic raw);
-
-  @protected
-  KnowledgeSource? dco_decode_opt_box_autoadd_knowledge_source(dynamic raw);
-
-  @protected
-  KnowledgeTopic? dco_decode_opt_box_autoadd_knowledge_topic(dynamic raw);
-
-  @protected
-  Letter? dco_decode_opt_box_autoadd_letter(dynamic raw);
-
-  @protected
-  LibraryRead? dco_decode_opt_box_autoadd_library_read(dynamic raw);
-
-  @protected
-  LinkCandidate? dco_decode_opt_box_autoadd_link_candidate(dynamic raw);
-
-  @protected
-  LiveEvent? dco_decode_opt_box_autoadd_live_event(dynamic raw);
-
-  @protected
   LocalProposal? dco_decode_opt_box_autoadd_local_proposal(dynamic raw);
 
   @protected
   Memory? dco_decode_opt_box_autoadd_memory(dynamic raw);
 
   @protected
-  MilestoneView? dco_decode_opt_box_autoadd_milestone_view(dynamic raw);
-
-  @protected
-  MiraEvent? dco_decode_opt_box_autoadd_mira_event(dynamic raw);
-
-  @protected
-  MiraEventKind? dco_decode_opt_box_autoadd_mira_event_kind(dynamic raw);
-
-  @protected
-  MiraFeedback? dco_decode_opt_box_autoadd_mira_feedback(dynamic raw);
-
-  @protected
-  MiraMessage? dco_decode_opt_box_autoadd_mira_message(dynamic raw);
-
-  @protected
-  MiraPage? dco_decode_opt_box_autoadd_mira_page(dynamic raw);
-
-  @protected
-  MiraProposal? dco_decode_opt_box_autoadd_mira_proposal(dynamic raw);
-
-  @protected
-  MiraRetry? dco_decode_opt_box_autoadd_mira_retry(dynamic raw);
-
-  @protected
-  MiraSource? dco_decode_opt_box_autoadd_mira_source(dynamic raw);
-
-  @protected
-  MiraThreadSummary? dco_decode_opt_box_autoadd_mira_thread_summary(
-    dynamic raw,
-  );
-
-  @protected
-  MiraUnsent? dco_decode_opt_box_autoadd_mira_unsent(dynamic raw);
-
-  @protected
   NewMemory? dco_decode_opt_box_autoadd_new_memory(dynamic raw);
 
   @protected
-  NoteLine? dco_decode_opt_box_autoadd_note_line(dynamic raw);
-
-  @protected
-  NoteMessage? dco_decode_opt_box_autoadd_note_message(dynamic raw);
-
-  @protected
-  NoteRequest? dco_decode_opt_box_autoadd_note_request(dynamic raw);
-
-  @protected
-  NoteRequestOutcome? dco_decode_opt_box_autoadd_note_request_outcome(
-    dynamic raw,
-  );
-
-  @protected
-  NoteThread? dco_decode_opt_box_autoadd_note_thread(dynamic raw);
-
-  @protected
-  NoteThreadView? dco_decode_opt_box_autoadd_note_thread_view(dynamic raw);
-
-  @protected
-  NotesInbox? dco_decode_opt_box_autoadd_notes_inbox(dynamic raw);
-
-  @protected
   OwnModel? dco_decode_opt_box_autoadd_own_model(dynamic raw);
-
-  @protected
-  OwnSpeechPart? dco_decode_opt_box_autoadd_own_speech_part(dynamic raw);
-
-  @protected
-  OwnVoice? dco_decode_opt_box_autoadd_own_voice(dynamic raw);
-
-  @protected
-  PathEnrollment? dco_decode_opt_box_autoadd_path_enrollment(dynamic raw);
-
-  @protected
-  PathStep? dco_decode_opt_box_autoadd_path_step(dynamic raw);
-
-  @protected
-  Paths? dco_decode_opt_box_autoadd_paths(dynamic raw);
 
   @protected
   PersonalTypeCodecSeam? dco_decode_opt_box_autoadd_personal_type_codec_seam(
@@ -841,123 +202,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  PostOutcome? dco_decode_opt_box_autoadd_post_outcome(dynamic raw);
-
-  @protected
-  PrivateMomentView? dco_decode_opt_box_autoadd_private_moment_view(
-    dynamic raw,
-  );
-
-  @protected
-  ProviderNote? dco_decode_opt_box_autoadd_provider_note(dynamic raw);
-
-  @protected
-  RankedPost? dco_decode_opt_box_autoadd_ranked_post(dynamic raw);
-
-  @protected
-  RecordItem? dco_decode_opt_box_autoadd_record_item(dynamic raw);
-
-  @protected
-  RecordLine? dco_decode_opt_box_autoadd_record_line(dynamic raw);
-
-  @protected
-  ReminderPrefs? dco_decode_opt_box_autoadd_reminder_prefs(dynamic raw);
-
-  @protected
-  ReviewAppraisal? dco_decode_opt_box_autoadd_review_appraisal(dynamic raw);
-
-  @protected
-  ReviewDesk? dco_decode_opt_box_autoadd_review_desk(dynamic raw);
-
-  @protected
-  ReviewEvidence? dco_decode_opt_box_autoadd_review_evidence(dynamic raw);
-
-  @protected
-  ReviewSource? dco_decode_opt_box_autoadd_review_source(dynamic raw);
-
-  @protected
-  ReviewTopic? dco_decode_opt_box_autoadd_review_topic(dynamic raw);
-
-  @protected
-  SharedCheckin? dco_decode_opt_box_autoadd_shared_checkin(dynamic raw);
-
-  @protected
   SyncResult? dco_decode_opt_box_autoadd_sync_result(dynamic raw);
-
-  @protected
-  TopicView? dco_decode_opt_box_autoadd_topic_view(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
-  int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
-
-  @protected
   OwnModel dco_decode_own_model(dynamic raw);
-
-  @protected
-  OwnSpeechPart dco_decode_own_speech_part(dynamic raw);
-
-  @protected
-  OwnVoice dco_decode_own_voice(dynamic raw);
-
-  @protected
-  PathEnrollment dco_decode_path_enrollment(dynamic raw);
-
-  @protected
-  PathStep dco_decode_path_step(dynamic raw);
-
-  @protected
-  Paths dco_decode_paths(dynamic raw);
 
   @protected
   PersonalTypeCodecSeam dco_decode_personal_type_codec_seam(dynamic raw);
 
   @protected
-  PostOutcome dco_decode_post_outcome(dynamic raw);
-
-  @protected
-  PrivateMomentView dco_decode_private_moment_view(dynamic raw);
-
-  @protected
-  ProviderNote dco_decode_provider_note(dynamic raw);
-
-  @protected
-  RankedPost dco_decode_ranked_post(dynamic raw);
-
-  @protected
-  RecordItem dco_decode_record_item(dynamic raw);
-
-  @protected
-  RecordLine dco_decode_record_line(dynamic raw);
-
-  @protected
-  ReminderPrefs dco_decode_reminder_prefs(dynamic raw);
-
-  @protected
-  ReviewAppraisal dco_decode_review_appraisal(dynamic raw);
-
-  @protected
-  ReviewDesk dco_decode_review_desk(dynamic raw);
-
-  @protected
-  ReviewEvidence dco_decode_review_evidence(dynamic raw);
-
-  @protected
-  ReviewSource dco_decode_review_source(dynamic raw);
-
-  @protected
-  ReviewTopic dco_decode_review_topic(dynamic raw);
-
-  @protected
-  SharedCheckin dco_decode_shared_checkin(dynamic raw);
-
-  @protected
   SyncResult dco_decode_sync_result(dynamic raw);
-
-  @protected
-  TopicView dco_decode_topic_view(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -994,12 +251,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AssistantTurn sse_decode_assistant_turn(SseDeserializer deserializer);
-
-  @protected
-  BiText sse_decode_bi_text(SseDeserializer deserializer);
-
-  @protected
-  BlockedMember sse_decode_blocked_member(SseDeserializer deserializer);
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
@@ -1039,152 +290,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  BiText sse_decode_box_autoadd_bi_text(SseDeserializer deserializer);
-
-  @protected
-  BlockedMember sse_decode_box_autoadd_blocked_member(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ChatLine sse_decode_box_autoadd_chat_line(SseDeserializer deserializer);
-
-  @protected
-  Checkin sse_decode_box_autoadd_checkin(SseDeserializer deserializer);
-
-  @protected
-  CommunityMe sse_decode_box_autoadd_community_me(SseDeserializer deserializer);
-
-  @protected
-  CommunityPost sse_decode_box_autoadd_community_post(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunityProfile sse_decode_box_autoadd_community_profile(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunityPulse sse_decode_box_autoadd_community_pulse(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunityRoomPulse sse_decode_box_autoadd_community_room_pulse(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunitySpace sse_decode_box_autoadd_community_space(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunityThread sse_decode_box_autoadd_community_thread(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunityTopic sse_decode_box_autoadd_community_topic(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  DayCard sse_decode_box_autoadd_day_card(SseDeserializer deserializer);
-
-  @protected
-  Exercise sse_decode_box_autoadd_exercise(SseDeserializer deserializer);
-
-  @protected
-  ExerciseAnswer sse_decode_box_autoadd_exercise_answer(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ExerciseRun sse_decode_box_autoadd_exercise_run(SseDeserializer deserializer);
 
   @protected
   Failure sse_decode_box_autoadd_failure(SseDeserializer deserializer);
 
   @protected
   FailureKind sse_decode_box_autoadd_failure_kind(SseDeserializer deserializer);
-
-  @protected
-  FeedItemView sse_decode_box_autoadd_feed_item_view(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  GentleChecks sse_decode_box_autoadd_gentle_checks(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Glance sse_decode_box_autoadd_glance(SseDeserializer deserializer);
-
-  @protected
-  GlanceDay sse_decode_box_autoadd_glance_day(SseDeserializer deserializer);
-
-  @protected
-  GrowthPath sse_decode_box_autoadd_growth_path(SseDeserializer deserializer);
-
-  @protected
-  Guide sse_decode_box_autoadd_guide(SseDeserializer deserializer);
-
-  @protected
-  GuideLine sse_decode_box_autoadd_guide_line(SseDeserializer deserializer);
-
-  @protected
-  GuideVersion sse_decode_box_autoadd_guide_version(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Habit sse_decode_box_autoadd_habit(SseDeserializer deserializer);
-
-  @protected
-  HabitItem sse_decode_box_autoadd_habit_item(SseDeserializer deserializer);
-
-  @protected
-  HabitKeep sse_decode_box_autoadd_habit_keep(SseDeserializer deserializer);
-
-  @protected
-  PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
-
-  @protected
-  JournalEntry sse_decode_box_autoadd_journal_entry(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  JourneyPrivacy sse_decode_box_autoadd_journey_privacy(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  KnowledgeSource sse_decode_box_autoadd_knowledge_source(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  KnowledgeTopic sse_decode_box_autoadd_knowledge_topic(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Letter sse_decode_box_autoadd_letter(SseDeserializer deserializer);
-
-  @protected
-  LibraryRead sse_decode_box_autoadd_library_read(SseDeserializer deserializer);
-
-  @protected
-  LinkCandidate sse_decode_box_autoadd_link_candidate(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  LiveEvent sse_decode_box_autoadd_live_event(SseDeserializer deserializer);
 
   @protected
   LocalProposal sse_decode_box_autoadd_local_proposal(
@@ -1195,97 +307,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Memory sse_decode_box_autoadd_memory(SseDeserializer deserializer);
 
   @protected
-  MilestoneView sse_decode_box_autoadd_milestone_view(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraEvent sse_decode_box_autoadd_mira_event(SseDeserializer deserializer);
-
-  @protected
-  MiraEventKind sse_decode_box_autoadd_mira_event_kind(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraFeedback sse_decode_box_autoadd_mira_feedback(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraMessage sse_decode_box_autoadd_mira_message(SseDeserializer deserializer);
-
-  @protected
-  MiraPage sse_decode_box_autoadd_mira_page(SseDeserializer deserializer);
-
-  @protected
-  MiraProposal sse_decode_box_autoadd_mira_proposal(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraRetry sse_decode_box_autoadd_mira_retry(SseDeserializer deserializer);
-
-  @protected
-  MiraSource sse_decode_box_autoadd_mira_source(SseDeserializer deserializer);
-
-  @protected
-  MiraThreadSummary sse_decode_box_autoadd_mira_thread_summary(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraUnsent sse_decode_box_autoadd_mira_unsent(SseDeserializer deserializer);
-
-  @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
 
   @protected
-  NoteLine sse_decode_box_autoadd_note_line(SseDeserializer deserializer);
-
-  @protected
-  NoteMessage sse_decode_box_autoadd_note_message(SseDeserializer deserializer);
-
-  @protected
-  NoteRequest sse_decode_box_autoadd_note_request(SseDeserializer deserializer);
-
-  @protected
-  NoteRequestOutcome sse_decode_box_autoadd_note_request_outcome(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  NoteThread sse_decode_box_autoadd_note_thread(SseDeserializer deserializer);
-
-  @protected
-  NoteThreadView sse_decode_box_autoadd_note_thread_view(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  NotesInbox sse_decode_box_autoadd_notes_inbox(SseDeserializer deserializer);
-
-  @protected
   OwnModel sse_decode_box_autoadd_own_model(SseDeserializer deserializer);
-
-  @protected
-  OwnSpeechPart sse_decode_box_autoadd_own_speech_part(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  OwnVoice sse_decode_box_autoadd_own_voice(SseDeserializer deserializer);
-
-  @protected
-  PathEnrollment sse_decode_box_autoadd_path_enrollment(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  PathStep sse_decode_box_autoadd_path_step(SseDeserializer deserializer);
-
-  @protected
-  Paths sse_decode_box_autoadd_paths(SseDeserializer deserializer);
 
   @protected
   PersonalTypeCodecSeam sse_decode_box_autoadd_personal_type_codec_seam(
@@ -1293,113 +318,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  PostOutcome sse_decode_box_autoadd_post_outcome(SseDeserializer deserializer);
-
-  @protected
-  PrivateMomentView sse_decode_box_autoadd_private_moment_view(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ProviderNote sse_decode_box_autoadd_provider_note(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  RankedPost sse_decode_box_autoadd_ranked_post(SseDeserializer deserializer);
-
-  @protected
-  RecordItem sse_decode_box_autoadd_record_item(SseDeserializer deserializer);
-
-  @protected
-  RecordLine sse_decode_box_autoadd_record_line(SseDeserializer deserializer);
-
-  @protected
-  ReminderPrefs sse_decode_box_autoadd_reminder_prefs(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ReviewAppraisal sse_decode_box_autoadd_review_appraisal(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ReviewDesk sse_decode_box_autoadd_review_desk(SseDeserializer deserializer);
-
-  @protected
-  ReviewEvidence sse_decode_box_autoadd_review_evidence(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ReviewSource sse_decode_box_autoadd_review_source(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ReviewTopic sse_decode_box_autoadd_review_topic(SseDeserializer deserializer);
-
-  @protected
-  SharedCheckin sse_decode_box_autoadd_shared_checkin(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   SyncResult sse_decode_box_autoadd_sync_result(SseDeserializer deserializer);
-
-  @protected
-  TopicView sse_decode_box_autoadd_topic_view(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
-  int sse_decode_box_autoadd_u_8(SseDeserializer deserializer);
-
-  @protected
   ChatLine sse_decode_chat_line(SseDeserializer deserializer);
-
-  @protected
-  Checkin sse_decode_checkin(SseDeserializer deserializer);
-
-  @protected
-  CommunityMe sse_decode_community_me(SseDeserializer deserializer);
-
-  @protected
-  CommunityPost sse_decode_community_post(SseDeserializer deserializer);
-
-  @protected
-  CommunityProfile sse_decode_community_profile(SseDeserializer deserializer);
-
-  @protected
-  CommunityPulse sse_decode_community_pulse(SseDeserializer deserializer);
-
-  @protected
-  CommunityRoomPulse sse_decode_community_room_pulse(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunitySpace sse_decode_community_space(SseDeserializer deserializer);
-
-  @protected
-  CommunityThread sse_decode_community_thread(SseDeserializer deserializer);
-
-  @protected
-  CommunityTopic sse_decode_community_topic(SseDeserializer deserializer);
-
-  @protected
-  DayCard sse_decode_day_card(SseDeserializer deserializer);
-
-  @protected
-  Exercise sse_decode_exercise(SseDeserializer deserializer);
-
-  @protected
-  ExerciseAnswer sse_decode_exercise_answer(SseDeserializer deserializer);
-
-  @protected
-  ExerciseRun sse_decode_exercise_run(SseDeserializer deserializer);
 
   @protected
   Failure sse_decode_failure(SseDeserializer deserializer);
@@ -1408,64 +333,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FailureKind sse_decode_failure_kind(SseDeserializer deserializer);
 
   @protected
-  FeedItemView sse_decode_feed_item_view(SseDeserializer deserializer);
-
-  @protected
-  GentleChecks sse_decode_gentle_checks(SseDeserializer deserializer);
-
-  @protected
-  Glance sse_decode_glance(SseDeserializer deserializer);
-
-  @protected
-  GlanceDay sse_decode_glance_day(SseDeserializer deserializer);
-
-  @protected
-  GrowthPath sse_decode_growth_path(SseDeserializer deserializer);
-
-  @protected
-  Guide sse_decode_guide(SseDeserializer deserializer);
-
-  @protected
-  GuideLine sse_decode_guide_line(SseDeserializer deserializer);
-
-  @protected
-  GuideVersion sse_decode_guide_version(SseDeserializer deserializer);
-
-  @protected
-  Habit sse_decode_habit(SseDeserializer deserializer);
-
-  @protected
-  HabitItem sse_decode_habit_item(SseDeserializer deserializer);
-
-  @protected
-  HabitKeep sse_decode_habit_keep(SseDeserializer deserializer);
-
-  @protected
   int sse_decode_i_32(SseDeserializer deserializer);
-
-  @protected
-  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
-
-  @protected
-  JournalEntry sse_decode_journal_entry(SseDeserializer deserializer);
-
-  @protected
-  JourneyPrivacy sse_decode_journey_privacy(SseDeserializer deserializer);
-
-  @protected
-  KnowledgeSource sse_decode_knowledge_source(SseDeserializer deserializer);
-
-  @protected
-  KnowledgeTopic sse_decode_knowledge_topic(SseDeserializer deserializer);
-
-  @protected
-  Letter sse_decode_letter(SseDeserializer deserializer);
-
-  @protected
-  LibraryRead sse_decode_library_read(SseDeserializer deserializer);
-
-  @protected
-  LinkCandidate sse_decode_link_candidate(SseDeserializer deserializer);
 
   @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
@@ -1477,55 +345,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<AgentStep> sse_decode_list_agent_step(SseDeserializer deserializer);
 
   @protected
-  List<BlockedMember> sse_decode_list_blocked_member(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<bool> sse_decode_list_bool(SseDeserializer deserializer);
-
-  @protected
   List<ChatLine> sse_decode_list_chat_line(SseDeserializer deserializer);
-
-  @protected
-  List<CommunityPost> sse_decode_list_community_post(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<CommunityRoomPulse> sse_decode_list_community_room_pulse(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<GlanceDay> sse_decode_list_glance_day(SseDeserializer deserializer);
-
-  @protected
-  List<GrowthPath> sse_decode_list_growth_path(SseDeserializer deserializer);
-
-  @protected
-  List<GuideLine> sse_decode_list_guide_line(SseDeserializer deserializer);
-
-  @protected
-  List<HabitItem> sse_decode_list_habit_item(SseDeserializer deserializer);
-
-  @protected
-  List<HabitKeep> sse_decode_list_habit_keep(SseDeserializer deserializer);
-
-  @protected
-  List<JournalEntry> sse_decode_list_journal_entry(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<KnowledgeSource> sse_decode_list_knowledge_source(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<Uint8List> sse_decode_list_list_prim_u_8_strict(
-    SseDeserializer deserializer,
-  );
 
   @protected
   List<LocalProposal> sse_decode_list_local_proposal(
@@ -1533,65 +353,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  List<MiraMessage> sse_decode_list_mira_message(SseDeserializer deserializer);
-
-  @protected
-  List<MiraProposal> sse_decode_list_mira_proposal(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<MiraSource> sse_decode_list_mira_source(SseDeserializer deserializer);
-
-  @protected
-  List<NoteLine> sse_decode_list_note_line(SseDeserializer deserializer);
-
-  @protected
-  List<NoteMessage> sse_decode_list_note_message(SseDeserializer deserializer);
-
-  @protected
-  List<NoteRequest> sse_decode_list_note_request(SseDeserializer deserializer);
-
-  @protected
-  List<NoteThread> sse_decode_list_note_thread(SseDeserializer deserializer);
-
-  @protected
-  List<PathEnrollment> sse_decode_list_path_enrollment(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<PathStep> sse_decode_list_path_step(SseDeserializer deserializer);
-
-  @protected
-  Uint32List sse_decode_list_prim_u_32_strict(SseDeserializer deserializer);
-
-  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
-
-  @protected
-  List<RecordLine> sse_decode_list_record_line(SseDeserializer deserializer);
-
-  @protected
-  List<ReviewAppraisal> sse_decode_list_review_appraisal(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<ReviewEvidence> sse_decode_list_review_evidence(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<ReviewSource> sse_decode_list_review_source(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<ReviewTopic> sse_decode_list_review_topic(SseDeserializer deserializer);
-
-  @protected
-  LiveEvent sse_decode_live_event(SseDeserializer deserializer);
 
   @protected
   LocalProposal sse_decode_local_proposal(SseDeserializer deserializer);
@@ -1600,65 +362,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Memory sse_decode_memory(SseDeserializer deserializer);
 
   @protected
-  MilestoneView sse_decode_milestone_view(SseDeserializer deserializer);
-
-  @protected
-  MiraEvent sse_decode_mira_event(SseDeserializer deserializer);
-
-  @protected
-  MiraEventKind sse_decode_mira_event_kind(SseDeserializer deserializer);
-
-  @protected
-  MiraFeedback sse_decode_mira_feedback(SseDeserializer deserializer);
-
-  @protected
-  MiraMessage sse_decode_mira_message(SseDeserializer deserializer);
-
-  @protected
-  MiraPage sse_decode_mira_page(SseDeserializer deserializer);
-
-  @protected
-  MiraProposal sse_decode_mira_proposal(SseDeserializer deserializer);
-
-  @protected
-  MiraRetry sse_decode_mira_retry(SseDeserializer deserializer);
-
-  @protected
-  MiraSource sse_decode_mira_source(SseDeserializer deserializer);
-
-  @protected
-  MiraThreadSummary sse_decode_mira_thread_summary(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraUnsent sse_decode_mira_unsent(SseDeserializer deserializer);
-
-  @protected
   NewMemory sse_decode_new_memory(SseDeserializer deserializer);
-
-  @protected
-  NoteLine sse_decode_note_line(SseDeserializer deserializer);
-
-  @protected
-  NoteMessage sse_decode_note_message(SseDeserializer deserializer);
-
-  @protected
-  NoteRequest sse_decode_note_request(SseDeserializer deserializer);
-
-  @protected
-  NoteRequestOutcome sse_decode_note_request_outcome(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  NoteThread sse_decode_note_thread(SseDeserializer deserializer);
-
-  @protected
-  NoteThreadView sse_decode_note_thread_view(SseDeserializer deserializer);
-
-  @protected
-  NotesInbox sse_decode_notes_inbox(SseDeserializer deserializer);
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
@@ -1700,170 +404,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  BiText? sse_decode_opt_box_autoadd_bi_text(SseDeserializer deserializer);
-
-  @protected
-  BlockedMember? sse_decode_opt_box_autoadd_blocked_member(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ChatLine? sse_decode_opt_box_autoadd_chat_line(SseDeserializer deserializer);
-
-  @protected
-  Checkin? sse_decode_opt_box_autoadd_checkin(SseDeserializer deserializer);
-
-  @protected
-  CommunityMe? sse_decode_opt_box_autoadd_community_me(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunityPost? sse_decode_opt_box_autoadd_community_post(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunityProfile? sse_decode_opt_box_autoadd_community_profile(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunityPulse? sse_decode_opt_box_autoadd_community_pulse(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunityRoomPulse? sse_decode_opt_box_autoadd_community_room_pulse(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunitySpace? sse_decode_opt_box_autoadd_community_space(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunityThread? sse_decode_opt_box_autoadd_community_thread(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  CommunityTopic? sse_decode_opt_box_autoadd_community_topic(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  DayCard? sse_decode_opt_box_autoadd_day_card(SseDeserializer deserializer);
-
-  @protected
-  Exercise? sse_decode_opt_box_autoadd_exercise(SseDeserializer deserializer);
-
-  @protected
-  ExerciseAnswer? sse_decode_opt_box_autoadd_exercise_answer(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ExerciseRun? sse_decode_opt_box_autoadd_exercise_run(
-    SseDeserializer deserializer,
-  );
 
   @protected
   Failure? sse_decode_opt_box_autoadd_failure(SseDeserializer deserializer);
 
   @protected
   FailureKind? sse_decode_opt_box_autoadd_failure_kind(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  FeedItemView? sse_decode_opt_box_autoadd_feed_item_view(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  GentleChecks? sse_decode_opt_box_autoadd_gentle_checks(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Glance? sse_decode_opt_box_autoadd_glance(SseDeserializer deserializer);
-
-  @protected
-  GlanceDay? sse_decode_opt_box_autoadd_glance_day(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  GrowthPath? sse_decode_opt_box_autoadd_growth_path(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Guide? sse_decode_opt_box_autoadd_guide(SseDeserializer deserializer);
-
-  @protected
-  GuideLine? sse_decode_opt_box_autoadd_guide_line(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  GuideVersion? sse_decode_opt_box_autoadd_guide_version(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Habit? sse_decode_opt_box_autoadd_habit(SseDeserializer deserializer);
-
-  @protected
-  HabitItem? sse_decode_opt_box_autoadd_habit_item(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  HabitKeep? sse_decode_opt_box_autoadd_habit_keep(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
-
-  @protected
-  JournalEntry? sse_decode_opt_box_autoadd_journal_entry(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  JourneyPrivacy? sse_decode_opt_box_autoadd_journey_privacy(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  KnowledgeSource? sse_decode_opt_box_autoadd_knowledge_source(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  KnowledgeTopic? sse_decode_opt_box_autoadd_knowledge_topic(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  Letter? sse_decode_opt_box_autoadd_letter(SseDeserializer deserializer);
-
-  @protected
-  LibraryRead? sse_decode_opt_box_autoadd_library_read(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  LinkCandidate? sse_decode_opt_box_autoadd_link_candidate(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  LiveEvent? sse_decode_opt_box_autoadd_live_event(
     SseDeserializer deserializer,
   );
 
@@ -1876,93 +423,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Memory? sse_decode_opt_box_autoadd_memory(SseDeserializer deserializer);
 
   @protected
-  MilestoneView? sse_decode_opt_box_autoadd_milestone_view(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraEvent? sse_decode_opt_box_autoadd_mira_event(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraEventKind? sse_decode_opt_box_autoadd_mira_event_kind(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraFeedback? sse_decode_opt_box_autoadd_mira_feedback(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraMessage? sse_decode_opt_box_autoadd_mira_message(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraPage? sse_decode_opt_box_autoadd_mira_page(SseDeserializer deserializer);
-
-  @protected
-  MiraProposal? sse_decode_opt_box_autoadd_mira_proposal(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraRetry? sse_decode_opt_box_autoadd_mira_retry(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraSource? sse_decode_opt_box_autoadd_mira_source(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraThreadSummary? sse_decode_opt_box_autoadd_mira_thread_summary(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  MiraUnsent? sse_decode_opt_box_autoadd_mira_unsent(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   NewMemory? sse_decode_opt_box_autoadd_new_memory(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  NoteLine? sse_decode_opt_box_autoadd_note_line(SseDeserializer deserializer);
-
-  @protected
-  NoteMessage? sse_decode_opt_box_autoadd_note_message(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  NoteRequest? sse_decode_opt_box_autoadd_note_request(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  NoteRequestOutcome? sse_decode_opt_box_autoadd_note_request_outcome(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  NoteThread? sse_decode_opt_box_autoadd_note_thread(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  NoteThreadView? sse_decode_opt_box_autoadd_note_thread_view(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  NotesInbox? sse_decode_opt_box_autoadd_notes_inbox(
     SseDeserializer deserializer,
   );
 
@@ -1970,91 +431,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnModel? sse_decode_opt_box_autoadd_own_model(SseDeserializer deserializer);
 
   @protected
-  OwnSpeechPart? sse_decode_opt_box_autoadd_own_speech_part(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  OwnVoice? sse_decode_opt_box_autoadd_own_voice(SseDeserializer deserializer);
-
-  @protected
-  PathEnrollment? sse_decode_opt_box_autoadd_path_enrollment(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  PathStep? sse_decode_opt_box_autoadd_path_step(SseDeserializer deserializer);
-
-  @protected
-  Paths? sse_decode_opt_box_autoadd_paths(SseDeserializer deserializer);
-
-  @protected
   PersonalTypeCodecSeam? sse_decode_opt_box_autoadd_personal_type_codec_seam(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  PostOutcome? sse_decode_opt_box_autoadd_post_outcome(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  PrivateMomentView? sse_decode_opt_box_autoadd_private_moment_view(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ProviderNote? sse_decode_opt_box_autoadd_provider_note(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  RankedPost? sse_decode_opt_box_autoadd_ranked_post(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  RecordItem? sse_decode_opt_box_autoadd_record_item(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  RecordLine? sse_decode_opt_box_autoadd_record_line(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ReminderPrefs? sse_decode_opt_box_autoadd_reminder_prefs(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ReviewAppraisal? sse_decode_opt_box_autoadd_review_appraisal(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ReviewDesk? sse_decode_opt_box_autoadd_review_desk(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ReviewEvidence? sse_decode_opt_box_autoadd_review_evidence(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ReviewSource? sse_decode_opt_box_autoadd_review_source(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ReviewTopic? sse_decode_opt_box_autoadd_review_topic(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  SharedCheckin? sse_decode_opt_box_autoadd_shared_checkin(
     SseDeserializer deserializer,
   );
 
@@ -2064,33 +441,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  TopicView? sse_decode_opt_box_autoadd_topic_view(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
-  int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
-
-  @protected
   OwnModel sse_decode_own_model(SseDeserializer deserializer);
-
-  @protected
-  OwnSpeechPart sse_decode_own_speech_part(SseDeserializer deserializer);
-
-  @protected
-  OwnVoice sse_decode_own_voice(SseDeserializer deserializer);
-
-  @protected
-  PathEnrollment sse_decode_path_enrollment(SseDeserializer deserializer);
-
-  @protected
-  PathStep sse_decode_path_step(SseDeserializer deserializer);
-
-  @protected
-  Paths sse_decode_paths(SseDeserializer deserializer);
 
   @protected
   PersonalTypeCodecSeam sse_decode_personal_type_codec_seam(
@@ -2098,51 +452,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  PostOutcome sse_decode_post_outcome(SseDeserializer deserializer);
-
-  @protected
-  PrivateMomentView sse_decode_private_moment_view(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ProviderNote sse_decode_provider_note(SseDeserializer deserializer);
-
-  @protected
-  RankedPost sse_decode_ranked_post(SseDeserializer deserializer);
-
-  @protected
-  RecordItem sse_decode_record_item(SseDeserializer deserializer);
-
-  @protected
-  RecordLine sse_decode_record_line(SseDeserializer deserializer);
-
-  @protected
-  ReminderPrefs sse_decode_reminder_prefs(SseDeserializer deserializer);
-
-  @protected
-  ReviewAppraisal sse_decode_review_appraisal(SseDeserializer deserializer);
-
-  @protected
-  ReviewDesk sse_decode_review_desk(SseDeserializer deserializer);
-
-  @protected
-  ReviewEvidence sse_decode_review_evidence(SseDeserializer deserializer);
-
-  @protected
-  ReviewSource sse_decode_review_source(SseDeserializer deserializer);
-
-  @protected
-  ReviewTopic sse_decode_review_topic(SseDeserializer deserializer);
-
-  @protected
-  SharedCheckin sse_decode_shared_checkin(SseDeserializer deserializer);
-
-  @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer);
-
-  @protected
-  TopicView sse_decode_topic_view(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -2185,12 +495,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_assistant_turn(AssistantTurn self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_bi_text(BiText self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_blocked_member(BlockedMember self, SseSerializer serializer);
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
@@ -2244,86 +548,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_bi_text(BiText self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_blocked_member(
-    BlockedMember self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_chat_line(
     ChatLine self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_checkin(Checkin self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_community_me(
-    CommunityMe self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_community_post(
-    CommunityPost self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_community_profile(
-    CommunityProfile self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_community_pulse(
-    CommunityPulse self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_community_room_pulse(
-    CommunityRoomPulse self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_community_space(
-    CommunitySpace self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_community_thread(
-    CommunityThread self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_community_topic(
-    CommunityTopic self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_day_card(DayCard self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_exercise(Exercise self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_exercise_answer(
-    ExerciseAnswer self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_exercise_run(
-    ExerciseRun self,
     SseSerializer serializer,
   );
 
@@ -2337,114 +563,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_feed_item_view(
-    FeedItemView self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_gentle_checks(
-    GentleChecks self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_glance(Glance self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_glance_day(
-    GlanceDay self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_growth_path(
-    GrowthPath self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_guide(Guide self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_guide_line(
-    GuideLine self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_guide_version(
-    GuideVersion self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_habit(Habit self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_habit_item(
-    HabitItem self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_habit_keep(
-    HabitKeep self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_i_64(
-    PlatformInt64 self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_journal_entry(
-    JournalEntry self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_journey_privacy(
-    JourneyPrivacy self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_knowledge_source(
-    KnowledgeSource self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_knowledge_topic(
-    KnowledgeTopic self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_letter(Letter self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_library_read(
-    LibraryRead self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_link_candidate(
-    LinkCandidate self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_live_event(
-    LiveEvent self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_local_proposal(
     LocalProposal self,
     SseSerializer serializer,
@@ -2454,116 +572,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_memory(Memory self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_milestone_view(
-    MilestoneView self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_mira_event(
-    MiraEvent self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_mira_event_kind(
-    MiraEventKind self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_mira_feedback(
-    MiraFeedback self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_mira_message(
-    MiraMessage self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_mira_page(
-    MiraPage self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_mira_proposal(
-    MiraProposal self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_mira_retry(
-    MiraRetry self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_mira_source(
-    MiraSource self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_mira_thread_summary(
-    MiraThreadSummary self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_mira_unsent(
-    MiraUnsent self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_new_memory(
     NewMemory self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_note_line(
-    NoteLine self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_note_message(
-    NoteMessage self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_note_request(
-    NoteRequest self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_note_request_outcome(
-    NoteRequestOutcome self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_note_thread(
-    NoteThread self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_note_thread_view(
-    NoteThreadView self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_notes_inbox(
-    NotesInbox self,
     SseSerializer serializer,
   );
 
@@ -2574,113 +584,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_own_speech_part(
-    OwnSpeechPart self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_own_voice(
-    OwnVoice self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_path_enrollment(
-    PathEnrollment self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_path_step(
-    PathStep self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_paths(Paths self, SseSerializer serializer);
-
-  @protected
   void sse_encode_box_autoadd_personal_type_codec_seam(
     PersonalTypeCodecSeam self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_post_outcome(
-    PostOutcome self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_private_moment_view(
-    PrivateMomentView self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_provider_note(
-    ProviderNote self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_ranked_post(
-    RankedPost self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_record_item(
-    RecordItem self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_record_line(
-    RecordLine self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_reminder_prefs(
-    ReminderPrefs self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_review_appraisal(
-    ReviewAppraisal self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_review_desk(
-    ReviewDesk self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_review_evidence(
-    ReviewEvidence self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_review_source(
-    ReviewSource self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_review_topic(
-    ReviewTopic self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_shared_checkin(
-    SharedCheckin self,
     SseSerializer serializer,
   );
 
@@ -2691,79 +596,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_topic_view(
-    TopicView self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer);
-
-  @protected
   void sse_encode_chat_line(ChatLine self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_checkin(Checkin self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_community_me(CommunityMe self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_community_post(CommunityPost self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_community_profile(
-    CommunityProfile self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_community_pulse(
-    CommunityPulse self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_community_room_pulse(
-    CommunityRoomPulse self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_community_space(
-    CommunitySpace self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_community_thread(
-    CommunityThread self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_community_topic(
-    CommunityTopic self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_day_card(DayCard self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_exercise(Exercise self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_exercise_answer(
-    ExerciseAnswer self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_exercise_run(ExerciseRun self, SseSerializer serializer);
 
   @protected
   void sse_encode_failure(Failure self, SseSerializer serializer);
@@ -2772,73 +608,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_failure_kind(FailureKind self, SseSerializer serializer);
 
   @protected
-  void sse_encode_feed_item_view(FeedItemView self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_gentle_checks(GentleChecks self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_glance(Glance self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_glance_day(GlanceDay self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_growth_path(GrowthPath self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_guide(Guide self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_guide_line(GuideLine self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_guide_version(GuideVersion self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_habit(Habit self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_habit_item(HabitItem self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_habit_keep(HabitKeep self, SseSerializer serializer);
-
-  @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_journal_entry(JournalEntry self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_journey_privacy(
-    JourneyPrivacy self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_knowledge_source(
-    KnowledgeSource self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_knowledge_topic(
-    KnowledgeTopic self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_letter(Letter self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_library_read(LibraryRead self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_link_candidate(LinkCandidate self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
@@ -2853,134 +623,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_blocked_member(
-    List<BlockedMember> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_bool(List<bool> self, SseSerializer serializer);
-
-  @protected
   void sse_encode_list_chat_line(List<ChatLine> self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_list_community_post(
-    List<CommunityPost> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_community_room_pulse(
-    List<CommunityRoomPulse> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_glance_day(
-    List<GlanceDay> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_growth_path(
-    List<GrowthPath> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_guide_line(
-    List<GuideLine> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_habit_item(
-    List<HabitItem> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_habit_keep(
-    List<HabitKeep> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_journal_entry(
-    List<JournalEntry> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_knowledge_source(
-    List<KnowledgeSource> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_list_prim_u_8_strict(
-    List<Uint8List> self,
-    SseSerializer serializer,
-  );
 
   @protected
   void sse_encode_list_local_proposal(
     List<LocalProposal> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_mira_message(
-    List<MiraMessage> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_mira_proposal(
-    List<MiraProposal> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_mira_source(
-    List<MiraSource> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_note_line(List<NoteLine> self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_list_note_message(
-    List<NoteMessage> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_note_request(
-    List<NoteRequest> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_note_thread(
-    List<NoteThread> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_path_enrollment(
-    List<PathEnrollment> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_path_step(List<PathStep> self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_list_prim_u_32_strict(
-    Uint32List self,
     SseSerializer serializer,
   );
 
@@ -2991,109 +638,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_record_line(
-    List<RecordLine> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_review_appraisal(
-    List<ReviewAppraisal> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_review_evidence(
-    List<ReviewEvidence> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_review_source(
-    List<ReviewSource> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_review_topic(
-    List<ReviewTopic> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_live_event(LiveEvent self, SseSerializer serializer);
-
-  @protected
   void sse_encode_local_proposal(LocalProposal self, SseSerializer serializer);
 
   @protected
   void sse_encode_memory(Memory self, SseSerializer serializer);
 
   @protected
-  void sse_encode_milestone_view(MilestoneView self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_mira_event(MiraEvent self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_mira_event_kind(MiraEventKind self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_mira_feedback(MiraFeedback self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_mira_message(MiraMessage self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_mira_page(MiraPage self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_mira_proposal(MiraProposal self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_mira_retry(MiraRetry self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_mira_source(MiraSource self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_mira_thread_summary(
-    MiraThreadSummary self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_mira_unsent(MiraUnsent self, SseSerializer serializer);
-
-  @protected
   void sse_encode_new_memory(NewMemory self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_note_line(NoteLine self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_note_message(NoteMessage self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_note_request(NoteRequest self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_note_request_outcome(
-    NoteRequestOutcome self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_note_thread(NoteThread self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_note_thread_view(
-    NoteThreadView self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_notes_inbox(NotesInbox self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
@@ -3147,98 +698,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_bi_text(
-    BiText? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_blocked_member(
-    BlockedMember? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_chat_line(
     ChatLine? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_checkin(
-    Checkin? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_community_me(
-    CommunityMe? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_community_post(
-    CommunityPost? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_community_profile(
-    CommunityProfile? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_community_pulse(
-    CommunityPulse? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_community_room_pulse(
-    CommunityRoomPulse? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_community_space(
-    CommunitySpace? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_community_thread(
-    CommunityThread? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_community_topic(
-    CommunityTopic? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_day_card(
-    DayCard? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_exercise(
-    Exercise? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_exercise_answer(
-    ExerciseAnswer? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_exercise_run(
-    ExerciseRun? self,
     SseSerializer serializer,
   );
 
@@ -3255,120 +716,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_feed_item_view(
-    FeedItemView? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_gentle_checks(
-    GentleChecks? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_glance(
-    Glance? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_glance_day(
-    GlanceDay? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_growth_path(
-    GrowthPath? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_guide(Guide? self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_opt_box_autoadd_guide_line(
-    GuideLine? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_guide_version(
-    GuideVersion? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_habit(Habit? self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_opt_box_autoadd_habit_item(
-    HabitItem? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_habit_keep(
-    HabitKeep? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_i_64(
-    PlatformInt64? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_journal_entry(
-    JournalEntry? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_journey_privacy(
-    JourneyPrivacy? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_knowledge_source(
-    KnowledgeSource? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_knowledge_topic(
-    KnowledgeTopic? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_letter(
-    Letter? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_library_read(
-    LibraryRead? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_link_candidate(
-    LinkCandidate? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_live_event(
-    LiveEvent? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_local_proposal(
     LocalProposal? self,
     SseSerializer serializer,
@@ -3381,116 +728,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_milestone_view(
-    MilestoneView? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_mira_event(
-    MiraEvent? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_mira_event_kind(
-    MiraEventKind? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_mira_feedback(
-    MiraFeedback? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_mira_message(
-    MiraMessage? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_mira_page(
-    MiraPage? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_mira_proposal(
-    MiraProposal? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_mira_retry(
-    MiraRetry? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_mira_source(
-    MiraSource? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_mira_thread_summary(
-    MiraThreadSummary? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_mira_unsent(
-    MiraUnsent? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_new_memory(
     NewMemory? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_note_line(
-    NoteLine? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_note_message(
-    NoteMessage? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_note_request(
-    NoteRequest? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_note_request_outcome(
-    NoteRequestOutcome? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_note_thread(
-    NoteThread? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_note_thread_view(
-    NoteThreadView? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_notes_inbox(
-    NotesInbox? self,
     SseSerializer serializer,
   );
 
@@ -3501,113 +740,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_own_speech_part(
-    OwnSpeechPart? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_own_voice(
-    OwnVoice? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_path_enrollment(
-    PathEnrollment? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_path_step(
-    PathStep? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_paths(Paths? self, SseSerializer serializer);
-
-  @protected
   void sse_encode_opt_box_autoadd_personal_type_codec_seam(
     PersonalTypeCodecSeam? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_post_outcome(
-    PostOutcome? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_private_moment_view(
-    PrivateMomentView? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_provider_note(
-    ProviderNote? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_ranked_post(
-    RankedPost? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_record_item(
-    RecordItem? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_record_line(
-    RecordLine? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_reminder_prefs(
-    ReminderPrefs? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_review_appraisal(
-    ReviewAppraisal? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_review_desk(
-    ReviewDesk? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_review_evidence(
-    ReviewEvidence? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_review_source(
-    ReviewSource? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_review_topic(
-    ReviewTopic? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_shared_checkin(
-    SharedCheckin? self,
     SseSerializer serializer,
   );
 
@@ -3618,37 +752,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_topic_view(
-    TopicView? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
-
-  @protected
   void sse_encode_own_model(OwnModel self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_own_speech_part(OwnSpeechPart self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_own_voice(OwnVoice self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_path_enrollment(
-    PathEnrollment self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_path_step(PathStep self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_paths(Paths self, SseSerializer serializer);
 
   @protected
   void sse_encode_personal_type_codec_seam(
@@ -3657,58 +764,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_post_outcome(PostOutcome self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_private_moment_view(
-    PrivateMomentView self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_provider_note(ProviderNote self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_ranked_post(RankedPost self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_record_item(RecordItem self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_record_line(RecordLine self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_reminder_prefs(ReminderPrefs self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_review_appraisal(
-    ReviewAppraisal self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_review_desk(ReviewDesk self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_review_evidence(
-    ReviewEvidence self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_review_source(ReviewSource self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_review_topic(ReviewTopic self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_shared_checkin(SharedCheckin self, SseSerializer serializer);
-
-  @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_topic_view(TopicView self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_32(int self, SseSerializer serializer);
