@@ -171,6 +171,8 @@ mod offline;
 #[cfg(feature = "ops_workspace")]
 pub mod ops;
 #[cfg(feature = "ops_workspace")]
+pub mod ops_facade;
+#[cfg(feature = "ops_workspace")]
 pub mod ops_finance;
 #[cfg(feature = "ops_workspace")]
 pub mod ops_governance;
@@ -299,6 +301,8 @@ pub use memory::{MemoryView, NewMemory};
 pub use mira::{MiraEvent, MiraMessage, MiraPage, MiraProposal};
 #[cfg(feature = "news")]
 pub use news::{HeadlineView, NewsDayView, NewsView};
+#[cfg(feature = "ops_workspace")]
+pub use ops_facade::OpsCore;
 #[cfg(feature = "voice")]
 pub use own_voice::{OWN_VOICE, OwnVoice};
 #[cfg(feature = "portfolio")]

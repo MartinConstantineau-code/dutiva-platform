@@ -637,6 +637,12 @@ remains. Sentinel's measured WebAssembly runtime is 4,107,918 bytes (gzip
 The facade still delegates internally to `Core`; that seam and other products
 remain ahead.
 
+2026-12-05 — Ops has an owned core facade. `dutiva_core::OpsCore` opens the
+Ops vault and exposes only account, sync, vault, shared-assistant,
+organization, records, relationships, work, finance, governance and Helm
+methods. Internally it still delegates to monolithic `Core`; no adapter or
+behavior changes, so no WebAssembly size change is expected.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the
