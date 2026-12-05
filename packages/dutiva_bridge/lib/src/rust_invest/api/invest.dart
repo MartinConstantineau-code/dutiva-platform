@@ -8,8 +8,8 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `headline`, `holding`, `invest_call`, `invest_calls`, `invest_score`, `portfolio`, `value_change`, `value_trend`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `business_check`, `checkup`, `checkups_of`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `headline`, `holding`, `invest_call`, `invest_calls`, `invest_score`, `portfolio`, `shock_of`, `shocks_in`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// The memory words carried in from another Dutiva app, or none when what
 /// was pasted is not one carried item.
@@ -850,6 +850,169 @@ class Account {
           pendingCount == other.pendingCount;
 }
 
+/// One of the holder's alert rules and its last run (Invest).
+class AlertRule {
+  final String id;
+  final String name;
+  final bool enabled;
+  final String cadence;
+  final String? lastRunAt;
+  final String? lastRunStatus;
+
+  /// The conditions that fire an alert, in order.
+  final List<RuleCondition> conditions;
+
+  /// Everything held and watched.
+  final bool watchlist;
+
+  /// Tickers it watches by name, beside those.
+  final List<String> symbols;
+
+  /// False for a rule that also drafts orders (the web's to change).
+  final bool editable;
+
+  const AlertRule({
+    required this.id,
+    required this.name,
+    required this.enabled,
+    required this.cadence,
+    this.lastRunAt,
+    this.lastRunStatus,
+    required this.conditions,
+    required this.watchlist,
+    required this.symbols,
+    required this.editable,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      enabled.hashCode ^
+      cadence.hashCode ^
+      lastRunAt.hashCode ^
+      lastRunStatus.hashCode ^
+      conditions.hashCode ^
+      watchlist.hashCode ^
+      symbols.hashCode ^
+      editable.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AlertRule &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          enabled == other.enabled &&
+          cadence == other.cadence &&
+          lastRunAt == other.lastRunAt &&
+          lastRunStatus == other.lastRunStatus &&
+          conditions == other.conditions &&
+          watchlist == other.watchlist &&
+          symbols == other.symbols &&
+          editable == other.editable;
+}
+
+/// One business check on a check-up, scheduled (Invest): when it is next
+/// asked and whether it was reached.
+class BusinessCheck {
+  final String id;
+
+  /// `break` (a deal-breaker) or `drift` (an early warning).
+  final String bucket;
+  final String question;
+  final String? label;
+
+  /// `yes`, `no` or `unsure`.
+  final String? answer;
+  final String? answeredAt;
+  final String? firedAs;
+  final String dueAt;
+
+  /// Waiting for an answer: never answered, or due.
+  final bool due;
+
+  /// The driver it tests.
+  final String? driverId;
+
+  /// What it measures, how it compares, the level and its unit.
+  final String? metric;
+  final String? operator_;
+  final String? threshold;
+  final String? unit;
+
+  /// How long it must last, and where it is reported.
+  final String? persistence;
+  final String? source;
+
+  /// The condition in the holder's own words, to change it.
+  final String? ownLabel;
+
+  const BusinessCheck({
+    required this.id,
+    required this.bucket,
+    required this.question,
+    this.label,
+    this.answer,
+    this.answeredAt,
+    this.firedAs,
+    required this.dueAt,
+    required this.due,
+    this.driverId,
+    this.metric,
+    this.operator_,
+    this.threshold,
+    this.unit,
+    this.persistence,
+    this.source,
+    this.ownLabel,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      bucket.hashCode ^
+      question.hashCode ^
+      label.hashCode ^
+      answer.hashCode ^
+      answeredAt.hashCode ^
+      firedAs.hashCode ^
+      dueAt.hashCode ^
+      due.hashCode ^
+      driverId.hashCode ^
+      metric.hashCode ^
+      operator_.hashCode ^
+      threshold.hashCode ^
+      unit.hashCode ^
+      persistence.hashCode ^
+      source.hashCode ^
+      ownLabel.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BusinessCheck &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          bucket == other.bucket &&
+          question == other.question &&
+          label == other.label &&
+          answer == other.answer &&
+          answeredAt == other.answeredAt &&
+          firedAs == other.firedAs &&
+          dueAt == other.dueAt &&
+          due == other.due &&
+          driverId == other.driverId &&
+          metric == other.metric &&
+          operator_ == other.operator_ &&
+          threshold == other.threshold &&
+          unit == other.unit &&
+          persistence == other.persistence &&
+          source == other.source &&
+          ownLabel == other.ownLabel;
+}
+
 /// One call's exit lines.
 class CallExit {
   final String? trailingLine;
@@ -1637,6 +1800,516 @@ class CharterWaiting {
           reason == other.reason;
 }
 
+/// A business check (a deal-breaker or an early warning) as the holder
+/// writes it: the question asked, and how its condition is measured.
+class CheckInput {
+  /// The check being changed; `None` for a new one.
+  final String? id;
+
+  /// `break` (a deal-breaker) or `drift` (an early warning).
+  final String bucket;
+
+  /// The question (yes means the reason still holds).
+  final String question;
+
+  /// The condition in the holder's own words, when they give some.
+  final String? label;
+
+  /// The driver it tests.
+  final String? driverId;
+
+  /// What it measures ("Gross margin").
+  final String? metric;
+
+  /// One of `TRIGGER_OPERATORS`.
+  final String? operator_;
+
+  /// The level, as typed (a number, or a few words).
+  final String? threshold;
+
+  /// Its unit ("%").
+  final String? unit;
+
+  /// One of `TRIGGER_PERSISTENCE`.
+  final String? persistence;
+
+  /// One of `TRIGGER_SOURCES`.
+  final String? source;
+
+  const CheckInput({
+    this.id,
+    required this.bucket,
+    required this.question,
+    this.label,
+    this.driverId,
+    this.metric,
+    this.operator_,
+    this.threshold,
+    this.unit,
+    this.persistence,
+    this.source,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      bucket.hashCode ^
+      question.hashCode ^
+      label.hashCode ^
+      driverId.hashCode ^
+      metric.hashCode ^
+      operator_.hashCode ^
+      threshold.hashCode ^
+      unit.hashCode ^
+      persistence.hashCode ^
+      source.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CheckInput &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          bucket == other.bucket &&
+          question == other.question &&
+          label == other.label &&
+          driverId == other.driverId &&
+          metric == other.metric &&
+          operator_ == other.operator_ &&
+          threshold == other.threshold &&
+          unit == other.unit &&
+          persistence == other.persistence &&
+          source == other.source;
+}
+
+/// One check-up: a holding's standing reason and its questions (Invest).
+class Checkup {
+  final String id;
+  final String assetClass;
+  final String symbol;
+  final String thesis;
+  final String intent;
+
+  /// `healthy`, `drifting`, `broken`, `awaiting` or `unscanned`.
+  final String shown;
+  final CheckupReason reason;
+  final String? decideBy;
+  final List<BusinessCheck> checks;
+  final bool held;
+  final String? lastEvaluatedAt;
+
+  /// The reason in the holder's own words, to change it.
+  final String ownThesis;
+
+  /// The kind of bet, when set.
+  final String? archetype;
+
+  /// What must go right, in order.
+  final List<CheckupDriver> drivers;
+
+  /// The normal drop, percent, when set.
+  final int? drawdownMin;
+  final int? drawdownMax;
+
+  /// The next review (`earnings`, `date`, `event`), its day, who gave
+  /// the day (`market`, `holder`) and whether it is the market's guess.
+  final String? reviewKind;
+  final String? reviewDate;
+  final String? reviewFrom;
+  final bool reviewEstimate;
+
+  /// What the holder is not betting on.
+  final String? notBettingOn;
+
+  /// What is left to finish and worth fixing (`L1`…`L19`).
+  final List<ThesisFinding> findings;
+
+  const Checkup({
+    required this.id,
+    required this.assetClass,
+    required this.symbol,
+    required this.thesis,
+    required this.intent,
+    required this.shown,
+    required this.reason,
+    this.decideBy,
+    required this.checks,
+    required this.held,
+    this.lastEvaluatedAt,
+    required this.ownThesis,
+    this.archetype,
+    required this.drivers,
+    this.drawdownMin,
+    this.drawdownMax,
+    this.reviewKind,
+    this.reviewDate,
+    this.reviewFrom,
+    required this.reviewEstimate,
+    this.notBettingOn,
+    required this.findings,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      assetClass.hashCode ^
+      symbol.hashCode ^
+      thesis.hashCode ^
+      intent.hashCode ^
+      shown.hashCode ^
+      reason.hashCode ^
+      decideBy.hashCode ^
+      checks.hashCode ^
+      held.hashCode ^
+      lastEvaluatedAt.hashCode ^
+      ownThesis.hashCode ^
+      archetype.hashCode ^
+      drivers.hashCode ^
+      drawdownMin.hashCode ^
+      drawdownMax.hashCode ^
+      reviewKind.hashCode ^
+      reviewDate.hashCode ^
+      reviewFrom.hashCode ^
+      reviewEstimate.hashCode ^
+      notBettingOn.hashCode ^
+      findings.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Checkup &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          assetClass == other.assetClass &&
+          symbol == other.symbol &&
+          thesis == other.thesis &&
+          intent == other.intent &&
+          shown == other.shown &&
+          reason == other.reason &&
+          decideBy == other.decideBy &&
+          checks == other.checks &&
+          held == other.held &&
+          lastEvaluatedAt == other.lastEvaluatedAt &&
+          ownThesis == other.ownThesis &&
+          archetype == other.archetype &&
+          drivers == other.drivers &&
+          drawdownMin == other.drawdownMin &&
+          drawdownMax == other.drawdownMax &&
+          reviewKind == other.reviewKind &&
+          reviewDate == other.reviewDate &&
+          reviewFrom == other.reviewFrom &&
+          reviewEstimate == other.reviewEstimate &&
+          notBettingOn == other.notBettingOn &&
+          findings == other.findings;
+}
+
+/// One thing that must go right (Invest).
+class CheckupDriver {
+  final String id;
+
+  /// In the reader's language when there is one.
+  final String text;
+
+  /// The holder's own words.
+  final String ownText;
+  final String category;
+  final String? checkpointDate;
+
+  const CheckupDriver({
+    required this.id,
+    required this.text,
+    required this.ownText,
+    required this.category,
+    this.checkpointDate,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ text.hashCode ^ ownText.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CheckupDriver &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          text == other.text &&
+          ownText == other.ownText &&
+          category == other.category &&
+          checkpointDate == other.checkpointDate;
+}
+
+/// What an edit did to the checks or the drivers.
+class CheckupHistoryDiff {
+  final String field;
+  final List<String> added;
+  final List<String> removed;
+  final List<String> changed;
+
+  const CheckupHistoryDiff({
+    required this.field,
+    required this.added,
+    required this.removed,
+    required this.changed,
+  });
+
+  @override
+  int get hashCode => field.hashCode ^ added.hashCode ^ removed.hashCode ^ changed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CheckupHistoryDiff &&
+          runtimeType == other.runtimeType &&
+          field == other.field &&
+          added == other.added &&
+          removed == other.removed &&
+          changed == other.changed;
+}
+
+/// One entry of a check-up's history, as parts (Invest).
+class CheckupHistoryEntry {
+  final String id;
+  final String kind;
+  final String createdAt;
+  final int saves;
+  final List<String> fields;
+  final String? intent;
+  final String? answer;
+  final String? question;
+  final String? reason;
+  final String? statusFrom;
+  final String? statusTo;
+  final List<CheckupHistoryDiff> diffs;
+  final bool marked;
+
+  const CheckupHistoryEntry({
+    required this.id,
+    required this.kind,
+    required this.createdAt,
+    required this.saves,
+    required this.fields,
+    this.intent,
+    this.answer,
+    this.question,
+    this.reason,
+    this.statusFrom,
+    this.statusTo,
+    required this.diffs,
+    required this.marked,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      createdAt.hashCode ^
+      saves.hashCode ^
+      fields.hashCode ^
+      intent.hashCode ^
+      answer.hashCode ^
+      question.hashCode ^
+      reason.hashCode ^
+      statusFrom.hashCode ^
+      statusTo.hashCode ^
+      diffs.hashCode ^
+      marked.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CheckupHistoryEntry &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          createdAt == other.createdAt &&
+          saves == other.saves &&
+          fields == other.fields &&
+          intent == other.intent &&
+          answer == other.answer &&
+          question == other.question &&
+          reason == other.reason &&
+          statusFrom == other.statusFrom &&
+          statusTo == other.statusTo &&
+          diffs == other.diffs &&
+          marked == other.marked;
+}
+
+/// A check-up to write (no `id`) or change (Invest).
+class CheckupInput {
+  final String? id;
+  final String assetClass;
+  final String symbol;
+  final String thesis;
+  final String intent;
+
+  /// Why it changes, when it is off track.
+  final String? reason;
+
+  /// The kind of bet, what must go right, the normal drop (percent, as
+  /// typed), the next review and what it isn't betting on.
+  final String? archetype;
+  final List<DriverInput> drivers;
+  final String? drawdownMin;
+  final String? drawdownMax;
+  final String? reviewKind;
+  final String? reviewDate;
+  final String? notBettingOn;
+
+  const CheckupInput({
+    this.id,
+    required this.assetClass,
+    required this.symbol,
+    required this.thesis,
+    required this.intent,
+    this.reason,
+    this.archetype,
+    required this.drivers,
+    this.drawdownMin,
+    this.drawdownMax,
+    this.reviewKind,
+    this.reviewDate,
+    this.notBettingOn,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      assetClass.hashCode ^
+      symbol.hashCode ^
+      thesis.hashCode ^
+      intent.hashCode ^
+      reason.hashCode ^
+      archetype.hashCode ^
+      drivers.hashCode ^
+      drawdownMin.hashCode ^
+      drawdownMax.hashCode ^
+      reviewKind.hashCode ^
+      reviewDate.hashCode ^
+      notBettingOn.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CheckupInput &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          assetClass == other.assetClass &&
+          symbol == other.symbol &&
+          thesis == other.thesis &&
+          intent == other.intent &&
+          reason == other.reason &&
+          archetype == other.archetype &&
+          drivers == other.drivers &&
+          drawdownMin == other.drawdownMin &&
+          drawdownMax == other.drawdownMax &&
+          reviewKind == other.reviewKind &&
+          reviewDate == other.reviewDate &&
+          notBettingOn == other.notBettingOn;
+}
+
+/// Why a check-up shows what it shows, as parts the app puts in words.
+class CheckupReason {
+  /// `none` (nothing to add), `waiting` (questions waiting, nothing
+  /// checked yet), `ok_waiting` (nothing reached, but questions are
+  /// waiting), `reached` (a check was reached) or `healing` (nothing
+  /// reached now; it heals after more clean checks).
+  final String kind;
+
+  /// Questions waiting for an answer.
+  final int waiting;
+
+  /// For `reached`: `break` or `drift`.
+  final String? bucket;
+
+  /// For `reached`: `no`, or `unsure` (twice).
+  final String? answer;
+
+  /// For `reached`: the question.
+  final String? question;
+
+  /// For `healing`: clean checks still to come.
+  final int healLeft;
+
+  const CheckupReason({
+    required this.kind,
+    required this.waiting,
+    this.bucket,
+    this.answer,
+    this.question,
+    required this.healLeft,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      waiting.hashCode ^
+      bucket.hashCode ^
+      answer.hashCode ^
+      question.hashCode ^
+      healLeft.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CheckupReason &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          waiting == other.waiting &&
+          bucket == other.bucket &&
+          answer == other.answer &&
+          question == other.question &&
+          healLeft == other.healLeft;
+}
+
+/// Everything Check-ups shows (Invest).
+class Checkups {
+  final List<Checkup> checkups;
+  final List<InvestGoal> goals;
+  final List<ScanTopic> topics;
+  final List<InvestAlert> alerts;
+  final List<AlertRule> rules;
+  final List<HeldState> held;
+  final int waiting;
+  final String? readAt;
+
+  const Checkups({
+    required this.checkups,
+    required this.goals,
+    required this.topics,
+    required this.alerts,
+    required this.rules,
+    required this.held,
+    required this.waiting,
+    this.readAt,
+  });
+
+  @override
+  int get hashCode =>
+      checkups.hashCode ^
+      goals.hashCode ^
+      topics.hashCode ^
+      alerts.hashCode ^
+      rules.hashCode ^
+      held.hashCode ^
+      waiting.hashCode ^
+      readAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Checkups &&
+          runtimeType == other.runtimeType &&
+          checkups == other.checkups &&
+          goals == other.goals &&
+          topics == other.topics &&
+          alerts == other.alerts &&
+          rules == other.rules &&
+          held == other.held &&
+          waiting == other.waiting &&
+          readAt == other.readAt;
+}
+
 /// One line of what an article's answers became: a number the app
 /// measures, a rule it checks, or a reason it shows back. The app words
 /// `key` and fills it with `args` (decimal numbers, days, names).
@@ -1663,6 +2336,36 @@ class CompiledLine {
           kind == other.kind &&
           key == other.key &&
           args == other.args;
+}
+
+/// One thing that must go right, as the holder writes it.
+class DriverInput {
+  /// The driver being kept; `None` for a new one.
+  final String? id;
+
+  /// In the holder's words (240 characters at most).
+  final String text;
+
+  /// One of `DRIVER_CATEGORIES`.
+  final String category;
+
+  /// A milestone's date to check it by (`YYYY-MM-DD`).
+  final String? checkpointDate;
+
+  const DriverInput({this.id, required this.text, required this.category, this.checkpointDate});
+
+  @override
+  int get hashCode => id.hashCode ^ text.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DriverInput &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          text == other.text &&
+          category == other.category &&
+          checkpointDate == other.checkpointDate;
 }
 
 /// A drop line the holder set, and their words for it (Invest).
@@ -1742,6 +2445,58 @@ class Entry {
           state == other.state &&
           error == other.error &&
           cancellable == other.cancellable;
+}
+
+/// A goal as the holder writes it.
+class GoalInput {
+  /// The goal being changed; `None` for a new one.
+  final String? id;
+
+  /// The holder's name for it.
+  final String title;
+
+  /// What it measures: `book_value`, `cash_pct`, `max_weight_pct`,
+  /// `unrealized_gain_pct`, `thesis_coverage` or `position_count`.
+  final String metric;
+
+  /// `gte` (at least) or `lte` (at most).
+  final String op;
+
+  /// The target, as typed.
+  final String target;
+
+  /// By when (`YYYY-MM-DD`), when there is a day.
+  final String? deadline;
+
+  const GoalInput({
+    this.id,
+    required this.title,
+    required this.metric,
+    required this.op,
+    required this.target,
+    this.deadline,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      metric.hashCode ^
+      op.hashCode ^
+      target.hashCode ^
+      deadline.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GoalInput &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          metric == other.metric &&
+          op == other.op &&
+          target == other.target &&
+          deadline == other.deadline;
 }
 
 /// A goal's math: the return it needs and the levers (Invest).
@@ -1848,6 +2603,41 @@ class Headline {
           viaTheme == other.viaTheme;
 }
 
+/// A holding and the state of its check-up, for Today.
+class HeldState {
+  /// Ticker.
+  final String symbol;
+
+  /// As on the server.
+  final String assetClass;
+
+  /// Its check-up's shown status; `unscanned` without one.
+  final String state;
+
+  /// Its check-up, when there is one.
+  final String? checkupId;
+
+  const HeldState({
+    required this.symbol,
+    required this.assetClass,
+    required this.state,
+    this.checkupId,
+  });
+
+  @override
+  int get hashCode => symbol.hashCode ^ assetClass.hashCode ^ state.hashCode ^ checkupId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HeldState &&
+          runtimeType == other.runtimeType &&
+          symbol == other.symbol &&
+          assetClass == other.assetClass &&
+          state == other.state &&
+          checkupId == other.checkupId;
+}
+
 /// One holding, marked at the last price the device read (Invest).
 /// Amounts are in the portfolio's base currency.
 class Holding {
@@ -1927,6 +2717,40 @@ class Holding {
           sharePct == other.sharePct &&
           targetPct == other.targetPct &&
           priceSource == other.priceSource;
+}
+
+/// One alert not dismissed, in the holder's language (Invest).
+class InvestAlert {
+  final String id;
+  final String? symbol;
+  final String text;
+
+  /// `new` or `acknowledged`.
+  final String status;
+  final String createdAt;
+
+  const InvestAlert({
+    required this.id,
+    this.symbol,
+    required this.text,
+    required this.status,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ symbol.hashCode ^ text.hashCode ^ status.hashCode ^ createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InvestAlert &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          symbol == other.symbol &&
+          text == other.text &&
+          status == other.status &&
+          createdAt == other.createdAt;
 }
 
 /// One live server-computed call.
@@ -2121,6 +2945,186 @@ class InvestCalls {
           readAt == other.readAt;
 }
 
+/// One goal, with the server's verdict (Invest).
+class InvestGoal {
+  final String id;
+  final String title;
+  final String metric;
+  final String op;
+  final String target;
+  final String? deadline;
+  final String shown;
+  final String? observed;
+
+  const InvestGoal({
+    required this.id,
+    required this.title,
+    required this.metric,
+    required this.op,
+    required this.target,
+    this.deadline,
+    required this.shown,
+    this.observed,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      metric.hashCode ^
+      op.hashCode ^
+      target.hashCode ^
+      deadline.hashCode ^
+      shown.hashCode ^
+      observed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InvestGoal &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          metric == other.metric &&
+          op == other.op &&
+          target == other.target &&
+          deadline == other.deadline &&
+          shown == other.shown &&
+          observed == other.observed;
+}
+
+/// A trade already made elsewhere, recorded after the fact.
+class NewPastTrade {
+  /// An active account.
+  final String accountId;
+
+  /// Ticker.
+  final String symbol;
+
+  /// As on the server.
+  final String assetClass;
+
+  /// `buy` or `sell`.
+  final String side;
+
+  /// Units.
+  final String quantity;
+
+  /// The price per unit it went through at.
+  final String price;
+
+  /// The day, `YYYY-MM-DD`, never in the future; today when none.
+  final String? filledOn;
+
+  const NewPastTrade({
+    required this.accountId,
+    required this.symbol,
+    required this.assetClass,
+    required this.side,
+    required this.quantity,
+    required this.price,
+    this.filledOn,
+  });
+
+  @override
+  int get hashCode =>
+      accountId.hashCode ^
+      symbol.hashCode ^
+      assetClass.hashCode ^
+      side.hashCode ^
+      quantity.hashCode ^
+      price.hashCode ^
+      filledOn.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NewPastTrade &&
+          runtimeType == other.runtimeType &&
+          accountId == other.accountId &&
+          symbol == other.symbol &&
+          assetClass == other.assetClass &&
+          side == other.side &&
+          quantity == other.quantity &&
+          price == other.price &&
+          filledOn == other.filledOn;
+}
+
+/// A trade the holder drafts.
+class NewTrade {
+  /// An active account.
+  final String accountId;
+
+  /// Ticker.
+  final String symbol;
+
+  /// As on the server.
+  final String assetClass;
+
+  /// `buy` or `sell`.
+  final String side;
+
+  /// Units.
+  final String quantity;
+
+  /// `paper` (practice) or `live` (real).
+  final String mode;
+
+  /// `market` or `limit`.
+  final String orderType;
+
+  /// Needed for a limit order.
+  final String? limitPrice;
+
+  /// The price the holder expects.
+  final String? requestedPrice;
+
+  /// The holder's own words.
+  final String? note;
+
+  const NewTrade({
+    required this.accountId,
+    required this.symbol,
+    required this.assetClass,
+    required this.side,
+    required this.quantity,
+    required this.mode,
+    required this.orderType,
+    this.limitPrice,
+    this.requestedPrice,
+    this.note,
+  });
+
+  @override
+  int get hashCode =>
+      accountId.hashCode ^
+      symbol.hashCode ^
+      assetClass.hashCode ^
+      side.hashCode ^
+      quantity.hashCode ^
+      mode.hashCode ^
+      orderType.hashCode ^
+      limitPrice.hashCode ^
+      requestedPrice.hashCode ^
+      note.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NewTrade &&
+          runtimeType == other.runtimeType &&
+          accountId == other.accountId &&
+          symbol == other.symbol &&
+          assetClass == other.assetClass &&
+          side == other.side &&
+          quantity == other.quantity &&
+          mode == other.mode &&
+          orderType == other.orderType &&
+          limitPrice == other.limitPrice &&
+          requestedPrice == other.requestedPrice &&
+          note == other.note;
+}
+
 /// Headlines for Today or one holding (Invest).
 class News {
   /// `owned`, `market` or `holding`.
@@ -2218,6 +3222,28 @@ class NewsDay {
           rows == other.rows;
 }
 
+/// One thing that changed overnight, in the holder's language.
+class OvernightItem {
+  /// Server id.
+  final String id;
+
+  /// The server's words.
+  final String text;
+
+  const OvernightItem({required this.id, required this.text});
+
+  @override
+  int get hashCode => id.hashCode ^ text.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OvernightItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          text == other.text;
+}
+
 /// An own rule's compile result (Invest).
 class OwnRule {
   final String id;
@@ -2304,6 +3330,149 @@ class Portfolio {
           unconverted == other.unconverted &&
           pricesAt == other.pricesAt &&
           readAt == other.readAt;
+}
+
+/// What the holder sends with "I made this trade".
+class RecordTrade {
+  /// The price they got; the price asked when none.
+  final String? price;
+
+  /// Their reason, for a trade outside the plan.
+  final String? reason;
+
+  /// What they expect to happen (optional).
+  final String? expected;
+
+  /// Their reason for going past a rule they set.
+  final String? glassReason;
+
+  /// The rules that reason is for (the outcome's `needs`).
+  final List<String> glass;
+
+  const RecordTrade({
+    this.price,
+    this.reason,
+    this.expected,
+    this.glassReason,
+    required this.glass,
+  });
+
+  @override
+  int get hashCode =>
+      price.hashCode ^ reason.hashCode ^ expected.hashCode ^ glassReason.hashCode ^ glass.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RecordTrade &&
+          runtimeType == other.runtimeType &&
+          price == other.price &&
+          reason == other.reason &&
+          expected == other.expected &&
+          glassReason == other.glassReason &&
+          glass == other.glass;
+}
+
+/// One recurring contribution (Invest).
+class Recurring {
+  final String id;
+  final String accountId;
+  final String accountName;
+  final String amount;
+  final String currency;
+
+  /// `weekly` or `monthly`.
+  final String cadence;
+  final String nextRunOn;
+  final bool enabled;
+
+  const Recurring({
+    required this.id,
+    required this.accountId,
+    required this.accountName,
+    required this.amount,
+    required this.currency,
+    required this.cadence,
+    required this.nextRunOn,
+    required this.enabled,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      accountId.hashCode ^
+      accountName.hashCode ^
+      amount.hashCode ^
+      currency.hashCode ^
+      cadence.hashCode ^
+      nextRunOn.hashCode ^
+      enabled.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Recurring &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          accountId == other.accountId &&
+          accountName == other.accountName &&
+          amount == other.amount &&
+          currency == other.currency &&
+          cadence == other.cadence &&
+          nextRunOn == other.nextRunOn &&
+          enabled == other.enabled;
+}
+
+/// A recurring contribution to add (no `id`) or change.
+class RecurringInput {
+  /// The one to change; none to add one.
+  final String? id;
+
+  /// An active account.
+  final String accountId;
+
+  /// In the account's currency.
+  final String amount;
+
+  /// `weekly` or `monthly`.
+  final String cadence;
+
+  /// The first (or next) day, `YYYY-MM-DD`; unchanged when none, today
+  /// for a new one. Its day of the month anchors the schedule.
+  final String? nextRunOn;
+
+  /// Paused when false.
+  final bool enabled;
+
+  const RecurringInput({
+    this.id,
+    required this.accountId,
+    required this.amount,
+    required this.cadence,
+    this.nextRunOn,
+    required this.enabled,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      accountId.hashCode ^
+      amount.hashCode ^
+      cadence.hashCode ^
+      nextRunOn.hashCode ^
+      enabled.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RecurringInput &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          accountId == other.accountId &&
+          amount == other.amount &&
+          cadence == other.cadence &&
+          nextRunOn == other.nextRunOn &&
+          enabled == other.enabled;
 }
 
 /// One rehearsal drop in the holder's dollars (Invest).
@@ -2411,6 +3580,166 @@ class RiskRead {
           mismatches == other.mismatches;
 }
 
+/// One condition of an alert rule.
+class RuleCondition {
+  /// Its id within the rule (alerts follow it, so a renamed condition
+  /// doesn't fire again).
+  final String id;
+
+  /// One of `RULE_METRICS`.
+  final String metric;
+
+  /// `lt` (below), `gt` (above) or `between`.
+  final String op;
+
+  /// The threshold, as a plain number (`5.5`, `-3`).
+  final String value;
+
+  /// The other end, for `between`.
+  final String? value2;
+
+  /// What the alert says when it fires.
+  final String title;
+
+  const RuleCondition({
+    required this.id,
+    required this.metric,
+    required this.op,
+    required this.value,
+    this.value2,
+    required this.title,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      metric.hashCode ^
+      op.hashCode ^
+      value.hashCode ^
+      value2.hashCode ^
+      title.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RuleCondition &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          metric == other.metric &&
+          op == other.op &&
+          value == other.value &&
+          value2 == other.value2 &&
+          title == other.title;
+}
+
+/// One condition as the holder writes it.
+class RuleConditionInput {
+  /// The condition being changed; `None` for a new one.
+  final String? id;
+
+  /// One of `RULE_METRICS`.
+  final String metric;
+
+  /// `lt`, `gt` or `between`.
+  final String op;
+
+  /// The threshold, as typed (`5,5` reads as 5.5).
+  final String value;
+
+  /// The other end, for `between`.
+  final String? value2;
+
+  /// What the alert says when it fires.
+  final String title;
+
+  const RuleConditionInput({
+    this.id,
+    required this.metric,
+    required this.op,
+    required this.value,
+    this.value2,
+    required this.title,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      metric.hashCode ^
+      op.hashCode ^
+      value.hashCode ^
+      value2.hashCode ^
+      title.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RuleConditionInput &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          metric == other.metric &&
+          op == other.op &&
+          value == other.value &&
+          value2 == other.value2 &&
+          title == other.title;
+}
+
+/// An alert rule as the holder writes it.
+class RuleInput {
+  /// The rule being changed; `None` for a new one.
+  final String? id;
+
+  /// The holder's name for it.
+  final String name;
+
+  /// `manual`, `daily`, `weekly` or `monthly`.
+  final String cadence;
+
+  /// Whether it runs.
+  final bool enabled;
+
+  /// Everything held and watched.
+  final bool watchlist;
+
+  /// Tickers it watches by name.
+  final List<String> symbols;
+
+  /// Its conditions, one to six.
+  final List<RuleConditionInput> conditions;
+
+  const RuleInput({
+    this.id,
+    required this.name,
+    required this.cadence,
+    required this.enabled,
+    required this.watchlist,
+    required this.symbols,
+    required this.conditions,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      cadence.hashCode ^
+      enabled.hashCode ^
+      watchlist.hashCode ^
+      symbols.hashCode ^
+      conditions.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RuleInput &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          cadence == other.cadence &&
+          enabled == other.enabled &&
+          watchlist == other.watchlist &&
+          symbols == other.symbols &&
+          conditions == other.conditions;
+}
+
 /// The rules pack's tax figures (Invest).
 class RulesPack {
   final String version;
@@ -2461,6 +3790,656 @@ class RulesPack {
           fhsaAnnual == other.fhsaAnnual &&
           fhsaLifetime == other.fhsaLifetime &&
           foreignThreshold == other.foreignThreshold;
+}
+
+/// One topic on the scan board (Invest).
+class ScanTopic {
+  final String id;
+  final String theme;
+  final String direction;
+  final List<String> symbols;
+  final String? note;
+  final String? lastReviewedAt;
+
+  const ScanTopic({
+    required this.id,
+    required this.theme,
+    required this.direction,
+    required this.symbols,
+    this.note,
+    this.lastReviewedAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      theme.hashCode ^
+      direction.hashCode ^
+      symbols.hashCode ^
+      note.hashCode ^
+      lastReviewedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanTopic &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          theme == other.theme &&
+          direction == other.direction &&
+          symbols == other.symbols &&
+          note == other.note &&
+          lastReviewedAt == other.lastReviewedAt;
+}
+
+/// One saved "what if" (Invest).
+class Scenario {
+  final String id;
+  final String name;
+  final List<StressShock> shocks;
+
+  const Scenario({required this.id, required this.name, required this.shocks});
+
+  @override
+  int get hashCode => id.hashCode ^ name.hashCode ^ shocks.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Scenario &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          shocks == other.shocks;
+}
+
+/// The book under a "what if" (Invest).
+class Stress {
+  final String baseCurrency;
+  final String? before;
+  final String? after;
+  final String? change;
+  final String? changePct;
+  final List<StressLeg> legs;
+
+  const Stress({
+    required this.baseCurrency,
+    this.before,
+    this.after,
+    this.change,
+    this.changePct,
+    required this.legs,
+  });
+
+  @override
+  int get hashCode =>
+      baseCurrency.hashCode ^
+      before.hashCode ^
+      after.hashCode ^
+      change.hashCode ^
+      changePct.hashCode ^
+      legs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Stress &&
+          runtimeType == other.runtimeType &&
+          baseCurrency == other.baseCurrency &&
+          before == other.before &&
+          after == other.after &&
+          change == other.change &&
+          changePct == other.changePct &&
+          legs == other.legs;
+}
+
+/// One holding under a "what if".
+class StressLeg {
+  /// Ticker.
+  final String symbol;
+
+  /// The company or fund's name.
+  final String name;
+
+  /// Its value now, in the base currency.
+  final String? before;
+
+  /// Its value under the shocks.
+  final String? after;
+
+  /// After less before, signed.
+  final String? change;
+
+  const StressLeg({required this.symbol, required this.name, this.before, this.after, this.change});
+
+  @override
+  int get hashCode =>
+      symbol.hashCode ^ name.hashCode ^ before.hashCode ^ after.hashCode ^ change.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StressLeg &&
+          runtimeType == other.runtimeType &&
+          symbol == other.symbol &&
+          name == other.name &&
+          before == other.before &&
+          after == other.after &&
+          change == other.change;
+}
+
+/// One "what if" shock: a ticker or `ALL` moves by `pct` percent; with
+/// `fx`, the base currency moves instead (Invest).
+class StressShock {
+  final String symbol;
+  final String pct;
+  final bool fx;
+
+  const StressShock({required this.symbol, required this.pct, required this.fx});
+
+  @override
+  int get hashCode => symbol.hashCode ^ pct.hashCode ^ fx.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StressShock &&
+          runtimeType == other.runtimeType &&
+          symbol == other.symbol &&
+          pct == other.pct &&
+          fx == other.fx;
+}
+
+/// How sending a message went.
+class TallySent {
+  /// `reply` (Tally answered; the thread is read again) or `crisis`
+  /// (the message carried a crisis signal: it was not sent, or the
+  /// server answered with its fixed words).
+  final String kind;
+
+  /// The thread it landed in; none for a crisis turn kept on the
+  /// device.
+  final String? threadId;
+
+  /// A crisis turn about someone else being hurt: 911 first.
+  final bool others;
+
+  const TallySent({required this.kind, this.threadId, required this.others});
+
+  @override
+  int get hashCode => kind.hashCode ^ threadId.hashCode ^ others.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallySent &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          threadId == other.threadId &&
+          others == other.others;
+}
+
+/// A kind of bet's starting points: its normal drop and usual role.
+class ThesisArchetype {
+  final String archetype;
+  final int minPct;
+  final int maxPct;
+  final String role;
+
+  const ThesisArchetype({
+    required this.archetype,
+    required this.minPct,
+    required this.maxPct,
+    required this.role,
+  });
+
+  @override
+  int get hashCode => archetype.hashCode ^ minPct.hashCode ^ maxPct.hashCode ^ role.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ThesisArchetype &&
+          runtimeType == other.runtimeType &&
+          archetype == other.archetype &&
+          minPct == other.minPct &&
+          maxPct == other.maxPct &&
+          role == other.role;
+}
+
+/// One thing a check-up still needs (`error`) or would do better with.
+class ThesisFinding {
+  final String id;
+  final bool error;
+  final int? count;
+
+  const ThesisFinding({required this.id, required this.error, this.count});
+
+  @override
+  int get hashCode => id.hashCode ^ error.hashCode ^ count.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ThesisFinding &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          error == other.error &&
+          count == other.count;
+}
+
+/// A topic as the holder writes it.
+class TopicInput {
+  /// The topic being changed; `None` for a new one.
+  final String? id;
+
+  /// `economy`, `policy`, `sector`, `currency`, `geopolitical` or
+  /// `company`.
+  final String theme;
+
+  /// `tailwind`, `headwind` or `monitor`.
+  final String direction;
+
+  /// The holdings it touches; none for the whole portfolio.
+  final List<String> symbols;
+
+  /// What to keep an eye on, in the holder's words.
+  final String? note;
+
+  const TopicInput({
+    this.id,
+    required this.theme,
+    required this.direction,
+    required this.symbols,
+    this.note,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ theme.hashCode ^ direction.hashCode ^ symbols.hashCode ^ note.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TopicInput &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          theme == other.theme &&
+          direction == other.direction &&
+          symbols == other.symbols &&
+          note == other.note;
+}
+
+/// One trade from draft to done (Invest).
+class Trade {
+  final String id;
+  final String accountId;
+  final String accountName;
+  final String symbol;
+  final String name;
+  final String assetClass;
+
+  /// `buy` or `sell`.
+  final String side;
+  final String quantity;
+
+  /// `paper` (practice) or `live` (real).
+  final String mode;
+
+  /// `market` or `limit`.
+  final String orderType;
+  final String? limitPrice;
+  final String? requestedPrice;
+  final String? executedPrice;
+  final String? executedAt;
+  final String status;
+
+  /// `waiting`, `approved`, `done` or `closed`.
+  final String stage;
+  final String createdAt;
+  final bool endsSoon;
+
+  /// The quote's currency; none when unknown.
+  final String? currency;
+
+  /// `alert`, `import`, `rebalance`, `note` or `you`.
+  final String origin;
+  final String? strategyName;
+  final String? rebalancePct;
+  final String? note;
+  final String? coolingUntil;
+
+  /// Still cooling off: it can't be recorded yet.
+  final bool cooling;
+  final String? reason;
+  final String? error;
+  final List<TradeFill> fills;
+  final String? averagePrice;
+
+  const Trade({
+    required this.id,
+    required this.accountId,
+    required this.accountName,
+    required this.symbol,
+    required this.name,
+    required this.assetClass,
+    required this.side,
+    required this.quantity,
+    required this.mode,
+    required this.orderType,
+    this.limitPrice,
+    this.requestedPrice,
+    this.executedPrice,
+    this.executedAt,
+    required this.status,
+    required this.stage,
+    required this.createdAt,
+    required this.endsSoon,
+    this.currency,
+    required this.origin,
+    this.strategyName,
+    this.rebalancePct,
+    this.note,
+    this.coolingUntil,
+    required this.cooling,
+    this.reason,
+    this.error,
+    required this.fills,
+    this.averagePrice,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      accountId.hashCode ^
+      accountName.hashCode ^
+      symbol.hashCode ^
+      name.hashCode ^
+      assetClass.hashCode ^
+      side.hashCode ^
+      quantity.hashCode ^
+      mode.hashCode ^
+      orderType.hashCode ^
+      limitPrice.hashCode ^
+      requestedPrice.hashCode ^
+      executedPrice.hashCode ^
+      executedAt.hashCode ^
+      status.hashCode ^
+      stage.hashCode ^
+      createdAt.hashCode ^
+      endsSoon.hashCode ^
+      currency.hashCode ^
+      origin.hashCode ^
+      strategyName.hashCode ^
+      rebalancePct.hashCode ^
+      note.hashCode ^
+      coolingUntil.hashCode ^
+      cooling.hashCode ^
+      reason.hashCode ^
+      error.hashCode ^
+      fills.hashCode ^
+      averagePrice.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Trade &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          accountId == other.accountId &&
+          accountName == other.accountName &&
+          symbol == other.symbol &&
+          name == other.name &&
+          assetClass == other.assetClass &&
+          side == other.side &&
+          quantity == other.quantity &&
+          mode == other.mode &&
+          orderType == other.orderType &&
+          limitPrice == other.limitPrice &&
+          requestedPrice == other.requestedPrice &&
+          executedPrice == other.executedPrice &&
+          executedAt == other.executedAt &&
+          status == other.status &&
+          stage == other.stage &&
+          createdAt == other.createdAt &&
+          endsSoon == other.endsSoon &&
+          currency == other.currency &&
+          origin == other.origin &&
+          strategyName == other.strategyName &&
+          rebalancePct == other.rebalancePct &&
+          note == other.note &&
+          coolingUntil == other.coolingUntil &&
+          cooling == other.cooling &&
+          reason == other.reason &&
+          error == other.error &&
+          fills == other.fills &&
+          averagePrice == other.averagePrice;
+}
+
+/// One part of the Charter's answer: a way the trade is outside the plan,
+/// or a rule it goes past (`PlanBreak`, the Invest repo's
+/// `src/data/charterTypes.ts`). Each field is set only for the keys that
+/// carry it.
+class TradeBreak {
+  /// `tier_cap`, `unchecked`, `drawdown_sell`, `monthly_limit`,
+  /// `momentum`, `momentum_unknown`, `headline` or `quiet_hours`.
+  final String key;
+
+  /// The instrument.
+  final String? symbol;
+
+  /// Its share of the portfolio after the trade (`tier_cap`).
+  final String? afterPct;
+
+  /// The share the Charter allows new money to take it to (`tier_cap`).
+  final String? limitPct;
+
+  /// How far the portfolio is below its high (`drawdown_sell`).
+  final String? drawdownPct;
+
+  /// Out-of-plan trades passed this month, and the cap
+  /// (`monthly_limit`).
+  final int? used;
+
+  /// The cap.
+  final int? limit;
+
+  /// The run's length in days (`momentum`, `momentum_unknown`).
+  final int? days;
+
+  /// How much it rose (`momentum`).
+  final String? rosePct;
+
+  /// How fresh the headline is (`headline`).
+  final int? hours;
+
+  /// Quiet hours, `HH:MM` (`quiet_hours`).
+  final String? from;
+
+  /// Quiet hours' end.
+  final String? to;
+
+  const TradeBreak({
+    required this.key,
+    this.symbol,
+    this.afterPct,
+    this.limitPct,
+    this.drawdownPct,
+    this.used,
+    this.limit,
+    this.days,
+    this.rosePct,
+    this.hours,
+    this.from,
+    this.to,
+  });
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      symbol.hashCode ^
+      afterPct.hashCode ^
+      limitPct.hashCode ^
+      drawdownPct.hashCode ^
+      used.hashCode ^
+      limit.hashCode ^
+      days.hashCode ^
+      rosePct.hashCode ^
+      hours.hashCode ^
+      from.hashCode ^
+      to.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TradeBreak &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          symbol == other.symbol &&
+          afterPct == other.afterPct &&
+          limitPct == other.limitPct &&
+          drawdownPct == other.drawdownPct &&
+          used == other.used &&
+          limit == other.limit &&
+          days == other.days &&
+          rosePct == other.rosePct &&
+          hours == other.hours &&
+          from == other.from &&
+          to == other.to;
+}
+
+/// How one trade went through (Invest).
+class TradeFill {
+  final String quantity;
+  final String price;
+  final String filledAt;
+
+  const TradeFill({required this.quantity, required this.price, required this.filledAt});
+
+  @override
+  int get hashCode => quantity.hashCode ^ price.hashCode ^ filledAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TradeFill &&
+          runtimeType == other.runtimeType &&
+          quantity == other.quantity &&
+          price == other.price &&
+          filledAt == other.filledAt;
+}
+
+/// How "I made this trade" went: the server's answer, in parts.
+class TradeOutcome {
+  /// `done` (recorded; the book is read again), `cooling` (the wait has
+  /// started, until `cooling_until`), `needs_reason` (outside the plan:
+  /// say why), `reason_short` (fewer than `min_words`), `waiting` (the
+  /// wait isn't over), `guardrail` (it goes past a rule the holder set:
+  /// say why, for each of `needs`).
+  final String kind;
+
+  /// The end of the cooling-off.
+  final String? coolingUntil;
+
+  /// The fewest words a reason takes.
+  final int minWords;
+
+  /// What the holder wrote in their Charter about these, to read again.
+  final List<String> words;
+
+  /// How it is outside the plan.
+  final List<TradeBreak> breaks;
+
+  /// The rules it goes past.
+  final List<TradeBreak> glass;
+
+  /// The rules still needing a reason.
+  final List<String> needs;
+
+  const TradeOutcome({
+    required this.kind,
+    this.coolingUntil,
+    required this.minWords,
+    required this.words,
+    required this.breaks,
+    required this.glass,
+    required this.needs,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      coolingUntil.hashCode ^
+      minWords.hashCode ^
+      words.hashCode ^
+      breaks.hashCode ^
+      glass.hashCode ^
+      needs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TradeOutcome &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          coolingUntil == other.coolingUntil &&
+          minWords == other.minWords &&
+          words == other.words &&
+          breaks == other.breaks &&
+          glass == other.glass &&
+          needs == other.needs;
+}
+
+/// Everything the Trades screen shows (Invest).
+class Trades {
+  final List<Trade> waiting;
+  final List<Trade> approved;
+  final List<Trade> done;
+  final List<Trade> closed;
+  final int endingSoon;
+  final List<WatchItem> watchlist;
+  final List<Recurring> recurring;
+  final List<Scenario> scenarios;
+  final String? readAt;
+
+  const Trades({
+    required this.waiting,
+    required this.approved,
+    required this.done,
+    required this.closed,
+    required this.endingSoon,
+    required this.watchlist,
+    required this.recurring,
+    required this.scenarios,
+    this.readAt,
+  });
+
+  @override
+  int get hashCode =>
+      waiting.hashCode ^
+      approved.hashCode ^
+      done.hashCode ^
+      closed.hashCode ^
+      endingSoon.hashCode ^
+      watchlist.hashCode ^
+      recurring.hashCode ^
+      scenarios.hashCode ^
+      readAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Trades &&
+          runtimeType == other.runtimeType &&
+          waiting == other.waiting &&
+          approved == other.approved &&
+          done == other.done &&
+          closed == other.closed &&
+          endingSoon == other.endingSoon &&
+          watchlist == other.watchlist &&
+          recurring == other.recurring &&
+          scenarios == other.scenarios &&
+          readAt == other.readAt;
 }
 
 /// One day on the trend.
@@ -2557,4 +4536,48 @@ class ValueTrend {
           over == other.over &&
           index == other.index &&
           indexSymbol == other.indexSymbol;
+}
+
+/// One watched instrument (Invest).
+class WatchItem {
+  final String id;
+  final String symbol;
+  final String name;
+  final String assetClass;
+  final String? price;
+  final String? currency;
+  final bool held;
+
+  const WatchItem({
+    required this.id,
+    required this.symbol,
+    required this.name,
+    required this.assetClass,
+    this.price,
+    this.currency,
+    required this.held,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      symbol.hashCode ^
+      name.hashCode ^
+      assetClass.hashCode ^
+      price.hashCode ^
+      currency.hashCode ^
+      held.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WatchItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          symbol == other.symbol &&
+          name == other.name &&
+          assetClass == other.assetClass &&
+          price == other.price &&
+          currency == other.currency &&
+          held == other.held;
 }
