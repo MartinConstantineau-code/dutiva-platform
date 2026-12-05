@@ -43786,6 +43786,37 @@ const _: fn() = || {
         let _: u32 = HrMonthPoint.value;
     }
     {
+        let HrNotification = None::<crate::api::core::HrNotification>.unwrap();
+        let _: String = HrNotification.id;
+        let _: String = HrNotification.kind;
+        let _: String = HrNotification.title_en;
+        let _: String = HrNotification.title_fr;
+        let _: Option<String> = HrNotification.body_en;
+        let _: Option<String> = HrNotification.body_fr;
+        let _: Option<String> = HrNotification.read_at;
+        let _: Option<String> = HrNotification.created_at;
+    }
+    {
+        let HrScore = None::<crate::api::core::HrScore>.unwrap();
+        let _: Option<u32> = HrScore.score;
+        let _: bool = HrScore.capped;
+        let _: u32 = HrScore.open_critical;
+        let _: Vec<crate::api::core::HrScoreComponent> = HrScore.components;
+    }
+    {
+        let HrScoreComponent = None::<crate::api::core::HrScoreComponent>.unwrap();
+        let _: String = HrScoreComponent.key;
+        let _: u32 = HrScoreComponent.done;
+        let _: u32 = HrScoreComponent.total;
+        let _: Option<u32> = HrScoreComponent.pct;
+    }
+    {
+        let HrScoreSnapshot = None::<crate::api::core::HrScoreSnapshot>.unwrap();
+        let _: String = HrScoreSnapshot.month;
+        let _: u32 = HrScoreSnapshot.score;
+        let _: Option<u32> = HrScoreSnapshot.headcount;
+    }
+    {
         let JournalEntry = None::<crate::api::core::JournalEntry>.unwrap();
         let _: String = JournalEntry.id;
         let _: String = JournalEntry.body;
@@ -65397,30 +65428,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrNewDocument>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrNotification {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrNotification> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.id.into_into_dart().into_dart(),
-            self.kind.into_into_dart().into_dart(),
-            self.title_en.into_into_dart().into_dart(),
-            self.title_fr.into_into_dart().into_dart(),
-            self.body_en.into_into_dart().into_dart(),
-            self.body_fr.into_into_dart().into_dart(),
-            self.read_at.into_into_dart().into_dart(),
-            self.created_at.into_into_dart().into_dart(),
+            self.0.id.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.title_en.into_into_dart().into_dart(),
+            self.0.title_fr.into_into_dart().into_dart(),
+            self.0.body_en.into_into_dart().into_dart(),
+            self.0.body_fr.into_into_dart().into_dart(),
+            self.0.read_at.into_into_dart().into_dart(),
+            self.0.created_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrNotification
+    for FrbWrapper<crate::api::core::HrNotification>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrNotification>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrNotification>>
     for crate::api::core::HrNotification
 {
-    fn into_into_dart(self) -> crate::api::core::HrNotification {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrNotification> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -65673,66 +65704,71 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrRendered>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrScore {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrScore> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.score.into_into_dart().into_dart(),
-            self.capped.into_into_dart().into_dart(),
-            self.open_critical.into_into_dart().into_dart(),
-            self.components.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::HrScore {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrScore> for crate::api::core::HrScore {
-    fn into_into_dart(self) -> crate::api::core::HrScore {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrScoreComponent {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.key.into_into_dart().into_dart(),
-            self.done.into_into_dart().into_dart(),
-            self.total.into_into_dart().into_dart(),
-            self.pct.into_into_dart().into_dart(),
+            self.0.score.into_into_dart().into_dart(),
+            self.0.capped.into_into_dart().into_dart(),
+            self.0.open_critical.into_into_dart().into_dart(),
+            self.0.components.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrScoreComponent
+    for FrbWrapper<crate::api::core::HrScore>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrScoreComponent>
-    for crate::api::core::HrScoreComponent
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrScore>>
+    for crate::api::core::HrScore
 {
-    fn into_into_dart(self) -> crate::api::core::HrScoreComponent {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrScore> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::HrScoreSnapshot {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrScoreComponent> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.month.into_into_dart().into_dart(),
-            self.score.into_into_dart().into_dart(),
-            self.headcount.into_into_dart().into_dart(),
+            self.0.key.into_into_dart().into_dart(),
+            self.0.done.into_into_dart().into_dart(),
+            self.0.total.into_into_dart().into_dart(),
+            self.0.pct.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::HrScoreSnapshot
+    for FrbWrapper<crate::api::core::HrScoreComponent>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrScoreSnapshot>
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrScoreComponent>>
+    for crate::api::core::HrScoreComponent
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrScoreComponent> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HrScoreSnapshot> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.month.into_into_dart().into_dart(),
+            self.0.score.into_into_dart().into_dart(),
+            self.0.headcount.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::HrScoreSnapshot>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HrScoreSnapshot>>
     for crate::api::core::HrScoreSnapshot
 {
-    fn into_into_dart(self) -> crate::api::core::HrScoreSnapshot {
-        self
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HrScoreSnapshot> {
+        self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs

@@ -42385,7 +42385,7 @@ public object FfiConverterTypeHrNewDocument: FfiConverterRustBuffer<HrNewDocumen
 
 
 /**
- * One of the member's notifications.
+ * One of the member's notifications (`hr_workspace_notifications`).
  */
 data class HrNotification (
     /**
@@ -43382,12 +43382,12 @@ public object FfiConverterTypeHrRendered: FfiConverterRustBuffer<HrRendered> {
  */
 data class HrScore (
     /**
-     * 0 to 100; none when no component has anything yet.
+     * 0 to 100; `None` when no component has anything yet.
      */
     var `score`: kotlin.UInt?
     , 
     /**
-     * Held at the critical ceiling (69) by an open critical finding.
+     * Held at the critical ceiling by an open critical finding.
      */
     var `capped`: kotlin.Boolean
     , 
@@ -43460,7 +43460,7 @@ data class HrScoreComponent (
     var `total`: kotlin.UInt
     , 
     /**
-     * The share done, 0 to 100; none when nothing counts.
+     * The share done, 0 to 100; `None` when nothing counts.
      */
     var `pct`: kotlin.UInt?
     
@@ -43518,7 +43518,7 @@ data class HrScoreSnapshot (
     var `score`: kotlin.UInt
     , 
     /**
-     * The headcount that month, if known.
+     * The organization's headcount that month, if known.
      */
     var `headcount`: kotlin.UInt?
     

@@ -445,6 +445,13 @@ the typed-stub measurement. HR's larger document, flow, hiring, advisor,
 action, model and settings blocks, UniFFI's `all-products` dependency, the
 remaining borrowing seam and product facades beyond Library remain ahead.
 
+2026-12-05 — HR's compliance-score exact-shape records move into
+`dutiva-types`: score snapshots, components and results, plus workspace
+notifications. Both adapters now pass those records straight through; generated
+shapes are unchanged apart from documentation and ordering. HR's rebuilt
+release WebAssembly is 8,941,758 bytes (2,901,695 after gzip), 112,905 below
+the typed-stub measurement.
+
 ## Consequences
 
 - An app's binary and WebAssembly hold its own product's code and the

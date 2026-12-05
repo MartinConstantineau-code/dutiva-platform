@@ -34056,7 +34056,7 @@ public func FfiConverterTypeHrNewDocument_lower(_ value: HrNewDocument) -> RustB
 
 
 /**
- * One of the member's notifications.
+ * One of the member's notifications (`hr_workspace_notifications`).
  */
 public struct HrNotification: Equatable, Hashable {
     /**
@@ -35405,11 +35405,11 @@ public func FfiConverterTypeHrRendered_lower(_ value: HrRendered) -> RustBuffer 
  */
 public struct HrScore: Equatable, Hashable {
     /**
-     * 0 to 100; none when no component has anything yet.
+     * 0 to 100; `None` when no component has anything yet.
      */
     public var score: UInt32?
     /**
-     * Held at the critical ceiling (69) by an open critical finding.
+     * Held at the critical ceiling by an open critical finding.
      */
     public var capped: Bool
     /**
@@ -35425,10 +35425,10 @@ public struct HrScore: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * 0 to 100; none when no component has anything yet.
+         * 0 to 100; `None` when no component has anything yet.
          */score: UInt32?, 
         /**
-         * Held at the critical ceiling (69) by an open critical finding.
+         * Held at the critical ceiling by an open critical finding.
          */capped: Bool, 
         /**
          * Open critical findings.
@@ -35506,7 +35506,7 @@ public struct HrScoreComponent: Equatable, Hashable {
      */
     public var total: UInt32
     /**
-     * The share done, 0 to 100; none when nothing counts.
+     * The share done, 0 to 100; `None` when nothing counts.
      */
     public var pct: UInt32?
 
@@ -35523,7 +35523,7 @@ public struct HrScoreComponent: Equatable, Hashable {
          * How many count.
          */total: UInt32, 
         /**
-         * The share done, 0 to 100; none when nothing counts.
+         * The share done, 0 to 100; `None` when nothing counts.
          */pct: UInt32?) {
         self.key = key
         self.done = done
@@ -35591,7 +35591,7 @@ public struct HrScoreSnapshot: Equatable, Hashable {
      */
     public var score: UInt32
     /**
-     * The headcount that month, if known.
+     * The organization's headcount that month, if known.
      */
     public var headcount: UInt32?
 
@@ -35605,7 +35605,7 @@ public struct HrScoreSnapshot: Equatable, Hashable {
          * The score, 0 to 100.
          */score: UInt32, 
         /**
-         * The headcount that month, if known.
+         * The organization's headcount that month, if known.
          */headcount: UInt32?) {
         self.month = month
         self.score = score
